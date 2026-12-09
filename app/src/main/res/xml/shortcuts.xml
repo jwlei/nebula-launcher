@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The long-press menu on Supernova's icon, which gesture apps also list
+     as shortcuts: Search opens the search window on the home screen
+     (ExternalActions). Debug builds have their own copy under src/debug,
+     pointing at the .debug package. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_action_search"
+        android:shortcutId="search"
+        android:shortcutShortLabel="@string/action_open_search">
+        <intent
+            android:action="com.supernova.launcher.action.OPEN_SEARCH"
+            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetPackage="com.supernova.launcher" />
+    </shortcut>
+</shortcuts>
