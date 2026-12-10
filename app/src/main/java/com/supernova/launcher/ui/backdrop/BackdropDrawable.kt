@@ -38,6 +38,15 @@ class BackdropDrawable(
             invalidateSelf()
         }
 
+    // The view this draws on, when its callback isn't it: a layer of a
+    // LayerDrawable (the Style sheet's stage) calls back to the layer.
+    var host: View? = null
+
+    // Where the screen is drawn: null, at this view's place on it; else
+    // stood in for by stage (a settings preview), as stageMap places it.
+    var stage: View? = null
+    var stageMap: StageMap = StageMap.CENTER
+
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
     private val area = RectF()
@@ -46,9 +55,11 @@ class BackdropDrawable(
     private val corner = FloatArray(2)
     private val toScreen = Matrix()
     private val fromScreen = Matrix()
+    private val stageToScreen = Matrix()
+    private val screenToStage = Matrix()
 
     override fun draw(canvas: Canvas) {
-        val view = callback as? View
+        val view = host ?: callback as? View
         if (view != null) Backdrop.track(view)
         val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
         val image = view?.takeIf { (blur > 0 || unblurred) && seeThrough() }?.let { Backdrop.image(it.context, blur) }
@@ -68,14 +79,7 @@ class BackdropDrawable(
     // scale on the way, as a preview shrunk to fit has), turned round.
     @RequiresApi(Build.VERSION_CODES.Q)
     private fun drawBackdrop(canvas: Canvas, view: View, image: Bitmap) {
-        toScreen.reset()
-        view.transformMatrixToGlobal(toScreen)
-        // Wherever that ends, the view's corner is where the screen has it.
-        corner[0] = 0f
-        corner[1] = 0f
-        toScreen.mapPoints(corner)
-        view.getLocationOnScreen(at)
-        toScreen.postTranslate(at[0] - corner[0], at[1] - corner[1])
+        place(view)
         if (!toScreen.invert(fromScreen)) return
         screen.set(0f, 0f, Backdrop.screenWidth.toFloat(), Backdrop.screenHeight.toFloat())
         area.set(bounds)
@@ -85,6 +89,53 @@ class BackdropDrawable(
         canvas.withClip(clip) {
             concat(fromScreen)
             drawBitmap(image, null, screen, paint)
+        }
+    }
+
+    // toScreen: from this view to the screen, or to the screen stage stands
+    // in for: the stage's width is the screen's, and stageMap says which
+    // part of the screen's height it shows.
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun place(view: View) {
+        val stage = stage
+        if (stage == null || stage.width == 0 || Backdrop.screenWidth == 0) {
+            mapToScreen(view, toScreen)
+            return
+        }
+        mapToScreen(view, toScreen)
+        mapToScreen(stage, stageToScreen)
+        if (!stageToScreen.invert(screenToStage)) return
+        // view -> screen -> stage, then stage -> the screen it stands for.
+        toScreen.postConcat(screenToStage)
+        val scale = Backdrop.screenWidth / stage.width.toFloat()
+        val top = stageMap.top(stage.height * scale, Backdrop.screenHeight.toFloat())
+        toScreen.postScale(scale, scale)
+        toScreen.postTranslate(0f, top)
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun mapToScreen(view: View, matrix: Matrix) {
+        matrix.reset()
+        view.transformMatrixToGlobal(matrix)
+        // Wherever that ends, the view's corner is where the screen has it.
+        corner[0] = 0f
+        corner[1] = 0f
+        matrix.mapPoints(corner)
+        view.getLocationOnScreen(at)
+        matrix.postTranslate(at[0] - corner[0], at[1] - corner[1])
+    }
+
+    // Which part of the screen's height a stage shows: its foot (the
+    // dock), its middle, or its top.
+    enum class StageMap {
+        TOP, CENTER, BOTTOM;
+
+        // The screen's y at the stage's top, for a stage shown stageHeight
+        // tall in screen pixels.
+        fun top(stageHeight: Float, screenHeight: Float): Float = when (this) {
+            TOP -> 0f
+            CENTER -> (screenHeight - stageHeight) / 2
+            BOTTOM -> screenHeight - stageHeight
         }
     }
 

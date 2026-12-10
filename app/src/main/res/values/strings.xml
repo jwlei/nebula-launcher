@@ -447,6 +447,17 @@
     <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
     <string name="backdrop_cards">Card blur</string>
     <string name="backdrop_style">Blur</string>
+    <string name="backdrop_capture">Wallpaper picture for blur</string>
+    <string name="backdrop_capture_taken">Taken · tap to take it again</string>
+    <string name="backdrop_capture_missing">Not taken yet · tap to take it</string>
+    <string name="backdrop_capture_outdated">Of an earlier wallpaper · tap to take it again</string>
+    <string name="backdrop_capture_needs_service">Needs the accessibility service · tap to turn it on</string>
+    <string name="backdrop_capture_prompt">There is no picture of your wallpaper yet, so the blur has nothing to show.</string>
+    <string name="backdrop_capture_prompt_outdated">The blur shows your earlier wallpaper.</string>
+    <string name="backdrop_capture_now">Take the picture now</string>
+    <string name="wallpaper_notice_channel">New wallpaper</string>
+    <string name="wallpaper_notice_title">New wallpaper</string>
+    <string name="wallpaper_notice_text">Tap to update the blur to it. The screen blinks once.</string>
     <string name="nebula_accessibility_needed_message">Nebula uses Android\'s Accessibility API to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them, and, if you turn on blur, to take a picture of your wallpaper.\n\nFor that picture Nebula hides its own icons for a moment, so it holds only the wallpaper and the status and navigation bars. It is kept on this phone, small and blurred, and used only to draw blur behind the dock, folders and menus. Apart from that picture, Nebula does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
     <string name="nebula_accessibility_description">Lets Nebula lock the screen, open Recent apps and open Quick settings from your gestures, and take a picture of your wallpaper for blur. Apart from that picture it does not read the screen, and it collects no data. Optional.</string>
     <!-- Other apps' shortcut pickers list this, and title the list of
@@ -864,7 +875,7 @@
     <string name="permission_post_notifications">Post notifications</string>
     <string name="permission_post_notifications_use">the test notification badge</string>
     <string name="permission_accessibility">Accessibility</string>
-    <string name="permission_accessibility_use">gestures that lock the screen or open recents and quick settings</string>
+    <string name="permission_accessibility_use">gestures that lock the screen or open recents and quick settings, and the wallpaper\'s picture for blur</string>
     <string name="permission_device_admin">Device admin</string>
     <string name="permission_device_admin_use">locking the screen with the device admin method</string>
     <string name="permission_status_line">%1$s · %2$s</string>

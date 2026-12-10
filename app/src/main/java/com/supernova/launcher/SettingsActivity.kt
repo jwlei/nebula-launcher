@@ -148,6 +148,11 @@ class SettingsActivity : AppCompatActivity() {
     // The drawer's Background blur on the preview: the window blurs the
     // wallpaper under it, which only the pane's hole lets through.
     private val previewBlur by lazy { WindowBlur(window).source() }
+    // Nebula: the wallpaper's picture for blur, taken here only when asked
+    // (Permissions, a blur slider's note, the Style sheet): this window
+    // shows the wallpaper, so hidden it leaves only that on screen.
+    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, { true }, auto = false)
+        .also { it.onTaken = { render() } }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
     // style sheet is open, which the recreate would close mid-pick.
@@ -645,7 +650,8 @@ class SettingsActivity : AppCompatActivity() {
                     requestContacts = ::requestFeedContactsIfNeeded
                 )
             },
-            openSection = { title -> navigateTo(title, 0) }
+            openSection = { title -> navigateTo(title, 0) },
+            captureWallpaper = { captureWallpaper() }
         )
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
@@ -978,6 +984,17 @@ class SettingsActivity : AppCompatActivity() {
                 )
             }
         }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
+    }
+
+    // Takes the wallpaper's picture, with over (the dialog a link is in, the
+    // Style sheet) hidden as well. Without the accessibility service there
+    // is no picture to take: why it is wanted first, then its screen.
+    fun captureWallpaper(over: List<android.view.Window> = emptyList()) {
+        if (com.supernova.launcher.SupernovaAccessibilityService.isEnabled(this)) {
+            backdropCapture.now(over)
+        } else {
+            com.supernova.launcher.ui.PermissionPrompts.explainAccessibility(this)
+        }
     }
 
     private fun render() {

@@ -782,7 +782,7 @@
     <string name="permission_post_notifications">Invio di notifiche</string>
     <string name="permission_post_notifications_use">prova del badge di notifica</string>
     <string name="permission_accessibility">Accessibilità</string>
-    <string name="permission_accessibility_use">gesti che bloccano lo schermo o aprono le app recenti e le impostazioni rapide</string>
+    <string name="permission_accessibility_use">gesti che bloccano lo schermo o aprono le app recenti e le impostazioni rapide, e l\'immagine dello sfondo per la sfocatura</string>
     <string name="permission_device_admin">Amministrazione del dispositivo</string>
     <string name="permission_device_admin_use">blocco dello schermo con il metodo “Amministrazione del dispositivo”</string>
     <string name="permission_status_line">%1$s · %2$s</string>

@@ -800,7 +800,7 @@
     <string name="permission_post_notifications">Wysyłanie powiadomień</string>
     <string name="permission_post_notifications_use">testowa plakietka powiadomień</string>
     <string name="permission_accessibility">Ułatwienia dostępu</string>
-    <string name="permission_accessibility_use">gesty blokowania ekranu, otwierania ostatnich aplikacji lub szybkich ustawień</string>
+    <string name="permission_accessibility_use">gesty blokowania ekranu, otwierania ostatnich aplikacji lub szybkich ustawień oraz zdjęcie tapety do rozmycia</string>
     <string name="permission_device_admin">Administrator urządzenia</string>
     <string name="permission_device_admin_use">blokowanie ekranu metodą administratora urządzenia</string>
     <string name="permission_status_line">%1$s · %2$s</string>

@@ -42,6 +42,21 @@ class StyleSheetBackdrop(
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
     private var blur = BackdropStrength.of(viewModel.state.value.prefs, surface)
     private val value = TextView(context)
+    private var stage: View? = null
+    // The part of the screen the stage stands for: the dock's foot, the
+    // middle for the rest.
+    private val stageMap =
+        if (surface == SurfaceId.DOCK) BackdropDrawable.StageMap.BOTTOM else BackdropDrawable.StageMap.CENTER
+    private var dialog: BottomSheetDialog? = null
+    // Under the stage while blur is on and the wallpaper's picture is
+    // missing or old: why, and a link that takes it.
+    private val prompt = TextView(context).apply {
+        setTextColor(context.getColor(R.color.textSecondary))
+        textSizeOf(R.dimen.text_secondary)
+        movementMethod = android.text.method.LinkMovementMethod.getInstance()
+        visibility = View.GONE
+    }
+    private val refresh: () -> Unit = { showPrompt() }
 
     init {
         stage()
@@ -50,6 +65,7 @@ class StyleSheetBackdrop(
 
     // The sheet as the settings pages are: their colour, solid.
     fun paintSheet(dialog: BottomSheetDialog) {
+        this.dialog = dialog
         val prefs = viewModel.state.value.prefs
         val page = ColorUtils.compositeColors(
             Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
@@ -63,8 +79,14 @@ class StyleSheetBackdrop(
     // wallpaper under it at the bar's strength.
     fun decorate() {
         val plain = binding.stripSurface.background as? GradientDrawable ?: return
-        binding.stripSurface.background = BackdropDrawable.from(plain, surface).also { it.strength = blur }
+        binding.stripSurface.background = BackdropDrawable.from(plain, surface).also {
+            it.strength = blur
+            it.stage = stage
+            it.stageMap = stageMap
+        }
     }
+
+
 
     // The sample moves into a frame that shows the wallpaper round it.
     private fun stage() {
@@ -74,24 +96,55 @@ class StyleSheetBackdrop(
         val params = strip.layoutParams as ViewGroup.MarginLayoutParams
         parent.removeView(strip)
         val inset = context.dp(STAGE_INSET_DP)
-        val stage = FrameLayout(context).apply {
-            // Rounded by its first layer's outline, the picture clipped to it.
-            background = LayerDrawable(arrayOf(fallback(), wallpaper()))
-            setPadding(inset, inset, inset, inset)
-            clipToOutline = true
-        }
+        val stage = FrameLayout(context)
+        // Rounded by its first layer's outline, the picture clipped to it.
+        // The picture is a layer, so it is told the view it draws on.
+        stage.background = LayerDrawable(arrayOf(fallback(), wallpaper(stage)))
+        stage.setPadding(inset, inset, inset, inset)
+        stage.clipToOutline = true
+        this.stage = stage
         stage.addView(strip, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, params.height))
         parent.addView(
             stage, index,
             LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { topMargin = params.topMargin }
         )
+        parent.addView(
+            prompt, index + 1,
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_SM_DP) }
+        )
+        // A picture taken while the sheet is up: the prompt goes.
+        prompt.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
+            override fun onViewAttachedToWindow(v: View) {
+                Backdrop.onKept += refresh
+            }
+
+            override fun onViewDetachedFromWindow(v: View) {
+                Backdrop.onKept -= refresh
+            }
+        })
     }
 
-    // The wallpaper as taken, unblurred.
-    private fun wallpaper() = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
+    // The wallpaper as taken, unblurred, standing for the screen round the
+    // surface: the sample on it is in its place on the home screen.
+    private fun wallpaper(stage: View) = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
         setColor(Color.TRANSPARENT)
         strength = 0
+        host = stage
+        this.stage = stage
+        stageMap = this@StyleSheetBackdrop.stageMap
+    }
+
+    private fun showPrompt() {
+        val text = if (pref != null && blur > 0) {
+            BackdropSettings.prompt(context) {
+                (context as? com.supernova.launcher.SettingsActivity)?.captureWallpaper(listOfNotNull(dialog?.window))
+            }
+        } else {
+            null
+        }
+        prompt.text = text
+        prompt.visibility = if (text == null) View.GONE else View.VISIBLE
     }
 
     // Before there is a picture: the wallpaper's own colours, top to bottom.
@@ -166,6 +219,7 @@ class StyleSheetBackdrop(
         blur = strength
         value.text = BackdropSettings.label(context, strength)
         (binding.stripSurface.background as? BackdropDrawable)?.strength = strength
+        showPrompt()
     }
 
     private fun save() {
@@ -175,7 +229,7 @@ class StyleSheetBackdrop(
 
     private companion object {
         const val OPAQUE = 0xFF shl 24
-        const val STEP = 5
+        const val STEP = 1
         const val STAGE_INSET_DP = 16
         const val STAGE_RADIUS_DP = 20
         const val STEPPER_DP = 40

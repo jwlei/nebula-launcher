@@ -764,7 +764,7 @@
     <string name="permission_post_notifications">Benachrichtigungen senden</string>
     <string name="permission_post_notifications_use">zum Testen des Benachrichtigungs-Badges</string>
     <string name="permission_accessibility">Bedienungshilfen</string>
-    <string name="permission_accessibility_use">für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen</string>
+    <string name="permission_accessibility_use">für Gesten, die den Bildschirm sperren oder „Letzte Apps“ und die Schnelleinstellungen öffnen, und für das Bild des Hintergrunds für die Unschärfe</string>
     <string name="permission_device_admin">Geräteadministrator</string>
     <string name="permission_device_admin_use">zum Sperren des Bildschirms per Geräteadministrator</string>
     <string name="permission_status_line">%1$s · %2$s</string>

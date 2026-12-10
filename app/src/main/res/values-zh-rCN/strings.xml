@@ -746,7 +746,7 @@
     <string name="permission_post_notifications">发送通知</string>
     <string name="permission_post_notifications_use">测试通知角标</string>
     <string name="permission_accessibility">无障碍</string>
-    <string name="permission_accessibility_use">用于锁定屏幕、打开“最近用过的应用”和“快捷设置”的手势</string>
+    <string name="permission_accessibility_use">用于锁定屏幕、打开“最近用过的应用”和“快捷设置”的手势，以及用于模糊效果的壁纸图片</string>
     <string name="permission_device_admin">设备管理应用</string>
     <string name="permission_device_admin_use">通过设备管理应用锁定屏幕</string>
     <string name="permission_status_line">%1$s · %2$s</string>

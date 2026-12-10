@@ -131,7 +131,9 @@ object SettingsCatalogue {
         val openNotificationAccess: () -> Unit = {},
         // Opens a section by title (a built-in card's own settings page,
         // the Desktop search bar page).
-        val openSection: (Int) -> Unit = {}
+        val openSection: (Int) -> Unit = {},
+        // Blur: take the wallpaper's picture now (ui/backdrop).
+        val captureWallpaper: () -> Unit = {}
     )
 
     // Builds the rows whose tap offers one value out of a list. The pick
@@ -469,7 +471,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.showScrims, it) },
                     subtitle = R.string.show_scrims_summary
                 ),
-                BackdropSettings.slider(context, viewModel, SurfaceId.HOME),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.HOME),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
                     get = { it.autoAddApps },
@@ -663,7 +665,7 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                BackdropSettings.slider(context, viewModel, SurfaceId.DOCK)
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
                     .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
@@ -919,7 +921,7 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.drawer_bg_blur,
                     min = 0, max = Pref.BG_BLUR_MAX,
-                    step = 5,
+                    step = 1,
                     get = { it.drawerBgBlur },
                     set = { viewModel.set(Pref.drawerBgBlur, it) },
                     display = {
@@ -1247,7 +1249,8 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(alpha = v / 100f) } }
                 ).waitsOnDesktopBar(),
-                BackdropSettings.slider(context, viewModel, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.SEARCH_BAR)
+                    .waitsOnDesktopBar(),
                 rows.choice(
                     R.string.icon_glass, IconGlass.entries,
                     { IconGlass.fromName(SearchBarPrefs.desktopBar(it).glass) },
@@ -1353,7 +1356,7 @@ object SettingsCatalogue {
                     SettingItem.Slider(
                         R.string.feed_bg_blur,
                         min = 0, max = Pref.BG_BLUR_MAX,
-                        step = 5,
+                        step = 1,
                         get = { it.feedBgBlur },
                         set = { viewModel.set(Pref.feedBgBlur, it) },
                         display = {
@@ -1442,7 +1445,9 @@ object SettingsCatalogue {
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
-                    BackdropSettings.slider(context, viewModel, SurfaceId.CARDS, R.string.backdrop_cards)
+                    BackdropSettings.slider(
+                        context, viewModel, actions.captureWallpaper, SurfaceId.CARDS, R.string.backdrop_cards
+                    )
                         .waitsOn(R.string.feed_enabled, feedOff)
                 )
             }
@@ -1573,7 +1578,7 @@ object SettingsCatalogue {
                         )
                     }
                 ),
-                BackdropSettings.slider(context, viewModel, SurfaceId.FOLDER),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER),
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -2086,13 +2091,20 @@ object SettingsCatalogue {
         // grants it or opens the system screen that does.
         SettingsSection(
             R.string.permissions,
-            LabsPermission.entries.filter { it.applies }.map { permission ->
-                SettingItem.Row(
+            LabsPermission.entries.filter { it.applies }.flatMap { permission ->
+                val row = SettingItem.Row(
                     permission.title,
                     subtitle = { permission.status(context) },
                     onClick = { actions.managePermission(permission) },
                     look = SettingItem.RowLook(positive = { permission.granted(context) })
                 )
+                // The accessibility service's one use that keeps something:
+                // the wallpaper's picture, listed under it.
+                if (permission == LabsPermission.ACCESSIBILITY) {
+                    listOf(row, BackdropSettings.captureRow(context, actions.captureWallpaper))
+                } else {
+                    listOf(row)
+                }
             }
         )
     )

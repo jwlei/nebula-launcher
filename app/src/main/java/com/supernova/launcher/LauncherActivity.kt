@@ -248,10 +248,19 @@ class LauncherActivity :
             !(::editMode.isInitialized && editMode.isOpen)
 
     // Nebula: the wallpaper's picture for blur (ui/backdrop), taken when it
-    // is missing or old and the home screen is clear. It follows this
-    // activity's lifecycle, which holds it.
-    init {
-        com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::homeIsClear)
+    // is missing and the home screen is clear, or when the new-wallpaper
+    // notification is tapped. It follows this activity's lifecycle.
+    private val backdropCapture = com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::homeIsClear)
+
+    // The new-wallpaper notification's tap: whatever is open closes, and the
+    // picture is taken once the home screen is clear.
+    private fun takeWallpaperAction(intent: Intent?): Boolean {
+        if (intent?.action != com.supernova.launcher.ui.backdrop.WallpaperNotice.ACTION_CAPTURE) return false
+        intent.action = null
+        com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
+        resetToHome(animate = false, keepDrawer = false, keepPage = true)
+        backdropCapture.now()
+        return true
     }
 
     // The Private space action's card (#75), a folder card of the space's
@@ -2991,11 +3000,16 @@ class LauncherActivity :
     // below. It runs now when the home screen is already in front, or once
     // the window has focus when it is still coming up.
     private fun takeExternalAction(intent: Intent): Boolean {
+        if (takeWallpaperAction(intent)) return true
         val bound = com.supernova.launcher.gesture.ExternalActions.binding(
             intent.action, intent.getStringExtra(com.supernova.launcher.gesture.ExternalActions.EXTRA_QUERY)
-        ) ?: return false
-        if (hasWindowFocus()) runExternalAction(bound) else pendingExternalAction = bound
-        return true
+        )
+        when {
+            bound == null -> Unit
+            hasWindowFocus() -> runExternalAction(bound)
+            else -> pendingExternalAction = bound
+        }
+        return bound != null
     }
 
     // Whatever was open over the home screen closes first, on the page it is

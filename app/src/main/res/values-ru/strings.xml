@@ -800,7 +800,7 @@
     <string name="permission_post_notifications">Показ уведомлений</string>
     <string name="permission_post_notifications_use">тестовый бейдж уведомлений</string>
     <string name="permission_accessibility">Специальные возможности</string>
-    <string name="permission_accessibility_use">жесты, которые блокируют экран или открывают недавние приложения и быстрые настройки</string>
+    <string name="permission_accessibility_use">жесты, которые блокируют экран или открывают недавние приложения и быстрые настройки, и снимок обоев для размытия</string>
     <string name="permission_device_admin">Администратор устройства</string>
     <string name="permission_device_admin_use">блокировка экрана через администратора устройства</string>
     <string name="permission_status_line">%1$s · %2$s</string>

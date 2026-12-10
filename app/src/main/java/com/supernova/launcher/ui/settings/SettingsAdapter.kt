@@ -474,6 +474,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val note = item.note?.invoke(prefs)
             binding.settingNote.text = note
             binding.settingNote.visibility = if (note == null) View.GONE else View.VISIBLE
+            // A note with a link in it (blur's Take the picture now) takes taps.
+            val linked = note is android.text.Spanned &&
+                note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
+            binding.settingNote.movementMethod =
+                if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item.waitingOn(prefs))
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)

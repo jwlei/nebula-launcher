@@ -31,6 +31,7 @@ import com.supernova.launcher.ui.SearchBarView
 import com.supernova.launcher.ui.cellSize
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.backdrop.BackdropDrawable.StageMap
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
@@ -58,6 +59,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the surfaces drawing the blurred wallpaper (ui/backdrop), set
     // to each slider frame's strength by tick().
     private val blurs = mutableListOf<Pair<com.supernova.launcher.ui.backdrop.BackdropDrawable, SurfaceId>>()
+    // Where on the screen this preview stands (stageBackdrop); null for a
+    // preview that draws the picture at its own place, or none.
+    private var stageMap: StageMap? = null
 
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
@@ -138,6 +142,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The pinned card reuses this view across pages.
         background = null
         blurs.clear()
+        stageMap = null
         iconViews.clear()
         labelViews.clear()
         slotViews.clear()
@@ -177,7 +182,48 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
         }
+        stageBackdrop(kind, prefs)
         tick(prefs)
+    }
+
+    // Nebula: a preview of a surface that blurs stands for the screen round
+    // it. The wallpaper's picture fills it, rather than the window's own
+    // wallpaper (the part behind the settings page's top, under the status
+    // bar), and each blur draws its part of the picture where the surface
+    // is on the home screen: the dock's from the screen's foot. Without a
+    // picture the window's wallpaper still shows through.
+    private fun stageBackdrop(kind: PreviewKind, prefs: LauncherPrefs) {
+        val map = when (kind) {
+            PreviewKind.DOCK -> StageMap.BOTTOM
+            PreviewKind.HOME, PreviewKind.FOLDER -> StageMap.CENTER
+            PreviewKind.SEARCH_BAR -> when (
+                com.supernova.launcher.ui.SearchBarPlacement.fromName(
+                    SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
+                )
+            ) {
+                com.supernova.launcher.ui.SearchBarPlacement.TOP -> StageMap.TOP
+                com.supernova.launcher.ui.SearchBarPlacement.DOCK_ABOVE,
+                com.supernova.launcher.ui.SearchBarPlacement.DOCK_BELOW -> StageMap.BOTTOM
+                else -> StageMap.CENTER
+            }
+            else -> return
+        }
+        stageMap = map
+        // The Home preview's own background already draws the picture.
+        if (kind != PreviewKind.HOME) {
+            background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+                SurfaceId.HOME, clearToo = true, unblurred = true
+            ).apply {
+                setColor(android.graphics.Color.TRANSPARENT)
+                strength = 0
+                stage = this@SettingsPreviewView
+                stageMap = map
+            }
+        }
+        blurs.forEach { (drawable, _) ->
+            drawable.stage = this
+            drawable.stageMap = map
+        }
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -221,8 +267,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         blurs.forEach { (drawable, surface) ->
             drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface)
         }
-        (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.strength =
-            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
+        (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.let { bar ->
+            bar.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
+            // The bar may have taken a new background this tick.
+            stageMap?.let {
+                bar.stage = this
+                bar.stageMap = it
+            }
+        }
     }
 
     // The prefs the Home strip was last fitted for, refitted once the strip
@@ -629,7 +681,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        background = com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.HOME, clearToo = true).apply {
+        // Unblurred: at no blur it is the wallpaper's picture as taken.
+        background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+            SurfaceId.HOME, clearToo = true, unblurred = true
+        ).apply {
             setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
             blurs += this to SurfaceId.HOME
         }

@@ -7,7 +7,6 @@ import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
 import android.view.ViewTreeObserver
-import android.view.WindowManager
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.SurfaceId
 import java.util.Collections
@@ -74,14 +73,8 @@ object Backdrop {
         }
     }
 
-    // True when there is no capture for the screen as it is now: none yet,
-    // or one taken at another size (turned sideways, another display).
-    @androidx.annotation.RequiresApi(Build.VERSION_CODES.R)
-    fun stale(context: Context): Boolean {
-        ensureLoaded(context)
-        val bounds = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
-        return raw == null || bounds.width() != screenWidth || bounds.height() != screenHeight
-    }
+    // Told after each new capture: a settings note that asked for one.
+    val onKept = mutableSetOf<() -> Unit>()
 
     // A new capture, from BackdropCapture.
     fun keep(context: Context, capture: BackdropStore.Saved) {
@@ -90,13 +83,13 @@ object Backdrop {
         blurred.clear()
         BackdropStore.write(context, capture)
         views.forEach(View::invalidate)
+        onKept.toList().forEach { it() }
     }
 
     // The capture blurred at strength (0-100), as taken at 0; null without
     // a capture.
     fun image(context: Context, strength: Int): Bitmap? {
-        ensureLoaded(context)
-        val source = raw?.image
+        val source = saved(context)?.image
         if (source == null || strength == 0) return source
         val density = context.resources.displayMetrics.density
         return blurred.getOrPut(strength) { BackdropStore.blurred(source, strength, density) }
@@ -106,10 +99,13 @@ object Backdrop {
         if (views.add(view)) Tracker(view)
     }
 
-    private fun ensureLoaded(context: Context) {
-        if (loaded) return
-        loaded = true
-        raw = BackdropStore.read(context)
+    // The capture as taken, read from disk the first time; null for none.
+    fun saved(context: Context): BackdropStore.Saved? {
+        if (!loaded) {
+            loaded = true
+            raw = BackdropStore.read(context)
+        }
+        return raw
     }
 
     private const val CACHED = 6

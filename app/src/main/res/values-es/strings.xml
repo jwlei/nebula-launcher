@@ -782,7 +782,7 @@
     <string name="permission_post_notifications">Enviar notificaciones</string>
     <string name="permission_post_notifications_use">la insignia de notificación de prueba</string>
     <string name="permission_accessibility">Accesibilidad</string>
-    <string name="permission_accessibility_use">gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos</string>
+    <string name="permission_accessibility_use">gestos que bloquean la pantalla o abren las aplicaciones recientes y los ajustes rápidos, y la imagen del fondo de pantalla para el desenfoque</string>
     <string name="permission_device_admin">Administrador de dispositivos</string>
     <string name="permission_device_admin_use">bloquear la pantalla con el método del administrador de dispositivos</string>
     <string name="permission_status_line">%1$s · %2$s</string>

@@ -782,7 +782,7 @@
     <string name="permission_post_notifications">Publier des notifications</string>
     <string name="permission_post_notifications_use">la pastille de notification de test</string>
     <string name="permission_accessibility">Accessibilité</string>
-    <string name="permission_accessibility_use">les gestes qui verrouillent l’écran ou ouvrent les applis récentes et les réglages rapides</string>
+    <string name="permission_accessibility_use">les gestes qui verrouillent l’écran ou ouvrent les applis récentes et les réglages rapides, et l’image du fond d’écran pour le flou</string>
     <string name="permission_device_admin">Administrateur de l’appareil</string>
     <string name="permission_device_admin_use">le verrouillage de l’écran par la méthode de l’administrateur de l’appareil</string>
     <string name="permission_status_line">%1$s · %2$s</string>
