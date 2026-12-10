@@ -1476,6 +1476,22 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
                 ),
+                SettingItem.Slider(
+                    R.string.drawer_padding_h,
+                    min = 0, max = 48,
+                    step = 2,
+                    get = { it.folderPaddingH },
+                    set = { viewModel.set(Pref.folderPaddingH, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) }
+                ),
+                SettingItem.Slider(
+                    R.string.drawer_padding_v,
+                    min = 0, max = 48,
+                    step = 2,
+                    get = { it.folderPaddingV },
+                    set = { viewModel.set(Pref.folderPaddingV, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) }
+                ),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.folderMatchDesktop },

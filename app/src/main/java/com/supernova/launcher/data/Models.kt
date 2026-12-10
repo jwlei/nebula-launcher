@@ -390,6 +390,10 @@ data class LauncherPrefs(
     // Drop shadow under the folder card. Off flattens it onto the wallpaper,
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
+    // Nebula: dp added inside the open folder's card, at the sides and at
+    // the top and bottom, as the drawer's padding (0 = the card as it was).
+    val folderPaddingH: Int = 0,
+    val folderPaddingV: Int = 0,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,

@@ -150,6 +150,7 @@ class PrivateSpaceCard(
         val surface = Styles.resolve(activity, prefs).of(SurfaceId.FOLDER)
         var self: PopupWindow? = null
         var watch: Job? = null
+        folderPopup.extraPaddingDp = prefs.folderPaddingH to prefs.folderPaddingV
         val shown = folderPopup.show(
             anchor = anchor,
             title = activity.getString(R.string.action_private_space),

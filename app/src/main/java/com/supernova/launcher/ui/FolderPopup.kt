@@ -33,6 +33,11 @@ class FolderPopup(private val context: Context) {
 
     private val parts = FolderParts(context)
 
+    // Nebula's folder padding (folderPaddingH to folderPaddingV), in dp:
+    // added inside the card, beside and above and below what the layout
+    // gives it. Set before show(), whose signature stays upstream's.
+    var extraPaddingDp: Pair<Int, Int> = 0 to 0
+
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
 
@@ -93,6 +98,9 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
+        val base = context.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_ms)
+        val (sides, ends) = context.dp(extraPaddingDp.first) to context.dp(extraPaddingDp.second)
+        binding.folderCard.setPadding(base + sides, base + ends, base + sides, base + ends)
 
         if (cornerRadiiDp != null) {
             // Style-engine corners replace the stock drawable outright.
@@ -155,7 +163,7 @@ class FolderPopup(private val context: Context) {
         val screenTop = IntArray(2).also(anchor.rootView::getLocationOnScreen)[1]
         val roomAboveDock = keepAboveScreenY?.let { y ->
             y - screenTop - context.dp(STATUS_ROOM_DP) - context.dp(DOCK_GAP_DP) - 2 * context.dp(CARD_MARGIN_DP) -
-                context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
+                context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP) - 2 * context.dp(extraPaddingDp.second)
         }
         val maxGridHeight = minOf(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),

@@ -274,6 +274,9 @@ object Pref {
     val folderShowCount = bool("folder_show_count")
     val folderMode = choice("folder_mode", FolderMode.entries)
     val folderShadow = bool("folder_shadow")
+    // Nebula: room inside the open folder's card, as the drawer's padding.
+    val folderPaddingH = int("folder_padding_h", 0..DESKTOP_PADDING_MAX)
+    val folderPaddingV = int("folder_padding_v", 0..DESKTOP_PADDING_MAX)
     val folderScroll = choice("folder_scroll", FolderScroll.entries)
     val folderIconShape = text("folder_icon_shape")
     val folderIconOutline = bool("folder_icon_outline")

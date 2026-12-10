@@ -4588,6 +4588,7 @@ class LauncherActivity :
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
+        folderPopup.extraPaddingDp = prefs.folderPaddingH to prefs.folderPaddingV
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -4823,6 +4824,7 @@ class LauncherActivity :
                 }
             }
         }
+        folderPopup.extraPaddingDp = prefs.folderPaddingH to prefs.folderPaddingV
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,
