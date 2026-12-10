@@ -221,10 +221,7 @@ class DrawerController(
             override fun apps() = viewModel.visibleApps()
             override fun icon(app: LaunchableApp) = decorateIcon(viewModel.appCatalog().iconFor(app), app)
             override fun launch(view: View, app: LaunchableApp) = onAppClick(view, app)
-            override fun search() {
-                binding.drawerSearch.requestFocus()
-                showKeyboard()
-            }
+            override fun allApps() = showIndex(false)
             override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
             override fun appColumns() = columnCount(prefs())
             override fun bottomInset() = barInsets.bottom

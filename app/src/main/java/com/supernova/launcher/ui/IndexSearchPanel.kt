@@ -14,8 +14,9 @@ import com.supernova.launcher.data.LauncherPrefs
 // Search by index (Nebula, the INDEX_SEARCH action), in the app drawer in
 // place of its list (DrawerController.showIndexSearch): a tile for each first
 // letter the drawer's apps start with, at the foot where a thumb reaches; a
-// tile shows that letter's apps, to open with a tap. Back goes from a letter
-// to the tiles (back()), and from the tiles closes the drawer.
+// tile shows that letter's apps, to open with a tap; its header has the
+// drawer's full list and the way back to the letters. Back goes from a
+// letter to the tiles (back()), and from the tiles closes the drawer.
 class IndexSearchPanel(private val container: ViewGroup, private val host: Host) {
 
     interface Host {
@@ -24,8 +25,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         fun apps(): List<LaunchableApp>
         fun icon(app: LaunchableApp): Drawable?
         fun launch(view: View, app: LaunchableApp)
-        // The drawer's own search field, to type in.
-        fun search()
+        // The drawer's full list, leaving the index.
+        fun allApps()
         fun textColor(): Int
         fun appColumns(): Int
         fun bottomInset(): Int
@@ -115,9 +116,16 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                 setOnClickListener { showTiles() }
             }
         )
+        val button = LinearLayout.LayoutParams(context.dp(HEADER_DP), context.dp(HEADER_DP))
         header.addView(
-            views.button(R.drawable.ic_search, context.getString(R.string.action_open_search)) { host.search() },
-            LinearLayout.LayoutParams(context.dp(HEADER_DP), context.dp(HEADER_DP))
+            views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
+                host.allApps()
+            },
+            button
+        )
+        header.addView(
+            views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() },
+            LinearLayout.LayoutParams(button)
         )
         val iconPx = context.dp(ICON_DP)
         val cells = apps.map { app -> views.appCell(app.label, host.icon(app), iconPx) { host.launch(it, app) } }

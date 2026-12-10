@@ -443,6 +443,7 @@
     <string name="action_open_search">Open search</string>
     <string name="action_index_search">Search by index</string>
     <string name="index_search_title">Search apps by index</string>
+    <string name="index_search_back">Back to the letters</string>
     <!-- Other apps' shortcut pickers list this, and title the list of
          launcher actions with it (ActionShortcutActivity). -->
     <string name="action_shortcuts_label">Nebula actions</string>
