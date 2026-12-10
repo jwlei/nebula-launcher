@@ -35,10 +35,9 @@ If you want the original app, get Supernova from
 [its releases](https://github.com/tanujnotes/Supernova/releases). Please
 report bugs in Nebula here, not to Supernova.
 
-## Developing
+## Translate
 
-How this fork pulls in Supernova's updates, and how its branches work:
-[NEBULA.md](NEBULA.md). To translate, see [TRANSLATING.md](TRANSLATING.md).
+To translate, see [TRANSLATING.md](TRANSLATING.md).
 
 ## License
 
