@@ -13,6 +13,7 @@ conflict on the next merge.
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
 | External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | `res/mipmap-anydpi`, `res/drawable`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
+| Nebula's colours on the launcher action tiles and the placeholder app icon | `drawable/ic_action_*.xml`, `drawable/ic_supernova.xml`, written by `nebula/recolor-icons.ps1` |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
 | Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity` |
 | Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |

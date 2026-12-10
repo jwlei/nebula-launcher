@@ -3,4 +3,4 @@
      NEBULA.md): kept, and kept out of lint's unused-resource errors, rather
      than deleted, so upstream changes to them still merge without conflict. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@mipmap/ic_launcher_settings,@drawable/ic_launcher_gear,@drawable/ic_onboarding_logo" />
+    tools:keep="@mipmap/ic_launcher,@drawable/ic_launcher_spark,@drawable/ic_launcher_spark_mono,@mipmap/ic_launcher_settings,@drawable/ic_launcher_gear,@drawable/ic_onboarding_logo" />

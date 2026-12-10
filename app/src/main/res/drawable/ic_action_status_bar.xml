@@ -5,7 +5,7 @@
      icon shape, glass and shadow as any other does. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt">
-    <background android:drawable="@color/launcherIconBackground" />
+    <background android:drawable="@color/nebulaIconBackground" />
     <foreground>
         <aapt:attr name="android:drawable">
             <vector
@@ -19,12 +19,12 @@
                     android:translateX="27"
                     android:translateY="27">
                     <path
-                        android:fillColor="#3F72AF"
+                        android:fillColor="#8B5CF6"
                         android:pathData="M3,4h18v3h-18z M5,10h14v2h-14z M5,14h9v2h-9z" />
                     <group>
                         <clip-path android:pathData="M0,0H24V18.93L0,5.07Z" />
                         <path
-                            android:fillColor="#D4574B"
+                            android:fillColor="#EC4899"
                             android:pathData="M3,4h18v3h-18z M5,10h14v2h-14z M5,14h9v2h-9z" />
                     </group>
                 </group>

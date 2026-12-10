@@ -43,6 +43,26 @@ class NebulaBrandingTest {
         assertTrue("Welcome page shows Supernova's logo", "@drawable/ic_nebula_onboarding_logo" in welcome)
     }
 
+    @Test
+    fun `the code draws Nebula's icon, not Supernova's`() {
+        val upstream = Regex("""R\.mipmap\.ic_launcher\w*""")
+        val left = File(src, "main/java").walkTopDown().filter { it.extension == "kt" }
+            .flatMap { file -> upstream.findAll(file.readText()).map { file.name + ": " + it.value } }
+            .toList()
+        assertTrue("Use R.mipmap.ic_nebula*: $left", left.isEmpty())
+    }
+
+    @Test
+    fun `action tiles and the placeholder icon wear Nebula's colours`() {
+        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIconBackground")
+        val drawables = File(src, "main/res/drawable")
+        val tiles = drawables.listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty().toList()
+        val left = (tiles + File(drawables, "ic_supernova.xml"))
+            .filter { file -> supernova.any { it in file.readText() } }
+            .map { it.name }
+        assertTrue("Run nebula/recolor-icons.ps1: $left", left.isEmpty())
+    }
+
     private fun targetPackages(sourceSet: String): List<String> =
         Regex("""android:targetPackage="([^"]+)"""")
             .findAll(File(src, "$sourceSet/res/xml/shortcuts.xml").readText())

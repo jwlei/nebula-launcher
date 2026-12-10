@@ -1,0 +1,35 @@
+# Puts Nebula's colours on the icons Supernova draws itself: the launcher
+# action tiles (drawable/ic_action_*.xml) and the placeholder app icon
+# (drawable/ic_supernova.xml). Supernova paints them denim blue with a brick
+# red half on warm paper; Nebula's are violet with a pink half on the night
+# blue of its own icon (ic_nebula), so they sit with it.
+#
+# Safe to run any number of times. Run it after merging upstream: when one of
+# these files conflicts, take upstream's side, run this, and Nebula's colours
+# are back. NebulaBrandingTest fails until it has been run.
+#
+#   powershell -File nebula/recolor-icons.ps1
+
+$ErrorActionPreference = 'Stop'
+$drawables = Join-Path $PSScriptRoot '..\app\src\main\res\drawable'
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+
+$swaps = [ordered]@{
+    '#3F72AF' = '#8B5CF6'                                       # blue -> violet
+    '#D4574B' = '#EC4899'                                       # red -> pink
+    '#F4F0E9' = '#0D1120'                                       # paper -> night (ic_supernova's own)
+    '@color/launcherIconBackground' = '@color/nebulaIconBackground'
+}
+
+$files = @(Get-ChildItem $drawables -Filter 'ic_action_*.xml') + @(Get-Item (Join-Path $drawables 'ic_supernova.xml'))
+foreach ($file in $files) {
+    $text = [IO.File]::ReadAllText($file.FullName, $utf8)
+    $new = $text
+    foreach ($swap in $swaps.GetEnumerator()) {
+        $new = $new.Replace($swap.Key, $swap.Value)
+    }
+    if ($new -ne $text) {
+        [IO.File]::WriteAllText($file.FullName, $new, $utf8)
+        Write-Output "recoloured drawable/$($file.Name)"
+    }
+}

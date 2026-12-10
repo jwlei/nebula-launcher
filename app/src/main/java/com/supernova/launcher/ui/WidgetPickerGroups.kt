@@ -273,7 +273,7 @@ object WidgetPickerGroups {
         return WidgetPickerGroup(
             key = context.packageName,
             label = context.getString(R.string.app_name),
-            icon = context.getDrawable(R.mipmap.ic_launcher)?.let(renderTile),
+            icon = context.getDrawable(R.mipmap.ic_nebula)?.let(renderTile),
             widgetCount = 0,
             shortcutCount = offered.size + 1,
         ) {
