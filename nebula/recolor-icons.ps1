@@ -1,7 +1,7 @@
 # Puts Nebula's colours on the icons Supernova draws itself: the launcher
 # action tiles (drawable/ic_action_*.xml) and the placeholder app icon
 # (drawable/ic_supernova.xml). Supernova paints them denim blue with a brick
-# red half on warm paper; Nebula's are violet with a pink half on the night
+# red half on warm paper; Nebula's are ultraviolet with a magenta-pink half on the night
 # blue of its own icon (ic_nebula), so they sit with it.
 #
 # Safe to run any number of times. Run it after merging upstream: when one of
@@ -15,9 +15,9 @@ $drawables = Join-Path $PSScriptRoot '..\app\src\main\res\drawable'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 $swaps = [ordered]@{
-    '#3F72AF' = '#8B5CF6'                                       # blue -> violet
-    '#D4574B' = '#EC4899'                                       # red -> pink
-    '#F4F0E9' = '#0D1120'                                       # paper -> night (ic_supernova's own)
+    '#3F72AF' = '#9059FF'                                       # blue -> ultraviolet
+    '#D4574B' = '#FF4AA2'                                       # red -> magenta-pink
+    '#F4F0E9' = '#0A081C'                                       # paper -> space navy (ic_supernova's own)
     '@color/launcherIconBackground' = '@color/nebulaIconBackground'
 }
 

@@ -19,12 +19,12 @@
                     android:translateX="27"
                     android:translateY="27">
                     <path
-                        android:fillColor="#8B5CF6"
+                        android:fillColor="#9059FF"
                         android:pathData="M3,16h18v4h-18z M4,4h4v4h-4z M10,4h4v4h-4z M16,4h4v4h-4z" />
                     <group>
                         <clip-path android:pathData="M0,0H24V18.93L0,5.07Z" />
                         <path
-                            android:fillColor="#EC4899"
+                            android:fillColor="#FF4AA2"
                             android:pathData="M3,16h18v4h-18z M4,4h4v4h-4z M10,4h4v4h-4z M16,4h4v4h-4z" />
                     </group>
                 </group>

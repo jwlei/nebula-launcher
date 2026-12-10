@@ -19,13 +19,13 @@
                     android:translateX="27"
                     android:translateY="27">
                     <path
-                        android:fillColor="#8B5CF6"
+                        android:fillColor="#9059FF"
                         android:fillType="evenOdd"
                         android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zM11.1,11.9A2.1,2.1 0,1 1,12.9 11.9L13.5,15.8H10.5Z" />
                     <group>
                         <clip-path android:pathData="M0,0H24V18.93L0,5.07Z" />
                         <path
-                            android:fillColor="#EC4899"
+                            android:fillColor="#FF4AA2"
                             android:fillType="evenOdd"
                             android:pathData="M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4zM11.1,11.9A2.1,2.1 0,1 1,12.9 11.9L13.5,15.8H10.5Z" />
                     </group>
