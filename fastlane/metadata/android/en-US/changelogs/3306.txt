@@ -1,0 +1,5 @@
+Blur where you set everything else.
+
+- Background blur sliders on the Home, Dock, Folders, Search bar and Feed pages, under the opacity, live in the preview
+- The Style sheet has a Blur bar, and shows its sample on your wallpaper
+- The folder preview shows your wallpaper and two full rows
