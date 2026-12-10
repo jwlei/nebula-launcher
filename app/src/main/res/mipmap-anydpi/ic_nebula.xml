@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula's app icon, used in place of upstream's ic_launcher (which stays
+     as it is, so icon changes in Supernova merge without conflict). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/nebulaIconBackground" />
+    <foreground android:drawable="@drawable/ic_nebula_spiral" />
+    <monochrome android:drawable="@drawable/ic_nebula_spiral_mono" />
+</adaptive-icon>

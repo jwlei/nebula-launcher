@@ -90,9 +90,9 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@mipmap/ic_launcher"
+        android:icon="@mipmap/ic_nebula"
         android:label="@string/app_label"
-        android:roundIcon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_nebula"
         android:supportsRtl="true"
         android:theme="@style/Theme.Supernova">
 
@@ -205,7 +205,7 @@
             android:name=".ActionShortcutActivity"
             android:excludeFromRecents="true"
             android:exported="true"
-            android:icon="@mipmap/ic_launcher"
+            android:icon="@mipmap/ic_nebula"
             android:label="@string/action_shortcuts_label"
             android:theme="@style/Theme.Supernova.Transparent">
             <intent-filter>
@@ -240,7 +240,7 @@
             android:name=".SettingsLauncherAlias"
             android:targetActivity=".SettingsActivity"
             android:exported="false"
-            android:icon="@mipmap/ic_launcher_settings"
+            android:icon="@mipmap/ic_nebula_settings"
             android:label="@string/settings_launcher_label" />
 
         <!-- Android restoring the launcher's data (a new-phone transfer, a

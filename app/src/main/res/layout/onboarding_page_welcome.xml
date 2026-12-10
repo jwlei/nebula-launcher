@@ -22,7 +22,7 @@
             android:layout_width="120dp"
             android:layout_height="120dp"
             android:importantForAccessibility="no"
-            android:src="@drawable/ic_onboarding_logo" />
+            android:src="@drawable/ic_nebula_onboarding_logo" />
 
         <TextView
             android:layout_width="wrap_content"

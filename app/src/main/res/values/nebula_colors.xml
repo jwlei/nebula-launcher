@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula's own colours, in a file of their own so upstream merges into
+     colors.xml never touch them (NEBULA.md). -->
+<resources>
+    <!-- The app icons' background: the night sky around the spiral. -->
+    <color name="nebulaIconBackground">#0D1120</color>
+</resources>

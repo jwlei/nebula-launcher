@@ -34,6 +34,15 @@ class NebulaBrandingTest {
         assertEquals(listOf("com.jwlei.nebula.debug"), targetPackages("debug"))
     }
 
+    @Test
+    fun `the app and its settings entry wear Nebula's icon`() {
+        val manifest = File(src, "main/AndroidManifest.xml").readText()
+        val upstream = Regex("""@mipmap/ic_launcher\w*""").findAll(manifest).map { it.value }.toList()
+        assertTrue("Point these at @mipmap/ic_nebula*: $upstream", upstream.isEmpty())
+        val welcome = File(src, "main/res/layout/onboarding_page_welcome.xml").readText()
+        assertTrue("Welcome page shows Supernova's logo", "@drawable/ic_nebula_onboarding_logo" in welcome)
+    }
+
     private fun targetPackages(sourceSet: String): List<String> =
         Regex("""android:targetPackage="([^"]+)"""")
             .findAll(File(src, "$sourceSet/res/xml/shortcuts.xml").readText())
