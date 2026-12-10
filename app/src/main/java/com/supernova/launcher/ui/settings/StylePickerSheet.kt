@@ -76,6 +76,9 @@ object StylePickerSheet {
         val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
         val dialog = com.supernova.launcher.ui.Sheets.open(context)
         dialog.setContentView(binding.root)
+        // Nebula: blur, the sample on the wallpaper, the settings colour.
+        val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId)
+        backdrop.paintSheet(dialog)
 
         val prefs = viewModel.state.value.prefs
         val fallbackSeed = ThemeEngine.accentColor(context, prefs.accentColor)
@@ -141,6 +144,7 @@ object StylePickerSheet {
                 resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
                 context.dp(14).toFloat()
             )
+            backdrop.decorate()
             binding.stripText.setTextColor(resolved.text)
             stripDot.setColor(resolved.accent)
         }

@@ -55,6 +55,10 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private var kind: PreviewKind? = null
 
+    // Nebula: the surfaces drawing the blurred wallpaper (ui/backdrop), set
+    // to each slider frame's strength by tick().
+    private val blurs = mutableListOf<Pair<com.supernova.launcher.ui.backdrop.BackdropDrawable, SurfaceId>>()
+
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
     // the card's (SettingsActivity sizes the card around them).
@@ -133,6 +137,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         removeAllViews()
         // The pinned card reuses this view across pages.
         background = null
+        blurs.clear()
         iconViews.clear()
         labelViews.clear()
         slotViews.clear()
@@ -202,6 +207,22 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
             null -> Unit
         }
+        tickBlurs(prefs)
+    }
+
+    // Nebula: background as a surface that draws the blurred wallpaper
+    // under its colour, its strength following tick().
+    private fun blurred(background: Drawable, surface: SurfaceId): Drawable {
+        val plain = background as? GradientDrawable ?: return background
+        return com.supernova.launcher.ui.backdrop.BackdropDrawable.from(plain, surface).also { blurs += it to surface }
+    }
+
+    private fun tickBlurs(prefs: LauncherPrefs) {
+        blurs.forEach { (drawable, surface) ->
+            drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface)
+        }
+        (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.strength =
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
     }
 
     // The prefs the Home strip was last fitted for, refitted once the strip
@@ -364,6 +385,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
         folderCard?.elevation = if (prefs.folderShadow) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
+        // Nebula's folder padding, inside the card as on the real one.
+        val sides = dp(FOLDER_CARD_PAD_DP + prefs.folderPaddingH)
+        val ends = dp(FOLDER_CARD_PAD_DP + prefs.folderPaddingV)
+        folderCard?.setPadding(sides, ends, sides, ends)
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
             .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
@@ -604,6 +629,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
+        background = com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.HOME, clearToo = true).apply {
+            setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
+            blurs += this to SurfaceId.HOME
+        }
         val row = newRow()
         homeSampleApps(viewModel, homeColumns(prefs)).forEach { (app, icon) ->
             val column = iconColumn(icon, app.label, labelLines = 2)
@@ -725,7 +754,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV,
             dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
         )
-        dockBackground(prefs, resolved)?.let { drawable ->
+        dockBackground(prefs, resolved)?.let { plain ->
+            val drawable = blurred(plain, SurfaceId.DOCK)
             surfaceBg = drawable
             bar.background = drawable
         }
@@ -909,11 +939,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         val density = resources.displayMetrics.density
         val style = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER)
         val radiiPx = resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } }
-        val background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
+        val background = blurred(com.supernova.launcher.ui.theme.SurfaceShapes.background(
             resolved.surface,
             radiiPx,
             (style.cornerRadii?.firstOrNull() ?: DEFAULT_FOLDER_RADIUS_DP) * density
-        )
+        ), SurfaceId.FOLDER)
         folderCardBg = background
 
         val card = LinearLayout(context).apply {
@@ -934,7 +964,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns
-        val apps = sampleApps(viewModel, columns)
+        val apps = sampleApps(viewModel, columns * 2)
         repeat(2) { rowIndex ->
             val cells = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL

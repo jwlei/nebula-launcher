@@ -277,10 +277,14 @@ object Pref {
     // Nebula: room inside the open folder's card, as the drawer's padding.
     val folderPaddingH = int("folder_padding_h", 0..DESKTOP_PADDING_MAX)
     val folderPaddingV = int("folder_padding_v", 0..DESKTOP_PADDING_MAX)
-    // Nebula: the surfaces that blur the wallpaper behind them, by
-    // SurfaceId name, and how strongly (ui/backdrop).
-    val backdropBlur = textSet("backdrop_blur")
-    val backdropBlurStrength = int("backdrop_blur_strength", 0..BG_BLUR_MAX)
+    // Nebula: how strongly each surface blurs the wallpaper behind it,
+    // 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
+    val homeBgBlur = int("home_bg_blur", 0..BG_BLUR_MAX)
+    val dockBgBlur = int("dock_bg_blur", 0..BG_BLUR_MAX)
+    val folderBgBlur = int("folder_bg_blur", 0..BG_BLUR_MAX)
+    val popupBgBlur = int("popup_bg_blur", 0..BG_BLUR_MAX)
+    val searchBarBgBlur = int("search_bar_bg_blur", 0..BG_BLUR_MAX)
+    val cardsBgBlur = int("cards_bg_blur", 0..BG_BLUR_MAX)
     val folderScroll = choice("folder_scroll", FolderScroll.entries)
     val folderIconShape = text("folder_icon_shape")
     val folderIconOutline = bool("folder_icon_outline")

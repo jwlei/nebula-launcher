@@ -8,6 +8,7 @@ import androidx.core.graphics.scale
 import com.supernova.launcher.runLogged
 import java.io.File
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 // Nebula: the wallpaper's picture on disk, so a restart needn't take it
 // again (and blink): the small capture as a PNG in the app's own files, and
@@ -21,6 +22,9 @@ object BackdropStore {
     private const val KEY_WIDTH = "width"
     private const val KEY_HEIGHT = "height"
     private const val QUALITY = 100
+    private const val BLUR_SCALE = 4
+    private const val MAX_RADIUS_DP = 48
+    private const val PERCENT = 100
 
     // Saving and the screenshot's shrinking, off the main thread.
     val worker = Executors.newSingleThreadExecutor()
@@ -30,6 +34,19 @@ object BackdropStore {
         val image = file?.let { runLogged("read the backdrop") { BitmapFactory.decodeFile(it.path) }.getOrNull() }
         val store = context.getSharedPreferences(STORE, Context.MODE_PRIVATE)
         return image?.let { Saved(it, store.getInt(KEY_WIDTH, 0), store.getInt(KEY_HEIGHT, 0)) }
+    }
+
+    // source (the capture) blurred at strength 0-100: shrunk by a further
+    // BLUR_SCALE first, as a blur needs no detail and the small image draws
+    // smooth when stretched. Strength 100 is a blur MAX_RADIUS_DP wide.
+    fun blurred(source: Bitmap, strength: Int, density: Float): Bitmap {
+        val width = (source.width / BLUR_SCALE).coerceAtLeast(1)
+        val height = (source.height / BLUR_SCALE).coerceAtLeast(1)
+        val small = source.scale(width, height)
+        val radiusPx = density * MAX_RADIUS_DP * strength / PERCENT
+        val radius = (radiusPx / (Backdrop.CAPTURE_SCALE * BLUR_SCALE)).roundToInt()
+        val pixels = IntArray(width * height).also { small.getPixels(it, 0, width, 0, 0, width, height) }
+        return Bitmap.createBitmap(BoxBlur.blur(pixels, width, radius), width, height, Bitmap.Config.ARGB_8888)
     }
 
     // A screenshot, out of graphics memory and down to 1/CAPTURE_SCALE.

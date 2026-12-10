@@ -469,6 +469,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.showScrims, it) },
                     subtitle = R.string.show_scrims_summary
                 ),
+                BackdropSettings.slider(context, viewModel, SurfaceId.HOME),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
                     get = { it.autoAddApps },
@@ -662,6 +663,8 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BackdropSettings.slider(context, viewModel, SurfaceId.DOCK)
+                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
                     min = 0, max = 24,
@@ -1244,6 +1247,7 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(alpha = v / 100f) } }
                 ).waitsOnDesktopBar(),
+                BackdropSettings.slider(context, viewModel, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 rows.choice(
                     R.string.icon_glass, IconGlass.entries,
                     { IconGlass.fromName(SearchBarPrefs.desktopBar(it).glass) },
@@ -1437,6 +1441,10 @@ object SettingsCatalogue {
                         R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
+                add(
+                    BackdropSettings.slider(context, viewModel, SurfaceId.CARDS, R.string.backdrop_cards)
+                        .waitsOn(R.string.feed_enabled, feedOff)
+                )
             }
         ),
         SettingsSection(
@@ -1482,7 +1490,8 @@ object SettingsCatalogue {
                     step = 2,
                     get = { it.folderPaddingH },
                     set = { viewModel.set(Pref.folderPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(folderPaddingH = v) }
                 ),
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
@@ -1490,7 +1499,8 @@ object SettingsCatalogue {
                     step = 2,
                     get = { it.folderPaddingV },
                     set = { viewModel.set(Pref.folderPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(folderPaddingV = v) }
                 ),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
@@ -1563,6 +1573,7 @@ object SettingsCatalogue {
                         )
                     }
                 ),
+                BackdropSettings.slider(context, viewModel, SurfaceId.FOLDER),
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -2149,7 +2160,7 @@ object SettingsCatalogue {
                 { actions.openStylePicker(SurfaceId.DRAWER_SEARCH_BAR) }
             ),
             SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) })
-        ) + BackdropSettings.items(context, viewModel, actions)
+        )
     )
     }
 

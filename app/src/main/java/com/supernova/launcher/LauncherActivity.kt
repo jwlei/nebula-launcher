@@ -2102,7 +2102,7 @@ class LauncherActivity :
                     )
                     applySystemChrome(state.prefs)
                     feed.onPrefs(state.prefs)
-                    com.supernova.launcher.ui.backdrop.Backdrop.update(this@LauncherActivity, state.prefs)
+                    com.supernova.launcher.ui.backdrop.Backdrop.update(state.prefs)
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -2813,6 +2813,8 @@ class LauncherActivity :
             com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.HOME).surface
         )
+        com.supernova.launcher.ui.backdrop.Backdrop
+            .apply(binding.root, com.supernova.launcher.ui.theme.SurfaceId.HOME)
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
         binding.dockBar.background = when (prefs.dockBgStyle) {

@@ -394,10 +394,14 @@ data class LauncherPrefs(
     // the top and bottom, as the drawer's padding (0 = the card as it was).
     val folderPaddingH: Int = 0,
     val folderPaddingV: Int = 0,
-    // Nebula: the surfaces (SurfaceId names) that draw the wallpaper blurred
-    // behind them, and the blur's strength, 0-100 (ui/backdrop).
-    val backdropBlur: Set<String> = emptySet(),
-    val backdropBlurStrength: Int = 60,
+    // Nebula: how strongly each surface draws the wallpaper blurred behind
+    // it, 0-100, 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
+    val homeBgBlur: Int = 0,
+    val dockBgBlur: Int = 0,
+    val folderBgBlur: Int = 0,
+    val popupBgBlur: Int = 0,
+    val searchBarBgBlur: Int = 0,
+    val cardsBgBlur: Int = 0,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,
