@@ -1150,20 +1150,21 @@ class LauncherActivity :
         Log.i("Supernova", "startup_ms=${SystemClock.elapsedRealtime() - launchStartMs}")
     }
 
-    // Every press, before it reaches a view.
-    private fun onAnyTouchDown() {
-        // A press on the home screen: a home press after it is the user's
-        // own, not the close of an unlock prompt that just went (#135).
-        privateSpaceCard.prompt.onHomeTouched()
-        // A drawer tab still settling lands first, so the press reaches the
-        // tab that shows.
-        if (::drawer.isInitialized) drawer.onTouchDown()
+    // First of all: a drawer tab swipe still settling holds the touch until
+    // it lands, then plays it back through here (DrawerController.holdTouch).
+    // Then the page swipe guard, ahead of every route: it has to see each
+    // stream's lift. True while the drawer holds it.
+    private fun holdOrGuardTouch(ev: MotionEvent): Boolean {
+        if (::drawer.isInitialized && drawer.holdTouch(ev, ::dispatchTouchEvent)) return true
+        if (::binding.isInitialized) pageSwipeGuard.onTouch(ev)
+        return false
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        // Ahead of every route below: it has to see each stream's lift.
-        if (::binding.isInitialized) pageSwipeGuard.onTouch(ev)
-        if (ev.actionMasked == MotionEvent.ACTION_DOWN) onAnyTouchDown()
+        if (holdOrGuardTouch(ev)) return true
+        // A press on the home screen: a home press after it is the user's
+        // own, not the close of an unlock prompt that just went (#135).
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) privateSpaceCard.prompt.onHomeTouched()
         if (::pageDrag.isInitialized && pageDrag.isActive) {
             pageDrag.onTouch(ev)
             return true
