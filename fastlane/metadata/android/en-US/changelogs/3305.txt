@@ -1,0 +1,6 @@
+Blur, a new icon and folder padding.
+
+- Blur behind the dock, folders, drawer, menus, search bar and feed cards (Style > Blur; needs the accessibility service)
+- A new Nebula icon, and action icons to match
+- Folders get horizontal and vertical padding
+- Search by index has buttons back to the app drawer and to the letters
