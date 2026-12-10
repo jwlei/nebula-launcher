@@ -13,6 +13,7 @@ conflict on the next merge.
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
 | External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | `res/mipmap-anydpi`, `res/drawable`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
+| Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
 | Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
