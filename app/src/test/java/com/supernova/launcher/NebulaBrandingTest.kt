@@ -1,0 +1,42 @@
+package com.supernova.launcher
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// Nebula's identity on top of upstream Supernova (NEBULA.md). An upstream
+// merge can bring "Supernova" back in new or changed text, or a static
+// shortcut pointing at the official app: this fails until
+// nebula/rebrand-strings.ps1 has been run or the shortcut fixed.
+class NebulaBrandingTest {
+
+    private val src = listOf(File("src"), File("app/src")).first { it.isDirectory }
+
+    @Test
+    fun `no text shows the Supernova name`() {
+        val word = Regex("""(?:(?<=\\n)|(?<![/\w]))Supernova(?!\w)""")
+        val left = listOf("main", "debug")
+            .flatMap { File(src, "$it/res").listFiles { f -> f.name.startsWith("values") }.orEmpty().toList() }
+            .map { File(it, "strings.xml") }
+            .filter { it.isFile }
+            .flatMap { file ->
+                file.readLines().withIndex()
+                    .filter { (_, line) -> word.containsMatchIn(line) }
+                    .map { (i, _) -> file.relativeTo(src).path + ":" + (i + 1) }
+            }
+        assertTrue("Run nebula/rebrand-strings.ps1: $left", left.isEmpty())
+    }
+
+    @Test
+    fun `static shortcuts open Nebula, not Supernova`() {
+        assertEquals(listOf("com.jwlei.nebula"), targetPackages("main"))
+        assertEquals(listOf("com.jwlei.nebula.debug"), targetPackages("debug"))
+    }
+
+    private fun targetPackages(sourceSet: String): List<String> =
+        Regex("""android:targetPackage="([^"]+)"""")
+            .findAll(File(src, "$sourceSet/res/xml/shortcuts.xml").readText())
+            .map { it.groupValues[1] }
+            .toList()
+}

@@ -25,11 +25,16 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.supernova.launcher"
+        // Nebula: its own app beside the official Supernova. Only the
+        // installed identity changes; the code namespace stays
+        // com.supernova.launcher so upstream merges apply cleanly (NEBULA.md).
+        applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
         versionCode = 33
         versionName = "v0.3.3"
+        // Marks the build as Nebula's; the version follows upstream's.
+        versionNameSuffix = "-nebula"
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"

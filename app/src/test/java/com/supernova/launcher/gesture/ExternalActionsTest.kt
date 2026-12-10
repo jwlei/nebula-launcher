@@ -13,7 +13,7 @@ class ExternalActionsTest {
     fun `open search action opens search`() {
         assertEquals(
             GestureBinding(GestureAction.OPEN_SEARCH),
-            ExternalActions.binding("com.supernova.launcher.action.OPEN_SEARCH", null)
+            ExternalActions.binding("com.jwlei.nebula.action.OPEN_SEARCH", null)
         )
     }
 

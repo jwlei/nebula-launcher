@@ -12,7 +12,9 @@ package com.supernova.launcher.gesture
 // LauncherActivity lists the same actions (ExternalActionsTest checks).
 object ExternalActions {
 
-    const val PREFIX = "com.supernova.launcher.action."
+    // Nebula's own prefix, so an intent meant for the official Supernova
+    // never reaches Nebula beside it (or the other way round).
+    const val PREFIX = "com.jwlei.nebula.action."
 
     // Text to open search with. SearchManager.QUERY's key, the one Tasker
     // and gesture apps already offer for a search intent.

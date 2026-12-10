@@ -185,12 +185,12 @@
             <!-- Launcher actions other apps can start (gesture apps, Tasker,
                  the shortcuts below): ExternalActions.offered, one each. -->
             <intent-filter>
-                <action android:name="com.supernova.launcher.action.OPEN_SEARCH" />
-                <action android:name="com.supernova.launcher.action.OPEN_DRAWER" />
-                <action android:name="com.supernova.launcher.action.OPEN_FEED" />
-                <action android:name="com.supernova.launcher.action.EXPAND_NOTIFICATIONS" />
-                <action android:name="com.supernova.launcher.action.DEFAULT_PAGE" />
-                <action android:name="com.supernova.launcher.action.DESKTOP_PREVIEWS" />
+                <action android:name="com.jwlei.nebula.action.OPEN_SEARCH" />
+                <action android:name="com.jwlei.nebula.action.OPEN_DRAWER" />
+                <action android:name="com.jwlei.nebula.action.OPEN_FEED" />
+                <action android:name="com.jwlei.nebula.action.EXPAND_NOTIFICATIONS" />
+                <action android:name="com.jwlei.nebula.action.DEFAULT_PAGE" />
+                <action android:name="com.jwlei.nebula.action.DESKTOP_PREVIEWS" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
             <meta-data

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- src/main's shortcuts.xml for the debug build: a static shortcut names
-     its package outright, and the debug build's is com.supernova.launcher.debug
+     its package outright, and the debug build's is com.jwlei.nebula.debug
      (applicationIdSuffix). Keep the two in step. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
@@ -9,8 +9,8 @@
         android:shortcutId="search"
         android:shortcutShortLabel="@string/action_open_search">
         <intent
-            android:action="com.supernova.launcher.action.OPEN_SEARCH"
+            android:action="com.jwlei.nebula.action.OPEN_SEARCH"
             android:targetClass="com.supernova.launcher.LauncherActivity"
-            android:targetPackage="com.supernova.launcher.debug" />
+            android:targetPackage="com.jwlei.nebula.debug" />
     </shortcut>
 </shortcuts>
