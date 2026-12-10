@@ -88,6 +88,14 @@ internal class TabSwipeDrag(
     private var tracker: VelocityTracker? = null
     private var settle: ValueAnimator? = null
 
+    // The list's settle after a lift, while it runs. A press then ends it
+    // at once (DrawerController.onTouchDown): a landing lands, a spring back
+    // is back in place. Until it ends the list sits a whole width over and
+    // the neighbouring tab under the finger is only a picture of it
+    // (onOffset), so a tap, a scroll or the next swipe there went nowhere
+    // for the settle's slow tail, after the tab already looked in place.
+    val runningSettle: ValueAnimator? get() = settle
+
     override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {

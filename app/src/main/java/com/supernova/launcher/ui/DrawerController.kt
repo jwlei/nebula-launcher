@@ -208,6 +208,14 @@ class DrawerController(
     private var keyboardHeight = 0
     private var searchRowLifted = false
 
+    private var tabSwipe: TabSwipeDrag? = null
+
+    // Every press on the screen, before it reaches a view: a tab still
+    // settling lands first (TabSwipeDrag.runningSettle).
+    fun onTouchDown() {
+        tabSwipe?.runningSettle?.end()
+    }
+
     private fun tabSwipeable(): Boolean =
         currentStyle != DrawerStyle.PAGED_GRID &&
             !viewModel.state.value.prefs.drawerTabsNoSwipe &&
@@ -267,7 +275,7 @@ class DrawerController(
                         behavior.state = BottomSheetBehavior.STATE_EXPANDED
                     }
                 }
-            )
+            ).also { tabSwipe = it }
         )
     }
 
