@@ -1,0 +1,4 @@
+Launcher action icons in Nebula's colours.
+
+- Action icons are violet and pink on night blue, to match Nebula's icon
+- The widget picker's Nebula row shows Nebula's icon
