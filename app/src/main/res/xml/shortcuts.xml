@@ -17,6 +17,16 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_action_index_search"
+        android:shortcutId="index_search"
+        android:shortcutShortLabel="@string/action_index_search">
+        <intent
+            android:action="com.jwlei.nebula.action.INDEX_SEARCH"
+            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetPackage="com.jwlei.nebula" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/ic_action_drawer"
         android:shortcutId="drawer"
         android:shortcutShortLabel="@string/action_open_drawer">

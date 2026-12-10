@@ -223,6 +223,7 @@ class LauncherActivity :
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
                 )
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
+                override fun showIndexSearch() = indexSearch.show()
                 override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
                 override fun launchShortcut(packageName: String, shortcutId: String, userSerial: Long) =
                     this@LauncherActivity.launchShortcut(packageName, shortcutId, userSerial)
@@ -233,6 +234,24 @@ class LauncherActivity :
                 override fun showDesktopPreviews() = desktopPreviews.show()
                 override fun openFeed() = feed.open()
                 override fun openPrivateSpace(anchor: View?) = privateSpaceCard.open(anchor)
+            }
+        )
+    }
+
+    // Nebula's Search by index (INDEX_SEARCH): a dialog of its own, which a
+    // Home press closes as it does any other (OpenDialogs).
+    private val indexSearch by lazy {
+        com.supernova.launcher.ui.IndexSearchDialog(
+            this,
+            object : com.supernova.launcher.ui.IndexSearchDialog.Host {
+                override fun prefs() = viewModel.state.value.prefs
+                override fun apps() = viewModel.visibleApps()
+                override fun icon(app: LaunchableApp) = com.supernova.launcher.ui.PausedIcon.of(
+                    viewModel.appCatalog().iconFor(app), viewModel.state.value, app.userSerial, app.packageName
+                )
+                override fun launch(view: View, app: LaunchableApp) = this@LauncherActivity.launchApp(app, view)
+                override fun openSearch() = search.open()
+                override fun dockTop(): Int? = dockTopOnScreen()
             }
         )
     }

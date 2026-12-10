@@ -34,6 +34,7 @@ object ActionShortcut {
     val choices: List<GestureAction> = listOf(
         GestureAction.OPEN_DRAWER,
         GestureAction.OPEN_SEARCH,
+        GestureAction.INDEX_SEARCH,
         GestureAction.EXPAND_NOTIFICATIONS,
         GestureAction.QUICK_SETTINGS,
         GestureAction.RECENTS,

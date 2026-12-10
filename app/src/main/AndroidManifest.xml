@@ -186,6 +186,7 @@
                  the shortcuts below): ExternalActions.offered, one each. -->
             <intent-filter>
                 <action android:name="com.jwlei.nebula.action.OPEN_SEARCH" />
+                <action android:name="com.jwlei.nebula.action.INDEX_SEARCH" />
                 <action android:name="com.jwlei.nebula.action.OPEN_DRAWER" />
                 <action android:name="com.jwlei.nebula.action.OPEN_FEED" />
                 <action android:name="com.jwlei.nebula.action.EXPAND_NOTIFICATIONS" />

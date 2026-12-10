@@ -22,6 +22,7 @@ object ExternalActions {
 
     val offered: List<GestureAction> = listOf(
         GestureAction.OPEN_SEARCH,
+        GestureAction.INDEX_SEARCH,
         GestureAction.OPEN_DRAWER,
         GestureAction.OPEN_FEED,
         GestureAction.EXPAND_NOTIFICATIONS,

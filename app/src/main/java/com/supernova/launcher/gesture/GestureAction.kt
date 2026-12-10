@@ -32,6 +32,8 @@ enum class GestureAction {
     LOCK_SCREEN,
     DEFAULT_PAGE,
     OPEN_SEARCH,
+    // Nebula: the apps by first letter, a tile for each (IndexSearchDialog).
+    INDEX_SEARCH,
     RECENTS,
     QUICK_SETTINGS,
     ASSISTANT,
