@@ -14,7 +14,7 @@ conflict on the next merge.
 | External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | `res/mipmap-anydpi`, `res/drawable`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
-| Search by index: the `INDEX_SEARCH` action, its dialog and grouping | `ui/IndexSearchDialog.kt`, `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity` |
+| Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity` |
 | Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 

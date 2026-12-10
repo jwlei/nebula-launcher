@@ -210,6 +210,43 @@ class DrawerController(
 
     private var tabSwipe: TabSwipeDrag? = null
 
+    // Nebula's Search by index, in place of the list as search results are
+    // (showSearchResults): the tab bar, the top row and the fast scroller go
+    // with the list. Typing leaves it for the results; Back goes from a
+    // letter to the tiles (clearQuery), and the drawer closing ends it.
+    private var indexShowing = false
+    private val indexPanel by lazy {
+        IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
+            override fun prefs() = viewModel.state.value.prefs
+            override fun apps() = viewModel.visibleApps()
+            override fun icon(app: LaunchableApp) = decorateIcon(viewModel.appCatalog().iconFor(app), app)
+            override fun launch(view: View, app: LaunchableApp) = onAppClick(view, app)
+            override fun search() {
+                binding.drawerSearch.requestFocus()
+                showKeyboard()
+            }
+            override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
+            override fun appColumns() = columnCount(prefs())
+            override fun bottomInset() = barInsets.bottom
+        })
+    }
+
+    fun showIndexSearch() = showIndex(true)
+
+    private fun showIndex(show: Boolean) {
+        if (show == indexShowing) return
+        indexShowing = show
+        showSearchResults(show)
+        if (show) {
+            binding.drawerSearchResults.visibility = View.GONE
+            indexPanel.show()
+        } else {
+            indexPanel.hide()
+        }
+        updateFrequentRow()
+        updateFastScrollerVisibility()
+    }
+
     // A press while a tab swipe settles (TabSwipeDrag.settle): the settle is
     // hurried and the press held until the list has landed, then played back
     // through the window, so it reaches the tab that shows. The next swipe
@@ -1060,6 +1097,7 @@ class DrawerController(
         binding.drawerSearch.doAfterTextChanged { text ->
             if (suppressFilterEvents) return@doAfterTextChanged
             val query = text?.toString().orEmpty()
+            if (query.isNotBlank()) showIndex(false)
             val external = externalSearch
             if (external != null) {
                 showSearchResults(query.isNotBlank())
@@ -1697,6 +1735,10 @@ class DrawerController(
 
     // Back with a query in the field: the query goes, and its watcher
     // brings the full list back. True when there was one.
+    // Back in the open drawer: a letter of Search by index goes back to its
+    // tiles, else a typed query is cleared; false when the drawer should close.
+    fun back(): Boolean = (indexShowing && indexPanel.back()) || clearQuery()
+
     fun clearQuery(): Boolean {
         if (binding.drawerSearch.text.isNullOrEmpty()) return false
         binding.drawerSearch.text?.clear()
@@ -1708,6 +1750,7 @@ class DrawerController(
     // Clears the query once the sheet is off screen, so the next open starts
     // on the full list.
     private fun resetSearch() {
+        showIndex(false)
         // The All tab's hidden-apps peek ends with the drawer, as a query does.
         showHiddenApps(false)
         // Only the drawer's own keyboard. The window has one IME, and when
@@ -2327,7 +2370,7 @@ class DrawerController(
 
     private fun updateFrequentRow() {
         val prefs = viewModel.state.value.prefs
-        val searching = !binding.drawerSearch.text.isNullOrBlank()
+        val searching = !binding.drawerSearch.text.isNullOrBlank() || indexShowing
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
             setFrequentRowVisible(prefs, false, list = !searching)
             return
@@ -2908,7 +2951,7 @@ class DrawerController(
     private fun updateFastScrollerVisibility() {
         val prefs = viewModel.state.value.prefs
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        val show = prefs.drawerFastScroller && searchEmpty &&
+        val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
         binding.drawerFastScroller.visibility = if (show) View.VISIBLE else View.GONE
