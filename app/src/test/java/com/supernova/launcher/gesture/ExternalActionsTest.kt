@@ -69,6 +69,19 @@ class ExternalActionsTest {
         assertEquals(ExternalActions.offered.map(ExternalActions::intentAction).sorted(), declared)
     }
 
+    @Test
+    fun `app shortcuts offer exactly the offered actions, in main and debug`() {
+        val src = listOf(File("src"), File("app/src")).first { it.isDirectory }
+        for (sourceSet in listOf("main", "debug")) {
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(File(src, "$sourceSet/res/xml/shortcuts.xml"))
+            val intents = doc.getElementsByTagName("intent")
+            val declared = (0 until intents.length)
+                .map { (intents.item(it) as Element).getAttributeNS(ANDROID_NS, "action") }
+            assertEquals(sourceSet, ExternalActions.offered.map(ExternalActions::intentAction), declared)
+        }
+    }
+
     private companion object {
         const val ANDROID_NS = "http://schemas.android.com/apk/res/android"
     }

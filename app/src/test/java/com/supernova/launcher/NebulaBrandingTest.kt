@@ -47,5 +47,6 @@ class NebulaBrandingTest {
         Regex("""android:targetPackage="([^"]+)"""")
             .findAll(File(src, "$sourceSet/res/xml/shortcuts.xml").readText())
             .map { it.groupValues[1] }
+            .distinct()
             .toList()
 }
