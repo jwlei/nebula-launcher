@@ -1,0 +1,5 @@
+Search by index moves into the app drawer, and quick tab swipes run smooth.
+
+- Search by index opens in the app drawer, in place of its list, not over the home screen's icons
+- Back goes from a letter to its tiles, then closes the drawer; typing switches to search
+- Quick drawer tab swipes in a row no longer jitter: the next swipe takes over as the last one finishes
