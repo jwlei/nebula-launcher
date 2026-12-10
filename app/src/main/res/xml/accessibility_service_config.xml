@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Global actions only (lock, recents, quick settings): no events, no
-     window content, no gestures. -->
+<!-- Global actions (lock, recents, quick settings), and, for Nebula's blur,
+     a screenshot taken with the launcher hidden: the wallpaper's picture
+     (ui/backdrop). No events, no window content, no gestures. -->
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:canPerformGestures="false"
     android:canRetrieveWindowContent="false"
+    android:canTakeScreenshot="true"
     android:isAccessibilityTool="false"
-    android:description="@string/accessibility_description"
+    android:description="@string/nebula_accessibility_description"
     tools:ignore="UnusedAttribute" />

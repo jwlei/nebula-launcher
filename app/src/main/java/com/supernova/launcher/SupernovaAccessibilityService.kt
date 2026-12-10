@@ -44,6 +44,9 @@ class SupernovaAccessibilityService : AccessibilityService() {
 
         fun showQuickSettings(): Boolean = perform(GLOBAL_ACTION_QUICK_SETTINGS)
 
+        // Nebula: the connected service, for the wallpaper's picture (ui/backdrop).
+        fun service(): AccessibilityService? = instance
+
         private fun perform(action: Int): Boolean {
             val service = instance ?: return false
             return service.performGlobalAction(action)

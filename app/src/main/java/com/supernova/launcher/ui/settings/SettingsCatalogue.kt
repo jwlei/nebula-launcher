@@ -2149,7 +2149,7 @@ object SettingsCatalogue {
                 { actions.openStylePicker(SurfaceId.DRAWER_SEARCH_BAR) }
             ),
             SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) })
-        )
+        ) + BackdropSettings.items(context, viewModel, actions)
     )
     }
 

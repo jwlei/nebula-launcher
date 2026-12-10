@@ -30,7 +30,9 @@ class SearchBarView @JvmOverloads constructor(
     // intents from inside the dialog.
     var interactive = true
 
-    private val pill = GradientDrawable()
+    // Nebula: a GradientDrawable that can draw the blurred wallpaper (ui/backdrop).
+    private val pill: GradientDrawable =
+        com.supernova.launcher.ui.backdrop.BackdropDrawable(com.supernova.launcher.ui.theme.SurfaceId.SEARCH_BAR)
     private val searchIcon = ImageView(context)
     private val hint = TextView(context)
     // Rebuilt from the config's chip list on every style change; the date

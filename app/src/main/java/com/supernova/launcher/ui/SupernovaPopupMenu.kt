@@ -158,6 +158,7 @@ class SupernovaPopupMenu(
                     context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
                 )
                 clipToOutline = true
+                com.supernova.launcher.ui.backdrop.Backdrop.apply(this, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
             }
         }
     }

@@ -113,7 +113,7 @@ object PermissionPrompts {
     fun explainAccessibility(activity: Activity) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.accessibility_needed_title)
-            .setMessage(R.string.accessibility_needed_message)
+            .setMessage(R.string.nebula_accessibility_needed_message)
             .setPositiveButton(R.string.accessibility_agree) { _, _ -> openAccessibilitySettings(activity) }
             .setNegativeButton(R.string.accessibility_decline, null)
             .show()

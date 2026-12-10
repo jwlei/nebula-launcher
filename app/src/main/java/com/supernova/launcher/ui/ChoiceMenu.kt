@@ -123,6 +123,7 @@ object ChoiceMenu {
                 context.dp(CORNER_DP).toFloat()
             )
             clipToOutline = true
+            com.supernova.launcher.ui.backdrop.Backdrop.apply(this, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
         }
 
         // The card carries the background, the rounded outline and the lift,

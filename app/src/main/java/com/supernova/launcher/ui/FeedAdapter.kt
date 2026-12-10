@@ -139,6 +139,7 @@ class FeedAdapter(
 
     private fun tintCard(view: View) {
         (view.background?.mutate() as? GradientDrawable)?.setColor(cardColor)
+        com.supernova.launcher.ui.backdrop.Backdrop.apply(view, com.supernova.launcher.ui.theme.SurfaceId.CARDS)
     }
 
     private inner class MediaHolder(private val binding: ItemFeedMediaBinding) :

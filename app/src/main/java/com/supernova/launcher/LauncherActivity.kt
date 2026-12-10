@@ -242,6 +242,18 @@ class LauncherActivity :
         )
     }
 
+    private fun homeIsClear(): Boolean =
+        !drawer.isVisible && !search.isOpen && !feed.isOpen && !desktopPreviews.isShowing &&
+            activeFolderPopup == null && drag.activeItemPopup == null && homeMenuDialog == null &&
+            !(::editMode.isInitialized && editMode.isOpen)
+
+    // Nebula: the wallpaper's picture for blur (ui/backdrop), taken when it
+    // is missing or old and the home screen is clear. It follows this
+    // activity's lifecycle, which holds it.
+    init {
+        com.supernova.launcher.ui.backdrop.BackdropCapture(this, ::homeIsClear)
+    }
+
     // The Private space action's card (#75), a folder card of the space's
     // apps over the home screen.
     private val privateSpaceCard by lazy {
@@ -252,10 +264,7 @@ class LauncherActivity :
 
                 override fun dockTopOnScreen(): Int? = this@LauncherActivity.dockTopOnScreen()
 
-                override fun homeIsClear(): Boolean =
-                    !drawer.isVisible && !search.isOpen && !feed.isOpen && !desktopPreviews.isShowing &&
-                        activeFolderPopup == null && drag.activeItemPopup == null && homeMenuDialog == null &&
-                        !(::editMode.isInitialized && editMode.isOpen)
+                override fun homeIsClear(): Boolean = this@LauncherActivity.homeIsClear()
 
                 override fun closeOtherCards() {
                     activeFolderPopup?.dismiss()
@@ -2093,6 +2102,7 @@ class LauncherActivity :
                     )
                     applySystemChrome(state.prefs)
                     feed.onPrefs(state.prefs)
+                    com.supernova.launcher.ui.backdrop.Backdrop.update(this@LauncherActivity, state.prefs)
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -2812,6 +2822,8 @@ class LauncherActivity :
             )
             DockBgStyle.SQUARE -> dockBackgroundDrawable(resolvedDock, 0f, dockBehindNav || dockFullBleed)
         }
+        com.supernova.launcher.ui.backdrop.Backdrop
+            .apply(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK)
     }
 
     private fun dockBackgroundDrawable(

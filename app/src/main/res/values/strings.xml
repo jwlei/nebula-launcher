@@ -444,6 +444,18 @@
     <string name="action_index_search">Search by index</string>
     <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
+    <string name="backdrop_group">Blur</string>
+    <string name="backdrop_dock">Blur behind the dock</string>
+    <string name="backdrop_folder">Blur behind folders</string>
+    <string name="backdrop_drawer">Blur behind the app drawer</string>
+    <string name="backdrop_popup">Blur behind menus</string>
+    <string name="backdrop_search_bar">Blur behind the search bar</string>
+    <string name="backdrop_cards">Blur behind feed cards</string>
+    <string name="backdrop_strength">Blur strength</string>
+    <string name="backdrop_needs_service">Blur needs the accessibility service</string>
+    <string name="backdrop_needs_service_summary">Nebula takes a picture of your wallpaper through it, with its own icons hidden for a moment, so the screen blinks once each time the wallpaper changes.</string>
+    <string name="nebula_accessibility_needed_message">Nebula uses Android\'s Accessibility API to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them, and, if you turn on blur, to take a picture of your wallpaper.\n\nFor that picture Nebula hides its own icons for a moment, so it holds only the wallpaper and the status and navigation bars. It is kept on this phone, small and blurred, and used only to draw blur behind the dock, folders and menus. Apart from that picture, Nebula does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
+    <string name="nebula_accessibility_description">Lets Nebula lock the screen, open Recent apps and open Quick settings from your gestures, and take a picture of your wallpaper for blur. Apart from that picture it does not read the screen, and it collects no data. Optional.</string>
     <!-- Other apps' shortcut pickers list this, and title the list of
          launcher actions with it (ActionShortcutActivity). -->
     <string name="action_shortcuts_label">Nebula actions</string>

@@ -195,6 +195,7 @@ class CardViewBinder(
         val framed = card.showFrame
         (binding.root.background?.mutate() as? GradientDrawable)
             ?.setColor(if (framed) cardColor else Color.TRANSPARENT)
+        com.supernova.launcher.ui.backdrop.Backdrop.apply(binding.root, com.supernova.launcher.ui.theme.SurfaceId.CARDS)
         val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_md) else 0
         binding.root.setPadding(pad, pad, pad, pad)
         val name = card.name.trim().takeIf { framed && it.isNotEmpty() }

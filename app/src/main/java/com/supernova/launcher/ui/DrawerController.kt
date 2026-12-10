@@ -2916,6 +2916,7 @@ class DrawerController(
             bubbleText = context.getColor(R.color.onAccent)
         )
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        com.supernova.launcher.ui.backdrop.Backdrop.apply(binding.drawerSheet, SurfaceId.DRAWER)
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
