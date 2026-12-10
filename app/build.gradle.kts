@@ -20,6 +20,11 @@ val keystoreProperties = Properties().apply {
         ?.inputStream()?.use(::load)
 }
 
+// Nebula's release number on the upstream version: nebula/release.properties.
+val nebulaRevision = Properties().apply {
+    rootProject.file("nebula/release.properties").inputStream().use(::load)
+}.getProperty("revision").toInt()
+
 android {
     namespace = "com.supernova.launcher"
     compileSdk = 37
@@ -33,8 +38,11 @@ android {
         targetSdk = 36
         versionCode = 33
         versionName = "v0.3.3"
-        // Marks the build as Nebula's; the version follows upstream's.
-        versionNameSuffix = "-nebula"
+        // Marks the build as Nebula's; the version follows upstream's, with
+        // Nebula's own release number on it, so a second Nebula release on
+        // one upstream version still updates the first (NEBULA.md).
+        versionCode = versionCode!! * 100 + nebulaRevision
+        versionNameSuffix = "-nebula" + if (nebulaRevision > 0) ".$nebulaRevision" else ""
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"

@@ -12,13 +12,17 @@ conflict on the next merge.
 | App id `com.jwlei.nebula` (debug: `com.jwlei.nebula.debug`), version suffix `-nebula` | `app/build.gradle.kts` |
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
 | External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
+| The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | `res/mipmap-anydpi`, `res/drawable`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
+| Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
 The code namespace stays `com.supernova.launcher` on purpose. Renaming it
 would change the package line and imports of every source file, and then
 nearly every upstream commit would conflict. Users never see it.
-`NebulaBrandingTest` fails when a merge brings back the Supernova name or a
-shortcut that opens the official app.
+Nebula's icons are new files beside upstream's, never edits to them, so an
+upstream icon change merges cleanly and simply goes unused.
+`NebulaBrandingTest` fails when a merge brings back the Supernova name, its
+icons, or a shortcut that opens the official app.
 
 ## Remotes and branches
 
@@ -73,16 +77,26 @@ git may show the same change twice. Prefer whole merges.
 
 ## Releasing
 
-Nebula's version is upstream's: Nebula 0.3.3 is built on Supernova v0.3.3
-(versionName `v0.3.3-nebula`).
+Type `/release` in Claude Code: it commits, pushes `main`, builds, checks the
+APK and publishes. By hand:
+
+Nebula's version is upstream's, plus Nebula's own release number from
+`nebula/release.properties`:
+
+| revision | Release | versionName | versionCode |
+|---|---|---|---|
+| 0 | Nebula 0.3.3 | `v0.3.3-nebula` | 3300 |
+| 1 | Nebula 0.3.3.1 | `v0.3.3-nebula.1` | 3301 |
+
+versionCode is upstream's x 100 + revision, so every Nebula release, and the
+next upstream version, is higher than the last. Raise `revision` for a second
+release on the same upstream version; a sync sets it back to 0.
+(Nebula 0.3.3, the first release, came out as versionCode 33.)
 
 1. On `main`: `./gradlew --no-daemon :app:assembleRelease`. The release key
    is read from `local/keystore.properties` (not in git).
-2. Tag `nebula-vX.Y.Z`, push the tag, and attach
+2. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
-   "Nebula X.Y.Z" as `nebula-X.Y.Z.apk`.
-
-A second Nebula release on the same upstream version needs a new
-`versionCode` too, or phones won't offer it as an update.
+   "Nebula <version>" as `nebula-<version>.apk`.
 
 Every Nebula APK must carry the same key, or it can't update the installed one.
