@@ -219,13 +219,63 @@ class DrawerController(
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
             override fun apps() = viewModel.visibleApps()
-            override fun icon(app: LaunchableApp) = decorateIcon(viewModel.appCatalog().iconFor(app), app)
-            override fun launch(view: View, app: LaunchableApp) = onAppClick(view, app)
+            override fun appList(apps: List<LaunchableApp>) = indexAppList(apps)
             override fun allApps() = showIndex(false)
             override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
-            override fun appColumns() = columnCount(prefs())
             override fun bottomInset() = barInsets.bottom
         })
+    }
+
+    // A letter's apps in Search by index, in a list of the drawer's own: the
+    // drawer's tiles or rows, icon size, labels and font, its columns, and
+    // its tap and long press (the app menu, a drag to the home screen).
+    private var indexList: RecyclerView? = null
+    private val indexAdapter by lazy { newCellAdapter() }
+
+    // The paged grid's tiles as its pages have them, at their natural
+    // height: a page's rows are cut to fill it, which a letter's few apps
+    // don't.
+    private fun sizeIndexTiles(adapter: AppDrawerAdapter, columns: Int) {
+        adapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
+        adapter.tileWidthPx = gridWidthPx() / columns
+        adapter.tileHeightPx = 0
+        adapter.tileContentPx = pageTileContentPx
+        adapter.tileCompactPx = pageTileCompactPx
+    }
+
+    private fun indexAppList(apps: List<LaunchableApp>): View {
+        val prefs = viewModel.state.value.prefs
+        val main = binding.drawerRecycler
+        val adapter = indexAdapter
+        val list = indexList ?: RecyclerView(context).apply {
+            itemAnimator = null
+            isNestedScrollingEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            this.adapter = adapter
+        }.also { indexList = it }
+        val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
+        if (currentStyle == DrawerStyle.PAGED_GRID) {
+            sizeIndexTiles(adapter, columns)
+            list.setPadding(sidePaddingPx(), 0, sidePaddingPx(), 0)
+        } else {
+            adapter.displayMode = this.adapter.displayMode
+            adapter.tileWidthPx = this.adapter.tileWidthPx
+            adapter.tileHeightPx = this.adapter.tileHeightPx
+            adapter.tileContentPx = this.adapter.tileContentPx
+            adapter.tileCompactPx = this.adapter.tileCompactPx
+            list.setPadding(main.paddingLeft, 0, main.paddingRight, 0)
+        }
+        lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
+        val manager = list.layoutManager as? GridLayoutManager
+        if (manager == null || manager.spanCount != columns) {
+            list.layoutManager = GridLayoutManager(context, columns).apply {
+                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+                    override fun getSpanSize(position: Int): Int = adapter.spanSizeAt(position, spanCount)
+                }
+            }
+        }
+        adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = true)
+        return list
     }
 
     fun showIndexSearch() = showIndex(true)

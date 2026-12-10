@@ -2,22 +2,25 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.Typeface
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.text.TextUtils
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
 // The pieces Search by index (IndexSearchPanel) is built from: rows of
-// square letter tiles, rows of app cells, and the header's text and buttons,
-// in the drawer's text colour.
-internal class IndexSearchViews(private val context: Context, private val textColor: Int, private val tile: Int) {
+// square letter tiles, and the header's text and buttons, in the drawer's
+// text colour and label font.
+internal class IndexSearchViews(
+    private val context: Context,
+    private val textColor: Int,
+    private val tile: Int,
+    private val font: Typeface
+) {
 
     // A row of equal cells, gap apart, the last row's spare cells left empty
     // so every column lines up.
@@ -43,6 +46,7 @@ internal class IndexSearchViews(private val context: Context, private val textCo
         gravity = Gravity.CENTER
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TILE_TEXT_SP)
+        typeface = font
         background = GradientDrawable().apply {
             cornerRadius = context.dp(TILE_RADIUS_DP.toFloat())
             setColor(tile)
@@ -51,30 +55,10 @@ internal class IndexSearchViews(private val context: Context, private val textCo
         setOnClickListener { onTap() }
     }
 
-    fun appCell(label: String, icon: Drawable?, iconPx: Int, onTap: (View) -> Unit): LinearLayout =
-        LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER_HORIZONTAL
-            addView(ImageView(context).apply { setImageDrawable(icon) }, LinearLayout.LayoutParams(iconPx, iconPx))
-            addView(
-                TextView(context).apply {
-                    this.text = label
-                    gravity = Gravity.CENTER
-                    maxLines = 2
-                    ellipsize = TextUtils.TruncateAt.END
-                    setTextColor(textColor)
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, LABEL_SP)
-                },
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                    .apply { topMargin = context.dp(LABEL_GAP_DP) }
-            )
-            setOnClickListener { onTap(this) }
-        }
-
     fun title(sizeSp: Float): TextView = TextView(context).apply {
         setTextColor(textColor)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, sizeSp)
-        typeface = Typeface.DEFAULT_BOLD
+        typeface = Typeface.create(font, Typeface.BOLD)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
     }
@@ -100,8 +84,6 @@ internal class IndexSearchViews(private val context: Context, private val textCo
         const val GAP_DP = 12
         const val TILE_RADIUS_DP = 14
         const val TILE_TEXT_SP = 20f
-        const val LABEL_SP = 13f
-        const val LABEL_GAP_DP = 6
         const val ALPHA_SHIFT = 24
         const val RGB = 0xFFFFFF
     }

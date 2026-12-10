@@ -45,6 +45,10 @@ object LabelStyler {
         }
     }
 
+    // The font a surface's labels are in (its own, else the desktop's).
+    fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =
+        typefaceFor(LabelConfig.decode(prefs.labelConfig).of(context).font?.let(LabelFont::fromName) ?: prefs.labelFont)
+
     // Labels drawn over the wallpaper stay light in both themes; labels on an
     // app surface read like the rest of that surface's text, its style's
     // text color and minimum contrast included, which unstyled is the theme's
@@ -81,7 +85,7 @@ object LabelStyler {
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
-        view.typeface = typefaceFor(override.font?.let(LabelFont::fromName) ?: prefs.labelFont)
+        view.typeface = typeface(prefs, context)
         applyLines(view, prefs, context, inGrid)
         if (override.shadow ?: prefs.labelShadow) {
             view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())

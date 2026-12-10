@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui
 
-import android.graphics.drawable.Drawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -14,7 +13,8 @@ import com.supernova.launcher.data.LauncherPrefs
 // Search by index (Nebula, the INDEX_SEARCH action), in the app drawer in
 // place of its list (DrawerController.showIndexSearch): a tile for each first
 // letter the drawer's apps start with, at the foot where a thumb reaches; a
-// tile shows that letter's apps, to open with a tap; its header has the
+// tile shows that letter's apps as the drawer shows its own (its tiles or
+// rows, icons, labels and font, tap and long press); its header has the
 // drawer's full list and the way back to the letters. Back goes from a
 // letter to the tiles (back()), and from the tiles closes the drawer.
 class IndexSearchPanel(private val container: ViewGroup, private val host: Host) {
@@ -23,12 +23,11 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         fun prefs(): LauncherPrefs
         // The drawer's apps, in its order.
         fun apps(): List<LaunchableApp>
-        fun icon(app: LaunchableApp): Drawable?
-        fun launch(view: View, app: LaunchableApp)
+        // A list of the drawer's own showing apps, set out as the drawer is.
+        fun appList(apps: List<LaunchableApp>): View
         // The drawer's full list, leaving the index.
         fun allApps()
         fun textColor(): Int
-        fun appColumns(): Int
         fun bottomInset(): Int
     }
 
@@ -48,10 +47,14 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         groups = AppIndex.group(host.apps()) { it.label }
         val text = host.textColor()
         val tile = (TILE_ALPHA shl IndexSearchViews.ALPHA_SHIFT) or (text and IndexSearchViews.RGB)
-        views = IndexSearchViews(context, text, tile)
+        val font = LabelStyler.typeface(host.prefs(), LabelContext.DRAWER)
+        views = IndexSearchViews(context, text, tile, font)
         val shown = root ?: build().also { root = it }
+        // The sides pad the header and the tiles; a letter's list pads
+        // itself as the drawer's does.
         val side = context.dp(SIDE_DP)
-        panel.setPadding(side, 0, side, host.bottomInset() + context.dp(FOOT_DP))
+        header.setPadding(side, 0, side, 0)
+        panel.setPadding(0, 0, 0, host.bottomInset() + context.dp(FOOT_DP))
         shown.visibility = View.VISIBLE
         shown.bringToFront()
         showTiles()
@@ -103,6 +106,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         shownKey = null
         setHeader(views.title(TITLE_SP).apply { text = context.getString(R.string.index_search_title) })
         val tiles = groups.map { (key, _) -> views.letterTile(key) { showLetter(key) } }
+        body.setPadding(context.dp(SIDE_DP), 0, context.dp(SIDE_DP), 0)
         fill(views.rows(tiles, TILE_COLUMNS, cellSize(TILE_COLUMNS)))
     }
 
@@ -127,9 +131,10 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() },
             LinearLayout.LayoutParams(button)
         )
-        val iconPx = context.dp(ICON_DP)
-        val cells = apps.map { app -> views.appCell(app.label, host.icon(app), iconPx) { host.launch(it, app) } }
-        fill(views.rows(cells, host.appColumns().coerceAtLeast(1), WRAP))
+        val list = host.appList(apps)
+        (list.parent as? ViewGroup)?.removeView(list)
+        body.setPadding(0, 0, 0, 0)
+        fill(listOf(list))
     }
 
     private fun setHeader(title: View) {
@@ -137,7 +142,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         header.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
     }
 
-    private fun fill(rows: List<LinearLayout>) {
+    private fun fill(rows: List<View>) {
         body.removeAllViews()
         rows.forEachIndexed { i, row ->
             body.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
@@ -168,7 +173,6 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         const val HEADER_DP = 64
         const val FOOT_DP = 16
         const val ROW_GAP_DP = 16
-        const val ICON_DP = 56
         const val TITLE_SP = 28f
         const val LETTER_SP = 34f
         // The tiles: the drawer's text colour, faint, so they read on any
