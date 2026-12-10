@@ -1,0 +1,7 @@
+Sharper blur, kept up to date with your wallpaper.
+
+- Blur shows only your wallpaper: no icons, clock or bars in it
+- Light blur stays smooth, and the sliders move by 1%
+- A new wallpaper brings a notification that updates the blur
+- Previews show the wallpaper round the sample, with a link to take its picture
+- Search by index shows apps as the drawer does, long press included
