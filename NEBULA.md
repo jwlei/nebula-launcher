@@ -82,9 +82,6 @@ git may show the same change twice. Prefer whole merges.
 
 ## Releasing
 
-Type `/release` in Claude Code: it commits, pushes `main`, builds, checks the
-APK and publishes. By hand:
-
 Nebula's version is upstream's, plus Nebula's own release number from
 `nebula/release.properties`:
 
