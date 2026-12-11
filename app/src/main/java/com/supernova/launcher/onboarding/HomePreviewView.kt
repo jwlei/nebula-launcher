@@ -142,13 +142,13 @@ class HomePreviewView @JvmOverloads constructor(
         top: Int,
         height: Int
     ) {
-        val side = dp(DOCK_SIDE_DP)
+        val side = dp(prefs.dockMargin)
         val width = homeWidth - 2 * side
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
             val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha ?: prefs.dockBgOpacity
             val radius = when (prefs.dockBgStyle) {
-                DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
+                DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
                 else -> 0f
             }
             val plate = View(context)
@@ -252,7 +252,6 @@ class HomePreviewView @JvmOverloads constructor(
         const val BOTTOM_GAP_DP = 8
         const val DOCK_PAD_DP = 16
         const val DOCK_BG_PAD_DP = 8
-        const val DOCK_SIDE_DP = 10
         const val BAR_HEIGHT_DP = 48
         const val BAR_GAP_DP = 8
         const val BAR_SIDE_DP = 16

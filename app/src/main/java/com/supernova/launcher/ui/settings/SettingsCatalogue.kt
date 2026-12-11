@@ -704,8 +704,10 @@ object SettingsCatalogue {
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
                     .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                BorderSettings.width(context, viewModel, SurfaceId.DOCK)
+                BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
                     .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.sides(context, viewModel, actions.pickChoice)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }
@@ -726,6 +728,33 @@ object SettingsCatalogue {
                     },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
+                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_pill, it.dockBgPill) }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Nebula: how far a floating background sits from the edges.
+                SettingItem.Slider(
+                    R.string.dock_margin,
+                    min = 0, max = 48,
+                    step = 2,
+                    get = { it.dockMargin },
+                    set = { viewModel.set(Pref.dockMargin, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(dockMargin = v) }
+                ).hiddenWhen {
+                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav)
+                        ?: needsOn(R.string.dock_bg_padding, !it.dockBgPadding)
+                }.waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Nebula: fully round ends (DockPill), in place of the radius.
+                SettingItem.Toggle(
+                    R.string.dock_bg_pill,
+                    get = { it.dockBgPill && it.dockBgStyle != DockBgStyle.SQUARE },
+                    set = { on ->
+                        viewModel.setAll(
+                            listOf(
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgPill, on),
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
+                            )
+                        )
+                    }
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,
@@ -777,7 +806,8 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_padding_v,
-                    min = 0, max = 48,
+                    // Below 0 draws the background in closer to the icons.
+                    min = Pref.PADDING_MIN, max = 48,
                     step = 2,
                     get = { it.dockPaddingV },
                     set = { viewModel.set(Pref.dockPaddingV, it) },
@@ -1549,7 +1579,8 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
-                    min = 0, max = 48,
+                    // Below 0 draws the card in closer to the icons.
+                    min = Pref.PADDING_MIN, max = 48,
                     step = 2,
                     get = { it.folderPaddingH },
                     set = { viewModel.set(Pref.folderPaddingH, it) },
@@ -1558,7 +1589,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
-                    min = 0, max = 48,
+                    min = Pref.PADDING_MIN, max = 48,
                     step = 2,
                     get = { it.folderPaddingV },
                     set = { viewModel.set(Pref.folderPaddingV, it) },
@@ -1638,7 +1669,7 @@ object SettingsCatalogue {
                 ),
                 SurfaceOpacity.slider(context, viewModel, SurfaceId.FOLDER),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER),
-                BorderSettings.width(context, viewModel, SurfaceId.FOLDER),
+                BorderSettings.width(context, viewModel, SurfaceId.FOLDER, actions.pickChoice),
                 BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }.nested(),
@@ -1922,7 +1953,7 @@ object SettingsCatalogue {
                 },
                 SurfaceOpacity.slider(context, viewModel, SurfaceId.POPUP),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.POPUP),
-                BorderSettings.width(context, viewModel, SurfaceId.POPUP),
+                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice),
                 BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }.nested()

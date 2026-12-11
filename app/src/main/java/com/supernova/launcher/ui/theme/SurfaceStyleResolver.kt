@@ -154,7 +154,9 @@ object Styles {
                     FloatArray(4) { radii.getOrElse(it) { 0f } }
                 },
                 textPicked = styledText != null,
-                outline = SurfaceBorder.Outline(SurfaceBorder.widthDp(id, style), SurfaceBorder.color(style, text))
+                outline = SurfaceBorder.Outline(
+                    SurfaceBorder.widthDp(id, style), SurfaceBorder.color(style, text), SurfaceBorder.sides(id, style)
+                )
             )
         }
 

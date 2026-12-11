@@ -26,6 +26,31 @@ class SurfaceBorderTest {
     }
 
     @Test
+    fun aWiderOneFromBeforeIsThick() {
+        assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 6)))
+        assertEquals(2, SurfaceBorder.MAX_DP)
+    }
+
+    @Test
+    fun onlyTheDockChoosesItsSides() {
+        val style = SurfaceStyle(borderWidth = 1, borderSides = "TOP")
+        assertEquals(BorderSides.TOP, SurfaceBorder.sides(SurfaceId.DOCK, style))
+        assertEquals(BorderSides.ALL, SurfaceBorder.sides(SurfaceId.FOLDER, style))
+    }
+
+    @Test
+    fun sidesReadLeniently() {
+        assertEquals(BorderSides.ALL, BorderSides.of(null))
+        assertEquals(BorderSides.ALL, BorderSides.of("SIDEWAYS"))
+        assertEquals(BorderSides.TOP_BOTTOM, BorderSides.of("TOP_BOTTOM"))
+    }
+
+    @Test
+    fun sidesAloneMakeTheStyleNonEmpty() {
+        assertTrue(!SurfaceStyle(borderSides = "TOP").isEmpty())
+    }
+
+    @Test
     fun withoutAColourItIsTheTextFaint() {
         val expected = (SurfaceBorder.DEFAULT_ALPHA shl 24) or 0x112233
         assertEquals(expected, SurfaceBorder.color(SurfaceStyle(), text))

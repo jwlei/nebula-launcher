@@ -127,6 +127,10 @@ object Pref {
     private const val BADGE_SCALE_MAX = 1.6f
     private const val DOCK_COUNT_MIN = 3
     private const val DESKTOP_PADDING_MAX = 48
+    // Nebula: padding below 0 draws a background in closer to what it holds
+    // (dock, folders), down to none at all.
+    const val PADDING_MIN = -16
+    private const val DOCK_MARGIN_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 32
     private const val DOCK_BG_RADIUS_MAX = 24
@@ -196,6 +200,11 @@ object Pref {
     val dockBgStyle = choice("dock_bg_style", DockBgStyle.entries)
     val dockBgOpacity = float("dock_bg_opacity", 0f..1f)
     val dockBgRadius = int("dock_bg_radius", 0..DOCK_BG_RADIUS_MAX)
+    // Nebula: the dock's background as a pill (DockPill).
+    val dockBgPill = bool("dock_bg_pill")
+    // Nebula: how far a floating dock background sits from the screen's
+    // sides and bottom.
+    val dockMargin = int("dock_margin", 0..DOCK_MARGIN_MAX)
     val dockBgBehindNav = bool("dock_bg_behind_nav")
     val dockBgPadding = bool("dock_bg_padding")
     val dockLabels = bool("dock_labels")
@@ -277,8 +286,8 @@ object Pref {
     val folderMode = choice("folder_mode", FolderMode.entries)
     val folderShadow = bool("folder_shadow")
     // Nebula: room inside the open folder's card, as the drawer's padding.
-    val folderPaddingH = int("folder_padding_h", 0..DESKTOP_PADDING_MAX)
-    val folderPaddingV = int("folder_padding_v", 0..DESKTOP_PADDING_MAX)
+    val folderPaddingH = int("folder_padding_h", PADDING_MIN..DESKTOP_PADDING_MAX)
+    val folderPaddingV = int("folder_padding_v", PADDING_MIN..DESKTOP_PADDING_MAX)
     // Nebula: how strongly each surface blurs the wallpaper behind it,
     // 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
     val homeBgBlur = int("home_bg_blur", 0..BG_BLUR_MAX)

@@ -86,6 +86,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val labelViews = mutableListOf<TextView>()
     private val slotViews = mutableListOf<View>()
     private var surfaceBg: android.graphics.drawable.Drawable? = null
+    // Nebula: the dock preview's bar, for its border (SurfaceBorder.apply).
+    private var dockBar: View? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
@@ -147,6 +149,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         labelViews.clear()
         slotViews.clear()
         surfaceBg = null
+        dockBar = null
         folderCard = null
         folderCardBg = null
         folderTitleView = null
@@ -393,10 +396,14 @@ class SettingsPreviewView @JvmOverloads constructor(
             surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
         )
         // The radius bar ticks here too.
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) roundDock(dp(prefs.dockBgRadius).toFloat())
-        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            surfaceBg, Styles.resolve(context, prefs).of(SurfaceId.DOCK), resources.displayMetrics.density
-        )
+        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+            roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
+        }
+        dockBar?.let { bar ->
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+                bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
+            )
+        }
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
@@ -434,6 +441,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         // folder padding is room around each icon in them (FolderPopup.cellPadPx).
         val padH = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingH)
         val padV = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingV)
+        folderCard?.let { card ->
+            val base = dp(FOLDER_CARD_PAD_DP)
+            val cardH = com.supernova.launcher.ui.FolderPopup.cardPadPx(context, base, prefs.folderPaddingH)
+            val cardV = com.supernova.launcher.ui.FolderPopup.cardPadPx(context, base, prefs.folderPaddingV)
+            card.setPadding(cardH, cardV, cardH, cardV)
+        }
         if (folderColumnCount > 0) {
             val cell = com.supernova.launcher.ui.FolderPopup
                 .gridWidthPx(context, folderColumnCount, scale, padH) / folderColumnCount
@@ -816,19 +829,20 @@ class SettingsPreviewView @JvmOverloads constructor(
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val behindNav = bg && prefs.dockBgBehindNav
         val fullBleed = bg && !prefs.dockBgPadding && !behindNav
-        dockSquareBottom = behindNav || fullBleed
+        dockSquareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, behindNav || fullBleed)
         val nav = navBarInset()
         val bar = newRow()
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
-        bar.setPadding(
-            dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV,
-            dp(prefs.dockPaddingH), dp(prefs.dockPaddingV) + bgPadV + if (behindNav) nav else 0
-        )
+        val density = resources.displayMetrics.density
+        val padH = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, density)
+        val padV = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingV, bgPadV, density)
+        bar.setPadding(padH, padV, padH, padV + if (behindNav) nav else 0)
+        dockBar = bar
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
-            com.supernova.launcher.ui.theme.SurfaceBorder.apply(drawable, resolved, resources.displayMetrics.density)
             surfaceBg = drawable
             bar.background = drawable
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(bar, resolved.outline, resources.displayMetrics.density)
         }
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.
@@ -845,11 +859,15 @@ class SettingsPreviewView @JvmOverloads constructor(
             slotViews += column
             bar.addView(column, slotParams())
         }
-        addDockContent(bar, side = if (!bg || dockSquareBottom) 0 else dp(DOCK_SIDE_MARGIN_DP), bottom = when {
-            behindNav -> 0
-            fullBleed -> nav
-            else -> nav + dp(DOCK_SIDE_MARGIN_DP)
-        })
+        val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
+        addDockContent(bar, side = margin, bottom = dockBottom(behindNav, fullBleed, nav, dp(prefs.dockMargin)))
+    }
+
+    // The dock's distance from the preview's bottom edge.
+    private fun dockBottom(behindNav: Boolean, fullBleed: Boolean, nav: Int, margin: Int): Int = when {
+        behindNav -> 0
+        fullBleed -> nav
+        else -> nav + margin
     }
 
     // The dock's own first page when it has anything on it, an empty slot
@@ -916,7 +934,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     ): Drawable? {
         val radius = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> return null
-            DockBgStyle.ROUNDED -> dp(prefs.dockBgRadius).toFloat()
+            DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
             DockBgStyle.SQUARE -> 0f
         }
         return com.supernova.launcher.ui.theme.SurfaceShapes.background(
@@ -1919,7 +1937,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DOCK_BG_PADDING_V_DP = 8
         const val DOCK_ITEM_PADDING_V_DP = 4
         const val DOCK_SLOT_PADDING_V_DP = 2
-        const val DOCK_SIDE_MARGIN_DP = 10
         const val DEFAULT_NAV_DP = 24
         // The folder window's app count (popup_folder.xml, FolderPopup).
         const val FOLDER_COUNT_ALPHA = 0xB3

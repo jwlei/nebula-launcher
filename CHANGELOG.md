@@ -8,6 +8,13 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- The dock's background can be a pill, with fully round ends, its bottom corners round even when it runs to the bottom edge
+- The dock's distance from the screen's edges can be set
+- Folder padding and the dock's top and bottom padding go below 0, drawing the background in closer to the icons
+- Search by index or Open drawer started from another app no longer shows the home screen for a moment before the drawer, whichever way the app starts it
+- Borders are Off, Thin (1 dp) or Thick (2 dp)
+- The dock's border can run along some sides only: top, bottom, top and bottom, or left and right
+
 ## 0.3.3 (built on Supernova v0.3.3)
 
 ### 0.3.3.11 (2026-12-11)

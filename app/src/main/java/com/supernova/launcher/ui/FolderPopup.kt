@@ -103,7 +103,9 @@ class FolderPopup(private val context: Context) {
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
         val base = context.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_ms)
-        binding.folderCard.setPadding(base, base, base, base)
+        val cardH = cardPadPx(context, base, extraPaddingDp.first)
+        val cardV = cardPadPx(context, base, extraPaddingDp.second)
+        binding.folderCard.setPadding(cardH, cardV, cardH, cardV)
         val cellPadH = cellPadPx(context, extraPaddingDp.first)
         adapter.cellPaddingPx = cellPadH to cellPadPx(context, extraPaddingDp.second)
 
@@ -515,7 +517,12 @@ class FolderPopup(private val context: Context) {
         // Nebula's folder padding is room around each member's icon, not
         // inside the card's edge: half on each side of a tile, so the padding
         // set is the gap between two neighbours. In px, per side.
-        fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp) / 2
+        fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp.coerceAtLeast(0)) / 2
+
+        // Nebula: the card's own padding. Folder padding below 0 takes from
+        // it, drawing the background in closer to the icons.
+        fun cardPadPx(context: Context, basePx: Int, paddingDp: Int): Int =
+            (basePx + context.dp(paddingDp.coerceAtMost(0))).coerceAtLeast(0)
 
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.

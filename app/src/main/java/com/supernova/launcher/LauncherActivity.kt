@@ -2543,7 +2543,7 @@ class LauncherActivity :
     private fun sharedRowPx(prefs: LauncherPrefs): SharedRow? {
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right -
             dp(SIDE_BY_SIDE_GAP_DP) * SIDE_BY_SIDE_GAPS
-        val padding = 2 * dp(prefs.dockPaddingH)
+        val padding = 2 * dockPadHPx(prefs)
         val count = prefs.dockCount.coerceAtLeast(1)
         val slot = ((available - dp(SHARED_BAR_MIN_DP) - padding) / count)
             .coerceAtMost(dockSlotPx(prefs, tight = false))
@@ -2560,7 +2560,7 @@ class LauncherActivity :
     private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
         if (com.supernova.launcher.data.DeviceProfile.isWide(this)) return cap
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
-        val padding = 2 * dp(prefs.dockPaddingH)
+        val padding = 2 * dockPadHPx(prefs)
         val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
         val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
         return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
@@ -2570,7 +2570,11 @@ class LauncherActivity :
     // width, so its slots stand on the grid's columns; a
     // background floats 10dp in from the edges unless it runs edge to edge.
     private fun dockSideMarginPx(prefs: LauncherPrefs, edgeToEdge: Boolean): Int =
-        if (edgeToEdge || prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(10)
+        if (edgeToEdge || prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(prefs.dockMargin)
+
+    // The dock's side padding: a value below 0 is none.
+    private fun dockPadHPx(prefs: LauncherPrefs): Int =
+        com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, resources.displayMetrics.density)
 
     // Width the dock has for its slots: its laid-out width once it has one,
     // else the window minus the margins applyDockChrome is about to give it.
@@ -2579,7 +2583,7 @@ class LauncherActivity :
         // A landscape dock's width follows its icon count and size, so the
         // last layout's width is stale the moment one of those changes.
         if (laidOut > 0 && !isLandscape) return laidOut
-        val sideMargins = 2 * (dockSideMarginPx(prefs, false) + dp(prefs.dockPaddingH)) +
+        val sideMargins = 2 * (dockSideMarginPx(prefs, false) + dockPadHPx(prefs)) +
             systemInsets.left + systemInsets.right
         val prefsBar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val barShown = SearchBarPlacement.fromName(prefsBar.placement).let {
@@ -2587,7 +2591,7 @@ class LauncherActivity :
         }
         val shared = if (barShown && phoneSideBySide(prefs)) sharedRowPx(prefs) else null
         val content = if (shared != null) {
-            shared.dock - 2 * dp(prefs.dockPaddingH)
+            shared.dock - 2 * dockPadHPx(prefs)
         } else {
             val window = landscapeChromeWidthPx().takeIf { it > 0 }
                 ?.let { stackedDockWidthPx(prefs, it) + systemInsets.left + systemInsets.right }
@@ -2679,6 +2683,7 @@ class LauncherActivity :
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
             prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
+            prefs.dockBgPill, prefs.dockMargin,
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId,
@@ -2750,11 +2755,14 @@ class LauncherActivity :
         // A background gets room above and below the icons, so they don't
         // touch its edges.
         val bgPadV = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PADDING_V_DP)
+        val padH = dockPadHPx(prefs)
+        val padV = com.supernova.launcher.ui.DockPill
+            .paddingPx(prefs.dockPaddingV, bgPadV, resources.displayMetrics.density)
         binding.dockBar.setPadding(
-            dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.left else 0,
-            dp(prefs.dockPaddingV) + bgPadV,
-            dp(prefs.dockPaddingH) + if (dockBehindNav) systemInsets.right else 0,
-            dp(prefs.dockPaddingV) + bgPadV + if (dockBehindNav) systemInsets.bottom else 0
+            padH + if (dockBehindNav) systemInsets.left else 0,
+            padV,
+            padH + if (dockBehindNav) systemInsets.right else 0,
+            padV + if (dockBehindNav) systemInsets.bottom else 0
         )
         val density = resources.displayMetrics.density
         val arrowWanted = swipeArrowWanted(prefs)
@@ -2777,6 +2785,7 @@ class LauncherActivity :
                 dockOverlay = prefs.dockOverlay,
                 dockBehindNav = dockBehindNav,
                 dockFullBleed = dockFullBleed,
+                dockMargin = dp(prefs.dockMargin),
                 dockHeight = dockHeightPx.takeIf { it > 0 } ?: dp(72),
                 dockIconInset = binding.dockBar.paddingTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 dockBare = prefs.dockBgStyle == DockBgStyle.NONE,
@@ -2882,14 +2891,16 @@ class LauncherActivity :
         binding.dockBar.background = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED -> dockBackgroundDrawable(
-                resolvedDock, dp(prefs.dockBgRadius).toFloat(), dockBehindNav || dockFullBleed
+                resolvedDock, dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat(),
+                com.supernova.launcher.ui.DockPill.squareBottom(prefs, dockBehindNav || dockFullBleed)
             )
             DockBgStyle.SQUARE -> dockBackgroundDrawable(resolvedDock, 0f, dockBehindNav || dockFullBleed)
         }
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        // As a view: the dock's border may run along some sides only.
         com.supernova.launcher.ui.theme.SurfaceBorder
-            .apply(binding.dockBar.background, resolvedDock, resources.displayMetrics.density)
+            .apply(binding.dockBar, resolvedDock.outline, resources.displayMetrics.density)
     }
 
     private fun dockBackgroundDrawable(

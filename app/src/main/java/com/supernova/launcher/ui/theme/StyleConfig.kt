@@ -49,12 +49,15 @@ data class SurfaceStyle(
     // its width in dp, null or 0 = none, and its colour as "#AARRGGBB",
     // null = the surface's text, faint.
     val borderWidth: Int? = null,
-    val borderColor: String? = null
+    val borderColor: String? = null,
+    // Nebula: which sides the dock's border runs along (BorderSides), null
+    // for all of them.
+    val borderSides: String? = null
 ) {
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
             alpha == null && cornerRadii == null && minContrast == null &&
-            borderWidth == null && borderColor == null
+            borderWidth == null && borderColor == null && borderSides == null
 }
 
 // The whole per-surface style document, persisted as one JSON pref

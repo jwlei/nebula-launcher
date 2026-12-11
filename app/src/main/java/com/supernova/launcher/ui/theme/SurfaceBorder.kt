@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
+import android.view.View
 
 // Nebula: an outline round a surface, set on the Dock's, Folders' and Popup
 // menu's pages. The style holds it (SurfaceStyle.borderWidth/borderColor),
@@ -10,8 +11,8 @@ import android.graphics.drawable.GradientDrawable
 // blur takes the shape and colour into a new drawable, not the stroke.
 object SurfaceBorder {
 
-    // A resolved outline: its width in dp (0 = none) and colour.
-    data class Outline(val widthDp: Int, val color: Int) {
+    // A resolved outline: its width in dp (0 = none), colour and sides.
+    data class Outline(val widthDp: Int, val color: Int, val sides: BorderSides = BorderSides.ALL) {
         companion object {
             val NONE = Outline(0, 0)
         }
@@ -20,7 +21,13 @@ object SurfaceBorder {
     // The surfaces that offer one.
     val SURFACES = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP)
 
-    const val MAX_DP = 6
+    // Off, Thin and Thick. A wider one stored before is Thick.
+    const val THIN_DP = 1
+    const val MAX_DP = 2
+
+    // Only the dock chooses its sides.
+    fun sides(id: SurfaceId, style: SurfaceStyle): BorderSides =
+        if (id == SurfaceId.DOCK) BorderSides.of(style.borderSides) else BorderSides.ALL
 
     // Without a colour of its own: the surface's text, this faint, so it
     // reads on the surface whatever its colour.
@@ -41,7 +48,20 @@ object SurfaceBorder {
 
     fun apply(background: Drawable?, outline: Outline, density: Float) {
         val shape = background?.mutate() as? GradientDrawable ?: return
-        shape.setStroke((outline.widthDp * density).toInt(), outline.color)
+        val whole = outline.sides == BorderSides.ALL
+        shape.setStroke(if (whole) (outline.widthDp * density).toInt() else 0, outline.color)
+    }
+
+    // The same on a view whose background it is, for one that may run along
+    // some sides only (the dock): those are drawn over it as its foreground.
+    fun apply(view: View, outline: Outline, density: Float) {
+        apply(view.background, outline, density)
+        val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL
+        view.foreground = if (partial) {
+            SideOutlineDrawable({ view.background as? GradientDrawable }, outline, outline.widthDp * density)
+        } else {
+            null
+        }
     }
 
     private const val ALPHA_SHIFT = 24
