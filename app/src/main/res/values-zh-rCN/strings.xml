@@ -281,6 +281,10 @@
     <string name="icon_glass_frosted">磨砂</string>
     <string name="icon_glass_clear">透明</string>
     <string name="icon_glass_smoked">烟灰</string>
+    <string name="glass_frost">磨砂程度</string>
+    <string name="glass_tint">着色颜色</string>
+    <string name="folder_glass_blur">背景模糊</string>
+    <string name="folder_glass_blur_note">模糊窗口后面的壁纸和图标</string>
     <string name="icon_swipe_indicator">标记带滑动操作的图标</string>
     <string name="badge_style">角标样式</string>
     <string name="badge_style_dots">圆点</string>
@@ -615,7 +619,6 @@
     <string name="page_indicator_color">指示器颜色</string>
     <string name="infinite_scroll">循环滑动</string>
     <string name="remove_empty_pages">移除空白页面</string>
-    <string name="remove_empty_pages_summary">离开没有任何内容的页面时，自动移除该页面</string>
     <string name="indicator_none">无</string>
     <string name="indicator_dots">圆点</string>
     <string name="indicator_line">线条</string>
@@ -835,6 +838,7 @@
     <string name="needs_badges">需要在“图标与名称”中开启“通知角标”</string>
     <string name="needs_two_line_labels">“主屏幕”中已开启“名称单行显示”</string>
     <string name="needs_animations">“主屏幕”中已停用动画</string>
+    <string name="needs_phone_animations">手机设置中已关闭动画</string>
     <string name="infinite_scroll_summary">滑过最后一页即可回到第一页；左滑/右滑手势会停用</string>
     <string name="settings_search_no_matches">没有与“%1$s”匹配的设置</string>
     <string name="settings_search_needs_on">需要开启“%1$s”</string>
@@ -989,10 +993,6 @@
     <string name="onboarding_import_action"><u>导入你的设置</u></string>
     <string name="onboarding_privacy_line">Nebula 不收集任何数据。任何内容都不会离开你的手机。</string>
     <string name="onboarding_privacy_link"><u>隐私政策</u></string>
-    <string name="onboarding_animations_title">启动器动画</string>
-    <string name="onboarding_animations_message">你的手机已关闭动画。Nebula 的动画有单独的开关。要保持开启吗？你以后可以在“设置”中更改。</string>
-    <string name="onboarding_animations_keep">保持开启</string>
-    <string name="onboarding_animations_off">关闭</string>
     <string name="onboarding_previous">上一步</string>
     <string name="onboarding_skip">跳过</string>
     <string name="onboarding_look_title">选择起始外观</string>
@@ -1009,6 +1009,7 @@
     <string name="onboarding_finish_summary">玻璃质感会透出你的壁纸。</string>
     <string name="onboarding_finish_original">原色</string>
     <string name="onboarding_finish_tinted">着色</string>
+    <string name="onboarding_finish_glass">玻璃</string>
     <string name="onboarding_density_title">每页放多少图标？</string>
     <string name="onboarding_density_summary">图标少而大，或多而小。</string>
     <string name="onboarding_density_roomy">宽松</string>

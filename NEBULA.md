@@ -33,7 +33,10 @@ conflict on the next merge.
 | Rows with rows nested under them fold, closed until opened (Border over its sides and colour) | `SettingsAdapter` (`nests` for rows, `GroupRowHolder.bindFold`), `groupRowDivider`/`groupRowFold` in `item_setting_group_row.xml` |
 | Opacity only in the colour sheet, blur in tenths of a percent | the page sliders removed from `SettingsCatalogue`; `data/BlurTenths.kt` (a store migration and the backup's `BACKUP_VERSION` 2), `Pref.BG_BLUR_MAX` 1000, `BackdropSettings.label` |
 | The drawer's search row: the bar, the Search by index button, or both; pull to search opening either | prefs `drawerSearchShow`, `drawerPullSearch` (`DrawerSearchShow`, `DrawerPullSearch` in `ui/DrawerConfig.kt`); the index buttons moved into `drawerSearchRow` in `activity_launcher.xml`; `data/IndexButtonMove.kt` keeps an index button that was on |
-| Lock layout in home's edit mode, on a plate behind its buttons | `ui/EditLockChip.kt`, `view_edit_mode.xml`, `bg_edit_chips.xml`, `glyph_lock*.xml`; two lines in `HomeEditController` |
+| Edit mode's Wallpapers and Settings chips on a plate (the lock is upstream's padlock panel) | `view_edit_mode.xml`, `bg_edit_chips.xml` |
+| The dock's blur is Nebula's backdrop: upstream's One UI dock blur (same pref, `dock_bg_blur`) is left out | `applyDockChrome` in `LauncherActivity` (no `dockBlur`), no Background blur row in the Dock settings |
+| Folder Glass (upstream) over Nebula's backdrop: on, it takes the card's background, so the backdrop leaves it be; its Background blur in tenths like every blur | `FolderPopup.show` (glass before `Backdrop.apply`), `SettingsPreviewView.wearGlass`, `GlassPrefs.FOLDER_ON_BLUR`; the radius slider and shadow switch stay in the Folders page's Appearance |
+| A quick second drawer tab swipe hurries the settle and replays the press (`TabSettle`), in place of upstream's `settle.end()` on press, which jumped the list (#542) | `ui/TabSettle.kt`, `TabSwipeDrag.settle`, `DrawerController.holdTouch`, `LauncherActivity.holdOrGuardTouch` |
 | Rows under a setting drawn on a tinted tray, one per nesting level | `trayDepth` in `SettingsAdapter`; the trays and their tray maths (`traysClosing`, `trayReach`) in `SettingsGroupDecoration`, its `accentColor` set by `SettingsActivity` |
 | Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
@@ -78,10 +81,12 @@ git switch -c sync/upstream-v0.3.4 main
 git merge upstream/main
 ```
 
-If `strings.xml` conflicts, take upstream's side and re-apply the name:
+If `strings.xml` conflicts, resolve each conflicted block, not the whole
+file: Nebula has strings of its own, which `git checkout --theirs` would drop.
+A block that only differs by the name takes upstream's side. Then re-apply the
+name:
 
 ```
-git checkout --theirs app/src/main/res/values*/strings.xml
 powershell -File nebula/rebrand-strings.ps1
 git add app/src/main/res
 ```
