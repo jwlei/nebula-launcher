@@ -398,11 +398,18 @@
         <item name="android:paddingStart">@dimen/space_md</item>
         <item name="android:paddingEnd">@dimen/space_md</item>
         <item name="android:maxLines">1</item>
-        <item name="cornerRadius">20dp</item>
+        <!-- Half the height whatever it is: a fixed radius past half drew
+             stray stubs of outline at the group's ends. -->
+        <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Supernova.Pill</item>
         <item name="strokeColor">@color/textInputStroke</item>
         <item name="strokeWidth">1dp</item>
         <item name="backgroundTint">@color/segment_background</item>
         <item name="android:textColor">@color/segment_text</item>
+    </style>
+
+    <style name="ShapeAppearanceOverlay.Supernova.Pill" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
     </style>
 
     <!-- A single-choice chip: the segment's look (hairline pill, accent tint
