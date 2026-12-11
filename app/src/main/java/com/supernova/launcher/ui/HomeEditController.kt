@@ -80,6 +80,7 @@ class HomeEditController(
     // "locked" message) the sheet turns at its peek, as if it had been
     // that way when edit mode opened.
     val lockedPanel = EditLockedPanel(binding, viewModel, isOpen = { isOpen }) {
+        overlay?.let { EditLockChip.show(it.editChipLock, viewModel.state.value.prefs.desktopLocked) }
         fitSheetHeight()
         val instant = !Animations.enabled(viewModel.state.value.prefs)
         behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_COLLAPSED, instant)
@@ -203,7 +204,7 @@ class HomeEditController(
             overlay = inflated
             listOf(
                 inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers,
-                inflated.editChipSettings
+                inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
             inflated.editHomeMarker.onTapWhen(::isOpen) {
@@ -225,12 +226,14 @@ class HomeEditController(
                 exit()
                 host.openWallpapers()
             }
+            inflated.editChipLock.onTapWhen(::isOpen) { EditLockChip.lock(it, viewModel) }
             inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()
                 host.openSettings()
             }
         }
         applyOverlayInsets(ov)
+        EditLockChip.show(ov.editChipLock, viewModel.state.value.prefs.desktopLocked)
         // It fades in from where it is: clear, or part way through fading out.
         ov.root.visibility = View.VISIBLE
         host.setAddPageSlot(true)

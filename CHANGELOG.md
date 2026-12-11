@@ -8,6 +8,8 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- Edit mode has its Lock layout button again, beside Wallpapers and Settings
+
 ## 0.3.5 (built on Supernova v0.3.5)
 
 ### 0.3.5.3 (2026-12-11)

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Edit-mode overlay: the home-page marker above the zoomed page (with
-     Remove page beside it on an empty page) and the Wallpapers and
-     Settings chips, on a plate, above the peeking add sheet. The root is not clickable so page
+     Remove page beside it on an empty page) and the Wallpapers, Lock layout
+     and Settings chips, on a plate, above the peeking add sheet. The root is not clickable so page
      swipes still reach the workspace underneath. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -79,6 +79,34 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_sm"
                 android:text="@string/home_action_wallpaper"
+                android:gravity="center"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
+
+        <!-- Nebula: Lock layout (EditLockChip), while the layout is unlocked. -->
+        <LinearLayout
+            android:id="@+id/editChipLock"
+            android:layout_width="104dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="@dimen/space_sm">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@null"
+                android:padding="4dp"
+                android:src="@drawable/ic_padlock"
+                app:tint="@android:color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/desktop_locked"
                 android:gravity="center"
                 android:textColor="@android:color/white"
                 android:textSize="@dimen/text_body" />
