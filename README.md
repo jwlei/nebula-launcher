@@ -45,6 +45,8 @@ no tracking and no internet access.
 - **Settings you can undo.** Long-press a changed setting to put it back to
   its default, or reset a whole page from its menu, with Undo; sliders mark
   their default, and a settings search shows each value.
+- **Settings in light or dark on its own.** Settings theme, under Theme, keeps
+  Settings as the launcher is, follows the phone, or stays light or dark.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your

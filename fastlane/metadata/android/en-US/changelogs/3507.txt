@@ -1,0 +1,7 @@
+A new look for Settings, and follow-ups to the last release.
+
+- Settings has its own look in light and dark, and a Settings theme under Theme
+- Border is a switch, with thickness, sides and color under it
+- Opacity and blur are at the top of the color picker
+- The first scroll on a settings page no longer jitters
+- Lock layout is the button in edit mode, no longer in settings
