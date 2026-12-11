@@ -8,6 +8,13 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- The first scroll on a settings page no longer jitters while the preview folds away
+- Opacity, and Blur where a background has it, sit at the top of the color picker
+- The color picker's brush is the size of its check button
+- Lock layout is no longer in settings; it is the button in edit mode
+- Border is a switch on each surface's page, with its thickness, sides and color under it
+- Settings has a new look of its own in light and dark, and a Settings theme under Theme: the same as the launcher, follow system, light or dark
+
 ## 0.3.5 (built on Supernova v0.3.5)
 
 ### 0.3.5.6 (2026-12-11)

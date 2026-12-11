@@ -8,8 +8,8 @@
     <color name="textSecondary">#B011161D</color>
     <!-- The settings pages' text: the theme's until the Settings style sets
          Text, which overrides these at runtime (CustomAccent.textColors). -->
-    <color name="settingsText">@color/textPrimary</color>
-    <color name="settingsTextSecondary">@color/textSecondary</color>
+    <color name="settingsText">@color/settingsInk</color>
+    <color name="settingsTextSecondary">@color/settingsInkSecondary</color>
     <color name="settingsPageDivider">@color/settingsDivider</color>
     <color name="settingsPageStepBg">@color/settingsStepBg</color>
     <color name="settingsPageHighlight">@color/rippleHighlight</color>
@@ -52,10 +52,10 @@
     <color name="rippleHighlight">#1A000000</color>
     <!-- The settings tab bar: a shade of its own, apart from both the page
          and the cards that scroll under it. -->
-    <color name="settingsNav">#EBEDF1</color>
+    <color name="settingsNav">@color/settingsCard</color>
     <color name="settingsPillBg">#14000000</color>
     <!-- Hairlines on the settings cards: row dividers, tile outlines. -->
-    <color name="settingsDivider">#14000000</color>
+    <color name="settingsDivider">#E7E6EE</color>
     <!-- The light circle behind a stepper's minus and plus. -->
     <!-- An unchecked checkbox's outline. -->
     <color name="settingsBox">#8A9099</color>

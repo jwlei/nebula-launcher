@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nebula: the settings pages' dark palette (values/nebula_settings_colors.xml). -->
+    <color name="settingsPage">#101114</color>
+    <color name="settingsCard">#1C1D22</color>
+    <color name="settingsInk">#ECEEF2</color>
+    <color name="settingsInkSecondary">#9A9DA6</color>
+</resources>

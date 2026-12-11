@@ -39,4 +39,7 @@
 
     <!-- The dark mode schedule, as one sheet. -->
     <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
+    <string name="border_thickness">Thickness</string>
+    <string name="settings_scheme">Settings theme</string>
+    <string name="settings_scheme_launcher">Same as the launcher</string>
 </resources>

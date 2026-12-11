@@ -7,8 +7,8 @@ import androidx.core.animation.doOnEnd
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 
-// Nebula: the pinned preview folds away while the page scrolls down and
-// comes back on a scroll up, at the top, or when a bar is moved (U3). The
+// Nebula: the pinned preview folds away after a scroll down and comes
+// back after a scroll up, at the top, or when a bar is moved (U3). The
 // preview takes about a third of a phone's height, which left a long page
 // little room for its rows.
 class PreviewTuck(
@@ -20,17 +20,36 @@ class PreviewTuck(
     private var tucked = false
     private var animator: ValueAnimator? = null
 
+    // How far the list moved in the gesture under way, down positive.
+    private var travel = 0
+
     init {
         list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
-                if (!frame.isVisible) return
-                when {
-                    !rv.canScrollVertically(-1) -> tuck(false)
-                    dy > SCROLL_SLOP -> tuck(true)
-                    dy < -SCROLL_SLOP -> tuck(false)
+            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) {
+                when (newState) {
+                    RecyclerView.SCROLL_STATE_DRAGGING -> travel = 0
+                    // Decided once the finger is off: folding the preview
+                    // moves the list under a finger still on it, which the
+                    // list takes for a scroll back, and the two fought.
+                    else -> decide(rv)
                 }
             }
+
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
+                travel += dy
+            }
         })
+    }
+
+    private fun decide(rv: RecyclerView) {
+        if (!frame.isVisible) return
+        val slop = SLOP_DP * frame.resources.displayMetrics.density
+        when {
+            !rv.canScrollVertically(-1) -> tuck(false)
+            travel > slop -> tuck(true)
+            travel < -slop -> tuck(false)
+        }
+        travel = 0
     }
 
     fun show() = tuck(false)
@@ -77,7 +96,7 @@ class PreviewTuck(
     }
 
     private companion object {
-        const val SCROLL_SLOP = 6
+        const val SLOP_DP = 24
         const val DURATION_MS = 220f
     }
 }

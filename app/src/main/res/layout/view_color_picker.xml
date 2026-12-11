@@ -3,7 +3,7 @@
      sheet (ColorPickerPanel). It opens on the swatches (PaletteSwatches);
      the brush opens the picker in their place: a saturation and brightness
      square, the sample with its hex, copy and paste, and the Hue bar.
-     Opacity is under both. Every change applies as it is made; the check
+     Opacity is over both. Every change applies as it is made; the check
      closes the sheet. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -36,11 +36,11 @@
 
         <ImageButton
             android:id="@+id/colorCustom"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/bg_color_tool"
             android:contentDescription="@string/color_tab_picker"
-            android:padding="9dp"
+            android:padding="7dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_color_brush"
             app:tint="@color/textPrimary" />
@@ -56,6 +56,35 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             app:tint="@color/onAccent" />
+    </LinearLayout>
+
+    <!-- Nebula: Opacity first, over either view (the swatches or the
+         brush's), with Blur under it in the Style sheet (placeBlur). -->
+    <LinearLayout
+        android:id="@+id/colorOpacityLine"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/colorOpacityLabel"
+            android:layout_width="96dp"
+            android:layout_height="wrap_content"
+            android:labelFor="@id/colorOpacity"
+            android:letterSpacing="0.08"
+            android:text="@string/style_opacity"
+            android:textAllCaps="true"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary" />
+
+        <com.supernova.launcher.ui.settings.color.ColorBarView
+            android:id="@+id/colorOpacity"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_weight="1"
+            android:contentDescription="@string/style_opacity" />
     </LinearLayout>
 
     <LinearLayout
@@ -158,31 +187,4 @@
         android:layout_marginTop="@dimen/space_xs"
         android:orientation="vertical" />
 
-    <!-- Nebula: Opacity under either view, the swatches or the brush's. -->
-    <LinearLayout
-        android:id="@+id/colorOpacityLine"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_xs"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <TextView
-            android:id="@+id/colorOpacityLabel"
-            android:layout_width="96dp"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/colorOpacity"
-            android:letterSpacing="0.08"
-            android:text="@string/style_opacity"
-            android:textAllCaps="true"
-            android:textColor="@color/textSecondary"
-            android:textSize="@dimen/text_secondary" />
-
-        <com.supernova.launcher.ui.settings.color.ColorBarView
-            android:id="@+id/colorOpacity"
-            android:layout_width="0dp"
-            android:layout_height="30dp"
-            android:layout_weight="1"
-            android:contentDescription="@string/style_opacity" />
-    </LinearLayout>
 </LinearLayout>

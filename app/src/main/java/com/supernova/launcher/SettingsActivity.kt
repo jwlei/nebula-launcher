@@ -440,6 +440,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Nebula: light or dark as Settings theme says, set before the
+        // window is made so it opens in it.
+        appliedScheme = viewModel.state.value.prefs.settingsScheme
+        delegate.localNightMode = appliedScheme.nightMode
         super.onCreate(savedInstanceState)
         com.supernova.launcher.ui.DialogDims.drawDims(theme)
         appliedAccent = AccentTheme.applySettingsAccent(this, viewModel.state.value.prefs)
@@ -832,10 +836,20 @@ class SettingsActivity : AppCompatActivity() {
                     // Night mode recreates activities on its own; an accent
                     // change has to ask, and only when it really changed.
                     ThemeEngine.applyMode(this@SettingsActivity, state.prefs)
+                    applyScheme(state.prefs)
                     recreateForAccent(state.prefs)
                 }
             }
         }
+    }
+
+    // Nebula: the Settings theme as picked; AppCompat recreates the page.
+    private var appliedScheme = com.supernova.launcher.ui.theme.SettingsScheme.LAUNCHER
+
+    private fun applyScheme(prefs: LauncherPrefs) {
+        if (prefs.settingsScheme == appliedScheme) return
+        appliedScheme = prefs.settingsScheme
+        delegate.localNightMode = appliedScheme.nightMode
     }
 
     private fun recreateForAccent(prefs: LauncherPrefs) {
@@ -850,9 +864,9 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // The SETTINGS surface falls back to the theme background when unstyled.
-    // The pages' cards stand out from it: the theme's surface colour
-    // over the theme background, else the styled surface lifted toward white
+    // The SETTINGS surface falls back to the settings page colour when
+    // unstyled. The pages' cards stand out from it: the settings card colour
+    // on it (Nebula's palette, nebula_settings_colors.xml), else the styled surface lifted toward white
     // (a lot on a light one, a touch on a dark one).
     private fun applySettingsSurface(prefs: LauncherPrefs) {
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.SETTINGS)
@@ -864,7 +878,7 @@ class SettingsActivity : AppCompatActivity() {
         WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF
         groupCards.cardColor = when {
-            surface == getColor(R.color.background) -> getColor(R.color.surface)
+            surface == getColor(R.color.settingsPage) -> getColor(R.color.settingsCard)
             androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF ->
                 androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_LIGHT)
             else -> androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
@@ -875,7 +889,7 @@ class SettingsActivity : AppCompatActivity() {
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
             surface,
-            getColor(R.color.background) or OPAQUE
+            getColor(R.color.settingsPage) or OPAQUE
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
@@ -892,7 +906,8 @@ class SettingsActivity : AppCompatActivity() {
     // styled background gives it the cards' shade, and the tab that isn't
     // current the settings text. Unstyled, it keeps the theme's own shade.
     private fun styleTabBar(surface: Int, text: Int) {
-        val plate = if (surface == getColor(R.color.background)) getColor(R.color.settingsNav) else groupCards.cardColor
+        val plate =
+            if (surface == getColor(R.color.settingsPage)) getColor(R.color.settingsNav) else groupCards.cardColor
         ((binding.settingsTabs.background?.mutate() as? android.graphics.drawable.LayerDrawable)
             ?.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.setColor(plate)
         val selected = themeTabColors.getColorForState(intArrayOf(android.R.attr.state_selected), 0)

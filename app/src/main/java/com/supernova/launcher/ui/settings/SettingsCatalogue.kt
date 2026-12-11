@@ -658,16 +658,8 @@ object SettingsCatalogue {
                 ),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
-                // Nebula: first in Editing, not in the Advanced fold, so it is
-                // found where the other editing switches are.
-                SettingItem.Toggle(
-                    R.string.desktop_locked,
-                    get = { it.desktopLocked },
-                    set = {
-                        com.supernova.launcher.ui.DesktopLock.forgetPendingRelock()
-                        viewModel.set(Pref.desktopLocked, it)
-                    }
-                ),
+                // Nebula: Lock layout isn't here: it is the button in edit
+                // mode (a long press on the home screen), and the padlock unlocks.
                 SettingItem.Toggle(
                     R.string.drop_targets,
                     get = { it.dropTargets },
@@ -727,10 +719,13 @@ object SettingsCatalogue {
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
+                BorderSettings.toggle(viewModel, SurfaceId.DOCK)
                     .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Hidden with the background too, as the width and colour are:
-                // with no background there is no border to have sides.
+                // Hidden with the background too, as the switch and colour are:
+                // with no background there is no border to have a thickness or sides.
+                BorderSettings.thickness(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
+                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
                     .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
@@ -902,8 +897,9 @@ object SettingsCatalogue {
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
                 SurfaceRows.colors(actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
-                BorderSettings.width(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
-                    .ownOnly(SurfaceId.DRAWER),
+                BorderSettings.toggle(viewModel, SurfaceId.DRAWER).ownOnly(SurfaceId.DRAWER),
+                BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
+                    .ownOnly(SurfaceId.DRAWER).nested(),
                 BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
                     .ownOnly(SurfaceId.DRAWER).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
@@ -1648,8 +1644,12 @@ object SettingsCatalogue {
                     ).ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
-                    BorderSettings.width(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
+                    BorderSettings.toggle(viewModel, SurfaceId.CARDS)
                         .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                add(
+                    BorderSettings.thickness(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
+                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 add(
                     BorderSettings.color(context, viewModel, SurfaceId.CARDS) { t, c, d, p ->
@@ -1721,8 +1721,9 @@ object SettingsCatalogue {
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER),
                 SurfaceRows.general(actions, SurfaceId.FOLDER),
                 SurfaceRows.colors(actions, SurfaceId.FOLDER),
-                BorderSettings.width(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER),
+                BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
+                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
+                    .ownOnly(SurfaceId.FOLDER).nested(),
                 BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
                     .ownOnly(SurfaceId.FOLDER).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
@@ -2154,7 +2155,9 @@ object SettingsCatalogue {
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
                 SurfaceRows.general(actions, SurfaceId.POPUP),
                 SurfaceRows.colors(actions, SurfaceId.POPUP),
-                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice).ownOnly(SurfaceId.POPUP),
+                BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
+                BorderSettings.thickness(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
+                    .ownOnly(SurfaceId.POPUP).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }.ownOnly(SurfaceId.POPUP).nested(),
@@ -2486,6 +2489,11 @@ object SettingsCatalogue {
                 R.string.theme_mode, ThemeMode.entries,
                 { it.themeMode }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.themeMode, it) }.withLook(SettingItem.RowLook(R.drawable.ic_style_theme)),
+            // Nebula: Settings light or dark on its own, or as the launcher is.
+            rows.choice(
+                R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
+                { it.settingsScheme }, { it.label }
+            ) { viewModel.set(Pref.settingsScheme, it) },
             SettingItem.Row(
                 R.string.theme_schedule_times,
                 subtitle = {

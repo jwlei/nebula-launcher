@@ -486,6 +486,9 @@ data class LauncherPrefs(
     // Badge folder icons with the summed unread count of their members.
     val folderBadges: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    // Nebula: Settings light or dark (SettingsScheme); as the launcher by default.
+    val settingsScheme: com.supernova.launcher.ui.theme.SettingsScheme =
+        com.supernova.launcher.ui.theme.SettingsScheme.LAUNCHER,
     // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
     // past midnight (defaults: 19:00-07:00).
     val themeScheduleStart: Int = 1140,

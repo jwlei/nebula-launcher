@@ -13,9 +13,10 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 
-// Nebula: the rows for a surface's outline (SurfaceBorder) on its page: its
-// width (Off, Thin, Thick), its sides (where SurfaceBorder.SIDED), then its
-// colour while it has one. All are kept in the surface's style, as its corner radius is,
+// Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
+// switch, with its thickness (Thin, Thick), its sides (where
+// SurfaceBorder.SIDED) and its colour folded under it while it is on. All
+// are kept in the surface's style, as its corner radius is,
 // or with a group, in that kind's general style (Theme page).
 
 object BorderSettings {
@@ -25,9 +26,9 @@ object BorderSettings {
         fun build(title: Int, current: (LauncherPrefs) -> String, default: Int, onPick: (String) -> Unit): SettingItem
     }
 
-    // The widths offered, in dp: Off, Thin, Thick.
-    private val WIDTHS = listOf(0, SurfaceBorder.THIN_DP, SurfaceBorder.MAX_DP)
-    private val WIDTH_LABELS = listOf(R.string.mode_off, R.string.border_thin, R.string.border_thick)
+    // The thicknesses offered, in dp: Thin, Thick.
+    private val WIDTHS = listOf(SurfaceBorder.THIN_DP, SurfaceBorder.MAX_DP)
+    private val WIDTH_LABELS = listOf(R.string.border_thin, R.string.border_thick)
 
     private val SIDE_LABELS = mapOf(
         BorderSides.ALL to R.string.border_sides_all,
@@ -37,25 +38,37 @@ object BorderSettings {
         BorderSides.LEFT_RIGHT to R.string.border_sides_left_right
     )
 
-    fun width(
+    // The border on or off; on starts Thin.
+    fun toggle(
+        viewModel: LauncherViewModel,
+        surface: SurfaceId,
+        group: SurfaceGroup? = null
+    ) = SettingItem.Toggle(
+        R.string.surface_border,
+        get = { (styleOf(it, surface, group).borderWidth ?: 0) > 0 },
+        set = { on -> edit(viewModel, surface, group) { it.copy(borderWidth = SurfaceBorder.THIN_DP.takeIf { on }) } }
+    )
+
+    // How thick the border is, while there is one.
+    fun thickness(
         context: Context,
         viewModel: LauncherViewModel,
         surface: SurfaceId,
         pick: (Choice) -> Unit,
         group: SurfaceGroup? = null
-    ) = SettingItem.Row(
-        R.string.surface_border,
+    ): SettingItem = SettingItem.Row(
+        R.string.border_thickness,
         subtitle = { context.getString(WIDTH_LABELS[widthIndex(it, surface, group)]) },
         onClick = {
             pick(
                 Choice(
-                    R.string.surface_border, WIDTH_LABELS.map(context::getString),
+                    R.string.border_thickness, WIDTH_LABELS.map(context::getString),
                     widthIndex(viewModel.state.value.prefs, surface, group),
-                    { i -> edit(viewModel, surface, group) { it.copy(borderWidth = WIDTHS[i].takeIf { w -> w > 0 }) } }
+                    { i -> edit(viewModel, surface, group) { it.copy(borderWidth = WIDTHS[i]) } }
                 )
             )
         }
-    )
+    ).hiddenWhen { needsBorder(it, surface, group) }
 
     // Which sides the border runs along.
     fun sides(
@@ -88,12 +101,10 @@ object BorderSettings {
         ).hiddenWhen { needsBorder(it, surface, group) }
     }
 
-    // The nearest offered width to the one stored (a wider one from before
-    // is Thick).
-    private fun widthIndex(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Int {
-        val stored = (styleOf(prefs, surface, group).borderWidth ?: 0).coerceIn(0, SurfaceBorder.MAX_DP)
-        return WIDTHS.indexOf(stored).coerceAtLeast(0)
-    }
+    // The offered thickness for the one stored: anything wider than Thin
+    // from before is Thick.
+    private fun widthIndex(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Int =
+        if ((styleOf(prefs, surface, group).borderWidth ?: 0) > SurfaceBorder.THIN_DP) 1 else 0
 
     private fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)

@@ -341,6 +341,8 @@ object Pref {
     val folderPlateColor = text("folder_plate_color")
     val folderBadges = bool("folder_badges")
     val themeMode = choice("theme_mode", ThemeMode.entries)
+    // Nebula: Settings light or dark, apart from the launcher if wanted.
+    val settingsScheme = choice("settings_scheme", com.supernova.launcher.ui.theme.SettingsScheme.entries)
     val themeScheduleStart = int("theme_schedule_start", 0..DAY_LAST_MINUTE)
     val themeScheduleEnd = int("theme_schedule_end", 0..DAY_LAST_MINUTE)
     val accentColor = choice("accent_color", AccentColor.entries)

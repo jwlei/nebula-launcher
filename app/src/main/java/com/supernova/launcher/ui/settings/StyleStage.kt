@@ -90,7 +90,7 @@ class StyleStage(
         fun paintSheet(context: Context, dialog: BottomSheetDialog, prefs: LauncherPrefs) {
             val page = ColorUtils.compositeColors(
                 Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
-                context.getColor(R.color.background) or OPAQUE
+                context.getColor(R.color.settingsPage) or OPAQUE
             )
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 ?.backgroundTintList = ColorStateList.valueOf(page)

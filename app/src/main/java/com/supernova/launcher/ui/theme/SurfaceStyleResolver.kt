@@ -48,6 +48,7 @@ object Styles {
         val source: String,
         val seed: String,
         val night: Boolean,
+        val ownNight: Boolean,
         val accent: String,
         val drawerBgColor: String,
         val folderBgColor: String,
@@ -107,13 +108,15 @@ object Styles {
     private const val MAX_ALPHA = 255f
 
     @Synchronized
-    fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
-        val night = context.resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+    fun resolve(settingsContext: Context, prefs: LauncherPrefs): ResolvedStyles {
+        // Nebula: the launcher's surfaces in its mode, Settings' in its own
+        // (SettingsScheme); the same context unless Settings has its own.
+        val context = SettingsScheme.launcherContext(settingsContext, prefs)
+        val night = SettingsScheme.isNight(context)
         val key = Key(
             prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-            AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor,
-            prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
+            SettingsScheme.isNight(settingsContext), AccentTheme.accentKey(prefs), prefs.drawerBgColor,
+            prefs.folderBgColor, prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
             wallpaperGeneration, SystemColors.sample(context)
         )
         cachedStyles?.let { if (key == cachedKey) return it }
@@ -208,7 +211,8 @@ object Styles {
                     SurfaceId.SEARCH_BAR, themeSurface, themeText, null
                 ),
                 SurfaceId.SETTINGS to resolved(
-                    SurfaceId.SETTINGS, context.getColor(R.color.background), themeText, null
+                    SurfaceId.SETTINGS, settingsContext.getColor(R.color.settingsPage),
+                    settingsContext.getColor(R.color.settingsInk), null
                 ),
                 SurfaceId.HOME to resolved(
                     SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null
