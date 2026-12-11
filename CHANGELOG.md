@@ -10,6 +10,12 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.19 (2026-12-11)
+
+Settings open again.
+
+- Fixes Settings closing as soon as it opened in 0.3.3.18
+
 ### 0.3.3.18 (2026-12-11)
 
 General styles in Theme.
