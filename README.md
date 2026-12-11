@@ -29,7 +29,8 @@ no tracking and no internet access.
   page and in the Style sheet, with a live preview on your wallpaper.
 - **A new colour picker** for every colour, the accent included: a
   saturation square with hue and opacity bars, a hex field to copy and
-  paste, and a palette of your wallpaper's and theme's colours. The accent
+  paste, and a palette of your wallpaper's and theme's colours. Every colour
+  but the accent has an opacity. The accent
   can be any colour, or follow the system's.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
