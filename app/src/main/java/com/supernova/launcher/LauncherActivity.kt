@@ -402,6 +402,9 @@ class LauncherActivity :
     // A launcher action another app asked for (ExternalActions), waiting for
     // the window's focus: the search field only gets the keyboard then.
     private var pendingExternalAction: com.supernova.launcher.gesture.GestureBinding? = null
+    // While an action from another app runs as the launcher comes to front:
+    // the drawer it opens is up at once (runExternalAction).
+    private var drawerOpensInstantly = false
 
     // When the launcher's window last gained focus (uptime ms): a home press
     // only counts as made on the home screen once it has held focus a moment.
@@ -2853,7 +2856,7 @@ class LauncherActivity :
 
     private fun openDrawer(forSearch: Boolean = false) {
         animateWallpaperZoom(1f)
-        drawer.open(forSearch)
+        drawer.open(forSearch, instant = drawerOpensInstantly)
     }
 
     // Ramp the wallpaper zoom toward target (0 = normal, 1 = zoomed out).
@@ -3011,6 +3014,12 @@ class LauncherActivity :
         when {
             bound == null -> Unit
             hasWindowFocus() -> runExternalAction(bound)
+            // From another app, an action that opens in the drawer (Search by
+            // index, Open drawer) runs now, the drawer up before the first
+            // frame: waiting for focus, the window came in on the home screen
+            // and the drawer slid up over it after.
+            com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) &&
+                ::drawer.isInitialized && viewModel.state.value.loaded -> runExternalAction(bound, instant = true)
             else -> pendingExternalAction = bound
         }
         return bound != null
@@ -3021,13 +3030,19 @@ class LauncherActivity :
     // An open drawer stays for an action that opens in it (Search by index,
     // Open drawer), started over as from a fresh open: closed and opened
     // again, the home screen showed in between.
-    private fun runExternalAction(bound: com.supernova.launcher.gesture.GestureBinding) {
+    // instant: the drawer it opens comes up with no slide.
+    private fun runExternalAction(bound: com.supernova.launcher.gesture.GestureBinding, instant: Boolean = false) {
         com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
         val keepDrawer = com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) &&
             ::drawer.isInitialized && drawer.isExpanded && !drawer.isClosing
         resetToHome(animate = false, keepDrawer = keepDrawer, keepPage = true)
         if (keepDrawer) drawer.startOver()
-        actions.run(bound)
+        drawerOpensInstantly = instant
+        try {
+            actions.run(bound)
+        } finally {
+            drawerOpensInstantly = false
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

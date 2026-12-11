@@ -1368,7 +1368,9 @@ class DrawerController(
             behavior.state != BottomSheetBehavior.STATE_HIDDEN
 
     // forSearch: opened to type in (the home bar), keyboard setting or not.
-    fun open(forSearch: Boolean = false) {
+    // instant: up at once, with no slide or fade (an action from another app,
+    // which the window's own animation brings in).
+    fun open(forSearch: Boolean = false, instant: Boolean = false) {
         val prefs = viewModel.state.value.prefs
         prepareContent(prefs)
         if (isPulling) return
@@ -1381,8 +1383,8 @@ class DrawerController(
             // the IME coming up mid-slide stalls the sheet's last pixels.
             val settled = { focusOnOpen(prefs, forSearch) }
             when (transition) {
-                DrawerTransition.SLIDE_UP -> slideIn(prefs, settled)
-                DrawerTransition.ZOOM, DrawerTransition.FADE -> revealInPlace(prefs, settled)
+                DrawerTransition.SLIDE_UP -> slideIn(prefs, instant, settled)
+                DrawerTransition.ZOOM, DrawerTransition.FADE -> revealInPlace(prefs, instant, settled)
             }
         }
     }
@@ -1746,7 +1748,7 @@ class DrawerController(
 
     // SLIDE_UP open: the parked sheet slides in along the same choreography
     // as the finger pull, under the animation speed pref.
-    private fun slideIn(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun slideIn(prefs: LauncherPrefs, instant: Boolean = false, onSettled: (() -> Unit)? = null) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1756,7 +1758,7 @@ class DrawerController(
         if (sheet.visibility != View.VISIBLE) setProgress(0f)
         sheet.visibility = View.VISIBLE
         animateProgress(
-            1f, Animations.duration(prefs, SLIDE_MS),
+            1f, if (instant) 0L else Animations.duration(prefs, SLIDE_MS),
             Motion.OUT,
             end = onSettled
         )
@@ -1875,7 +1877,7 @@ class DrawerController(
             (state == BottomSheetBehavior.STATE_DRAGGING || state == BottomSheetBehavior.STATE_SETTLING)
     }
 
-    private fun revealInPlace(prefs: LauncherPrefs, onSettled: (() -> Unit)? = null) {
+    private fun revealInPlace(prefs: LauncherPrefs, instant: Boolean = false, onSettled: (() -> Unit)? = null) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         ensureParkedExpanded()
@@ -1886,7 +1888,7 @@ class DrawerController(
         sheet.scaleX = if (zoom) ZOOM_FROM else 1f
         sheet.scaleY = if (zoom) ZOOM_FROM else 1f
         sheet.visibility = View.VISIBLE
-        val duration = Animations.duration(prefs, TRANSITION_MS)
+        val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         if (duration == 0L) {
             sheet.alpha = 1f
             sheet.scaleX = 1f
