@@ -159,6 +159,17 @@ class LauncherViewModel(
     // need more than their own key written keep a function of their own.
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
+    // Nebula: the dock's rows, its icons keeping their page, row and column
+    // (DockRows.regrid) rather than flowing onto the new rows.
+    fun setDockRows(rows: Int) {
+        val prefs = state.value.prefs
+        val from = com.supernova.launcher.data.DockRows.rows(prefs)
+        persist {
+            repository.regridDock(prefs.dockCount, from, rows, prefs.dockPages)
+            preferences.set(Pref.dockRows, rows)
+        }
+    }
+
     // Several settings in one write (the first run's looks). With replant,
     // the planted first-run layout is built again for the grid they set.
     fun setAll(writes: List<com.supernova.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
@@ -1112,7 +1123,8 @@ class LauncherViewModel(
     fun restoreItems(items: List<LauncherItem>) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            repository.restoreItems(items, prefs.gridCols, prefs.gridRows, prefs.dockCount * prefs.dockPages.coerceAtLeast(1))
+            val dockSlots = com.supernova.launcher.data.DockRows.slots(prefs)
+            repository.restoreItems(items, prefs.gridCols, prefs.gridRows, dockSlots)
         }
     }
 
@@ -1121,7 +1133,7 @@ class LauncherViewModel(
     fun restoreFolder(items: List<LauncherItem>) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            val dockSlots = prefs.dockCount * prefs.dockPages.coerceAtLeast(1)
+            val dockSlots = com.supernova.launcher.data.DockRows.slots(prefs)
             repository.replaceItems(items, prefs.gridCols, prefs.gridRows, dockSlots)
         }
     }
@@ -1141,7 +1153,7 @@ class LauncherViewModel(
     fun undoFolderMove(move: FolderMove) {
         val prefs = state.value.prefs
         viewModelScope.launch {
-            val dockSlots = prefs.dockCount * prefs.dockPages.coerceAtLeast(1)
+            val dockSlots = com.supernova.launcher.data.DockRows.slots(prefs)
             repository.undoFolderMove(move, prefs.gridCols, prefs.gridRows, dockSlots)
         }
     }
@@ -1194,13 +1206,21 @@ class LauncherViewModel(
         val sort = current.prefs.drawerSort
         val byUsage = sort == com.supernova.launcher.ui.DrawerSort.MOST_USED ||
             sort == com.supernova.launcher.ui.DrawerSort.RECENTLY_USED
+        // Nebula: locked apps (AppLock) stay out wherever hidden ones do.
+        val locked = current.prefs.lockedApps
         val inputs = listOf(
-            current.apps, hidden, current.model.appOverrides, sort,
+            current.apps, hidden, locked, current.model.appOverrides, sort,
             launchCounts.takeIf { byUsage }, recentLaunches.takeIf { byUsage },
             java.util.Locale.getDefault()
         )
         visibleAppsMemo?.takeIf { it.matches(inputs) }?.let { return it.value.first }
-        val apps = sortedApps(withOverrides(current.apps.filterNot { it.privateSpace || hiddenKey(it) in hidden }))
+        val apps = sortedApps(
+            withOverrides(
+                current.apps.filterNot { app ->
+                    app.privateSpace || hiddenKey(app).let { key -> key in hidden || key in locked }
+                }
+            )
+        )
         visibleAppsMemo = Memo(inputs, apps to apps.map(::hiddenKey))
         return apps
     }
@@ -1235,8 +1255,17 @@ class LauncherViewModel(
 
     // Every app, hidden ones too, under the names the user gave them: what a
     // gesture or icon swipe can open.
-    fun appsForPicking(): List<LaunchableApp> =
-        sortedApps(withOverrides(state.value.apps.filterNot { it.privateSpace }))
+    // Nebula: not the locked ones (AppLock), which only their card shows.
+    fun appsForPicking(): List<LaunchableApp> {
+        val locked = state.value.prefs.lockedApps
+        return sortedApps(withOverrides(state.value.apps.filterNot { it.privateSpace || hiddenKey(it) in locked }))
+    }
+
+    // Nebula: the locked apps, for their card (LockedAppsCard).
+    fun lockedAppsForCard(): List<LaunchableApp> {
+        val locked = state.value.prefs.lockedApps
+        return sortedApps(withOverrides(state.value.apps.filter { !it.privateSpace && hiddenKey(it) in locked }))
+    }
 
     private fun withOverrides(apps: List<LaunchableApp>): List<LaunchableApp> {
         val overrides = state.value.model.appOverrides
@@ -1645,7 +1674,7 @@ class LauncherViewModel(
     // the big ones back too.
     private suspend fun regenerateSmartFolders(freshInstall: Boolean = false) {
         val generated = withContext(Dispatchers.Default) {
-            val hidden = state.value.prefs.hiddenApps
+            val hidden = state.value.prefs.hiddenApps + state.value.prefs.lockedApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
             val apps = catalog.listLaunchableApps().filterNot { it.privateSpace || hiddenKey(it) in hidden }
                 // With the Work tab on, work apps live there and stay out of

@@ -414,8 +414,13 @@ class SettingsPreviewView @JvmOverloads constructor(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
         }
+        val perPage = com.supernova.launcher.data.DockRows.perPage(prefs)
+        (dockBar as? com.supernova.launcher.ui.DockGridLayout)?.apply {
+            columns = prefs.dockCount.coerceAtLeast(1)
+            rows = com.supernova.launcher.data.DockRows.rows(prefs)
+        }
         slotViews.forEachIndexed { index, slot ->
-            slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
+            slot.visibility = if (index < perPage) VISIBLE else GONE
         }
         sizeIcons(
             if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
@@ -864,7 +869,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         val fullBleed = bg && !prefs.dockBgPadding && !behindNav
         dockSquareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, behindNav || fullBleed)
         val nav = navBarInset()
-        val bar = newRow()
+        // Nebula: in rows as the dock has them (DockRows).
+        val bar = com.supernova.launcher.ui.DockGridLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+            clipChildren = false
+        }
         val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         val density = resources.displayMetrics.density
         val padH = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, density)
@@ -879,7 +889,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         // Every slot the dock can have, Big grid's included; binding shows
         // dockCount of them.
-        val slots = com.supernova.launcher.data.GridLimits.DOCK_BIG
+        val slots = com.supernova.launcher.data.GridLimits.DOCK_BIG * com.supernova.launcher.data.DockRows.MAX
         val own = ownDock(prefs, viewModel)
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->
@@ -921,7 +931,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The first dock page's items by slot, drawn as the dock draws them;
     // null when it is empty.
     private fun ownDock(prefs: LauncherPrefs, viewModel: LauncherViewModel): Map<Int, Pair<String?, Drawable?>>? {
-        val count = prefs.dockCount
+        val count = com.supernova.launcher.data.DockRows.perPage(prefs)
         val items = viewModel.dockItems().filter { it.rank in 0 until count && it.itemType != ItemType.WIDGET }
         if (items.isEmpty()) return null
         val catalog = viewModel.appCatalog()

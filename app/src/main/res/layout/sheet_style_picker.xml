@@ -203,30 +203,6 @@
             android:textSize="@dimen/text_secondary"
             android:visibility="gone" />
 
-        <!-- Nebula: ready-made glass (GlassPreset), on the Background slot:
-             a colour, its opacity and its blur in one tap. -->
-        <LinearLayout
-            android:id="@+id/glassRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_ms"
-            android:orientation="vertical">
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/style_glass_presets"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_secondary" />
-
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/glassPresets"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_xs"
-                app:chipSpacingHorizontal="@dimen/space_sm" />
-        </LinearLayout>
-
         <!-- Any colour and its opacity (ColorPickerPanel). -->
         <FrameLayout
             android:id="@+id/colorPanel"

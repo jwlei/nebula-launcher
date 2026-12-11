@@ -5,12 +5,15 @@ import android.graphics.Bitmap
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.ViewTreeObserver
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.SurfaceId
 import java.util.Collections
 import java.util.WeakHashMap
+import kotlin.math.abs
 
 // Nebula: blur behind a surface (the home screen, the dock, a folder, a
 // menu, the search bar, a feed card). Android won't hand a launcher its
@@ -35,11 +38,20 @@ object Backdrop {
     val hasImage: Boolean get() = raw != null
     private var loaded = false
 
-    // The capture blurred, by strength: the launcher's surfaces share a few,
-    // a settings slider walks through the rest.
-    private val blurred = object : LinkedHashMap<Int, Bitmap>(CACHED, LOAD_FACTOR, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<Int, Bitmap>?) = size > CACHED
+    // The capture blurred, by the blur a strength comes to: the launcher's
+    // surfaces share a few, a settings slider walks through the rest. Only
+    // touched on the main thread; the blurring itself runs on
+    // BackdropStore.worker, and a draw meanwhile takes the nearest kept.
+    private val blurred = object : LinkedHashMap<BackdropStore.BlurSize, Bitmap>(CACHED, LOAD_FACTOR, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<BackdropStore.BlurSize, Bitmap>?) =
+            size > CACHED
     }
+    private val pending = mutableSetOf<BackdropStore.BlurSize>()
+    // Raised with each new capture, so a blur of the one before that ends
+    // late is dropped.
+    private var generation = 0
+    private var loading = false
+    private val main = Handler(Looper.getMainLooper())
 
     // Every view a BackdropDrawable has drawn on, to redraw when the image
     // changes and whenever it moves on screen.
@@ -78,23 +90,75 @@ object Backdrop {
     // Told after each new capture: a settings note that asked for one.
     val onKept = mutableSetOf<() -> Unit>()
 
-    // A new capture, from BackdropCapture.
-    fun keep(context: Context, capture: BackdropStore.Saved) {
+    // A new capture, from BackdropCapture, with the blurs the surfaces use
+    // already made on the worker (ready), so they don't blink as it lands.
+    // fresh: just taken, so saved and told; not when read back from disk.
+    fun keep(
+        context: Context,
+        capture: BackdropStore.Saved,
+        ready: Map<BackdropStore.BlurSize, Bitmap> = emptyMap(),
+        fresh: Boolean = true
+    ) {
         raw = capture
         loaded = true
+        generation++
+        pending.clear()
         blurred.clear()
-        BackdropStore.write(context, capture)
+        blurred.putAll(ready)
         views.forEach(View::invalidate)
-        onKept.toList().forEach { it() }
+        if (fresh) {
+            BackdropStore.write(context, capture)
+            onKept.toList().forEach { it() }
+        }
     }
 
-    // The capture blurred at strength (0-100), as taken at 0; null without
-    // a capture.
+    // The capture blurred at strength, as taken at 0; null without a
+    // capture. Never blurs or reads the disk here, on the main thread inside
+    // a draw: a blur not made yet is asked of the worker, and meanwhile the
+    // nearest one kept stands in (null for none, drawing the colour alone).
     fun image(context: Context, strength: Int): Bitmap? {
-        val source = saved(context)?.image
+        val source = raw?.image
+        if (source == null) load(context)
         if (source == null || strength == 0) return source
-        val density = context.resources.displayMetrics.density
-        return blurred.getOrPut(strength) { BackdropStore.blurred(source, strength, density) }
+        val size = BackdropStore.size(strength, context.resources.displayMetrics.density)
+        val kept = blurred[size]
+        if (kept == null) request(source, size)
+        return kept ?: blurred.entries.minByOrNull { abs(it.key.reach - size.reach) }?.value
+    }
+
+    private fun request(source: Bitmap, size: BackdropStore.BlurSize) {
+        if (!pending.add(size)) return
+        val asked = generation
+        BackdropStore.worker.execute {
+            val image = runCatching { BackdropStore.blurred(source, size) }.getOrNull()
+            main.post {
+                if (asked != generation) return@post
+                pending.remove(size)
+                if (image != null) {
+                    blurred[size] = image
+                    views.forEach(View::invalidate)
+                }
+            }
+        }
+    }
+
+    // The picture on disk read, and the blurs in use made, on the worker.
+    private fun load(context: Context) {
+        if (loaded || loading) return
+        loading = true
+        val app = context.applicationContext
+        val sizes = BackdropStore.sizes(prefs, context.resources.displayMetrics.density)
+        BackdropStore.worker.execute {
+            val saved = BackdropStore.read(app)
+            val ready = saved?.let { BackdropStore.blurAll(it.image, sizes) }.orEmpty()
+            main.post {
+                loading = false
+                // A capture kept, or the picture read for BackdropAge,
+                // meanwhile: that one stands.
+                if (!loaded && saved != null) keep(app, saved, ready, fresh = false)
+                loaded = true
+            }
+        }
     }
 
     fun track(view: View) {
@@ -102,15 +166,17 @@ object Backdrop {
     }
 
     // The capture as taken, read from disk the first time; null for none.
+    // For BackdropAge, which must know now; drawing reads it through load.
     fun saved(context: Context): BackdropStore.Saved? {
         if (!loaded) {
             loaded = true
             raw = BackdropStore.read(context)
+            views.forEach(View::invalidate)
         }
         return raw
     }
 
-    private const val CACHED = 6
+    private const val CACHED = 8
     private const val LOAD_FACTOR = 0.75f
 
     // Redraws its view whenever the view's place on screen changes: a view

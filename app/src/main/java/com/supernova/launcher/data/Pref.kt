@@ -149,10 +149,10 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
-    // Background blur, in tenths (BlurTenths) of a dp: 1000 is 100dp, the
+    // Background blur, in tenths (BlurTenths) of a dp: 600 is 60dp, the
     // widest WindowBlur and BackdropStore draw. The settings sliders show it
     // in dp.
-    const val BG_BLUR_MAX = 1000
+    const val BG_BLUR_MAX = 600
     // The feed page's shade while feedShadeColor is Default: black at half.
     const val FEED_SHADE_DEFAULT = 0x80000000.toInt()
     // Its opacity moves in fives, as the setting sliders do.
@@ -192,6 +192,8 @@ object Pref {
     val badgeStyle = text("badge_style")
     val badgeApps = textSet("badge_apps")
     val hiddenApps = textSet("hidden_apps")
+    // Nebula: apps behind the phone's lock (ui/AppLock), apart from the hidden ones.
+    val lockedApps = textSet("locked_apps")
     val gestureBindings = textSet("gesture_bindings")
     val drawerGroups = textSet("drawer_groups")
     val pageIndicatorStyle = choice("page_indicator_style", IndicatorStyle.entries)
@@ -205,6 +207,8 @@ object Pref {
     val desktopAutoRelock = bool("desktop_auto_relock")
     val dockEnabled = bool("dock_enabled")
     val dockPages = int("dock_pages", 1..DOCK_PAGES_MAX)
+    // Nebula: the dock's rows (DockRows).
+    val dockRows = int("dock_rows", 1..DockRows.MAX)
     val dockBgStyle = choice("dock_bg_style", DockBgStyle.entries)
     val dockBgOpacity = float("dock_bg_opacity", 0f..1f)
     val dockBgRadius = int("dock_bg_radius", 0..DOCK_BG_RADIUS_MAX)

@@ -36,7 +36,7 @@ object BackdropStore {
     // The blur's radius, in the shrunk image's pixels, a shrink aims for:
     // smaller, and a stretched pixel shows as a block.
     private const val PIXELS_PER_STEP = 3f
-    private const val MAX_RADIUS_DP = 100
+    private const val MAX_RADIUS_DP = 60
     // Strengths are tenths of a percent (BlurTenths).
     private const val FULL = com.supernova.launcher.data.Pref.BG_BLUR_MAX
 
@@ -64,19 +64,45 @@ object BackdropStore {
         }
     }
 
-    // source (the capture) blurred at strength 0-100. Shrunk further first
-    // for a wide blur, which needs no detail and costs less small; a light
-    // blur keeps the capture's size, or its pixels would show as blocks.
-    // Full strength (Pref.BG_BLUR_MAX) is a blur MAX_RADIUS_DP wide.
-    fun blurred(source: Bitmap, strength: Int, density: Float): Bitmap {
-        val radiusPx = density * MAX_RADIUS_DP * strength / FULL / Backdrop.CAPTURE_SCALE
+    // The blur a strength (0 to Pref.BG_BLUR_MAX) asks for: how far the
+    // capture is shrunk, and the radius in the shrunk image's pixels. Many
+    // strengths come out the same, and share one blurred picture (Backdrop's
+    // cache is keyed by this, so a slider's sweep blurs a few dozen times,
+    // not once per step).
+    data class BlurSize(val shrink: Int, val radius: Int) {
+        // The radius in the capture's pixels, to find the nearest one kept.
+        val reach: Int get() = shrink * radius
+    }
+
+    // Shrunk further first for a wide blur, which needs no detail and costs
+    // less small; a light blur keeps the capture's size, or its pixels would
+    // show as blocks. Full strength is a blur MAX_RADIUS_DP wide.
+    fun size(strength: Int, density: Float): BlurSize {
+        val radiusPx = density * MAX_RADIUS_DP * strength.coerceIn(0, FULL) / FULL / Backdrop.CAPTURE_SCALE
         val shrink = blurScale(radiusPx)
-        val width = (source.width / shrink).coerceAtLeast(1)
-        val height = (source.height / shrink).coerceAtLeast(1)
-        val small = if (shrink == 1) source else source.scale(width, height)
-        val radius = (radiusPx / shrink).roundToInt().coerceAtLeast(1)
+        return BlurSize(shrink, (radiusPx / shrink).roundToInt().coerceAtLeast(1))
+    }
+
+    // The blurs the surfaces are set to in prefs, for the worker to make
+    // ahead of a new picture so the surfaces don't blink as it lands.
+    fun sizes(prefs: com.supernova.launcher.data.LauncherPrefs, density: Float): Set<BlurSize> =
+        BackdropStrength.surfaces.map { BackdropStrength.of(prefs, it) }
+            .filter { it > 0 }
+            .mapTo(mutableSetOf()) { size(it, density) }
+
+    // On the worker: source blurred to each of sizes.
+    fun blurAll(source: Bitmap, sizes: Set<BlurSize>): Map<BlurSize, Bitmap> =
+        sizes.associateWith { blurred(source, it) }
+
+    // source (the capture) blurred to size. Off the main thread: Backdrop
+    // runs it on worker.
+    fun blurred(source: Bitmap, size: BlurSize): Bitmap {
+        val width = (source.width / size.shrink).coerceAtLeast(1)
+        val height = (source.height / size.shrink).coerceAtLeast(1)
+        val small = if (size.shrink == 1) source else source.scale(width, height)
         val pixels = IntArray(width * height).also { small.getPixels(it, 0, width, 0, 0, width, height) }
-        return Bitmap.createBitmap(BoxBlur.blur(pixels, width, radius), width, height, Bitmap.Config.ARGB_8888)
+        if (small !== source) small.recycle()
+        return Bitmap.createBitmap(BoxBlur.blur(pixels, width, size.radius), width, height, Bitmap.Config.ARGB_8888)
     }
 
     // How much to shrink the capture for a blur radiusPx wide (in the

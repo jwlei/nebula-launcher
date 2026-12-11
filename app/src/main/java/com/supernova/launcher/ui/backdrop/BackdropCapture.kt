@@ -163,15 +163,17 @@ class BackdropCapture(
     @RequiresApi(Build.VERSION_CODES.R)
     private fun keep(result: AccessibilityService.ScreenshotResult, edges: BarFill.Bars) {
         val wallpaper = BackdropStore.wallpaperId(activity)
+        val sizes = BackdropStore.sizes(Backdrop.prefs, activity.resources.displayMetrics.density)
         BackdropStore.worker.execute {
             val saved = result.hardwareBuffer.use { buffer ->
                 Bitmap.wrapHardwareBuffer(buffer, result.colorSpace)?.let { BackdropStore.shrink(it, edges, wallpaper) }
             } ?: return@execute
+            val ready = BackdropStore.blurAll(saved.image, sizes)
             activity.runOnUiThread {
                 changed = false
                 forced = false
                 over = emptyList()
-                Backdrop.keep(activity, saved)
+                Backdrop.keep(activity, saved, ready)
                 WallpaperNotice.cancel(activity)
                 onTaken()
             }

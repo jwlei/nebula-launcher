@@ -250,22 +250,6 @@ object StylePickerSheet {
             override fun onOpacity(percent: Int, live: Boolean) = applyOpacity(percent, live)
             override fun onDone() = dialog.dismiss()
         })
-        // Nebula: a glass preset sets the background's colour, opacity and
-        // blur at once, each saved as its own control would save it.
-        fun applyGlass(preset: com.supernova.launcher.ui.theme.GlassPreset) {
-            onPick(ColorSpec(fixed = preset.fixed), live = false)
-            applyOpacity(preset.opacity, live = false)
-            backdrop.strength = preset.blur
-            showPanel()
-        }
-        com.supernova.launcher.ui.theme.GlassPreset.entries.forEach { preset ->
-            val chip = LayoutInflater.from(context).inflate(R.layout.chip_glass_preset, binding.glassPresets, false)
-                as com.google.android.material.chip.Chip
-            chip.setText(preset.label)
-            chip.setOnClickListener { applyGlass(preset) }
-            binding.glassPresets.addView(chip)
-        }
-
         // Blur sits under the picker's Opacity.
         backdrop.placeBlur(binding.colorPanel.findViewById(R.id.colorOpacityLine))
         panel.isSelected = { candidate ->
@@ -332,8 +316,6 @@ object StylePickerSheet {
         fun selectSlot(target: Slot) {
             slot = target
             backdrop.blurShown = target == Slot.SURFACE
-            binding.glassRow.visibility =
-                if (target == Slot.SURFACE && hasOpacity) android.view.View.VISIBLE else android.view.View.GONE
             renderSlotButtons()
             renderContrast()
             showPanel()
@@ -381,7 +363,6 @@ object StylePickerSheet {
         if (group == null && surfaceId in BAR_SURFACES && barGlassOn(surfaceId, prefs)) {
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
-        binding.glassRow.visibility = if (hasOpacity) android.view.View.VISIBLE else android.view.View.GONE
         renderSlotButtons()
         renderContrast()
         renderStrip()

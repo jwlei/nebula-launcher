@@ -467,8 +467,6 @@
     <string name="action_index_search">Search by index</string>
     <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
-    <string name="style_glass_presets">Glass</string>
-    <string name="glass_light">Light glass</string>
     <string name="index_show_title">Show title</string>
     <string name="index_tile_style">Button style</string>
     <string name="index_tile_filled">Filled</string>
@@ -1097,6 +1095,42 @@
     <string name="action_open_feed">Feed page</string>
     <string name="action_voice_search">Voice search</string>
     <string name="action_private_space">Private space</string>
+    <!-- Nebula: locked apps, behind the phone's lock (AppLock). -->
+    <string name="locked_apps">Locked apps</string>
+    <string name="locked_apps_prompt">Unlock to see your locked apps</string>
+    <string name="locked_apps_no_screen_lock">Set a screen lock in Android\'s settings to use locked apps</string>
+    <string name="locked_apps_remove">Remove from locked apps</string>
+    <string name="lock_app">Lock app</string>
+    <string name="app_locked">%1$s is in Locked apps: open them from the All tab\'s menu</string>
+    <string name="action_locked_apps">Locked apps</string>
+    <!-- Nebula: the Clock and Calendar widgets. -->
+    <string name="widget_clock_title">Clock</string>
+    <string name="widget_clock_description">The time, the date and your next alarm</string>
+    <string name="widget_calendar_title">Calendar</string>
+    <string name="widget_calendar_description">Today\'s date and your events for the coming week</string>
+    <string name="widget_calendar_empty">Nothing in the next 7 days</string>
+    <string name="widget_calendar_permission">Tap to show your calendar\'s events</string>
+    <string name="widget_calendar_denied">Calendar access is off, so the widget can\'t show your events</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_tomorrow">Tomorrow</string>
+    <string name="widget_all_day">All day</string>
+    <!-- The day, then the time: "Today, 14:00 – 15:00". -->
+    <string name="widget_event_when">%1$s, %2$s</string>
+    <string name="widget_event_untitled">(No title)</string>
+    <!-- Nebula: rows of icons on each dock page (DockRows). -->
+    <string name="dock_rows">Dock rows</string>
+    <!-- Nebula: the phone's own controls (DeviceActions). -->
+    <string name="action_flashlight">Flashlight</string>
+    <string name="action_screenshot">Take screenshot</string>
+    <string name="action_power_menu">Power menu</string>
+    <string name="action_open_camera">Open camera</string>
+    <string name="action_show_alarms">Alarms</string>
+    <string name="action_media_play_pause">Play or pause</string>
+    <string name="action_media_next">Next track</string>
+    <string name="action_media_previous">Previous track</string>
+    <string name="action_volume_panel">Volume</string>
+    <string name="action_flashlight_unavailable">This phone has no flashlight</string>
+    <string name="action_app_unavailable">No app on this phone can open that</string>
     <string name="settings_launcher_label">Nebula Settings</string>
     <string name="lock_method">Screen lock method</string>
     <string name="lock_method_accessibility">Accessibility service</string>

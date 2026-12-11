@@ -164,6 +164,17 @@ class ActionRunner(
                 host.openPrivateSpace(anchor)
                 true
             }
+            // Nebula: the phone's own controls.
+            GestureAction.FLASHLIGHT,
+            GestureAction.SCREENSHOT,
+            GestureAction.POWER_MENU,
+            GestureAction.OPEN_CAMERA,
+            GestureAction.MEDIA_PLAY_PAUSE,
+            GestureAction.MEDIA_NEXT,
+            GestureAction.MEDIA_PREVIOUS,
+            GestureAction.VOLUME_PANEL,
+            GestureAction.SHOW_ALARMS,
+            GestureAction.LOCKED_APPS -> DeviceActionRunner.run(activity, bound.action)
         }
     }
 

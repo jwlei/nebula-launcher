@@ -8,6 +8,13 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- Blur no longer stutters while you drag its bar or after a new wallpaper picture; it goes up to 60dp (stronger saved blurs show at 60dp)
+- The glass presets are gone from the colour sheet
+- Up to three rows of icons in the dock (Dock > Dock rows)
+- New gesture actions: Flashlight, Take screenshot, Power menu, Open camera, Alarms, Play or pause, Next track, Previous track, Volume and Locked apps
+- Clock and Calendar widgets: the time, date and next alarm, and today's date with the coming week's events
+- Locked apps: apps behind your fingerprint, face or PIN, apart from the hidden ones; open them from the All tab's menu or a gesture
+
 ## 0.3.5 (built on Supernova v0.3.5)
 
 ### 0.3.5.2 (2026-12-11)

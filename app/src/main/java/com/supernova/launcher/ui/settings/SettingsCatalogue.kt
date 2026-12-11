@@ -792,6 +792,15 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.dockPages, it) },
                     display = { it.toString() }
                 ).waitsOn(R.string.dock_enabled, dockOff),
+                // Nebula: rows of icons on each dock page (DockRows).
+                SettingItem.Slider(
+                    R.string.dock_rows,
+                    min = 1, max = com.supernova.launcher.data.DockRows.MAX,
+                    get = { com.supernova.launcher.data.DockRows.rows(it) },
+                    set = { viewModel.setDockRows(it) },
+                    display = { it.toString() },
+                    preview = { p, v -> p.copy(dockRows = v) }
+                ).waitsOn(R.string.dock_enabled, dockOff),
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,

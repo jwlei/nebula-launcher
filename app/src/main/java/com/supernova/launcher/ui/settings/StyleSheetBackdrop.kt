@@ -82,18 +82,6 @@ class StyleSheetBackdrop(
         addBlurRow(anchor)
     }
 
-    // The blur as the bar holds it. Set from outside the bar (a glass
-    // preset), it is shown and saved as a move of the bar would be.
-    var strength: Int
-        get() = blur
-        set(value) {
-            if (pref == null) return
-            val held = value.coerceIn(0, com.supernova.launcher.data.Pref.BG_BLUR_MAX)
-            blurBar?.progress = held / STEP
-            show(held)
-            save()
-        }
-
     // Blur is the background's, so it shows on the Background slot only.
     var blurShown: Boolean = true
         set(shown) {

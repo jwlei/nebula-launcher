@@ -266,6 +266,14 @@ class LauncherActivity :
         return true
     }
 
+    // Nebula: the Locked apps card (ui/AppLock), the private space's kind.
+    private val lockedAppsCard by lazy {
+        com.supernova.launcher.ui.LockedAppsCard(this, viewModel, folderPopup, privateSpaceCard.host)
+    }
+
+    // Nebula: the Locked apps action and the drawer's Locked apps row.
+    fun openLockedApps(anchor: View?) = lockedAppsCard.open(anchor)
+
     // The Private space action's card (#75), a folder card of the space's
     // apps over the home screen.
     private val privateSpaceCard by lazy {
@@ -2464,7 +2472,11 @@ class LauncherActivity :
         // Fewer pages than the one showing: back to the main page.
         if (dockPage >= prefs.dockPages) dockPage = 0
         val dockByRank = viewModel.dockItems().associateBy { it.rank }
-        val rankBase = dockPage * prefs.dockCount
+        // Nebula: a page of dockRows rows (DockRows), drawn by DockGridLayout.
+        val perPage = com.supernova.launcher.data.DockRows.perPage(prefs)
+        binding.dockBar.columns = prefs.dockCount.coerceAtLeast(1)
+        binding.dockBar.rows = com.supernova.launcher.data.DockRows.rows(prefs)
+        val rankBase = dockPage * perPage
         // What each icon column has to work with, so the icon can be sized to
         // its slot rather than overflowing it. The dock's laid-out width is
         // authoritative once there is one; before that the window minus the
@@ -2478,7 +2490,7 @@ class LauncherActivity :
         // swipe across it fell outside it (#547).
         val slotMinHeight = dockColumnHeightPx(prefs) + dp(DOCK_SLOT_PADDING_V_DP * 2)
 
-        repeat(prefs.dockCount) { slotIndex ->
+        repeat(perPage) { slotIndex ->
             val rank = rankBase + slotIndex
             val slot = FrameLayout(this).apply {
                 // No horizontal inset: the LinearLayout already spaces the
@@ -3358,6 +3370,9 @@ class LauncherActivity :
     }
 
     private fun launchApp(app: LaunchableApp, anchor: View? = null) {
+        // Nebula: a locked app asks for the phone's lock first (AppLock).
+        val key = viewModel.hiddenKey(app)
+        if (com.supernova.launcher.ui.AppLock.guard(this, viewModel, key) { launchApp(app, anchor) }) return
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
                 viewModel.appCatalog().launchFollowing(app, bounds, options)
@@ -3822,6 +3837,24 @@ class LauncherActivity :
     // after Hide, which takes the app out of it, and after a shortcut the
     // menu opens if the Close folder when launching setting is on, as after
     // the card's own launches.
+    // Nebula: into the locked apps (AppLock), out of the drawer; offered
+    // where Hide is, to an app that isn't hidden.
+    private fun addLockAppRow(
+        menu: SupernovaPopupMenu,
+        extras: Set<PopupExtraRow>,
+        app: LaunchableApp,
+        source: android.widget.PopupWindow?
+    ) {
+        if (PopupExtraRow.HIDE !in extras || viewModel.isAppHidden(app)) return
+        menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock) {
+            com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(viewModel.hiddenKey(app)), locked = true)
+            source?.dismiss()
+            Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
+                .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
+                .show()
+        }
+    }
+
     private fun showDrawerItemMenu(
         anchor: View,
         app: LaunchableApp,
@@ -3889,6 +3922,7 @@ class LauncherActivity :
                     .show()
             }
         }
+        addLockAppRow(menu, extras, app, source)
         addExtraRows(menu, extras, app)
 
         // A tapped shortcut opens, as from a home icon's menu (#452: it used
@@ -5175,6 +5209,8 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            // Nebula: the locked apps, past the phone's lock (AppLock).
+            menu.addRow(getString(R.string.locked_apps), R.drawable.ic_menu_lock) { openLockedApps(anchor) }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))

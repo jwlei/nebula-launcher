@@ -190,6 +190,8 @@ data class LauncherPrefs(
     // Empty = badges on every app; else only these "userSerial/pkg/cls" keys.
     val badgeApps: Set<String> = emptySet(),
     val hiddenApps: Set<String> = emptySet(),
+    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps.
+    val lockedApps: Set<String> = emptySet(),
     val gestureBindings: Set<String> = emptySet(),
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),
@@ -215,6 +217,8 @@ data class LauncherPrefs(
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
+    // Nebula: rows of icons on each dock page, 1 to 3 (DockRows).
+    val dockRows: Int = 1,
     val dockBgStyle: DockBgStyle = DockBgStyle.NONE,
     val dockBgOpacity: Float = 0.3f,
     // The dock background's corner radius, in dp.

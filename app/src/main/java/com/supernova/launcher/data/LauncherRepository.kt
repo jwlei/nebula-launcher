@@ -362,6 +362,11 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula: the dock's ranks for a new number of rows (DockRows).
+    suspend fun regridDock(count: Int, from: Int, to: Int, pages: Int) {
+        mutate { current -> DockRows.regrid(current, count, from, to, pages) }
+    }
+
     suspend fun moveItemToDock(itemId: String, rank: Int) {
         mutate { current -> movedToDock(current, itemId, rank) }
     }

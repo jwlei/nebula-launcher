@@ -35,7 +35,8 @@ class PrivateSpaceCard(
     private val activity: ComponentActivity,
     private val viewModel: LauncherViewModel,
     private val folderPopup: FolderPopup,
-    private val host: Host
+    // Nebula: shared with LockedAppsCard, which opens the same kind of card.
+    val host: Host
 ) {
     interface Host {
         // Where a card with no icon of its own grows from (a gesture's).

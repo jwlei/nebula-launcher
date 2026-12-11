@@ -21,13 +21,14 @@ most are off until you turn the feature on.
 | --- | --- | --- |
 | Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, and the Activities picker | Granted at install; a launcher needs it to work |
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
-| Calendar (`READ_CALENDAR`) | The feed's upcoming events card | Only when you add that card |
+| Calendar (`READ_CALENDAR`) | The feed's upcoming events card, and the Calendar widget | Only when you add that card, or tap the Calendar widget to show your events |
 | Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
-| Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture, and taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
+| Accessibility service | Locking the screen, opening Recent apps and Quick settings, taking a screenshot and opening the power menu from a gesture, and taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
 | Post notifications | The "Test notification badge" row in Settings, and the notice that offers to update the blur after you change your wallpaper | Only when you tap that row, or once blur is on and Android asks you to allow notifications |
 | Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Nebula is your home app | Granted at install |
+| Fingerprint or face (`USE_BIOMETRIC`) | Opening Locked apps through Android's own unlock prompt. Nebula never sees your fingerprint, face or PIN, only whether the check passed | Only when you open Locked apps |
 | Clipboard | Copying a colour's hex code from the colour picker, and pasting one into it | Only when you tap Copy or Paste |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 

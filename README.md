@@ -25,10 +25,8 @@ no tracking and no internet access.
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
   columns and rows for a panel that keeps one height.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
-  search bars and feed cards, each at its own strength up to 100dp, kept
+  search bars and feed cards, each at its own strength up to 60dp, kept
   up to date when the wallpaper changes (needs the accessibility service).
-  Ready-made glass (Frosted, Clear, Light glass, Smoked) sets a
-  background's colour, opacity and blur in one tap.
 - **Every surface's look in one place.** Colors, opacity, blur and
   borders for each surface sit together on its own settings page, with a
   live preview on your wallpaper; the Theme tab holds the palette, light or
@@ -52,6 +50,15 @@ no tracking and no internet access.
   the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
   folders, menus and feed cards, along some sides only on the dock, drawer
   and folders.
+- **A dock of up to three rows**, the rows added above the one you have.
+- **More gesture actions**: flashlight, screenshot, power menu, camera,
+  alarms, media controls (play or pause, next, previous) and the volume
+  panel, also as home-screen action icons.
+- **Clock and Calendar widgets**: the time, date and next alarm; and
+  today's date over the coming week's events, each opening in its app.
+- **Locked apps.** Apps behind your fingerprint, face or PIN, kept apart
+  from the hidden ones: out of the drawer, search and folders, and shown
+  in their own card from the All tab's menu or a gesture.
 - **Folder padding and margins**: the gap between icons, down to below 0,
   and how far the card's edge sits from them; and Nebula's own icon.
 
