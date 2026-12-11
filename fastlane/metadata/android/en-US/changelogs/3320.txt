@@ -1,0 +1,8 @@
+Theme opens on its general styles.
+
+- Theme starts with the general styles; tap a sample in its preview, now a panel under a search bar and a menu, to edit it
+- Every page opens on its Appearance; Own style is now Override theme, Colors is Colors and background
+- Blur is set in the colour sheet only, under Opacity; the sheet shows the page's preview and keeps it in sight
+- A more compact colour picker and palette
+- Sub-settings such as Border fold away
+- Negative folder padding works

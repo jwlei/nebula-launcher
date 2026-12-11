@@ -32,8 +32,9 @@ no tracking and no internet access.
   dark and the accent, and leads to each surface.
 - **General styles.** Panels (dock and drawer), windows and menus (folders,
   popup menu, feed cards) and search bars each have a general style in
-  Theme, previewed on your wallpaper; a surface follows its kind's until
-  you give it an Own style.
+  Theme, previewed on your wallpaper with a panel under a search bar and a
+  menu (tap one to edit it); a surface follows its kind's until you turn
+  on Override theme on its page.
 - **A new colour picker** for every colour, the accent included: a
   saturation square with hue and opacity bars, a hex field to copy and
   paste, and a palette of your wallpaper's and theme's colours. Every colour

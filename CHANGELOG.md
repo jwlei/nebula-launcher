@@ -10,6 +10,17 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.20 (2026-12-11)
+
+Theme opens on its general styles.
+
+- Theme starts with the general styles; tap a sample in its preview, now a panel under a search bar and a menu, to edit it
+- Every page opens on its Appearance; Own style is now Override theme, Colors is Colors and background
+- Blur is set in the colour sheet only, under Opacity; the sheet shows the page's preview and keeps it in sight
+- A more compact colour picker and palette
+- Sub-settings such as Border fold away
+- Negative folder padding works
+
 ### 0.3.3.19 (2026-12-11)
 
 Settings open again.
