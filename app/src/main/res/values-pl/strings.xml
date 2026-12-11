@@ -613,7 +613,7 @@
     <string name="section_feed_subtitle">Strona przed ekranem głównym i jej karty</string>
     <string name="section_folders_subtitle">Okno, ikona i etykiety</string>
     <string name="section_icons_subtitle">Kształt, paczki, etykiety i plakietki</string>
-    <string name="section_style_subtitle">Motyw, kolory i powierzchnie</string>
+    <string name="section_style_subtitle">Paleta, jasny lub ciemny i kolory każdej powierzchni</string>
     <string name="section_gestures_subtitle">Przesunięcia, dotknięcia, uszczypnięcia i przycisk ekranu głównego</string>
     <string name="section_backup_subtitle">Tworzenie kopii, przywracanie lub resetowanie</string>
     <string name="advanced">Zaawansowane</string>
@@ -625,6 +625,8 @@
     <string name="group_providers">Dostawcy</string>
     <string name="group_icons">Ikony</string>
     <string name="group_appearance">Wygląd</string>
+    <string name="surface_colors">Kolory</string>
+    <string name="group_popup_appearance">Wygląd menu podręcznego</string>
     <string name="group_label_rows">Etykiety</string>
     <string name="group_badges">Plakietki</string>
     <string name="group_popup">Menu podręczne</string>
@@ -742,9 +744,9 @@
     <string name="dock_remember_position">Zapamiętaj pozycję</string>
     <string name="settings_group_screens">Ekrany</string>
     <string name="settings_group_customize">Dostosowywanie</string>
-    <string name="style_group_theme">Motyw</string>
-    <string name="style_group_surfaces">Powierzchnie</string>
-    <string name="style_tab">Styl</string>
+    <string name="style_group_theme">Wszystkie powierzchnie</string>
+    <string name="style_group_surfaces">Każda powierzchnia</string>
+    <string name="style_tab">Motyw</string>
     <string name="color_palette">Paleta kolorów</string>
     <string name="palette_system">Systemowa</string>
     <string name="palette_wallpaper">Tapeta</string>

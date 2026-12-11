@@ -596,7 +596,7 @@
     <string name="section_feed_subtitle">A página antes da tela inicial e seus cartões</string>
     <string name="section_folders_subtitle">Janela, ícone e rótulos</string>
     <string name="section_icons_subtitle">Forma, pacotes, rótulos e emblemas</string>
-    <string name="section_style_subtitle">Tema, cores e superfícies</string>
+    <string name="section_style_subtitle">Paleta, claro ou escuro e as cores de cada superfície</string>
     <string name="section_gestures_subtitle">Deslizar, tocar, pinçar e botão Início</string>
     <string name="section_backup_subtitle">Fazer backup, restaurar ou redefinir</string>
     <string name="advanced">Avançado</string>
@@ -608,6 +608,8 @@
     <string name="group_providers">Resultados</string>
     <string name="group_icons">Ícones</string>
     <string name="group_appearance">Aparência</string>
+    <string name="surface_colors">Cores</string>
+    <string name="group_popup_appearance">Aparência do menu pop-up</string>
     <string name="group_label_rows">Rótulos</string>
     <string name="group_badges">Emblemas</string>
     <string name="group_popup">Menu de contexto</string>
@@ -725,9 +727,9 @@
     <string name="dock_remember_position">Lembrar posição</string>
     <string name="settings_group_screens">Telas</string>
     <string name="settings_group_customize">Personalização</string>
-    <string name="style_group_theme">Tema</string>
-    <string name="style_group_surfaces">Superfícies</string>
-    <string name="style_tab">Estilo</string>
+    <string name="style_group_theme">Todas as superfícies</string>
+    <string name="style_group_surfaces">Cada superfície</string>
+    <string name="style_tab">Tema</string>
     <string name="color_palette">Paleta de cores</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Papel de parede</string>

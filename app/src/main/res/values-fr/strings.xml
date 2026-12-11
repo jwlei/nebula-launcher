@@ -596,7 +596,7 @@
     <string name="section_feed_subtitle">La page avant l’accueil et ses cartes</string>
     <string name="section_folders_subtitle">Fenêtre, icône et libellés</string>
     <string name="section_icons_subtitle">Forme, packs, libellés et pastilles</string>
-    <string name="section_style_subtitle">Thème, couleurs et surfaces</string>
+    <string name="section_style_subtitle">Palette, clair ou sombre et les couleurs de chaque surface</string>
     <string name="section_gestures_subtitle">Balayages, appuis, pincement et bouton d’accueil</string>
     <string name="section_backup_subtitle">Sauvegarder, restaurer ou réinitialiser</string>
     <string name="advanced">Avancé</string>
@@ -608,6 +608,8 @@
     <string name="group_providers">Fournisseurs</string>
     <string name="group_icons">Icônes</string>
     <string name="group_appearance">Apparence</string>
+    <string name="surface_colors">Couleurs</string>
+    <string name="group_popup_appearance">Apparence du menu contextuel</string>
     <string name="group_label_rows">Libellés</string>
     <string name="group_badges">Pastilles</string>
     <string name="group_popup">Menu contextuel</string>
@@ -725,9 +727,9 @@
     <string name="dock_remember_position">Mémoriser la position</string>
     <string name="settings_group_screens">Écrans</string>
     <string name="settings_group_customize">Personnalisation</string>
-    <string name="style_group_theme">Thème</string>
-    <string name="style_group_surfaces">Surfaces</string>
-    <string name="style_tab">Style</string>
+    <string name="style_group_theme">Toutes les surfaces</string>
+    <string name="style_group_surfaces">Chaque surface</string>
+    <string name="style_tab">Thème</string>
     <string name="color_palette">Palette de couleurs</string>
     <string name="palette_system">Système</string>
     <string name="palette_wallpaper">Fond d’écran</string>

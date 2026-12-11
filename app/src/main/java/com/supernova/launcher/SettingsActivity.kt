@@ -141,6 +141,10 @@ class SettingsActivity : AppCompatActivity() {
 
     private var currentTab = Tab.SETTINGS
 
+    // The surface page the Theme page opened, which back returns from to
+    // Theme; 0 for none.
+    private var themeReturnPage = 0
+
     // null = the section list; non-null = inside that section.
     private var currentSection: SettingsSection? = null
     private lateinit var previews: PreviewController
@@ -377,6 +381,8 @@ class SettingsActivity : AppCompatActivity() {
                 selectTab(Tab.SETTINGS)
                 scrollRootTo(R.string.style_tab)
             }
+            // A surface's page opened from the Theme page: back to Theme.
+            themeReturnPage != 0 && currentSection?.title == themeReturnPage -> selectTab(Tab.STYLE)
             // From a group's own page back to the groups.
             onGroupsPage() && groupsPane?.handleBack() == true -> Unit
             // Back onto the row that opened the page, not the top.
@@ -653,6 +659,10 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             openSection = { title -> navigateTo(title, 0) },
+            showSurface = { page, row ->
+                navigateTo(page, row)
+                themeReturnPage = page
+            },
             captureWallpaper = { captureWallpaper() }
         )
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
@@ -811,6 +821,7 @@ class SettingsActivity : AppCompatActivity() {
             else -> androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
         }
         groupCards.dividerColor = getColor(R.color.settingsPageDivider)
+        groupCards.accentColor = appliedAccent
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -821,7 +832,6 @@ class SettingsActivity : AppCompatActivity() {
         groupsPane?.cardColor = groupCards.cardColor
         styleTabBar(surface, resolved.text)
     }
-        groupCards.accentColor = appliedAccent
 
     // The page colour the navigation bar sits on where the tab bar is hidden.
     private var pageSurface = 0
@@ -1427,6 +1437,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun selectTab(tab: Tab) {
         styleFromList = false
+        themeReturnPage = 0
         if (tab == currentTab) return
         // A section's search lives in its toolbar, which the other tab
         // doesn't show, so it ends here. A query in the pill stays: both

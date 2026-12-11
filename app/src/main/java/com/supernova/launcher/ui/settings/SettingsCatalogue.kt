@@ -106,6 +106,9 @@ object SettingsCatalogue {
         // The Custom engine's URL; select: Custom becomes the engine on Save.
         val editSearchUrl: (select: Boolean) -> Unit = {},
         val openStylePicker: (SurfaceId) -> Unit = {},
+        // A surface's page from the Theme page, landing on its row (the
+        // page's title, the row's), with back returning to Theme.
+        val showSurface: (Int, Int) -> Unit = { _, _ -> },
         val showAutoBackups: () -> Unit = {},
         val exportBackup: () -> Unit = {},
         val importBackup: () -> Unit = {},
@@ -502,17 +505,19 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.disable_animations, noAnimations)
                     .takeIf { com.supernova.launcher.ui.WallpaperZoom.supported },
                 SettingItem.Toggle(
+                    R.string.auto_add_apps,
+                    get = { it.autoAddApps },
+                    set = { viewModel.set(Pref.autoAddApps, it) }
+                ),
+                SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.colors(actions, SurfaceId.HOME),
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.HOME),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.HOME),
+                SettingItem.Toggle(
                     R.string.show_scrims,
                     get = { it.showScrims },
                     set = { viewModel.set(Pref.showScrims, it) },
                     subtitle = R.string.show_scrims_summary
-                ),
-                SurfaceOpacity.slider(context, viewModel, SurfaceId.HOME),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.HOME),
-                SettingItem.Toggle(
-                    R.string.auto_add_apps,
-                    get = { it.autoAddApps },
-                    set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
                 SettingItem.Header(R.string.group_animations),
                 // The switch first, with what it turns off right under it:
@@ -688,87 +693,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.dockPages, it) },
                     display = { it.toString() }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                SettingItem.Toggle(
-                    R.string.dock_bg_style,
-                    get = { it.dockBgStyle != DockBgStyle.NONE },
-                    set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
-                ).waitsOn(R.string.dock_enabled, dockOff),
-                SettingItem.Slider(
-                    R.string.dock_bg_opacity,
-                    min = 0, max = 100,
-                    step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DOCK) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DOCK, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
-                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                BorderSettings.sides(context, viewModel, actions.pickChoice)
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
-                BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
-                SettingItem.Slider(
-                    R.string.dock_bg_radius,
-                    min = 0, max = 24,
-                    get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
-                    // A square dock from before the switch becomes a rounded
-                    // one at the radius picked.
-                    set = {
-                        viewModel.setAll(
-                            listOf(
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgRadius, it),
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
-                            )
-                        )
-                    },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
-                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_pill, it.dockBgPill) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula: how far a floating background sits from the edges.
-                SettingItem.Slider(
-                    R.string.dock_margin,
-                    min = 0, max = 48,
-                    step = 2,
-                    get = { it.dockMargin },
-                    set = { viewModel.set(Pref.dockMargin, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(dockMargin = v) }
-                ).hiddenWhen {
-                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav)
-                        ?: needsOn(R.string.dock_bg_padding, !it.dockBgPadding)
-                }.waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula: fully round ends (DockPill), in place of the radius.
-                SettingItem.Toggle(
-                    R.string.dock_bg_pill,
-                    get = { it.dockBgPill && it.dockBgStyle != DockBgStyle.SQUARE },
-                    set = { on ->
-                        viewModel.setAll(
-                            listOf(
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgPill, on),
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
-                            )
-                        )
-                    }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SettingItem.Toggle(
-                    R.string.dock_bg_behind_nav,
-                    get = { it.dockBgBehindNav },
-                    set = { viewModel.set(Pref.dockBgBehindNav, it) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SettingItem.Toggle(
-                    R.string.dock_bg_padding,
-                    get = { it.dockBgPadding },
-                    set = { viewModel.set(Pref.dockBgPadding, it) },
-                    // Behind-nav already forces the slab full-bleed, so the
-                    // inset choice only means something without it.
-                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
@@ -813,6 +737,90 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.dockPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
+                SettingItem.Header(R.string.group_appearance),
+                // Colors first: the background switch opens the tray under it.
+                SurfaceRows.colors(actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
+                SettingItem.Toggle(
+                    R.string.dock_bg_style,
+                    get = { it.dockBgStyle != DockBgStyle.NONE },
+                    set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
+                ).waitsOn(R.string.dock_enabled, dockOff),
+                SettingItem.Slider(
+                    R.string.dock_bg_opacity,
+                    min = 0, max = 100,
+                    step = 5,
+                    get = { SurfaceOpacity.effective(it, SurfaceId.DOCK) },
+                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DOCK, it) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DOCK, v) }
+                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
+                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
+                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.sides(context, viewModel, actions.pickChoice)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                // Nebula: fully round ends (DockPill), in place of the radius.
+                SettingItem.Toggle(
+                    R.string.dock_bg_pill,
+                    get = { it.dockBgPill && it.dockBgStyle != DockBgStyle.SQUARE },
+                    set = { on ->
+                        viewModel.setAll(
+                            listOf(
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgPill, on),
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
+                            )
+                        )
+                    }
+                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                SettingItem.Slider(
+                    R.string.dock_bg_radius,
+                    min = 0, max = 24,
+                    get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
+                    // A square dock from before the switch becomes a rounded
+                    // one at the radius picked.
+                    set = {
+                        viewModel.setAll(
+                            listOf(
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgRadius, it),
+                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
+                            )
+                        )
+                    },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
+                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_pill, it.dockBgPill) }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                SettingItem.Toggle(
+                    R.string.dock_bg_behind_nav,
+                    get = { it.dockBgBehindNav },
+                    set = { viewModel.set(Pref.dockBgBehindNav, it) }
+                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                SettingItem.Toggle(
+                    R.string.dock_bg_padding,
+                    get = { it.dockBgPadding },
+                    set = { viewModel.set(Pref.dockBgPadding, it) },
+                    // Behind-nav already forces the slab full-bleed, so the
+                    // inset choice only means something without it.
+                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Nebula: how far a floating background sits from the edges.
+                SettingItem.Slider(
+                    R.string.dock_margin,
+                    min = 0, max = 48,
+                    step = 2,
+                    get = { it.dockMargin },
+                    set = { viewModel.set(Pref.dockMargin, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(dockMargin = v) }
+                ).hiddenWhen {
+                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav)
+                        ?: needsOn(R.string.dock_bg_padding, !it.dockBgPadding)
+                }.waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Accordion(R.string.advanced),
                 SettingItem.Toggle(
                     R.string.dock_infinite_scroll,
@@ -980,30 +988,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
                 ),
-                SettingItem.Slider(
-                    R.string.drawer_bg_opacity,
-                    min = 0, max = 100,
-                    step = 5,
-                    get = { SurfaceOpacity.effective(it, SurfaceId.DRAWER) },
-                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DRAWER, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
-                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DRAWER, v) }
-                ),
-                // Only where the phone blurs behind a window; an opaque
-                // drawer would hide the blur, so it waits on the opacity.
-                SettingItem.Slider(
-                    R.string.drawer_bg_blur,
-                    min = 0, max = Pref.BG_BLUR_MAX,
-                    step = 1,
-                    get = { it.drawerBgBlur },
-                    set = { viewModel.set(Pref.drawerBgBlur, it) },
-                    display = {
-                        if (it == 0) context.getString(R.string.mode_off)
-                        else context.getString(R.string.opacity_percent, it)
-                    },
-                    preview = { p, v -> p.copy(drawerBgBlur = v) },
-                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
-                ).waitsOn(R.string.drawer_bg_opacity) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
                 SettingItem.Toggle(
                     R.string.drawer_labels,
                     get = { it.drawerLabels },
@@ -1048,7 +1032,7 @@ object SettingsCatalogue {
                             R.string.drawer_scroll_style,
                             it.drawerScrollStyle != com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET
                         )
-                }.nested(),
+                }.nested(2),
                 SettingItem.Slider(
                     R.string.drawer_alphabet_height,
                     min = Pref.ALPHABET_HEIGHT_MIN, max = Pref.ALPHABET_HEIGHT_MAX,
@@ -1057,22 +1041,22 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
-                ).hiddenWhen(alphabetHidden).nested(),
+                ).hiddenWhen(alphabetHidden).nested(2),
                 SettingItem.Toggle(
                     R.string.drawer_alphabet_auto_hide,
                     get = { it.drawerAlphabetAutoHide },
                     set = { viewModel.set(Pref.drawerAlphabetAutoHide, it) }
-                ).hiddenWhen(alphabetHidden).nested(),
+                ).hiddenWhen(alphabetHidden).nested(2),
                 SettingItem.Toggle(
                     R.string.drawer_alphabet_haptic,
                     get = { it.drawerAlphabetHaptic },
                     set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
-                ).hiddenWhen(alphabetHidden).nested(),
+                ).hiddenWhen(alphabetHidden).nested(2),
                 SettingItem.Toggle(
                     R.string.drawer_alphabet_bubble,
                     get = { it.drawerAlphabetBubble },
                     set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
-                ).hiddenWhen(alphabetHidden).nested(),
+                ).hiddenWhen(alphabetHidden).nested(2),
                 rows.choice(
                     R.string.drawer_scroll_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
                     { it.drawerScrollSide }, { EnumLabels.of(it) }
@@ -1088,6 +1072,32 @@ object SettingsCatalogue {
                 barPageLink(R.string.drawer_search_bar) {
                     drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
                 },
+                SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.colors(actions, SurfaceId.DRAWER),
+                SettingItem.Slider(
+                    R.string.drawer_bg_opacity,
+                    min = 0, max = 100,
+                    step = 5,
+                    get = { SurfaceOpacity.effective(it, SurfaceId.DRAWER) },
+                    set = { SurfaceOpacity.set(viewModel, SurfaceId.DRAWER, it) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> SurfaceOpacity.preview(p, SurfaceId.DRAWER, v) }
+                ),
+                // Only where the phone blurs behind a window; an opaque
+                // drawer would hide the blur, so it waits on the opacity.
+                SettingItem.Slider(
+                    R.string.drawer_bg_blur,
+                    min = 0, max = Pref.BG_BLUR_MAX,
+                    step = 1,
+                    get = { it.drawerBgBlur },
+                    set = { viewModel.set(Pref.drawerBgBlur, it) },
+                    display = {
+                        if (it == 0) context.getString(R.string.mode_off)
+                        else context.getString(R.string.opacity_percent, it)
+                    },
+                    preview = { p, v -> p.copy(drawerBgBlur = v) },
+                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                ).waitsOn(R.string.drawer_bg_opacity) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
                 SettingItem.Header(R.string.group_tabs),
                 rows.choice(
                     R.string.drawer_tab_bar, DrawerTabBar.entries,
@@ -1363,6 +1373,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.SEARCH_BAR),
                 desktopBarPlacement(R.string.search_bar_placement),
                 SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.colors(actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SettingItem.Slider(
                     R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
                     get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
@@ -1418,6 +1429,7 @@ object SettingsCatalogue {
                     set = { on -> rows.editDrawerBar { it.copy(globalOnTap = on) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.colors(actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField(),
                 rows.choice(
                     R.string.icon_glass, IconGlass.entries,
                     { IconGlass.fromName(SearchBarPrefs.drawerBar(it).glass) },
@@ -1684,6 +1696,22 @@ object SettingsCatalogue {
                     get = { it.folderShowCount },
                     set = { viewModel.setFolderShowCount(it) }
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
+                rows.choice(
+                    R.string.folder_mode, FolderMode.entries,
+                    { it.folderMode }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderMode, it) },
+                rows.choice(
+                    R.string.folder_scroll, FolderScroll.entries,
+                    { it.folderScroll }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.folderScroll, it) },
+                SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.colors(actions, SurfaceId.FOLDER),
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.FOLDER),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER),
+                BorderSettings.width(context, viewModel, SurfaceId.FOLDER, actions.pickChoice),
+                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.nested(),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 32,
@@ -1716,25 +1744,11 @@ object SettingsCatalogue {
                         )
                     }
                 ),
-                SurfaceOpacity.slider(context, viewModel, SurfaceId.FOLDER),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER),
-                BorderSettings.width(context, viewModel, SurfaceId.FOLDER, actions.pickChoice),
-                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.nested(),
-                rows.choice(
-                    R.string.folder_mode, FolderMode.entries,
-                    { it.folderMode }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderMode, it) },
                 SettingItem.Toggle(
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ),
-                rows.choice(
-                    R.string.folder_scroll, FolderScroll.entries,
-                    { it.folderScroll }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderScroll, it) }
+                )
             )
         ),
         SettingsSection(
@@ -2000,6 +2014,8 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
                 },
+                SettingItem.Header(R.string.group_popup_appearance),
+                SurfaceRows.colors(actions, SurfaceId.POPUP),
                 SurfaceOpacity.slider(context, viewModel, SurfaceId.POPUP),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.POPUP),
                 BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice),
@@ -2259,9 +2275,9 @@ object SettingsCatalogue {
     )
     }
 
-    // The Style bottom tab. Theme and accent moved here from Look & feel; the
-    // legacy drawer/folder background color rows are superseded by the
-    // per-surface pickers (their prefs still back the resolver's defaults).
+    // The Theme bottom tab: what colours every surface at once (palette,
+    // light or dark, accent), then a row per surface leading to its page,
+    // where its colours sit with the rest of its appearance.
     fun styleSection(
         context: Context,
         viewModel: LauncherViewModel,
@@ -2271,7 +2287,7 @@ object SettingsCatalogue {
         return SettingsSection(
         R.string.style_tab,
         listOf(
-            // A grouped page: Theme and Surfaces cards, each under its label.
+            // A grouped page: the all-surfaces card, then one per surface.
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
                 R.string.color_palette,
@@ -2297,29 +2313,21 @@ object SettingsCatalogue {
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
             accentRow(context, viewModel, actions),
+            // Each surface's colours live on its own page, beside its opacity,
+            // blur and border; these rows show them and lead there. Settings
+            // has no page of its own, so its row opens the colours here.
             SettingItem.Header(R.string.style_group_surfaces),
-            SettingItem.StyleTarget(
-                R.string.settings_section_home, SurfaceId.HOME, { actions.openStylePicker(SurfaceId.HOME) }
+            SurfaceRows.link(actions, R.string.settings_section_home, SurfaceId.HOME),
+            SurfaceRows.link(actions, R.string.settings_section_drawer, SurfaceId.DRAWER),
+            SurfaceRows.link(actions, R.string.settings_section_dock, SurfaceId.DOCK),
+            SurfaceRows.link(actions, R.string.settings_section_folders, SurfaceId.FOLDER),
+            SurfaceRows.link(actions, R.string.style_popup, SurfaceId.POPUP, page = R.string.settings_section_icons),
+            SurfaceRows.link(
+                actions, R.string.style_cards, SurfaceId.CARDS,
+                page = R.string.settings_section_feed, row = R.string.feed_card_colors
             ),
-            // Home labels sit on the wallpaper, not on the Home surface, so
-            // their colour is Label color (Icons & labels): the same setting,
-            // here beside the other surfaces' text colours (#473).
-            rows.color(R.string.style_home_label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
-            SettingItem.StyleTarget(R.string.settings_section_drawer, SurfaceId.DRAWER, { actions.openStylePicker(SurfaceId.DRAWER) }),
-            SettingItem.StyleTarget(R.string.settings_section_dock, SurfaceId.DOCK, { actions.openStylePicker(SurfaceId.DOCK) }),
-            SettingItem.StyleTarget(R.string.settings_section_folders, SurfaceId.FOLDER, { actions.openStylePicker(SurfaceId.FOLDER) }),
-            SettingItem.StyleTarget(R.string.style_popup, SurfaceId.POPUP, { actions.openStylePicker(SurfaceId.POPUP) }),
-            SettingItem.StyleTarget(
-                R.string.style_cards, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
-            ),
-            SettingItem.StyleTarget(
-                R.string.desktop_search_bar, SurfaceId.SEARCH_BAR,
-                { actions.openStylePicker(SurfaceId.SEARCH_BAR) }
-            ),
-            SettingItem.StyleTarget(
-                R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR,
-                { actions.openStylePicker(SurfaceId.DRAWER_SEARCH_BAR) }
-            ),
+            SurfaceRows.link(actions, R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
+            SurfaceRows.link(actions, R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR),
             SettingItem.StyleTarget(R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) })
         )
     )

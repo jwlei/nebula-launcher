@@ -322,7 +322,6 @@
     <string name="label_size">Label size</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Label color</string>
-    <string name="style_home_label_color">Home screen label color</string>
     <string name="label_shadow">Label shadow</string>
     <string name="icon_shadow">Icon shadow</string>
     <string name="icon_glass">Glass background</string>
@@ -702,7 +701,7 @@
     <string name="section_feed_subtitle">The page before home and its cards</string>
     <string name="section_folders_subtitle">Window, icon and labels</string>
     <string name="section_icons_subtitle">Shape, packs, labels and badges</string>
-    <string name="section_style_subtitle">Theme, colors and surfaces</string>
+    <string name="section_style_subtitle">Palette, light or dark, and each surface\'s colors</string>
     <string name="section_gestures_subtitle">Swipes, taps, pinch and home button</string>
     <string name="section_backup_subtitle">Back up, restore or reset</string>
     <string name="advanced">Advanced</string>
@@ -714,6 +713,9 @@
     <string name="group_providers">Providers</string>
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Appearance</string>
+    <!-- A surface's background, text and accent colors, first in its Appearance group. -->
+    <string name="surface_colors">Colors</string>
+    <string name="group_popup_appearance">Popup appearance</string>
     <string name="group_label_rows">Labels</string>
     <string name="group_badges">Badges</string>
     <string name="group_popup">Popup menu</string>
@@ -870,9 +872,9 @@
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
-    <string name="style_group_theme">Theme</string>
-    <string name="style_group_surfaces">Surfaces</string>
-    <string name="style_tab">Style</string>
+    <string name="style_group_theme">All surfaces</string>
+    <string name="style_group_surfaces">Each surface</string>
+    <string name="style_tab">Theme</string>
     <string name="color_palette">Color palette</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>

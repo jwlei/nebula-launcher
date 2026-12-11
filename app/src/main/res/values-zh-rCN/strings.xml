@@ -562,7 +562,7 @@
     <string name="section_feed_subtitle">主屏幕前面的页面及其卡片</string>
     <string name="section_folders_subtitle">窗口、图标和名称</string>
     <string name="section_icons_subtitle">形状、图标包、名称和角标</string>
-    <string name="section_style_subtitle">主题、颜色和界面元素</string>
+    <string name="section_style_subtitle">调色板、浅色或深色，以及各界面元素的颜色</string>
     <string name="section_gestures_subtitle">滑动、点按、捏合和主屏幕按钮</string>
     <string name="section_backup_subtitle">备份、恢复或重置</string>
     <string name="advanced">高级</string>
@@ -574,6 +574,8 @@
     <string name="group_providers">搜索来源</string>
     <string name="group_icons">图标</string>
     <string name="group_appearance">外观</string>
+    <string name="surface_colors">颜色</string>
+    <string name="group_popup_appearance">弹出菜单外观</string>
     <string name="group_label_rows">名称</string>
     <string name="group_badges">角标</string>
     <string name="group_popup">长按菜单</string>
@@ -691,9 +693,9 @@
     <string name="dock_remember_position">记住位置</string>
     <string name="settings_group_screens">界面</string>
     <string name="settings_group_customize">个性化</string>
-    <string name="style_group_theme">主题</string>
-    <string name="style_group_surfaces">界面元素</string>
-    <string name="style_tab">样式</string>
+    <string name="style_group_theme">所有界面元素</string>
+    <string name="style_group_surfaces">各个界面元素</string>
+    <string name="style_tab">主题</string>
     <string name="color_palette">调色板</string>
     <string name="palette_system">系统</string>
     <string name="palette_wallpaper">壁纸</string>
