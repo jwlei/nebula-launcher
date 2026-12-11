@@ -20,8 +20,9 @@ no tracking and no internet access.
   straight in the drawer.
 - **Search by index.** A tile for each first letter your apps start with,
   in the app drawer; on a gesture, the home button, a home-screen action
-  icon, a button beside the drawer's tabs, or the long press on Nebula's
-  icon.
+  icon, a button in the drawer's search row (beside the bar or in its
+  place), pulling past the end of the drawer, or the long press on
+  Nebula's icon.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
   search bars and feed cards, each at its own strength, kept up to date
   when the wallpaper changes (needs the accessibility service).
@@ -29,6 +30,10 @@ no tracking and no internet access.
   borders for each surface sit together on its own settings page, with a
   live preview on your wallpaper; the Theme tab holds the palette, light or
   dark and the accent, and leads to each surface.
+- **General styles.** Panels (dock and drawer), windows and menus (folders,
+  popup menu, feed cards) and search bars each have a general style in
+  Theme, previewed on your wallpaper; a surface follows its kind's until
+  you give it an Own style.
 - **A new colour picker** for every colour, the accent included: a
   saturation square with hue and opacity bars, a hex field to copy and
   paste, and a palette of your wallpaper's and theme's colours. Every colour
@@ -40,8 +45,11 @@ no tracking and no internet access.
   language's letters, on either side: slide along them and they swell out in
   a wave, the letter the list is at lit up.
 - **Dock shape and borders.** A pill-shaped dock at a distance you set from
-  the screen's edges, borders Off, Thin or Thick, and a dock border along
-  some sides only.
+  the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
+  folders, menus and feed cards, along some sides only on the dock, drawer
+  and folders.
+- **Lock layout from the home screen.** A long press on home has a Lock
+  layout button beside Wallpapers and Settings.
 - **Folder padding and margins**: the gap between icons, down to below 0,
   and how far the card's edge sits from them; and Nebula's own icon.
 

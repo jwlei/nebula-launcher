@@ -10,6 +10,16 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.18 (2026-12-11)
+
+General styles in Theme.
+
+- Panels, windows and menus, and search bars each get a general style in Theme, with a preview on your wallpaper; a surface follows it until given its own
+- Opacity is set in the colour picker only, which opens on the picker; steppers move by one and blur by 0.1%
+- Borders for the drawer and feed cards, and on some sides of folders
+- The drawer search row shows the bar, Search by index or both; pull to search opens either
+- Long-press on home can lock the layout
+
 ### 0.3.3.17 (2026-12-11)
 
 Folder margins.
