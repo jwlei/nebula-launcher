@@ -1,0 +1,6 @@
+Any accent colour, and a Blur panel widget.
+
+- The accent can be any colour, picked in the colour picker, with System and the fixed accents as presets
+- The Custom palette's colour is picked there too
+- New Blur panel widget: blurred wallpaper to set behind other widgets, with its own tint, opacity, blur, corners and margins
+- The privacy policy now covers Nebula
