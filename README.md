@@ -36,11 +36,15 @@ no tracking and no internet access.
   Theme, previewed on your wallpaper with a panel under a search bar and a
   menu (tap one to edit it); a surface follows its kind's until you turn
   on Override theme on its page.
-- **A new colour picker** for every colour, the accent included: a
-  saturation square with hue and opacity bars, a hex field to copy and
-  paste, and a palette of your wallpaper's and theme's colours. Every colour
-  but the accent has an opacity. The accent
+- **A new colour picker** for every colour, the accent included: it opens
+  on a palette of your wallpaper's and theme's colours, and the brush opens
+  any colour, on a saturation square with hue and opacity bars and a hex
+  field to copy and paste. Every colour but the accent has an opacity, and
+  Revert takes a sheet back to the colour it opened on. The accent
   can be any colour, or follow the system's.
+- **Settings you can undo.** Long-press a changed setting to put it back to
+  its default, or reset a whole page from its menu, with Undo; sliders mark
+  their default, and a settings search shows each value.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your

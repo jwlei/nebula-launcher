@@ -1,0 +1,8 @@
+Settings that are quicker to find and undo.
+
+- Long-press a changed setting to reset it, or reset a page from its menu, with Undo
+- Sliders mark their default; search shows each value and its switches work
+- The color picker opens on swatches; the brush opens any color and its hex
+- Color sheets have Revert
+- Drawer, folder, popup, feed, search and backup pages are regrouped
+- The dark mode schedule is one sheet

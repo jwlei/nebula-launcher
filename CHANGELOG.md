@@ -8,24 +8,18 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
-- Long-press a changed setting to put it back to its default, or reset a whole page from its More menu; Undo brings it back
-- A slider shows a small mark where its default sits
-- Turning on a switch opens the options it brings, without a second tap
-- Searching settings shows each value, and switches in the results work in place
-- The color picker opens on the swatches; the brush opens any color, with its hex
-- Color sheets have Revert, back to the color they opened on
-- The App drawer page's long Layout group is four: Layout, Opening and search, Icons and labels, and Scrolling
-- The popup menu has its own page under Icons & labels, and Theme opens it
-- Folders' glass is in Appearance, as Glass blur; with glass on, the color sheet no longer offers Opacity and Blur that did nothing
-- The drawer's blur is in its color sheet only, as every surface's is
-- The Dock's border sides go with its background
-- Feed has an Appearance group; Search links to both search bars; Backup is grouped into Back up, Restore and Start over
-- Lock layout is first under Editing on the Home screen page
-- The dark mode schedule is one sheet with both times
-- The preview at the top of a page folds away as you scroll down
-- Segment buttons take a larger tap
-
 ## 0.3.5 (built on Supernova v0.3.5)
+
+### 0.3.5.6 (2026-12-11)
+
+Settings that are quicker to find and undo.
+
+- Long-press a changed setting to reset it, or reset a page from its menu, with Undo
+- Sliders mark their default; search shows each value and its switches work
+- The color picker opens on swatches; the brush opens any color and its hex
+- Color sheets have Revert
+- Drawer, folder, popup, feed, search and backup pages are regrouped
+- The dark mode schedule is one sheet
 
 ### 0.3.5.5 (2026-12-11)
 
