@@ -1,0 +1,3 @@
+A new look for About.
+
+- About opens on Nebula's logo, name and version; tap the version to copy it with your phone's details
