@@ -10,6 +10,12 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.2 (2026-12-11)
+
+A fix for the slimmer tabs.
+
+- Tabs such as Background, Text and Accent no longer show small lines at their ends
+
 ### 0.3.5.1 (2026-12-11)
 
 Search by index and the colour sheet get new options.

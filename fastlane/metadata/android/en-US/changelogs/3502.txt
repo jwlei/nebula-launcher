@@ -1,0 +1,3 @@
+A fix for the slimmer tabs.
+
+- Tabs such as Background, Text and Accent no longer show small lines at their ends
