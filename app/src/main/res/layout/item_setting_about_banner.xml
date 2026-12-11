@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the top of Settings > About (AboutBanner): the app icon as a
+     large tile, the name, a line on what it is, and the version as a chip
+     that copies it with the phone's details. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_md"
+    android:paddingTop="@dimen/space_md"
+    android:paddingBottom="@dimen/space_lg">
+
+    <!-- The icon's own plate and spiral, on a rounded square rather than the
+         phone's icon shape, which can be a circle. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/aboutTile"
+        android:layout_width="128dp"
+        android:layout_height="128dp"
+        android:layout_marginTop="@dimen/space_sm"
+        app:cardCornerRadius="36dp"
+        app:cardElevation="14dp"
+        app:strokeColor="#14FFFFFF"
+        app:strokeWidth="1dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/ic_nebula_background" />
+
+        <ImageView
+            android:layout_width="116dp"
+            android:layout_height="116dp"
+            android:layout_gravity="center"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_nebula_onboarding_logo" />
+    </com.google.android.material.card.MaterialCardView>
+
+    <TextView
+        android:id="@+id/aboutName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="22dp"
+        android:letterSpacing="-0.015"
+        android:text="@string/app_name"
+        android:textColor="@color/settingsText"
+        android:textSize="34sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/aboutTagline"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center"
+        android:text="@string/about_tagline"
+        android:textColor="@color/settingsTextSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <!-- The version, as the Version row had it: a tap or a long press copies
+         it with the phone's details for a report (#279). -->
+    <LinearLayout
+        android:id="@+id/aboutVersion"
+        android:layout_width="wrap_content"
+        android:layout_height="40dp"
+        android:layout_marginTop="@dimen/space_md"
+        android:background="@drawable/bg_about_version_chip"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_md"
+        android:paddingEnd="14dp">
+
+        <TextView
+            android:id="@+id/aboutVersionText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:textColor="@color/settingsText"
+            android:textSize="@dimen/text_secondary" />
+
+        <ImageView
+            android:layout_width="16dp"
+            android:layout_height="16dp"
+            android:layout_marginStart="@dimen/space_sm"
+            android:contentDescription="@null"
+            android:src="@drawable/glyph_copy"
+            app:tint="@color/settingsText" />
+    </LinearLayout>
+</LinearLayout>

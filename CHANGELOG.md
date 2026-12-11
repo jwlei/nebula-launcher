@@ -8,6 +8,8 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- About opens on Nebula's logo, name and version; tap the version to copy it with your phone's details
+
 ## 0.3.5 (built on Supernova v0.3.5)
 
 ### 0.3.5.4 (2026-12-11)

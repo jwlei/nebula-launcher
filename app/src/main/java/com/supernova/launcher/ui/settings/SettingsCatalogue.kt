@@ -2308,15 +2308,10 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.about,
             listOf(
-                SettingItem.Row(
-                    R.string.about_version,
-                    subtitle = { SupernovaApp.versionLabel(context) },
-                    // The version and the phone's details on the clipboard,
-                    // for a report started on GitHub (#279): a tap or a long
-                    // press, with a copy glyph where a chevron would be.
-                    onClick = { AboutLinks.copyDeviceDetails(context) },
-                    look = SettingItem.RowLook(end = R.drawable.glyph_copy)
-                ).onLongPress { AboutLinks.copyDeviceDetails(context) },
+                // Nebula: the logo, name and version (AboutBanner), whose
+                // chip copies the version and the phone's details for a
+                // report started on GitHub (#279), as the Version row did.
+                AboutBanner(),
                 SettingItem.Row(
                     R.string.about_whats_new,
                     subtitle = { context.getString(R.string.about_whats_new_summary) },

@@ -82,7 +82,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     fun isGroupCard(position: Int): Boolean =
         position in visible.indices && visible[position] !is SettingItem.Header &&
-            visible[position] !is SettingItem.Preview
+            visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner
 
     fun isLabel(position: Int): Boolean = position in visible.indices && visible[position] is SettingItem.Header
 
@@ -247,6 +247,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         is SettingItem.Accordion -> TYPE_ACCORDION
         is SettingItem.StyleTarget -> TYPE_STYLE_TARGET
         is SettingItem.LabelGroup -> TYPE_LABEL_GROUP
+        is AboutBanner -> TYPE_ABOUT_BANNER
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -265,6 +266,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             TYPE_LABEL_GROUP -> LabelGroupHolder(
                 ItemSettingLabelGroupBinding.inflate(inflater, parent, false), previews, ::toggleAccordion
             ) { onRowTapped?.invoke(it) }
+            TYPE_ABOUT_BANNER -> AboutBanner.Holder(
+                com.supernova.launcher.databinding.ItemSettingAboutBannerBinding.inflate(inflater, parent, false)
+            )
             TYPE_SECTION -> SectionHolder(
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
@@ -287,6 +291,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is SettingItem.StyleTarget -> (holder as StyleTargetHolder).bind(item, prefs)
             is SettingItem.LabelGroup ->
                 (holder as LabelGroupHolder).bind(item, prefs, item.title in openHere)
+            is AboutBanner -> (holder as AboutBanner.Holder).bind()
         }
         clipToCard(holder.itemView, position)
         holder.itemView.background = null
@@ -905,6 +910,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TYPE_STYLE_TARGET = 6
         const val TYPE_SECTION = 8
         const val TYPE_LABEL_GROUP = 9
+        const val TYPE_ABOUT_BANNER = 10
 
         // A card's rows start 16dp in from its edge; on a tiled page an
         // untiled row's text starts 72dp in, past the 40dp tile.
