@@ -272,10 +272,11 @@ object SettingsCatalogue {
     }
 
     // The accent: its dot on the row; the colour picker on a tap, with the
-    // named accents (System first, from Android 12) ahead of the palette,
-    // and any other colour saved as Custom.
+    // fixed accents ahead of the palette, a switch to follow the system's
+    // colour (Android 12+, AccentColor.offered), and any other colour saved
+    // as Custom.
     private fun accentRow(context: Context, viewModel: LauncherViewModel, actions: Actions): SettingItem.Row {
-        val accents = AccentColor.offered()
+        val accents = AccentColor.curated
         val presets = Presets(
             R.string.accent_presets,
             accents.map { Preset(it.name, context.getString(EnumLabels.of(it)), context.getColor(it.colorRes)) },
@@ -288,10 +289,19 @@ object SettingsCatalogue {
                     ?: context.getString(EnumLabels.of(prefs.accentColor))
             },
             onClick = {
+                val prefs = viewModel.state.value.prefs
                 actions.pickSolidColor(
                     SolidColorPick(
-                        R.string.accent_color, AccentTheme.color(context, viewModel.state.value.prefs), presets,
+                        R.string.accent_color, AccentTheme.color(context, prefs), presets,
                         onPreset = { viewModel.set(Pref.accentColor, AccentColor.fromName(it)) },
+                        // Following the system's Material You colour, where
+                        // the system has one (AccentColor.offered).
+                        follow = FollowOption(
+                            R.string.accent_follow_system,
+                            context.getColor(AccentColor.SYSTEM.colorRes),
+                            prefs.accentColor == AccentColor.SYSTEM
+                        ) { viewModel.set(Pref.accentColor, AccentColor.SYSTEM) }
+                            .takeIf { AccentColor.SYSTEM in AccentColor.offered() },
                         onColor = { color ->
                             viewModel.setAll(
                                 listOf(

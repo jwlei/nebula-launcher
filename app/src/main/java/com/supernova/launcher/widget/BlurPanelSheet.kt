@@ -3,16 +3,22 @@ package com.supernova.launcher.widget
 import android.content.Context
 import android.graphics.Color
 import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.settings.StyleStage
+import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
@@ -24,32 +30,40 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
 import kotlin.math.roundToInt
 
-// Nebula: a Blur panel's settings: its tint and the tint's opacity in the
-// colour picker, then Blur, Corners and the two margins. Each change shows
-// at once on the panel behind the sheet, and is saved as it settles.
+// Nebula: a Blur panel's settings, in the Style sheet's layout and colour:
+// a sample of the panel on the wallpaper (StyleStage), Blur, Corners and
+// the two margins, then its tint and the tint's opacity in the colour
+// picker. Each change shows at once on the sample and on the panel behind
+// the sheet, and is saved as it settles.
 class BlurPanelSheet(
     private val context: Context,
     private val id: Int,
-    private val palette: TonalPalette
+    private val palette: TonalPalette,
+    private val prefs: LauncherPrefs
 ) : ColorPickerPanel.Listener {
 
+    private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
     private val dialog = Sheets.open(context)
     private var config = BlurPanels.of(context, id)
-    private val column = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        val pad = context.dp(PAD_DP)
-        setPadding(pad, pad, pad, pad)
-    }
-    private val panelSlot = FrameLayout(context)
-    private val picker = ColorPickerPanel(context, panelSlot, palette, this)
+    private val picker = ColorPickerPanel(context, binding.colorPanel, palette, this)
+    private val stage = StyleStage(context, binding)
+    private val sample = stage.backdrop(BackdropDrawable(SurfaceId.HOME, clearToo = true))
+    // The rows go where the Style sheet has its contrast row: under the
+    // sample, over the picker.
+    private val column = binding.contrastRow.parent as ViewGroup
+    private var rowAt = column.indexOfChild(binding.contrastRow)
 
     fun show(onDismiss: () -> Unit) {
-        column.addView(TextView(context).apply {
-            setText(R.string.blur_panel_title)
-            setTextColor(context.getColor(R.color.textPrimary))
-            textSizeOf(R.dimen.text_title)
-        })
-        column.addView(panelSlot, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) })
+        binding.styleTitle.setText(R.string.blur_panel_title)
+        listOf(
+            binding.slotGroup, binding.contrastRow, binding.styleDefault, binding.styleGlassNote,
+            binding.stripText, binding.stripAccent
+        ).forEach { it.visibility = View.GONE }
+        // The sample is a cell's height; the margins shrink the panel in it.
+        binding.stripSurface.layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)
+        stage.view.layoutParams.height = context.dp(PREVIEW_DP)
+        binding.stripSurface.background = sample
+        renderSample()
         slider(R.string.backdrop_style, Pref.BG_BLUR_MAX, config.blur, { BackdropSettings.label(context, it) }) {
             config.copy(blur = it)
         }
@@ -64,7 +78,8 @@ class BlurPanelSheet(
         }
         val tint = HexColor.parse(config.color) ?: Color.TRANSPARENT
         picker.show(tint, (Color.alpha(tint) * PERCENT / OPAQUE.toFloat()).roundToInt())
-        dialog.setContentView(ScrollView(context).apply { addView(column) })
+        dialog.setContentView(binding.root)
+        StyleStage.paintSheet(context, dialog, prefs)
         dialog.setOnDismissListener {
             picker.remember()
             BlurPanels.save(context, id, config)
@@ -94,6 +109,21 @@ class BlurPanelSheet(
     private fun change(next: BlurPanelConfig, live: Boolean) {
         config = next
         BlurPanels.save(context, id, next, persist = !live)
+        renderSample()
+    }
+
+    // The sample as the panel draws: tint, corners and blur, inset by the
+    // margins.
+    private fun renderSample() {
+        sample.setColor(HexColor.parse(config.color) ?: Color.TRANSPARENT)
+        sample.cornerRadius = context.dp(config.cornerDp).toFloat()
+        sample.strength = config.blur
+        val params = binding.stripSurface.layoutParams as FrameLayout.LayoutParams
+        params.setMargins(
+            context.dp(config.marginXDp), context.dp(config.marginYDp),
+            context.dp(config.marginXDp), context.dp(config.marginYDp)
+        )
+        binding.stripSurface.layoutParams = params
     }
 
     private fun dpLabel(value: Int) = context.getString(R.string.blur_panel_dp, value)
@@ -137,8 +167,10 @@ class BlurPanelSheet(
             addView(stepper(seek, 1, R.drawable.ic_step_plus, R.string.stepper_increase) { move(false) })
         }
         value.text = label(start)
-        column.addView(heading, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) })
-        column.addView(bar, LinearLayout.LayoutParams(MATCH, context.dp(STEPPER_DP)))
+        column.addView(
+            heading, rowAt++, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) }
+        )
+        column.addView(bar, rowAt++, LinearLayout.LayoutParams(MATCH, context.dp(STEPPER_DP)))
     }
 
     private fun stepper(seek: SeekBar, delta: Int, icon: Int, description: Int, step: () -> Unit) =
@@ -159,7 +191,7 @@ class BlurPanelSheet(
     }
 
     private companion object {
-        const val PAD_DP = 20
+        const val PREVIEW_DP = 128
         const val GAP_DP = 12
         const val GAP_SM_DP = 8
         const val STEPPER_DP = 40

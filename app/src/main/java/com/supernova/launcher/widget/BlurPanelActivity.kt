@@ -36,6 +36,6 @@ class BlurPanelActivity : AppCompatActivity() {
         val palette = PaletteFactory.resolve(
             this, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(this, prefs)
         )
-        BlurPanelSheet(this, id, palette).show { finish() }
+        BlurPanelSheet(this, id, palette, prefs).show { finish() }
     }
 }

@@ -1,20 +1,14 @@
 package com.supernova.launcher.ui.settings
 
-import android.app.WallpaperManager
 import android.content.Context
-import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.core.graphics.ColorUtils
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetStylePickerBinding
@@ -25,7 +19,6 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
-import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula's part of the Style sheet (StylePickerSheet): the sheet in the
@@ -42,11 +35,11 @@ class StyleSheetBackdrop(
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
     private var blur = BackdropStrength.of(viewModel.state.value.prefs, surface)
     private val value = TextView(context)
-    private var stage: View? = null
     // The part of the screen the stage stands for: the dock's foot, the
     // middle for the rest.
     private val stageMap =
         if (surface == SurfaceId.DOCK) BackdropDrawable.StageMap.BOTTOM else BackdropDrawable.StageMap.CENTER
+    private lateinit var stage: StyleStage
     private var dialog: BottomSheetDialog? = null
     // Under the stage while blur is on and the wallpaper's picture is
     // missing or old: why, and a link that takes it.
@@ -66,51 +59,26 @@ class StyleSheetBackdrop(
     // The sheet as the settings pages are: their colour, solid.
     fun paintSheet(dialog: BottomSheetDialog) {
         this.dialog = dialog
-        val prefs = viewModel.state.value.prefs
-        val page = ColorUtils.compositeColors(
-            Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
-            context.getColor(R.color.background) or OPAQUE
-        )
-        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-            ?.backgroundTintList = ColorStateList.valueOf(page)
+        StyleStage.paintSheet(context, dialog, viewModel.state.value.prefs)
     }
 
     // After the sample takes its colour: the same shape, with the blurred
     // wallpaper under it at the bar's strength.
     fun decorate() {
         val plain = binding.stripSurface.background as? GradientDrawable ?: return
-        binding.stripSurface.background = BackdropDrawable.from(plain, surface).also {
+        binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface)).also {
             it.strength = blur
-            it.stage = stage
-            it.stageMap = stageMap
         }
     }
 
 
 
-    // The sample moves into a frame that shows the wallpaper round it.
+    // The sample on the wallpaper (StyleStage), and under it the prompt.
     private fun stage() {
-        val strip = binding.stripSurface
-        val parent = strip.parent as ViewGroup
-        val index = parent.indexOfChild(strip)
-        val params = strip.layoutParams as ViewGroup.MarginLayoutParams
-        parent.removeView(strip)
-        val inset = context.dp(STAGE_INSET_DP)
-        val stage = FrameLayout(context)
-        // Rounded by its first layer's outline, the picture clipped to it.
-        // The picture is a layer, so it is told the view it draws on.
-        stage.background = LayerDrawable(arrayOf(fallback(), wallpaper(stage)))
-        stage.setPadding(inset, inset, inset, inset)
-        stage.clipToOutline = true
-        this.stage = stage
-        stage.addView(strip, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, params.height))
+        stage = StyleStage(context, binding, stageMap)
+        val parent = stage.view.parent as ViewGroup
         parent.addView(
-            stage, index,
-            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = params.topMargin }
-        )
-        parent.addView(
-            prompt, index + 1,
+            prompt, parent.indexOfChild(stage.view) + 1,
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_SM_DP) }
         )
         // A picture taken while the sheet is up: the prompt goes.
@@ -125,16 +93,6 @@ class StyleSheetBackdrop(
         })
     }
 
-    // The wallpaper as taken, unblurred, standing for the screen round the
-    // surface: the sample on it is in its place on the home screen.
-    private fun wallpaper(stage: View) = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
-        setColor(Color.TRANSPARENT)
-        strength = 0
-        host = stage
-        this.stage = stage
-        stageMap = this@StyleSheetBackdrop.stageMap
-    }
-
     private fun showPrompt() {
         val text = if (pref != null && blur > 0) {
             BackdropSettings.prompt(context) {
@@ -145,16 +103,6 @@ class StyleSheetBackdrop(
         }
         prompt.text = text
         prompt.visibility = if (text == null) View.GONE else View.VISIBLE
-    }
-
-    // Before there is a picture: the wallpaper's own colours, top to bottom.
-    private fun fallback(): GradientDrawable {
-        val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        val top = colors?.primaryColor?.toArgb() ?: context.getColor(R.color.background)
-        val bottom = colors?.secondaryColor?.toArgb() ?: top
-        return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)).apply {
-            cornerRadius = context.dp(STAGE_RADIUS_DP).toFloat()
-        }
     }
 
     // Blur, under Opacity and built as it is: a label with its value, and the
@@ -229,10 +177,7 @@ class StyleSheetBackdrop(
     }
 
     private companion object {
-        const val OPAQUE = 0xFF shl 24
         const val STEP = 1
-        const val STAGE_INSET_DP = 16
-        const val STAGE_RADIUS_DP = 20
         const val STEPPER_DP = 40
         const val SPACE_XS_DP = 4
         const val SPACE_SM_DP = 8
