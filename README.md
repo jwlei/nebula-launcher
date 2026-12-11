@@ -33,7 +33,10 @@ no tracking and no internet access.
   can be any colour, or follow the system's.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
-- **Folder padding**, and Nebula's own icon.
+- **Dock shape and borders.** A pill-shaped dock at a distance you set from
+  the screen's edges, borders Off, Thin or Thick, and a dock border along
+  some sides only.
+- **Folder padding**, down to below 0, and Nebula's own icon.
 
 See [CHANGELOG.md](CHANGELOG.md) for every release.
 

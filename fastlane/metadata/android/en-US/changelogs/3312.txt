@@ -1,0 +1,6 @@
+A pill-shaped dock, finer borders and no more flash.
+
+- The dock can be a pill, and its distance from the screen's edges can be set
+- Borders are Off, Thin or Thick, and the dock's can run along some sides only
+- Folder and dock padding go below 0, bringing the background in closer
+- Search by index from another app no longer shows the home screen first
