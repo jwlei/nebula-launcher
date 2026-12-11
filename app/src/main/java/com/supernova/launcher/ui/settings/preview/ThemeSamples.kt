@@ -5,7 +5,6 @@ import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -19,11 +18,16 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 
 // Nebula: the Theme page's preview. Each kind's general style on a sample
-// standing on the wallpaper, drawn as if its sample surface followed it:
-// a search bar at the top, a menu in the middle and a panel at the foot,
-// each named by its kind, its text in the style's text colour and a dot in
-// its accent.
-internal class ThemeSamples(private val context: Context, private val stage: View) {
+// standing on the wallpaper, drawn as if its sample surface followed it,
+// stacked as the launcher stacks them: a panel underneath, a search bar
+// across its top and a window or menu over its middle. Each is named by
+// its kind, its text in the style's text colour and a dot in its accent,
+// and a tap on one opens its kind's style (onSample).
+internal class ThemeSamples(
+    private val context: Context,
+    private val stage: View,
+    private val onSample: ((SurfaceGroup) -> Unit)? = null
+) {
 
     private class Sample(val group: SurfaceGroup, val plate: View, val label: TextView, val dot: GradientDrawable) {
         val shape = BackdropDrawable(group.sample)
@@ -32,14 +36,26 @@ internal class ThemeSamples(private val context: Context, private val stage: Vie
     private val density = context.resources.displayMetrics.density
     private val samples = mutableListOf<Sample>()
 
-    // The column of samples, to add to the preview.
-    fun build(): View = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
+    // The stacked samples, to add to the preview.
+    fun build(): View = FrameLayout(context).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
-        addView(sample(SurfaceGroup.BARS, BAR_RADIUS_DP), params(BAR_HEIGHT_DP, 0, MATCH))
-        addView(sample(SurfaceGroup.WINDOWS, MENU_RADIUS_DP), params(MENU_HEIGHT_DP, GAP_DP, dp(MENU_WIDTH_DP)))
-        addView(sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP), params(PANEL_HEIGHT_DP, GAP_DP, MATCH))
+        addView(
+            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP, Gravity.BOTTOM),
+            FrameLayout.LayoutParams(MATCH, dp(PANEL_HEIGHT_DP))
+        )
+        addView(
+            sample(SurfaceGroup.BARS, BAR_RADIUS_DP),
+            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP).apply {
+                val inset = dp(INSET_DP)
+                setMargins(inset, inset, inset, 0)
+            }
+        )
+        addView(
+            sample(SurfaceGroup.WINDOWS, MENU_RADIUS_DP),
+            FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                .apply { topMargin = dp(MENU_TOP_DP) }
+        )
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -69,7 +85,8 @@ internal class ThemeSamples(private val context: Context, private val stage: Vie
         return (alpha shl ALPHA_SHIFT) or (resolved.surface and RGB)
     }
 
-    private fun sample(group: SurfaceGroup, radiusDp: Int): View {
+    // vertical: where in the plate its name and dot sit.
+    private fun sample(group: SurfaceGroup, radiusDp: Int, vertical: Int = Gravity.CENTER_VERTICAL): View {
         val label = TextView(context).apply {
             setText(EnumLabels.of(group))
             textSize = LABEL_SP
@@ -78,12 +95,16 @@ internal class ThemeSamples(private val context: Context, private val stage: Vie
         val dot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         val plate = FrameLayout(context).apply {
             val pad = dp(PLATE_PAD_DP)
-            setPadding(pad, 0, pad, 0)
-            addView(label, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER_VERTICAL or Gravity.START))
+            setPadding(pad, pad / 2, pad, pad / 2)
+            addView(label, FrameLayout.LayoutParams(WRAP, WRAP, vertical or Gravity.START))
             addView(
                 View(context).apply { background = dot },
-                FrameLayout.LayoutParams(dp(DOT_DP), dp(DOT_DP), Gravity.CENTER_VERTICAL or Gravity.END)
+                FrameLayout.LayoutParams(dp(DOT_DP), dp(DOT_DP), vertical or Gravity.END)
             )
+            onSample?.let { open ->
+                contentDescription = context.getString(EnumLabels.of(group))
+                setOnClickListener { open(group) }
+            }
         }
         val sample = Sample(group, plate, label, dot)
         sample.shape.cornerRadius = dp(radiusDp).toFloat()
@@ -94,28 +115,26 @@ internal class ThemeSamples(private val context: Context, private val stage: Vie
         return plate
     }
 
-    private fun params(heightDp: Int, topDp: Int, width: Int) =
-        LinearLayout.LayoutParams(width, dp(heightDp)).apply { topMargin = dp(topDp) }
-
     private fun dp(value: Int): Int = (value * density).toInt()
 
     private companion object {
         const val PAD_DP = 16
-        const val GAP_DP = 14
+        const val INSET_DP = 14
+        const val MENU_TOP_DP = 76
         const val PLATE_PAD_DP = 16
         const val DOT_DP = 10
         const val BAR_HEIGHT_DP = 44
         const val BAR_RADIUS_DP = 22
-        const val MENU_HEIGHT_DP = 56
-        const val MENU_WIDTH_DP = 220
+        const val MENU_HEIGHT_DP = 60
+        const val MENU_WIDTH_DP = 210
         const val MENU_RADIUS_DP = 16
-        const val PANEL_HEIGHT_DP = 64
+        const val PANEL_HEIGHT_DP = 196
         const val PANEL_RADIUS_DP = 24
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF
-        const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
+        const val MATCH = FrameLayout.LayoutParams.MATCH_PARENT
         const val WRAP = FrameLayout.LayoutParams.WRAP_CONTENT
     }
 }

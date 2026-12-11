@@ -140,6 +140,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceRgb = 0
     private var styleAlpha: Float? = null
 
+    // Nebula: the Theme preview's tap on a sample, set by its row.
+    var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
+
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
         removeAllViews()
@@ -187,7 +190,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
-            PreviewKind.THEME -> ThemeSamples(context, this).also { themeSamples = it }.let { addView(it.build()) }
+            PreviewKind.THEME -> ThemeSamples(context, this, onSample).also { themeSamples = it }
+                .let { addView(it.build()) }
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -202,7 +206,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun stageBackdrop(kind: PreviewKind, prefs: LauncherPrefs) {
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
-            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME -> StageMap.CENTER
+            // The icons' row stands on the wallpaper with its popup menu.
+            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -237,7 +242,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         when (kind) {
             PreviewKind.ICON_ROW -> {
                 sizeIcons(prefs.iconScale)
-                styleLabels(prefs, visible = prefs.showLabels)
+                styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
             }
             PreviewKind.HOME -> {
@@ -456,8 +461,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             val cell = com.supernova.launcher.ui.FolderPopup
                 .gridWidthPx(context, folderColumnCount, scale, padH) / folderColumnCount
             val inset = dp(HOME_ITEM_PADDING_DP)
+            val tileH = com.supernova.launcher.ui.FolderPopup.tilePadPx(inset, padH)
+            val tileV = com.supernova.launcher.ui.FolderPopup.tilePadPx(inset, padV)
             folderCells.forEach { view ->
-                view.setPadding(inset + padH, inset + padV, inset + padH, inset + padV)
+                view.setPadding(tileH, tileV, tileH, tileV)
                 if (view.layoutParams.width != cell) {
                     view.layoutParams.width = cell
                     view.requestLayout()

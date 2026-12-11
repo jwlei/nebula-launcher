@@ -514,8 +514,13 @@ class FolderPopup(private val context: Context) {
 
         // Nebula's folder padding is room around each member's icon, not
         // inside the card's edge: half on each side of a tile, so the padding
-        // set is the gap between two neighbours. In px, per side.
-        fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp.coerceAtLeast(0)) / 2
+        // set is the gap between two neighbours. In px, per side. Below 0 it
+        // narrows the cells, drawing the icons closer (gridWidthPx); a tile's
+        // own padding stops at 0 (tilePadPx).
+        fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp) / 2
+
+        // A tile's padding: its base plus the folder padding, never below 0.
+        fun tilePadPx(base: Int, cellPadPx: Int): Int = (base + cellPadPx).coerceAtLeast(0)
 
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.

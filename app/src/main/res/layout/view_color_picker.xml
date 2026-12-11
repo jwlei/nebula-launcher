@@ -8,10 +8,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="@dimen/space_md"
+    android:layout_marginTop="@dimen/space_ms"
     android:background="@drawable/bg_color_panel"
     android:orientation="vertical"
-    android:padding="@dimen/space_md">
+    android:padding="@dimen/space_ms">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -47,12 +47,12 @@
 
         <ImageButton
             android:id="@+id/colorDone"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginStart="@dimen/space_md"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="@dimen/space_ms"
             android:background="@drawable/bg_color_done"
             android:contentDescription="@string/color_done"
-            android:padding="12dp"
+            android:padding="10dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             app:tint="@color/onAccent" />
@@ -67,8 +67,8 @@
         <com.supernova.launcher.ui.settings.color.ColorPlaneView
             android:id="@+id/colorPlane"
             android:layout_width="match_parent"
-            android:layout_height="220dp"
-            android:layout_marginTop="@dimen/space_md"
+            android:layout_height="168dp"
+            android:layout_marginTop="@dimen/space_ms"
             android:contentDescription="@string/color_plane" />
 
         <LinearLayout
@@ -80,14 +80,14 @@
 
             <View
                 android:id="@+id/colorSample"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:importantForAccessibility="no" />
 
             <EditText
                 android:id="@+id/colorHex"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="38dp"
                 android:layout_marginStart="@dimen/space_sm"
                 android:layout_weight="1"
                 android:background="@drawable/bg_color_tool"
@@ -101,24 +101,24 @@
 
             <ImageButton
                 android:id="@+id/colorCopy"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_marginStart="@dimen/space_sm"
                 android:background="@drawable/bg_color_tool"
                 android:contentDescription="@string/color_copy"
-                android:padding="11dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/glyph_copy"
                 app:tint="@color/textPrimary" />
 
             <ImageButton
                 android:id="@+id/colorPaste"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
                 android:layout_marginStart="@dimen/space_sm"
                 android:background="@drawable/bg_color_tool"
                 android:contentDescription="@string/color_paste"
-                android:padding="11dp"
+                android:padding="9dp"
                 android:scaleType="fitCenter"
                 android:src="@drawable/ic_menu_paste"
                 app:tint="@color/textPrimary" />
@@ -144,7 +144,7 @@
             <com.supernova.launcher.ui.settings.color.ColorBarView
                 android:id="@+id/colorHue"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="34dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/color_hue" />
         </LinearLayout>
@@ -170,7 +170,7 @@
             <com.supernova.launcher.ui.settings.color.ColorBarView
                 android:id="@+id/colorOpacity"
                 android:layout_width="0dp"
-                android:layout_height="44dp"
+                android:layout_height="34dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/style_opacity" />
         </LinearLayout>

@@ -9,47 +9,16 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaAccessibilityService
 import com.supernova.launcher.data.BlurTenths
-import com.supernova.launcher.data.Pref
-import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropAge
-import com.supernova.launcher.ui.backdrop.BackdropStrength
-import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: a surface's Background blur slider (ui/backdrop), as the drawer's:
-// in tenths of a percent, Off at 0, and live in the page's preview. An
-// opaque surface hides its blur, so the row waits on its colours (where
-// the opacity is set) while it is. Under it, while blur
-// is on, a note when it can't show the wallpaper as it is: the
-// accessibility service is off, or the wallpaper's picture is missing or
-// of an earlier wallpaper, with a link that takes it (capture).
+// Nebula: what a surface's blur (ui/backdrop) shows with it, now set only
+// in its colour sheet (StyleSheetBackdrop): its value, in tenths of a
+// percent with Off at 0, and while blur is on, a note when it can't show
+// the wallpaper as it is: the accessibility service is off, or the
+// wallpaper's picture is missing or of an earlier wallpaper, with a link
+// that takes it (capture).
 object BackdropSettings {
-
-    private const val STEP = 1
-    private const val FULL_OPACITY = 100
-
-    fun slider(
-        context: Context,
-        viewModel: LauncherViewModel,
-        capture: () -> Unit,
-        surface: SurfaceId,
-        @StringRes title: Int = R.string.drawer_bg_blur,
-        // The page's row that opens the surface's colours.
-        @StringRes colorsRow: Int = R.string.surface_colors
-    ): SettingItem {
-        val pref = requireNotNull(BackdropStrength.pref(surface)) { "No blur for $surface" }
-        return SettingItem.Slider(
-            title,
-            min = 0, max = Pref.BG_BLUR_MAX,
-            step = STEP,
-            get = { BackdropStrength.of(it, surface) },
-            set = { viewModel.set(pref, it) },
-            display = { label(context, it) },
-            preview = { p, v -> BackdropStrength.with(p, surface, v) },
-            visibleIf = { Backdrop.supported() },
-            note = { prefs -> if (BackdropStrength.of(prefs, surface) > 0) prompt(context, capture) else null }
-        ).waitsOn(colorsRow) { SurfaceOpacity.percent(context, it, surface) >= FULL_OPACITY }
-    }
 
     // Why the blur can't show the wallpaper as it is, with a link that
     // takes its picture; null when it can.

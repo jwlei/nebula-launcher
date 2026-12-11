@@ -607,7 +607,7 @@
     <string name="group_providers">Fuentes de resultados</string>
     <string name="group_icons">Iconos</string>
     <string name="group_appearance">Apariencia</string>
-    <string name="surface_colors">Colores</string>
+    <string name="surface_colors">Colores y fondo</string>
     <string name="group_popup_appearance">Apariencia del menú emergente</string>
     <string name="group_label_rows">Etiquetas</string>
     <string name="group_badges">Insignias</string>
@@ -617,7 +617,6 @@
     <string name="group_folder_window">Ventana</string>
     <string name="group_one_finger">Un dedo</string>
     <string name="group_two_fingers">Dos dedos</string>
-    <string name="style_strip_sample">Aa</string>
     <string name="dock_enabled">Mostrar el dock</string>
     <string name="dock_pages">Páginas del dock</string>
     <string name="dock_bg_style">Fondo del dock</string>
@@ -741,8 +740,8 @@
     <string name="general_windows_members">Carpetas, menú emergente y tarjetas del feed</string>
     <string name="general_bars_members">Barras de búsqueda de inicio y del cajón</string>
     <string name="general_follows">Sigue a %1$s</string>
-    <string name="surface_own_style">Estilo propio</string>
-    <string name="surface_own_style_on">Definido aquí, aparte del estilo general</string>
+    <string name="surface_own_style">Anular tema</string>
+    <string name="surface_own_style_on">Definido aquí, anula el tema</string>
     <string name="surface_own_style_off">Sigue Tema, %1$s</string>
     <string name="style_tab">Tema</string>
     <string name="color_palette">Paleta de colores</string>

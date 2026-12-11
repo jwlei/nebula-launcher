@@ -590,7 +590,7 @@
     <string name="group_providers">Suchquellen</string>
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Aussehen</string>
-    <string name="surface_colors">Farben</string>
+    <string name="surface_colors">Farben und Hintergrund</string>
     <string name="group_popup_appearance">Popup-Aussehen</string>
     <string name="group_label_rows">Beschriftungen</string>
     <string name="group_badges">Badges</string>
@@ -600,7 +600,6 @@
     <string name="group_folder_window">Fenster</string>
     <string name="group_one_finger">Ein Finger</string>
     <string name="group_two_fingers">Zwei Finger</string>
-    <string name="style_strip_sample">Aa</string>
     <string name="dock_enabled">Dock anzeigen</string>
     <string name="dock_pages">Dock-Seiten</string>
     <string name="dock_bg_style">Dock-Hintergrund</string>
@@ -724,8 +723,8 @@
     <string name="general_windows_members">Ordner, Popup-Menü und Feed-Karten</string>
     <string name="general_bars_members">Suchleisten auf dem Startbildschirm und im Drawer</string>
     <string name="general_follows">Folgt %1$s</string>
-    <string name="surface_own_style">Eigener Stil</string>
-    <string name="surface_own_style_on">Hier festgelegt, unabhängig vom allgemeinen Stil</string>
+    <string name="surface_own_style">Design überschreiben</string>
+    <string name="surface_own_style_on">Hier festgelegt, überschreibt das Design</string>
     <string name="surface_own_style_off">Folgt Design, %1$s</string>
     <string name="style_tab">Design</string>
     <string name="color_palette">Farbpalette</string>

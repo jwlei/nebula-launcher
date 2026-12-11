@@ -157,10 +157,10 @@ internal class PaletteSwatches(
             "#FF43A047", "#FF00ACC1", "#FF1E88E5", "#FF8E24AA"
         )
         const val OPAQUE = 0xFF000000.toInt()
-        const val SWATCH_DP = 44
-        const val SWATCH_RADIUS_DP = 12
-        const val SWATCH_GAP_DP = 10
-        const val CHECK_PAD_DP = 11
+        const val SWATCH_DP = 34
+        const val SWATCH_RADIUS_DP = 9
+        const val SWATCH_GAP_DP = 8
+        const val CHECK_PAD_DP = 8
         const val ROW_PAD_DP = 4
         const val LABEL_TOP_DP = 14
         const val LABEL_BOTTOM_DP = 4

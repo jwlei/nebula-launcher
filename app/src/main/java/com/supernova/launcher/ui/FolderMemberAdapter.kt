@@ -101,8 +101,9 @@ class FolderMemberAdapter(
         // Set outright, not added: tiles come from a pool and may still hold
         // another folder's padding.
         val base = parent.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_xs)
-        val (h, v) = cellPaddingPx
-        binding.root.setPadding(base + h, base + v, base + h, base + v)
+        val h = FolderPopup.tilePadPx(base, cellPaddingPx.first)
+        val v = FolderPopup.tilePadPx(base, cellPaddingPx.second)
+        binding.root.setPadding(h, v, h, v)
         return MemberViewHolder(binding)
     }
 

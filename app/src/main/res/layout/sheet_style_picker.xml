@@ -1,14 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Nebula: the title, the sample and the slots stay at the top; what is
+     under them scrolls in its own box (SheetScrollView), so the sample stays
+     in sight while a colour is picked from a long palette. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
     <LinearLayout
+        android:id="@+id/styleTop"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingBottom="@dimen/space_ml">
+        android:orientation="vertical">
 
         <include layout="@layout/sheet_handle" />
 
@@ -96,6 +100,20 @@
                 android:layout_weight="1"
                 android:text="@string/style_slot_accent" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
+        </LinearLayout>
+    </LinearLayout>
+
+    <com.supernova.launcher.ui.settings.SheetScrollView
+        android:id="@+id/styleScroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_ml"
+            android:paddingBottom="@dimen/space_ml">
 
         <!-- Minimum contrast, shown on the Text slot. -->
         <LinearLayout
@@ -192,5 +210,5 @@
             android:layout_height="wrap_content" />
 
         </LinearLayout>
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    </com.supernova.launcher.ui.settings.SheetScrollView>
+</LinearLayout>

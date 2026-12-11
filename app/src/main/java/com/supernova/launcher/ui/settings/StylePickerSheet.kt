@@ -136,7 +136,7 @@ object StylePickerSheet {
         // copy is how the strip previews the edit end to end. An opacity
         // kept outside the style (SurfaceOpacity.handles) stands in by its
         // value here, its write still on its way.
-        fun resolvedNow(): com.supernova.launcher.ui.theme.ResolvedSurface {
+        fun candidatePrefs(): com.supernova.launcher.data.LauncherPrefs {
             val base = if (ownPref) {
                 SurfaceOpacity.preview(prefs, surfaceId, opacity)
             } else {
@@ -144,7 +144,13 @@ object StylePickerSheet {
             }
             // A general style shows on its sample as if that followed it.
             val candidate = stored(config).let { if (group != null) it.withOwn(surfaceId, false) else it }
-            val resolved = Styles.resolve(context, base.copy(styleConfig = candidate.encode())).of(surfaceId)
+            return base.copy(styleConfig = candidate.encode())
+        }
+        // The page's preview in the sheet shows the edit as it stands.
+        backdrop.livePrefs = ::candidatePrefs
+
+        fun resolvedNow(): com.supernova.launcher.ui.theme.ResolvedSurface {
+            val resolved = Styles.resolve(context, candidatePrefs()).of(surfaceId)
             // The home bar draws its own opacity over the style's colour.
             if (surfaceId != SurfaceId.SEARCH_BAR || group != null) return resolved
             val alpha = opacity * ALPHA_MAX / FULL_OPACITY
@@ -244,6 +250,8 @@ object StylePickerSheet {
             override fun onOpacity(percent: Int, live: Boolean) = applyOpacity(percent, live)
             override fun onDone() = dialog.dismiss()
         })
+        // Blur sits under the picker's Opacity.
+        backdrop.placeBlur(binding.colorPanel.findViewById(R.id.colorOpacityLine))
         panel.isSelected = { candidate ->
             val spec = activeSpec()
             if (candidate.fixed != null) {
@@ -307,6 +315,7 @@ object StylePickerSheet {
 
         fun selectSlot(target: Slot) {
             slot = target
+            backdrop.blurShown = target == Slot.SURFACE
             renderSlotButtons()
             renderContrast()
             showPanel()

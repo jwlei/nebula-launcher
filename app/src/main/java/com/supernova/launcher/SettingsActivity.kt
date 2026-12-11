@@ -1278,7 +1278,8 @@ class SettingsActivity : AppCompatActivity() {
         binding.previewPane.showsWallpaper =
             preview.kind == PreviewKind.HOME || preview.kind == PreviewKind.SEARCH_BAR ||
             preview.kind == PreviewKind.DRAWER || preview.kind == PreviewKind.DOCK ||
-            preview.kind == PreviewKind.SEARCH || preview.kind == PreviewKind.FOLDER
+            preview.kind == PreviewKind.SEARCH || preview.kind == PreviewKind.FOLDER ||
+            preview.kind == PreviewKind.ICON_ROW
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {

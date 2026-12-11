@@ -451,7 +451,6 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.HOME),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(actions, SurfaceId.HOME),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.HOME),
                 SettingItem.Toggle(
                     R.string.show_scrims,
                     get = { it.showScrims },
@@ -689,8 +688,6 @@ object SettingsCatalogue {
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
                     .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
@@ -848,6 +845,33 @@ object SettingsCatalogue {
             R.string.settings_section_drawer,
             listOf(
                 SettingItem.Preview(PreviewKind.DRAWER),
+                SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER),
+                SurfaceRows.general(actions, SurfaceId.DRAWER),
+                SurfaceRows.colors(actions, SurfaceId.DRAWER),
+                // Only where the phone blurs behind a window; an opaque
+                // drawer would hide the blur, so it waits on its colours,
+                // where the opacity is set.
+                SettingItem.Slider(
+                    R.string.drawer_bg_blur,
+                    min = 0, max = Pref.BG_BLUR_MAX,
+                    step = 1,
+                    get = { it.drawerBgBlur },
+                    set = { viewModel.set(Pref.drawerBgBlur, it) },
+                    display = { BackdropSettings.label(context, it) },
+                    preview = { p, v -> p.copy(drawerBgBlur = v) },
+                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                ).ownOnly(SurfaceId.DRAWER)
+                    .waitsOn(R.string.surface_colors) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
+                BorderSettings.width(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
+                    .ownOnly(SurfaceId.DRAWER),
+                BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
+                    .ownOnly(SurfaceId.DRAWER).nested(),
+                BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.ownOnly(SurfaceId.DRAWER).nested(),
+                SettingItem.Header(R.string.group_layout),
+                // The drawer's style and how it opens, then its grid.
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
                     { it.drawerStyle }, { EnumLabels.of(it) }
@@ -951,32 +975,6 @@ object SettingsCatalogue {
                 ) { viewModel.set(Pref.drawerPageEffect, it) }.blockedWhen(animationsOff).hiddenWhen {
                     dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID)
                 },
-                SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER),
-                SurfaceRows.general(actions, SurfaceId.DRAWER),
-                SurfaceRows.colors(actions, SurfaceId.DRAWER),
-                // Only where the phone blurs behind a window; an opaque
-                // drawer would hide the blur, so it waits on its colours,
-                // where the opacity is set.
-                SettingItem.Slider(
-                    R.string.drawer_bg_blur,
-                    min = 0, max = Pref.BG_BLUR_MAX,
-                    step = 1,
-                    get = { it.drawerBgBlur },
-                    set = { viewModel.set(Pref.drawerBgBlur, it) },
-                    display = { BackdropSettings.label(context, it) },
-                    preview = { p, v -> p.copy(drawerBgBlur = v) },
-                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
-                ).ownOnly(SurfaceId.DRAWER)
-                    .waitsOn(R.string.surface_colors) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
-                BorderSettings.width(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
-                    .ownOnly(SurfaceId.DRAWER),
-                BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
-                    .ownOnly(SurfaceId.DRAWER).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.DRAWER).nested(),
-                SettingItem.Header(R.string.group_layout),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.drawerMatchDesktop },
@@ -1380,8 +1378,6 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
                 ).waitsOnDesktopBar(),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.SEARCH_BAR)
-                    .ownOnly(SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 rows.choice(
                     R.string.icon_glass, IconGlass.entries,
                     { IconGlass.fromName(SearchBarPrefs.desktopBar(it).glass) },
@@ -1451,8 +1447,6 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
                 ).waitsOnDrawerField(),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DRAWER_SEARCH_BAR)
-                    .ownOnly(SurfaceId.DRAWER_SEARCH_BAR).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
                 SettingItem.Toggle(
                     R.string.drawer_bar_hint_text,
                     get = { SearchBarPrefs.drawerBar(it).hint },
@@ -1593,13 +1587,6 @@ object SettingsCatalogue {
                     ).ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
-                    BackdropSettings.slider(
-                        context, viewModel, actions.captureWallpaper, SurfaceId.CARDS, R.string.backdrop_cards,
-                        colorsRow = R.string.feed_card_colors
-                    )
-                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
                     BorderSettings.width(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
                         .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
                 )
@@ -1618,8 +1605,6 @@ object SettingsCatalogue {
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER),
                 SurfaceRows.general(actions, SurfaceId.FOLDER),
                 SurfaceRows.colors(actions, SurfaceId.FOLDER),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER)
-                    .ownOnly(SurfaceId.FOLDER),
                 BorderSettings.width(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
                     .ownOnly(SurfaceId.FOLDER),
                 BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
@@ -1789,6 +1774,16 @@ object SettingsCatalogue {
             R.string.settings_section_icons,
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
+                // Nebula: the popup menu's look first, its Override theme
+                // switch at the top, as every page opens on its Appearance.
+                SettingItem.Header(R.string.group_popup_appearance),
+                SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
+                SurfaceRows.general(actions, SurfaceId.POPUP),
+                SurfaceRows.colors(actions, SurfaceId.POPUP),
+                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice).ownOnly(SurfaceId.POPUP),
+                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.ownOnly(SurfaceId.POPUP).nested(),
                 // The desktop's icon size and label look are the Home screen
                 // page's; this page holds what applies
                 // to every icon wherever it is.
@@ -1998,19 +1993,6 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.badge_test_summary) },
                     onClick = actions.postTestBadge
                 ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
-                // Popup menu (Part A): row configuration dialog + the
-                // notification-lines toggle. Lives here because the popup is
-                // an icon-level surface; its colors live in the Style tab.
-                SettingItem.Header(R.string.group_popup_appearance),
-                SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
-                SurfaceRows.general(actions, SurfaceId.POPUP),
-                SurfaceRows.colors(actions, SurfaceId.POPUP),
-                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.POPUP)
-                    .ownOnly(SurfaceId.POPUP),
-                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice).ownOnly(SurfaceId.POPUP),
-                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.POPUP).nested(),
                 SettingItem.Header(R.string.group_popup),
                 SettingItem.Row(
                     R.string.popup_menu_rows,
@@ -2320,12 +2302,14 @@ object SettingsCatalogue {
         actions: Actions
     ): SettingsSection {
         val rows = Rows(context, viewModel, actions)
+        val cards = ThemeCards(context, viewModel, actions) { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         return SettingsSection(
         R.string.style_tab,
-        listOf(
-            // A grouped page: the general samples on the wallpaper, the
-            // all-surfaces card, then one card per kind of surface.
-            SettingItem.Preview(PreviewKind.THEME),
+        // A grouped page: the general samples on the wallpaper (a tap on
+        // one opens its kind's style), a card per kind of surface, the
+        // all-surfaces card, then the home screen and Settings.
+        listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) + cards.general() +
+            listOf(
             SettingItem.Header(R.string.style_group_theme),
             SettingItem.Row(
                 R.string.color_palette,
@@ -2351,7 +2335,7 @@ object SettingsCatalogue {
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
             accentRow(context, viewModel, actions),
-        ) + ThemeCards(context, viewModel, actions) { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }.all()
+        ) + cards.others()
     )
     }
 

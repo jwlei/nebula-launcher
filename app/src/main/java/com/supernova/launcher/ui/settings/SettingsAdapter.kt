@@ -157,7 +157,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         this.items = items
         nests.clear()
         for ((index, item) in items.withIndex()) {
-            if (item !is SettingItem.Toggle) continue
+            // A switch, or a row (Border, over its sides and colour), folds
+            // the deeper rows under it, closed until opened.
+            if (item !is SettingItem.Toggle && item !is SettingItem.Row) continue
             val rows = items.drop(index + 1).takeWhile { it.nestLevel > item.nestLevel }
             if (rows.isNotEmpty()) nests[item] = rows
         }
@@ -267,7 +269,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
             else -> GroupRowHolder(
-                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow
+                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleAccordion
             ) { onRowTapped?.invoke(it) }
         }
     }
@@ -276,7 +278,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         when (val item = visible[position]) {
             is SettingItem.Toggle -> (holder as ToggleHolder).bind(item, prefs, tiled, nestOf(item))
             is SettingItem.Slider -> (holder as SliderHolder).bind(item, prefs)
-            is SettingItem.Row -> (holder as GroupRowHolder).bind(item, prefs, tiled)
+            is SettingItem.Row -> (holder as GroupRowHolder).bind(item, prefs, tiled, nestOf(item))
             is SettingItem.SectionLink -> (holder as SectionHolder).bind(item, prefs)
             is SettingItem.Preview -> (holder as PreviewHolder).bind(item)
             is SettingItem.Header -> (holder as GroupLabelHolder).bind(item)
@@ -560,12 +562,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class GroupRowHolder(
         private val binding: ItemSettingGroupRowBinding,
         private val onShowRow: (Int) -> Unit,
+        private val onToggleNest: (Int) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         // The layout's accent tint, which a warning's amber replaces.
         private val accentTint = binding.groupRowIcon.imageTintList
 
-        fun bind(item: SettingItem.Row, prefs: LauncherPrefs, tiled: Boolean) {
+        fun bind(item: SettingItem.Row, prefs: LauncherPrefs, tiled: Boolean, nest: Nest?) {
             if (item.titleText != null) {
                 binding.settingTitle.text = item.titleText
             } else {
@@ -625,6 +628,28 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.setOnLongClickListener(null)
                 binding.root.isLongClickable = false
             }
+            bindFold(item, nest)
+        }
+
+        // The chevron that opens or closes the rows nested under this one,
+        // in place of the row's own; a divider keeps the two taps apart.
+        private fun bindFold(item: SettingItem.Row, nest: Nest?) {
+            binding.groupRowDivider.visibility = if (nest == null) View.GONE else View.VISIBLE
+            binding.groupRowFold.visibility = when {
+                nest == null -> View.GONE
+                nest.opens -> View.VISIBLE
+                else -> View.INVISIBLE
+            }
+            if (nest == null) {
+                binding.groupRowFold.setOnClickListener(null)
+                return
+            }
+            binding.groupRowChevron.visibility = View.GONE
+            binding.groupRowFold.rotation = if (nest.expanded) CHEVRON_OPEN_DEGREES else 0f
+            val context = binding.root.context
+            binding.groupRowFold.contentDescription =
+                context.getString(if (nest.expanded) R.string.a11y_collapse else R.string.a11y_expand)
+            binding.groupRowFold.setOnClickListener { onToggleNest(item.title) }
         }
 
         // The accent tile, or the warning's amber one.
@@ -713,6 +738,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // Mirrors the isPressed seekbar guard: a prefs emission mid-drag
             // must not rebuild the preview out from under the tick stream.
             if (previews.isTracking) return
+            binding.root.onSample = item.onSample
             previews.attach(binding.root, item.kind)
         }
     }
@@ -739,7 +765,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
                 12f * density
             )
-            binding.styleStripText.setTextColor(resolved.text)
+            binding.styleStripIcon.imageTintList = android.content.res.ColorStateList.valueOf(resolved.text)
             binding.styleStripAccent.background = android.graphics.drawable.GradientDrawable().apply {
                 shape = android.graphics.drawable.GradientDrawable.OVAL
                 setColor(resolved.accent)

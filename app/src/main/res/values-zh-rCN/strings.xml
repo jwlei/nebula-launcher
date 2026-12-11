@@ -573,7 +573,7 @@
     <string name="group_providers">搜索来源</string>
     <string name="group_icons">图标</string>
     <string name="group_appearance">外观</string>
-    <string name="surface_colors">颜色</string>
+    <string name="surface_colors">颜色和背景</string>
     <string name="group_popup_appearance">弹出菜单外观</string>
     <string name="group_label_rows">名称</string>
     <string name="group_badges">角标</string>
@@ -583,7 +583,6 @@
     <string name="group_folder_window">窗口</string>
     <string name="group_one_finger">单指</string>
     <string name="group_two_fingers">双指</string>
-    <string name="style_strip_sample">Aa</string>
     <string name="dock_enabled">显示 Dock 栏</string>
     <string name="dock_pages">Dock 栏页数</string>
     <string name="dock_bg_style">Dock 栏背景</string>
@@ -707,8 +706,8 @@
     <string name="general_windows_members">文件夹、弹出菜单和信息流卡片</string>
     <string name="general_bars_members">主屏幕和抽屉中的搜索栏</string>
     <string name="general_follows">跟随%1$s</string>
-    <string name="surface_own_style">独立样式</string>
-    <string name="surface_own_style_on">在此单独设置，不跟随通用样式</string>
+    <string name="surface_own_style">覆盖主题</string>
+    <string name="surface_own_style_on">在此设置，覆盖主题</string>
     <string name="surface_own_style_off">跟随主题：%1$s</string>
     <string name="style_tab">主题</string>
     <string name="color_palette">调色板</string>

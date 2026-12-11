@@ -624,7 +624,7 @@
     <string name="group_providers">Источники</string>
     <string name="group_icons">Иконки</string>
     <string name="group_appearance">Внешний вид</string>
-    <string name="surface_colors">Цвета</string>
+    <string name="surface_colors">Цвета и фон</string>
     <string name="group_popup_appearance">Вид всплывающего меню</string>
     <string name="group_label_rows">Подписи</string>
     <string name="group_badges">Бейджи</string>
@@ -634,7 +634,6 @@
     <string name="group_folder_window">Окно</string>
     <string name="group_one_finger">Один палец</string>
     <string name="group_two_fingers">Два пальца</string>
-    <string name="style_strip_sample">Аа</string>
     <string name="dock_enabled">Показывать док-панель</string>
     <string name="dock_pages">Страницы док-панели</string>
     <string name="dock_bg_style">Фон док-панели</string>
@@ -758,8 +757,8 @@
     <string name="general_windows_members">Папки, всплывающее меню и карточки ленты</string>
     <string name="general_bars_members">Строки поиска на главном экране и в меню</string>
     <string name="general_follows">Как в «%1$s»</string>
-    <string name="surface_own_style">Свой стиль</string>
-    <string name="surface_own_style_on">Задан здесь, отдельно от общего стиля</string>
+    <string name="surface_own_style">Заменить тему</string>
+    <string name="surface_own_style_on">Задан здесь, вместо темы</string>
     <string name="surface_own_style_off">Как в теме: %1$s</string>
     <string name="style_tab">Тема</string>
     <string name="color_palette">Цветовая палитра</string>

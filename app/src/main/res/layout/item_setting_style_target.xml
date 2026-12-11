@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A Style-tab target, in the Surfaces card: a 40dp tile previewing the
      surface's resolved style (its background and shape, its text colour
-     on the sample, its accent on the dot), the name, a chevron. -->
+     on the palette, its accent on the dot), the name, a chevron. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -19,15 +19,13 @@
         android:layout_height="40dp"
         android:foreground="@drawable/bg_settings_tile_outline">
 
-        <TextView
-            android:id="@+id/styleStripText"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:id="@+id/styleStripIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
             android:layout_gravity="center"
-            android:fontFamily="sans-serif-medium"
             android:importantForAccessibility="no"
-            android:text="@string/style_strip_sample"
-            android:textSize="@dimen/text_secondary" />
+            android:src="@drawable/ic_tab_style" />
 
         <View
             android:id="@+id/styleStripAccent"

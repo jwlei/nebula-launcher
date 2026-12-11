@@ -12,8 +12,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // Each holds the kind's general style (its colours, opacity and blur in the
 // colour sheet, then its border), and the surfaces it covers, each saying
 // whether it follows that style or has its own, with a tap to its page.
-// The home screen's tint and Settings belong to no kind: they close the
-// page on a card of their own.
+// They open the page, under its preview; the home screen's tint and
+// Settings belong to no kind, and close it on a card of their own (others).
 class ThemeCards(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -21,7 +21,7 @@ class ThemeCards(
     private val colorRow: BorderSettings.ColorRow
 ) {
 
-    fun all(): List<SettingItem> =
+    fun general(): List<SettingItem> =
         card(
             SurfaceGroup.PANELS,
             link(R.string.settings_section_dock, SurfaceId.DOCK),
@@ -38,7 +38,10 @@ class ThemeCards(
             SurfaceGroup.BARS,
             link(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
             link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR)
-        ) + listOf(
+        )
+
+    fun others(): List<SettingItem> =
+        listOf(
             SettingItem.Header(R.string.style_group_surfaces),
             link(R.string.settings_section_home, SurfaceId.HOME),
             SettingItem.StyleTarget(
@@ -84,7 +87,7 @@ class ThemeCards(
         subtitle = { prefs ->
             SurfaceGroup.of(surface)?.let { group ->
                 if (SurfaceRows.isOwn(prefs, surface)) {
-                    context.getString(R.string.surface_own_style)
+                    context.getString(R.string.surface_own_style_on)
                 } else {
                     context.getString(R.string.general_follows, context.getString(EnumLabels.of(group)))
                 }

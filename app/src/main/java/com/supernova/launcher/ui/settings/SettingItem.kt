@@ -240,7 +240,9 @@ sealed class SettingItem {
     // A live preview header; has no title of its own.
     class Preview(
         val kind: PreviewKind,
-        override val visibleIf: (LauncherPrefs) -> Boolean = { true }
+        override val visibleIf: (LauncherPrefs) -> Boolean = { true },
+        // Nebula: the Theme preview's samples, each a tap to its kind's style.
+        val onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
     ) : SettingItem() {
         override val title: Int = 0
     }

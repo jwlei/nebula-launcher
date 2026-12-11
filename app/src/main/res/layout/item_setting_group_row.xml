@@ -88,4 +88,23 @@
         android:paddingHorizontal="@dimen/space_md"
         android:src="@drawable/ic_settings_chevron"
         app:tint="@color/settingsTextSecondary" />
+    <!-- Nebula: a row with rows nested under it (Border's sides and
+         colour) folds them away: the row's tap stays its own, this one
+         opens or closes them. -->
+    <View
+        android:id="@+id/groupRowDivider"
+        android:layout_width="1dp"
+        android:layout_height="32dp"
+        android:background="@color/settingsPageDivider"
+        android:visibility="gone" />
+    <ImageView
+        android:id="@+id/groupRowFold"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/a11y_expand"
+        android:padding="13dp"
+        android:src="@drawable/ic_chevron_down"
+        android:visibility="gone"
+        app:tint="@color/settingsTextSecondary" />
 </LinearLayout>

@@ -624,7 +624,7 @@
     <string name="group_providers">Dostawcy</string>
     <string name="group_icons">Ikony</string>
     <string name="group_appearance">Wygląd</string>
-    <string name="surface_colors">Kolory</string>
+    <string name="surface_colors">Kolory i tło</string>
     <string name="group_popup_appearance">Wygląd menu podręcznego</string>
     <string name="group_label_rows">Etykiety</string>
     <string name="group_badges">Plakietki</string>
@@ -634,7 +634,6 @@
     <string name="group_folder_window">Okno</string>
     <string name="group_one_finger">Jeden palec</string>
     <string name="group_two_fingers">Dwa palce</string>
-    <string name="style_strip_sample">Aa</string>
     <string name="dock_enabled">Pokazuj dock</string>
     <string name="dock_pages">Strony docku</string>
     <string name="dock_bg_style">Tło docku</string>
@@ -758,8 +757,8 @@
     <string name="general_windows_members">Foldery, menu podręczne i karty kanału</string>
     <string name="general_bars_members">Paski wyszukiwania na ekranie głównym i w szufladzie</string>
     <string name="general_follows">Według: %1$s</string>
-    <string name="surface_own_style">Własny styl</string>
-    <string name="surface_own_style_on">Ustawiony tutaj, niezależnie od stylu ogólnego</string>
+    <string name="surface_own_style">Zastąp motyw</string>
+    <string name="surface_own_style_on">Ustawiony tutaj, zastępuje motyw</string>
     <string name="surface_own_style_off">Według motywu: %1$s</string>
     <string name="style_tab">Motyw</string>
     <string name="color_palette">Paleta kolorów</string>

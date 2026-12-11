@@ -464,7 +464,6 @@
     <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
     <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
-    <string name="backdrop_cards">Card blur</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
     <string name="surface_border_color">Border color</string>
@@ -714,7 +713,7 @@
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Appearance</string>
     <!-- A surface's background, text and accent colors, first in its Appearance group. -->
-    <string name="surface_colors">Colors</string>
+    <string name="surface_colors">Colors and background</string>
     <string name="group_popup_appearance">Popup appearance</string>
     <string name="group_label_rows">Labels</string>
     <string name="group_badges">Badges</string>
@@ -725,7 +724,6 @@
     <string name="group_one_finger">One finger</string>
     <string name="group_two_fingers">Two fingers</string>
     <!-- A letter sample in a lettering, as fonts are shown. -->
-    <string name="style_strip_sample">Aa</string>
 
     <string name="dock_enabled">Show dock</string>
     <string name="dock_pages">Dock pages</string>
@@ -888,8 +886,8 @@
     <string name="general_bars_members">Home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
-    <string name="surface_own_style">Own style</string>
-    <string name="surface_own_style_on">Set here, apart from the general style</string>
+    <string name="surface_own_style">Override theme</string>
+    <string name="surface_own_style_on">Set here, overriding Theme</string>
     <!-- %1$s: the kind of surface, as Panels. -->
     <string name="surface_own_style_off">Follows Theme, %1$s</string>
     <string name="style_tab">Theme</string>

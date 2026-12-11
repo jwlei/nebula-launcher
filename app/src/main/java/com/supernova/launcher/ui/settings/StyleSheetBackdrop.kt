@@ -25,6 +25,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // settings pages' own colour, its sample standing on the wallpaper as the
 // surface does (the picture Backdrop keeps, else the wallpaper's colours),
 // and a Blur bar under Opacity for a surface that blurs, live on the sample.
+// A surface with a page preview (the home screen, the dock, folders, the
+// search bars) shows that preview in place of the sample, so the colours,
+// opacity and blur land where they will be: the home screen's blur over
+// the whole wallpaper, the folder's on its window.
 class StyleSheetBackdrop(
     private val context: Context,
     private val binding: SheetStylePickerBinding,
@@ -42,6 +46,13 @@ class StyleSheetBackdrop(
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
     private var blur = stored()
     private val value = TextView(context)
+    // The Blur row, once placed under Opacity (placeBlur).
+    private var blurRow: View? = null
+
+    // The page's preview standing in for the sample (SheetPreview), and the
+    // prefs it shows: the sheet's edit as it stands (StylePickerSheet).
+    private var preview: SheetPreview? = null
+    var livePrefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
     // The part of the screen the stage stands for: the dock's foot, the
     // middle for the rest.
     private val stageMap =
@@ -60,8 +71,22 @@ class StyleSheetBackdrop(
 
     init {
         stage()
-        if (pref != null) addBlurRow()
+        if (general == null) preview = SheetPreview.over(stage.view, surface, viewModel)
     }
+
+    // The Blur row under anchor, the picker's Opacity: the picker is built
+    // after this, so the sheet places it.
+    fun placeBlur(anchor: View) {
+        if (pref == null || blurRow != null) return
+        addBlurRow(anchor)
+    }
+
+    // Blur is the background's, so it shows on the Background slot only.
+    var blurShown: Boolean = true
+        set(shown) {
+            field = shown
+            blurRow?.visibility = if (shown) View.VISIBLE else View.GONE
+        }
 
     // The sheet as the settings pages are: their colour, solid.
     fun paintSheet(dialog: BottomSheetDialog) {
@@ -72,10 +97,9 @@ class StyleSheetBackdrop(
     // After the sample takes its colour: the same shape, with the blurred
     // wallpaper under it at the bar's strength.
     fun decorate() {
-        val plain = binding.stripSurface.background as? GradientDrawable ?: return
-        binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface)).also {
-            it.strength = blur
-        }
+        val plain = binding.stripSurface.background as? GradientDrawable
+        if (plain != null) binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface))
+        show(blur)
     }
 
 
@@ -114,7 +138,7 @@ class StyleSheetBackdrop(
 
     // Blur, under Opacity and built as it is: a label with its value, and the
     // bar between minus and plus.
-    private fun addBlurRow() {
+    private fun addBlurRow(anchor: View) {
         val row = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         val label = TextView(context).apply {
             setText(R.string.backdrop_style)
@@ -151,12 +175,13 @@ class StyleSheetBackdrop(
             bar,
             LinearLayout.LayoutParams(MATCH, context.dp(STEPPER_DP)).apply { topMargin = context.dp(SPACE_XS_DP) }
         )
-        // Under the slots, before the Text slot's minimum contrast.
-        val parent = binding.contrastRow.parent as ViewGroup
+        // Under Opacity, built as it is.
+        val parent = anchor.parent as ViewGroup
         parent.addView(
-            row, parent.indexOfChild(binding.contrastRow),
-            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_MS_DP) }
+            row, parent.indexOfChild(anchor) + 1,
+            LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_SM_DP) }
         )
+        blurRow = row
         show(blur)
     }
 
@@ -164,7 +189,7 @@ class StyleSheetBackdrop(
         setBackgroundResource(R.drawable.bg_step_circle)
         setImageResource(icon)
         scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-        val pad = context.dp(SPACE_MS_DP)
+        val pad = context.dp(SPACE_SM_DP)
         setPadding(pad, pad, pad, pad)
         contentDescription = context.getString(description)
         layoutParams = LinearLayout.LayoutParams(context.dp(STEPPER_DP), context.dp(STEPPER_DP))
@@ -175,6 +200,8 @@ class StyleSheetBackdrop(
         blur = strength
         value.text = BackdropSettings.label(context, strength)
         (binding.stripSurface.background as? BackdropDrawable)?.strength = strength
+        // The page's preview, from the sheet's edit with this blur.
+        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.with(it, surface, strength)) }
         showPrompt()
     }
 
@@ -189,7 +216,7 @@ class StyleSheetBackdrop(
 
     private companion object {
         const val STEP = 1
-        const val STEPPER_DP = 40
+        const val STEPPER_DP = 34
         const val SPACE_XS_DP = 4
         const val SPACE_SM_DP = 8
         const val SPACE_MS_DP = 12

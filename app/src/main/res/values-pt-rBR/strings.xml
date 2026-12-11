@@ -607,7 +607,7 @@
     <string name="group_providers">Resultados</string>
     <string name="group_icons">Ícones</string>
     <string name="group_appearance">Aparência</string>
-    <string name="surface_colors">Cores</string>
+    <string name="surface_colors">Cores e fundo</string>
     <string name="group_popup_appearance">Aparência do menu pop-up</string>
     <string name="group_label_rows">Rótulos</string>
     <string name="group_badges">Emblemas</string>
@@ -617,7 +617,6 @@
     <string name="group_folder_window">Janela</string>
     <string name="group_one_finger">Um dedo</string>
     <string name="group_two_fingers">Dois dedos</string>
-    <string name="style_strip_sample">Aa</string>
     <string name="dock_enabled">Mostrar dock</string>
     <string name="dock_pages">Páginas do dock</string>
     <string name="dock_bg_style">Fundo do dock</string>
@@ -741,8 +740,8 @@
     <string name="general_windows_members">Pastas, menu pop-up e cards do feed</string>
     <string name="general_bars_members">Barras de pesquisa da tela inicial e da gaveta</string>
     <string name="general_follows">Segue %1$s</string>
-    <string name="surface_own_style">Estilo próprio</string>
-    <string name="surface_own_style_on">Definido aqui, à parte do estilo geral</string>
+    <string name="surface_own_style">Substituir tema</string>
+    <string name="surface_own_style_on">Definido aqui, substitui o tema</string>
     <string name="surface_own_style_off">Segue Tema, %1$s</string>
     <string name="style_tab">Tema</string>
     <string name="color_palette">Paleta de cores</string>
