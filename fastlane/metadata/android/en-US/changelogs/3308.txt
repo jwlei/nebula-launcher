@@ -1,0 +1,8 @@
+A new colour picker, and opacity, blur and borders for every surface.
+
+- Pick colours on a square with hue and opacity bars, or from your wallpaper's and theme's colours; copy and paste hex
+- Every surface has an opacity and a blur
+- Borders for the dock, folders and the popup menu
+- Accent can follow your system's Material You colour
+- A Search by index button beside the drawer's tabs
+- Folder padding spaces the icons
