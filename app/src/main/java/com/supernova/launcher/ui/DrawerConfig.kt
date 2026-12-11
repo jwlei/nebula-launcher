@@ -117,6 +117,29 @@ enum class DrawerSearchShow(val field: Boolean, val index: Boolean) {
     object Names : SettingEnumSerializer<DrawerSearchShow>("DrawerSearchShow", entries, BAR)
 }
 
+// Nebula: how Search by index draws its letter tiles: a faint fill, an
+// outline, or the letter alone.
+@kotlinx.serialization.Serializable(with = IndexTileStyle.Names::class)
+enum class IndexTileStyle {
+    FILLED,
+    OUTLINED,
+    PLAIN;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<IndexTileStyle>("IndexTileStyle", entries, FILLED)
+}
+
+// Nebula: the letter tiles' outline.
+@kotlinx.serialization.Serializable(with = IndexTileShape.Names::class)
+enum class IndexTileShape {
+    ROUNDED,
+    CIRCLE,
+    SQUARE;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<IndexTileShape>("IndexTileShape", entries, ROUNDED)
+}
+
 // Nebula: what pulling past the end of the drawer's list opens: search to
 // type in, or Search by index.
 @kotlinx.serialization.Serializable(with = DrawerPullSearch.Names::class)

@@ -274,6 +274,17 @@ data class LauncherPrefs(
     // (DrawerSearchShow names).
     val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     val drawerSearchShow: com.supernova.launcher.ui.DrawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BAR,
+    // Nebula: Search by index's letter tiles (IndexSearchPanel): their style
+    // and shape, their size as a percent of a cell, the grid's columns and
+    // rows (0 = Auto, IndexGrid), whether its title shows, and whether the
+    // tiles cast a shadow.
+    val indexTileStyle: com.supernova.launcher.ui.IndexTileStyle = com.supernova.launcher.ui.IndexTileStyle.FILLED,
+    val indexTileShape: com.supernova.launcher.ui.IndexTileShape = com.supernova.launcher.ui.IndexTileShape.ROUNDED,
+    val indexTileSize: Int = IndexGrid.SIZE_MAX,
+    val indexColumns: Int = 0,
+    val indexRows: Int = 0,
+    val indexTitle: Boolean = true,
+    val indexTileShadow: Boolean = false,
     // Isolate tabs: a sideways swipe on the list stays on the tab.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,

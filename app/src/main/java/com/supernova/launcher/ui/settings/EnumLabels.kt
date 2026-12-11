@@ -292,6 +292,20 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(style: com.supernova.launcher.ui.IndexTileStyle): Int = when (style) {
+        com.supernova.launcher.ui.IndexTileStyle.FILLED -> R.string.index_tile_filled
+        com.supernova.launcher.ui.IndexTileStyle.OUTLINED -> R.string.index_tile_outlined
+        com.supernova.launcher.ui.IndexTileStyle.PLAIN -> R.string.index_tile_plain
+    }
+
+    @StringRes
+    fun of(shape: com.supernova.launcher.ui.IndexTileShape): Int = when (shape) {
+        com.supernova.launcher.ui.IndexTileShape.ROUNDED -> R.string.index_tile_rounded
+        com.supernova.launcher.ui.IndexTileShape.CIRCLE -> R.string.index_tile_circle
+        com.supernova.launcher.ui.IndexTileShape.SQUARE -> R.string.index_tile_square
+    }
+
+    @StringRes
     fun of(show: com.supernova.launcher.ui.DrawerSearchShow): Int = when (show) {
         com.supernova.launcher.ui.DrawerSearchShow.BAR -> R.string.drawer_search_show_bar
         com.supernova.launcher.ui.DrawerSearchShow.INDEX -> R.string.action_index_search

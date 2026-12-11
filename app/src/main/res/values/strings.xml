@@ -467,6 +467,18 @@
     <string name="action_index_search">Search by index</string>
     <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
+    <string name="index_show_title">Show title</string>
+    <string name="index_tile_style">Button style</string>
+    <string name="index_tile_filled">Filled</string>
+    <string name="index_tile_outlined">Outlined</string>
+    <string name="index_tile_plain">Letter only</string>
+    <string name="index_tile_shape">Button shape</string>
+    <string name="index_tile_rounded">Rounded</string>
+    <string name="index_tile_circle">Circle</string>
+    <string name="index_tile_square">Square</string>
+    <string name="index_tile_size">Button size</string>
+    <string name="index_rows">Rows</string>
+    <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Columns on Auto, the letters spread over these rows.</string>
     <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>

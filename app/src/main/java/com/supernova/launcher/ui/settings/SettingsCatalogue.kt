@@ -1489,6 +1489,55 @@ object SettingsCatalogue {
                     { it.drawerIndexButton.side },
                     { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.drawerIndexButton, it) }.hiddenWhen(indexHidden).waitsOnDrawerField(),
+                // The panel itself, however it opens (this row, a gesture,
+                // pull to search): its title and its letter tiles.
+                SettingItem.Toggle(
+                    R.string.index_show_title,
+                    get = { it.indexTitle },
+                    set = { viewModel.set(Pref.indexTitle, it) }
+                ),
+                rows.choice(
+                    R.string.index_tile_style, com.supernova.launcher.ui.IndexTileStyle.entries,
+                    { it.indexTileStyle }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.indexTileStyle, it) },
+                rows.choice(
+                    R.string.index_tile_shape, com.supernova.launcher.ui.IndexTileShape.entries,
+                    { it.indexTileShape }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.indexTileShape, it) }.hiddenWhen { prefs ->
+                    dependsOn(
+                        R.string.index_tile_style,
+                        prefs.indexTileStyle == com.supernova.launcher.ui.IndexTileStyle.PLAIN
+                    )
+                },
+                SettingItem.Toggle(
+                    R.string.search_bar_shadow,
+                    get = { it.indexTileShadow },
+                    set = { viewModel.set(Pref.indexTileShadow, it) }
+                ),
+                SettingItem.Slider(
+                    R.string.index_tile_size,
+                    min = com.supernova.launcher.data.IndexGrid.SIZE_MIN,
+                    max = com.supernova.launcher.data.IndexGrid.SIZE_MAX,
+                    step = 5,
+                    get = { it.indexTileSize },
+                    set = { viewModel.set(Pref.indexTileSize, it) },
+                    display = { context.getString(R.string.opacity_percent, it) }
+                ),
+                SettingItem.Slider(
+                    R.string.folder_columns,
+                    min = 0, max = com.supernova.launcher.data.IndexGrid.COLUMNS_MAX,
+                    get = { it.indexColumns },
+                    set = { viewModel.set(Pref.indexColumns, it) },
+                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
+                ),
+                SettingItem.Slider(
+                    R.string.index_rows,
+                    min = 0, max = com.supernova.launcher.data.IndexGrid.ROWS_MAX,
+                    get = { it.indexRows },
+                    set = { viewModel.set(Pref.indexRows, it) },
+                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
+                    note = { context.getString(R.string.index_rows_summary) }
+                ),
                 SettingItem.Header(R.string.search_bar_chips),
             ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
         ),

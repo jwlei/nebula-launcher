@@ -7,6 +7,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppIndex
+import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -15,8 +16,9 @@ import com.supernova.launcher.data.LauncherPrefs
 // letter the drawer's apps start with, at the foot where a thumb reaches; a
 // tile shows that letter's apps as the drawer shows its own (its tiles or
 // rows, icons, labels and font, tap and long press); its header has the
-// drawer's full list and the way back to the letters. Back goes from a
-// letter to the tiles (back()), and from the tiles closes the drawer.
+// drawer's full list (at its end, on the tiles too) and the way back to the
+// letters. Back goes from a letter to the tiles (back()), and from the tiles
+// closes the drawer, as a tap off the panel does from either.
 class IndexSearchPanel(private val container: ViewGroup, private val host: Host) {
 
     interface Host {
@@ -27,6 +29,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         fun appList(apps: List<LaunchableApp>): View
         // The drawer's full list, leaving the index.
         fun allApps()
+        // Closes the drawer, index and all: a tap off the panel.
+        fun close()
         fun textColor(): Int
         fun bottomInset(): Int
     }
@@ -40,6 +44,10 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private lateinit var header: LinearLayout
     private lateinit var body: LinearLayout
     private lateinit var scroll: IndexSearchViews.CappedScroll
+    // The drawer's full list, at the header's end on the tiles and a letter;
+    // one view, moved between them as the header is rebuilt, and made anew
+    // with the colours on each show.
+    private lateinit var drawerButton: View
 
     val isShowing: Boolean get() = root?.visibility == View.VISIBLE
 
@@ -49,6 +57,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val tile = (TILE_ALPHA shl IndexSearchViews.ALPHA_SHIFT) or (text and IndexSearchViews.RGB)
         val font = LabelStyler.typeface(host.prefs(), LabelContext.DRAWER)
         views = IndexSearchViews(context, text, tile, font)
+        drawerButton = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
+            host.allApps()
+        }
         val shown = root ?: build().also { root = it }
         // The sides pad the header and the tiles; a letter's list pads
         // itself as the drawer's does.
@@ -77,7 +88,11 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        body = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        body = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            // The tiles' shadows fall past their rows.
+            clipChildren = false
+        }
         scroll = IndexSearchViews.CappedScroll(context).apply {
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
@@ -85,12 +100,15 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         }
         panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            // Taps between the tiles stay on the panel, not off it.
+            isClickable = true
             addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
             addView(scroll, LinearLayout.LayoutParams(MATCH, WRAP))
         }
         return FrameLayout(context).apply {
-            // Taps on the empty part stay here, off the list's views.
+            // A tap off the panel closes it, and keeps off the list's views.
             isClickable = true
+            setOnClickListener { host.close() }
             addView(panel, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             // No taller than the list's room, less the header.
             addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
@@ -104,10 +122,30 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     private fun showTiles() {
         shownKey = null
-        setHeader(views.title(TITLE_SP).apply { text = context.getString(R.string.index_search_title) })
-        val tiles = groups.map { (key, _) -> views.letterTile(key) { showLetter(key) } }
+        val prefs = host.prefs()
+        val title = if (prefs.indexTitle) {
+            views.title(TITLE_SP).apply { text = context.getString(R.string.index_search_title) }
+        } else {
+            View(context)
+        }
+        setHeader(title)
+        addHeaderButton(drawerButton)
+        val grid = IndexGrid.shape(groups.size, prefs.indexColumns, prefs.indexRows)
+        val side = cellSize(grid.columns) * prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX) /
+            IndexGrid.SIZE_MAX
+        val look = IndexSearchViews.TileLook.of(prefs)
+        val tiles = groups.map { (key, _) -> views.letterTile(key, side, look) { showLetter(key) } }
         body.setPadding(context.dp(SIDE_DP), 0, context.dp(SIDE_DP), 0)
-        fill(views.rows(tiles, TILE_COLUMNS, cellSize(TILE_COLUMNS)))
+        val rows = views.rows(tiles, grid.columns, side)
+        // Rows the letters leave empty go above them, so the tiles stay at
+        // the foot and the panel's top stays put.
+        val spare = List(grid.rows - rows.size) { View(context).apply { minimumHeight = side } }
+        fill(spare + rows)
+    }
+
+
+    private fun addHeaderButton(button: View) {
+        header.addView(button, LinearLayout.LayoutParams(context.dp(HEADER_DP), context.dp(HEADER_DP)))
     }
 
     private fun showLetter(key: String) {
@@ -120,17 +158,12 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                 setOnClickListener { showTiles() }
             }
         )
-        val button = LinearLayout.LayoutParams(context.dp(HEADER_DP), context.dp(HEADER_DP))
-        header.addView(
-            views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
-                host.allApps()
-            },
-            button
+        // The way back to the letters comes in before the drawer's button,
+        // which keeps its place at the end.
+        addHeaderButton(
+            views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() }
         )
-        header.addView(
-            views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() },
-            LinearLayout.LayoutParams(button)
-        )
+        addHeaderButton(drawerButton)
         val list = host.appList(apps)
         (list.parent as? ViewGroup)?.removeView(list)
         body.setPadding(0, 0, 0, 0)
@@ -168,14 +201,13 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        const val TILE_COLUMNS = 5
         const val SIDE_DP = 24
         const val HEADER_DP = 64
         const val FOOT_DP = 16
         const val ROW_GAP_DP = 16
         const val TITLE_SP = 28f
         const val LETTER_SP = 34f
-        // The tiles: the drawer's text colour, faint, so they read on any
+        // Filled tiles: the drawer's text colour, faint, so they read on any
         // drawer surface, light or dark.
         const val TILE_ALPHA = 0x1F
         const val SWAP_MS = 120L

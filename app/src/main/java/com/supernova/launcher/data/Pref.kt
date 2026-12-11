@@ -149,8 +149,9 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
-    // Background blur, in tenths of a percent (BlurTenths); the settings
-    // sliders and WindowBlur read it.
+    // Background blur, in tenths (BlurTenths) of a dp: 1000 is 100dp, the
+    // widest WindowBlur and BackdropStore draw. The settings sliders show it
+    // in dp.
     const val BG_BLUR_MAX = 1000
     // The feed page's shade while feedShadeColor is Default: black at half.
     const val FEED_SHADE_DEFAULT = 0x80000000.toInt()
@@ -234,6 +235,13 @@ object Pref {
     val drawerTabAlign = choice("drawer_tab_align", DrawerTabAlign.entries)
     val drawerIndexButton = choice("drawer_index_button", DrawerIndexButton.entries)
     val drawerSearchShow = choice("drawer_search_show", com.supernova.launcher.ui.DrawerSearchShow.entries)
+    val indexTileStyle = choice("index_tile_style", com.supernova.launcher.ui.IndexTileStyle.entries)
+    val indexTileShape = choice("index_tile_shape", com.supernova.launcher.ui.IndexTileShape.entries)
+    val indexTileSize = int("index_tile_size", IndexGrid.SIZE_MIN..IndexGrid.SIZE_MAX)
+    val indexColumns = int("index_columns", 0..IndexGrid.COLUMNS_MAX)
+    val indexRows = int("index_rows", 0..IndexGrid.ROWS_MAX)
+    val indexTitle = bool("index_title")
+    val indexTileShadow = bool("index_tile_shadow")
     val drawerTabsNoSwipe = bool("drawer_tabs_no_swipe")
     val drawerTabsLoop = bool("drawer_tabs_loop")
     val drawerFrequentRow = bool("drawer_frequent_row")

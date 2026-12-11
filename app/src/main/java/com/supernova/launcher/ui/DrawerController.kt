@@ -224,6 +224,7 @@ class DrawerController(
             override fun apps() = viewModel.visibleApps()
             override fun appList(apps: List<LaunchableApp>) = indexAppList(apps)
             override fun allApps() = showIndex(false)
+            override fun close() = hide()
             override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
             override fun bottomInset() = barInsets.bottom
         })
