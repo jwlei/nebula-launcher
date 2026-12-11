@@ -10,6 +10,13 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.11 (2026-12-11)
+
+Colour sheets that leave the preview in view.
+
+- A colour picked from a settings row opens in a low sheet with no dim, so the page's live preview stays visible above it
+- Colour sheets take the settings pages' colour
+
 ### 0.3.3.10 (2026-12-11)
 
 A live preview for the Blur panel, and an accent that follows the system.
