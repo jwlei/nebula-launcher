@@ -256,6 +256,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- Nebula: where Nebula's app shortcuts point; hands the action to
+             the running home screen (see the class). No window of its own. -->
+        <activity
+            android:name=".ActionTrampolineActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}.actions"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Nebula: the Blur panel widget, a blank panel of blurred wallpaper
              to set behind other widgets, and its settings screen. -->
         <receiver

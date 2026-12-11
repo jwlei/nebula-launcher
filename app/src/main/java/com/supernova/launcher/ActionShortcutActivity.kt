@@ -46,7 +46,9 @@ class ActionShortcutActivity : AppCompatActivity() {
     // takes, and the legacy name, icon and intent extras gesture apps and
     // Tasker read (ShortcutManagerCompat adds those to the same intent).
     private fun shortcutResult(action: GestureAction): Intent {
-        val target = Intent(ExternalActions.intentAction(action)).setClass(this, LauncherActivity::class.java)
+        // Through the trampoline, as the app shortcuts are: a pinned shortcut
+        // starts with FLAG_ACTIVITY_CLEAR_TASK.
+        val target = Intent(ExternalActions.intentAction(action)).setClass(this, ActionTrampolineActivity::class.java)
         val shortcut = ShortcutInfoCompat.Builder(this, "action-${action.name}")
             .setShortLabel(getString(EnumLabels.of(action)))
             .setIcon(IconCompat.createWithResource(this, ActionIcons.of(action)))

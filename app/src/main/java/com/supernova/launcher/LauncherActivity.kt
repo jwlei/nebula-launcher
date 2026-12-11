@@ -405,6 +405,42 @@ class LauncherActivity :
     // While an action from another app runs as the launcher comes to front:
     // the drawer it opens is up at once (runExternalAction).
     private var drawerOpensInstantly = false
+    // A drawer action that came with a fresh start of the home screen (the
+    // launcher was not running): run once the layout is in, and no frame
+    // drawn before it, so the first one is already the drawer.
+    private var launchDrawerAction: com.supernova.launcher.gesture.GestureBinding? = null
+    private var launchDrawerHoldUntil = 0L
+    private val launchDrawerHold = object : ViewTreeObserver.OnPreDrawListener {
+        override fun onPreDraw(): Boolean {
+            val waiting = launchDrawerAction != null && SystemClock.uptimeMillis() < launchDrawerHoldUntil
+            if (!waiting) binding.root.viewTreeObserver.removeOnPreDrawListener(this)
+            return !waiting
+        }
+    }
+
+    // Coming back from another app, onStart makes the window visible and its
+    // first frame is drawn before onNewIntent and onResume run: their message
+    // waits behind that frame's sync barrier. That frame was the home screen
+    // as it was left, on show before an action from another app (Search by
+    // index) opened the drawer over it. No frame is drawn between restart
+    // and resume now, so the first one already has what onNewIntent did.
+    private var restartHoldUntil = 0L
+    private val restartHold = object : ViewTreeObserver.OnPreDrawListener {
+        private var held = 0
+
+        override fun onPreDraw(): Boolean {
+            val waiting = startedSinceResume && SystemClock.uptimeMillis() < restartHoldUntil
+            if (waiting) {
+                held++
+            } else {
+                binding.root.viewTreeObserver.removeOnPreDrawListener(this)
+                // How many frames would have shown the old home screen.
+                if (held > 0) Log.d("Supernova", "restart_frames_held=$held")
+                held = 0
+            }
+            return !waiting
+        }
+    }
 
     // When the launcher's window last gained focus (uptime ms): a home press
     // only counts as made on the home screen once it has held focus a moment.
@@ -1090,6 +1126,16 @@ class LauncherActivity :
             val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
             resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
             if (drawerKeptBehindLaunch && ::drawer.isInitialized) drawer.resetPosition()
+        }
+    }
+
+    override fun onRestart() {
+        super.onRestart()
+        if (::binding.isInitialized) {
+            restartHoldUntil = SystemClock.uptimeMillis() + RESTART_HOLD_MS
+            val observer = binding.root.viewTreeObserver
+            observer.removeOnPreDrawListener(restartHold)
+            observer.addOnPreDrawListener(restartHold)
         }
     }
 
@@ -2094,6 +2140,8 @@ class LauncherActivity :
                         recreate()
                         return@collect
                     }
+                    // After this emission has filled the drawer.
+                    if (launchDrawerAction != null) binding.root.post(::runLaunchDrawerAction)
                     pendingEditAddPage?.let { pending ->
                         if (pending.landed && state.currentPage == pending.page) {
                             pendingEditAddPage = null
@@ -3020,6 +3068,13 @@ class LauncherActivity :
             // and the drawer slid up over it after.
             com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) &&
                 ::drawer.isInitialized && viewModel.state.value.loaded -> runExternalAction(bound, instant = true)
+            // Not ready yet (the home screen is starting): it runs as the
+            // layout comes in, the first frame held for it.
+            com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) && ::binding.isInitialized -> {
+                launchDrawerAction = bound
+                launchDrawerHoldUntil = SystemClock.uptimeMillis() + LAUNCH_DRAWER_HOLD_MS
+                binding.root.viewTreeObserver.addOnPreDrawListener(launchDrawerHold)
+            }
             else -> pendingExternalAction = bound
         }
         return bound != null
@@ -3030,6 +3085,12 @@ class LauncherActivity :
     // An open drawer stays for an action that opens in it (Search by index,
     // Open drawer), started over as from a fresh open: closed and opened
     // again, the home screen showed in between.
+    private fun runLaunchDrawerAction() {
+        val bound = launchDrawerAction ?: return
+        launchDrawerAction = null
+        runExternalAction(bound, instant = true)
+    }
+
     // instant: the drawer it opens comes up with no slide.
     private fun runExternalAction(bound: com.supernova.launcher.gesture.GestureBinding, instant: Boolean = false) {
         com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
@@ -5847,6 +5908,12 @@ class LauncherActivity :
 
     companion object {
         private const val LISTENER_REBIND_CHECK_MS = 5000L
+        // Longest the first frame waits for a launch's drawer action.
+        private const val LAUNCH_DRAWER_HOLD_MS = 1500L
+        // A safety net only: resume follows start within a few ms. Started
+        // but not resumed (a see-through activity over the home screen), it
+        // draws after this.
+        private const val RESTART_HOLD_MS = 400L
 
         // Every live launcher activity, for closeOtherLaunchers. Main thread
         // only.

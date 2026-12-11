@@ -3,7 +3,8 @@
      each, ExternalActionsTest checks): the long-press menu on Nebula's icon
      shows the first few, and gesture apps, Tasker and other launchers' shortcut
      pickers list them all. Debug builds have their own copy under src/debug,
-     pointing at the .debug package. -->
+     pointing at the .debug package. They go through ActionTrampolineActivity,
+     so the shortcut's clear-task flag never tears down the home screen. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
     <shortcut
         android:enabled="true"
@@ -12,7 +13,7 @@
         android:shortcutShortLabel="@string/action_open_search">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_SEARCH"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -22,7 +23,7 @@
         android:shortcutShortLabel="@string/action_index_search">
         <intent
             android:action="com.jwlei.nebula.action.INDEX_SEARCH"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -32,7 +33,7 @@
         android:shortcutShortLabel="@string/action_open_drawer">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_DRAWER"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -42,7 +43,7 @@
         android:shortcutShortLabel="@string/action_open_feed">
         <intent
             android:action="com.jwlei.nebula.action.OPEN_FEED"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -52,7 +53,7 @@
         android:shortcutShortLabel="@string/action_expand_notifications">
         <intent
             android:action="com.jwlei.nebula.action.EXPAND_NOTIFICATIONS"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -62,7 +63,7 @@
         android:shortcutShortLabel="@string/action_default_page">
         <intent
             android:action="com.jwlei.nebula.action.DEFAULT_PAGE"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
     <shortcut
@@ -72,7 +73,7 @@
         android:shortcutShortLabel="@string/action_desktop_previews">
         <intent
             android:action="com.jwlei.nebula.action.DESKTOP_PREVIEWS"
-            android:targetClass="com.supernova.launcher.LauncherActivity"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula" />
     </shortcut>
 </shortcuts>
