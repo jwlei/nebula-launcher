@@ -1449,16 +1449,43 @@ class SettingsPreviewView @JvmOverloads constructor(
         val frame = FrameLayout(context).apply { clipChildren = false }
         frame.addView(items, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         if (prefs.drawerFastScroller && prefs.drawerStyle != com.supernova.launcher.ui.DrawerStyle.PAGED_GRID) {
-            frame.addView(
-                FastScrollPreview(
-                    context,
-                    thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolved.accent),
-                    track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolved.text and 0xFFFFFF)
-                ),
-                LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.END)
-            )
+            frame.addView(fastScrollPreview(prefs, resolved))
         }
         return frame
+    }
+
+    // The scrollbar, or the letter column (the real one, at rest), on the
+    // side the drawer has it.
+    private fun fastScrollPreview(
+        prefs: LauncherPrefs,
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+    ): View {
+        val left = prefs.drawerScrollSide == com.supernova.launcher.ui.DrawerScrollSide.LEFT
+        val edge = if (left) Gravity.START else Gravity.END
+        val accent = LabelStyler.parseColor(prefs.drawerScrubberColor, resolved.accent)
+        if (prefs.drawerScrollStyle == com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET) {
+            val column = com.supernova.launcher.ui.AlphabetScrollerView(context).apply {
+                onLeft = left
+                val pad = dp(FAST_SCROLL_PAD_DP)
+                setPadding(0, pad, 0, pad)
+                val alphabet = com.supernova.launcher.ui.LabelSections.alphabet()
+                // Every letter with apps under it, so none shows faded.
+                val all = alphabet.mapIndexed { index, letter ->
+                    com.supernova.launcher.ui.FastScrollMath.Section(letter, index)
+                }
+                sections = { all }
+                setColors(LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent)
+                refresh()
+            }
+            column.layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge)
+            return column
+        }
+        return FastScrollPreview(
+            context,
+            thumb = accent,
+            track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolved.text and 0xFFFFFF),
+            left = left
+        ).apply { layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge) }
     }
 
     // The drawer's search row (activity_launcher.xml's drawerSearchRow),
@@ -1751,7 +1778,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // The drawer's fast scrollbar at rest, the thumb at the top: its track
     // and thumb as FastScrollerView draws them.
-    private class FastScrollPreview(context: Context, thumb: Int, track: Int) : View(context) {
+    private class FastScrollPreview(context: Context, thumb: Int, track: Int, private val left: Boolean) :
+        View(context) {
         private val density = resources.displayMetrics.density
         private val trackPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = track }
         private val thumbPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = thumb }
@@ -1766,7 +1794,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             val bottom = (height - paddingBottom).toFloat()
             val thumbHeight = THUMB_HEIGHT_DP * density
             if (bottom - top < thumbHeight) return
-            val centre = width - EDGE_INSET_DP * density
+            val centre = if (left) EDGE_INSET_DP * density else width - EDGE_INSET_DP * density
             val half = TRACK_WIDTH_DP * density / 2f
             canvas.drawRoundRect(centre - half, top, centre + half, bottom, half, half, trackPaint)
             val thumbHalf = half + THUMB_PAD_DP * density
@@ -1892,6 +1920,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val INDEX_BUTTON_PADDING_DP = 14
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
+        const val FAST_SCROLL_PAD_DP = 12
         // The stand-in notification picture a Dynamic badge shows here, and
         // the count a Numeric one does.
         const val SAMPLE_FACE_PX = 96

@@ -14,6 +14,8 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerScrollSide
+import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -246,6 +248,9 @@ object Pref {
     val drawerSwipeHaptic = bool("drawer_swipe_haptic")
     val swipeDownHaptic = bool("swipe_down_haptic")
     val drawerScrubberColor = text("drawer_scrubber_color")
+    val drawerScrollStyle = choice("drawer_scroll_style", DrawerScrollStyle.entries)
+    val drawerScrollSide = choice("drawer_scroll_side", DrawerScrollSide.entries)
+    val drawerAlphabetColor = text("drawer_alphabet_color")
     val drawerActionButtons = text("drawer_action_buttons")
     val drawerIsolateTabs = bool("drawer_isolate_tabs")
     val drawerSort = choice("drawer_sort", DrawerSort.entries)

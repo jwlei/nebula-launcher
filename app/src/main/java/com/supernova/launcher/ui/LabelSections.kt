@@ -36,4 +36,11 @@ internal object LabelSections {
             FastScrollMath.plainLabel(trimmed)
         }
     }
+
+    // Nebula: every letter of the device language's alphabet, in its order
+    // (Æ, Ø and Å after Z in Norwegian), for the drawer's letter column.
+    fun alphabet(): List<String> = runCatching {
+        index().filter { it.labelType == AlphabeticIndex.Bucket.LabelType.NORMAL && it.label.isNotBlank() }
+            .map { it.label }
+    }.getOrDefault(emptyList())
 }

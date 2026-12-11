@@ -7,6 +7,8 @@ import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerScrollSide
+import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -314,6 +316,11 @@ data class LauncherPrefs(
     val swipeDownHaptic: Boolean = true,
     // Fast-scroller active-letter color; "" follows the drawer accent.
     val drawerScrubberColor: String = "",
+    // Nebula: the scrollbar or the letter column, on either side; the
+    // letters' colour, "" for the drawer's text colour.
+    val drawerScrollStyle: DrawerScrollStyle = DrawerScrollStyle.SCROLLBAR,
+    val drawerScrollSide: DrawerScrollSide = DrawerScrollSide.RIGHT,
+    val drawerAlphabetColor: String = "",
     // The buttons inside the drawer search field (comma-joined
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.

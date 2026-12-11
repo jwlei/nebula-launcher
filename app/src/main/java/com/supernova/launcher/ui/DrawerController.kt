@@ -652,14 +652,15 @@ class DrawerController(
     // would carry it sideways: gone while the list moves, back once it is
     // in place.
     private fun showFastScroller(show: Boolean) {
-        val scroller = binding.drawerFastScroller
-        scroller.animate().cancel()
-        if (show) {
-            scroller.animate().alpha(1f).setInterpolator(Motion.OUT)
-                .setDuration(Animations.duration(viewModel.state.value.prefs, FAST_SCROLLER_FADE_MS))
-                .start()
-        } else {
-            scroller.alpha = 0f
+        for (scroller in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
+            scroller.animate().cancel()
+            if (show) {
+                scroller.animate().alpha(1f).setInterpolator(Motion.OUT)
+                    .setDuration(Animations.duration(viewModel.state.value.prefs, FAST_SCROLLER_FADE_MS))
+                    .start()
+            } else {
+                scroller.alpha = 0f
+            }
         }
     }
 
@@ -953,12 +954,14 @@ class DrawerController(
             list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
-        binding.drawerFastScroller.setPadding(
-            0,
-            context.dp(12) + topPad + listTopInset,
-            0,
-            context.dp(12) + listInset + bottomPad
-        )
+        for (scroller in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
+            scroller.setPadding(
+                0,
+                context.dp(12) + topPad + listTopInset,
+                0,
+                context.dp(12) + listInset + bottomPad
+            )
+        }
         // A 44dp field, on the line the old 52dp one was centred on.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
@@ -1350,6 +1353,11 @@ class DrawerController(
         binding.drawerFastScroller.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
         // The thumb drags the list as a finger would, and drops the keyboard too.
         binding.drawerFastScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
+        // Nebula: the letter column, the scroller's other style.
+        binding.drawerAlphabetScroller.attach(binding.drawerRecycler)
+        binding.drawerAlphabetScroller.sections = { adapter.fastScrollSections() }
+        binding.drawerAlphabetScroller.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
+        binding.drawerAlphabetScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
     }
 
     // The in-place transitions leave the sheet at STATE_EXPANDED while it is
@@ -2733,6 +2741,7 @@ class DrawerController(
             prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
             prefs.drawerIndexButton,
             prefs.drawerScrubberColor,
+            prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
             prefs.drawerActionButtons, prefs.drawerTransition,
             prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
             // The scrubber's visibility and direction follow the sort.
@@ -2989,6 +2998,13 @@ class DrawerController(
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
             bubbleText = context.getColor(R.color.onAccent)
         )
+        // The letters in the drawer's text colour (or their own), the one
+        // the list is at in the scroller's.
+        binding.drawerAlphabetScroller.setColors(
+            letter = LabelStyler.parseColor(prefs.drawerAlphabetColor, resolvedDrawer.text),
+            highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent)
+        )
+        placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
@@ -3025,8 +3041,37 @@ class DrawerController(
         val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
-        binding.drawerFastScroller.visibility = if (show) View.VISIBLE else View.GONE
-        if (show) binding.drawerFastScroller.updateThumb()
+        // Nebula: the letter column stands in for the scrollbar.
+        val letters = prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET
+        binding.drawerFastScroller.visibility = if (show && !letters) View.VISIBLE else View.GONE
+        binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
+        if (show && !letters) binding.drawerFastScroller.updateThumb()
+        if (show && letters) binding.drawerAlphabetScroller.refresh()
+    }
+
+    // Nebula: the scrollbar, its letter bubble and the letter column on
+    // the side the pref picks.
+    private fun placeFastScroller(left: Boolean) {
+        val edge = if (left) android.view.Gravity.START else android.view.Gravity.END
+        for (view in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
+            val params = view.layoutParams as android.widget.FrameLayout.LayoutParams
+            if (params.gravity != edge) {
+                params.gravity = edge
+                view.layoutParams = params
+            }
+        }
+        binding.drawerFastScroller.onLeft = left
+        binding.drawerAlphabetScroller.onLeft = left
+        val bubble = binding.drawerFastScrollBubble
+        val params = bubble.layoutParams as android.widget.FrameLayout.LayoutParams
+        val margin = context.resources.getDimensionPixelSize(R.dimen.space_ml)
+        params.gravity = android.view.Gravity.TOP or edge
+        params.marginStart = if (left) margin else 0
+        params.marginEnd = if (left) 0 else margin
+        bubble.layoutParams = params
+        bubble.setBackgroundResource(
+            if (left) R.drawable.bg_fast_scroll_bubble_start else R.drawable.bg_fast_scroll_bubble
+        )
     }
 
     // Width the grid actually gets: the sheet once it has been laid out,

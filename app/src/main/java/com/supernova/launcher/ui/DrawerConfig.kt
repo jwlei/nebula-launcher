@@ -100,3 +100,24 @@ enum class DrawerIndexButton {
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
 }
+
+// Nebula: what the drawer's fast scroller is: the scrollbar, or a column of
+// letters to touch and slide along (AlphabetScrollerView).
+@kotlinx.serialization.Serializable(with = DrawerScrollStyle.Names::class)
+enum class DrawerScrollStyle {
+    SCROLLBAR,
+    ALPHABET;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerScrollStyle>("DrawerScrollStyle", entries, SCROLLBAR)
+}
+
+// Nebula: the side of the drawer list the fast scroller runs down.
+@kotlinx.serialization.Serializable(with = DrawerScrollSide.Names::class)
+enum class DrawerScrollSide {
+    RIGHT,
+    LEFT;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerScrollSide>("DrawerScrollSide", entries, RIGHT)
+}
