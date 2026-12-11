@@ -56,8 +56,13 @@ class ThemeCards(
                 subtitle = { context.getString(EnumLabels.membersOf(group)) }
             ),
             BorderSettings.width(context, viewModel, sample, actions.pickChoice, group),
-            BorderSettings.sides(context, viewModel, sample, actions.pickChoice, group).nested()
-                .takeIf { sample in SurfaceBorder.SIDED },
+            // Only a kind whose sample can draw some sides has them: checked
+            // before building the row, which refuses any other surface.
+            if (sample in SurfaceBorder.SIDED) {
+                BorderSettings.sides(context, viewModel, sample, actions.pickChoice, group).nested()
+            } else {
+                null
+            },
             BorderSettings.generalColor(context, viewModel, group, colorRow).nested()
         ) + members
     }
