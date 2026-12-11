@@ -732,7 +732,6 @@
     <string name="group_appearance">Appearance</string>
     <!-- A surface's background, text and accent colors, first in its Appearance group. -->
     <string name="surface_colors">Colors and background</string>
-    <string name="group_popup_appearance">Popup appearance</string>
     <string name="group_label_rows">Labels</string>
     <string name="group_badges">Badges</string>
     <string name="group_popup">Popup menu</string>

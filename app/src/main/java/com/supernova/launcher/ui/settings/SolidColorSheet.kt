@@ -64,6 +64,16 @@ class SolidColorSheet(
         binding.stripAccent.background = dot
         renderStrip(current)
         addFollowRow()
+        binding.styleRevert.setOnClickListener {
+            pick.revert?.let { back ->
+                pending = null
+                back()
+                renderStrip(pick.current)
+                panel.show(pick.current or OPAQUE, FULL)
+                showFollowing(pick.follow?.on == true)
+                binding.styleRevert.visibility = View.GONE
+            }
+        }
         panel.show(current or OPAQUE, FULL)
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
@@ -83,6 +93,7 @@ class SolidColorSheet(
         } else {
             pending = null
             pick.onColor(rgb)
+            changed()
         }
         showFollowing(false)
     }
@@ -92,6 +103,12 @@ class SolidColorSheet(
         presetColors[key]?.let(::renderStrip)
         pick.onPreset(key)
         showFollowing(false)
+        changed()
+    }
+
+    // Nebula (E3): Revert shows once something was picked.
+    private val changed = {
+        if (pick.revert != null) binding.styleRevert.visibility = View.VISIBLE
     }
 
     // The follow switch under the title, over the sample.
@@ -139,6 +156,7 @@ class SolidColorSheet(
         } else {
             pick.onColor(shown or OPAQUE)
         }
+        changed()
     }
 
     override fun onOpacity(percent: Int, live: Boolean) = Unit
@@ -175,7 +193,11 @@ class SolidColorPick(
     val onPreset: (String) -> Unit = {},
     val follow: FollowOption? = null,
     val onColor: (Int) -> Unit
-)
+) {
+    // Nebula (E3): puts the setting back as the sheet opened on it; null
+    // for no Revert button.
+    var revert: (() -> Unit)? = null
+}
 
 // A colour that can follow something else (the accent, the system's):
 // the switch's label, the colour it follows now, whether it follows, and

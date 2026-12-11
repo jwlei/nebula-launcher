@@ -612,7 +612,6 @@
     <string name="group_icons">Icônes</string>
     <string name="group_appearance">Apparence</string>
     <string name="surface_colors">Couleurs et arrière-plan</string>
-    <string name="group_popup_appearance">Apparence du menu contextuel</string>
     <string name="group_label_rows">Libellés</string>
     <string name="group_badges">Pastilles</string>
     <string name="group_popup">Menu contextuel</string>

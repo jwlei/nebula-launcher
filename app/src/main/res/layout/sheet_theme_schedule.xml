@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the dark mode schedule on one sheet (D1): what it does in a
+     line, then both times, each a tap away from its clock; every change is
+     saved as it is made. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_md">
+
+    <include layout="@layout/sheet_handle" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:text="@string/theme_schedule_times" />
+
+    <TextView
+        android:id="@+id/scheduleSummary"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:paddingBottom="@dimen/space_sm"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <LinearLayout
+        android:id="@+id/scheduleFrom"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_ml">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/theme_schedule_from"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/scheduleFromValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/scheduleUntil"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_ml">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/theme_schedule_until"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/scheduleUntilValue"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+</LinearLayout>

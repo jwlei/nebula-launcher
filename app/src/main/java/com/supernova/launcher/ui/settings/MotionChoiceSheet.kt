@@ -46,7 +46,7 @@ object MotionChoiceSheet {
                 val labels = values.map { context.getString(label(it)) }
                 pickChoice(Choice(title, labels, selected, { onPick(values[it]) }, preview = preview))
             }
-        )
+        ).apply { resettable(RowReset({ a, b -> current(a) != current(b) }) { onPick(current(it)) }) }
     }
 
     private const val ROWS = 3

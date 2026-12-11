@@ -32,16 +32,17 @@ object StylePickerSheet {
 
     private enum class Slot { SURFACE, TEXT, ACCENT }
 
-    private val BAR_SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
-
     private fun barGlassOn(surfaceId: SurfaceId, prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
         val bars = com.supernova.launcher.ui.SearchBarConfig.decode(prefs.searchBarConfig)
         val glass = when (surfaceId) {
-            SurfaceId.SEARCH_BAR -> bars.desktop.glass
-            SurfaceId.DRAWER_SEARCH_BAR -> bars.drawer.glass
-            else -> return false
+            SurfaceId.SEARCH_BAR -> com.supernova.launcher.data.IconGlass.fromName(bars.desktop.glass)
+            SurfaceId.DRAWER_SEARCH_BAR -> com.supernova.launcher.data.IconGlass.fromName(bars.drawer.glass)
+            // Nebula (B2): a glass folder window is drawn by the glass, as a
+            // glass bar is, so its colour's opacity and blur do nothing.
+            SurfaceId.FOLDER -> prefs.folderGlass
+            else -> com.supernova.launcher.data.IconGlass.OFF
         }
-        return com.supernova.launcher.data.IconGlass.fromName(glass) != com.supernova.launcher.data.IconGlass.OFF
+        return glass != com.supernova.launcher.data.IconGlass.OFF
     }
 
     fun show(
@@ -85,8 +86,8 @@ object StylePickerSheet {
 
         // The surface's opacity, in percent, wherever it is kept
         // (SurfaceOpacity). A glass bar draws its own, so it has none here.
-        val hasOpacity = group != null || surfaceId in SurfaceOpacity.SURFACES &&
-            !(surfaceId in BAR_SURFACES && barGlassOn(surfaceId, prefs))
+        val glass = group == null && barGlassOn(surfaceId, prefs)
+        val hasOpacity = group != null || surfaceId in SurfaceOpacity.SURFACES && !glass
         var opacity = when {
             !hasOpacity -> FULL_OPACITY
             group != null -> style.alpha?.let { (it * FULL_OPACITY).toInt() }
@@ -97,6 +98,16 @@ object StylePickerSheet {
         }
 
         binding.styleTitle.setText(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId))
+
+        // Nebula (E3): what the sheet opened on, for Revert, which shows
+        // once the colours or the opacity have moved from it.
+        val openedStyle = style
+        val openedOpacity = opacity
+        fun showRevert() {
+            binding.styleRevert.visibility =
+                if (style != openedStyle || opacity != openedOpacity) android.view.View.VISIBLE
+                else android.view.View.GONE
+        }
 
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         binding.stripAccent.background = stripDot
@@ -109,6 +120,7 @@ object StylePickerSheet {
         onBlur = { blur ->
             style = style.copy(blur = blur)
             persist()
+            showRevert()
         }
 
         // A drag saves once it settles, not on every step.
@@ -170,6 +182,7 @@ object StylePickerSheet {
             backdrop.decorate()
             binding.stripText.setTextColor(resolved.text)
             stripDot.setColor(resolved.accent)
+            showRevert()
         }
 
         lateinit var panel: ColorPickerPanel
@@ -315,7 +328,7 @@ object StylePickerSheet {
 
         fun selectSlot(target: Slot) {
             slot = target
-            backdrop.blurShown = target == Slot.SURFACE
+            backdrop.blurShown = target == Slot.SURFACE && !glass
             renderSlotButtons()
             renderContrast()
             showPanel()
@@ -342,6 +355,16 @@ object StylePickerSheet {
             renderContrast()
             showPanel()
         }
+        binding.styleRevert.setOnClickListener {
+            binding.root.removeCallbacks(persistLater)
+            style = openedStyle
+            if (ownPref && opacity != openedOpacity) SurfaceOpacity.setPref(viewModel, surfaceId, openedOpacity)
+            opacity = openedOpacity
+            persist()
+            renderContrast()
+            renderStrip()
+            showPanel()
+        }
         dialog.setOnDismissListener {
             if (binding.root.removeCallbacks(persistLater)) persist()
             panel.remember()
@@ -360,8 +383,10 @@ object StylePickerSheet {
             // takes an accent.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
-        if (group == null && surfaceId in BAR_SURFACES && barGlassOn(surfaceId, prefs)) {
+        if (glass) {
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
+            if (surfaceId == SurfaceId.FOLDER) binding.styleGlassNote.setText(R.string.style_glass_note)
+            backdrop.blurShown = false
         }
         renderSlotButtons()
         renderContrast()

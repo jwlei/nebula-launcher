@@ -92,6 +92,15 @@ sealed class SettingItem {
 
     fun describedBy(@StringRes text: Int): SettingItem = apply { description = text }
 
+    // Nebula: how the row goes back to a value (RowReset): a long press
+    // offers its default, and a page resets all of its rows. Toggles and
+    // sliders have it from their get and set; a choice or colour row is
+    // given it where it is built; null for a row with nothing to reset.
+    var reset: RowReset? = null
+        private set
+
+    fun resettable(reset: RowReset): SettingItem = apply { this.reset = reset }
+
     // What the settings search reads as the row's description.
     @get:StringRes
     val searchDescription: Int
@@ -110,7 +119,11 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val subtitleText: ((LauncherPrefs) -> CharSequence?)? = null,
         val onOpen: (() -> Unit)? = null
-    ) : SettingItem()
+    ) : SettingItem() {
+        init {
+            resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
+        }
+    }
 
     class Slider(
         @StringRes override val title: Int,
@@ -129,6 +142,10 @@ sealed class SettingItem {
         // A note under the bar; null = none.
         val note: ((LauncherPrefs) -> CharSequence?)? = null
     ) : SettingItem() {
+        init {
+            resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
+        }
+
         fun maxFor(prefs: LauncherPrefs): Int = bigGridMax?.takeIf { prefs.labsBigGrid } ?: max
     }
 
@@ -150,7 +167,10 @@ sealed class SettingItem {
             private set
 
         fun withLook(look: RowLook): Row =
-            Row(title, subtitle, onClick, visibleIf, titleText, look).also { it.onLongClick = onLongClick }
+            Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
+                row.onLongClick = onLongClick
+                reset?.let { row.resettable(it) }
+            }
 
         fun onLongPress(action: () -> Unit): Row = apply { onLongClick = action }
     }

@@ -199,7 +199,7 @@ object SettingsCatalogue {
             subtitle = subtitle,
             onClick = { pick(title, values, values.indexOf(current(viewModel.state.value.prefs)), label, onPick) },
             visibleIf = visibleIf
-        )
+        ).apply { resettable(RowReset({ a, b -> current(a) != current(b) }) { onPick(current(it)) }) }
 
         // Any color and opacity, in the color sheet the folder plate and the
         // style surfaces use (it had nine fixed colors). The row shows the
@@ -218,7 +218,7 @@ object SettingsCatalogue {
             subtitle = subtitle,
             onClick = { actions.pickColor(ColorPick(title, current(viewModel.state.value.prefs), default), onPick) },
             look = SettingItem.RowLook(swatch = { swatchOf(current(it)) })
-        )
+        ).apply { resettable(RowReset({ a, b -> current(a) != current(b) }) { onPick(current(it)) }) }
 
         // Shows the choice now: for rows built by hand and for controls that
         // are not rows (the Label card's font).
@@ -242,7 +242,13 @@ object SettingsCatalogue {
                 bindingLabel(context, binding)
             },
             onClick = { actions.editGesture(gesture) }
-        )
+        ).apply {
+            fun binding(prefs: LauncherPrefs) = GestureDefaults.decode(prefs.gestureBindings)[gesture]
+                ?: GestureBinding(GestureAction.NONE)
+            resettable(
+                RowReset({ a, b -> binding(a) != binding(b) }) { viewModel.setGestureBinding(gesture, binding(it)) }
+            )
+        }
 
         // Every row on a search bar's page edits one field of its slice of
         // the searchBarConfig JSON (SearchBarPrefs), written back whole.
@@ -318,7 +324,16 @@ object SettingsCatalogue {
                                 )
                             )
                         }
-                    )
+                    ).apply {
+                        revert = {
+                            viewModel.setAll(
+                                listOf(
+                                    PrefWrite(Pref.accentCustom, prefs.accentCustom),
+                                    PrefWrite(Pref.accentColor, prefs.accentColor)
+                                )
+                            )
+                        }
+                    }
                 )
             },
             look = SettingItem.RowLook(
@@ -643,6 +658,16 @@ object SettingsCatalogue {
                 ),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
+                // Nebula: first in Editing, not in the Advanced fold, so it is
+                // found where the other editing switches are.
+                SettingItem.Toggle(
+                    R.string.desktop_locked,
+                    get = { it.desktopLocked },
+                    set = {
+                        com.supernova.launcher.ui.DesktopLock.forgetPendingRelock()
+                        viewModel.set(Pref.desktopLocked, it)
+                    }
+                ),
                 SettingItem.Toggle(
                     R.string.drop_targets,
                     get = { it.dropTargets },
@@ -655,14 +680,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.undoRemove, it) }
                 ),
                 SettingItem.Accordion(R.string.advanced),
-                SettingItem.Toggle(
-                    R.string.desktop_locked,
-                    get = { it.desktopLocked },
-                    set = {
-                        com.supernova.launcher.ui.DesktopLock.forgetPendingRelock()
-                        viewModel.set(Pref.desktopLocked, it)
-                    }
-                ),
                 SettingItem.Toggle(
                     R.string.widget_overlap,
                     get = { it.widgetOverlap },
@@ -712,8 +729,11 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 BorderSettings.width(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
                     .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Hidden with the background too, as the width and colour are:
+                // with no background there is no border to have sides.
                 BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }
@@ -879,21 +899,9 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER),
                 SurfaceRows.general(actions, SurfaceId.DRAWER),
-                SurfaceRows.colors(actions, SurfaceId.DRAWER),
-                // Only where the phone blurs behind a window; an opaque
-                // drawer would hide the blur, so it waits on its colours,
-                // where the opacity is set.
-                SettingItem.Slider(
-                    R.string.drawer_bg_blur,
-                    min = 0, max = Pref.BG_BLUR_MAX,
-                    step = 1,
-                    get = { it.drawerBgBlur },
-                    set = { viewModel.set(Pref.drawerBgBlur, it) },
-                    display = { BackdropSettings.label(context, it) },
-                    preview = { p, v -> p.copy(drawerBgBlur = v) },
-                    visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
-                ).ownOnly(SurfaceId.DRAWER)
-                    .waitsOn(R.string.surface_colors) { SurfaceOpacity.isOpaque(it, SurfaceId.DRAWER) },
+                // Nebula: the drawer's blur is in its colour sheet, as every
+                // surface's is (B3); the old slider's name still finds it.
+                SurfaceRows.colors(actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
                 BorderSettings.width(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
                     .ownOnly(SurfaceId.DRAWER),
                 BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
@@ -901,8 +909,9 @@ object SettingsCatalogue {
                 BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }.ownOnly(SurfaceId.DRAWER).nested(),
+                // Nebula: the old Layout group, 33 rows, is four (P1): what the
+                // drawer is, how it opens, its icons and labels, and scrolling.
                 SettingItem.Header(R.string.group_layout),
-                // The drawer's style and how it opens, then its grid.
                 rows.choice(
                     R.string.drawer_style, DrawerStyle.entries,
                     { it.drawerStyle }, { EnumLabels.of(it) }
@@ -917,11 +926,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerSortButtons, it) },
                     subtitle = R.string.drawer_sort_buttons_summary
                 ),
-                motionRows.choice(
-                    R.string.drawer_transition, ChoicePreview.Drawer,
-                    { it.drawerTransition }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerTransition, it) }
-                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
                 SettingItem.Row(
                     R.string.drawer_grid,
                     subtitle = { prefs ->
@@ -945,6 +949,19 @@ object SettingsCatalogue {
                     },
                     onClick = actions.pickDrawerGrid
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                SettingItem.Toggle(
+                    R.string.drawer_frequent_row,
+                    get = { it.drawerFrequentRow },
+                    set = { viewModel.set(Pref.drawerFrequentRow, it) },
+                    subtitle = R.string.drawer_frequent_row_summary
+                ),
+                // How the drawer opens, and searching from it.
+                SettingItem.Header(R.string.group_drawer_opening),
+                motionRows.choice(
+                    R.string.drawer_transition, ChoicePreview.Drawer,
+                    { it.drawerTransition }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.drawerTransition, it) }
+                    .blockedWhen { animationsOff(it) ?: phoneAnimationsOff(it) },
                 // A field that hands its taps to global search takes no
                 // typing, so no keyboard comes with the drawer: the switch
                 // reads off then. Turning it on asks to make the field the
@@ -989,24 +1006,24 @@ object SettingsCatalogue {
                         GestureDefaults.swipeUpOpensDrawer(it.gestureBindings)
                     }
                 },
-                SettingItem.Toggle(
-                    R.string.drawer_frequent_row,
-                    get = { it.drawerFrequentRow },
-                    set = { viewModel.set(Pref.drawerFrequentRow, it) },
-                    subtitle = R.string.drawer_frequent_row_summary
-                ),
-                // Horizontal Scroll group: paged style only.
-                SettingItem.Toggle(
-                    R.string.drawer_infinite_scroll,
-                    get = { it.drawerInfiniteScroll },
-                    set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
-                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) },
-                motionRows.choice(
-                    R.string.drawer_page_effect, ChoicePreview.PageEffect,
-                    { it.drawerPageEffect }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerPageEffect, it) }.blockedWhen(animationsOff).hiddenWhen {
-                    dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID)
+                // Off, or what the pull opens: search to type in, or Search by index.
+                rows.choiceText(
+                    R.string.drawer_pull_to_search, PULL_OPTIONS,
+                    { prefs -> prefs.drawerPullSearch.takeIf { prefs.drawerPullToSearch } },
+                    { context.getString(PULL_LABELS.getValue(it)) }
+                ) { pick ->
+                    viewModel.setAll(
+                        listOfNotNull(
+                            com.supernova.launcher.data.PrefWrite(Pref.drawerPullToSearch, pick != null),
+                            pick?.let { com.supernova.launcher.data.PrefWrite(Pref.drawerPullSearch, it) }
+                        )
+                    )
                 },
+                barPageLink(R.string.drawer_search_bar) {
+                    drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
+                },
+                // The icons, their room, and their labels.
+                SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.drawerMatchDesktop },
@@ -1053,6 +1070,20 @@ object SettingsCatalogue {
                 evenRowsItem(viewModel, LabelContext.DRAWER) {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST)
                         ?: needsOn(R.string.drawer_labels, !it.drawerLabels)
+                },
+                // The paged style's pages, or the list's fast scroller.
+                SettingItem.Header(R.string.group_scrolling),
+                // Horizontal Scroll group: paged style only.
+                SettingItem.Toggle(
+                    R.string.drawer_infinite_scroll,
+                    get = { it.drawerInfiniteScroll },
+                    set = { viewModel.set(Pref.drawerInfiniteScroll, it) }
+                ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID) },
+                motionRows.choice(
+                    R.string.drawer_page_effect, ChoicePreview.PageEffect,
+                    { it.drawerPageEffect }, { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.drawerPageEffect, it) }.blockedWhen(animationsOff).hiddenWhen {
+                    dependsOn(R.string.drawer_style, it.drawerStyle != DrawerStyle.PAGED_GRID)
                 },
                 SettingItem.Toggle(
                     R.string.drawer_fast_scroller,
@@ -1115,22 +1146,6 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
                         ?: needsOn(R.string.drawer_fast_scroller, !it.drawerFastScroller)
                 }.nested(),
-                // Off, or what the pull opens: search to type in, or Search by index.
-                rows.choiceText(
-                    R.string.drawer_pull_to_search, PULL_OPTIONS,
-                    { prefs -> prefs.drawerPullSearch.takeIf { prefs.drawerPullToSearch } },
-                    { context.getString(PULL_LABELS.getValue(it)) }
-                ) { pick ->
-                    viewModel.setAll(
-                        listOfNotNull(
-                            com.supernova.launcher.data.PrefWrite(Pref.drawerPullToSearch, pick != null),
-                            pick?.let { com.supernova.launcher.data.PrefWrite(Pref.drawerPullSearch, it) }
-                        )
-                    )
-                },
-                barPageLink(R.string.drawer_search_bar) {
-                    drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
-                },
                 SettingItem.Header(R.string.group_tabs),
                 rows.choice(
                     R.string.drawer_tab_bar, DrawerTabBar.entries,
@@ -1385,7 +1400,16 @@ object SettingsCatalogue {
                     get = { it.searchPrivateKeyboard },
                     set = { viewModel.set(Pref.searchPrivateKeyboard, it) },
                     subtitle = R.string.search_private_keyboard_summary
-                )
+                ),
+                // Nebula: both search bars' pages, from where people look for
+                // them (P7); Home screen and App drawer still lead there too.
+                SettingItem.Header(R.string.group_search_bars),
+                barPageLink(R.string.desktop_search_bar) {
+                    EnumLabels.of(SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement))
+                },
+                barPageLink(R.string.drawer_search_bar) {
+                    drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
+                }
             )
         ),
         // The Drawer groups page, opened from the App drawer page's row;
@@ -1579,19 +1603,9 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedShowSearch, it) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
-                // As the drawer's: only where the phone blurs behind a window.
-                // The page is always a see-through dim, so nothing else gates it.
-                add(
-                    SettingItem.Slider(
-                        R.string.feed_bg_blur,
-                        min = 0, max = Pref.BG_BLUR_MAX,
-                        step = 1,
-                        get = { it.feedBgBlur },
-                        set = { viewModel.set(Pref.feedBgBlur, it) },
-                        display = { BackdropSettings.label(context, it) },
-                        visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
-                    ).waitsOn(R.string.feed_enabled, feedOff)
-                )
+                // Nebula: one Appearance group (P4), as the other screen pages
+                // have: the shade and blur over the wallpaper, then the cards'.
+                add(SettingItem.Header(R.string.group_appearance))
                 // The shade over the wallpaper, its opacity in the same sheet,
                 // in fives as the drawer's Background opacity.
                 add(
@@ -1610,6 +1624,37 @@ object SettingsCatalogue {
                         },
                         look = SettingItem.RowLook(swatch = { swatchOf(it.feedShadeColor) })
                     ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                // As the drawer's: only where the phone blurs behind a window.
+                // The page is always a see-through dim, so nothing else gates it.
+                add(
+                    SettingItem.Slider(
+                        R.string.feed_bg_blur,
+                        min = 0, max = Pref.BG_BLUR_MAX,
+                        step = 1,
+                        get = { it.feedBgBlur },
+                        set = { viewModel.set(Pref.feedBgBlur, it) },
+                        display = { BackdropSettings.label(context, it) },
+                        visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                    ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                // Whether the cards follow the general Windows and menus style;
+                // their own colours and opacity, then their blur and border.
+                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
+                add(SurfaceRows.general(actions, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
+                add(
+                    SettingItem.StyleTarget(
+                        R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
+                    ).ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                add(
+                    BorderSettings.width(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
+                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                add(
+                    BorderSettings.color(context, viewModel, SurfaceId.CARDS) { t, c, d, p ->
+                        rows.color(t, c, default = d, onPick = p)
+                    }.ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 // The feed bar's own buttons; gone with the bar.
                 add(SettingItem.Header(R.string.search_bar_chips))
@@ -1666,24 +1711,6 @@ object SettingsCatalogue {
                 )
                 add(SettingItem.Row(R.string.cards_add, onClick = actions.addCard)
                     .waitsOn(R.string.feed_enabled, feedOff))
-                // Whether the cards follow the general Windows and menus style;
-                // their own colours and opacity, then their blur and border.
-                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
-                add(SurfaceRows.general(actions, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
-                add(
-                    SettingItem.StyleTarget(
-                        R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
-                    ).ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
-                    BorderSettings.width(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
-                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
-                    BorderSettings.color(context, viewModel, SurfaceId.CARDS) { t, c, d, p ->
-                        rows.color(t, c, default = d, onPick = p)
-                    }.ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
-                )
             }
         ),
         SettingsSection(
@@ -1738,7 +1765,37 @@ object SettingsCatalogue {
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
+                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) }
+            ) +
+                // Nebula: in Appearance (P3), as glass is how the window looks.
+                // The window as glass in place of its colour and shadow, and
+                // (where the phone blurs behind a window, as the drawer's)
+                // what lies behind it blurred.
+                glassRows.rows(
+                    GlassRows.Pane(
+                        stored = GlassPrefs::folderStored,
+                        write = {
+                            val prefs = viewModel.state.value.prefs
+                            val blurs = com.supernova.launcher.ui.WindowBlur.isSupported(context)
+                            viewModel.setAll(GlassPrefs.folderEditWrites(prefs, it, blurs))
+                        },
+                        prefs = { viewModel.state.value.prefs },
+                        preview = { p, glass -> LauncherPreferences.applied(p, GlassPrefs.folderWrites(glass)) }
+                    ),
+                    between = listOf(
+                        SettingItem.Slider(
+                            R.string.folder_glass_blur_title,
+                            min = 0, max = Pref.BG_BLUR_MAX,
+                            // Nebula: in tenths of a percent, as every blur (BlurTenths).
+                            step = 1,
+                            get = { it.folderGlassBlur },
+                            set = { viewModel.set(Pref.folderGlassBlur, it) },
+                            display = { BackdropSettings.label(context, it) },
+                            visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
+                            note = { context.getString(R.string.folder_glass_blur_note) }
+                        ).searchableBy(R.string.folder_glass_blur)
+                    )
+                ) + listOf(
                 // The open folder.
                 SettingItem.Header(R.string.group_folder_window),
                 SettingItem.Slider(
@@ -1827,35 +1884,6 @@ object SettingsCatalogue {
                     get = { it.folderShowCount },
                     set = { viewModel.setFolderShowCount(it) }
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
-            ) +
-                // The window as glass in place of its colour and shadow, and
-                // (where the phone blurs behind a window, as the drawer's)
-                // what lies behind it blurred.
-                glassRows.rows(
-                    GlassRows.Pane(
-                        stored = GlassPrefs::folderStored,
-                        write = {
-                            val prefs = viewModel.state.value.prefs
-                            val blurs = com.supernova.launcher.ui.WindowBlur.isSupported(context)
-                            viewModel.setAll(GlassPrefs.folderEditWrites(prefs, it, blurs))
-                        },
-                        prefs = { viewModel.state.value.prefs },
-                        preview = { p, glass -> LauncherPreferences.applied(p, GlassPrefs.folderWrites(glass)) }
-                    ),
-                    between = listOf(
-                        SettingItem.Slider(
-                            R.string.folder_glass_blur,
-                            min = 0, max = Pref.BG_BLUR_MAX,
-                            // Nebula: in tenths of a percent, as every blur (BlurTenths).
-                            step = 1,
-                            get = { it.folderGlassBlur },
-                            set = { viewModel.set(Pref.folderGlassBlur, it) },
-                            display = { BackdropSettings.label(context, it) },
-                            visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
-                            note = { context.getString(R.string.folder_glass_blur_note) }
-                        )
-                    )
-                ) + listOf(
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -1893,16 +1921,6 @@ object SettingsCatalogue {
             R.string.settings_section_icons,
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
-                // Nebula: the popup menu's look first, its Override theme
-                // switch at the top, as every page opens on its Appearance.
-                SettingItem.Header(R.string.group_popup_appearance),
-                SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
-                SurfaceRows.general(actions, SurfaceId.POPUP),
-                SurfaceRows.colors(actions, SurfaceId.POPUP),
-                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice).ownOnly(SurfaceId.POPUP),
-                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.POPUP).nested(),
                 // The desktop's icon size and label look are the Home screen
                 // page's; this page holds what applies
                 // to every icon wherever it is.
@@ -2116,7 +2134,31 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.badge_test_summary) },
                     onClick = actions.postTestBadge
                 ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
+                // Nebula: the popup menu has a page of its own (P2), so this
+                // page opens on icons; the link is last, under its own label.
                 SettingItem.Header(R.string.group_popup),
+                SettingItem.Row(
+                    R.string.settings_section_popup,
+                    subtitle = { context.getString(R.string.section_popup_subtitle) },
+                    onClick = { actions.openSection(R.string.settings_section_popup) }
+                )
+            )
+        ),
+        // Nebula: the popup menu's look and behaviour on one page (P2), a
+        // sub-page of Icons & labels; Theme's Popup menu row opens it.
+        SettingsSection(
+            R.string.settings_section_popup,
+            listOf(
+                SettingItem.Preview(PreviewKind.ICON_ROW),
+                SettingItem.Header(R.string.group_appearance),
+                SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
+                SurfaceRows.general(actions, SurfaceId.POPUP),
+                SurfaceRows.colors(actions, SurfaceId.POPUP),
+                BorderSettings.width(context, viewModel, SurfaceId.POPUP, actions.pickChoice).ownOnly(SurfaceId.POPUP),
+                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.ownOnly(SurfaceId.POPUP).nested(),
+                SettingItem.Header(R.string.group_popup_menu),
                 SettingItem.Row(
                     R.string.popup_menu_rows,
                     subtitle = { prefs ->
@@ -2266,12 +2308,10 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_backup,
             listOf(
+                // Nebula: what each row is for, in three groups (P5). Restart
+                // is the main list's row alone now; it was here twice.
+                SettingItem.Header(R.string.group_backup_save),
                 SettingItem.Row(R.string.export_backup, onClick = actions.exportBackup),
-                SettingItem.Row(
-                    R.string.import_backup,
-                    subtitle = { context.getString(R.string.import_backup_subtitle) },
-                    onClick = actions.importBackup
-                ).describedBy(R.string.import_backup_subtitle),
                 SettingItem.Row(R.string.share_backup, onClick = actions.shareBackup),
                 SettingItem.Row(
                     R.string.auto_backups,
@@ -2289,20 +2329,25 @@ object SettingsCatalogue {
                     },
                     onClick = actions.showAutoBackups
                 ),
+                SettingItem.Header(R.string.group_backup_restore),
                 SettingItem.Row(
-                    R.string.reset_to_default,
-                    subtitle = { context.getString(R.string.reset_to_default_subtitle) },
-                    onClick = actions.resetToDefaults
-                ).describedBy(R.string.reset_to_default_subtitle),
-                // Maintenance rows kept in Backup rather than a one-off
-                // "Advanced" section: they're recovery/setup tools like the
-                // rows above, and a two-row section wouldn't earn its header.
+                    R.string.import_backup,
+                    subtitle = { context.getString(R.string.import_backup_subtitle) },
+                    onClick = actions.importBackup
+                ).describedBy(R.string.import_backup_subtitle),
+                SettingItem.Header(R.string.group_backup_start_over),
                 SettingItem.Row(
                     R.string.quick_start,
                     subtitle = { context.getString(R.string.quick_start_subtitle) },
                     onClick = actions.quickStart
                 ).describedBy(R.string.quick_start_subtitle),
-                SettingItem.Row(R.string.restart_supernova, onClick = actions.restartLauncher)
+                SettingItem.Row(
+                    R.string.reset_to_default,
+                    subtitle = { context.getString(R.string.reset_to_default_subtitle) },
+                    onClick = actions.resetToDefaults,
+                    // It clears everything: the warning look says so.
+                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, warn = true)
+                ).describedBy(R.string.reset_to_default_subtitle)
             )
         ),
         SettingsSection(

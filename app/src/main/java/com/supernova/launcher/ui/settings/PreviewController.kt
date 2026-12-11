@@ -12,6 +12,14 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // True while a slider thumb is held. PreviewHolder skips rebinds during a
     // drag so a prefs emission can't clobber the in-flight tick frame.
     var isTracking = false
+        set(value) {
+            field = value
+            if (value) onTouched?.invoke()
+        }
+
+    // Nebula: a bar held or stepped, so a tucked preview comes back to show
+    // it (U3, PreviewTuck).
+    var onTouched: (() -> Unit)? = null
 
     // Kept in sync by the adapter; ticks are computed against the last
     // committed snapshot.
@@ -35,6 +43,7 @@ class PreviewController(private val viewModel: LauncherViewModel) {
 
     // For a bar that isn't a Slider row of its own (the Label card's size).
     fun onTick(transform: ((LauncherPrefs, Int) -> LauncherPrefs)?, value: Int) {
+        onTouched?.invoke()
         if (transform == null) return
         val prefs = transform(latestPrefs, value)
         attached?.tick(prefs)

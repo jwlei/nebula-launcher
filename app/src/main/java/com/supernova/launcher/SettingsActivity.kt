@@ -135,6 +135,12 @@ class SettingsActivity : AppCompatActivity() {
     // end, so the menu opens from the touch rather than from the row's edge:
     // press the value and the menu appears beside the value.
     private var menuTouchX = 0f
+
+    // Nebula: a row's or a page's reset to defaults (E2).
+    private lateinit var resets: com.supernova.launcher.ui.settings.SettingsResets
+
+    // Nebula: the pinned preview folding away on a scroll down (U3).
+    private lateinit var previewTuck: com.supernova.launcher.ui.settings.PreviewTuck
     private lateinit var sections: List<SettingsSection>
     private lateinit var styleSection: SettingsSection
     // The cards under the root list's and the Style tab's rows.
@@ -533,9 +539,31 @@ class SettingsActivity : AppCompatActivity() {
         })
         previews = PreviewController(viewModel)
         previews.onShown = ::showPreviewBlur
+        previewTuck = com.supernova.launcher.ui.settings.PreviewTuck(binding.previewFrame, binding.settingsRecycler) {
+            Animations.factor(viewModel.state.value.prefs)
+        }
+        previews.onTouched = { previewTuck.show() }
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
+        resets = com.supernova.launcher.ui.settings.SettingsResets(
+            this, viewModel,
+            menu = { view, labels, onPick ->
+                menuAnchor = view
+                // A button outside the list (More) opens the menu at itself.
+                if (view.parent !== binding.settingsRecycler) {
+                    val location = IntArray(2)
+                    view.getLocationInWindow(location)
+                    menuTouchX = location[0] + view.width / 2f
+                }
+                showChoice(null, labels, -1, onPick = onPick)
+            },
+            host = { binding.root }
+        )
+        adapter.defaults = resets.defaults
+        adapter.checksNests =
+            (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
+        adapter.onResetRow = resets::offerRow
 
         val actions = SettingsCatalogue.Actions(
             pickColor = { pick, onPick ->
@@ -735,6 +763,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
+        binding.settingsMoreButton.setOnClickListener { button ->
+            currentSection?.let { resets.offerPage(it, button) }
+        }
         binding.settingsSearchInput.doAfterTextChanged {
             if (searchActive) render()
         }
@@ -964,7 +995,9 @@ class SettingsActivity : AppCompatActivity() {
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
-        R.string.drawer_groups to R.string.settings_section_drawer
+        R.string.drawer_groups to R.string.settings_section_drawer,
+        // Nebula: the popup menu's page (P2).
+        R.string.settings_section_popup to R.string.settings_section_icons
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1241,6 +1274,7 @@ class SettingsActivity : AppCompatActivity() {
         val page = currentTab to section?.title
         if (page != shownPage) {
             shownPage = page
+            previewTuck.reset()
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
@@ -1353,26 +1387,63 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         }
-        return listOfNotNull(language) + found.map { hit ->
-            val entry = hit.entry
-            // The entry's own name: a control found inside a row (the Label
-            // card's size) is listed as itself and leads to that row. A row
-            // a setting hides isn't on its page to land on: the hit names
-            // that setting and leads to it instead (#133).
-            SettingItem.Row(
+        return listOfNotNull(language) + found.map(::hitRow)
+    }
+
+    // One hit as a row of the results. The entry's own name: a control found
+    // inside a row (the Label card's size) is listed as itself and leads to
+    // that row. A row a setting hides isn't on its page to land on: the hit
+    // names that setting and leads to it instead (#133). Nebula (E5): a
+    // switch found works in the results, and a value shows after its page.
+    private fun hitRow(hit: SettingsSearchIndex.Hit): SettingItem {
+        val entry = hit.entry
+        val open = {
+            val hidden = entry.hiddenBy(viewModel.state.value.prefs)
+            if (hidden == null) {
+                navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
+            } else {
+                navigateTo(hidden.page.takeIf { it != 0 } ?: entry.sectionTitleRes, hidden.setting)
+            }
+        }
+        // The page's own row does the work, with the hooks the index's copy
+        // of it leaves out.
+        val live = liveRow(entry)
+        if (live is SettingItem.Toggle && switchesInResults(live, entry)) {
+            return SettingItem.Toggle(
                 entry.itemTitleRes,
-                subtitle = { prefs -> hitSubtitle(hit, entry.hiddenBy(prefs)) },
-                onClick = {
-                    val hidden = entry.hiddenBy(viewModel.state.value.prefs)
-                    if (hidden == null) {
-                        navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
-                    } else {
-                        navigateTo(hidden.page.takeIf { it != 0 } ?: entry.sectionTitleRes, hidden.setting)
-                    }
-                },
-                titleText = entry.itemLabel
+                get = live.get,
+                set = live.set,
+                titleText = entry.itemLabel,
+                subtitleText = { hitSubtitle(hit, entry.hiddenBy(it)) },
+                onOpen = open
             )
         }
+        return SettingItem.Row(
+            entry.itemTitleRes,
+            subtitle = { p ->
+                val where = hitSubtitle(hit, entry.hiddenBy(p))
+                val value = live?.takeIf { it.reset != null && entry.hiddenBy(p) == null }
+                    ?.let { com.supernova.launcher.ui.settings.RowReset.label(this, it, p) }
+                if (value.isNullOrBlank()) where else "$where · $value"
+            },
+            onClick = open,
+            titleText = entry.itemLabel
+        )
+    }
+
+    // A plain switch that nothing hides, greys or holds back now.
+    private fun switchesInResults(row: SettingItem.Toggle, entry: SettingsSearchIndex.Entry): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val plain = row.titleText == null && row.onOpen == null
+        val free = row.waitingOn(prefs) == null && row.blockedBy(prefs) == null
+        return plain && free && entry.hiddenBy(prefs) == null
+    }
+
+    // The row a hit names, on its page as the page shows it.
+    private fun liveRow(entry: SettingsSearchIndex.Entry): SettingItem? {
+        val page = if (entry.sectionTitleRes == styleSection.title) styleSection
+        else sections.firstOrNull { it.title == entry.sectionTitleRes }
+        return page?.items?.firstOrNull { it.title == entry.itemTitleRes && it.title != 0 }
     }
 
     // A hit's page, and for a hidden row what brings it back:
@@ -1406,6 +1477,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         } else {
             binding.settingsTitle.visibility = if (active) View.GONE else View.VISIBLE
+            binding.settingsMoreButton.visibility = if (active) View.GONE else View.VISIBLE
             binding.settingsSearchInput.visibility = if (active) View.VISIBLE else View.GONE
             if (active) {
                 binding.settingsSearchInput.requestFocus()
@@ -1536,9 +1608,15 @@ class SettingsActivity : AppCompatActivity() {
         val current = com.supernova.launcher.ui.theme.HexColor.parse(prefs.paletteSeed)
             ?: AccentTheme.color(this, prefs)
         showSolidColor(
-            com.supernova.launcher.ui.settings.SolidColorPick(R.string.palette_seed_title, current) { color ->
-                val hex = com.supernova.launcher.ui.theme.HexColor.format(color, withAlpha = false)
-                viewModel.set(Pref.paletteSeed, hex)
+            com.supernova.launcher.ui.settings.SolidColorPick(
+                R.string.palette_seed_title, current,
+                onColor = { color ->
+                    val hex = com.supernova.launcher.ui.theme.HexColor.format(color, withAlpha = false)
+                    viewModel.set(Pref.paletteSeed, hex)
+                }
+            ).apply {
+                // Nebula (E3): back to the colour the sheet opened on.
+                revert = { viewModel.set(Pref.paletteSeed, prefs.paletteSeed) }
             }
         )
     }
@@ -1762,23 +1840,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Two chained time pickers: dark-from, then dark-until (D1).
+    // Nebula: both times on one sheet (D1).
     private fun showThemeScheduleEditor() {
-        val prefs = viewModel.state.value.prefs
-        // The phone's own 12- or 24-hour clock.
-        val is24Hour = android.text.format.DateFormat.is24HourFormat(this)
-        android.app.TimePickerDialog(
-            this,
-            { _, startHour, startMin ->
-                android.app.TimePickerDialog(
-                    this,
-                    { _, endHour, endMin ->
-                        viewModel.setThemeSchedule(startHour * 60 + startMin, endHour * 60 + endMin)
-                    },
-                    prefs.themeScheduleEnd / 60, prefs.themeScheduleEnd % 60, is24Hour
-                ).apply { setTitle(getString(R.string.theme_schedule_until)) }.show()
-            },
-            prefs.themeScheduleStart / 60, prefs.themeScheduleStart % 60, is24Hour
-        ).apply { setTitle(getString(R.string.theme_schedule_from)) }.show()
+        com.supernova.launcher.ui.settings.ThemeScheduleSheet.show(this, viewModel)
     }
 
     // Rows and columns edit against local state with a live mini-grid; only

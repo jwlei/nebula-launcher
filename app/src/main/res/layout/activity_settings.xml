@@ -117,6 +117,16 @@
                     android:contentDescription="@string/settings_search_hint"
                     android:src="@drawable/ic_search"
                     app:tint="@color/settingsText" />
+
+                <!-- Nebula: the page's More menu (Reset this page). -->
+                <ImageButton
+                    android:id="@+id/settingsMoreButton"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/settings_more"
+                    android:src="@drawable/ic_settings_more"
+                    app:tint="@color/settingsText" />
             </LinearLayout>
 
             <!-- Pinned preview: section screens park their live

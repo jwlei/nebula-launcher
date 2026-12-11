@@ -15,9 +15,10 @@ import com.supernova.launcher.ui.theme.TonalPalette
 import kotlin.math.roundToInt
 
 // Nebula: any colour and its opacity, for the Style sheet and the colour
-// sheet. Picker: a square for saturation and brightness, the Hue and
-// Opacity bars, and the colour's hex to type, copy or paste. Palette: the
-// swatches (PaletteSwatches). It holds the colour being made and reports
+// sheet. It opens on the swatches (PaletteSwatches); the brush in its
+// header opens the picker in their place: a square for saturation and
+// brightness, the Hue bar, and the colour's hex to type, copy or paste.
+// The Opacity bar is under both. It holds the colour being made and reports
 // each change to the sheet, which saves it and shows it on its sample.
 class ColorPickerPanel(
     private val context: Context,
@@ -81,9 +82,7 @@ class ColorPickerPanel(
 
     init {
         binding.colorSample.background = sample
-        binding.colorTabs.addOnButtonCheckedListener { _, id, checked ->
-            if (checked) showTab(id == R.id.colorTabPalette)
-        }
+        binding.colorCustom.setOnClickListener { showTab(palette = binding.colorPickerPage.isVisible) }
         binding.colorDone.setOnClickListener { listener.onDone() }
         binding.colorPlane.onChange = { saturation, brightness, done ->
             hsv[1] = saturation
@@ -106,8 +105,8 @@ class ColorPickerPanel(
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
-    // argb's colour, and opacity in percent. It always opens on the
-    // Picker tab; the Palette is a tap away.
+    // argb's colour, and opacity in percent. It opens on the swatches;
+    // the picker is the brush away.
     fun show(argb: Int, opacityPercent: Int) {
         Color.colorToHSV(argb, hsv)
         opacity = opacityPercent
@@ -116,8 +115,7 @@ class ColorPickerPanel(
         swatches.render(recent)
         if (!opened) {
             opened = true
-            binding.colorTabs.check(R.id.colorTabPicker)
-            showTab(false)
+            showTab(palette = true)
         }
     }
 
@@ -132,9 +130,15 @@ class ColorPickerPanel(
         made?.let { RecentColors.add(context, it) }
     }
 
+    // The swatches, or the picker in their place; the brush reads as on
+    // while the picker shows, and says where a tap goes.
     private fun showTab(palette: Boolean) {
         binding.colorPickerPage.isVisible = !palette
         binding.colorPalettePage.isVisible = palette
+        binding.colorCustom.isActivated = !palette
+        binding.colorCustom.alpha = if (palette) BRUSH_IDLE_ALPHA else 1f
+        binding.colorCustom.contentDescription =
+            context.getString(if (palette) R.string.color_tab_picker else R.string.color_tab_palette)
     }
 
     // A swatch: given as it is (a tone keeps its place in the palette),
@@ -174,6 +178,7 @@ class ColorPickerPanel(
         binding.colorOpacityLabel.text = context.getString(R.string.color_opacity_label, opacity)
         sample.color = if (opacityShown) argb else rgb
         hexRow.show(hex())
+        binding.colorHeaderHex.text = hex()
     }
 
     private fun hex(): String =
@@ -205,6 +210,7 @@ class ColorPickerPanel(
         const val PICKED_SATURATION = 0.7f
         const val PICKED_BRIGHTNESS = 0.8f
         const val SAMPLE_RADIUS_DP = 12
+        const val BRUSH_IDLE_ALPHA = 0.7f
     }
 }
 

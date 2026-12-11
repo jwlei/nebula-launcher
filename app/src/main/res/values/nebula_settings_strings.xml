@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: text for the settings pages' own changes, kept apart from
+     strings.xml so an upstream sync doesn't conflict on them. -->
+<resources>
+    <!-- The App drawer page's groups after Layout. -->
+    <string name="group_drawer_opening">Opening and search</string>
+    <string name="group_icons_labels">Icons and labels</string>
+    <string name="group_scrolling">Scrolling</string>
+
+    <!-- Folders: the glass window's blur, named apart from the colour sheet's Blur. -->
+    <string name="folder_glass_blur_title">Glass blur</string>
+
+    <!-- The popup menu's own page, a sub-page of Icons & labels. -->
+    <string name="settings_section_popup">Popup menu</string>
+    <string name="section_popup_subtitle">Look, items and grouping</string>
+    <string name="group_popup_menu">Menu</string>
+
+    <!-- The Search page's links to both bars' pages. -->
+    <string name="group_search_bars">Search bars</string>
+
+    <!-- The Backup page's groups. -->
+    <string name="group_backup_save">Back up</string>
+    <string name="group_backup_restore">Restore</string>
+    <string name="group_backup_start_over">Start over</string>
+
+    <!-- Putting a setting back: one row from its long press, or a whole page. -->
+    <string name="reset_row">Reset to default: %1$s</string>
+    <string name="reset_row_done">%1$s reset</string>
+    <string name="reset_page">Reset this page</string>
+    <string name="settings_more">More options</string>
+    <string name="reset_page_done">Page reset to defaults</string>
+    <string name="reset_page_nothing">This page is already at its defaults</string>
+
+    <!-- A colour sheet's Revert: back to the colour it opened on. -->
+    <string name="color_revert">Revert</string>
+
+    <!-- The style sheet while glass draws the surface. -->
+    <string name="style_glass_note">Glass background is on, so the glass draws this. Its frost, tint and blur are set under Glass background on its page; Opacity and Blur come back here when glass is off.</string>
+
+    <!-- The dark mode schedule, as one sheet. -->
+    <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
+</resources>

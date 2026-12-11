@@ -1,0 +1,112 @@
+package com.supernova.launcher.ui.settings
+
+import com.supernova.launcher.data.LauncherPrefs
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// Putting rows back to a value: which rows a page reset touches, that the
+// writes go one after another, and where a bar's default mark sits.
+class RowResetTest {
+
+    // A store whose writes land at once, as the DataStore's flow would
+    // bring them back.
+    private val store = MutableStateFlow(LauncherPrefs())
+
+    private fun toggle(title: Int = 1) = SettingItem.Toggle(
+        title,
+        get = { it.showLabels },
+        set = { on -> store.value = store.value.copy(showLabels = on) }
+    )
+
+    private fun slider() = SettingItem.Slider(
+        2, min = 3, max = 8,
+        get = { it.dockCount },
+        set = { v -> store.value = store.value.copy(dockCount = v) },
+        display = { it.toString() }
+    )
+
+    @Test
+    fun aRowAtItsDefaultIsNotPending() {
+        val defaults = LauncherPrefs()
+        assertEquals(emptyList(), RowReset.pending(listOf(toggle(), slider()), defaults, defaults))
+    }
+
+    @Test
+    fun onlyTheRowsThatDifferArePending() {
+        val now = LauncherPrefs().copy(dockCount = 7)
+        val rows = listOf(toggle(), slider())
+        assertEquals(listOf(rows[1]), RowReset.pending(rows, now, LauncherPrefs()))
+    }
+
+    @Test
+    fun aRowNoSettingCanBringBackIsLeftAlone() {
+        val hidden = SettingItem.Toggle(
+            3, get = { it.showLabels }, set = {}, visibleIf = { false }
+        )
+        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        assertEquals(emptyList(), RowReset.pending(listOf(hidden), now, LauncherPrefs()))
+    }
+
+    @Test
+    fun resettingThenUndoingWritesEachValueBack() = runTest {
+        val before = LauncherPrefs().copy(showLabels = false, dockCount = 7)
+        store.value = before
+        val rows = listOf(toggle(), slider())
+        val changed = RowReset.run(rows, LauncherPrefs(), { store.value }, store)
+        assertEquals(2, changed)
+        assertEquals(LauncherPrefs().showLabels, store.value.showLabels)
+        assertEquals(LauncherPrefs().dockCount, store.value.dockCount)
+        // Undo is the same run, to the prefs from before.
+        RowReset.run(rows, before, { store.value }, store)
+        assertEquals(before, store.value)
+    }
+
+    @Test
+    fun eachWriteStartsFromTheLastOnesResult() = runTest {
+        // Two rows editing one stored value from the prefs as they are, as
+        // a search bar's rows edit its JSON: written together, the second
+        // would start from the old value and undo the first.
+        fun field(title: Int, bit: Int) = SettingItem.Toggle(
+            title,
+            get = { it.dockCount and bit != 0 },
+            set = { on ->
+                val now = store.value.dockCount
+                store.value = store.value.copy(dockCount = if (on) now or bit else now and bit.inv())
+            }
+        )
+        store.value = LauncherPrefs().copy(dockCount = 0)
+        val target = LauncherPrefs().copy(dockCount = 0b11)
+        RowReset.run(listOf(field(1, 0b01), field(2, 0b10)), target, { store.value }, store)
+        assertEquals(0b11, store.value.dockCount)
+    }
+
+    @Test
+    fun theMarkSitsAtTheDefaultsPlaceAlongTheBar() {
+        assertEquals(0.5f, DefaultTick.fractionOf(default = 5, value = 8, min = 0, max = 10))
+    }
+
+    @Test
+    fun noMarkAtTheDefaultOrOffTheBar() {
+        assertNull(DefaultTick.fractionOf(default = 5, value = 5, min = 0, max = 10), "the thumb is there")
+        assertNull(DefaultTick.fractionOf(default = 12, value = 5, min = 0, max = 10))
+    }
+
+    @Test
+    fun aNestedRowUnderASwitchIsNoOrphan() {
+        val rows = listOf(toggle(1), slider().nested(), toggle(4).nested())
+        assertEquals(emptyList(), orphanNests(rows))
+    }
+
+    @Test
+    fun aNestedRowUnderAHeaderOrTwoLevelsDeepIsAnOrphan() {
+        val underHeader = toggle(5).nested()
+        val tooDeep = toggle(6).nested(2)
+        val orphans = orphanNests(listOf(SettingItem.Header(7), underHeader, toggle(8), tooDeep))
+        assertEquals(listOf(underHeader, tooDeep), orphans)
+        assertTrue(orphanNests(listOf(toggle(9))).isEmpty())
+    }
+}

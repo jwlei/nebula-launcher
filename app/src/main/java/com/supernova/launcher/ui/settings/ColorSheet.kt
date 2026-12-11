@@ -66,12 +66,19 @@ class ColorSheet(
     }
 
     fun show(onPick: (String) -> Unit) {
-        this.onPick = onPick
-        val stored = setting.current.takeIf { it.isNotEmpty() }?.let(HexColor::parse)
-        if (stored != null) {
-            rgb = stored or OPAQUE
-            opacity = percent(stored)
-            opacityMoved = opacity != setting.pickOpacity
+        // Nebula (E3): every write goes through here, so Revert shows once
+        // the value is no longer the one the sheet opened on.
+        this.onPick = { value ->
+            onPick(value)
+            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.GONE
+        }
+        openOn(setting.current)
+        binding.styleRevert.setOnClickListener {
+            openOn(setting.current)
+            // The stored text itself: a percent can't carry every alpha back.
+            this.onPick(setting.current)
+            renderStrip()
+            panel.show(rgb ?: defaultColor, opacity)
         }
         binding.styleTitle.setText(setting.title)
         binding.styleDefault.setText(setting.defaultLabel)
@@ -82,7 +89,7 @@ class ColorSheet(
             rgb = null
             opacity = defaultOpacity
             opacityMoved = false
-            onPick(value())
+            this.onPick(value())
             renderStrip()
             panel.show(defaultColor, opacity)
         }
@@ -93,6 +100,15 @@ class ColorSheet(
         Sheets.overPreview(dialog)
         dialog.setOnDismissListener { panel.remember() }
         dialog.show()
+    }
+
+    // The picked colour and its opacity as a stored value has them ("" is
+    // Default).
+    private fun openOn(value: String) {
+        val stored = value.takeIf { it.isNotEmpty() }?.let(HexColor::parse)
+        rgb = stored?.or(OPAQUE)
+        opacity = stored?.let(::percent) ?: defaultOpacity
+        opacityMoved = stored != null && opacity != setting.pickOpacity
     }
 
     override fun onColor(spec: ColorSpec, live: Boolean) {

@@ -629,7 +629,6 @@
     <string name="group_icons">Иконки</string>
     <string name="group_appearance">Внешний вид</string>
     <string name="surface_colors">Цвета и фон</string>
-    <string name="group_popup_appearance">Вид всплывающего меню</string>
     <string name="group_label_rows">Подписи</string>
     <string name="group_badges">Бейджи</string>
     <string name="group_popup">Контекстное меню</string>

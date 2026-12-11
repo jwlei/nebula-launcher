@@ -595,7 +595,6 @@
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Aussehen</string>
     <string name="surface_colors">Farben und Hintergrund</string>
-    <string name="group_popup_appearance">Popup-Aussehen</string>
     <string name="group_label_rows">Beschriftungen</string>
     <string name="group_badges">Badges</string>
     <string name="group_popup">Kontextmenü</string>

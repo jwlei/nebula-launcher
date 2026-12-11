@@ -29,7 +29,7 @@ class ThemeCards(
         ) + card(
             SurfaceGroup.WINDOWS,
             link(R.string.settings_section_folders, SurfaceId.FOLDER),
-            link(R.string.style_popup, SurfaceId.POPUP, page = R.string.settings_section_icons),
+            link(R.string.style_popup, SurfaceId.POPUP, page = R.string.settings_section_popup),
             link(
                 R.string.style_cards, SurfaceId.CARDS,
                 page = R.string.settings_section_feed, row = R.string.feed_card_colors

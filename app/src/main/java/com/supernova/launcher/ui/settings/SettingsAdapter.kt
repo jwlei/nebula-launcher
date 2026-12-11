@@ -37,6 +37,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // leads (SettingItem.waitsOn).
     var onShowRow: ((Int) -> Unit)? = null
 
+    // Nebula: a long press on a row that differs from its default, with the
+    // row and its view, for the activity to offer the reset (RowReset).
+    var onResetRow: ((SettingItem, View) -> Unit)? = null
+
+    // Nebula: what a fresh install starts with, for the long press and the
+    // bars' default marks; null until the activity sets it.
+    var defaults: LauncherPrefs? = null
+
+    // Nebula: debuggable builds log rows nested under nothing (E6).
+    var checksNests = false
+
+    private val longPress = RowLongPress({ defaults }) { item, view -> onResetRow?.invoke(item, view) }
+
     private var items: List<SettingItem> = emptyList()
     private var visible: List<SettingItem> = emptyList()
 
@@ -163,6 +176,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val rows = items.drop(index + 1).takeWhile { it.nestLevel > item.nestLevel }
             if (rows.isNotEmpty()) nests[item] = rows
         }
+        if (checksNests) {
+            orphanNests(items).forEach { android.util.Log.w(TAG, "Nested row with no switch over it: ${it.title}") }
+        }
         val kept = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<SettingItem, Boolean>())
         kept.addAll(items)
         ids.keys.retainAll(kept)
@@ -174,6 +190,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     fun updatePrefs(prefs: LauncherPrefs) {
+        openRevealed(this.prefs, prefs)
         this.prefs = prefs
         previews.latestPrefs = prefs
         rebuild()
@@ -225,6 +242,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         notifyDataSetChanged()
     }
 
+    // Nebula: a change that brings a closed switch's rows into being (a
+    // background turned on, a Border set) opens them under it, so what the
+    // switch made possible is in view without a second tap (E1).
+    private fun openRevealed(before: LauncherPrefs, after: LauncherPrefs) {
+        for ((item, rows) in nests) {
+            if (item.title == 0 || item.title in openHere || !item.shownIn(after)) continue
+            if (rows.none { it.shownIn(before) } && rows.any { it.shownIn(after) }) openHere.add(item.title)
+        }
+    }
+
     // Whether the Header or Accordion at index has a row its prefs show,
     // collapsed or not: its rows run to the next Header, Accordion or
     // Preview.
@@ -254,9 +281,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
-                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleAccordion, ::showRow
+                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleAccordion, ::showRow, longPress
             )
-            TYPE_SLIDER -> SliderHolder(ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow)
+            TYPE_SLIDER -> SliderHolder(
+                ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow, longPress
+            )
             TYPE_PREVIEW -> PreviewHolder(ItemSettingPreviewBinding.inflate(inflater, parent, false), previews)
             TYPE_HEADER -> GroupLabelHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
             TYPE_ACCORDION -> AccordionHolder(ItemSettingAccordionBinding.inflate(inflater, parent, false), ::toggleAccordion)
@@ -273,7 +302,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
             else -> GroupRowHolder(
-                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleAccordion
+                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleAccordion, longPress
             ) { onRowTapped?.invoke(it) }
         }
     }
@@ -370,7 +399,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (Int) -> Unit,
-        private val onShowRow: (Int) -> Unit
+        private val onShowRow: (Int) -> Unit,
+        private val longPress: RowLongPress
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.Toggle, prefs: LauncherPrefs, tiled: Boolean, nest: Nest?) {
             // On a tiled page it is an option of the tiled row above (Theme's
@@ -414,6 +444,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingSwitch.isClickable = ownTaps
             binding.settingSwitch.isFocusable = ownTaps
             bindGreyed(blocked != null, waitsFor != null)
+            longPress.bind(binding.root, item, prefs)
         }
 
         // Greyed: the title and switch fade, the reason stays readable. A
@@ -466,8 +497,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class SliderHolder(
         private val binding: ItemSettingSliderBinding,
         private val previews: PreviewController,
-        private val onShowRow: (Int) -> Unit
+        private val onShowRow: (Int) -> Unit,
+        private val longPress: RowLongPress
     ) : RecyclerView.ViewHolder(binding.root) {
+        private val tick = DefaultTick(
+            binding.settingSeek,
+            androidx.core.graphics.ColorUtils.setAlphaComponent(
+                binding.root.context.getColor(R.color.settingsText), TICK_ALPHA
+            )
+        )
+
         // The bound item's max: Big grid can raise it, and a value set while
         // it was on keeps its room after it goes off, so a step from there
         // moves from the real value rather than from a clamped bar.
@@ -491,6 +530,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingNote.movementMethod =
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item.waitingOn(prefs))
+            longPress.bind(binding.root, item, prefs)
+            val default = longPress.defaults()?.let(item.get)
+            fun showTick(value: Int) {
+                tick.show(default?.let { DefaultTick.fractionOf(it, value, item.min, max) })
+            }
+            showTick(current)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
@@ -502,6 +547,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     val value = item.min + progress
                     binding.settingValue.text = item.display(value)
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
+                    showTick(value)
                     if (fromUser) previews.onTick(item, value)
                 }
 
@@ -568,6 +614,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val binding: ItemSettingGroupRowBinding,
         private val onShowRow: (Int) -> Unit,
         private val onToggleNest: (Int) -> Unit,
+        private val longPress: RowLongPress,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         // The layout's accent tint, which a warning's amber replaces.
@@ -630,8 +677,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     true
                 }
             } else {
-                binding.root.setOnLongClickListener(null)
-                binding.root.isLongClickable = false
+                this.longPress.bind(binding.root, item, prefs)
             }
             bindFold(item, nest)
         }
@@ -919,6 +965,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val ROW_CORNER_DP = 16f
         const val FLASH_HOLD_MS = 250L
         const val FLASH_FADE_MS = 750L
+        const val TAG = "SettingsAdapter"
+        // The default mark on a bar: the row's text colour at about half.
+        const val TICK_ALPHA = 140
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.
         const val TRAILING_VALUE_MAX = 24

@@ -578,7 +578,6 @@
     <string name="group_icons">图标</string>
     <string name="group_appearance">外观</string>
     <string name="surface_colors">颜色和背景</string>
-    <string name="group_popup_appearance">弹出菜单外观</string>
     <string name="group_label_rows">名称</string>
     <string name="group_badges">角标</string>
     <string name="group_popup">长按菜单</string>

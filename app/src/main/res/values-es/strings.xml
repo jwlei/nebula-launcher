@@ -612,7 +612,6 @@
     <string name="group_icons">Iconos</string>
     <string name="group_appearance">Apariencia</string>
     <string name="surface_colors">Colores y fondo</string>
-    <string name="group_popup_appearance">Apariencia del menú emergente</string>
     <string name="group_label_rows">Etiquetas</string>
     <string name="group_badges">Insignias</string>
     <string name="group_popup">Menú contextual</string>
