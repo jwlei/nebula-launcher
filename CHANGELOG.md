@@ -8,10 +8,14 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
-- Settings colors under Theme: Nebula's own, Material You's, or tones from any colour you pick
-- The Settings style and Settings colors sheets show a Settings window as it would look, in light or dark with a tap
-
 ## 0.3.5 (built on Supernova v0.3.5)
+
+### 0.3.5.8 (2026-12-11)
+
+Settings in Material You or any color.
+
+- Settings colors under Theme: Nebula's own, Material You, or tones from any color you pick
+- The Settings style and Settings colors sheets show a Settings window as it would look, in light or dark with a tap
 
 ### 0.3.5.7 (2026-12-11)
 

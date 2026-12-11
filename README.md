@@ -47,6 +47,9 @@ no tracking and no internet access.
   their default, and a settings search shows each value.
 - **Settings in light or dark on its own.** Settings theme, under Theme, keeps
   Settings as the launcher is, follows the phone, or stays light or dark.
+- **Settings in Material You or any color.** Settings colors, under Theme,
+  keeps Nebula's own, follows Material You, or takes its tones from a color
+  you pick, with a preview of the Settings window in light and dark.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your
