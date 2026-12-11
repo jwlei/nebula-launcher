@@ -100,6 +100,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // A row nested under a switch, on the band its switch opens.
     fun isBand(position: Int): Boolean = position in visible.indices && visible[position].nestLevel > 0
 
+    // How many trays the row sits in: its nesting depth, 0 for a row of the
+    // card itself or for anything outside the cards.
+    fun trayDepth(position: Int): Int = if (isGroupCard(position)) visible[position].nestLevel else 0
+
     fun startsCard(position: Int): Boolean =
         isGroupCard(position) && (!isGroupCard(position - 1) || breaksBefore(position))
 

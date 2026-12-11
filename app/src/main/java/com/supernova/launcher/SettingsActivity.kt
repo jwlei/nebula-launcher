@@ -821,6 +821,7 @@ class SettingsActivity : AppCompatActivity() {
         groupsPane?.cardColor = groupCards.cardColor
         styleTabBar(surface, resolved.text)
     }
+        groupCards.accentColor = appliedAccent
 
     // The page colour the navigation bar sits on where the tab bar is hidden.
     private var pageSurface = 0
