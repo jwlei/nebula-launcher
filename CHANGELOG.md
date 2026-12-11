@@ -10,6 +10,15 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.15 (2026-12-11)
+
+A roomier, tidier alphabet list.
+
+- The alphabet list shows only letters with apps, a little bigger, on 60% of the screen's height by default; the height can be set
+- It can hide until you scroll, and its tick per letter can be turned off
+- The current letter can show in a circle beside your finger
+- The drawer makes room for the letters, so icons don't sit under them
+
 ### 0.3.3.14 (2026-12-11)
 
 Opacity for every style colour.
