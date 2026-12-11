@@ -467,6 +467,8 @@
     <string name="action_index_search">Search by index</string>
     <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
+    <string name="style_glass_presets">Glass</string>
+    <string name="glass_light">Light glass</string>
     <string name="index_show_title">Show title</string>
     <string name="index_tile_style">Button style</string>
     <string name="index_tile_filled">Filled</string>
@@ -783,7 +785,8 @@
     <string name="desktop_padding_v">Vertical page padding</string>
     <string name="padding_dp_value">%1$d dp</string>
     <!-- A blur strength with a decimal, as 12.5%. -->
-    <string name="blur_percent">%1$s%%</string>
+    <!-- Nebula: a blur's width, in dp: "12.5 dp". -->
+    <string name="blur_dp">%1$s dp</string>
     <string name="desktop_locked">Lock layout</string>
     <string name="widget_overlap">Allow placing items over widgets</string>
     <string name="widget_padding">Widget padding</string>

@@ -60,13 +60,13 @@ object BackdropSettings {
         else -> R.string.backdrop_capture_taken
     }
 
-    // value in tenths of a percent: 125 reads 12.5%, 120 reads 12%.
+    // value in tenths of a dp: 125 reads 12.5 dp, 120 reads 12 dp.
     fun label(context: Context, value: Int): String = when {
         value == 0 -> context.getString(R.string.mode_off)
         value % BlurTenths.PER_PERCENT == 0 ->
-            context.getString(R.string.opacity_percent, value / BlurTenths.PER_PERCENT)
+            context.getString(R.string.blur_dp, (value / BlurTenths.PER_PERCENT).toString())
         else -> context.getString(
-            R.string.blur_percent,
+            R.string.blur_dp,
             String.format(java.util.Locale.getDefault(), "%.1f", value / BlurTenths.PER_PERCENT.toFloat())
         )
     }

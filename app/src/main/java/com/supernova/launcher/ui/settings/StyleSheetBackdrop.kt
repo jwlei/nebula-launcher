@@ -46,8 +46,9 @@ class StyleSheetBackdrop(
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
     private var blur = stored()
     private val value = TextView(context)
-    // The Blur row, once placed under Opacity (placeBlur).
+    // The Blur row, once placed under Opacity (placeBlur), and its bar.
     private var blurRow: View? = null
+    private var blurBar: SeekBar? = null
 
     // The page's preview standing in for the sample (SheetPreview), and the
     // prefs it shows: the sheet's edit as it stands (StylePickerSheet).
@@ -80,6 +81,18 @@ class StyleSheetBackdrop(
         if (pref == null || blurRow != null) return
         addBlurRow(anchor)
     }
+
+    // The blur as the bar holds it. Set from outside the bar (a glass
+    // preset), it is shown and saved as a move of the bar would be.
+    var strength: Int
+        get() = blur
+        set(value) {
+            if (pref == null) return
+            val held = value.coerceIn(0, com.supernova.launcher.data.Pref.BG_BLUR_MAX)
+            blurBar?.progress = held / STEP
+            show(held)
+            save()
+        }
 
     // Blur is the background's, so it shows on the Background slot only.
     var blurShown: Boolean = true
@@ -151,7 +164,7 @@ class StyleSheetBackdrop(
             addView(label)
             addView(value, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = context.dp(SPACE_SM_DP) })
         }
-        val seek = SeekBar(context).apply {
+        val seek = SeekBar(context).also { blurBar = it }.apply {
             max = com.supernova.launcher.data.Pref.BG_BLUR_MAX / STEP
             progress = blur / STEP
             setPadding(context.dp(SPACE_SM_DP), 0, context.dp(SPACE_SM_DP), 0)
@@ -216,7 +229,7 @@ class StyleSheetBackdrop(
 
     private companion object {
         const val STEP = 1
-        const val STEPPER_DP = 34
+        const val STEPPER_DP = 28
         const val SPACE_XS_DP = 4
         const val SPACE_SM_DP = 8
         const val SPACE_MS_DP = 12

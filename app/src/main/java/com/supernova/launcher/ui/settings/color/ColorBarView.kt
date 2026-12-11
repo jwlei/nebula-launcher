@@ -172,9 +172,11 @@ class ColorBarView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val KNOB_DP = 30
-        const val TRACK_DP = 26
-        const val RING_DP = 3
+        // Nebula: a slim track with a smaller knob; the view stays taller
+        // than both, for the finger.
+        const val KNOB_DP = 22
+        const val TRACK_DP = 12
+        const val RING_DP = 2
         const val SHADE = 0x40000000
         const val HUE_STOPS = 7
         const val FULL_HUE = 360f

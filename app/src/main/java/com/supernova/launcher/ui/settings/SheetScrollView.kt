@@ -20,19 +20,17 @@ class SheetScrollView @JvmOverloads constructor(
         super.onMeasure(widthMeasureSpec, spec)
     }
 
-    // The screen's height, less the sheet's room for the status bar, less
-    // the views above this one in its parent.
+    // The window's height up to the status bar, less the views above this
+    // one in its parent: the sheet may rise all the way to the status bar.
     private fun maxHeight(): Int {
         val parent = parent as? android.view.ViewGroup ?: return 0
         val above = (0 until parent.indexOfChild(this)).sumOf { i ->
             parent.getChildAt(i).takeIf { it.visibility != View.GONE }?.measuredHeight ?: 0
         }
-        val screen = resources.displayMetrics.heightPixels
-        return (screen * SHEET_SHARE).toInt() - above
-    }
-
-    private companion object {
-        // Bottom sheets stop short of the status bar.
-        const val SHEET_SHARE = 0.9f
+        val screen = rootView.height.takeIf { it > 0 } ?: resources.displayMetrics.heightPixels
+        // The sheet pads itself clear of the status and navigation bars.
+        val bars = androidx.core.view.ViewCompat.getRootWindowInsets(this)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        return screen - (bars?.top ?: 0) - (bars?.bottom ?: 0) - above
     }
 }

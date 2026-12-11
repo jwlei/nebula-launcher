@@ -47,12 +47,12 @@
 
         <ImageButton
             android:id="@+id/colorDone"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:layout_marginStart="@dimen/space_ms"
             android:background="@drawable/bg_color_done"
             android:contentDescription="@string/color_done"
-            android:padding="10dp"
+            android:padding="7dp"
             android:scaleType="fitCenter"
             android:src="@drawable/ic_check"
             app:tint="@color/onAccent" />
@@ -144,7 +144,7 @@
             <com.supernova.launcher.ui.settings.color.ColorBarView
                 android:id="@+id/colorHue"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/color_hue" />
         </LinearLayout>
@@ -170,7 +170,7 @@
             <com.supernova.launcher.ui.settings.color.ColorBarView
                 android:id="@+id/colorOpacity"
                 android:layout_width="0dp"
-                android:layout_height="34dp"
+                android:layout_height="30dp"
                 android:layout_weight="1"
                 android:contentDescription="@string/style_opacity" />
         </LinearLayout>

@@ -56,7 +56,7 @@ data class SurfaceStyle(
     // Nebula: the text's and the accent's opacity (0 to 1), null for solid.
     val textAlpha: Float? = null,
     val accentAlpha: Float? = null,
-    // Nebula: a general style's blur, in tenths of a percent, null for the
+    // Nebula: a general style's blur, in tenths of a dp, null for the
     // surface's own (BackdropStrength). A surface keeps its blur in a pref.
     val blur: Int? = null
 ) {
