@@ -204,7 +204,6 @@
     <string name="category_productivity">Produttività</string>
     <string name="category_finance">Finanza</string>
     <string name="drawer_icon_scale">Dimensione delle icone</string>
-    <string name="drawer_bg_opacity">Opacità dello sfondo</string>
     <string name="drawer_bg_blur">Sfocatura dello sfondo</string>
     <string name="drawer_fast_scroller">Barra di scorrimento veloce</string>
     <string name="drawer_labels">Etichette delle icone</string>
@@ -622,7 +621,6 @@
     <string name="dock_enabled">Mostra dock</string>
     <string name="dock_pages">Pagine del dock</string>
     <string name="dock_bg_style">Sfondo del dock</string>
-    <string name="dock_bg_opacity">Opacità dello sfondo</string>
     <string name="dock_bg_radius">Raggio dello sfondo</string>
     <string name="dock_labels">Etichette delle icone</string>
     <string name="dock_icon_scale">Dimensione delle icone</string>
@@ -675,6 +673,11 @@
     <string name="normalize_icon_size">Uniforma dimensione delle icone</string>
     <string name="normalize_icon_size_summary">Riduce le icone grandi secondo le linee guida Material</string>
     <string name="drawer_pull_to_search">Trascina oltre la fine per cercare</string>
+    <string name="index_button_side">Posizione</string>
+    <string name="drawer_search_show">Mostra</string>
+    <string name="drawer_search_show_bar">Barra di ricerca</string>
+    <string name="drawer_search_show_both">Barra di ricerca e ricerca per indice</string>
+    <string name="pull_search_type">Cerca digitando</string>
     <string name="folder_prioritize_first">Metti in evidenza la prima icona</string>
     <string name="folder_prioritize_first_summary">Nell’icona della cartella, la prima app è grande e le altre piccole</string>
     <string name="label_customize">Personalizza etichette</string>
@@ -730,7 +733,17 @@
     <string name="settings_group_screens">Schermate</string>
     <string name="settings_group_customize">Personalizzazione</string>
     <string name="style_group_theme">Tutte le superfici</string>
-    <string name="style_group_surfaces">Ogni superficie</string>
+    <string name="style_group_surfaces">Schermata Home e Impostazioni</string>
+    <string name="general_panels">Pannelli</string>
+    <string name="general_windows">Finestre e menu</string>
+    <string name="general_bars">Barre di ricerca</string>
+    <string name="general_panels_members">Dock e cassetto delle app</string>
+    <string name="general_windows_members">Cartelle, menu a comparsa e schede del feed</string>
+    <string name="general_bars_members">Barre di ricerca della Home e del cassetto</string>
+    <string name="general_follows">Segue %1$s</string>
+    <string name="surface_own_style">Stile proprio</string>
+    <string name="surface_own_style_on">Impostato qui, a parte dallo stile generale</string>
+    <string name="surface_own_style_off">Segue Tema, %1$s</string>
     <string name="style_tab">Tema</string>
     <string name="color_palette">Tavolozza dei colori</string>
     <string name="palette_system">Sistema</string>

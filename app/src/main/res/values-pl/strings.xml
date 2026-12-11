@@ -213,7 +213,6 @@
     <string name="category_productivity">Produktywność</string>
     <string name="category_finance">Finanse</string>
     <string name="drawer_icon_scale">Rozmiar ikon</string>
-    <string name="drawer_bg_opacity">Krycie tła</string>
     <string name="drawer_bg_blur">Rozmycie tła</string>
     <string name="drawer_fast_scroller">Szybki przewijacz</string>
     <string name="drawer_labels">Etykiety ikon</string>
@@ -639,7 +638,6 @@
     <string name="dock_enabled">Pokazuj dock</string>
     <string name="dock_pages">Strony docku</string>
     <string name="dock_bg_style">Tło docku</string>
-    <string name="dock_bg_opacity">Krycie tła</string>
     <string name="dock_bg_radius">Promień zaokrąglenia tła</string>
     <string name="dock_labels">Etykiety ikon</string>
     <string name="dock_icon_scale">Rozmiar ikon</string>
@@ -692,6 +690,11 @@
     <string name="normalize_icon_size">Ujednolicaj rozmiar ikon</string>
     <string name="normalize_icon_size_summary">Zmniejsza duże ikony zgodnie z wytycznymi Material</string>
     <string name="drawer_pull_to_search">Przeciągnij, aby wyszukać</string>
+    <string name="index_button_side">Położenie</string>
+    <string name="drawer_search_show">Pokaż</string>
+    <string name="drawer_search_show_bar">Pasek wyszukiwania</string>
+    <string name="drawer_search_show_both">Pasek wyszukiwania i wyszukiwanie po indeksie</string>
+    <string name="pull_search_type">Szukaj, pisząc</string>
     <string name="folder_prioritize_first">Priorytet dla pierwszej ikony</string>
     <string name="folder_prioritize_first_summary">Pierwsza aplikacja na ikonie folderu jest duża, a pozostałe są małe</string>
     <string name="label_customize">Dostosuj etykiety</string>
@@ -747,7 +750,17 @@
     <string name="settings_group_screens">Ekrany</string>
     <string name="settings_group_customize">Dostosowywanie</string>
     <string name="style_group_theme">Wszystkie powierzchnie</string>
-    <string name="style_group_surfaces">Każda powierzchnia</string>
+    <string name="style_group_surfaces">Ekran główny i Ustawienia</string>
+    <string name="general_panels">Panele</string>
+    <string name="general_windows">Okna i menu</string>
+    <string name="general_bars">Paski wyszukiwania</string>
+    <string name="general_panels_members">Dok i szuflada aplikacji</string>
+    <string name="general_windows_members">Foldery, menu podręczne i karty kanału</string>
+    <string name="general_bars_members">Paski wyszukiwania na ekranie głównym i w szufladzie</string>
+    <string name="general_follows">Według: %1$s</string>
+    <string name="surface_own_style">Własny styl</string>
+    <string name="surface_own_style_on">Ustawiony tutaj, niezależnie od stylu ogólnego</string>
+    <string name="surface_own_style_off">Według motywu: %1$s</string>
     <string name="style_tab">Motyw</string>
     <string name="color_palette">Paleta kolorów</string>
     <string name="palette_system">Systemowa</string>

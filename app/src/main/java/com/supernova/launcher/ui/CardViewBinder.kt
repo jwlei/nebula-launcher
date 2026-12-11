@@ -58,7 +58,17 @@ class CardViewBinder(
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
 
-    fun setAppearance(card: Int, text: Int, accent: Int) {
+    // The cards' border (SurfaceBorder), none by default.
+    private var outline = com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
+
+    fun setAppearance(
+        card: Int,
+        text: Int,
+        accent: Int,
+        outline: com.supernova.launcher.ui.theme.SurfaceBorder.Outline =
+            com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
+    ) {
+        this.outline = outline
         cardColor = card
         textColor = text
         accentColor = accent
@@ -196,6 +206,11 @@ class CardViewBinder(
         (binding.root.background?.mutate() as? GradientDrawable)
             ?.setColor(if (framed) cardColor else Color.TRANSPARENT)
         com.supernova.launcher.ui.backdrop.Backdrop.apply(binding.root, com.supernova.launcher.ui.theme.SurfaceId.CARDS)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+            binding.root.background,
+            if (framed) outline else com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE,
+            binding.root.resources.displayMetrics.density
+        )
         val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_md) else 0
         binding.root.setPadding(pad, pad, pad, pad)
         val name = card.name.trim().takeIf { framed && it.isNotEmpty() }

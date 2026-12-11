@@ -197,7 +197,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         private const val TRAY_SIDE_DP = 8
         private const val TRAY_GAP_DP = 8
         private const val TRAY_CORNER_DP = 14
-        private const val TRAY_TINT = 0.09f
+        private const val TRAY_TINT = 0.17f
         private const val RADII_TOP_END = 4
         private const val RADII_SIZE = 8
     }

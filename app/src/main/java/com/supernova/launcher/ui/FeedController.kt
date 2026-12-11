@@ -691,7 +691,7 @@ class FeedController(
         val paneText = paneTextColor(prefs, shade)
         pane.root.setBackgroundColor(shade)
         val cards = resolved.of(SurfaceId.CARDS)
-        adapter.setAppearance(cards.surface, cards.text, cards.accent, paneText)
+        adapter.setAppearance(cards.surface, cards.text, cards.accent, paneText, cards.outline)
         // The feed bar borrows the desktop bar's styling (radius, wireframe,
         // glass) - placement is this pane's own business, and so are its
         // buttons (feedBarButtons).

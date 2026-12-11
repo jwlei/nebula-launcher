@@ -16,7 +16,18 @@ object BackdropStrength {
         SurfaceId.DRAWER_SEARCH_BAR
     )
 
-    fun of(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
+    // What the surface is drawn with: the general style's blur while the
+    // surface follows it and it sets one, else the surface's own.
+    fun of(prefs: LauncherPrefs, surface: SurfaceId): Int {
+        val config = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
+        val general = com.supernova.launcher.ui.theme.SurfaceGroup.of(surface)
+            ?.takeIf { !config.isOwn(surface) }
+            ?.let { config.generalFor(it).blur }
+        return general ?: own(prefs, surface)
+    }
+
+    // The surface's own, as its page's slider sets it.
+    fun own(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
         SurfaceId.HOME -> prefs.homeBgBlur
         SurfaceId.DOCK -> prefs.dockBgBlur
         SurfaceId.FOLDER -> prefs.folderBgBlur

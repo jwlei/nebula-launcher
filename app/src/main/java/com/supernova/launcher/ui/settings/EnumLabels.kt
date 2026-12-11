@@ -277,6 +277,28 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(group: com.supernova.launcher.ui.theme.SurfaceGroup): Int = when (group) {
+        com.supernova.launcher.ui.theme.SurfaceGroup.PANELS -> R.string.general_panels
+        com.supernova.launcher.ui.theme.SurfaceGroup.WINDOWS -> R.string.general_windows
+        com.supernova.launcher.ui.theme.SurfaceGroup.BARS -> R.string.general_bars
+    }
+
+    // The surfaces a general style covers, for its row's subtitle.
+    @StringRes
+    fun membersOf(group: com.supernova.launcher.ui.theme.SurfaceGroup): Int = when (group) {
+        com.supernova.launcher.ui.theme.SurfaceGroup.PANELS -> R.string.general_panels_members
+        com.supernova.launcher.ui.theme.SurfaceGroup.WINDOWS -> R.string.general_windows_members
+        com.supernova.launcher.ui.theme.SurfaceGroup.BARS -> R.string.general_bars_members
+    }
+
+    @StringRes
+    fun of(show: com.supernova.launcher.ui.DrawerSearchShow): Int = when (show) {
+        com.supernova.launcher.ui.DrawerSearchShow.BAR -> R.string.drawer_search_show_bar
+        com.supernova.launcher.ui.DrawerSearchShow.INDEX -> R.string.action_index_search
+        com.supernova.launcher.ui.DrawerSearchShow.BOTH -> R.string.drawer_search_show_both
+    }
+
+    @StringRes
     fun of(category: SmartCategory): Int = when (category) {
         SmartCategory.GAMES -> R.string.category_games
         SmartCategory.ENTERTAINMENT -> R.string.category_entertainment

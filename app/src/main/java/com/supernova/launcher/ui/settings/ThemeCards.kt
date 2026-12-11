@@ -1,0 +1,89 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.SurfaceGroup
+import com.supernova.launcher.ui.theme.SurfaceId
+
+// Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup).
+// Each holds the kind's general style (its colours, opacity and blur in the
+// colour sheet, then its border), and the surfaces it covers, each saying
+// whether it follows that style or has its own, with a tap to its page.
+// The home screen's tint and Settings belong to no kind: they close the
+// page on a card of their own.
+class ThemeCards(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val actions: SettingsCatalogue.Actions,
+    private val colorRow: BorderSettings.ColorRow
+) {
+
+    fun all(): List<SettingItem> =
+        card(
+            SurfaceGroup.PANELS,
+            link(R.string.settings_section_dock, SurfaceId.DOCK),
+            link(R.string.settings_section_drawer, SurfaceId.DRAWER)
+        ) + card(
+            SurfaceGroup.WINDOWS,
+            link(R.string.settings_section_folders, SurfaceId.FOLDER),
+            link(R.string.style_popup, SurfaceId.POPUP, page = R.string.settings_section_icons),
+            link(
+                R.string.style_cards, SurfaceId.CARDS,
+                page = R.string.settings_section_feed, row = R.string.feed_card_colors
+            )
+        ) + card(
+            SurfaceGroup.BARS,
+            link(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
+            link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR)
+        ) + listOf(
+            SettingItem.Header(R.string.style_group_surfaces),
+            link(R.string.settings_section_home, SurfaceId.HOME),
+            SettingItem.StyleTarget(
+                R.string.settings, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
+            )
+        )
+
+    private fun card(group: SurfaceGroup, vararg members: SettingItem): List<SettingItem> {
+        val sample = group.sample
+        return listOfNotNull(
+            SettingItem.Header(EnumLabels.of(group)),
+            SettingItem.StyleTarget(
+                EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
+                group = group,
+                subtitle = { context.getString(EnumLabels.membersOf(group)) }
+            ),
+            BorderSettings.width(context, viewModel, sample, actions.pickChoice, group),
+            BorderSettings.sides(context, viewModel, sample, actions.pickChoice, group).nested()
+                .takeIf { sample in SurfaceBorder.SIDED },
+            BorderSettings.generalColor(context, viewModel, group, colorRow).nested()
+        ) + members
+    }
+
+    // The surface's colours at a glance, whether they are its own, and a tap
+    // that opens its page on its Colors row, or on Own style while it
+    // follows the general one. The page is the one named title unless given.
+    private fun link(
+        @StringRes title: Int,
+        surface: SurfaceId,
+        @StringRes page: Int = title,
+        @StringRes row: Int = R.string.surface_colors
+    ): SettingItem = SettingItem.StyleTarget(
+        title, surface,
+        {
+            val own = SurfaceRows.isOwn(viewModel.state.value.prefs, surface)
+            actions.showSurface(page, if (own) row else R.string.surface_own_style)
+        },
+        subtitle = { prefs ->
+            SurfaceGroup.of(surface)?.let { group ->
+                if (SurfaceRows.isOwn(prefs, surface)) {
+                    context.getString(R.string.surface_own_style)
+                } else {
+                    context.getString(R.string.general_follows, context.getString(EnumLabels.of(group)))
+                }
+            }
+        }
+    )
+}

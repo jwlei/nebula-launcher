@@ -485,7 +485,7 @@ class SearchController(
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
         surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
-        surface.cards?.setAppearance(cards.surface, cards.text, cards.accent)
+        surface.cards?.setAppearance(cards.surface, cards.text, cards.accent, cards.outline)
     }
 
     // Inline completion: when the best match starts with what was

@@ -13,6 +13,7 @@ import androidx.datastore.preferences.preferencesDataStore
 // (StoreRecovery).
 val Context.supernovaStore by preferencesDataStore(
     name = "supernova_store",
+    produceMigrations = { listOf(BlurTenths.Migration, IndexButtonMove) },
     corruptionHandler = ReplaceFileCorruptionHandler { failure ->
         StoreRecovery.onCorrupt(failure)
         emptyPreferences()

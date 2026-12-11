@@ -1,0 +1,80 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.backdrop.BackdropStrength
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// Each kind of surface has a general style its surfaces follow until one
+// is given its own (StyleConfig.own). A config from before has no general
+// styles, and every surface it styled keeps that style.
+class GeneralStyleTest {
+
+    private val red = SurfaceStyle(surface = ColorSpec(fixed = "#FFFF0000"))
+    private val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"))
+
+    @Test
+    fun aSurfaceStyledBeforeKeepsItsStyle() {
+        val old = StyleConfig.EMPTY.with(SurfaceId.DOCK, red)
+
+        assertTrue(old.isOwn(SurfaceId.DOCK))
+        assertFalse(old.isOwn(SurfaceId.DRAWER))
+        assertEquals(red, StyleConfig.decode(old.encode()).effective(SurfaceId.DOCK))
+    }
+
+    @Test
+    fun aSurfaceFollowsItsKindsGeneralStyleOnly() {
+        val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
+
+        assertEquals(blue, config.effective(SurfaceId.DRAWER))
+        assertEquals(SurfaceStyle(), config.effective(SurfaceId.POPUP))
+        // The home screen's tint belongs to no kind: always its own.
+        assertTrue(config.isOwn(SurfaceId.HOME))
+    }
+
+    @Test
+    fun switchingOwnOnStartsFromTheGeneralStyleAndOffKeepsIt() {
+        val general = StyleConfig.EMPTY.withGeneral(SurfaceGroup.WINDOWS, blue.copy(blur = 40))
+
+        val own = general.withOwn(SurfaceId.POPUP, true)
+        // The blur is the surface's own pref, not part of its style.
+        assertEquals(blue, own.effective(SurfaceId.POPUP))
+
+        val edited = own.with(SurfaceId.POPUP, red).withOwn(SurfaceId.POPUP, false)
+        assertEquals(blue.copy(blur = 40), edited.effective(SurfaceId.POPUP))
+        // Kept for when it is switched back.
+        assertEquals(red, edited.withOwn(SurfaceId.POPUP, true).effective(SurfaceId.POPUP))
+    }
+
+    @Test
+    fun switchingOneOffLeavesTheOthersOwn() {
+        val config = StyleConfig.EMPTY.with(SurfaceId.DOCK, red).with(SurfaceId.FOLDER, red)
+            .withOwn(SurfaceId.DOCK, false)
+
+        assertFalse(config.isOwn(SurfaceId.DOCK))
+        assertTrue(config.isOwn(SurfaceId.FOLDER))
+        assertEquals(config, StyleConfig.decode(config.encode()))
+    }
+
+    @Test
+    fun theGeneralBlurTakesOverWhileASurfaceFollowsIt() {
+        val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, SurfaceStyle(blur = 0))
+        val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+
+        // Off in the general style means off, whatever the dock's own says.
+        assertEquals(0, BackdropStrength.of(prefs, SurfaceId.DOCK))
+
+        val own = prefs.copy(styleConfig = config.withOwn(SurfaceId.DOCK, true).encode())
+        assertEquals(300, BackdropStrength.of(own, SurfaceId.DOCK))
+    }
+
+    @Test
+    fun aGeneralStyleWithoutABlurLeavesTheSurfacesOwn() {
+        val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
+        val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+
+        assertEquals(300, BackdropStrength.of(prefs, SurfaceId.DOCK))
+    }
+}

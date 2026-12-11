@@ -142,6 +142,13 @@
             android:paddingTop="@dimen/space_md"
             android:paddingBottom="@dimen/space_ms">
 
+            <!-- Nebula's Search by index button, on either side of the field
+                 (drawerSearchShow, drawerIndexButton). -->
+            <ImageView
+                android:id="@+id/drawerIndexButtonStart"
+                style="@style/DrawerIndexButton"
+                android:contentDescription="@string/action_index_search" />
+
             <!-- A plain pill rather than a TextInputLayout: the drawer field
                  wants a full-radius background with no floating label or
                  underline, and the controller paints it from the resolved
@@ -201,11 +208,15 @@
                         android:textSize="@dimen/text_body" />
                 </FrameLayout>
             </LinearLayout>
+
+            <ImageView
+                android:id="@+id/drawerIndexButtonEnd"
+                style="@style/DrawerIndexButton"
+                android:contentDescription="@string/action_index_search" />
         </LinearLayout>
 
-        <!-- The tab bar's row: the tabs, and Nebula's Search by index button
-             on either side of them (drawerIndexButton). The row is what
-             DrawerController moves, spaces and hides; the tabs fill it. -->
+        <!-- The tab bar's row. The row is what DrawerController moves,
+             spaces and hides; the tabs fill it. -->
         <LinearLayout
             android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
@@ -213,11 +224,6 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/drawerIndexButtonStart"
-            style="@style/DrawerIndexButton"
-            android:contentDescription="@string/action_index_search" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
@@ -237,11 +243,6 @@
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />
-
-        <ImageView
-            android:id="@+id/drawerIndexButtonEnd"
-            style="@style/DrawerIndexButton"
-            android:contentDescription="@string/action_index_search" />
         </LinearLayout>
 
         <!-- The private space tab's controls; DrawerController shows it

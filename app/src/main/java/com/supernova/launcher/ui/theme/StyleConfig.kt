@@ -55,29 +55,64 @@ data class SurfaceStyle(
     val borderSides: String? = null,
     // Nebula: the text's and the accent's opacity (0 to 1), null for solid.
     val textAlpha: Float? = null,
-    val accentAlpha: Float? = null
+    val accentAlpha: Float? = null,
+    // Nebula: a general style's blur, in tenths of a percent, null for the
+    // surface's own (BackdropStrength). A surface keeps its blur in a pref.
+    val blur: Int? = null
 ) {
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
             alpha == null && cornerRadii == null && minContrast == null &&
             borderWidth == null && borderColor == null && borderSides == null &&
-            textAlpha == null && accentAlpha == null
+            textAlpha == null && accentAlpha == null && blur == null
 }
 
 // The whole per-surface style document, persisted as one JSON pref
 // (StoreKeys.styleConfig). An empty config must reproduce the pre-style-engine
 // rendering exactly.
+//
+// Nebula: each kind of surface has a general style (SurfaceGroup), set on
+// the Theme page, that its surfaces are drawn with until one is given a
+// style of its own (`own`), set on its page. Its own style is kept while
+// it follows the general one, for when it is switched back.
 @Serializable
 data class StyleConfig(
-    val surfaces: Map<SurfaceId, SurfaceStyle> = emptyMap()
+    val surfaces: Map<SurfaceId, SurfaceStyle> = emptyMap(),
+    val general: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
+    // The surfaces drawn with a style of their own. Null is a config from
+    // before the general styles: every surface with a style stored has one.
+    val own: Set<SurfaceId>? = null
 ) {
 
+    // The surface's own style, as its page edits it.
     fun styleFor(id: SurfaceId): SurfaceStyle = surfaces[id] ?: EMPTY_SURFACE
 
     fun with(id: SurfaceId, style: SurfaceStyle): StyleConfig =
-        if (style.isEmpty()) StyleConfig(surfaces - id) else StyleConfig(surfaces + (id to style))
+        copy(surfaces = if (style.isEmpty()) surfaces - id else surfaces + (id to style))
 
-    fun encode(): String = if (surfaces.isEmpty()) "" else json.encodeToString(serializer(), this)
+    fun generalFor(group: SurfaceGroup): SurfaceStyle = general[group] ?: EMPTY_SURFACE
+
+    fun withGeneral(group: SurfaceGroup, style: SurfaceStyle): StyleConfig =
+        copy(general = if (style.isEmpty()) general - group else general + (group to style))
+
+    // A surface of no group (the home screen, Settings) is always its own.
+    fun isOwn(id: SurfaceId): Boolean = SurfaceGroup.of(id) == null || (own?.contains(id) ?: (id in surfaces))
+
+    // Switching a surface to its own style starts it from the general one
+    // it was drawn with, when it has none kept, so nothing jumps.
+    fun withOwn(id: SurfaceId, on: Boolean): StyleConfig {
+        val group = SurfaceGroup.of(id) ?: return this
+        val owned = SurfaceGroup.entries.flatMap { it.surfaces }.filter { isOwn(it) }.toSet()
+        val seeded = if (on && id !in surfaces) with(id, generalFor(group).copy(blur = null)) else this
+        return seeded.copy(own = if (on) owned + id else owned - id)
+    }
+
+    // The style a surface is drawn with: its own, or its group's general one.
+    fun effective(id: SurfaceId): SurfaceStyle =
+        if (isOwn(id)) styleFor(id) else generalFor(requireNotNull(SurfaceGroup.of(id)))
+
+    fun encode(): String =
+        if (surfaces.isEmpty() && general.isEmpty() && own == null) "" else json.encodeToString(serializer(), this)
 
     companion object {
         private val json = Json {
@@ -88,8 +123,19 @@ data class StyleConfig(
         val EMPTY = StyleConfig()
         private val EMPTY_SURFACE = SurfaceStyle()
 
-        fun decode(raw: String): StyleConfig =
-            if (raw.isBlank()) EMPTY
-            else runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
+        // The last one read: drawing reads it per surface, per bind.
+        @Volatile
+        private var last: Pair<String, StyleConfig> = "" to EMPTY
+
+        fun decode(raw: String): StyleConfig {
+            last.let { (key, config) -> if (key == raw) return config }
+            val config = if (raw.isBlank()) {
+                EMPTY
+            } else {
+                runLogged("read style settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
+            }
+            last = raw to config
+            return config
+        }
     }
 }

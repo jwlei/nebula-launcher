@@ -515,8 +515,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 Steppers.tap(binding.stepUp) { onShowRow(waitsFor) }
             } else {
                 val commit = { item.set(item.min + binding.settingSeek.progress) }
-                Steppers.hold(binding.stepDown, { step(item, -item.step) }, commit)
-                Steppers.hold(binding.stepUp, { step(item, item.step) }, commit)
+                // A tap moves the value by one, whatever the bar's step.
+                Steppers.hold(binding.stepDown, { step(item, -1) }, commit)
+                Steppers.hold(binding.stepUp, { step(item, 1) }, commit)
             }
         }
 
@@ -543,11 +544,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // moved, which stops a hold at the end of the range.
         private fun step(item: SettingItem.Slider, delta: Int): Boolean {
             val current = item.min + binding.settingSeek.progress
-            val raw = current + delta
-            // Snap onto the step grid so a value that drifted off it (e.g.
-            // old float-truncation writes) recovers instead of staying offset.
-            val snapped = item.min + (raw - item.min + item.step / 2) / item.step * item.step
-            val target = snapped.coerceIn(item.min, max)
+            val target = (current + delta).coerceIn(item.min, max)
             if (target == current) return false
             binding.settingSeek.progress = target - item.min
             binding.settingValue.text = item.display(target)
@@ -727,8 +724,15 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs) {
             binding.settingTitle.setText(item.title)
+            val subtitle = item.subtitle?.invoke(prefs)
+            binding.settingSubtitle.text = subtitle
+            binding.settingSubtitle.visibility = if (subtitle == null) View.GONE else View.VISIBLE
+            val shown = item.group?.let {
+                val config = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
+                prefs.copy(styleConfig = config.withOwn(item.surface, false).encode())
+            } ?: prefs
             val resolved = com.supernova.launcher.ui.theme.Styles
-                .resolve(binding.root.context, prefs).of(item.surface)
+                .resolve(binding.root.context, shown).of(item.surface)
             val density = binding.root.resources.displayMetrics.density
             binding.styleStrip.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 resolved.surface,

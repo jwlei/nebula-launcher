@@ -37,15 +37,31 @@
             android:layout_margin="@dimen/space_xs" />
     </FrameLayout>
 
-    <TextView
-        android:id="@+id/settingTitle"
+    <!-- The title, and under it what the surface is drawn with (its own
+         style or its kind's general one) where the row says. -->
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginStart="@dimen/space_md"
         android:layout_weight="1"
-        android:fontFamily="sans-serif-medium"
-        android:textColor="@color/settingsText"
-        android:textSize="@dimen/text_body" />
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/settingTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/settingsText"
+            android:textSize="@dimen/text_body" />
+
+        <TextView
+            android:id="@+id/settingSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="@color/settingsTextSecondary"
+            android:textSize="@dimen/text_secondary"
+            android:visibility="gone" />
+    </LinearLayout>
 
     <ImageView
         android:id="@+id/styleTargetChevron"

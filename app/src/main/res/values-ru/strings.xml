@@ -213,7 +213,6 @@
     <string name="category_productivity">Продуктивность</string>
     <string name="category_finance">Финансы</string>
     <string name="drawer_icon_scale">Размер иконок</string>
-    <string name="drawer_bg_opacity">Непрозрачность фона</string>
     <string name="drawer_bg_blur">Размытие фона</string>
     <string name="drawer_fast_scroller">Быстрая прокрутка</string>
     <string name="drawer_labels">Подписи иконок</string>
@@ -639,7 +638,6 @@
     <string name="dock_enabled">Показывать док-панель</string>
     <string name="dock_pages">Страницы док-панели</string>
     <string name="dock_bg_style">Фон док-панели</string>
-    <string name="dock_bg_opacity">Непрозрачность фона</string>
     <string name="dock_bg_radius">Радиус углов фона</string>
     <string name="dock_labels">Подписи иконок</string>
     <string name="dock_icon_scale">Размер иконок</string>
@@ -692,6 +690,11 @@
     <string name="normalize_icon_size">Выравнивать размер иконок</string>
     <string name="normalize_icon_size_summary">Уменьшать крупные иконки по рекомендациям Material</string>
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
+    <string name="index_button_side">Расположение</string>
+    <string name="drawer_search_show">Показывать</string>
+    <string name="drawer_search_show_bar">Строка поиска</string>
+    <string name="drawer_search_show_both">Строка поиска и поиск по алфавиту</string>
+    <string name="pull_search_type">Поиск вводом текста</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
     <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>
     <string name="label_customize">Настроить подписи</string>
@@ -747,7 +750,17 @@
     <string name="settings_group_screens">Экраны</string>
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Все поверхности</string>
-    <string name="style_group_surfaces">Каждая поверхность</string>
+    <string name="style_group_surfaces">Главный экран и Настройки</string>
+    <string name="general_panels">Панели</string>
+    <string name="general_windows">Окна и меню</string>
+    <string name="general_bars">Строки поиска</string>
+    <string name="general_panels_members">Док и меню приложений</string>
+    <string name="general_windows_members">Папки, всплывающее меню и карточки ленты</string>
+    <string name="general_bars_members">Строки поиска на главном экране и в меню</string>
+    <string name="general_follows">Как в «%1$s»</string>
+    <string name="surface_own_style">Свой стиль</string>
+    <string name="surface_own_style_on">Задан здесь, отдельно от общего стиля</string>
+    <string name="surface_own_style_off">Как в теме: %1$s</string>
     <string name="style_tab">Тема</string>
     <string name="color_palette">Цветовая палитра</string>
     <string name="palette_system">Системная</string>

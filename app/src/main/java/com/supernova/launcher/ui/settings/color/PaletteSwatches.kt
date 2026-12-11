@@ -47,12 +47,6 @@ internal class PaletteSwatches(
         sections(recent).filter { it.swatches.isNotEmpty() }.forEach(::addSection)
     }
 
-    // Whether the colour in force is one of these: the sheet then opens on
-    // this tab rather than the picker.
-    fun hasSelected(recent: List<Int>): Boolean = sections(recent).any { section ->
-        section.swatches.any { it.selected() }
-    }
-
     private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
         presets?.let { set -> Section(set.title, set.items.map(::preset)) },
         Section(R.string.color_wallpaper, wallpaper.map(::fixed)),

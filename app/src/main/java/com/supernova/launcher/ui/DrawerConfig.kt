@@ -89,16 +89,43 @@ enum class DrawerTabAlign {
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
 
-// Nebula: a Search by index button in the tab bar's row, on either side of
-// the tabs, or none.
+// Nebula: which side of the drawer's search row the Search by index button
+// sits on (it shows while drawerSearchShow has it). OFF is from before the
+// button moved there out of the tab bar, and reads as END.
 @kotlinx.serialization.Serializable(with = DrawerIndexButton.Names::class)
 enum class DrawerIndexButton {
     OFF,
     START,
     END;
 
+    // The side it takes in the row: OFF, from before, is the end.
+    val side: DrawerIndexButton get() = if (this == START) START else END
+
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
+}
+
+// Nebula: what the drawer's search row holds: the search field, the
+// Search by index button, or both.
+@kotlinx.serialization.Serializable(with = DrawerSearchShow.Names::class)
+enum class DrawerSearchShow(val field: Boolean, val index: Boolean) {
+    BAR(field = true, index = false),
+    INDEX(field = false, index = true),
+    BOTH(field = true, index = true);
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerSearchShow>("DrawerSearchShow", entries, BAR)
+}
+
+// Nebula: what pulling past the end of the drawer's list opens: search to
+// type in, or Search by index.
+@kotlinx.serialization.Serializable(with = DrawerPullSearch.Names::class)
+enum class DrawerPullSearch {
+    TYPE,
+    INDEX;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, TYPE)
 }
 
 // Nebula: what the drawer's fast scroller is: the scrollbar, or a column of

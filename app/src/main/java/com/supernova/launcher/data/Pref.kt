@@ -149,8 +149,9 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
-    // Background blur is a percent; the settings sliders and WindowBlur read it.
-    const val BG_BLUR_MAX = 100
+    // Background blur, in tenths of a percent (BlurTenths); the settings
+    // sliders and WindowBlur read it.
+    const val BG_BLUR_MAX = 1000
     // The feed page's shade while feedShadeColor is Default: black at half.
     const val FEED_SHADE_DEFAULT = 0x80000000.toInt()
     // Its opacity moves in fives, as the setting sliders do.
@@ -231,6 +232,7 @@ object Pref {
     val drawerTabContent = choice("drawer_tab_content", DrawerTabContent.entries)
     val drawerTabAlign = choice("drawer_tab_align", DrawerTabAlign.entries)
     val drawerIndexButton = choice("drawer_index_button", DrawerIndexButton.entries)
+    val drawerSearchShow = choice("drawer_search_show", com.supernova.launcher.ui.DrawerSearchShow.entries)
     val drawerTabsNoSwipe = bool("drawer_tabs_no_swipe")
     val drawerTabsLoop = bool("drawer_tabs_loop")
     val drawerFrequentRow = bool("drawer_frequent_row")
@@ -247,6 +249,7 @@ object Pref {
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
     val drawerPullToSearch = bool("drawer_pull_to_search")
+    val drawerPullSearch = choice("drawer_pull_search", com.supernova.launcher.ui.DrawerPullSearch.entries)
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
     val drawerSwipeHaptic = bool("drawer_swipe_haptic")
     val swipeDownHaptic = bool("swipe_down_haptic")

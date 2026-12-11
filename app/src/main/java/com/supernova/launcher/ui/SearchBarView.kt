@@ -116,7 +116,8 @@ class SearchBarView @JvmOverloads constructor(
             applied = key
 
             val radius = dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)).toFloat()
-            val alpha = (config.alpha.coerceIn(0f, 1f) * 255).toInt()
+            // Its own opacity, unless the style sets one (the general one).
+            val alpha = ((resolved.styledAlpha ?: config.alpha).coerceIn(0f, 1f) * 255).toInt()
             foreground = PressScale.ripple(resolved.text, radius)
             val glass = IconGlass.fromName(config.glass)
             if (glass != IconGlass.OFF) {

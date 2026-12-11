@@ -399,6 +399,18 @@ class SupernovaPopupMenu(
         buttons.forEachIndexed { index, button -> actionStrips[index / perRow].addView(button) }
     }
 
+    // A Pills row's own slab: the popup's colour, blur and border, as the
+    // other styles' one slab has them.
+    private fun pill(view: View) {
+        view.background = GradientDrawable().apply {
+            setColor(surfaceColor)
+            cornerRadius = context.dp(24).toFloat()
+        }
+        com.supernova.launcher.ui.backdrop.Backdrop.apply(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
+        view.elevation = ELEVATION_DP * density
+    }
+
     // An action as an icon alone: its name is its tooltip (held) and what a
     // screen reader says.
     private fun addActionIcon(label: CharSequence, @DrawableRes icon: Int, onClick: () -> Unit): View {
@@ -406,14 +418,7 @@ class SupernovaPopupMenu(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
             setPadding(context.dp(8), context.dp(2), context.dp(8), context.dp(2))
-            if (style == PopupMenuStyle.PILLS) {
-                background = GradientDrawable().apply {
-                    setColor(surfaceColor)
-                    cornerRadius = context.dp(24).toFloat()
-                    setStroke((outline.widthDp * density).toInt(), outline.color)
-                }
-                elevation = ELEVATION_DP * density
-            }
+            if (style == PopupMenuStyle.PILLS) pill(this)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -670,13 +675,8 @@ class SupernovaPopupMenu(
                 context.dp(MenuIcon.ROW_END_DP), context.dp(vPad)
             )
             if (style == PopupMenuStyle.PILLS) {
-                background = GradientDrawable().apply {
-                    setColor(surfaceColor)
-                    cornerRadius = context.dp(24).toFloat()
-                    setStroke((outline.widthDp * density).toInt(), outline.color)
-                }
+                pill(this)
                 clipToOutline = true
-                elevation = ELEVATION_DP * density
             }
             foreground = rippleDrawable()
             layoutParams = LinearLayout.LayoutParams(

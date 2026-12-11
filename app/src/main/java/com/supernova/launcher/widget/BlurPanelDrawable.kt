@@ -29,7 +29,7 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
         val density = view.resources.displayMetrics.density
         inner.setColor(HexColor.parse(config.color) ?: android.graphics.Color.TRANSPARENT)
         inner.cornerRadius = config.cornerDp * density
-        inner.strength = config.blur
+        inner.strength = config.blur * com.supernova.launcher.data.BlurTenths.PER_PERCENT
         place(bounds)
         invalidateSelf()
     }

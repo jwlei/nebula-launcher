@@ -581,10 +581,14 @@ class SettingsActivity : AppCompatActivity() {
             editSearchUrl = ::promptSearchUrl,
             openStylePicker = { surfaceId ->
                 colorSheetOpen = true
-                StylePickerSheet.show(this, viewModel, surfaceId) {
+                StylePickerSheet.show(this, viewModel, surfaceId, {
                     colorSheetOpen = false
                     recreateForAccent(viewModel.state.value.prefs)
-                }
+                })
+            },
+            openGeneralPicker = { group ->
+                colorSheetOpen = true
+                StylePickerSheet.show(this, viewModel, group.sample, { colorSheetOpen = false }, group)
             },
             showAutoBackups = ::showAutoBackups,
             editGesture = { gesture ->
@@ -660,7 +664,8 @@ class SettingsActivity : AppCompatActivity() {
             },
             openSection = { title -> navigateTo(title, 0) },
             showSurface = { page, row ->
-                navigateTo(page, row)
+                // Lands on the surface's Colors row without flashing it.
+                navigateTo(page, row, flash = false)
                 themeReturnPage = page
             },
             captureWallpaper = { captureWallpaper() }
@@ -1247,7 +1252,10 @@ class SettingsActivity : AppCompatActivity() {
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
-        previewBlur.setStrength(prefs.drawerBgBlur, opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER))
+        previewBlur.setStrength(
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
+            opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER)
+        )
         previewBlur.setProgress(if (kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH) 1f else 0f)
     }
 
@@ -2776,7 +2784,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val PREVIEW_ICONS = 5
 
         // Corner radius stepper increment in the custom shape editor.
-        private const val RADIUS_STEP = 5
+        private const val RADIUS_STEP = 1
 
         // A permission refusal quicker than this never showed a dialog.
         private const val NO_DIALOG_MS = 400L

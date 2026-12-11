@@ -106,8 +106,8 @@ class ColorPickerPanel(
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
-    // argb's colour, and opacity in percent. The first time, it opens on
-    // the Palette tab when the colour is one of its swatches.
+    // argb's colour, and opacity in percent. It always opens on the
+    // Picker tab; the Palette is a tap away.
     fun show(argb: Int, opacityPercent: Int) {
         Color.colorToHSV(argb, hsv)
         opacity = opacityPercent
@@ -116,9 +116,8 @@ class ColorPickerPanel(
         swatches.render(recent)
         if (!opened) {
             opened = true
-            val palette = swatches.hasSelected(recent)
-            binding.colorTabs.check(if (palette) R.id.colorTabPalette else R.id.colorTabPicker)
-            showTab(palette)
+            binding.colorTabs.check(R.id.colorTabPicker)
+            showTab(false)
         }
     }
 

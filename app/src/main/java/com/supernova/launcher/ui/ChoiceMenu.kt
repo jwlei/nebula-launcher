@@ -12,7 +12,6 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ResolvedSurface
-import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // A choice opens where the setting is: a small menu at the row you
 // tapped, not a dialog in the middle of a dimmed screen. This is that menu -
@@ -117,14 +116,7 @@ object ChoiceMenu {
             // wide as the row it drops out of so it reads as belonging to it.
             minimumWidth = maxOf(context.dp(MIN_WIDTH_DP), anchor.width / 2)
             setPadding(0, context.dp(LIST_PADDING_DP), 0, context.dp(LIST_PADDING_DP))
-            background = SurfaceShapes.background(
-                surface.surface,
-                null,
-                context.dp(CORNER_DP).toFloat()
-            )
-            clipToOutline = true
-            com.supernova.launcher.ui.backdrop.Backdrop.apply(this, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
-            com.supernova.launcher.ui.theme.SurfaceBorder.apply(background, surface, density)
+            MenuPlate.paint(this, surface, context.dp(CORNER_DP).toFloat())
         }
 
         // The card carries the background, the rounded outline and the lift,

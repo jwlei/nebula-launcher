@@ -37,7 +37,8 @@ object BackdropStore {
     // smaller, and a stretched pixel shows as a block.
     private const val PIXELS_PER_STEP = 3f
     private const val MAX_RADIUS_DP = 48
-    private const val PERCENT = 100
+    // Strengths are tenths of a percent (BlurTenths).
+    private const val FULL = com.supernova.launcher.data.Pref.BG_BLUR_MAX
 
     const val NO_ID = -1
 
@@ -68,7 +69,7 @@ object BackdropStore {
     // blur keeps the capture's size, or its pixels would show as blocks.
     // Strength 100 is a blur MAX_RADIUS_DP wide.
     fun blurred(source: Bitmap, strength: Int, density: Float): Bitmap {
-        val radiusPx = density * MAX_RADIUS_DP * strength / PERCENT / Backdrop.CAPTURE_SCALE
+        val radiusPx = density * MAX_RADIUS_DP * strength / FULL / Backdrop.CAPTURE_SCALE
         val shrink = blurScale(radiusPx)
         val width = (source.width / shrink).coerceAtLeast(1)
         val height = (source.height / shrink).coerceAtLeast(1)

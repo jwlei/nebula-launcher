@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.view.View
 import androidx.core.content.edit
-import com.supernova.launcher.data.Pref
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Collections
@@ -26,6 +25,8 @@ data class BlurPanelConfig(
         const val DEFAULT_BLUR = 60
         const val DEFAULT_CORNER_DP = 24
         const val CORNER_MAX_DP = 64
+        // A panel's blur is whole percents; the surfaces' are tenths.
+        const val BLUR_MAX = 100
         const val MARGIN_MAX_DP = 48
     }
 }
@@ -77,7 +78,7 @@ object BlurPanels {
     fun save(context: Context, id: Int, config: BlurPanelConfig, persist: Boolean = true) {
         load(context)
         val clean = config.copy(
-            blur = config.blur.coerceIn(0, Pref.BG_BLUR_MAX),
+            blur = config.blur.coerceIn(0, BlurPanelConfig.BLUR_MAX),
             cornerDp = config.cornerDp.coerceIn(0, BlurPanelConfig.CORNER_MAX_DP),
             marginXDp = config.marginXDp.coerceIn(0, BlurPanelConfig.MARGIN_MAX_DP),
             marginYDp = config.marginYDp.coerceIn(0, BlurPanelConfig.MARGIN_MAX_DP)

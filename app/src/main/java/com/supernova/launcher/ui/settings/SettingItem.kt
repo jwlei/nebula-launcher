@@ -9,7 +9,7 @@ import com.supernova.launcher.ui.ScrollEffect
 
 // What a Preview row renders; each kind maps to one build/tick path in
 // SettingsPreviewView. HOME and SEARCH_BAR are drawn over the wallpaper.
-enum class PreviewKind { ICON_ROW, HOME, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, DRAWER_SEARCH_BAR }
+enum class PreviewKind { ICON_ROW, HOME, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, DRAWER_SEARCH_BAR, THEME }
 
 // One user-facing setting row. The catalogue declares these; the adapter
 // renders them. Values are always read through the latest LauncherPrefs
@@ -37,8 +37,13 @@ sealed class SettingItem {
     var waitingOn: (LauncherPrefs) -> Int? = { null }
         private set
 
-    fun waitsOn(@StringRes row: Int, waiting: (LauncherPrefs) -> Boolean): SettingItem =
-        apply { waitingOn = { prefs -> row.takeIf { waiting(prefs) } } }
+    // Called again, the row waits on that one too; the row named last is
+    // the one a tap leads to while both hold (the dock's switch before its
+    // colours).
+    fun waitsOn(@StringRes row: Int, waiting: (LauncherPrefs) -> Boolean): SettingItem = apply {
+        val before = waitingOn
+        waitingOn = { prefs -> row.takeIf { waiting(prefs) } ?: before(prefs) }
+    }
 
     // The setting that hides the row while it is set one way, or null while
     // the row shows: the page leaves the row out, and the settings search
@@ -48,7 +53,11 @@ sealed class SettingItem {
     var hiddenBy: (LauncherPrefs) -> HiddenBy? = { null }
         private set
 
-    fun hiddenWhen(reason: (LauncherPrefs) -> HiddenBy?): SettingItem = apply { hiddenBy = reason }
+    // Called again, the reasons add up: the first that holds hides it.
+    fun hiddenWhen(reason: (LauncherPrefs) -> HiddenBy?): SettingItem = apply {
+        val before = hiddenBy
+        hiddenBy = { prefs -> before(prefs) ?: reason(prefs) }
+    }
 
     fun shownIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
 
@@ -220,7 +229,12 @@ sealed class SettingItem {
         @StringRes override val title: Int,
         val surface: com.supernova.launcher.ui.theme.SurfaceId,
         val onClick: () -> Unit,
-        override val visibleIf: (LauncherPrefs) -> Boolean = { true }
+        override val visibleIf: (LauncherPrefs) -> Boolean = { true },
+        // Nebula: a kind's general style, shown on its sample surface as
+        // if that followed it; null for the surface as drawn.
+        val group: com.supernova.launcher.ui.theme.SurfaceGroup? = null,
+        // Nebula: a line under the title, or null for none.
+        val subtitle: ((LauncherPrefs) -> CharSequence?)? = null
     ) : SettingItem()
 
     // A live preview header; has no title of its own.

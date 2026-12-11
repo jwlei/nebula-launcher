@@ -29,11 +29,18 @@ class StyleSheetBackdrop(
     private val context: Context,
     private val binding: SheetStylePickerBinding,
     private val viewModel: LauncherViewModel,
-    private val surface: SurfaceId
+    private val surface: SurfaceId,
+    // Nebula: a general style's blur (StyleConfig.general), which the sheet
+    // keeps with the rest of that style: where it starts, and where a
+    // change goes. Null for the surface's own, kept in its pref.
+    private val general: GeneralBlur? = null
 ) {
 
+    class GeneralBlur(val start: Int, val save: (Int) -> Unit)
+
+
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
-    private var blur = BackdropStrength.of(viewModel.state.value.prefs, surface)
+    private var blur = stored()
     private val value = TextView(context)
     // The part of the screen the stage stands for: the dock's foot, the
     // middle for the rest.
@@ -171,9 +178,13 @@ class StyleSheetBackdrop(
         showPrompt()
     }
 
+    // The general style's, or the surface's own.
+    private fun stored(): Int = general?.start ?: BackdropStrength.own(viewModel.state.value.prefs, surface)
+
     private fun save() {
         val spec = pref ?: return
-        if (BackdropStrength.of(viewModel.state.value.prefs, surface) != blur) viewModel.set(spec, blur)
+        val toGeneral = general ?: return run { if (stored() != blur) viewModel.set(spec, blur) }
+        toGeneral.save(blur)
     }
 
     private companion object {

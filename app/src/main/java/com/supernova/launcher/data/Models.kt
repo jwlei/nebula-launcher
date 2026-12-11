@@ -266,8 +266,11 @@ data class LauncherPrefs(
     // in their row (DrawerTabAlign names).
     val drawerTabContent: DrawerTabContent = DrawerTabContent.LABEL,
     val drawerTabAlign: DrawerTabAlign = DrawerTabAlign.START,
-    // Nebula: a Search by index button beside the tabs (DrawerIndexButton names).
+    // Nebula: the side of the drawer's search row the Search by index
+    // button sits on (DrawerIndexButton names), and what the row holds
+    // (DrawerSearchShow names).
     val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
+    val drawerSearchShow: com.supernova.launcher.ui.DrawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BAR,
     // Isolate tabs: a sideways swipe on the list stays on the tab.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,
@@ -303,8 +306,10 @@ data class LauncherPrefs(
     val drawerBgBlur: Int = 0,
     // On by default.
     val drawerFastScroller: Boolean = true,
-    // Overscrolling past the bottom of the drawer list opens global search.
+    // Overscrolling past the bottom of the drawer list opens global search,
+    // or Nebula's Search by index (DrawerPullSearch names).
     val drawerPullToSearch: Boolean = false,
+    val drawerPullSearch: com.supernova.launcher.ui.DrawerPullSearch = com.supernova.launcher.ui.DrawerPullSearch.TYPE,
     // Open App Drawer options, for a swipe up bound to the drawer: a
     // small arrow above the dock that hints at the swipe, and a haptic tick
     // when the swipe starts pulling the drawer in. The arrow starts off

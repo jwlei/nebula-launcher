@@ -20,7 +20,10 @@ class ResolvedSurface(
     // Whether the style picks the text color, rather than leaving it default.
     val textPicked: Boolean = false,
     // Nebula: the outline round it (SurfaceBorder), none by default.
-    val outline: SurfaceBorder.Outline = SurfaceBorder.Outline.NONE
+    val outline: SurfaceBorder.Outline = SurfaceBorder.Outline.NONE,
+    // Nebula: the opacity its style sets, or null for the surface's own (the
+    // home search bar draws its own opacity unless the style sets one).
+    val styledAlpha: Float? = null
 )
 
 class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
@@ -116,7 +119,10 @@ object Styles {
         cachedStyles?.let { if (key == cachedKey) return it }
 
         val palette = paletteFor(context, prefs, key)
-        val config = withThemedBars(StyleConfig.decode(prefs.styleConfig), prefs, night)
+        // What each surface is drawn with: its own style or its kind's
+        // general one (StyleConfig.effective).
+        val config = StyleConfig.decode(prefs.styleConfig)
+        val styles = withThemedBars(SurfaceId.entries.associateWith(config::effective), prefs, night)
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -133,7 +139,7 @@ object Styles {
             // in place of defaultText; null keeps defaultText.
             textFor: ((surfaceBase: Int, alpha: Float) -> Int)? = null
         ): ResolvedSurface {
-            val style = config.styleFor(id)
+            val style = styles.getValue(id)
             val surfaceBase = colorFor(style.surface, palette) ?: defaultSurface
             val alpha = style.alpha ?: defaultAlpha
             val surface = if (alpha != null) {
@@ -153,13 +159,14 @@ object Styles {
                 accent = SurfaceAlpha.apply(colorFor(style.accent, palette) ?: defaultAccent, style.accentAlpha),
                 // Only the folder window has a radius, on the Folders page. One
                 // an older Style tab stored for another surface goes unread.
-                cornerRadiiDp = style.cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
+                // It is the folder's shape, not its theme: kept in its own
+                // style whether that or the general one colours it.
+                cornerRadiiDp = config.styleFor(id).cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
                     FloatArray(4) { radii.getOrElse(it) { 0f } }
                 },
                 textPicked = styledText != null,
-                outline = SurfaceBorder.Outline(
-                    SurfaceBorder.widthDp(id, style), SurfaceBorder.color(style, text), SurfaceBorder.sides(id, style)
-                )
+                outline = SurfaceBorder.outline(id, style, text),
+                styledAlpha = style.alpha
             )
         }
 
@@ -170,10 +177,8 @@ object Styles {
         // opaque theme surface; the translucent preview-plate default lives in
         // the plate drawable itself (folderMatchWindowColor pulls this color in
         // explicitly).
-        val folderLegacy = LabelStyler.parseColor(
-            prefs.folderBgColor, themeSurface
-        )
-        val folderText = folderText(config.styleFor(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
+        val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, themeSurface)
+        val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val drawer = resolved(
             SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
@@ -181,10 +186,10 @@ object Styles {
         )
 
         val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null)
-        val cardsText = cardText(config, onWallpaper)
+        val cardsText = cardText(styles.getValue(SurfaceId.CARDS), onWallpaper)
         val cards = resolved(SurfaceId.CARDS, popup.surface, popup.text, null, popup.accent, cardsText)
 
-        val styles = ResolvedStyles(
+        val resolvedStyles = ResolvedStyles(
             mapOf(
                 SurfaceId.DRAWER to drawer,
                 // Unstyled, the drawer's field is a tint of the drawer's text.
@@ -211,30 +216,34 @@ object Styles {
             )
         )
         cachedKey = key
-        cachedStyles = styles
-        return styles
+        cachedStyles = resolvedStyles
+        return resolvedStyles
     }
 
     // The search bars match the themed icons until coloured themselves. Not
     // a glass one: it has no plate for the glyph's colour to be read on. As
     // the icons, Android 13 and up.
-    private fun withThemedBars(config: StyleConfig, prefs: LauncherPrefs, night: Boolean): StyleConfig {
-        if (!prefs.themedIcons || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return config
+    private fun withThemedBars(
+        styles: Map<SurfaceId, SurfaceStyle>,
+        prefs: LauncherPrefs,
+        night: Boolean
+    ): Map<SurfaceId, SurfaceStyle> {
+        if (!prefs.themedIcons || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return styles
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
         return listOf(
             SurfaceId.SEARCH_BAR to bars.desktop.glass,
             SurfaceId.DRAWER_SEARCH_BAR to bars.drawer.glass
         ).filter { (_, glass) -> IconGlass.fromName(glass) == IconGlass.OFF }
-            .fold(config) { styles, (bar, _) ->
-                styles.with(bar, ThemedColors.barStyle(styles.styleFor(bar), themedIcons = true, night))
+            .fold(styles) { all, (bar, _) ->
+                all + (bar to ThemedColors.barStyle(all.getValue(bar), themedIcons = true, night))
             }
     }
 
     // Cards wear the popup's colours until styled themselves. Once their
     // color or opacity is set, the text follows the plate (dark on a light
     // one), and the wallpaper's once the plate barely covers it.
-    private fun cardText(config: StyleConfig, onWallpaper: Int): ((Int, Float) -> Int)? =
-        if (config.styleFor(SurfaceId.CARDS).let { it.surface.isDefault && it.alpha == null }) {
+    private fun cardText(style: SurfaceStyle, onWallpaper: Int): ((Int, Float) -> Int)? =
+        if (style.surface.isDefault && style.alpha == null) {
             null
         } else {
             { base, alpha -> drawerText(base, alpha, onWallpaper) }

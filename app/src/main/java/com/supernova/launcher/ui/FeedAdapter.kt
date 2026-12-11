@@ -84,17 +84,27 @@ class FeedAdapter(
     private var accentColor: Int = Color.WHITE
     // Add card sits on the pane's dim, not on a card.
     private var paneTextColor: Int = Color.WHITE
+    private var outline = com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
 
     // Shown rows are bound again, so a color picked while the pane stays
     // open (Settings over it) reaches the cards already on screen.
     @Suppress("NotifyDataSetChanged")
-    fun setAppearance(card: Int, text: Int, accent: Int, paneText: Int) {
-        val changed = listOf(card, text, accent, paneText) != listOf(cardColor, textColor, accentColor, paneTextColor)
+    fun setAppearance(
+        card: Int,
+        text: Int,
+        accent: Int,
+        paneText: Int,
+        outline: com.supernova.launcher.ui.theme.SurfaceBorder.Outline =
+            com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE
+    ) {
+        val changed = listOf(card, text, accent, paneText, outline) !=
+            listOf(cardColor, textColor, accentColor, paneTextColor, this.outline)
         cardColor = card
         textColor = text
         accentColor = accent
         paneTextColor = paneText
-        cardBinder.setAppearance(card, text, accent)
+        this.outline = outline
+        cardBinder.setAppearance(card, text, accent, outline)
         if (changed && rows.isNotEmpty()) notifyDataSetChanged()
     }
 
@@ -140,6 +150,8 @@ class FeedAdapter(
     private fun tintCard(view: View) {
         (view.background?.mutate() as? GradientDrawable)?.setColor(cardColor)
         com.supernova.launcher.ui.backdrop.Backdrop.apply(view, com.supernova.launcher.ui.theme.SurfaceId.CARDS)
+        com.supernova.launcher.ui.theme.SurfaceBorder
+            .apply(view.background, outline, view.resources.displayMetrics.density)
     }
 
     private inner class MediaHolder(private val binding: ItemFeedMediaBinding) :

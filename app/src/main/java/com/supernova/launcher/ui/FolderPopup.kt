@@ -125,7 +125,7 @@ class FolderPopup(private val context: Context) {
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            binding.folderCard.background, outline, context.resources.displayMetrics.density
+            binding.folderCard, outline, context.resources.displayMetrics.density
         )
         // The title row reads on the card's own color: a fixed hint was white
         // on the light theme's white card. The hint only shows while the name

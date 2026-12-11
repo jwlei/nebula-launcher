@@ -669,6 +669,7 @@ class DrawerController(
     // taken the moment the list stops being able to scroll further, so only
     // the genuine overscroll distance counts.
     private var pullToSearch = false
+    private var pullOpensIndex = false
 
     private fun attachPullToSearch() {
         binding.drawerRecycler.addOnItemTouchListener(newPullToSearchListener())
@@ -798,7 +799,9 @@ class DrawerController(
                         val fire = armed && pullToSearch
                         anchorY = -1f
                         armed = false
-                        if (fire) onGlobalSearch()
+                        if (fire) {
+                            if (pullOpensIndex) showIndexSearch() else onGlobalSearch()
+                        }
                     }
                     MotionEvent.ACTION_CANCEL -> {
                         anchorY = -1f
@@ -2102,6 +2105,7 @@ class DrawerController(
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
         pullToSearch = state.prefs.drawerPullToSearch
+        pullOpensIndex = state.prefs.drawerPullSearch == com.supernova.launcher.ui.DrawerPullSearch.INDEX
         val drawerScale = drawnIconScale(state.prefs)
         lastDisplay = Triple(drawerScale, state.prefs.drawerLabels, state.prefs)
         // A tile's content height follows the icon size and the labels.
@@ -2744,7 +2748,7 @@ class DrawerController(
             prefs.drawerFastScroller, prefs.drawerBgColor,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
-            prefs.drawerIndexButton,
+            prefs.drawerIndexButton, prefs.drawerSearchShow,
             prefs.drawerScrubberColor,
             prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
             prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
@@ -2771,13 +2775,24 @@ class DrawerController(
 
         val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
         val barPlacement = DrawerBarPlacement.fromConfig(searchConfig)
-        searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
+        // The row holds the field, the Search by index button, or both.
+        val show = prefs.drawerSearchShow
+        searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN && show.field
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
         searchGlobalOnTap = searchConfig.globalOnTap
         // Hidden, the bar takes its whole row with it: the row's own padding
         // stayed behind as a strip the list couldn't use (#513).
-        binding.drawerSearchRow.visibility = if (searchFieldVisible) View.VISIBLE else View.GONE
+        binding.drawerSearchRow.visibility =
+            if (barPlacement != DrawerBarPlacement.HIDDEN) View.VISIBLE else View.GONE
+        // Without the field the button keeps its side: the field holds its
+        // room, unseen.
+        binding.drawerSearchField.visibility = if (show.field) View.VISIBLE else View.INVISIBLE
+        val indexSide = prefs.drawerIndexButton.side
+        binding.drawerIndexButtonStart.visibility =
+            if (show.index && indexSide == DrawerIndexButton.START) View.VISIBLE else View.GONE
+        binding.drawerIndexButtonEnd.visibility =
+            if (show.index && indexSide == DrawerIndexButton.END) View.VISIBLE else View.GONE
 
         // Placement: physically move the whole search row like the tab bar
         // below; BOTTOM sits after everything else in the sheet.
@@ -2867,16 +2882,11 @@ class DrawerController(
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
-        // Nebula: the Search by index button on its side of the tabs, in the
-        // colour of a tab not selected.
+        // Nebula: the Search by index button beside the search field (its
+        // place is applyStyle's), in the colour of a tab not selected.
         val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
-        for ((button, side) in listOf(
-            binding.drawerIndexButtonStart to DrawerIndexButton.START,
-            binding.drawerIndexButtonEnd to DrawerIndexButton.END
-        )) {
-            button.visibility = if (prefs.drawerIndexButton == side) View.VISIBLE else View.GONE
-            button.imageTintList = indexTint
-        }
+        binding.drawerIndexButtonStart.imageTintList = indexTint
+        binding.drawerIndexButtonEnd.imageTintList = indexTint
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
         binding.drawerWorkPausedBody.setTextColor(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
@@ -3020,10 +3030,16 @@ class DrawerController(
         )
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+            binding.drawerSheet, resolvedDrawer.outline, context.resources.displayMetrics.density
+        )
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
             if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
-        wallpaperBlur.setStrength(prefs.drawerBgBlur, opaque = resolvedDrawer.surface ushr 24 == 0xFF)
+        wallpaperBlur.setStrength(
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
+            opaque = resolvedDrawer.surface ushr 24 == 0xFF
+        )
 
         updateFastScrollerVisibility()
     }

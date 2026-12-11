@@ -14,7 +14,6 @@ import android.widget.TextView
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.settings.StyleStage
@@ -64,7 +63,11 @@ class BlurPanelSheet(
         stage.view.layoutParams.height = context.dp(PREVIEW_DP)
         binding.stripSurface.background = sample
         renderSample()
-        slider(R.string.backdrop_style, Pref.BG_BLUR_MAX, config.blur, { BackdropSettings.label(context, it) }) {
+        // A panel's blur is in whole percents; the label reads tenths.
+        val blurLabel = { value: Int ->
+            BackdropSettings.label(context, value * com.supernova.launcher.data.BlurTenths.PER_PERCENT)
+        }
+        slider(R.string.backdrop_style, BlurPanelConfig.BLUR_MAX, config.blur, blurLabel) {
             config.copy(blur = it)
         }
         slider(R.string.blur_panel_corners, BlurPanelConfig.CORNER_MAX_DP, config.cornerDp, ::dpLabel) {
@@ -117,7 +120,7 @@ class BlurPanelSheet(
     private fun renderSample() {
         sample.setColor(HexColor.parse(config.color) ?: Color.TRANSPARENT)
         sample.cornerRadius = context.dp(config.cornerDp).toFloat()
-        sample.strength = config.blur
+        sample.strength = config.blur * com.supernova.launcher.data.BlurTenths.PER_PERCENT
         val params = binding.stripSurface.layoutParams as FrameLayout.LayoutParams
         params.setMargins(
             context.dp(config.marginXDp), context.dp(config.marginYDp),

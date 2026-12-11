@@ -964,6 +964,7 @@ class LauncherRepository(private val context: Context) {
     private fun encodeBackup(values: Preferences): String {
         val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
         val payload = BackupPayload(
+            version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
             prefs = LauncherPreferences.decode(values)
@@ -1032,7 +1033,21 @@ class LauncherRepository(private val context: Context) {
         val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
-        return restore(withRetiredFolderSort(raw, payload), isInstalled, widgetBound, snapshotFirst, preview)
+        val current = if (payload.version < BlurTenths.BACKUP_VERSION) {
+            // From before blur in tenths, and before the index button moved
+            // into the search row (IndexButtonMove).
+            val prefs = BlurTenths.fromPercent(payload.prefs).let {
+                if (it.drawerIndexButton != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
+                    it.copy(drawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BOTH)
+                } else {
+                    it
+                }
+            }
+            payload.copy(version = BlurTenths.BACKUP_VERSION, prefs = prefs)
+        } else {
+            payload
+        }
+        return restore(withRetiredFolderSort(raw, current), isInstalled, widgetBound, snapshotFirst, preview)
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it
@@ -1060,6 +1075,7 @@ class LauncherRepository(private val context: Context) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
         val payload = BackupPayload(
+            version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = modelFlow.first().copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage

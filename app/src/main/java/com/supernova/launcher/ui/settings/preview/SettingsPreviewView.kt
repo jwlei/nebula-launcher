@@ -88,6 +88,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceBg: android.graphics.drawable.Drawable? = null
     // Nebula: the dock preview's bar, for its border (SurfaceBorder.apply).
     private var dockBar: View? = null
+    // Nebula: the Theme page's general samples.
+    private var themeSamples: ThemeSamples? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
@@ -150,6 +152,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         slotViews.clear()
         surfaceBg = null
         dockBar = null
+        themeSamples = null
         folderCard = null
         folderCardBg = null
         folderTitleView = null
@@ -184,6 +187,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
+            PreviewKind.THEME -> ThemeSamples(context, this).also { themeSamples = it }.let { addView(it.build()) }
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -198,7 +202,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun stageBackdrop(kind: PreviewKind, prefs: LauncherPrefs) {
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
-            PreviewKind.HOME, PreviewKind.FOLDER -> StageMap.CENTER
+            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -258,6 +262,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 searchBar?.apply(config, surface)
             }
             PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
+            PreviewKind.THEME -> themeSamples?.tick(prefs)
             null -> Unit
         }
         tickBlurs(prefs)
@@ -473,7 +478,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         // So do its opacity and border.
         val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(folderCardBg, folder.surface)
-        com.supernova.launcher.ui.theme.SurfaceBorder.apply(folderCardBg, folder, resources.displayMetrics.density)
+        val card = folderCard
+        if (card != null) {
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(card, folder.outline, resources.displayMetrics.density)
+        } else {
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(folderCardBg, folder, resources.displayMetrics.density)
+        }
     }
 
     private fun tickSearch(prefs: LauncherPrefs) {

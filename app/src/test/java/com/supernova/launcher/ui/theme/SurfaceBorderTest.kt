@@ -14,8 +14,12 @@ class SurfaceBorderTest {
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.DOCK, style))
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.FOLDER, style))
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.POPUP, style))
-        // One stored for another surface goes unread.
-        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DRAWER, style))
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.DRAWER, style))
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.CARDS, style))
+        // One stored for another surface goes unread: the home screen is the
+        // wallpaper, and the search bars draw their own outline.
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.HOME, style))
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.SEARCH_BAR, style))
     }
 
     @Test
@@ -32,10 +36,14 @@ class SurfaceBorderTest {
     }
 
     @Test
-    fun onlyTheDockChoosesItsSides() {
+    fun theDockFoldersAndDrawerChooseTheirSides() {
         val style = SurfaceStyle(borderWidth = 1, borderSides = "TOP")
         assertEquals(BorderSides.TOP, SurfaceBorder.sides(SurfaceId.DOCK, style))
-        assertEquals(BorderSides.ALL, SurfaceBorder.sides(SurfaceId.FOLDER, style))
+        assertEquals(BorderSides.TOP, SurfaceBorder.sides(SurfaceId.FOLDER, style))
+        assertEquals(BorderSides.TOP, SurfaceBorder.sides(SurfaceId.DRAWER, style))
+        // The popup and the cards are drawn round, on every side.
+        assertEquals(BorderSides.ALL, SurfaceBorder.sides(SurfaceId.POPUP, style))
+        assertEquals(BorderSides.ALL, SurfaceBorder.sides(SurfaceId.CARDS, style))
     }
 
     @Test

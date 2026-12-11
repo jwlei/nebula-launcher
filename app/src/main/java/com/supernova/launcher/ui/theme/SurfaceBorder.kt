@@ -4,9 +4,11 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 
-// Nebula: an outline round a surface, set on the Dock's, Folders' and Popup
-// menu's pages. The style holds it (SurfaceStyle.borderWidth/borderColor),
-// the resolver reads it (ResolvedSurface.outline), and each
+// Nebula: an outline round a surface, set on its page: the dock, folders,
+// the popup menu, the app drawer and the feed's cards. The search bars have
+// their own (wireframe, filled), and the home screen is the wallpaper.
+// The style holds it (SurfaceStyle.borderWidth/borderColor), the resolver
+// reads it (ResolvedSurface.outline), and each
 // surface strokes its background with it once the background is final: a
 // blur takes the shape and colour into a new drawable, not the stroke.
 object SurfaceBorder {
@@ -19,15 +21,18 @@ object SurfaceBorder {
     }
 
     // The surfaces that offer one.
-    val SURFACES = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP)
+    val SURFACES = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS)
+
+    // The ones whose border can run along some sides only: drawn as their
+    // view's foreground (apply(view, ...)).
+    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER)
 
     // Off, Thin and Thick. A wider one stored before is Thick.
     const val THIN_DP = 1
     const val MAX_DP = 2
 
-    // Only the dock chooses its sides.
     fun sides(id: SurfaceId, style: SurfaceStyle): BorderSides =
-        if (id == SurfaceId.DOCK) BorderSides.of(style.borderSides) else BorderSides.ALL
+        if (id in SIDED) BorderSides.of(style.borderSides) else BorderSides.ALL
 
     // Without a colour of its own: the surface's text, this faint, so it
     // reads on the surface whatever its colour.
@@ -43,6 +48,10 @@ object SurfaceBorder {
     // place) with the surface's border; a zero width takes one away.
     // Mutated first: a stock background (the folder card's) shares its state
     // with others (the drawer's sheet), which would take the stroke too.
+    // The outline a style draws round the surface, its text given.
+    fun outline(id: SurfaceId, style: SurfaceStyle, text: Int): Outline =
+        Outline(widthDp(id, style), color(style, text), sides(id, style))
+
     fun apply(background: Drawable?, resolved: ResolvedSurface, density: Float) =
         apply(background, resolved.outline, density)
 
@@ -53,7 +62,7 @@ object SurfaceBorder {
     }
 
     // The same on a view whose background it is, for one that may run along
-    // some sides only (the dock): those are drawn over it as its foreground.
+    // some sides only (SIDED): those are drawn over it as its foreground.
     fun apply(view: View, outline: Outline, density: Float) {
         apply(view.background, outline, density)
         val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL

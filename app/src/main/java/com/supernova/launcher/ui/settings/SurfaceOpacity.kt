@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
@@ -31,7 +30,7 @@ object SurfaceOpacity {
     // What is drawn, for a surface kept outside the style: an alpha the
     // sheet stored before, else the pref.
     fun effective(prefs: LauncherPrefs, id: SurfaceId): Int =
-        ((StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
+        ((StyleConfig.decode(prefs.styleConfig).effective(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
 
     // What is drawn, for any surface: a style's surface without an alpha
     // of its own draws its default colour's (the home screen clear, the
@@ -40,7 +39,7 @@ object SurfaceOpacity {
         if (handles(id)) {
             effective(prefs, id)
         } else {
-            StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha?.let { (it * PERCENT).roundToInt() }
+            StyleConfig.decode(prefs.styleConfig).effective(id).alpha?.let { (it * PERCENT).roundToInt() }
                 ?: ((Styles.resolve(context, prefs).of(id).surface ushr ALPHA_SHIFT) * PERCENT / ALPHA_MAX).roundToInt()
         }
 
@@ -88,23 +87,6 @@ object SurfaceOpacity {
         }
     }
 
-    // A page's Background opacity slider for any surface, in fives as the
-    // Dock's and the drawer's have always been.
-    fun slider(
-        context: Context,
-        viewModel: LauncherViewModel,
-        id: SurfaceId,
-        title: Int = R.string.drawer_bg_opacity
-    ): SettingItem.Slider = SettingItem.Slider(
-        title,
-        min = 0, max = PERCENT.toInt(),
-        step = STEP,
-        get = { percent(context, it, id) },
-        set = { set(viewModel, id, it) },
-        display = { context.getString(R.string.opacity_percent, it) },
-        preview = { p, v -> preview(p, id, v) }
-    )
-
     private fun pref(prefs: LauncherPrefs, id: SurfaceId): Float = when (id) {
         SurfaceId.DRAWER -> prefs.drawerBgOpacity
         SurfaceId.SEARCH_BAR -> SearchBarPrefs.desktopBar(prefs).alpha.coerceIn(0f, 1f)
@@ -118,7 +100,6 @@ object SurfaceOpacity {
 
     private val OWN_PREF = setOf(SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.SEARCH_BAR)
     private const val PERCENT = 100f
-    private const val STEP = 5
     private const val ALPHA_SHIFT = 24
     private const val ALPHA_MAX = 255f
 }

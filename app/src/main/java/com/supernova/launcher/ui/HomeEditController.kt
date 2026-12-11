@@ -183,7 +183,8 @@ class HomeEditController(
         val ov = overlay ?: ViewEditModeBinding.bind(binding.editModeStub.inflate()).also { inflated ->
             overlay = inflated
             listOf(
-                inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers, inflated.editChipSettings
+                inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers,
+                inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
             inflated.editHomeMarker.onTapWhen(::isOpen) {
@@ -205,12 +206,14 @@ class HomeEditController(
                 exit()
                 host.openWallpapers()
             }
+            inflated.editChipLock.onTapWhen(::isOpen) { EditLockChip.toggle(inflated, viewModel) }
             inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()
                 host.openSettings()
             }
         }
         applyOverlayInsets(ov)
+        EditLockChip.show(ov, viewModel.state.value.prefs.desktopLocked)
         // It fades in from where it is: clear, or part way through fading out.
         ov.root.visibility = View.VISIBLE
         host.setAddPageSlot(true)

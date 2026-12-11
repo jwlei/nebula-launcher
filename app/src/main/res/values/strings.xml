@@ -216,7 +216,6 @@
     <string name="category_productivity">Productivity</string>
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Icon size</string>
-    <string name="drawer_bg_opacity">Background opacity</string>
     <string name="drawer_bg_blur">Background blur</string>
     <string name="drawer_fast_scroller">Fast scroller</string>
     <string name="drawer_labels">Icon labels</string>
@@ -466,8 +465,6 @@
     <string name="index_search_back">Back to the letters</string>
     <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
     <string name="backdrop_cards">Card blur</string>
-    <!-- Nebula: how much of what is behind a feed card shows through it. -->
-    <string name="card_opacity">Card opacity</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
     <string name="surface_border_color">Border color</string>
@@ -575,10 +572,13 @@
     <string name="drawer_tab_align">Tab alignment</string>
     <string name="tab_align_start">Left</string>
     <string name="tab_align_center">Center</string>
-    <!-- Nebula: a Search by index button in the tab bar, on either side of the tabs. -->
-    <string name="drawer_index_button">Search by index button</string>
-    <string name="index_button_start">Left of the tabs</string>
-    <string name="index_button_end">Right of the tabs</string>
+    <string name="index_button_start">Left of the search bar</string>
+    <string name="index_button_end">Right of the search bar</string>
+    <string name="index_button_side">Placement</string>
+    <string name="drawer_search_show">Show</string>
+    <string name="drawer_search_show_bar">Search bar</string>
+    <string name="drawer_search_show_both">Search bar and Search by index</string>
+    <string name="pull_search_type">Search by typing</string>
     <string name="group_keep_in_main">Keep apps in main app tab</string>
     <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>
     <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
@@ -730,7 +730,6 @@
     <string name="dock_enabled">Show dock</string>
     <string name="dock_pages">Dock pages</string>
     <string name="dock_bg_style">Dock background</string>
-    <string name="dock_bg_opacity">Background opacity</string>
     <string name="dock_bg_radius">Background radius</string>
     <string name="dock_labels">Icon labels</string>
     <string name="dock_icon_scale">Icon size</string>
@@ -769,6 +768,8 @@
     <string name="desktop_padding_h">Horizontal page padding</string>
     <string name="desktop_padding_v">Vertical page padding</string>
     <string name="padding_dp_value">%1$d dp</string>
+    <!-- A blur strength with a decimal, as 12.5%. -->
+    <string name="blur_percent">%1$s%%</string>
     <string name="desktop_locked">Lock layout</string>
     <string name="widget_overlap">Allow placing items over widgets</string>
     <string name="widget_padding">Widget padding</string>
@@ -876,7 +877,21 @@
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
     <string name="style_group_theme">All surfaces</string>
-    <string name="style_group_surfaces">Each surface</string>
+    <string name="style_group_surfaces">Home screen and Settings</string>
+    <!-- Nebula: the general styles on the Theme page, one per kind of surface, which
+         each surface follows until it has a style of its own. -->
+    <string name="general_panels">Panels</string>
+    <string name="general_windows">Windows and menus</string>
+    <string name="general_bars">Search bars</string>
+    <string name="general_panels_members">Dock and app drawer</string>
+    <string name="general_windows_members">Folders, popup menu and feed cards</string>
+    <string name="general_bars_members">Home screen and drawer search bars</string>
+    <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
+    <string name="general_follows">Follows %1$s</string>
+    <string name="surface_own_style">Own style</string>
+    <string name="surface_own_style_on">Set here, apart from the general style</string>
+    <!-- %1$s: the kind of surface, as Panels. -->
+    <string name="surface_own_style_off">Follows Theme, %1$s</string>
     <string name="style_tab">Theme</string>
     <string name="color_palette">Color palette</string>
     <!-- Where the app's colors come from. -->
