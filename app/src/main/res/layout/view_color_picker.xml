@@ -161,6 +161,7 @@
                 android:layout_width="96dp"
                 android:layout_height="wrap_content"
                 android:labelFor="@id/colorOpacity"
+                android:text="@string/style_opacity"
                 android:letterSpacing="0.08"
                 android:textAllCaps="true"
                 android:textColor="@color/textSecondary"

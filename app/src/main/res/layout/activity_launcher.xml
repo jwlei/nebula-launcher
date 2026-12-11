@@ -216,7 +216,8 @@
 
         <ImageView
             android:id="@+id/drawerIndexButtonStart"
-            style="@style/DrawerIndexButton" />
+            style="@style/DrawerIndexButton"
+            android:contentDescription="@string/action_index_search" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
@@ -239,7 +240,8 @@
 
         <ImageView
             android:id="@+id/drawerIndexButtonEnd"
-            style="@style/DrawerIndexButton" />
+            style="@style/DrawerIndexButton"
+            android:contentDescription="@string/action_index_search" />
         </LinearLayout>
 
         <!-- The private space tab's controls; DrawerController shows it

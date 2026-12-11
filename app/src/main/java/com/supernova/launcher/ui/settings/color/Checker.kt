@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.settings.color
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.ColorFilter
@@ -10,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import androidx.core.graphics.createBitmap
 import com.supernova.launcher.ui.dp
 
 // Nebula: the checkerboard that shows how see-through a colour is, under the
@@ -23,7 +23,7 @@ object Checker {
     // A paint that fills any shape with the board.
     fun paint(context: Context): Paint {
         val cell = context.dp(CELL_DP)
-        val tile = Bitmap.createBitmap(cell * 2, cell * 2, Bitmap.Config.ARGB_8888)
+        val tile = createBitmap(cell * 2, cell * 2)
         Canvas(tile).apply {
             drawColor(LIGHT)
             val dark = Paint().apply { color = DARK }
