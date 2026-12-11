@@ -402,10 +402,11 @@
 
             <!-- Nebula: the fast scroller as a letter column instead
                  (AlphabetScrollerView). Wider than the 32dp it takes touches
-                 on, for the wave that swells out over the list. -->
+                 on, for the wave that swells out over the list and the
+                 letter's circle beside it. -->
             <com.supernova.launcher.ui.AlphabetScrollerView
                 android:id="@+id/drawerAlphabetScroller"
-                android:layout_width="88dp"
+                android:layout_width="132dp"
                 android:layout_height="match_parent"
                 android:layout_gravity="end"
                 android:visibility="gone" />

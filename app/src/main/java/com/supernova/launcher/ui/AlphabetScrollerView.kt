@@ -14,12 +14,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 // Nebula: the drawer's letter column, the fast scroller's other style
-// (DrawerScrollStyle.ALPHABET). "#" and the device language's alphabet run
-// down one edge of the list, the letters the list has no apps under faded.
-// A touch anywhere on the column takes the list to the letter under the
-// finger, and sliding carries it on letter by letter; the letters near the
-// finger swell out over the list in a wave that follows it. The letter the
-// list is at stands out in the highlight colour, while it scrolls too.
+// (DrawerScrollStyle.ALPHABET). The letters the list has apps under ("#"
+// and the device language's alphabet) run down one edge of the list, on a
+// share of the screen's height, centred. A touch anywhere on the column
+// takes the list to the letter under the finger, and sliding carries it on
+// letter by letter; the letters near the finger swell out over the list in
+// a wave that follows it. The letter the list is at stands out in the
+// highlight colour, while it scrolls too. As AlphabetLook sets: hidden
+// until touched, a tick per letter, and the letter in a circle beside the
+// finger, as the scrollbar's bubble.
 class AlphabetScrollerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -44,6 +47,13 @@ class AlphabetScrollerView @JvmOverloads constructor(
             invalidate()
         }
 
+    var look = AlphabetLook()
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     private val density = resources.displayMetrics.density
     // The strip along the edge that takes a touch, and the letters' centre
     // line in from the edge.
@@ -52,18 +62,25 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // How far out over the list the letter under the finger rides.
     private val waveShift = WAVE_SHIFT_DP * density
     private val maxTextSize = TEXT_SP * resources.displayMetrics.scaledDensity
+    private val bubbleOffset = BUBBLE_OFFSET_DP * density
+    private val bubbleRadius = BUBBLE_RADIUS_DP * density
 
     private val letterPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign = Paint.Align.CENTER }
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.DEFAULT_BOLD
     }
+    private val bubblePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val bubbleTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textAlign = Paint.Align.CENTER
+        typeface = Typeface.DEFAULT_BOLD
+        textSize = BUBBLE_TEXT_SP * resources.displayMetrics.scaledDensity
+    }
 
     private var list: RecyclerView? = null
     private var sectionList: List<FastScrollMath.Section> = emptyList()
     private var letters: List<String> = emptyList()
     private var targets = IntArray(0)
-    private var present = BooleanArray(0)
 
     // The letter the list is at, and while a finger is on the column, its
     // place there (in letters) and the letter under it.
@@ -91,9 +108,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
         )
     }
 
-    fun setColors(letter: Int, highlight: Int) {
+    fun setColors(letter: Int, highlight: Int, bubbleText: Int) {
         letterPaint.color = letter
         highlightPaint.color = highlight
+        bubblePaint.color = highlight
+        bubbleTextPaint.color = bubbleText
         invalidate()
     }
 
@@ -105,7 +124,6 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val labels = now.map { it.label }
         letters = AlphabetMath.letters(LabelSections.alphabet(), labels)
         targets = AlphabetMath.targets(letters, labels)
-        present = BooleanArray(letters.size) { letters[it] in labels }
         followList()
         invalidate()
     }
@@ -121,14 +139,22 @@ class AlphabetScrollerView @JvmOverloads constructor(
         }
     }
 
-    private val columnTop: Float get() = paddingTop.toFloat()
-    private val columnBottom: Float get() = (height - paddingBottom).toFloat()
+    // The column: a share of the screen's height, centred on the track.
+    private val column: FloatArray
+        get() = AlphabetMath.column(
+            paddingTop.toFloat(), (height - paddingBottom).toFloat(),
+            resources.displayMetrics.heightPixels.toFloat(), look.heightFraction
+        )
     private val centreX: Float get() = if (onLeft) edgeInset else width - edgeInset
 
     override fun onDraw(canvas: Canvas) {
         val count = letters.size
-        if (count == 0 || columnBottom <= columnTop) return
-        val step = (columnBottom - columnTop) / count
+        val (top, bottom) = column
+        if (count == 0 || bottom <= top) return
+        // Hidden at rest, the column comes in with the wave.
+        val alpha = ((if (look.hideAtRest) swell else 1f) * OPAQUE).toInt()
+        if (alpha == 0) return
+        val step = (bottom - top) / count
         val size = minOf(maxTextSize, step * TEXT_OF_STEP)
         val toward = if (onLeft) 1f else -1f
         val lit = if (touching) touched else current
@@ -136,13 +162,21 @@ class AlphabetScrollerView @JvmOverloads constructor(
             val rise = swell * AlphabetMath.wave(index + HALF - finger)
             val paint = if (index == lit) highlightPaint else letterPaint
             paint.textSize = size * (1f + rise * WAVE_GROWTH)
-            paint.alpha = if (index == lit || present[index]) OPAQUE else FADED
+            paint.alpha = alpha
             val x = centreX + toward * rise * waveShift
-            val y = columnTop + step * (index + HALF) - (paint.ascent() + paint.descent()) * HALF
+            val y = top + step * (index + HALF) - (paint.ascent() + paint.descent()) * HALF
             canvas.drawText(letters[index], x, y, paint)
         }
-        letterPaint.alpha = OPAQUE
-        highlightPaint.alpha = OPAQUE
+        if (look.bubble && lit >= 0 && swell > 0f) {
+            // The letter in a circle out beside the finger, kept on the column.
+            val x = centreX + toward * bubbleOffset
+            val y = (top + finger * step).coerceIn(top + bubbleRadius, (bottom - bubbleRadius).coerceAtLeast(top))
+            bubblePaint.alpha = (swell * OPAQUE).toInt()
+            bubbleTextPaint.alpha = bubblePaint.alpha
+            canvas.drawCircle(x, y, bubbleRadius, bubblePaint)
+            val baseline = y - (bubbleTextPaint.ascent() + bubbleTextPaint.descent()) * HALF
+            canvas.drawText(letters[lit], x, baseline, bubbleTextPaint)
+        }
     }
 
     @Suppress("ClickableViewAccessibility")
@@ -175,12 +209,13 @@ class AlphabetScrollerView @JvmOverloads constructor(
     }
 
     private fun slideTo(y: Float) {
-        finger = AlphabetMath.position(y, columnTop, columnBottom, letters.size)
+        val (top, bottom) = column
+        finger = AlphabetMath.position(y, top, bottom, letters.size)
         val index = finger.toInt()
         invalidate()
         if (index == touched) return
         touched = index
-        performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        if (look.haptics) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return
         list?.jumpToRowOf(section.position)
     }
@@ -213,14 +248,17 @@ class AlphabetScrollerView @JvmOverloads constructor(
         const val STRIP_DP = 32f
         const val EDGE_DP = 14f
         const val WAVE_SHIFT_DP = 40f
-        const val TEXT_SP = 11f
+        const val TEXT_SP = 14f
+        // The circle's centre out from the letters, its size and its letter.
+        const val BUBBLE_OFFSET_DP = 84f
+        const val BUBBLE_RADIUS_DP = 26f
+        const val BUBBLE_TEXT_SP = 26f
         // A letter's height as a share of its slot, so a short column's
         // letters don't touch.
         const val TEXT_OF_STEP = 0.8f
         // How much bigger the letter under the finger grows.
         const val WAVE_GROWTH = 1.2f
         const val OPAQUE = 255
-        const val FADED = 90
         const val SWELL_MS = 180L
         const val HALF = 0.5f
     }
@@ -238,3 +276,18 @@ private fun RecyclerView.jumpToRowOf(position: Int) {
     }
 }
 
+// Nebula: how the letter column looks and acts (the drawer's settings).
+data class AlphabetLook(
+    // The column's height, as a share of the screen's.
+    val heightFraction: Float = DEFAULT_HEIGHT,
+    // Hidden until a finger is on it.
+    val hideAtRest: Boolean = false,
+    // A tick as the finger reaches each letter.
+    val haptics: Boolean = true,
+    // The letter in a circle out beside the finger.
+    val bubble: Boolean = false
+) {
+    private companion object {
+        const val DEFAULT_HEIGHT = 0.6f
+    }
+}

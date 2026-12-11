@@ -1474,7 +1474,14 @@ class SettingsPreviewView @JvmOverloads constructor(
                     com.supernova.launcher.ui.FastScrollMath.Section(letter, index)
                 }
                 sections = { all }
-                setColors(LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent)
+                setColors(
+                    LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
+                    context.getColor(R.color.onAccent)
+                )
+                look = com.supernova.launcher.ui.AlphabetLook(
+                    heightFraction = prefs.drawerAlphabetHeight / PERCENT_SHARE,
+                    hideAtRest = prefs.drawerAlphabetAutoHide
+                )
                 refresh()
             }
             column.layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge)
@@ -1921,6 +1928,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
         const val FAST_SCROLL_PAD_DP = 12
+        const val PERCENT_SHARE = 100f
         // The stand-in notification picture a Dynamic badge shows here, and
         // the count a Numeric one does.
         const val SAMPLE_FACE_PX = 96

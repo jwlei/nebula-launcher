@@ -557,6 +557,10 @@
     <string name="side_right">Right</string>
     <string name="side_left">Left</string>
     <string name="drawer_alphabet_color">Letter color</string>
+    <string name="drawer_alphabet_height">Alphabet list height</string>
+    <string name="drawer_alphabet_auto_hide">Hide letters until scrolling</string>
+    <string name="drawer_alphabet_haptic">Vibrate on each letter</string>
+    <string name="drawer_alphabet_bubble">Letter in a circle beside the finger</string>
     <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">Isolate tabs</string>
     <string name="drawer_isolate_tabs_summary">Prevent changing tabs when swiping sideways</string>

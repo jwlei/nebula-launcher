@@ -1049,6 +1049,30 @@ object SettingsCatalogue {
                             it.drawerScrollStyle != com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET
                         )
                 }.nested(),
+                SettingItem.Slider(
+                    R.string.drawer_alphabet_height,
+                    min = Pref.ALPHABET_HEIGHT_MIN, max = Pref.ALPHABET_HEIGHT_MAX,
+                    step = 5,
+                    get = { it.drawerAlphabetHeight },
+                    set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
+                ).hiddenWhen(alphabetHidden).nested(),
+                SettingItem.Toggle(
+                    R.string.drawer_alphabet_auto_hide,
+                    get = { it.drawerAlphabetAutoHide },
+                    set = { viewModel.set(Pref.drawerAlphabetAutoHide, it) }
+                ).hiddenWhen(alphabetHidden).nested(),
+                SettingItem.Toggle(
+                    R.string.drawer_alphabet_haptic,
+                    get = { it.drawerAlphabetHaptic },
+                    set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
+                ).hiddenWhen(alphabetHidden).nested(),
+                SettingItem.Toggle(
+                    R.string.drawer_alphabet_bubble,
+                    get = { it.drawerAlphabetBubble },
+                    set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
+                ).hiddenWhen(alphabetHidden).nested(),
                 rows.choice(
                     R.string.drawer_scroll_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
                     { it.drawerScrollSide }, { EnumLabels.of(it) }
@@ -2438,6 +2462,16 @@ private fun needsOff(@StringRes setting: Int, set: Boolean, @StringRes page: Int
 
 private fun dependsOn(@StringRes setting: Int, unmet: Boolean) =
     SettingItem.HiddenBy(setting, SettingItem.HiddenBy.Needs.OTHER).takeIf { unmet }
+
+// Nebula: the letter column's own rows, there only with that style.
+private val alphabetHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
+    dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+        ?: needsOn(R.string.drawer_fast_scroller, !prefs.drawerFastScroller)
+        ?: dependsOn(
+            R.string.drawer_scroll_style,
+            prefs.drawerScrollStyle != com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET
+        )
+}
 
 // A bar's own rows grey out while its placement is None, and a tap on one
 // leads to Placement (#323).

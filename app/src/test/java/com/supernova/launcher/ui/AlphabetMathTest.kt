@@ -10,13 +10,13 @@ class AlphabetMathTest {
     private val alphabet = listOf("A", "B", "C", "D")
 
     @Test
-    fun `numbers come first, then the alphabet, then letters only the list has`() {
-        assertEquals(listOf("#", "A", "B", "C", "D", "Ж"), AlphabetMath.letters(alphabet, listOf("#", "B", "Ж")))
+    fun `only letters with apps show, numbers first, then the alphabet, then other scripts`() {
+        assertEquals(listOf("#", "B", "Ж"), AlphabetMath.letters(alphabet, listOf("#", "B", "Ж")))
     }
 
     @Test
     fun `a list sorted Z to A turns the column upside down`() {
-        assertEquals(listOf("D", "C", "B", "A", "#"), AlphabetMath.letters(alphabet, listOf("D", "A")))
+        assertEquals(listOf("D", "B", "A"), AlphabetMath.letters(alphabet, listOf("D", "B", "A")))
     }
 
     @Test
@@ -33,6 +33,14 @@ class AlphabetMathTest {
         assertEquals(2.5f, AlphabetMath.position(25f, 0f, 50f, 5), 0.001f)
         assertEquals(0f, AlphabetMath.position(-10f, 0f, 50f, 5), 0.001f)
         assertTrue(AlphabetMath.position(80f, 0f, 50f, 5) < 5f)
+    }
+
+    @Test
+    fun `the column is a share of the screen, centred, and never past the track`() {
+        // 60% of a 1000 screen on a 100..900 track: 600 high, centred.
+        assertArrayEquals(floatArrayOf(200f, 800f), AlphabetMath.column(100f, 900f, 1000f, 0.6f), 0.001f)
+        // Taller than the track: the track.
+        assertArrayEquals(floatArrayOf(100f, 900f), AlphabetMath.column(100f, 900f, 1000f, 1f), 0.001f)
     }
 
     @Test

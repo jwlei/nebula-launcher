@@ -914,6 +914,11 @@ class DrawerController(
         // page cut in pageRows both measure inside it).
         val prefs = viewModel.state.value.prefs
         val sidePad = context.dp(prefs.drawerPaddingH)
+        // Nebula: room for the letter column on its side, so the icons
+        // don't sit under the letters.
+        val letterRoom = alphabetRoomPx(prefs)
+        val roomLeft = if (prefs.drawerScrollSide == DrawerScrollSide.LEFT) letterRoom else 0
+        val roomRight = letterRoom - roomLeft
         val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
         val sheet = binding.drawerSheet
         // With nothing above it, the list runs up under the status bar and
@@ -937,9 +942,9 @@ class DrawerController(
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         binding.drawerRecycler.setPadding(
-            sidePad,
+            sidePad + roomLeft,
             topPad + listTopInset,
-            sidePad,
+            sidePad + roomRight,
             context.dp(18) + listInset + bottomPad
         )
         // A page doesn't scroll, so the paged style keeps its pages where the
@@ -2742,6 +2747,8 @@ class DrawerController(
             prefs.drawerIndexButton,
             prefs.drawerScrubberColor,
             prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
+            prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
+            prefs.drawerAlphabetBubble, prefs.drawerFastScroller,
             prefs.drawerActionButtons, prefs.drawerTransition,
             prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
             // The scrubber's visibility and direction follow the sort.
@@ -3002,7 +3009,14 @@ class DrawerController(
         // the list is at in the scroller's.
         binding.drawerAlphabetScroller.setColors(
             letter = LabelStyler.parseColor(prefs.drawerAlphabetColor, resolvedDrawer.text),
-            highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent)
+            highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
+            bubbleText = context.getColor(R.color.onAccent)
+        )
+        binding.drawerAlphabetScroller.look = AlphabetLook(
+            heightFraction = prefs.drawerAlphabetHeight / PERCENT,
+            hideAtRest = prefs.drawerAlphabetAutoHide,
+            haptics = prefs.drawerAlphabetHaptic,
+            bubble = prefs.drawerAlphabetBubble
         )
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
         (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
@@ -3081,7 +3095,7 @@ class DrawerController(
     // edges, unless `padded` is false: the column count is taken without
     // it, so padding pulls the columns in rather than dropping one.
     private fun gridWidthPx(padded: Boolean = true): Int {
-        val sides = if (padded) 2 * sidePaddingPx() else 0
+        val sides = if (padded) 2 * sidePaddingPx() + alphabetRoomPx(viewModel.state.value.prefs) else 0
         val laidOut = binding.drawerSheet.width - binding.drawerSheet.paddingLeft -
             binding.drawerSheet.paddingRight
         if (laidOut > 0) return (laidOut - sides).coerceAtLeast(1)
@@ -3090,6 +3104,14 @@ class DrawerController(
     }
 
     private fun sidePaddingPx(): Int = context.dp(viewModel.state.value.prefs.drawerPaddingH)
+
+    // Nebula: the letter column's room beside the list, while it shows at
+    // rest; none when it hides until touched, or isn't there.
+    private fun alphabetRoomPx(prefs: LauncherPrefs): Int {
+        val shown = prefs.drawerFastScroller && prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
+            !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
+        return if (shown) context.dp(ALPHABET_ROOM_DP) else 0
+    }
 
     // Columns for the current window. Landscape has a grid of its own, as
     // the reference does (#472): a landscape count set there is used as it
@@ -3541,6 +3563,9 @@ class DrawerController(
         const val TAB_HURRY_MS = 80L
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
+        // The letter column's room beside the list, and a percent as a share.
+        const val ALPHABET_ROOM_DP = 26
+        const val PERCENT = 100f
         // The Bubble tab type's pill: fully round, 6dp inside the bar's
         // height at top and bottom.
         const val TAB_BUBBLE_RADIUS_DP = 100f

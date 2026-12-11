@@ -321,6 +321,12 @@ data class LauncherPrefs(
     val drawerScrollStyle: DrawerScrollStyle = DrawerScrollStyle.SCROLLBAR,
     val drawerScrollSide: DrawerScrollSide = DrawerScrollSide.RIGHT,
     val drawerAlphabetColor: String = "",
+    // Nebula: the letter column's height (percent of the screen), hidden
+    // until touched, a tick per letter, and the letter in a circle beside it.
+    val drawerAlphabetHeight: Int = 60,
+    val drawerAlphabetAutoHide: Boolean = false,
+    val drawerAlphabetHaptic: Boolean = true,
+    val drawerAlphabetBubble: Boolean = false,
     // The buttons inside the drawer search field (comma-joined
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.

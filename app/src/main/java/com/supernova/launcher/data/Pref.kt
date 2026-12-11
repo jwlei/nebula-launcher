@@ -132,6 +132,9 @@ object Pref {
     // Nebula: padding below 0 draws a background in closer to what it holds
     // (dock, folders), down to none at all.
     const val PADDING_MIN = -16
+    // The drawer's letter column, as a share of the screen's height.
+    const val ALPHABET_HEIGHT_MIN = 30
+    const val ALPHABET_HEIGHT_MAX = 100
     private const val DOCK_MARGIN_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_RADIUS_MAX = 32
@@ -251,6 +254,10 @@ object Pref {
     val drawerScrollStyle = choice("drawer_scroll_style", DrawerScrollStyle.entries)
     val drawerScrollSide = choice("drawer_scroll_side", DrawerScrollSide.entries)
     val drawerAlphabetColor = text("drawer_alphabet_color")
+    val drawerAlphabetHeight = int("drawer_alphabet_height", ALPHABET_HEIGHT_MIN..ALPHABET_HEIGHT_MAX)
+    val drawerAlphabetAutoHide = bool("drawer_alphabet_auto_hide")
+    val drawerAlphabetHaptic = bool("drawer_alphabet_haptic")
+    val drawerAlphabetBubble = bool("drawer_alphabet_bubble")
     val drawerActionButtons = text("drawer_action_buttons")
     val drawerIsolateTabs = bool("drawer_isolate_tabs")
     val drawerSort = choice("drawer_sort", DrawerSort.entries)
