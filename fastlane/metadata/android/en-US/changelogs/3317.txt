@@ -1,0 +1,3 @@
+Folder margins.
+
+- Open folders have a margin at the sides and at the top and bottom: how far the card's edge sits from the icons, set apart from the gap between them

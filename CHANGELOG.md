@@ -10,6 +10,12 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.17 (2026-12-11)
+
+Folder margins.
+
+- Open folders have a margin at the sides and at the top and bottom: how far the card's edge sits from the icons, set apart from the gap between them
+
 ### 0.3.3.16 (2026-12-11)
 
 Each surface's look in one place.

@@ -42,7 +42,8 @@ no tracking and no internet access.
 - **Dock shape and borders.** A pill-shaped dock at a distance you set from
   the screen's edges, borders Off, Thin or Thick, and a dock border along
   some sides only.
-- **Folder padding**, down to below 0, and Nebula's own icon.
+- **Folder padding and margins**: the gap between icons, down to below 0,
+  and how far the card's edge sits from them; and Nebula's own icon.
 
 See [CHANGELOG.md](CHANGELOG.md) for every release.
 
