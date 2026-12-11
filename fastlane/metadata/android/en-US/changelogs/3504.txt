@@ -1,0 +1,3 @@
+The Lock layout button is back in edit mode.
+
+- Edit mode has its Lock layout button again, beside Wallpapers and Settings; once locked, the padlock in the sheet unlocks
