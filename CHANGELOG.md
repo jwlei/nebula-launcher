@@ -1,0 +1,104 @@
+# Changelog
+
+What changed in each Nebula release, newest first. Releases are grouped
+by the Supernova version they are built on (0.x.x); each Nebula release on
+it (0.x.x.y) is listed inside its group. The app's Settings > About >
+What's new shows the same group for the version installed, from
+`fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`.
+
+## Unreleased
+
+## 0.3.3 (built on Supernova v0.3.3)
+
+### 0.3.3.10 (2026-12-11)
+
+A live preview for the Blur panel, and an accent that follows the system.
+
+- The Blur panel's settings look like the Style sheet, with a live sample of the panel on your wallpaper
+- The accent picker has a Follow system colour switch (Android 12 and up)
+- Search by index or Open drawer from a shortcut outside the home screen opens straight in the drawer, without the home screen flashing
+- What's new shows every change for your Supernova version
+
+### 0.3.3.9 (2026-12-11)
+
+Any accent colour, and a Blur panel widget.
+
+- The accent can be any colour, picked in the colour picker, with System and the fixed accents as presets
+- The Custom palette's colour is picked there too
+- New Blur panel widget: blurred wallpaper to set behind other widgets, with its own tint, opacity, blur, corners and margins
+- The privacy policy now covers Nebula
+
+### 0.3.3.8 (2026-12-11)
+
+A new colour picker, and opacity, blur and borders for every surface.
+
+- Pick colours on a square with hue and opacity bars, or from your wallpaper's and theme's colours; copy and paste hex
+- Every surface has an opacity and a blur
+- Borders for the dock, folders and the popup menu
+- Accent can follow your system's Material You colour
+- A Search by index button beside the drawer's tabs
+- Folder padding spaces the icons
+
+### 0.3.3.7 (2026-12-10)
+
+Sharper blur, kept up to date with your wallpaper.
+
+- Blur shows only your wallpaper: no icons, clock or bars in it
+- Light blur stays smooth, and the sliders move by 1%
+- A new wallpaper brings a notification that updates the blur
+- Previews show the wallpaper round the sample, with a link to take its picture
+- Search by index shows apps as the drawer does, long press included
+
+### 0.3.3.6 (2026-12-10)
+
+Blur where you set everything else.
+
+- Background blur sliders on the Home, Dock, Folders, Search bar and Feed pages, under the opacity, live in the preview
+- The Style sheet has a Blur bar, and shows its sample on your wallpaper
+- The folder preview shows your wallpaper and two full rows
+
+### 0.3.3.5 (2026-12-10)
+
+Blur, a new icon and folder padding.
+
+- Blur behind the dock, folders, drawer, menus, search bar and feed cards (Style > Blur; needs the accessibility service)
+- A new Nebula icon, and action icons to match
+- Folders get horizontal and vertical padding
+- Search by index has buttons back to the app drawer and to the letters
+
+### 0.3.3.4 (2026-12-10)
+
+Launcher action icons in Nebula's colours.
+
+- Action icons are violet and pink on night blue, to match Nebula's icon
+- The widget picker's Nebula row shows Nebula's icon
+
+### 0.3.3.3 (2026-12-10)
+
+Search by index moves into the app drawer, and quick tab swipes run smooth.
+
+- Search by index opens in the app drawer, in place of its list, not over the home screen's icons
+- Back goes from a letter to its tiles, then closes the drawer; typing switches to search
+- Quick drawer tab swipes in a row no longer jitter: the next swipe takes over as the last one finishes
+
+### 0.3.3.2 (2026-12-10)
+
+Search by index, and every Nebula action as an app shortcut.
+
+- Search by index: a tile for each first letter your apps start with; tap one to see that letter's apps. Set it on a gesture, the home button or a home-screen action icon, or open it from the long-press menu on Nebula's icon
+- Every Nebula action (search, search by index, drawer, feed, notifications, home page, desktop previews) is an app shortcut that gesture apps, Tasker and other launchers can list
+- In the drawer, a tap or swipe right after switching tabs is no longer ignored for a moment
+
+### 0.3.3.1 (2026-12-10)
+
+Nebula's own icon.
+
+- A spiral round a red core, on the home screen, for Nebula Settings in the drawer, as a themed icon and on the welcome page
+
+### 0.3.3 (2026-12-10)
+
+First Nebula release: a fork of Supernova v0.3.3 that installs beside the official app (`com.jwlei.nebula`).
+
+- Launcher actions other apps can open (`com.jwlei.nebula.action.*`)
+- A Search shortcut on the icon, and a Nebula actions shortcut picker
+- Nebula starts empty: export a backup in Supernova and import it here

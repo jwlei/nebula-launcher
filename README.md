@@ -16,7 +16,26 @@ no tracking and no internet access.
   the default page or desktop previews through intent actions
   (`com.jwlei.nebula.action.*`). A long press on the Nebula icon has a
   Search shortcut, and a "Nebula actions" picker makes home-screen shortcuts
-  for each action.
+  for each action. Opened from another app, the drawer actions come up
+  straight in the drawer.
+- **Search by index.** A tile for each first letter your apps start with,
+  in the app drawer; on a gesture, the home button, a home-screen action
+  icon, a button beside the drawer's tabs, or the long press on Nebula's
+  icon.
+- **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
+  search bars and feed cards, each at its own strength, kept up to date
+  when the wallpaper changes (needs the accessibility service).
+- **Opacity, blur and borders for every surface**, on its own settings
+  page and in the Style sheet, with a live preview on your wallpaper.
+- **A new colour picker** for every colour, the accent included: a
+  saturation square with hue and opacity bars, a hex field to copy and
+  paste, and a palette of your wallpaper's and theme's colours. The accent
+  can be any colour, or follow the system's.
+- **Blur panel widget.** A blank panel of blurred wallpaper to set behind
+  other widgets, with its own tint, opacity, blur, corners and margins.
+- **Folder padding**, and Nebula's own icon.
+
+See [CHANGELOG.md](CHANGELOG.md) for every release.
 
 Everything else comes from Supernova: see its
 [README](https://github.com/tanujnotes/Supernova#readme) for the features.

@@ -1,0 +1,6 @@
+A live preview for the Blur panel, and an accent that follows the system.
+
+- The Blur panel's settings look like the Style sheet, with a live sample of the panel on your wallpaper
+- The accent picker has a Follow system colour switch (Android 12 and up)
+- Search by index or Open drawer from a shortcut outside the home screen opens straight in the drawer, without the home screen flashing
+- What's new shows every change for your Supernova version

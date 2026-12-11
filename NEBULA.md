@@ -16,7 +16,11 @@ conflict on the next merge.
 | Nebula's colours on the launcher action tiles and the placeholder app icon | `drawable/ic_action_*.xml`, `drawable/ic_supernova.xml`, written by `nebula/recolor-icons.ps1` |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
 | Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity` |
-| Blur behind surfaces: a screenshot of the wallpaper (launcher hidden) through the accessibility service, blurred and drawn under each surface at its own strength | `ui/backdrop/` (`Backdrop`, `BackdropDrawable`, `BackdropStrength`, `BackdropCapture`, `BackdropStore`, `BoxBlur`); prefs `homeBgBlur`, `dockBgBlur`, `folderBgBlur`, `popupBgBlur`, `searchBarBgBlur`, `cardsBgBlur` (the drawer keeps upstream's `drawerBgBlur`); a Background blur slider from `ui/settings/BackdropSettings.kt` on the Home, Dock, Folders, Search bar and Feed pages, and the Style sheet's Blur bar, sample on the wallpaper and settings colour from `ui/settings/StyleSheetBackdrop.kt` (three lines in `StylePickerSheet`); one `Backdrop.apply` line where home, dock, folder card, menus and feed cards set their background; `SearchBarView`'s pill is a `BackdropDrawable`; the previews' blur in `SettingsPreviewView` (`blurred`, `tickBlurs`); `canTakeScreenshot` and Nebula's own consent strings in `accessibility_service_config.xml` and `PermissionPrompts` |
+| Blur behind surfaces: a screenshot of the wallpaper (launcher hidden) through the accessibility service, blurred and drawn under each surface at its own strength | `ui/backdrop/` (`Backdrop`, `BackdropDrawable`, `BackdropStrength`, `BackdropCapture`, `BackdropStore`, `BoxBlur`); prefs `homeBgBlur`, `dockBgBlur`, `folderBgBlur`, `popupBgBlur`, `searchBarBgBlur`, `cardsBgBlur` (the drawer keeps upstream's `drawerBgBlur`); a Background blur slider from `ui/settings/BackdropSettings.kt` on the Home, Dock, Folders, Search bar and Feed pages, and the Style sheet's Blur bar, sample on the wallpaper and settings colour from `ui/settings/StyleSheetBackdrop.kt` and `ui/settings/StyleStage.kt` (three lines in `StylePickerSheet`); one `Backdrop.apply` line where home, dock, folder card, menus and feed cards set their background; `SearchBarView`'s pill is a `BackdropDrawable`; the previews' blur in `SettingsPreviewView` (`blurred`, `tickBlurs`); `canTakeScreenshot` and Nebula's own consent strings in `accessibility_service_config.xml` and `PermissionPrompts` |
+| Any accent colour, or the system's: `AccentColor.CUSTOM` with pref `accentCustom`, laid on through `ThemeOverlay.Supernova.Custom` | `ui/theme/AccentTheme.kt` (every screen applies its accent through it), the accent row in `SettingsCatalogue` opening `ui/settings/SolidColorSheet.kt` |
+| The colour picker (saturation square, hue and opacity bars, hex, palette) | `ui/settings/color/`, used by `ColorSheet`, `StylePickerSheet`, `SolidColorSheet` and the Blur panel |
+| Blur panel widget: Nebula's own widget provider, drawn by Nebula's host view; panels lie under other items and never block them | `widget/BlurPanel*.kt`, `widget/BlurPanels.kt` (looks by widget id, in their own shared prefs), `res/xml/blur_panel_info.xml`, `data/BlurPanelItems.kt`; one line each in `SupernovaWidgetHost`, `WidgetController`, `WorkspacePagerAdapter`, `WorkspaceGeometry`, `Backdrop.wanted` and `WidgetPickerGroups` |
+| What's new grouped by Supernova version | `ui/settings/ReleaseNotes.kt`, read from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` |
 | Folder padding, as the drawer's | prefs `folderPaddingH`/`folderPaddingV`, `FolderPopup.extraPaddingDp` (set before `show`), two sliders in the Folders settings and their line in `detekt-baseline.xml` |
 | Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
@@ -95,9 +99,19 @@ next upstream version, is higher than the last. Raise `revision` for a second
 release on the same upstream version; a sync sets it back to 0.
 (Nebula 0.3.3, the first release, came out as versionCode 33.)
 
-1. On `main`: `./gradlew --no-daemon :app:assembleRelease`. The release key
+1. Update the documents, in the release's own commit:
+   - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
+     release's notes, which the APK carries. Settings > About > What's new
+     lists every release on the installed Supernova version together
+     (`ReleaseNotes`), so each file holds only its own release's changes.
+   - `CHANGELOG.md`: the release under its Supernova version's heading
+     (0.x.x), with the date, its "Unreleased" lines moved into it.
+   - `README.md` ("What Nebula adds") for a feature people should know of.
+   - This file's "What differs from Supernova" for any new file or hook.
+   - `PRIVACY.md` when the release reads, stores or asks for anything new.
+2. On `main`: `./gradlew --no-daemon :app:assembleRelease`. The release key
    is read from `local/keystore.properties` (not in git).
-2. Tag `nebula-v<version>`, push the tag, and attach
+3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
    "Nebula <version>" as `nebula-<version>.apk`.
 
