@@ -20,7 +20,6 @@
     <color name="settingsNav">@color/settingsCard</color>
     <color name="settingsPillBg">#1AFFFFFF</color>
     <!-- Hairlines on the settings cards: row dividers, tile outlines. -->
-    <color name="settingsDivider">#2A2C33</color>
     <color name="settingsBox">#8CFFFFFF</color>
     <color name="settingsStepBg">#1AFFFFFF</color>
     <color name="settingsPickerTile">#0FFFFFFF</color>

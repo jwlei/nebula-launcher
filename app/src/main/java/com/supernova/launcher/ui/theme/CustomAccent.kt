@@ -34,18 +34,19 @@ object CustomAccent {
 
     // The settings pages' own text colours (settingsText, its muted
     // settingsTextSecondary, hairlines and washes) for a styled Text, else the
-    // theme's. Always written: an override outlives the activity's recreate,
-    // so going back to Default has to put the theme's colours back. Dialogs
+    // Settings colors' (Nebula: SettingsColors, in place of the theme's).
+    // Always written: an override outlives the activity's recreate, so going
+    // back to Default has to put the base colours back. Dialogs
     // and sheets keep textPrimary: the Settings Background doesn't reach them.
-    fun textColors(context: Context, text: Int?): Map<Int, Int> {
+    fun textColors(context: Context, text: Int?, scheme: SettingsColors.Scheme): Map<Int, Int> {
         fun tint(alpha: Int, fallback: Int) =
-            if (text == null) context.getColor(fallback) else (alpha shl ALPHA_SHIFT) or (text and RGB)
+            if (text == null) fallback else (alpha shl ALPHA_SHIFT) or (text and RGB)
         return mapOf(
-            R.color.settingsText to (text ?: context.getColor(R.color.textPrimary)),
-            R.color.settingsTextSecondary to tint(SECONDARY_ALPHA, R.color.textSecondary),
-            R.color.settingsPageDivider to tint(DIVIDER_ALPHA, R.color.settingsDivider),
-            R.color.settingsPageStepBg to tint(WASH_ALPHA, R.color.settingsStepBg),
-            R.color.settingsPageHighlight to tint(WASH_ALPHA, R.color.rippleHighlight)
+            R.color.settingsText to (text ?: scheme.ink),
+            R.color.settingsTextSecondary to tint(SECONDARY_ALPHA, scheme.inkSecondary),
+            R.color.settingsPageDivider to tint(DIVIDER_ALPHA, scheme.divider),
+            R.color.settingsPageStepBg to tint(WASH_ALPHA, context.getColor(R.color.settingsStepBg)),
+            R.color.settingsPageHighlight to tint(WASH_ALPHA, context.getColor(R.color.rippleHighlight))
         )
     }
 

@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Nebula: the settings pages' own palette, apart from the launcher's
-         surfaces: the page, the cards on it, and their text. values-night
-         has the dark one. The Settings style's colours still go over these. -->
-    <color name="settingsPage">#F2F1F6</color>
-    <color name="settingsCard">#FFFFFF</color>
-    <color name="settingsInk">#1B1B20</color>
-    <color name="settingsInkSecondary">#5F6068</color>
+         surfaces: the page, the cards on it, their text and hairlines.
+         values-night has the dark one. The Base colours are Nebula's and
+         never change; the others start as them, and Settings colors
+         (SettingsColors) rewrites them at runtime with Material You's or a
+         picked colour's tones. The Settings style's colours still go over. -->
+    <color name="settingsBasePage">#F2F1F6</color>
+    <color name="settingsBaseCard">#FFFFFF</color>
+    <color name="settingsBaseInk">#1B1B20</color>
+    <color name="settingsBaseInkSecondary">#5F6068</color>
+    <color name="settingsBaseDivider">#E7E6EE</color>
+    <color name="settingsPage">@color/settingsBasePage</color>
+    <color name="settingsCard">@color/settingsBaseCard</color>
+    <color name="settingsInk">@color/settingsBaseInk</color>
+    <color name="settingsInkSecondary">@color/settingsBaseInkSecondary</color>
 </resources>

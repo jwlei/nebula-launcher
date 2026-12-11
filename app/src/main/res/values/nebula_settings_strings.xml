@@ -42,4 +42,7 @@
     <string name="border_thickness">Thickness</string>
     <string name="settings_scheme">Settings theme</string>
     <string name="settings_scheme_launcher">Same as the launcher</string>
+    <string name="settings_colors">Settings colors</string>
+    <string name="settings_colors_material">Material You</string>
+    <string name="settings_colors_follow">Follow Material You</string>
 </resources>

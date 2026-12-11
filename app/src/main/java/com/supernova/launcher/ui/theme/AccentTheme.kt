@@ -39,8 +39,11 @@ object AccentTheme {
     // Call before setContentView.
     fun applySettingsAccent(activity: Activity, prefs: LauncherPrefs): Int {
         val custom = CustomAccent.settingsAccent(activity, prefs) ?: customAccent(prefs)
-        // The Settings style's Text rides the same override (#281).
-        val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
+        // The Settings style's Text rides the same override (#281), as do
+        // Nebula's Settings colors (SettingsColors).
+        val scheme = SettingsColors.scheme(activity, prefs)
+        val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs), scheme) +
+            SettingsColors.resources(scheme)
         if (custom == null) {
             overrideColors(activity, text)
             ThemeEngine.applyAccent(activity, prefs.accentColor)

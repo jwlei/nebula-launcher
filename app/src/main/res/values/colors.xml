@@ -55,7 +55,7 @@
     <color name="settingsNav">@color/settingsCard</color>
     <color name="settingsPillBg">#14000000</color>
     <!-- Hairlines on the settings cards: row dividers, tile outlines. -->
-    <color name="settingsDivider">#E7E6EE</color>
+    <color name="settingsDivider">@color/settingsBaseDivider</color>
     <!-- The light circle behind a stepper's minus and plus. -->
     <!-- An unchecked checkbox's outline. -->
     <color name="settingsBox">#8A9099</color>

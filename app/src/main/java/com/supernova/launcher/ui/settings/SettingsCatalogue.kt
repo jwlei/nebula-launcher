@@ -2494,6 +2494,7 @@ object SettingsCatalogue {
                 R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
                 { it.settingsScheme }, { it.label }
             ) { viewModel.set(Pref.settingsScheme, it) },
+            SettingsColorsRow.row(context, viewModel, actions.pickSolidColor),
             SettingItem.Row(
                 R.string.theme_schedule_times,
                 subtitle = {

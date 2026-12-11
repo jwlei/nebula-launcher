@@ -489,6 +489,10 @@ data class LauncherPrefs(
     // Nebula: Settings light or dark (SettingsScheme); as the launcher by default.
     val settingsScheme: com.supernova.launcher.ui.theme.SettingsScheme =
         com.supernova.launcher.ui.theme.SettingsScheme.LAUNCHER,
+    // Nebula: Settings' colours, Nebula's own by default, and Custom's colour.
+    val settingsColors: com.supernova.launcher.ui.theme.SettingsColors =
+        com.supernova.launcher.ui.theme.SettingsColors.DEFAULT,
+    val settingsColorsSeed: String = "",
     // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
     // past midnight (defaults: 19:00-07:00).
     val themeScheduleStart: Int = 1140,

@@ -343,6 +343,9 @@ object Pref {
     val themeMode = choice("theme_mode", ThemeMode.entries)
     // Nebula: Settings light or dark, apart from the launcher if wanted.
     val settingsScheme = choice("settings_scheme", com.supernova.launcher.ui.theme.SettingsScheme.entries)
+    // Nebula: Settings' colours (SettingsColors) and Custom's colour.
+    val settingsColors = choice("settings_colors", com.supernova.launcher.ui.theme.SettingsColors.entries)
+    val settingsColorsSeed = text("settings_colors_seed")
     val themeScheduleStart = int("theme_schedule_start", 0..DAY_LAST_MINUTE)
     val themeScheduleEnd = int("theme_schedule_end", 0..DAY_LAST_MINUTE)
     val accentColor = choice("accent_color", AccentColor.entries)

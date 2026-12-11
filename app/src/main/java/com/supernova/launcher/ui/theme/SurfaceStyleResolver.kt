@@ -49,6 +49,8 @@ object Styles {
         val seed: String,
         val night: Boolean,
         val ownNight: Boolean,
+        // Nebula: Settings colors and Custom's colour (SettingsColors).
+        val settingsColors: String,
         val accent: String,
         val drawerBgColor: String,
         val folderBgColor: String,
@@ -115,9 +117,10 @@ object Styles {
         val night = SettingsScheme.isNight(context)
         val key = Key(
             prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-            SettingsScheme.isNight(settingsContext), AccentTheme.accentKey(prefs), prefs.drawerBgColor,
-            prefs.folderBgColor, prefs.drawerBgOpacity, prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig,
-            wallpaperGeneration, SystemColors.sample(context)
+            SettingsScheme.isNight(settingsContext), prefs.settingsColors.name + prefs.settingsColorsSeed,
+            AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
+            prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
+            SystemColors.sample(context)
         )
         cachedStyles?.let { if (key == cachedKey) return it }
 
@@ -210,10 +213,11 @@ object Styles {
                 SurfaceId.SEARCH_BAR to resolved(
                     SurfaceId.SEARCH_BAR, themeSurface, themeText, null
                 ),
-                SurfaceId.SETTINGS to resolved(
-                    SurfaceId.SETTINGS, settingsContext.getColor(R.color.settingsPage),
-                    settingsContext.getColor(R.color.settingsInk), null
-                ),
+                // Nebula: the Settings colors' own page and text, worked out
+                // here so a context without their override agrees.
+                SurfaceId.SETTINGS to SettingsColors.scheme(settingsContext, prefs).let { own ->
+                    resolved(SurfaceId.SETTINGS, own.page, own.ink, null)
+                },
                 SurfaceId.HOME to resolved(
                     SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null
                 )

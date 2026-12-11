@@ -448,6 +448,7 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.DialogDims.drawDims(theme)
         appliedAccent = AccentTheme.applySettingsAccent(this, viewModel.state.value.prefs)
         appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
+        appliedColors = colorsKey(viewModel.state.value.prefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Edge-to-edge, like the launcher window: the toolbar takes the status
@@ -857,12 +858,19 @@ class SettingsActivity : AppCompatActivity() {
         val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
             ?: AccentTheme.color(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
-        if (accent != appliedAccent || text != appliedText) {
+        if (accent != appliedAccent || text != appliedText || colorsKey(prefs) != appliedColors) {
             appliedAccent = accent
             appliedText = text
+            appliedColors = colorsKey(prefs)
             recreate()
         }
     }
+
+    // Nebula: the Settings colors the page was made with (SettingsColors);
+    // they are laid on in onCreate, so a change recreates it.
+    private var appliedColors = ""
+
+    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name + prefs.settingsColorsSeed
 
     // The SETTINGS surface falls back to the settings page colour when
     // unstyled. The pages' cards stand out from it: the settings card colour
