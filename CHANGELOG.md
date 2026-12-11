@@ -8,11 +8,15 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
-- The drawer's fast scroller can be an alphabet list: # and your language's letters down the edge, to touch and slide along, swelling out in a wave under your finger and lighting up the letter the list is at
+## 0.3.3 (built on Supernova v0.3.3)
+
+### 0.3.3.13 (2026-12-11)
+
+An alphabet list to scroll the app drawer by.
+
+- The drawer's fast scroller can be an alphabet list: touch and slide along the letters, which swell out in a wave under your finger and light up the letter the list is at
 - The fast scroller can sit on the left or the right
 - The alphabet list's letters have their own colour
-
-## 0.3.3 (built on Supernova v0.3.3)
 
 ### 0.3.3.12 (2026-12-11)
 

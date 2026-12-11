@@ -1,0 +1,5 @@
+An alphabet list to scroll the app drawer by.
+
+- The drawer's fast scroller can be an alphabet list: touch and slide along the letters, which swell out in a wave under your finger and light up the letter the list is at
+- The fast scroller can sit on the left or the right
+- The alphabet list's letters have their own colour

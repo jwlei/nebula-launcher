@@ -33,6 +33,9 @@ no tracking and no internet access.
   can be any colour, or follow the system's.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
+- **An alphabet list in the drawer.** The fast scroller as # and your
+  language's letters, on either side: slide along them and they swell out in
+  a wave, the letter the list is at lit up.
 - **Dock shape and borders.** A pill-shaped dock at a distance you set from
   the screen's edges, borders Off, Thin or Thick, and a dock border along
   some sides only.
