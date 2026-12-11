@@ -1,16 +1,18 @@
 # Privacy policy
 
-Effective 18 November 2026. Applies to the Supernova launcher app
-(`com.supernova.launcher`) wherever it is installed from: Google Play,
-F-Droid or GitHub.
+Effective 11 December 2026. Applies to the Nebula launcher app
+(`com.jwlei.nebula`), as released at
+https://github.com/jwlei/nebula-launcher. Nebula is a fork of
+[Supernova](https://github.com/tanujnotes/Supernova); this policy covers
+Nebula only.
 
 ## In short
 
-Supernova collects no data. It has no internet permission, no analytics, no
+Nebula collects no data. It has no internet permission, no analytics, no
 ads, no accounts and no tracking. Everything it reads stays on your phone,
 and nothing is sent to the developer or anyone else.
 
-## What Supernova reads locally
+## What Nebula reads locally
 
 Each of these is used only on the device, only for the feature named, and
 most are off until you turn the feature on.
@@ -21,18 +23,32 @@ most are off until you turn the feature on.
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
 | Calendar (`READ_CALENDAR`) | The feed's upcoming events card | Only when you add that card |
 | Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
-| Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture. It reads no screen content and nothing you type | Only after you agree in Supernova's dialog and switch it on in Android's settings |
+| Accessibility service | Locking the screen, opening Recent apps and opening Quick settings from a gesture, and taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
-| Post notifications | The "Test notification badge" row in Settings | Only when you tap that row |
-| Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Supernova is your home app | Granted at install |
+| Post notifications | The "Test notification badge" row in Settings, and the notice that offers to update the blur after you change your wallpaper | Only when you tap that row, or once blur is on and Android asks you to allow notifications |
+| Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Nebula is your home app | Granted at install |
+| Clipboard | Copying a colour's hex code from the colour picker, and pasting one into it | Only when you tap Copy or Paste |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 
-## What Supernova stores locally
+### The wallpaper picture for blur
 
-Your layout, settings, icons, folders, drawer groups, automatic backups and
-a crash log are kept in Supernova's private app storage on your phone.
-Uninstalling Supernova, or clearing its storage, deletes them.
+Android doesn't let a launcher read the wallpaper, so for blur behind the
+dock, folders, menus, cards, search bars and the Blur panel widget, Nebula
+takes a screenshot through its accessibility service. It hides its own
+screen for that moment, so the picture holds only your wallpaper, and paints
+over the status and navigation bars. It is taken only while blur is on,
+when you ask for it in Settings, or when you tap the new-wallpaper notice.
+It is kept, shrunk, in Nebula's private app storage, used only to draw the
+blur, and never shared or sent anywhere.
+
+## What Nebula stores locally
+
+Your layout, settings, icons, folders, drawer groups, Blur panel widget
+settings, recent colours from the colour picker, the wallpaper picture for
+blur, automatic backups and a crash log are kept in Nebula's private app
+storage on your phone. Uninstalling Nebula, or clearing its storage,
+deletes them.
 
 ## When something leaves your phone
 
@@ -44,22 +60,25 @@ Only when you do it yourself:
 - **Sharing.** Export backup and Share crash log hand a file to the app you
   choose. The crash log holds the error, the app version and the device
   model, and is sent only if you share it.
-- **Report an issue** opens a new GitHub issue in your browser with the app
-  version, Android version and device model filled in. You can edit or
+- **Report an issue** opens a new issue at
+  https://github.com/jwlei/nebula-launcher/issues in your browser, with the
+  app version, Android version and device model filled in. You can edit or
   remove these before posting.
 - **Android backup.** If Android's own backup is on, it may back up your
-  Supernova layout and settings or copy them to a new phone. Search history,
-  app usage, automatic snapshots and crash logs stay in local app storage.
+  Nebula layout and settings or copy them to a new phone. Search history,
+  app usage, automatic snapshots, the wallpaper picture and crash logs stay
+  in local app storage.
 
 ## Children
 
-Supernova is not aimed at children and collects no data from anyone.
+Nebula is not aimed at children and collects no data from anyone.
 
 ## Changes
 
-Changes to this policy are published in this file in the source repository,
-with a new effective date. Its history is public.
+Changes to this policy are published in this file at
+https://github.com/jwlei/nebula-launcher/blob/main/PRIVACY.md, with a new
+effective date. Its history is public.
 
 ## Contact
 
-Questions: open an issue at https://github.com/tanujnotes/Supernova/issues.
+Questions: open an issue at https://github.com/jwlei/nebula-launcher/issues.
