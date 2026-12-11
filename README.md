@@ -25,8 +25,10 @@ no tracking and no internet access.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
   search bars and feed cards, each at its own strength, kept up to date
   when the wallpaper changes (needs the accessibility service).
-- **Opacity, blur and borders for every surface**, on its own settings
-  page and in the Style sheet, with a live preview on your wallpaper.
+- **Every surface's look in one place.** Colors, opacity, blur and
+  borders for each surface sit together on its own settings page, with a
+  live preview on your wallpaper; the Theme tab holds the palette, light or
+  dark and the accent, and leads to each surface.
 - **A new colour picker** for every colour, the accent included: a
   saturation square with hue and opacity bars, a hex field to copy and
   paste, and a palette of your wallpaper's and theme's colours. Every colour

@@ -1,0 +1,5 @@
+Each surface's look in one place.
+
+- Every surface's colors now sit on its own settings page, in an Appearance group with its opacity, blur, border and corners
+- The Style tab is now Theme: palette, light or dark and accent, then a row per surface that leads to its page
+- Options that only show while a setting is on sit on a tinted tray under it, so it's clear which setting they belong to

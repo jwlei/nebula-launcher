@@ -10,6 +10,14 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.3 (built on Supernova v0.3.3)
 
+### 0.3.3.16 (2026-12-11)
+
+Each surface's look in one place.
+
+- Every surface's colors now sit on its own settings page, in an Appearance group with its opacity, blur, border and corners
+- The Style tab is now Theme: palette, light or dark and accent, then a row per surface that leads to its page
+- Options that only show while a setting is on sit on a tinted tray under it, so it's clear which setting they belong to
+
 ### 0.3.3.15 (2026-12-11)
 
 A roomier, tidier alphabet list.
