@@ -873,9 +873,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name + prefs.settingsColorsSeed
 
     // The SETTINGS surface falls back to the settings page colour when
-    // unstyled. The pages' cards stand out from it: the settings card colour
-    // on it (Nebula's palette, nebula_settings_colors.xml), else the styled surface lifted toward white
-    // (a lot on a light one, a touch on a dark one).
+    // unstyled. The pages' cards stand out from it (SettingsColors.cardOn).
     private fun applySettingsSurface(prefs: LauncherPrefs) {
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.SETTINGS)
         val surface = resolved.surface
@@ -885,12 +883,9 @@ class SettingsActivity : AppCompatActivity() {
         // a yellow Background in dark mode (#281).
         WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF
-        groupCards.cardColor = when {
-            surface == getColor(R.color.settingsPage) -> getColor(R.color.settingsCard)
-            androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF ->
-                androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_LIGHT)
-            else -> androidx.core.graphics.ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
-        }
+        groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
+            surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
+        )
         groupCards.dividerColor = getColor(R.color.settingsPageDivider)
         groupCards.accentColor = appliedAccent
         // Labels stuck to the top sit on the page colour, opaque so the
@@ -2859,8 +2854,6 @@ class SettingsActivity : AppCompatActivity() {
         private const val OPAQUE = 0xFF000000.toInt()
         private const val HALF = 0.5
         private const val TAB_TEXT_ALPHA = 0xB3
-        private const val CARD_LIFT_LIGHT = 0.7f
-        private const val CARD_LIFT_DARK = 0.06f
         // The icon pack sheet: its rows' text inset, the preview icons, and
         // the current pack's accent wash.
         private const val PACK_TEXT_START_DP = 24

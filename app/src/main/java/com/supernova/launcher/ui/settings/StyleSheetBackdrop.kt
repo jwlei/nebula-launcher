@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.preview.SettingsWindowPreview
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -53,6 +54,7 @@ class StyleSheetBackdrop(
     // The page's preview standing in for the sample (SheetPreview), and the
     // prefs it shows: the sheet's edit as it stands (StylePickerSheet).
     private var preview: SheetPreview? = null
+    private var window: SettingsWindowPreview? = null
     var livePrefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
     // The part of the screen the stage stands for: the dock's foot, the
     // middle for the rest.
@@ -73,6 +75,11 @@ class StyleSheetBackdrop(
     init {
         stage()
         if (general == null) preview = SheetPreview.over(stage.view, surface, viewModel)
+        // Nebula: Settings' own sheet shows a Settings window, not a strip
+        // on the wallpaper it never stands on.
+        if (general == null && surface == SurfaceId.SETTINGS) {
+            window = SettingsWindowPreview.over(stage.view) { livePrefs?.invoke() ?: viewModel.state.value.prefs }
+        }
     }
 
     // The Blur row under anchor, the picker's Opacity: the picker is built
@@ -101,6 +108,7 @@ class StyleSheetBackdrop(
         val plain = binding.stripSurface.background as? GradientDrawable
         if (plain != null) binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface))
         show(blur)
+        window?.refresh()
     }
 
 

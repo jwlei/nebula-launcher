@@ -39,6 +39,10 @@ enum class SettingsColors {
         private const val DARK_RAISED = 20
         private const val DARK_PAGE = 0.6f
         private const val DARK_CARD = 0.35f
+        private const val OPAQUE = 0xFF shl 24
+        private const val HALF = 0.5
+        private const val CARD_LIFT_LIGHT = 0.7f
+        private const val CARD_LIFT_DARK = 0.06f
 
         fun scheme(context: Context, prefs: LauncherPrefs): Scheme {
             val mode = when (prefs.settingsColors) {
@@ -84,6 +88,16 @@ enum class SettingsColors {
                     divider = variant(LIGHT_LINE)
                 )
             }
+        }
+
+        // The cards on a page of this surface: the scheme's own on its own
+        // page, else the surface lifted toward white (a lot on a light one, a
+        // touch on a dark one). SettingsActivity and its preview share it.
+        fun cardOn(surface: Int, scheme: Scheme): Int = when {
+            surface == scheme.page -> scheme.card
+            ColorUtils.calculateLuminance(surface or OPAQUE) > HALF ->
+                ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_LIGHT)
+            else -> ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
         }
 
         // The settings colour resources the scheme rewrites.

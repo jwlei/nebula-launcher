@@ -45,4 +45,5 @@
     <string name="settings_colors">Settings colors</string>
     <string name="settings_colors_material">Material You</string>
     <string name="settings_colors_follow">Follow Material You</string>
+    <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
 </resources>

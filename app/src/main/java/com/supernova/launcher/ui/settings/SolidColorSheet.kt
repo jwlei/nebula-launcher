@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.settings.color.Presets
+import com.supernova.launcher.ui.settings.preview.SettingsWindowPreview
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.SurfaceShapes
@@ -52,6 +53,14 @@ class SolidColorSheet(
     // The colour the sample shows, kept when the follow switch goes off.
     private var shown = pick.current
     private val followSwitch = pick.follow?.let { SwitchCompat(context) }
+    private var window: SettingsWindowPreview? = null
+    private var windowShown: SolidColorPick.Shown? = null
+
+    // The Settings window redrawn for what the sheet now shows.
+    private val showWindow = { shown: SolidColorPick.Shown? ->
+        windowShown = shown
+        window?.refresh()
+    }
 
     // onDismiss: after the last colour is saved.
     fun show(onDismiss: () -> Unit = {}) {
@@ -64,6 +73,9 @@ class SolidColorSheet(
         binding.stripAccent.background = dot
         renderStrip(current)
         addFollowRow()
+        pick.windowPrefs?.let { prefsFor ->
+            window = SettingsWindowPreview.over(binding.stripSurface) { prefsFor(windowShown) }
+        }
         binding.styleRevert.setOnClickListener {
             pick.revert?.let { back ->
                 pending = null
@@ -71,6 +83,7 @@ class SolidColorSheet(
                 renderStrip(pick.current)
                 panel.show(pick.current or OPAQUE, FULL)
                 showFollowing(pick.follow?.on == true)
+                showWindow(null)
                 binding.styleRevert.visibility = View.GONE
             }
         }
@@ -88,6 +101,7 @@ class SolidColorSheet(
     override fun onColor(spec: ColorSpec, live: Boolean) {
         val rgb = colorOf(spec) ?: return
         renderStrip(rgb)
+        showWindow(SolidColorPick.Shown(color = rgb))
         if (live) {
             pending = rgb
         } else {
@@ -101,6 +115,7 @@ class SolidColorSheet(
     override fun onPreset(key: String) {
         pending = null
         presetColors[key]?.let(::renderStrip)
+        showWindow(SolidColorPick.Shown(preset = key))
         pick.onPreset(key)
         showFollowing(false)
         changed()
@@ -153,8 +168,10 @@ class SolidColorSheet(
             follow.follow()
             renderStrip(follow.color)
             panel.show(follow.color or OPAQUE, FULL)
+            showWindow(SolidColorPick.Shown(following = true))
         } else {
             pick.onColor(shown or OPAQUE)
+            showWindow(SolidColorPick.Shown(color = shown))
         }
         changed()
     }
@@ -197,6 +214,13 @@ class SolidColorPick(
     // Nebula (E3): puts the setting back as the sheet opened on it; null
     // for no Revert button.
     var revert: (() -> Unit)? = null
+
+    // Nebula: a Settings window in place of the sample, drawn with the prefs
+    // what is shown would give (null: as stored); null for the sample.
+    var windowPrefs: ((Shown?) -> LauncherPrefs)? = null
+
+    // What the sheet shows: a preset, the followed colour, or a colour.
+    class Shown(val preset: String? = null, val following: Boolean = false, val color: Int = 0)
 }
 
 // A colour that can follow something else (the accent, the system's):

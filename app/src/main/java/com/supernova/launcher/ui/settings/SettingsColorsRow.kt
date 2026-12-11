@@ -62,7 +62,21 @@ object SettingsColorsRow {
                 prefs.settingsColors == SettingsColors.SYSTEM
             ) { write(SettingsColors.SYSTEM) }.takeIf { AccentColor.SYSTEM in AccentColor.offered() },
             onColor = { write(SettingsColors.CUSTOM, HexColor.format(it, withAlpha = false)) }
-        ).apply { revert = { write(prefs.settingsColors, prefs.settingsColorsSeed) } }
+        ).apply {
+            revert = { write(prefs.settingsColors, prefs.settingsColorsSeed) }
+            windowPrefs = { shown -> prefsFor(viewModel.state.value.prefs, shown) }
+        }
+    }
+
+    // The prefs what the sheet shows would give, for its Settings window.
+    private fun prefsFor(now: LauncherPrefs, shown: SolidColorPick.Shown?): LauncherPrefs = when {
+        shown == null -> now
+        shown.preset != null -> now.copy(settingsColors = SettingsColors.DEFAULT)
+        shown.following -> now.copy(settingsColors = SettingsColors.SYSTEM)
+        else -> now.copy(
+            settingsColors = SettingsColors.CUSTOM,
+            settingsColorsSeed = HexColor.format(shown.color, withAlpha = false)
+        )
     }
 
     private const val DEFAULT_KEY = "DEFAULT"
