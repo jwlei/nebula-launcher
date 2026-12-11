@@ -54,18 +54,19 @@ object AboutLinks {
         }
     }
 
-    // This version's release notes, or the newest the app carries (a debug
-    // build ahead of its notes). Null when it carries none.
+    // Nebula: every change on this Supernova version (ReleaseNotes), or the
+    // newest the app carries (a debug build ahead of its notes). Null when it
+    // carries none.
     fun releaseNotes(context: Context): String? {
         val notes = runCatching { context.assets.list("") }.getOrNull().orEmpty()
             .mapNotNull { name -> NOTES.matchEntire(name)?.groupValues?.get(1)?.toLongOrNull()?.let { it to name } }
-            .sortedByDescending { it.first }
-        val code = runCatching {
-            val info = context.packageManager.getPackageInfo(context.packageName, 0)
-            androidx.core.content.pm.PackageInfoCompat.getLongVersionCode(info)
-        }.getOrDefault(0L)
-        val name = notes.firstOrNull { it.first == code }?.second ?: notes.firstOrNull()?.second ?: return null
-        return runCatching { context.assets.open(name).bufferedReader().use { it.readText().trim() } }.getOrNull()
+            .mapNotNull { (code, name) ->
+                runCatching { context.assets.open(name).bufferedReader().use { it.readText() } }.getOrNull()
+                    ?.let { code to it }
+            }.toMap()
+        val info = runCatching { context.packageManager.getPackageInfo(context.packageName, 0) }.getOrNull()
+        val code = info?.let(androidx.core.content.pm.PackageInfoCompat::getLongVersionCode) ?: 0L
+        return ReleaseNotes.grouped(notes, code, ReleaseNotes.version(info?.versionName.orEmpty()))
     }
 
     private val NOTES = Regex("""(\d+)\.txt""")
