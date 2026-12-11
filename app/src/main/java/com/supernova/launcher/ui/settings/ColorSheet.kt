@@ -4,6 +4,8 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.StringRes
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.dp
@@ -14,12 +16,16 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.TonalPalette
 
 // One color and its opacity for a setting stored as an ARGB string
-// ("" = Default), in the colour picker (ColorPickerPanel) under a sample.
-// Every change goes to onPick at once; the caller decides when it is saved.
+// ("" = Default), in the colour picker (ColorPickerPanel). Every change goes
+// to onPick at once; the caller decides when it is saved. Nebula: it is
+// opened over a live preview (a settings page's, the folder icon editor's),
+// so it is a low sheet with no sample of its own and no dim, in the
+// settings pages' colour.
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
     private val defaultColor: Int,
+    private val prefs: LauncherPrefs,
     // The opacity moves in steps of this many percent.
     opacityStep: Int = 1
 ) : ColorPickerPanel.Listener {
@@ -38,6 +44,11 @@ class ColorSheet(
         isSelected = { spec -> rgb != null && specColor(spec) == rgb }
     }
 
+    init {
+        // A shorter square, leaving room above the sheet for the preview.
+        binding.colorPanel.findViewById<View>(R.id.colorPlane).layoutParams.height = context.dp(PLANE_DP)
+    }
+
     fun show(@StringRes title: Int, current: String, onPick: (String) -> Unit) {
         this.onPick = onPick
         val stored = current.takeIf { it.isNotEmpty() }?.let(HexColor::parse)
@@ -47,7 +58,7 @@ class ColorSheet(
             opacityMoved = opacity != FULL
         }
         binding.styleTitle.setText(title)
-        listOf(binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow)
+        listOf(binding.slotGroup, binding.stripSurface, binding.contrastRow)
             .forEach { it.visibility = View.GONE }
         // Default is the whole default, its opacity included (#298, #349).
         binding.styleDefault.setOnClickListener {
@@ -61,6 +72,8 @@ class ColorSheet(
         renderStrip()
         panel.show(rgb ?: defaultColor, opacity)
         dialog.setContentView(binding.root)
+        StyleStage.paintSheet(context, dialog, prefs)
+        Sheets.overPreview(dialog)
         dialog.setOnDismissListener { panel.remember() }
         dialog.show()
     }
@@ -114,6 +127,7 @@ class ColorSheet(
         private const val MAX_ALPHA = 255
         private const val ALPHA_SHIFT = 24
         private const val STRIP_RADIUS_DP = 14
+        private const val PLANE_DP = 150
 
         fun percent(color: Int): Int = (color ushr ALPHA_SHIFT) * FULL / MAX_ALPHA
     }

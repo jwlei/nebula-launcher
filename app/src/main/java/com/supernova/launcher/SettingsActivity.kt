@@ -525,7 +525,7 @@ class SettingsActivity : AppCompatActivity() {
                     this, prefs.paletteSource, prefs.paletteSeed,
                     AccentTheme.color(this, prefs)
                 )
-                ColorSheet(this, palette, default, opacityStep).show(title, current, onPick)
+                ColorSheet(this, palette, default, prefs, opacityStep).show(title, current, onPick)
             },
             pickSolidColor = ::showSolidColor,
             pickChoice = {
@@ -1515,7 +1515,7 @@ class SettingsActivity : AppCompatActivity() {
             this, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(this, prefs)
         )
         colorSheetOpen = true
-        com.supernova.launcher.ui.settings.SolidColorSheet(this, palette, pick).show {
+        com.supernova.launcher.ui.settings.SolidColorSheet(this, palette, pick, prefs).show {
             colorSheetOpen = false
             recreateForAccent(viewModel.state.value.prefs)
         }
@@ -1956,7 +1956,7 @@ class SettingsActivity : AppCompatActivity() {
                 this, prefs.paletteSource, prefs.paletteSeed,
                 AccentTheme.color(this, prefs)
             )
-            ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
+            ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR, prefs)
                 .show(R.string.folder_plate_color, plateColor) { plateColor = it; refresh() }
         }
         listOf(

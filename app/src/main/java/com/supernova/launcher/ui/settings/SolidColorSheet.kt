@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.appcompat.widget.SwitchCompat
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.dp
@@ -32,7 +33,8 @@ import com.supernova.launcher.ui.theme.TonalPalette
 class SolidColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
-    private val pick: SolidColorPick
+    private val pick: SolidColorPick,
+    private val prefs: LauncherPrefs
 ) : ColorPickerPanel.Listener {
 
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
@@ -64,6 +66,7 @@ class SolidColorSheet(
         addFollowRow()
         panel.show(current or OPAQUE, FULL)
         dialog.setContentView(binding.root)
+        StyleStage.paintSheet(context, dialog, prefs)
         dialog.setOnDismissListener {
             pending?.let(pick.onColor)
             panel.remember()

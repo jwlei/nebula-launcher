@@ -33,6 +33,12 @@ object Sheets {
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
             OpenDialogs.track(this)
         }
+
+    // Nebula: a sheet over a live preview (a settings page's, an editor's):
+    // no dim, so the preview above it shows each change as it is made.
+    fun overPreview(dialog: BottomSheetDialog) {
+        dialog.window?.setDimAmount(0f)
+    }
 }
 
 // The dialogs and sheets that may be standing over an activity. The launcher
