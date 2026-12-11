@@ -114,6 +114,7 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
 import com.supernova.launcher.ui.FolderPopup
+import com.supernova.launcher.ui.FolderSpacing
 import com.supernova.launcher.ui.FolderReorderDrag
 import com.supernova.launcher.ui.PausedIcon
 import com.supernova.launcher.ui.PendingStarts
@@ -4713,7 +4714,7 @@ class LauncherActivity :
 
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
-        folderPopup.extraPaddingDp = prefs.folderPaddingH to prefs.folderPaddingV
+        folderPopup.spacing = FolderSpacing.of(prefs)
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -4951,7 +4952,7 @@ class LauncherActivity :
                 }
             }
         }
-        folderPopup.extraPaddingDp = prefs.folderPaddingH to prefs.folderPaddingV
+        folderPopup.spacing = FolderSpacing.of(prefs)
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,

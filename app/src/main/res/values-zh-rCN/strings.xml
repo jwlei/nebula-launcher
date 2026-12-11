@@ -603,6 +603,8 @@
     <string name="dock_padding_v">垂直边距</string>
     <string name="drawer_padding_h">水平边距</string>
     <string name="drawer_padding_v">垂直边距</string>
+    <string name="folder_margin_h">左右边距</string>
+    <string name="folder_margin_v">上下边距</string>
     <string name="desktop_padding_h">页面水平边距</string>
     <string name="desktop_padding_v">页面垂直边距</string>
     <string name="padding_dp_value">%1$d dp</string>

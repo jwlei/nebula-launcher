@@ -1657,6 +1657,26 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderPaddingV = v) }
                 ),
+                // Nebula: the card's edge to its content, apart from the gap
+                // between icons that the padding sets.
+                SettingItem.Slider(
+                    R.string.folder_margin_h,
+                    min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
+                    step = 2,
+                    get = { it.folderMarginH },
+                    set = { viewModel.set(Pref.folderMarginH, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(folderMarginH = v) }
+                ),
+                SettingItem.Slider(
+                    R.string.folder_margin_v,
+                    min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
+                    step = 2,
+                    get = { it.folderMarginV },
+                    set = { viewModel.set(Pref.folderMarginV, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(folderMarginV = v) }
+                ),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.folderMatchDesktop },

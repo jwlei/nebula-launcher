@@ -637,6 +637,8 @@
     <string name="dock_padding_v">Marge verticale</string>
     <string name="drawer_padding_h">Marge horizontale</string>
     <string name="drawer_padding_v">Marge verticale</string>
+    <string name="folder_margin_h">Marge sur les côtés</string>
+    <string name="folder_margin_v">Marge en haut et en bas</string>
     <string name="desktop_padding_h">Marge horizontale des pages</string>
     <string name="desktop_padding_v">Marge verticale des pages</string>
     <string name="padding_dp_value">%1$d dp</string>

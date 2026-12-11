@@ -33,11 +33,10 @@ class FolderPopup(private val context: Context) {
 
     private val parts = FolderParts(context)
 
-    // Nebula's folder padding (folderPaddingH to folderPaddingV), in dp:
-    // room around each member's icon (cellPadPx), so the icons spread apart
-    // and the card grows with them. Set before show(), whose signature stays
-    // upstream's.
-    var extraPaddingDp: Pair<Int, Int> = 0 to 0
+    // Nebula's folder spacing: the padding around each member's icon and
+    // the margin between the card's edge and its content. Set before
+    // show(), whose signature stays upstream's.
+    var spacing = FolderSpacing()
 
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
@@ -102,12 +101,11 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
-        val base = context.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_ms)
-        val cardH = cardPadPx(context, base, extraPaddingDp.first)
-        val cardV = cardPadPx(context, base, extraPaddingDp.second)
+        val cardH = context.dp(spacing.cardPadH)
+        val cardV = context.dp(spacing.cardPadV)
         binding.folderCard.setPadding(cardH, cardV, cardH, cardV)
-        val cellPadH = cellPadPx(context, extraPaddingDp.first)
-        adapter.cellPaddingPx = cellPadH to cellPadPx(context, extraPaddingDp.second)
+        val cellPadH = cellPadPx(context, spacing.paddingH)
+        adapter.cellPaddingPx = cellPadH to cellPadPx(context, spacing.paddingV)
 
         if (cornerRadiiDp != null) {
             // Style-engine corners replace the stock drawable outright.
@@ -518,11 +516,6 @@ class FolderPopup(private val context: Context) {
         // inside the card's edge: half on each side of a tile, so the padding
         // set is the gap between two neighbours. In px, per side.
         fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp.coerceAtLeast(0)) / 2
-
-        // Nebula: the card's own padding. Folder padding below 0 takes from
-        // it, drawing the background in closer to the icons.
-        fun cardPadPx(context: Context, basePx: Int, paddingDp: Int): Int =
-            (basePx + context.dp(paddingDp.coerceAtMost(0))).coerceAtLeast(0)
 
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.

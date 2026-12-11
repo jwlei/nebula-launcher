@@ -412,6 +412,10 @@ data class LauncherPrefs(
     // the top and bottom, as the drawer's padding (0 = the card as it was).
     val folderPaddingH: Int = 0,
     val folderPaddingV: Int = 0,
+    // Nebula: dp between the open folder card's edge and its content, at
+    // the sides and at the top and bottom (12 = the card as it was).
+    val folderMarginH: Int = com.supernova.launcher.ui.FolderSpacing.MARGIN_DEFAULT,
+    val folderMarginV: Int = com.supernova.launcher.ui.FolderSpacing.MARGIN_DEFAULT,
     // Nebula: how strongly each surface draws the wallpaper blurred behind
     // it, 0-100, 0 = off (ui/backdrop). The drawer's is drawerBgBlur.
     val homeBgBlur: Int = 0,

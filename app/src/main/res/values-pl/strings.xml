@@ -654,6 +654,8 @@
     <string name="dock_padding_v">Pionowy margines</string>
     <string name="drawer_padding_h">Poziomy margines</string>
     <string name="drawer_padding_v">Pionowy margines</string>
+    <string name="folder_margin_h">Margines po bokach</string>
+    <string name="folder_margin_v">Margines u góry i u dołu</string>
     <string name="desktop_padding_h">Poziomy margines strony</string>
     <string name="desktop_padding_v">Pionowy margines strony</string>
     <string name="padding_dp_value">%1$d dp</string>

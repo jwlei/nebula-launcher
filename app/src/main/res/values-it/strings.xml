@@ -637,6 +637,8 @@
     <string name="dock_padding_v">Spaziatura verticale</string>
     <string name="drawer_padding_h">Spaziatura orizzontale</string>
     <string name="drawer_padding_v">Spaziatura verticale</string>
+    <string name="folder_margin_h">Margine ai lati</string>
+    <string name="folder_margin_v">Margine sopra e sotto</string>
     <string name="desktop_padding_h">Spaziatura orizzontale della pagina</string>
     <string name="desktop_padding_v">Spaziatura verticale della pagina</string>
     <string name="padding_dp_value">%1$d dp</string>
