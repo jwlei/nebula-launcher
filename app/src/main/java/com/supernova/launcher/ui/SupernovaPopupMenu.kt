@@ -135,6 +135,8 @@ class SupernovaPopupMenu(
     var actionIcons: Boolean = false
 
     private val surfaceColor = surface.surface
+    // Nebula: the menu's outline (SurfaceBorder), round the slab or each pill.
+    private val outline = surface.outline
     private val grouped = groupShortcuts && style.canGroup
 
     private enum class Group { NOTIFICATION, MAIN, SHORTCUT }
@@ -159,6 +161,7 @@ class SupernovaPopupMenu(
                 )
                 clipToOutline = true
                 com.supernova.launcher.ui.backdrop.Backdrop.apply(this, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
+                com.supernova.launcher.ui.theme.SurfaceBorder.apply(background, outline, density)
             }
         }
     }
@@ -407,6 +410,7 @@ class SupernovaPopupMenu(
                 background = GradientDrawable().apply {
                     setColor(surfaceColor)
                     cornerRadius = context.dp(24).toFloat()
+                    setStroke((outline.widthDp * density).toInt(), outline.color)
                 }
                 elevation = ELEVATION_DP * density
             }
@@ -669,6 +673,7 @@ class SupernovaPopupMenu(
                 background = GradientDrawable().apply {
                     setColor(surfaceColor)
                     cornerRadius = context.dp(24).toFloat()
+                    setStroke((outline.widthDp * density).toInt(), outline.color)
                 }
                 clipToOutline = true
                 elevation = ELEVATION_DP * density

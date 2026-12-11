@@ -175,7 +175,7 @@ internal object OnboardingChoices {
         accents: Map<AccentColor, Int>,
         random: Random
     ): List<PrefWrite<*>> {
-        val accent = AccentColor.entries.random(random)
+        val accent = AccentColor.curated.random(random)
         return compose(
             prefs, profile, night,
             SHAPES.drop(1).random(random),

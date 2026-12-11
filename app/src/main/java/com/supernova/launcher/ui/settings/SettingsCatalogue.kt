@@ -23,6 +23,7 @@ import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.DrawerIndexButton
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -48,6 +49,7 @@ import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
 import com.supernova.launcher.ui.LauncherViewModel
@@ -263,7 +265,8 @@ object SettingsCatalogue {
 
     // The accent: its dot on the row, and every option's dot in the menu.
     private fun accentRow(context: Context, viewModel: LauncherViewModel, actions: Actions): SettingItem.Row {
-        val accents = AccentColor.entries
+        // System first, from Android 12 (AccentColor.offered).
+        val accents = AccentColor.offered()
         return SettingItem.Row(
             R.string.accent_color,
             subtitle = { context.getString(EnumLabels.of(it.accentColor)) },
@@ -471,6 +474,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.showScrims, it) },
                     subtitle = R.string.show_scrims_summary
                 ),
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.HOME),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.HOME),
                 SettingItem.Toggle(
                     R.string.auto_add_apps,
@@ -667,6 +671,12 @@ object SettingsCatalogue {
                 ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DOCK)
                     .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.width(context, viewModel, SurfaceId.DOCK)
+                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 SettingItem.Slider(
                     R.string.dock_bg_radius,
                     min = 0, max = 24,
@@ -999,6 +1009,12 @@ object SettingsCatalogue {
                     { it.drawerTabAlign }, { EnumLabels.of(it) },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
                 ) { viewModel.set(Pref.drawerTabAlign, it) }.waitsOn(R.string.drawer_tab_bar, tabsOff),
+                // Nebula: sits in the tab bar's row, so it shows with the bar.
+                rows.choice(
+                    R.string.drawer_index_button, DrawerIndexButton.entries,
+                    { it.drawerIndexButton }, { EnumLabels.of(it) },
+                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
+                ) { viewModel.set(Pref.drawerIndexButton, it) }.waitsOn(R.string.drawer_tab_bar, tabsOff),
                 SettingItem.Toggle(
                     R.string.drawer_work_tab,
                     get = { it.drawerWorkTab },
@@ -1312,6 +1328,11 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
                 ).waitsOnDrawerField(),
+                // Glass draws its own see-through plate.
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, R.string.style_opacity)
+                    .hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.DRAWER_SEARCH_BAR)
+                    .hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
                 SettingItem.Toggle(
                     R.string.drawer_bar_hint_text,
                     get = { SearchBarPrefs.drawerBar(it).hint },
@@ -1443,6 +1464,10 @@ object SettingsCatalogue {
                     SettingItem.StyleTarget(
                         R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                add(
+                    SurfaceOpacity.slider(context, viewModel, SurfaceId.CARDS, R.string.card_opacity)
+                        .waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
                     BackdropSettings.slider(
@@ -1578,7 +1603,12 @@ object SettingsCatalogue {
                         )
                     }
                 ),
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.FOLDER),
                 BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.FOLDER),
+                BorderSettings.width(context, viewModel, SurfaceId.FOLDER),
+                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.nested(),
                 rows.choice(
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
@@ -1856,7 +1886,13 @@ object SettingsCatalogue {
                     // Grouping draws the shortcuts on tiles of their own.
                 ).hiddenWhen {
                     needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
-                }
+                },
+                SurfaceOpacity.slider(context, viewModel, SurfaceId.POPUP),
+                BackdropSettings.slider(context, viewModel, actions.captureWallpaper, SurfaceId.POPUP),
+                BorderSettings.width(context, viewModel, SurfaceId.POPUP),
+                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.nested()
             )
         ),
         SettingsSection(

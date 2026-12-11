@@ -595,11 +595,8 @@
     <string name="dock_bg_square">直角矩形</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s，%2$d%%</string>
-    <string name="color_hue">色相</string>
-    <string name="color_shade">明暗</string>
     <string name="color_hex">十六进制</string>
     <string name="color_recent">最近使用</string>
-    <string name="custom_color_title">自定义颜色</string>
     <string name="dock_padding_h">水平边距</string>
     <string name="dock_padding_v">垂直边距</string>
     <string name="drawer_padding_h">水平边距</string>

@@ -97,7 +97,7 @@ object CustomAccent {
         val hsv = FloatArray(HSV_SIZE)
         Color.colorToHSV(accent, hsv)
         if (hsv[1] < GREY_SATURATION) return AccentColor.BLUE
-        return AccentColor.entries.minBy { entry ->
+        return AccentColor.curated.minBy { entry ->
             val other = FloatArray(HSV_SIZE)
             Color.colorToHSV(context.getColor(entry.colorRes), other)
             val gap = kotlin.math.abs(other[0] - hsv[0])

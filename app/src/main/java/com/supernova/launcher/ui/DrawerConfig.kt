@@ -88,3 +88,15 @@ enum class DrawerTabAlign {
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
+
+// Nebula: a Search by index button in the tab bar's row, on either side of
+// the tabs, or none.
+@kotlinx.serialization.Serializable(with = DrawerIndexButton.Names::class)
+enum class DrawerIndexButton {
+    OFF,
+    START,
+    END;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
+}

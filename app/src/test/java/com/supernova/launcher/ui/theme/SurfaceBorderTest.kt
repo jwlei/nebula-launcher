@@ -1,0 +1,50 @@
+package com.supernova.launcher.ui.theme
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class SurfaceBorderTest {
+
+    private val text = 0xFF112233.toInt()
+
+    @Test
+    fun widthOnlyOnTheSurfacesThatOfferOne() {
+        val style = SurfaceStyle(borderWidth = 2)
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.DOCK, style))
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.FOLDER, style))
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.POPUP, style))
+        // One stored for another surface goes unread.
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DRAWER, style))
+    }
+
+    @Test
+    fun widthIsHeldToTheSlidersRange() {
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle()))
+        assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 99)))
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = -3)))
+    }
+
+    @Test
+    fun withoutAColourItIsTheTextFaint() {
+        val expected = (SurfaceBorder.DEFAULT_ALPHA shl 24) or 0x112233
+        assertEquals(expected, SurfaceBorder.color(SurfaceStyle(), text))
+        // An unreadable one falls back the same way.
+        assertEquals(expected, SurfaceBorder.color(SurfaceStyle(borderColor = "red"), text))
+    }
+
+    @Test
+    fun aPickedColourIsUsedAsWritten() {
+        assertEquals(0x80FF0000.toInt(), SurfaceBorder.color(SurfaceStyle(borderColor = "#80FF0000"), text))
+        // Six digits are solid.
+        assertEquals(0xFF00FF00.toInt(), SurfaceBorder.color(SurfaceStyle(borderColor = "#00FF00"), text))
+    }
+
+    @Test
+    fun aBorderMakesTheStyleNonEmptyAndSurvivesARoundTrip() {
+        val style = SurfaceStyle(borderWidth = 3, borderColor = "#FF123456")
+        assertTrue(!style.isEmpty())
+        val config = StyleConfig.EMPTY.with(SurfaceId.DOCK, style)
+        assertEquals(style, StyleConfig.decode(config.encode()).styleFor(SurfaceId.DOCK))
+    }
+}

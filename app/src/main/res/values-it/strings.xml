@@ -629,11 +629,8 @@
     <string name="dock_bg_square">Squadrato</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
-    <string name="color_hue">Colore</string>
-    <string name="color_shade">Luminosità</string>
     <string name="color_hex">Hex</string>
     <string name="color_recent">Recenti</string>
-    <string name="custom_color_title">Colore personalizzato</string>
     <string name="dock_padding_h">Spaziatura orizzontale</string>
     <string name="dock_padding_v">Spaziatura verticale</string>
     <string name="drawer_padding_h">Spaziatura orizzontale</string>

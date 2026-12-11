@@ -1,29 +1,18 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
-import android.view.Gravity
 import android.view.LayoutInflater
-import android.widget.HorizontalScrollView
-import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.SeekBar
-import android.widget.TextView
-import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
-import com.supernova.launcher.ui.textSizeOf
-import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.PaletteFactory
-import com.supernova.launcher.ui.theme.PaletteRole
-import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -31,34 +20,13 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.ToneRamp
 
-// Per-surface style editor: Surface/Text/Accent color slots picked from the
-// active tonal palette, fixed swatches or any color, plus opacity.
+// Per-surface style editor: Surface/Text/Accent color slots, each picked in
+// the colour picker (ColorPickerPanel), plus the surface's opacity.
 // Every change persists through prefs.styleConfig immediately; the strip at
 // the top re-resolves from a prefs copy so it always shows the real result.
 object StylePickerSheet {
 
-    // The palette's rows. SECONDARY has none: only the themed icons and the
-    // search bars tinted to match use it.
-    private val ROLE_ROWS = listOf(
-        PaletteRole.PRIMARY to R.string.style_role_primary,
-        PaletteRole.NEUTRAL to R.string.style_role_neutral,
-        PaletteRole.NEUTRAL_VARIANT to R.string.style_role_neutral_variant
-    )
-
-    // Mirrors the curated list in SettingsActivity's color picker, minus the
-    // Default entry - clearing a slot is the Default chip's job here.
-    private val FIXED = listOf(
-        "#FFFFFFFF", "#FF000000", "#FFE53935", "#FFFB8C00", "#FFFDD835",
-        "#FF43A047", "#FF00ACC1", "#FF1E88E5", "#FF8E24AA"
-    )
-
     private enum class Slot { SURFACE, TEXT, ACCENT }
-
-    // The home bar's opacity is on its own page, with its radius.
-    private val OPACITY_SURFACES = setOf(
-        SurfaceId.DRAWER, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.HOME,
-        SurfaceId.CARDS
-    )
 
     private val BAR_SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
 
@@ -91,6 +59,12 @@ object StylePickerSheet {
         var style = config.styleFor(surfaceId)
         var slot = Slot.SURFACE
 
+        // The surface's opacity, in percent, wherever it is kept
+        // (SurfaceOpacity). A glass bar draws its own, so it has none here.
+        val hasOpacity = surfaceId in SurfaceOpacity.SURFACES &&
+            !(surfaceId in BAR_SURFACES && barGlassOn(surfaceId, prefs))
+        var opacity = if (hasOpacity) SurfaceOpacity.percent(context, prefs, surfaceId) else FULL_OPACITY
+
         binding.styleTitle.setText(EnumLabels.of(surfaceId))
 
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
@@ -101,7 +75,7 @@ object StylePickerSheet {
             viewModel.set(Pref.styleConfig, config.encode())
         }
 
-        // A slider drag saves once it settles, not on every step.
+        // A drag saves once it settles, not on every step.
         val persistLater = Runnable { persist() }
         fun persistSoon() {
             binding.root.removeCallbacks(persistLater)
@@ -123,18 +97,25 @@ object StylePickerSheet {
         }
 
         // Styles memoizes on the config string, so resolving a candidate
-        // copy is how the strip previews the edit end to end.
-        // The Dock's and drawer's opacity is a pref, not the style: the
-        // bar's position stands in for the write still on its way.
+        // copy is how the strip previews the edit end to end. An opacity
+        // kept outside the style (SurfaceOpacity.handles) stands in by its
+        // value here, its write still on its way.
         fun resolvedNow(): com.supernova.launcher.ui.theme.ResolvedSurface {
             val base = if (SurfaceOpacity.handles(surfaceId)) {
-                SurfaceOpacity.preview(prefs, surfaceId, binding.opacitySeek.progress)
+                SurfaceOpacity.preview(prefs, surfaceId, opacity)
             } else {
                 prefs
             }
-            return Styles.resolve(
+            val resolved = Styles.resolve(
                 context, base.copy(styleConfig = config.with(surfaceId, style).encode())
             ).of(surfaceId)
+            // The home bar draws its own opacity over the style's colour.
+            if (surfaceId != SurfaceId.SEARCH_BAR) return resolved
+            val alpha = opacity * ALPHA_MAX / FULL_OPACITY
+            return com.supernova.launcher.ui.theme.ResolvedSurface(
+                (alpha shl ALPHA_SHIFT) or (resolved.surface and RGB), resolved.text, resolved.accent,
+                resolved.cornerRadiiDp, resolved.textPicked, resolved.outline
+            )
         }
 
         fun renderStrip() {
@@ -149,23 +130,33 @@ object StylePickerSheet {
             stripDot.setColor(resolved.accent)
         }
 
-        lateinit var renderSwatches: () -> Unit
-        lateinit var custom: CustomColorRows
+        lateinit var panel: ColorPickerPanel
 
-        // The any-color rows start from the slot's color as drawn.
-        fun showCustom() {
+        // The picker starts from the slot's colour as drawn, and the
+        // Surface slot's opacity.
+        fun showPanel() {
             val resolved = resolvedNow()
             val color = when (slot) {
                 Slot.SURFACE -> resolved.surface
                 Slot.TEXT -> resolved.text
                 Slot.ACCENT -> resolved.accent
             }
-            custom.show(color or OPAQUE)
+            panel.opacityShown = slot == Slot.SURFACE && hasOpacity
+            panel.show(color or OPAQUE, opacity)
         }
 
-        fun onPick(spec: ColorSpec, fromCustom: Boolean = false) {
+        // A surface whose opacity is its style's colour's own (the home
+        // screen clear by default, the drawer's field a faint tint) shows
+        // the colour's: a colour picked without an opacity is drawn solid.
+        fun followColourOpacity() {
+            if (!hasOpacity || SurfaceOpacity.handles(surfaceId) || style.alpha != null) return
+            opacity = (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
+            panel.showOpacity(opacity)
+        }
+
+        fun onPick(spec: ColorSpec, live: Boolean) {
             setActiveSpec(spec)
-            if (fromCustom) {
+            if (live) {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = config.with(surfaceId, style)
                 persistSoon()
@@ -173,29 +164,42 @@ object StylePickerSheet {
                 binding.root.removeCallbacks(persistLater)
                 persist()
             }
+            followColourOpacity()
             renderStrip()
-            renderSwatches()
-            // The home background is transparent by default and the drawer's
-            // field a faint tint (solid to match themed icons), and a color
-            // picked without an opacity is drawn solid: the slider shows which.
-            if ((surfaceId == SurfaceId.HOME || surfaceId == SurfaceId.DRAWER_SEARCH_BAR) && style.alpha == null) {
-                val shown = (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
-                binding.opacitySeek.progress = shown
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, shown)
-            }
-            if (!fromCustom) showCustom()
         }
 
-        renderSwatches = {
-            val spec = activeSpec()
-            fillSwatches(context, binding, palette, { candidate ->
-                if (candidate.fixed != null) {
-                    candidate.fixed.equals(spec.fixed, ignoreCase = true)
-                } else {
-                    spec.fixed == null && spec.role == candidate.role &&
-                        spec.tone != null && ToneRamp.indexOfTone(spec.tone) == ToneRamp.indexOfTone(candidate.tone!!)
+        // The opacity: kept outside the style (the Dock's, the drawer's, the
+        // home bar's), else as the style's alpha. A drag shows at once and
+        // is written once it ends.
+        fun applyOpacity(percent: Int, live: Boolean) {
+            opacity = percent
+            if (SurfaceOpacity.handles(surfaceId)) {
+                if (!live) {
+                    // The page's own slider holds it; one stored here
+                    // before goes, or it would override that for good.
+                    SurfaceOpacity.setPref(viewModel, surfaceId, percent)
+                    style = style.copy(alpha = null)
                 }
-            }, { onPick(it) })
+            } else {
+                style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
+            }
+            if (!live) persist()
+            renderStrip()
+        }
+
+        panel = ColorPickerPanel(context, binding.colorPanel, palette, object : ColorPickerPanel.Listener {
+            override fun onColor(spec: ColorSpec, live: Boolean) = onPick(spec, live)
+            override fun onOpacity(percent: Int, live: Boolean) = applyOpacity(percent, live)
+            override fun onDone() = dialog.dismiss()
+        })
+        panel.isSelected = { candidate ->
+            val spec = activeSpec()
+            if (candidate.fixed != null) {
+                candidate.fixed.equals(spec.fixed, ignoreCase = true)
+            } else {
+                spec.fixed == null && spec.role == candidate.role && spec.tone != null &&
+                    ToneRamp.indexOfTone(spec.tone) == ToneRamp.indexOfTone(candidate.tone!!)
+            }
         }
 
         fun slotButtonId(target: Slot): Int = when (target) {
@@ -252,9 +256,8 @@ object StylePickerSheet {
         fun selectSlot(target: Slot) {
             slot = target
             renderSlotButtons()
-            renderSwatches()
             renderContrast()
-            showCustom()
+            showPanel()
         }
 
         binding.slotGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
@@ -265,88 +268,22 @@ object StylePickerSheet {
         // Default puts back what the slot's page shows besides the colour:
         // the opacity on Surface (#298), the minimum contrast on Text (#349).
         binding.styleDefault.setOnClickListener {
-            val surfaceSlot = slot == Slot.SURFACE
             if (slot == Slot.TEXT) style = style.copy(minContrast = null)
-            if (surfaceSlot) {
+            if (slot == Slot.SURFACE) {
                 style = style.copy(alpha = null)
                 if (SurfaceOpacity.handles(surfaceId)) {
-                    val percent = SurfaceOpacity.defaultPercent(surfaceId)
-                    SurfaceOpacity.setPref(viewModel, surfaceId, percent)
-                    binding.opacitySeek.progress = percent
+                    opacity = SurfaceOpacity.effective(com.supernova.launcher.data.LauncherPrefs(), surfaceId)
+                    SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
                 }
             }
-            onPick(ColorSpec())
+            onPick(ColorSpec(), live = false)
             renderContrast()
-            if (surfaceSlot && binding.opacityRow.isVisible) {
-                val shown = if (SurfaceOpacity.handles(surfaceId)) {
-                    binding.opacitySeek.progress
-                } else {
-                    (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
-                }
-                binding.opacitySeek.progress = shown
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, shown)
-            }
-        }
-
-        fun applyOpacity(percent: Int) {
-            if (SurfaceOpacity.handles(surfaceId)) {
-                // The page's own slider holds it; one stored here
-                // before goes, or it would override that for good.
-                SurfaceOpacity.setPref(viewModel, surfaceId, percent)
-                style = style.copy(alpha = null)
-            } else {
-                style = style.copy(alpha = percent / 100f)
-            }
-            persist()
-            renderStrip()
-        }
-
-        // A color from the sliders or the hex field goes in as a fixed one;
-        // an AARRGGBB hex sets the surface's opacity as well.
-        custom = CustomColorRows(context, binding.customRows) { rgb, alpha ->
-            onPick(ColorSpec(fixed = String.format(java.util.Locale.ROOT, "#%08X", rgb or OPAQUE)), fromCustom = true)
-            if (alpha != null && slot == Slot.SURFACE && binding.opacityRow.isVisible) {
-                val percent = (alpha * 100 / 255).coerceAtLeast(binding.opacitySeek.min)
-                binding.opacitySeek.progress = percent
-                binding.opacityValue.text = context.getString(R.string.opacity_percent, percent)
-                applyOpacity(percent)
-            }
+            showPanel()
         }
         dialog.setOnDismissListener {
             if (binding.root.removeCallbacks(persistLater)) persist()
-            custom.remember()
+            panel.remember()
             onDismiss()
-        }
-
-        if (surfaceId in OPACITY_SURFACES) {
-            // The resolved surface's alpha channel already folds style.alpha
-            // over the legacy per-surface opacity default.
-            val shared = SurfaceOpacity.handles(surfaceId)
-            val initial = if (shared) {
-                SurfaceOpacity.effective(prefs, surfaceId)
-            } else {
-                (Styles.resolve(context, prefs).of(surfaceId).surface ushr 24) * 100 / 255
-            }
-            binding.opacitySeek.min = 0
-            binding.opacitySeek.progress = initial
-            binding.opacityValue.text = context.getString(R.string.opacity_percent, initial)
-            binding.opacitySeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
-                    binding.opacityValue.text = context.getString(R.string.opacity_percent, progress)
-                }
-
-                override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
-
-                override fun onStopTrackingTouch(seekBar: SeekBar) = applyOpacity(seekBar.progress)
-            })
-            // A percent a tap, or held; the bar's own listener keeps the
-            // label, and the write waits for the press to end.
-            nameSteppers(context, binding.opacityDown, binding.opacityUp, R.string.style_opacity)
-            val settleOpacity = { applyOpacity(binding.opacitySeek.progress) }
-            Steppers.bar(binding.opacityDown, binding.opacitySeek, -1, settleOpacity) { renderStrip() }
-            Steppers.bar(binding.opacityUp, binding.opacitySeek, 1, settleOpacity) { renderStrip() }
-        } else {
-            binding.opacityRow.visibility = android.view.View.GONE
         }
 
         if (surfaceId == SurfaceId.HOME) {
@@ -361,17 +298,13 @@ object StylePickerSheet {
             // takes an accent.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
-        if (surfaceId in BAR_SURFACES) {
-            if (barGlassOn(surfaceId, prefs)) {
-                binding.styleGlassNote.visibility = android.view.View.VISIBLE
-                binding.opacityRow.visibility = android.view.View.GONE
-            }
+        if (surfaceId in BAR_SURFACES && barGlassOn(surfaceId, prefs)) {
+            binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
         renderSlotButtons()
-        renderSwatches()
         renderContrast()
         renderStrip()
-        showCustom()
+        showPanel()
         dialog.show()
     }
 
@@ -387,107 +320,11 @@ object StylePickerSheet {
         up.contentDescription = context.getString(R.string.a11y_increase, name)
     }
 
-    // The palette's tone rows and the fixed colors, a check on the selected one.
-    internal fun fillSwatches(
-        context: Context,
-        binding: SheetStylePickerBinding,
-        palette: com.supernova.launcher.ui.theme.TonalPalette,
-        isSelected: (ColorSpec) -> Boolean,
-        onPick: (ColorSpec) -> Unit
-    ) {
-        binding.swatchRows.removeAllViews()
-        val swatchParams = LinearLayout.LayoutParams(context.dp(SWATCH_DP), context.dp(SWATCH_DP)).apply {
-            marginEnd = context.dp(8)
-        }
-        val labelParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = context.dp(10) }
-
-        fun addRow(labelRes: Int, fill: (LinearLayout) -> Unit) {
-            binding.swatchRows.addView(rowLabel(context, labelRes), labelParams)
-            val row = LinearLayout(context).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, context.dp(6), 0, context.dp(2))
-            }
-            fill(row)
-            val scroller = HorizontalScrollView(context).apply {
-                isHorizontalScrollBarEnabled = false
-                addView(row)
-            }
-            binding.swatchRows.addView(
-                scroller,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
-
-        for ((role, labelRes) in ROLE_ROWS) {
-            addRow(labelRes) { row ->
-                ToneRamp.TONES.forEach { tone ->
-                    val spec = ColorSpec(role = role, tone = tone)
-                    row.addView(
-                        swatch(
-                            context, palette.tone(role, tone), isSelected(spec),
-                            context.getString(R.string.a11y_swatch_tone, context.getString(labelRes), tone)
-                        ) { onPick(spec) },
-                        swatchParams
-                    )
-                }
-            }
-        }
-        addRow(R.string.style_fixed_colors) { row ->
-            FIXED.forEach { hex ->
-                val spec = ColorSpec(fixed = hex)
-                row.addView(
-                    swatch(context, Color.parseColor(hex), isSelected(spec), hex) { onPick(spec) },
-                    swatchParams
-                )
-            }
-        }
-    }
-
-    private fun swatch(
-        context: Context,
-        color: Int,
-        selected: Boolean,
-        name: String,
-        onClick: () -> Unit
-    ): ImageView {
-        val view = ImageView(context)
-        // Its colour by name for a screen reader, and whether it's the pick.
-        view.contentDescription = name
-        view.isSelected = selected
-        view.background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(color)
-        }
-        if (selected) {
-            view.setImageResource(R.drawable.ic_check)
-            // Check contrast follows the swatch, not the theme.
-            val bright = Color.red(color) * 299 + Color.green(color) * 587 + Color.blue(color) * 114 > 160_000
-            view.setColorFilter(if (bright) Color.BLACK else Color.WHITE)
-            view.scaleType = ImageView.ScaleType.CENTER_INSIDE
-            view.setPadding(context.dp(10), context.dp(10), context.dp(10), context.dp(10))
-        }
-        view.foreground = PressScale.ripple(PressScale.contrast(color), context.dp(SWATCH_DP) / 2f)
-        PressScale.attach(view)
-        view.setOnClickListener { onClick() }
-        return view
-    }
-
-    private fun rowLabel(context: Context, textRes: Int): TextView = TextView(context).apply {
-        setText(textRes)
-        setTextColor(context.getColor(R.color.textSecondary))
-        textSizeOf(R.dimen.text_secondary)
-    }
-
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L
-    private const val SWATCH_DP = 40
     private const val CONTRAST_STEP = 5
     private const val FULL_OPACITY = 100
     private const val ALPHA_SHIFT = 24
     private const val ALPHA_MAX = 255
+    private const val RGB = 0x00FFFFFF
 }

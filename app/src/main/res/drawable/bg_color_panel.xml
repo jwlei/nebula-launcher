@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the colour picker's card in its sheet, a shade off the sheet. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/settingsStepBg" />
+    <corners android:radius="24dp" />
+</shape>

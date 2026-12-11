@@ -18,7 +18,9 @@ class ResolvedSurface(
     // surface's built-in shape.
     val cornerRadiiDp: FloatArray?,
     // Whether the style picks the text color, rather than leaving it default.
-    val textPicked: Boolean = false
+    val textPicked: Boolean = false,
+    // Nebula: the outline round it (SurfaceBorder), none by default.
+    val outline: SurfaceBorder.Outline = SurfaceBorder.Outline.NONE
 )
 
 class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
@@ -140,17 +142,19 @@ object Styles {
                 surfaceBase
             }
             val styledText = colorFor(style.text, palette)
+            val text = autoText(styledText, surfaceBase, alpha, textFor, style.minContrast)
+                ?: Contrast.ensure(styledText ?: defaultText, surfaceBase, style.minContrast)
             return ResolvedSurface(
                 surface = surface,
-                text = autoText(styledText, surfaceBase, alpha, textFor, style.minContrast)
-                    ?: Contrast.ensure(styledText ?: defaultText, surfaceBase, style.minContrast),
+                text = text,
                 accent = colorFor(style.accent, palette) ?: defaultAccent,
                 // Only the folder window has a radius, on the Folders page. One
                 // an older Style tab stored for another surface goes unread.
                 cornerRadiiDp = style.cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
                     FloatArray(4) { radii.getOrElse(it) { 0f } }
                 },
-                textPicked = styledText != null
+                textPicked = styledText != null,
+                outline = SurfaceBorder.Outline(SurfaceBorder.widthDp(id, style), SurfaceBorder.color(style, text))
             )
         }
 

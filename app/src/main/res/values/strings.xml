@@ -414,6 +414,8 @@
     <string name="accent_green">Green</string>
     <string name="accent_teal">Teal</string>
     <string name="accent_cyan">Cyan</string>
+    <!-- Nebula: the system's Material You accent, from the wallpaper or the system's own pick. -->
+    <string name="accent_system">System</string>
     <string name="folder_desc">Folder: %1$s</string>
     <string name="page_desc">Page %1$d of %2$d</string>
     <string name="auto_backups">Automatic backups</string>
@@ -446,6 +448,11 @@
     <string name="index_search_back">Back to the letters</string>
     <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
     <string name="backdrop_cards">Card blur</string>
+    <!-- Nebula: how much of what is behind a feed card shows through it. -->
+    <string name="card_opacity">Card opacity</string>
+    <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
+    <string name="surface_border">Border</string>
+    <string name="surface_border_color">Border color</string>
     <string name="backdrop_style">Blur</string>
     <string name="backdrop_capture">Wallpaper picture for blur</string>
     <string name="backdrop_capture_taken">Taken · tap to take it again</string>
@@ -539,6 +546,10 @@
     <string name="drawer_tab_align">Tab alignment</string>
     <string name="tab_align_start">Left</string>
     <string name="tab_align_center">Center</string>
+    <!-- Nebula: a Search by index button in the tab bar, on either side of the tabs. -->
+    <string name="drawer_index_button">Search by index button</string>
+    <string name="index_button_start">Left of the tabs</string>
+    <string name="index_button_end">Right of the tabs</string>
     <string name="group_keep_in_main">Keep apps in main app tab</string>
     <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>
     <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
@@ -698,11 +709,24 @@
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
     <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
-    <string name="color_hue">Color</string>
-    <string name="color_shade">Shade</string>
     <string name="color_hex">Hex</string>
+    <!-- Nebula: the colour picker (ColorPickerPanel). Its two tabs, the
+         check that closes it, the square, its bars and the hex buttons. -->
+    <string name="color_tab_picker">Picker</string>
+    <string name="color_tab_palette">Palette</string>
+    <string name="color_done">Done</string>
+    <string name="color_plane">Saturation and brightness</string>
+    <string name="color_plane_state">Saturation %1$d%%, brightness %2$d%%</string>
+    <string name="color_hue">Hue</string>
+    <string name="color_opacity_label">Opacity %1$d%%</string>
+    <string name="color_copy">Copy hex</string>
+    <string name="color_paste">Paste hex</string>
+    <string name="color_copied">Color copied</string>
+    <string name="color_paste_none">No color to paste</string>
+    <!-- Palette tab headings. -->
+    <string name="color_wallpaper">Wallpaper colors</string>
+    <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
-    <string name="custom_color_title">Custom color</string>
     <string name="dock_padding_h">Horizontal padding</string>
     <string name="dock_padding_v">Vertical padding</string>
     <string name="drawer_padding_h">Horizontal padding</string>

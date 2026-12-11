@@ -196,9 +196,10 @@ class StyleSheetBackdrop(
             bar,
             LinearLayout.LayoutParams(MATCH, context.dp(STEPPER_DP)).apply { topMargin = context.dp(SPACE_XS_DP) }
         )
-        val parent = binding.opacityRow.parent as ViewGroup
+        // Under the slots, before the Text slot's minimum contrast.
+        val parent = binding.contrastRow.parent as ViewGroup
         parent.addView(
-            row, parent.indexOfChild(binding.opacityRow) + 1,
+            row, parent.indexOfChild(binding.contrastRow),
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_MS_DP) }
         )
         show(blur)

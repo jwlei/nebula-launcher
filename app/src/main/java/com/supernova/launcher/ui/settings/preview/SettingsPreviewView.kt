@@ -234,6 +234,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 tickIconMarks(prefs)
             }
             PreviewKind.HOME -> {
+                // Its background's opacity, as the slider moves.
+                com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
+                    background, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
+                )
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 fitHomeIcons(prefs)
             }
@@ -390,6 +394,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         // The radius bar ticks here too.
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) roundDock(dp(prefs.dockBgRadius).toFloat())
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+            surfaceBg, Styles.resolve(context, prefs).of(SurfaceId.DOCK), resources.displayMetrics.density
+        )
         slotViews.forEachIndexed { index, slot ->
             slot.visibility = if (index < prefs.dockCount) VISIBLE else GONE
         }
@@ -423,13 +430,20 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        // The cells grow with the icon size as the window's do.
+        // The cells grow with the icon size as the window's do, and Nebula's
+        // folder padding is room around each icon in them (FolderPopup.cellPadPx).
+        val padH = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingH)
+        val padV = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingV)
         if (folderColumnCount > 0) {
             val cell = com.supernova.launcher.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale) / folderColumnCount
-            folderCells.filter { it.layoutParams.width != cell }.forEach { view ->
-                view.layoutParams.width = cell
-                view.requestLayout()
+                .gridWidthPx(context, folderColumnCount, scale, padH) / folderColumnCount
+            val inset = dp(HOME_ITEM_PADDING_DP)
+            folderCells.forEach { view ->
+                view.setPadding(inset + padH, inset + padV, inset + padH, inset + padV)
+                if (view.layoutParams.width != cell) {
+                    view.layoutParams.width = cell
+                    view.requestLayout()
+                }
             }
         }
         sizeIcons(scale)
@@ -437,16 +451,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderNameRow?.visibility = if (prefs.folderShowName) VISIBLE else GONE
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
         folderCard?.elevation = if (prefs.folderShadow) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
-        // Nebula's folder padding, inside the card as on the real one.
-        val sides = dp(FOLDER_CARD_PAD_DP + prefs.folderPaddingH)
-        val ends = dp(FOLDER_CARD_PAD_DP + prefs.folderPaddingV)
-        folderCard?.setPadding(sides, ends, sides, ends)
         // Radius rides the style config, so the slider lands here too.
         val radius = StyleConfig.decode(prefs.styleConfig)
             .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
             ?: DEFAULT_FOLDER_RADIUS_DP
         (folderCardBg as? GradientDrawable)?.cornerRadius =
             radius * resources.displayMetrics.density
+        // So do its opacity and border.
+        val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
+        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(folderCardBg, folder.surface)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(folderCardBg, folder, resources.displayMetrics.density)
     }
 
     private fun tickSearch(prefs: LauncherPrefs) {
@@ -618,7 +632,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         surface: com.supernova.launcher.ui.theme.ResolvedSurface
     ): View {
         searchBarSurface = surface
-        val pill = GradientDrawable()
+        val pill = com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.DRAWER_SEARCH_BAR)
+            .also { blurs += it to SurfaceId.DRAWER_SEARCH_BAR }
         val field = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -811,6 +826,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(drawable, resolved, resources.displayMetrics.density)
             surfaceBg = drawable
             bar.background = drawable
         }
@@ -998,7 +1014,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             resolved.surface,
             radiiPx,
             (style.cornerRadii?.firstOrNull() ?: DEFAULT_FOLDER_RADIUS_DP) * density
-        ), SurfaceId.FOLDER)
+        ), SurfaceId.FOLDER).also { com.supernova.launcher.ui.theme.SurfaceBorder.apply(it, resolved, density) }
         folderCardBg = background
 
         val card = LinearLayout(context).apply {
@@ -1476,7 +1492,35 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val selected = entries.indexOfFirst { it.first != null && it.first == prefs.drawerDefaultTab }.coerceAtLeast(0)
         tabs.getTabAt(selected)?.select()
-        return tabs
+        return withIndexButton(tabs, prefs.drawerIndexButton, resolved)
+    }
+
+    // Nebula: the tabs in a row with the Search by index button on its side,
+    // as activity_launcher.xml's drawerTabsRow; the tabs alone with it off.
+    private fun withIndexButton(
+        tabs: View,
+        side: com.supernova.launcher.ui.DrawerIndexButton,
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+    ): View {
+        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return tabs
+        val button = ImageView(context).apply {
+            setImageResource(R.drawable.glyph_index_search)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val pad = dp(INDEX_BUTTON_PADDING_DP)
+            setPadding(pad, pad, pad, pad)
+            imageTintList = android.content.res.ColorStateList.valueOf(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.text, TAB_TEXT_ALPHA)
+            )
+        }
+        val buttonParams = LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+        val tabParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) addView(button, buttonParams)
+            addView(tabs, tabParams)
+            if (side == com.supernova.launcher.ui.DrawerIndexButton.END) addView(button, buttonParams)
+        }
     }
 
     // The bar's colours, alignment and selected-tab mark, as
@@ -1824,6 +1868,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val TAB_BUBBLE_INSET_DP = 6
         const val TAB_BUBBLE_ALPHA = 0x3D
         const val DRAWER_SORT_BUTTON_DP = 48
+
+        // The Search by index button beside the tabs (style DrawerIndexButton).
+        const val INDEX_BUTTON_DP = 48
+        const val INDEX_BUTTON_PADDING_DP = 14
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
         // The stand-in notification picture a Dynamic badge shows here, and

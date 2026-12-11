@@ -32,6 +32,12 @@ object ExternalActions {
 
     fun intentAction(action: GestureAction): String = PREFIX + action.name
 
+    // Actions that open in the app drawer. One sent while the drawer is
+    // already open keeps it there: closed first and opened again, the home
+    // screen showed for the length of the slide in between.
+    fun opensInDrawer(binding: GestureBinding): Boolean =
+        binding.action == GestureAction.INDEX_SEARCH || binding.action == GestureAction.OPEN_DRAWER
+
     // What an incoming intent asks for, or null when it isn't one of these
     // (a Home press, a launch from the drawer). Search with a query runs
     // that query, as a pinned recent search does.

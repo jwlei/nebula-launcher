@@ -29,6 +29,10 @@
     <color name="accentGreen">#43A047</color>
     <color name="accentTeal">#00897B</color>
     <color name="accentCyan">#00ACC1</color>
+    <!-- Nebula's System accent: the system's Material You accent from
+         Android 12 (values-v31, values-night-v31), Blue before it. -->
+    <color name="accentSystem">@color/accentBlue</color>
+    <color name="accentSystemText">@color/accentBlueText</color>
     <!-- Raised surfaces over a page: dialogs, sheets and menus. One with the
          cards in the light; lighter than them in the dark. -->
     <color name="raised">#FFFFFF</color>

@@ -34,8 +34,9 @@ class FolderPopup(private val context: Context) {
     private val parts = FolderParts(context)
 
     // Nebula's folder padding (folderPaddingH to folderPaddingV), in dp:
-    // added inside the card, beside and above and below what the layout
-    // gives it. Set before show(), whose signature stays upstream's.
+    // room around each member's icon (cellPadPx), so the icons spread apart
+    // and the card grows with them. Set before show(), whose signature stays
+    // upstream's.
     var extraPaddingDp: Pair<Int, Int> = 0 to 0
 
     // A folder of this many was touched, or let go of.
@@ -59,6 +60,9 @@ class FolderPopup(private val context: Context) {
         // Style-engine radii/cuts for the card, in dp; null keeps bg_folder's
         // built-in 24dp round corners.
         cornerRadiiDp: FloatArray? = null,
+        // Nebula: the resolved FOLDER outline (SurfaceBorder).
+        outline: com.supernova.launcher.ui.theme.SurfaceBorder.Outline =
+            com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE,
         // folderShowName pref: hides the title row, its menu button too. The
         // folder's long-press menu still has what that menu held.
         showTitle: Boolean = true,
@@ -99,8 +103,9 @@ class FolderPopup(private val context: Context) {
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
         val base = context.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_ms)
-        val (sides, ends) = context.dp(extraPaddingDp.first) to context.dp(extraPaddingDp.second)
-        binding.folderCard.setPadding(base + sides, base + ends, base + sides, base + ends)
+        binding.folderCard.setPadding(base, base, base, base)
+        val cellPadH = cellPadPx(context, extraPaddingDp.first)
+        adapter.cellPaddingPx = cellPadH to cellPadPx(context, extraPaddingDp.second)
 
         if (cornerRadiiDp != null) {
             // Style-engine corners replace the stock drawable outright.
@@ -119,6 +124,9 @@ class FolderPopup(private val context: Context) {
         }
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+            binding.folderCard.background, outline, context.resources.displayMetrics.density
+        )
         // The title row reads on the card's own color: a fixed hint was white
         // on the light theme's white card. The hint only shows while the name
         // is being edited, as a cleared name shows nothing (#426). It is
@@ -156,7 +164,7 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale)
+        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, cellPadH)
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -165,7 +173,7 @@ class FolderPopup(private val context: Context) {
         val screenTop = IntArray(2).also(anchor.rootView::getLocationOnScreen)[1]
         val roomAboveDock = keepAboveScreenY?.let { y ->
             y - screenTop - context.dp(STATUS_ROOM_DP) - context.dp(DOCK_GAP_DP) - 2 * context.dp(CARD_MARGIN_DP) -
-                context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP) - 2 * context.dp(extraPaddingDp.second)
+                context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
         }
         val maxGridHeight = minOf(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
@@ -495,13 +503,19 @@ class FolderPopup(private val context: Context) {
             (context.dp(CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
 
         // The member grid's width: a cell per column, as wide as the icon
-        // size needs, held inside the screen. The settings preview draws
-        // its window at this width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float): Int =
+        // size needs plus Nebula's folder padding on both its sides, held
+        // inside the screen. The settings preview draws its window at this
+        // width too.
+        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, cellPadPx: Int = 0): Int =
             min(
-                columns * cellWidthPx(context, iconScale),
+                columns * (cellWidthPx(context, iconScale) + 2 * cellPadPx),
                 context.resources.displayMetrics.widthPixels - context.dp(48)
             )
+
+        // Nebula's folder padding is room around each member's icon, not
+        // inside the card's edge: half on each side of a tile, so the padding
+        // set is the gap between two neighbours. In px, per side.
+        fun cellPadPx(context: Context, paddingDp: Int): Int = context.dp(paddingDp) / 2
 
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.

@@ -104,6 +104,19 @@
         <item name="android:textColor">@color/textPrimary</item>
     </style>
 
+    <!-- Nebula: the Search by index button beside the drawer's tabs, as tall
+         as a tab. Shown and tinted by DrawerController. -->
+    <style name="DrawerIndexButton">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:padding">14dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="android:src">@drawable/glyph_index_search</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:contentDescription">@string/action_index_search</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
 
     <style name="ThemeOverlay.Supernova.Blue" parent="">
         <item name="colorPrimary">@color/accentBlue</item>
@@ -173,6 +186,15 @@
         <item name="colorSecondary">@color/accentCyan</item>
         <item name="colorAccent">@color/accentCyan</item>
         <item name="colorAccentOnRaised">@color/accentCyanText</item>
+    </style>
+
+    <!-- Nebula: the system's own accent (Material You), as Material 3's
+         dynamic colours have it; Blue before Android 12 (colors.xml). -->
+    <style name="ThemeOverlay.Supernova.System" parent="">
+        <item name="colorPrimary">@color/accentSystem</item>
+        <item name="colorSecondary">@color/accentSystem</item>
+        <item name="colorAccent">@color/accentSystem</item>
+        <item name="colorAccentOnRaised">@color/accentSystemText</item>
     </style>
 
     <!-- Any colour (the Settings style's Accent): placeholders that

@@ -93,7 +93,7 @@ class OnboardingActivity : AppCompatActivity() {
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
     private val isRerun by lazy { intent.getBooleanExtra(EXTRA_RERUN, false) }
     private val profile by lazy { DeviceProfile.forDevice(this) }
-    private val accents by lazy { AccentColor.entries.associateWith { ThemeEngine.accentColor(this, it) } }
+    private val accents by lazy { AccentColor.curated.associateWith { ThemeEngine.accentColor(this, it) } }
     private var seedJob: Job? = null
 
     private var step = STEP_WELCOME
@@ -576,7 +576,7 @@ class OnboardingActivity : AppCompatActivity() {
             ).apply { shape = GradientDrawable.OVAL },
             { OnboardingChoices.colourOf(it, accents) == null }
         ) { choose(OnboardingChoices.wallpaperWrites(wallpaper?.first, accents)) }
-        AccentColor.entries.forEach { accent ->
+        AccentColor.curated.forEach { accent ->
             val color = accents.getValue(accent)
             swatches += tiles.swatch(
                 getString(EnumLabels.of(accent)),

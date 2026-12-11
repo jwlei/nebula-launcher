@@ -203,12 +203,27 @@
             </LinearLayout>
         </LinearLayout>
 
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/drawerTabs"
+        <!-- The tab bar's row: the tabs, and Nebula's Search by index button
+             on either side of them (drawerIndexButton). The row is what
+             DrawerController moves, spaces and hides; the tabs fill it. -->
+        <LinearLayout
+            android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/drawerIndexButtonStart"
+            style="@style/DrawerIndexButton" />
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/drawerTabs"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
             android:background="@android:color/transparent"
-            android:visibility="gone"
             app:tabGravity="start"
             app:tabIndicator="@drawable/tab_indicator_drawer"
             app:tabIndicatorColor="?attr/colorAccent"
@@ -221,6 +236,11 @@
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />
+
+        <ImageView
+            android:id="@+id/drawerIndexButtonEnd"
+            style="@style/DrawerIndexButton" />
+        </LinearLayout>
 
         <!-- The private space tab's controls; DrawerController shows it
              while that tab is selected. -->

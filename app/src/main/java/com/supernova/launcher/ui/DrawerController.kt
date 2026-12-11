@@ -110,7 +110,10 @@ class DrawerController(
 
     // The search field's background; mutated in place by applyStyle so the
     // config's radius/fill survive re-styles.
-    private val searchPill = GradientDrawable()
+    // Nebula: draws the blurred wallpaper under its colour (ui/backdrop),
+    // as the home bar's does.
+    private val searchPill: GradientDrawable =
+        com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.DRAWER_SEARCH_BAR)
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
         BottomSheetBehavior.from(binding.drawerSheet).apply {
@@ -327,7 +330,7 @@ class DrawerController(
     private fun tabSwipeable(): Boolean =
         currentStyle != DrawerStyle.PAGED_GRID &&
             !viewModel.state.value.prefs.drawerTabsNoSwipe &&
-            binding.drawerTabs.visibility == View.VISIBLE && binding.drawerTabs.tabCount >= 2
+            binding.drawerTabsRow.visibility == View.VISIBLE && binding.drawerTabs.tabCount >= 2
 
     // A sideways swipe on the list moves to the neighbouring group tab (not
     // for the paged grid, which uses horizontal scroll for its pages).
@@ -848,13 +851,13 @@ class DrawerController(
         binding.drawerSearchResults.visibility = if (show) View.VISIBLE else View.GONE
         applyListVisibility()
         if (show) {
-            if (binding.drawerTabs.visibility == View.VISIBLE) {
+            if (binding.drawerTabsRow.visibility == View.VISIBLE) {
                 tabsHiddenForSearch = true
-                binding.drawerTabs.visibility = View.GONE
+                binding.drawerTabsRow.visibility = View.GONE
             }
         } else if (tabsHiddenForSearch) {
             tabsHiddenForSearch = false
-            binding.drawerTabs.visibility = View.VISIBLE
+            binding.drawerTabsRow.visibility = View.VISIBLE
         }
         updatePrivateBar()
         updateWorkViews()
@@ -963,8 +966,8 @@ class DrawerController(
             context.dp(16),
             context.dp(10) + if (rowOnNavBar) barInsets.bottom else 0
         )
-        val tabsAtBottom = sheet.indexOfChild(binding.drawerTabs) == sheet.childCount - 1
-        binding.drawerTabs.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+        val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
+        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -972,7 +975,7 @@ class DrawerController(
     // screen edge, and the list drops its own padding on that side. Returns
     // the list's top and bottom padding.
     private fun placeTabsInPadding(endPad: Int): Pair<Int, Int> {
-        val tabs = binding.drawerTabs
+        val tabs = binding.drawerTabsRow
         val sheet = binding.drawerSheet
         val shown = tabs.visibility == View.VISIBLE
         val below = sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
@@ -1284,6 +1287,8 @@ class DrawerController(
                 false
             }
         }
+        binding.drawerIndexButtonStart.setOnClickListener { showIndexSearch() }
+        binding.drawerIndexButtonEnd.setOnClickListener { showIndexSearch() }
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 val direction = swipeDirection.takeIf { it != 0 }
@@ -1438,7 +1443,7 @@ class DrawerController(
     // the bar is hidden or that tab already shows.
     private fun showDefaultTab(prefs: LauncherPrefs) {
         val tabs = binding.drawerTabs
-        if (tabs.visibility != View.VISIBLE || tabs.tabCount == 0) return
+        if (binding.drawerTabsRow.visibility != View.VISIBLE || tabs.tabCount == 0) return
         val defaultId = prefs.drawerDefaultTab.takeIf { it.isNotEmpty() }
         val target = defaultId?.let { id ->
             (0 until tabs.tabCount).firstOrNull { (tabs.getTabAt(it)?.tag as? DrawerGroup)?.id == id }
@@ -1793,6 +1798,10 @@ class DrawerController(
         binding.drawerRecycler.scrollToPosition(0)
         return true
     }
+
+    // An open drawer kept for an action sent from another app (Search by
+    // index, Open drawer): back to how an open starts, query and index gone.
+    fun startOver() = resetSearch()
 
     // Clears the query once the sheet is off screen, so the next open starts
     // on the full list.
@@ -2657,7 +2666,7 @@ class DrawerController(
         // show the All list, so the selection resets too.
         val nothingToTab = tabsOff || (groups.isEmpty() && !workTab)
         if (nothingToTab && !privateTab) {
-            tabs.visibility = View.GONE
+            binding.drawerTabsRow.visibility = View.GONE
             applyInsetPadding()
             shownTabIndex = -1
             if (selectedTab != null) {
@@ -2667,7 +2676,7 @@ class DrawerController(
             return
         }
 
-        tabs.visibility = View.VISIBLE
+        binding.drawerTabsRow.visibility = View.VISIBLE
         applyInsetPadding()
         // Added unselected: the one-argument addTab selects the first tab
         // it adds, and the listener then overwrote selectedTab mid-rebuild,
@@ -2720,6 +2729,7 @@ class DrawerController(
             prefs.drawerFastScroller, prefs.drawerBgColor,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
+            prefs.drawerIndexButton,
             prefs.drawerScrubberColor,
             prefs.drawerActionButtons, prefs.drawerTransition,
             prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
@@ -2737,6 +2747,8 @@ class DrawerController(
 
         val sheet = binding.drawerSheet
         val tabs = binding.drawerTabs
+        // The tabs' row, with the Search by index button: what moves in the sheet.
+        val tabBar = binding.drawerTabsRow
         val wantBottom = prefs.drawerTabBar == DrawerTabBar.BOTTOM
 
         val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
@@ -2764,7 +2776,7 @@ class DrawerController(
         // bottom row (or last). Placed by its neighbour, not by a fixed
         // index, which put the private space bar above the tabs on a second
         // pass. Visibility (incl. NONE) is rebuildTabs' job.
-        val tabsIndex = sheet.indexOfChild(tabs)
+        val tabsIndex = sheet.indexOfChild(tabBar)
         val rowAt = sheet.indexOfChild(searchRow)
         val placed = when {
             wantBottom && searchAtBottom -> tabsIndex == rowAt - 1
@@ -2773,14 +2785,14 @@ class DrawerController(
             else -> tabsIndex == rowAt + 1
         }
         if (!placed) {
-            sheet.removeView(tabs)
+            sheet.removeView(tabBar)
             val target = when {
                 wantBottom && searchAtBottom -> sheet.indexOfChild(searchRow)
                 wantBottom -> sheet.childCount
                 searchAtBottom -> 0
                 else -> sheet.indexOfChild(searchRow) + 1
             }
-            sheet.addView(tabs, target)
+            sheet.addView(tabBar, target)
         }
 
         // Field styling (C7): filled pill vs outline, radius, start icon.
@@ -2836,6 +2848,16 @@ class DrawerController(
         tabs.tabGravity = when (prefs.drawerTabAlign) {
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
+        }
+        // Nebula: the Search by index button on its side of the tabs, in the
+        // colour of a tab not selected.
+        val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
+        for ((button, side) in listOf(
+            binding.drawerIndexButtonStart to DrawerIndexButton.START,
+            binding.drawerIndexButtonEnd to DrawerIndexButton.END
+        )) {
+            button.visibility = if (prefs.drawerIndexButton == side) View.VISIBLE else View.GONE
+            button.imageTintList = indexTint
         }
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)

@@ -12,7 +12,8 @@ object BackdropStrength {
 
     // The surfaces that draw the picture, in the order Settings lists them.
     val surfaces = listOf(
-        SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS
+        SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
+        SurfaceId.DRAWER_SEARCH_BAR
     )
 
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
@@ -22,6 +23,7 @@ object BackdropStrength {
         SurfaceId.POPUP -> prefs.popupBgBlur
         SurfaceId.SEARCH_BAR -> prefs.searchBarBgBlur
         SurfaceId.CARDS -> prefs.cardsBgBlur
+        SurfaceId.DRAWER_SEARCH_BAR -> prefs.drawerSearchBarBgBlur
         SurfaceId.DRAWER -> prefs.drawerBgBlur
         else -> 0
     }
@@ -34,6 +36,7 @@ object BackdropStrength {
         SurfaceId.POPUP -> Pref.popupBgBlur
         SurfaceId.SEARCH_BAR -> Pref.searchBarBgBlur
         SurfaceId.CARDS -> Pref.cardsBgBlur
+        SurfaceId.DRAWER_SEARCH_BAR -> Pref.drawerSearchBarBgBlur
         SurfaceId.DRAWER -> Pref.drawerBgBlur
         else -> null
     }
@@ -46,6 +49,7 @@ object BackdropStrength {
         SurfaceId.POPUP -> prefs.copy(popupBgBlur = value)
         SurfaceId.SEARCH_BAR -> prefs.copy(searchBarBgBlur = value)
         SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
+        SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
         else -> prefs
     }

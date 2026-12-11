@@ -44,11 +44,17 @@ data class SurfaceStyle(
     val cornerRadii: List<Float>? = null,
     // Minimum contrast: the least tone gap (Contrast) the text keeps
     // from the surface, shading itself to hold it; null = off.
-    val minContrast: Int? = null
+    val minContrast: Int? = null,
+    // Nebula: an outline round the surface (the dock, a folder, a menu):
+    // its width in dp, null or 0 = none, and its colour as "#AARRGGBB",
+    // null = the surface's text, faint.
+    val borderWidth: Int? = null,
+    val borderColor: String? = null
 ) {
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
-            alpha == null && cornerRadii == null && minContrast == null
+            alpha == null && cornerRadii == null && minContrast == null &&
+            borderWidth == null && borderColor == null
 }
 
 // The whole per-surface style document, persisted as one JSON pref

@@ -42,6 +42,14 @@ class ExternalActionsTest {
     }
 
     @Test
+    fun `only the drawer's own actions keep an open drawer`() {
+        assertEquals(
+            listOf(GestureAction.INDEX_SEARCH, GestureAction.OPEN_DRAWER),
+            ExternalActions.offered.filter { ExternalActions.opensInDrawer(GestureBinding(it)) }
+        )
+    }
+
+    @Test
     fun `home and launcher intents are not external actions`() {
         assertNull(ExternalActions.binding("android.intent.action.MAIN", null))
         assertNull(ExternalActions.binding(null, null))

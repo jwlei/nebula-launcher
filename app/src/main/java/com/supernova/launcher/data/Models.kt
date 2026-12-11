@@ -6,6 +6,7 @@ import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerIndexButton
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -261,6 +262,8 @@ data class LauncherPrefs(
     // in their row (DrawerTabAlign names).
     val drawerTabContent: DrawerTabContent = DrawerTabContent.LABEL,
     val drawerTabAlign: DrawerTabAlign = DrawerTabAlign.START,
+    // Nebula: a Search by index button beside the tabs (DrawerIndexButton names).
+    val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     // Isolate tabs: a sideways swipe on the list stays on the tab.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,
@@ -402,6 +405,7 @@ data class LauncherPrefs(
     val popupBgBlur: Int = 0,
     val searchBarBgBlur: Int = 0,
     val cardsBgBlur: Int = 0,
+    val drawerSearchBarBgBlur: Int = 0,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,

@@ -2835,6 +2835,8 @@ class LauncherActivity :
         }
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        com.supernova.launcher.ui.theme.SurfaceBorder
+            .apply(binding.dockBar.background, resolvedDock, resources.displayMetrics.density)
     }
 
     private fun dockBackgroundDrawable(
@@ -3014,9 +3016,15 @@ class LauncherActivity :
 
     // Whatever was open over the home screen closes first, on the page it is
     // on, so the action opens over the home screen as from a gesture there.
+    // An open drawer stays for an action that opens in it (Search by index,
+    // Open drawer), started over as from a fresh open: closed and opened
+    // again, the home screen showed in between.
     private fun runExternalAction(bound: com.supernova.launcher.gesture.GestureBinding) {
         com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
-        resetToHome(animate = false, keepDrawer = false, keepPage = true)
+        val keepDrawer = com.supernova.launcher.gesture.ExternalActions.opensInDrawer(bound) &&
+            ::drawer.isInitialized && drawer.isExpanded && !drawer.isClosing
+        resetToHome(animate = false, keepDrawer = keepDrawer, keepPage = true)
+        if (keepDrawer) drawer.startOver()
         actions.run(bound)
     }
 
@@ -4631,6 +4639,8 @@ class LauncherActivity :
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).text,
             cornerRadiiDp = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).cornerRadiiDp,
+            outline = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).outline,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
@@ -4867,6 +4877,8 @@ class LauncherActivity :
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).text,
             cornerRadiiDp = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).cornerRadiiDp,
+            outline = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).outline,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,

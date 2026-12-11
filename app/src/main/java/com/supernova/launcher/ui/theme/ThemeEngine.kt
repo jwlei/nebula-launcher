@@ -39,13 +39,27 @@ enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
     AMBER(R.color.accentAmber, R.style.ThemeOverlay_Supernova_Amber),
     GREEN(R.color.accentGreen, R.style.ThemeOverlay_Supernova_Green),
     TEAL(R.color.accentTeal, R.style.ThemeOverlay_Supernova_Teal),
-    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Supernova_Cyan);
+    CYAN(R.color.accentCyan, R.style.ThemeOverlay_Supernova_Cyan),
+
+    // Nebula: the system's Material You accent, which follows the wallpaper
+    // or the colour picked in the system's settings (resources -v31). Blue
+    // before Android 12, where the picker doesn't offer it.
+    SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Supernova_System);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<AccentColor>("AccentColor", entries, BLUE)
 
     companion object {
         fun fromName(name: String): AccentColor = Names.parse(name)
+
+        // The fixed colours, for matching another colour to one (by hue) or
+        // picking one at random: System has no hue of its own.
+        val curated: List<AccentColor> get() = entries.filter { it != SYSTEM }
+
+        // What the accent picker offers: System first, where the system has
+        // a Material You accent to give.
+        fun offered(sdk: Int = android.os.Build.VERSION.SDK_INT): List<AccentColor> =
+            if (sdk >= android.os.Build.VERSION_CODES.S) listOf(SYSTEM) + curated else curated
     }
 }
 

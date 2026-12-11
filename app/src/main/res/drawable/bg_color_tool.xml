@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the colour picker's copy and paste buttons: rounded squares,
+     the press ripple kept inside. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item>
+        <shape>
+            <solid android:color="@color/settingsStepBg" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</ripple>

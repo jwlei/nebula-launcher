@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.DrawerIndexButton
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -215,6 +216,7 @@ object Pref {
     val drawerTabStyle = choice("drawer_tab_style", DrawerTabStyle.entries)
     val drawerTabContent = choice("drawer_tab_content", DrawerTabContent.entries)
     val drawerTabAlign = choice("drawer_tab_align", DrawerTabAlign.entries)
+    val drawerIndexButton = choice("drawer_index_button", DrawerIndexButton.entries)
     val drawerTabsNoSwipe = bool("drawer_tabs_no_swipe")
     val drawerTabsLoop = bool("drawer_tabs_loop")
     val drawerFrequentRow = bool("drawer_frequent_row")
@@ -285,6 +287,7 @@ object Pref {
     val popupBgBlur = int("popup_bg_blur", 0..BG_BLUR_MAX)
     val searchBarBgBlur = int("search_bar_bg_blur", 0..BG_BLUR_MAX)
     val cardsBgBlur = int("cards_bg_blur", 0..BG_BLUR_MAX)
+    val drawerSearchBarBgBlur = int("drawer_search_bar_bg_blur", 0..BG_BLUR_MAX)
     val folderScroll = choice("folder_scroll", FolderScroll.entries)
     val folderIconShape = text("folder_icon_shape")
     val folderIconOutline = bool("folder_icon_outline")

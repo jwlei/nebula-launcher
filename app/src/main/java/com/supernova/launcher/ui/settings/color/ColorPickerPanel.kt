@@ -1,0 +1,205 @@
+package com.supernova.launcher.ui.settings.color
+
+import android.content.Context
+import android.graphics.Color
+import android.view.LayoutInflater
+import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.isVisible
+import com.supernova.launcher.R
+import com.supernova.launcher.databinding.ViewColorPickerBinding
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.TonalPalette
+import kotlin.math.roundToInt
+
+// Nebula: any colour and its opacity, for the Style sheet and the colour
+// sheet. Picker: a square for saturation and brightness, the Hue and
+// Opacity bars, and the colour's hex to type, copy or paste. Palette: the
+// swatches (PaletteSwatches). It holds the colour being made and reports
+// each change to the sheet, which saves it and shows it on its sample.
+class ColorPickerPanel(
+    private val context: Context,
+    container: ViewGroup,
+    palette: TonalPalette,
+    private val listener: Listener,
+    // The opacity moves in steps of this many percent.
+    private val opacityStep: Int = 1
+) {
+    interface Listener {
+        // A colour picked: a palette tone or a fixed colour, solid. live: a
+        // drag or typing still going on, so a save can wait.
+        fun onColor(spec: ColorSpec, live: Boolean)
+
+        // The opacity, in percent, as the Opacity bar or a hex sets it.
+        fun onOpacity(percent: Int, live: Boolean)
+
+        fun onDone()
+    }
+
+    private val binding = ViewColorPickerBinding.inflate(LayoutInflater.from(context), container, true)
+    private val swatches = PaletteSwatches(context, binding.colorPalettePage, palette) { pick(it) }
+    private val sample = Checker.Swatch(context, context.dp(SAMPLE_RADIUS_DP).toFloat())
+
+    // Hue 0-360, saturation and brightness 0-1: kept here, so the square
+    // and the bars never jump as the colour rounds through RGB.
+    private val hsv = FloatArray(HSV_SIZE)
+    private var opacity = FULL
+    private var opened = false
+    private val hexRow = HexRow(context, binding, ::fromHex)
+
+    // The last colour made in the picker, for Recent once the sheet closes.
+    private var made: Int? = null
+
+    // Whether this colour has an opacity to set here (a surface's colour,
+    // not its text); without one, the bar goes and the hex is six digits.
+    var opacityShown = true
+        set(value) {
+            field = value
+            binding.colorOpacityLine.isVisible = value
+            render()
+        }
+
+    // Which swatch shows as picked.
+    var isSelected: (ColorSpec) -> Boolean
+        get() = swatches.isSelected
+        set(value) {
+            swatches.isSelected = value
+        }
+
+    private val rgb: Int get() = Color.HSVToColor(hsv)
+
+    init {
+        binding.colorSample.background = sample
+        binding.colorTabs.addOnButtonCheckedListener { _, id, checked ->
+            if (checked) showTab(id == R.id.colorTabPalette)
+        }
+        binding.colorDone.setOnClickListener { listener.onDone() }
+        binding.colorPlane.onChange = { saturation, brightness, done ->
+            hsv[1] = saturation
+            hsv[2] = brightness
+            made(done)
+        }
+        binding.colorHue.kind = ColorBarView.Kind.HUE
+        binding.colorHue.step = 1f / FULL_HUE
+        binding.colorHue.describe = { "${(it * FULL_HUE).roundToInt()}°" }
+        binding.colorHue.onChange = { fraction, done ->
+            hsv[0] = fraction * FULL_HUE
+            // A grey has no hue to show: moving Hue gives it some.
+            if (hsv[1] < GREY) hsv[1] = PICKED_SATURATION
+            if (hsv[2] < GREY) hsv[2] = PICKED_BRIGHTNESS
+            made(done)
+        }
+        binding.colorOpacity.kind = ColorBarView.Kind.OPACITY
+        binding.colorOpacity.step = opacityStep / FULL.toFloat()
+        binding.colorOpacity.onChange = { fraction, done -> opacityMoved(fraction, done) }
+    }
+
+    // Shows a colour from elsewhere (the setting's own, Default, a slot):
+    // argb's colour, and opacity in percent. The first time, it opens on
+    // the Palette tab when the colour is one of its swatches.
+    fun show(argb: Int, opacityPercent: Int) {
+        Color.colorToHSV(argb, hsv)
+        opacity = opacityPercent
+        render()
+        val recent = RecentColors.read(context)
+        swatches.render(recent)
+        if (!opened) {
+            opened = true
+            val palette = swatches.hasSelected(recent)
+            binding.colorTabs.check(if (palette) R.id.colorTabPalette else R.id.colorTabPicker)
+            showTab(palette)
+        }
+    }
+
+    // The opacity moved by the sheet itself (a colour picked solid).
+    fun showOpacity(percent: Int) {
+        opacity = percent
+        render()
+    }
+
+    // The sheet is closing: the last colour made in the picker joins Recent.
+    fun remember() {
+        made?.let { RecentColors.add(context, it) }
+    }
+
+    private fun showTab(palette: Boolean) {
+        binding.colorPickerPage.isVisible = !palette
+        binding.colorPalettePage.isVisible = palette
+    }
+
+    // A swatch: given as it is (a tone keeps its place in the palette).
+    private fun pick(spec: ColorSpec) {
+        listener.onColor(spec, live = false)
+        swatches.render(RecentColors.read(context))
+    }
+
+    private fun made(done: Boolean) {
+        hexRow.stopTyping()
+        made = rgb
+        render()
+        listener.onColor(ColorSpec(fixed = HexColor.format(rgb)), live = !done)
+    }
+
+    private fun opacityMoved(fraction: Float, done: Boolean) {
+        opacity = ((fraction * FULL / opacityStep).roundToInt() * opacityStep).coerceIn(0, FULL)
+        hexRow.stopTyping()
+        render()
+        listener.onOpacity(opacity, live = !done)
+    }
+
+    private fun render() {
+        val argb = (alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB)
+        binding.colorPlane.hue = hsv[0]
+        binding.colorPlane.show(hsv[1], hsv[2])
+        ViewCompat.setStateDescription(
+            binding.colorPlane,
+            context.getString(R.string.color_plane_state, percentOf(hsv[1]), percentOf(hsv[2]))
+        )
+        binding.colorHue.show(hsv[0] / FULL_HUE)
+        binding.colorOpacity.color = rgb
+        binding.colorOpacity.show(opacity / FULL.toFloat())
+        binding.colorOpacityLabel.text = context.getString(R.string.color_opacity_label, opacity)
+        sample.color = if (opacityShown) argb else rgb
+        hexRow.show(hex())
+    }
+
+    private fun hex(): String =
+        if (opacityShown) HexColor.format((alphaOf(opacity) shl ALPHA_SHIFT) or (rgb and RGB))
+        else HexColor.format(rgb, withAlpha = false)
+
+    // A whole colour, typed or pasted: its opacity too, when it has one.
+    private fun fromHex(text: String, live: Boolean): Boolean {
+        val color = HexColor.parse(text) ?: return false
+        Color.colorToHSV(color, hsv)
+        made = rgb
+        if (opacityShown && HexColor.hasAlpha(text)) {
+            opacity = ((color ushr ALPHA_SHIFT) * FULL / ALPHA_MAX.toFloat()).roundToInt()
+            listener.onOpacity(opacity, live)
+        }
+        render()
+        listener.onColor(ColorSpec(fixed = HexColor.format(rgb)), live)
+        return true
+    }
+
+    private companion object {
+        const val HSV_SIZE = 3
+        const val FULL = 100
+        const val FULL_HUE = 360f
+        const val ALPHA_MAX = 255
+        const val ALPHA_SHIFT = 24
+        const val RGB = 0x00FFFFFF
+        const val GREY = 0.08f
+        const val PICKED_SATURATION = 0.7f
+        const val PICKED_BRIGHTNESS = 0.8f
+        const val SAMPLE_RADIUS_DP = 12
+    }
+}
+
+private const val PERCENT = 100
+private const val MAX_ALPHA = 255
+
+private fun alphaOf(percent: Int): Int = (percent * MAX_ALPHA / PERCENT.toFloat()).roundToInt()
+
+private fun percentOf(fraction: Float): Int = (fraction * PERCENT).roundToInt()

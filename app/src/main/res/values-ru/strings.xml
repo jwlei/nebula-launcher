@@ -646,11 +646,8 @@
     <string name="dock_bg_square">Прямые углы</string>
     <string name="opacity_percent">%1$d%%</string>
     <string name="color_with_opacity">%1$s, %2$d%%</string>
-    <string name="color_hue">Цвет</string>
-    <string name="color_shade">Яркость</string>
     <string name="color_hex">HEX</string>
     <string name="color_recent">Недавние</string>
-    <string name="custom_color_title">Свой цвет</string>
     <string name="dock_padding_h">Отступы по горизонтали</string>
     <string name="dock_padding_v">Отступы по вертикали</string>
     <string name="drawer_padding_h">Отступы по горизонтали</string>

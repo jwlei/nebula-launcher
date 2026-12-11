@@ -198,6 +198,7 @@ object EnumLabels {
         AccentColor.GREEN -> R.string.accent_green
         AccentColor.TEAL -> R.string.accent_teal
         AccentColor.CYAN -> R.string.accent_cyan
+        AccentColor.SYSTEM -> R.string.accent_system
     }
 
     @StringRes
@@ -255,6 +256,13 @@ object EnumLabels {
     fun of(align: com.supernova.launcher.ui.DrawerTabAlign): Int = when (align) {
         com.supernova.launcher.ui.DrawerTabAlign.START -> R.string.tab_align_start
         com.supernova.launcher.ui.DrawerTabAlign.CENTER -> R.string.tab_align_center
+    }
+
+    @StringRes
+    fun of(button: com.supernova.launcher.ui.DrawerIndexButton): Int = when (button) {
+        com.supernova.launcher.ui.DrawerIndexButton.OFF -> R.string.mode_off
+        com.supernova.launcher.ui.DrawerIndexButton.START -> R.string.index_button_start
+        com.supernova.launcher.ui.DrawerIndexButton.END -> R.string.index_button_end
     }
 
     @StringRes

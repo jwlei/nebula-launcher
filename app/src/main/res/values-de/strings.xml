@@ -612,11 +612,8 @@
     <string name="dock_bg_square">Eckig</string>
     <string name="opacity_percent">%1$d\u00A0%%</string>
     <string name="color_with_opacity">%1$s, %2$d\u00A0%%</string>
-    <string name="color_hue">Farbton</string>
-    <string name="color_shade">Helligkeit</string>
     <string name="color_hex">Hex</string>
     <string name="color_recent">Zuletzt verwendet</string>
-    <string name="custom_color_title">Eigene Farbe</string>
     <string name="dock_padding_h">Horizontaler Abstand</string>
     <string name="dock_padding_v">Vertikaler Abstand</string>
     <string name="drawer_padding_h">Horizontaler Abstand</string>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nebula's System accent: the system's Material You accent, at the
+         tone Material 3's dynamic colorPrimary takes in the light (accent1
+         600); values-night-v31 has the dark one. As text on a raised surface
+         it is the accent itself, as the curated accents are in the light. -->
+    <color name="accentSystem">@android:color/system_accent1_600</color>
+    <color name="accentSystemText">@color/accentSystem</color>
+</resources>
