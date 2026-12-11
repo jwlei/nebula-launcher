@@ -10,6 +10,16 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.1 (2026-12-11)
+
+Search by index and the colour sheet get new options.
+
+- Search by index: show or hide its title; button style, shape, shadow and size; columns and rows, Auto or fixed
+- A tap off Search by index closes it; the app drawer button sits at the top right
+- Glass presets for a background: Frosted, Clear, Light glass and Smoked
+- Blur is set in dp, from 0 to 100dp; saved blurs look stronger
+- Slimmer tabs, chips and colour bars; the colour sheet can rise to the top
+
 ### 0.3.5 (2026-12-11)
 
 Built on Supernova 0.3.5: glass, a layout padlock and a dock that follows your finger.
