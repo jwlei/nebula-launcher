@@ -256,6 +256,33 @@
             </intent-filter>
         </receiver>
 
+        <!-- Nebula: the Blur panel widget, a blank panel of blurred wallpaper
+             to set behind other widgets, and its settings screen. -->
+        <receiver
+            android:name="com.supernova.launcher.widget.BlurPanelProvider"
+            android:exported="false"
+            android:label="@string/blur_panel_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/blur_panel_info" />
+        </receiver>
+
+        <activity
+            android:name="com.supernova.launcher.widget.BlurPanelActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/blur_panel_title"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}.blurpanel"
+            android:theme="@style/Theme.Supernova.Transparent">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
         <!-- Device admin (force-lock only) backing the device-admin screen
              lock method, as an alternative to the accessibility service. -->
         <receiver

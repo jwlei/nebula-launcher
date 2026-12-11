@@ -23,13 +23,18 @@ import com.supernova.launcher.ui.theme.ToneRamp
 // tonal rows, the fixed colours and the last few made in the picker, each
 // row scrolling sideways. A tone is picked as its place in the palette, so
 // it follows the palette when that changes; the rest as fixed colours.
+// Presets, when given, come first: named choices of the setting's own (the
+// accents, System among them).
 internal class PaletteSwatches(
     private val context: Context,
     private val page: LinearLayout,
     private val palette: TonalPalette,
-    private val onPick: (ColorSpec) -> Unit
+    private val presets: Presets?,
+    // The pick, and its colour as drawn, for the Picker tab to show.
+    private val onPick: (ColorSpec, Int) -> Unit,
+    private val onPreset: (Preset) -> Unit
 ) {
-    private class Swatch(val spec: ColorSpec, val color: Int, val name: String)
+    private class Swatch(val color: Int, val name: String, val selected: () -> Boolean, val pick: () -> Unit)
 
     private class Section(val title: Int, val swatches: List<Swatch>)
 
@@ -45,10 +50,11 @@ internal class PaletteSwatches(
     // Whether the colour in force is one of these: the sheet then opens on
     // this tab rather than the picker.
     fun hasSelected(recent: List<Int>): Boolean = sections(recent).any { section ->
-        section.swatches.any { isSelected(it.spec) }
+        section.swatches.any { it.selected() }
     }
 
-    private fun sections(recent: List<Int>): List<Section> = listOf(
+    private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
+        presets?.let { set -> Section(set.title, set.items.map(::preset)) },
         Section(R.string.color_wallpaper, wallpaper.map(::fixed)),
         Section(R.string.color_theme_palette, ROLES.flatMap { (role, label) -> tones(role, label) }),
         Section(R.string.style_fixed_colors, FIXED.map { fixed(HexColor.parse(it) ?: Color.BLACK) }),
@@ -56,17 +62,24 @@ internal class PaletteSwatches(
     )
 
     private fun tones(role: PaletteRole, label: Int): List<Swatch> = ToneRamp.TONES.map { tone ->
+        val spec = ColorSpec(role = role, tone = tone)
+        val color = palette.tone(role, tone)
         Swatch(
-            ColorSpec(role = role, tone = tone),
-            palette.tone(role, tone),
-            context.getString(R.string.a11y_swatch_tone, context.getString(label), tone)
+            color,
+            context.getString(R.string.a11y_swatch_tone, context.getString(label), tone),
+            { isSelected(spec) },
+            { onPick(spec, color) }
         )
     }
 
     private fun fixed(color: Int): Swatch {
         val hex = HexColor.format(color or OPAQUE)
-        return Swatch(ColorSpec(fixed = hex), color or OPAQUE, hex)
+        val spec = ColorSpec(fixed = hex)
+        return Swatch(color or OPAQUE, hex, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
     }
+
+    private fun preset(item: Preset): Swatch =
+        Swatch(item.color or OPAQUE, item.name, { presets?.isSelected?.invoke(item.key) == true }, { onPreset(item) })
 
     // The tonal rows go one under the other, a role a row.
     private fun addSection(section: Section) {
@@ -106,7 +119,7 @@ internal class PaletteSwatches(
 
     private fun view(swatch: Swatch): ImageView {
         val radius = context.dp(SWATCH_RADIUS_DP).toFloat()
-        val selected = isSelected(swatch.spec)
+        val selected = swatch.selected()
         return ImageView(context).apply {
             contentDescription = swatch.name
             isSelected = selected
@@ -126,7 +139,7 @@ internal class PaletteSwatches(
             }
             foreground = PressScale.ripple(PressScale.contrast(swatch.color), radius)
             PressScale.attach(this)
-            setOnClickListener { onPick(swatch.spec) }
+            setOnClickListener { swatch.pick() }
         }
     }
 
@@ -161,3 +174,12 @@ internal class PaletteSwatches(
         const val HALF = 0.5
     }
 }
+
+// A named choice shown before the colours: key is the setting's own value.
+class Preset(val key: String, val name: String, val color: Int)
+
+class Presets(
+    @androidx.annotation.StringRes val title: Int,
+    val items: List<Preset>,
+    val isSelected: (String) -> Boolean
+)

@@ -47,7 +47,9 @@ object Backdrop {
 
     fun supported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
-    fun wanted(): Boolean = supported() && BackdropStrength.surfaces.any { BackdropStrength.of(prefs, it) > 0 }
+    fun wanted(): Boolean = supported() &&
+        (BackdropStrength.surfaces.any { BackdropStrength.of(prefs, it) > 0 } ||
+            com.supernova.launcher.widget.BlurPanels.anyBlur)
 
     fun update(next: LauncherPrefs) {
         val changed = BackdropStrength.surfaces.any { BackdropStrength.of(next, it) != BackdropStrength.of(prefs, it) }

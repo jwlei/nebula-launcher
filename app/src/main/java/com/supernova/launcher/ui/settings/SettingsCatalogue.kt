@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import androidx.core.graphics.toColorInt
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaApp
@@ -9,6 +10,7 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LockMethod
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.SearchWindowMode
 import kotlin.math.roundToInt
 import com.supernova.launcher.ui.BadgePosition
@@ -48,6 +50,9 @@ import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.NavBarButtons
 import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.settings.color.Preset
+import com.supernova.launcher.ui.settings.color.Presets
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -71,6 +76,9 @@ object SettingsCatalogue {
         // stored value ("" = Default), Default's color, the opacity's step in
         // percent, and the write.
         val pickColor: (Int, String, Int, Int, (String) -> Unit) -> Unit = { _, _, _, _, _ -> },
+        // One solid colour (SolidColorSheet): the title, the colour now,
+        // named presets ahead of the palette, and the write.
+        val pickSolidColor: (SolidColorPick) -> Unit = {},
         val pickIconPack: () -> Unit = {},
         val pickIconShape: () -> Unit = {},
         val resetCustomIcons: () -> Unit = {},
@@ -263,25 +271,40 @@ object SettingsCatalogue {
         )
     }
 
-    // The accent: its dot on the row, and every option's dot in the menu.
+    // The accent: its dot on the row; the colour picker on a tap, with the
+    // named accents (System first, from Android 12) ahead of the palette,
+    // and any other colour saved as Custom.
     private fun accentRow(context: Context, viewModel: LauncherViewModel, actions: Actions): SettingItem.Row {
-        // System first, from Android 12 (AccentColor.offered).
         val accents = AccentColor.offered()
+        val presets = Presets(
+            R.string.accent_presets,
+            accents.map { Preset(it.name, context.getString(EnumLabels.of(it)), context.getColor(it.colorRes)) },
+            isSelected = { it == viewModel.state.value.prefs.accentColor.name }
+        )
         return SettingItem.Row(
             R.string.accent_color,
-            subtitle = { context.getString(EnumLabels.of(it.accentColor)) },
+            subtitle = { prefs ->
+                AccentTheme.customAccent(prefs)?.let { HexColor.format(it, withAlpha = false) }
+                    ?: context.getString(EnumLabels.of(prefs.accentColor))
+            },
             onClick = {
-                actions.pickChoice(
-                    Choice(
-                        R.string.accent_color, accents.map { context.getString(EnumLabels.of(it)) },
-                        accents.indexOf(viewModel.state.value.prefs.accentColor),
-                        { viewModel.set(Pref.accentColor, accents[it]) },
-                        swatches = accents.map { context.getColor(it.colorRes) }
+                actions.pickSolidColor(
+                    SolidColorPick(
+                        R.string.accent_color, AccentTheme.color(context, viewModel.state.value.prefs), presets,
+                        onPreset = { viewModel.set(Pref.accentColor, AccentColor.fromName(it)) },
+                        onColor = { color ->
+                            viewModel.setAll(
+                                listOf(
+                                    PrefWrite(Pref.accentCustom, HexColor.format(color, withAlpha = false)),
+                                    PrefWrite(Pref.accentColor, AccentColor.CUSTOM)
+                                )
+                            )
+                        }
                     )
                 )
             },
             look = SettingItem.RowLook(
-                R.drawable.ic_style_accent, swatch = { context.getColor(it.accentColor.colorRes) }
+                R.drawable.ic_style_accent, swatch = { AccentTheme.color(context, it) }
             )
         )
     }

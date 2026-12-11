@@ -1,6 +1,7 @@
 package com.supernova.launcher
 
 import android.annotation.SuppressLint
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
@@ -134,7 +135,6 @@ import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
-import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
@@ -444,7 +444,7 @@ class LauncherActivity :
     private data class PendingApk(val sourceDir: String, val split: Boolean)
     private var pendingApk: PendingApk? = null
 
-    private var appliedAccent: AccentColor = AccentColor.BLUE
+    private var appliedAccent: String = ""
     private var lastRenderedState: LauncherUiState? = null
     // What the dock currently shows; see dockSignature. Null forces a rebuild.
     private var renderedDock: List<Any?>? = null
@@ -667,7 +667,7 @@ class LauncherActivity :
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
             override fun pageViewFor(page: Int): View? = attachedPageView(page)
             override fun accentColor(): Int =
-                ThemeEngine.accentColor(this@LauncherActivity, viewModel.state.value.prefs.accentColor)
+                AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.setCurrentItem(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -711,13 +711,15 @@ class LauncherActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Nebula: the Blur panels' looks, so Backdrop.wanted knows whether one blurs.
+        com.supernova.launcher.widget.BlurPanels.load(this)
         liveLaunchers.removeAll { it.get() == null }
         liveLaunchers += java.lang.ref.WeakReference(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
         viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
-        appliedAccent = viewModel.state.value.prefs.accentColor
-        ThemeEngine.applyAccent(this, appliedAccent)
+        appliedAccent = AccentTheme.accentKey(viewModel.state.value.prefs)
+        AccentTheme.apply(this, viewModel.state.value.prefs)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
         setContentView(binding.root)
         rememberConfiguration(resources.configuration)
@@ -2084,8 +2086,8 @@ class LauncherActivity :
                     if (!state.loaded) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
-                    if (state.prefs.accentColor != appliedAccent) {
-                        appliedAccent = state.prefs.accentColor
+                    if (AccentTheme.accentKey(state.prefs) != appliedAccent) {
+                        appliedAccent = AccentTheme.accentKey(state.prefs)
                         recreate()
                         return@collect
                     }

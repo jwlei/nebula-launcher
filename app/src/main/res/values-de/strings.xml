@@ -716,8 +716,6 @@
     <string name="palette_wallpaper">Hintergrundbild</string>
     <string name="palette_custom">Eigene</string>
     <string name="palette_seed_title">Farbe der eigenen Palette</string>
-    <string name="palette_seed_hint">Hex-Farbe, z.\u00A0B. 3366FF</string>
-    <string name="palette_seed_invalid">Keine gültige Hex-Farbe</string>
     <string name="style_popup">Kontextmenü</string>
     <string name="style_cards">Karten</string>
     <string name="style_bar_glass_note">Glas ersetzt die Farbe der Oberfläche. Du legst es auf der Seite der jeweiligen Leiste fest.</string>

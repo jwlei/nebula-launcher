@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.isBlurPanel
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
@@ -510,8 +511,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
             // As fitted to the grid in use: after a grid change, an item that
             // no longer lines up shows on a free cell (WorkspaceGeometry.fitted).
+            // Blur panels first, so they lie under whatever is set over them.
             val pageItems = WorkspaceGeometry.fitted(state.model, cols, rows).items
                 .filter { it.container == ContainerType.WORKSPACE && it.page == page }
+                .sortedBy { !it.isBlurPanel }
             pageItems.forEach { item ->
                 val child = host.viewForItem(item)
                 if (child.parent != null) {

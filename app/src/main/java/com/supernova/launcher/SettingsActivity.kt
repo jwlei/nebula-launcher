@@ -1,6 +1,7 @@
 package com.supernova.launcher
 
 import androidx.core.content.edit
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -155,11 +156,11 @@ class SettingsActivity : AppCompatActivity() {
         .also { it.onTaken = { render() } }
     // The accent colour this activity was themed with (ThemeEngine.
     // applySettingsAccent); a different one recreates it, but not while a
-    // style sheet is open, which the recreate would close mid-pick.
+    // style or colour sheet is open, which the recreate would close mid-pick.
     private var appliedAccent: Int = 0
     // Likewise the Settings style's Text (#281), null when unset.
     private var appliedText: Int? = null
-    private var stylePickerOpen = false
+    private var colorSheetOpen = false
 
     // Header search over the whole catalogue; the index resolves lazily on
     // first activation so plain settings visits never build it.
@@ -416,7 +417,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        appliedAccent = ThemeEngine.applySettingsAccent(this, viewModel.state.value.prefs)
+        appliedAccent = AccentTheme.applySettingsAccent(this, viewModel.state.value.prefs)
         appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -522,10 +523,11 @@ class SettingsActivity : AppCompatActivity() {
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed,
-                    com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                    AccentTheme.color(this, prefs)
                 )
                 ColorSheet(this, palette, default, opacityStep).show(title, current, onPick)
             },
+            pickSolidColor = ::showSolidColor,
             pickChoice = {
                 if (it.preview != null) {
                     com.supernova.launcher.ui.settings.MotionChoiceSheet.show(this, viewModel, it)
@@ -572,9 +574,9 @@ class SettingsActivity : AppCompatActivity() {
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,
             openStylePicker = { surfaceId ->
-                stylePickerOpen = true
+                colorSheetOpen = true
                 StylePickerSheet.show(this, viewModel, surfaceId) {
-                    stylePickerOpen = false
+                    colorSheetOpen = false
                     recreateForAccent(viewModel.state.value.prefs)
                 }
             },
@@ -778,9 +780,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun recreateForAccent(prefs: LauncherPrefs) {
-        if (stylePickerOpen) return
+        if (colorSheetOpen) return
         val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
-            ?: ThemeEngine.accentColor(this, prefs.accentColor)
+            ?: AccentTheme.color(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText) {
             appliedAccent = accent
@@ -1492,24 +1494,31 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    // The Custom palette's own colour, in the colour picker.
     private fun promptPaletteSeed() {
-        val input = EditText(this).apply {
-            hint = getString(R.string.palette_seed_hint)
-            setText(viewModel.state.value.prefs.paletteSeed.removePrefix("#"))
-        }
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.palette_seed_title)
-            .setView(com.supernova.launcher.ui.DialogField.wrap(input))
-            .setPositiveButton(R.string.save) { _, _ ->
-                val digits = input.text?.toString().orEmpty().trim().removePrefix("#")
-                if (digits.length == 6 && digits.toLongOrNull(16) != null) {
-                    viewModel.set(Pref.paletteSeed, "#$digits")
-                } else {
-                    Toast.makeText(this, R.string.palette_seed_invalid, Toast.LENGTH_SHORT).show()
-                }
+        val prefs = viewModel.state.value.prefs
+        val current = com.supernova.launcher.ui.theme.HexColor.parse(prefs.paletteSeed)
+            ?: AccentTheme.color(this, prefs)
+        showSolidColor(
+            com.supernova.launcher.ui.settings.SolidColorPick(R.string.palette_seed_title, current) { color ->
+                val hex = com.supernova.launcher.ui.theme.HexColor.format(color, withAlpha = false)
+                viewModel.set(Pref.paletteSeed, hex)
             }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        )
+    }
+
+    // A solid colour (the accent, the palette's colour). A new accent
+    // recreates Settings, so not while the sheet is open: once it closes.
+    private fun showSolidColor(pick: com.supernova.launcher.ui.settings.SolidColorPick) {
+        val prefs = viewModel.state.value.prefs
+        val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
+            this, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(this, prefs)
+        )
+        colorSheetOpen = true
+        com.supernova.launcher.ui.settings.SolidColorSheet(this, palette, pick).show {
+            colorSheetOpen = false
+            recreateForAccent(viewModel.state.value.prefs)
+        }
     }
 
     // The Custom engine's search URL, %s where the query goes. An address
@@ -1945,7 +1954,7 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                 this, prefs.paletteSource, prefs.paletteSeed,
-                com.supernova.launcher.ui.theme.ThemeEngine.accentColor(this, prefs.accentColor)
+                AccentTheme.color(this, prefs)
             )
             ColorSheet(this, palette, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
                 .show(R.string.folder_plate_color, plateColor) { plateColor = it; refresh() }

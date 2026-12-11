@@ -1,6 +1,7 @@
 package com.supernova.launcher
 
 import android.content.Intent
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.pm.ShortcutInfoCompat
@@ -11,7 +12,6 @@ import com.supernova.launcher.gesture.ExternalActions
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.ActionIcons
 import com.supernova.launcher.ui.settings.EnumLabels
-import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -30,7 +30,7 @@ class ActionShortcutActivity : AppCompatActivity() {
         // The dialog's colours resolve through the accent overlay; without
         // it MaterialAlertDialogBuilder finds no theme colours (as in
         // PinRequestActivity).
-        ThemeEngine.applyAccent(this, runBlocking { appGraph.preferences.flow.first() }.accentColor)
+        AccentTheme.apply(this, runBlocking { appGraph.preferences.flow.first() })
         val choices = ExternalActions.offered
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.action_shortcuts_label)

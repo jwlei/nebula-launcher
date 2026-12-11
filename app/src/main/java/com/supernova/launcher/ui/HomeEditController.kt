@@ -288,7 +288,11 @@ class HomeEditController(
             // apps follow. Later the last list stays until the new one is
             // ready: cut to one row, the sheet lost its place and came back
             // at the top every time.
-            val own = withContext(Dispatchers.Default) { WidgetPickerGroups.launcherGroup(activity, icons) }
+            val own = withContext(Dispatchers.Default) {
+                WidgetPickerGroups.launcherGroup(
+                    activity, icons, WidgetPickerGroups.CellGrid(cellWidth, cellHeight, cols, rows)
+                )
+            }
             if (isOpen && adapter.isEmpty) adapter.submit(listOf(own), expandAll = false)
             val apps = withContext(Dispatchers.Default) {
                 WidgetPickerGroups.build(activity, cellWidth, cellHeight, cols, rows, icons = icons)

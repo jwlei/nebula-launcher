@@ -733,8 +733,6 @@
     <string name="palette_wallpaper">Sfondo</string>
     <string name="palette_custom">Personalizzata</string>
     <string name="palette_seed_title">Colore della tavolozza personalizzata</string>
-    <string name="palette_seed_hint">Colore hex, ad es. 3366FF</string>
-    <string name="palette_seed_invalid">Colore hex non valido</string>
     <string name="style_popup">Menu contestuale</string>
     <string name="style_cards">Card</string>
     <string name="style_bar_glass_note">Il vetro sostituisce il colore della superficie. Si imposta nella pagina della barra.</string>

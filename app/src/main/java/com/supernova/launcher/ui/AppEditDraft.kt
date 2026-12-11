@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.graphics.drawable.Drawable
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.view.View
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
@@ -12,7 +13,6 @@ import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.ui.settings.EnumLabels
-import com.supernova.launcher.ui.theme.ThemeEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -42,7 +42,7 @@ internal class AppEditDraft(
 
     private val context = binding.root.context
     private val prefs: LauncherPrefs = viewModel.state.value.prefs
-    private val accent = ThemeEngine.accentColor(context, prefs.accentColor)
+    private val accent = AccentTheme.color(context, prefs)
     private val swatches = mutableListOf<Pair<IconShape?, ShapeSwatchView>>()
     private var savedEdit: AppOverride? = null
     private var previewJob: Job? = null

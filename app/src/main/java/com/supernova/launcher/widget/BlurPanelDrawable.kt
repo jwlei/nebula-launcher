@@ -1,0 +1,58 @@
+package com.supernova.launcher.widget
+
+import android.graphics.Canvas
+import android.graphics.ColorFilter
+import android.graphics.PixelFormat
+import android.graphics.Rect
+import android.graphics.drawable.Drawable
+import android.view.View
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.SurfaceId
+
+// Nebula: a Blur panel as its host view draws it: the blurred wallpaper
+// where the panel sits, under its tint, rounded, inset by its margins.
+// A clear tint still shows the blur (clearToo), which is the point.
+class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable() {
+
+    private val inner = BackdropDrawable(SurfaceId.HOME, clearToo = true).also { it.host = view }
+    private var config = BlurPanelConfig()
+
+    init {
+        refresh()
+        BlurPanels.track(view, id)
+    }
+
+    // The panel's look, read again (BlurPanels.save).
+    fun refresh() {
+        config = BlurPanels.of(view.context, id)
+        val density = view.resources.displayMetrics.density
+        inner.setColor(HexColor.parse(config.color) ?: android.graphics.Color.TRANSPARENT)
+        inner.cornerRadius = config.cornerDp * density
+        inner.strength = config.blur
+        place(bounds)
+        invalidateSelf()
+    }
+
+    override fun onBoundsChange(bounds: Rect) = place(bounds)
+
+    private fun place(bounds: Rect) {
+        val density = view.resources.displayMetrics.density
+        val x = (config.marginXDp * density).toInt().coerceAtMost(bounds.width() / 2)
+        val y = (config.marginYDp * density).toInt().coerceAtMost(bounds.height() / 2)
+        inner.setBounds(bounds.left + x, bounds.top + y, bounds.right - x, bounds.bottom - y)
+    }
+
+    override fun draw(canvas: Canvas) = inner.draw(canvas)
+
+    override fun setAlpha(alpha: Int) {
+        inner.alpha = alpha
+    }
+
+    override fun setColorFilter(colorFilter: ColorFilter?) {
+        inner.colorFilter = colorFilter
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
+}

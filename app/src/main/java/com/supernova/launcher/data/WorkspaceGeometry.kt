@@ -170,6 +170,13 @@ object WorkspaceGeometry {
             a.top + EPSILON < b.bottom - EPSILON &&
             b.top + EPSILON < a.bottom - EPSILON
 
+    // A Blur panel lies under anything and anything over it: one being
+    // moved (among excludeIds) fits wherever the page has room for it.
+    // placing: also when overlap-when-placing is on.
+    private fun overlapsFreely(model: LauncherModel, excludeIds: Set<String>, placing: Boolean): Boolean =
+        (placing && allowPlacementOverlap) ||
+            excludeIds.isNotEmpty() && model.items.any { it.id in excludeIds && it.isBlurPanel }
+
     // The items on a page lying over an area.
     fun idsOverlapping(model: LauncherModel, page: Int, area: CellRect, cols: Int, rows: Int): Set<String> =
         fitted(model, cols, rows).items.filter { item ->
@@ -192,11 +199,12 @@ object WorkspaceGeometry {
         ) {
             return false
         }
-        if (ignoreItems) return true
+        if (ignoreItems || overlapsFreely(model, excludeIds, placing = false)) return true
         return fitted(model, cols, rows).items.none { item ->
             item.container == ContainerType.WORKSPACE && item.page == page &&
                 item.id !in excludeIds &&
                 !(allowWidgetOverlap && item.itemType == ItemType.WIDGET) &&
+                !item.isBlurPanel &&
                 overlaps(area, itemRect(item, cols, rows))
         }
     }
@@ -420,11 +428,12 @@ object WorkspaceGeometry {
         }
         // Overlap-when-placing: the drop lands over whatever is there, so
         // nothing needs to move.
-        if (allowPlacementOverlap) return emptyList()
+        if (overlapsFreely(model, excludeIds, placing = true)) return emptyList()
         val statics = fitted(model, cols, rows).items.filter {
             it.container == ContainerType.WORKSPACE && it.page == page &&
                 it.id !in excludeIds &&
-                !(allowWidgetOverlap && it.itemType == ItemType.WIDGET)
+                !(allowWidgetOverlap && it.itemType == ItemType.WIDGET) &&
+                !it.isBlurPanel
         }
         val rects = statics.associate { it.id to itemRect(it, cols, rows) }
         val blockers = statics.filter { overlaps(rects.getValue(it.id), target) }

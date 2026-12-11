@@ -139,7 +139,9 @@ object WidgetPickerGroups {
             .filter { filterPackage == null || it.provider.packageName == filterPackage }
             .filter { filter == null || filter(it) }
 
-        val widgetsByPackage = providers.groupBy { it.provider.packageName }
+        // Nebula's own (the Blur panel) are in the launcher's row instead.
+        val widgetsByPackage = providers.filter { it.provider.packageName != context.packageName }
+            .groupBy { it.provider.packageName }
 
         val shortcutsByPackage = runCatching {
             pm.queryIntentActivities(Intent(Intent.ACTION_CREATE_SHORTCUT), 0)
@@ -237,7 +239,7 @@ object WidgetPickerGroups {
         }.getOrDefault(false)
 
     // The cell size and grid a widget's starting spans are worked out on.
-    private class CellGrid(val cellWidthPx: Int, val cellHeightPx: Int, val cols: Int, val rows: Int)
+    class CellGrid(val cellWidthPx: Int, val cellHeightPx: Int, val cols: Int, val rows: Int)
 
     private fun widgetEntries(
         context: Context,
@@ -258,7 +260,12 @@ object WidgetPickerGroups {
     }.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
 
     // The launcher's own row, listed first: every launcher action plus the Activities picker, as shortcuts.
-    fun launcherGroup(context: Context, icons: WidgetPickerIcons): WidgetPickerGroup {
+    // With the grid, Nebula's own widgets (the Blur panel) head it.
+    fun launcherGroup(
+        context: Context,
+        icons: WidgetPickerIcons,
+        grid: CellGrid? = null
+    ): WidgetPickerGroup {
         val renderTile = icons.render
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         val hasPrivateSpace = launcherApps != null && runCatching {
@@ -267,6 +274,15 @@ object WidgetPickerGroups {
             } != null
         }.getOrDefault(false)
         val offered = ActionShortcut.offered(ActionShortcut.homeChoices, hasPrivateSpace)
+        val own = grid?.let { cells ->
+            runCatching {
+                AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(context.packageName, null)
+            }.getOrDefault(emptyList()).filter(WidgetFeatures::listable).let { infos ->
+                val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.mipmap.ic_nebula)
+                    ?.let(renderTile)
+                widgetEntries(context, infos, context.getString(R.string.app_name), icon, cells)
+            }
+        }.orEmpty()
         // Only the row's own icon is drawn up front, so this row is ready
         // to show the moment the sheet opens; the action tiles are drawn
         // when it is opened.
@@ -274,7 +290,7 @@ object WidgetPickerGroups {
             key = context.packageName,
             label = context.getString(R.string.app_name),
             icon = context.getDrawable(R.mipmap.ic_nebula)?.let(renderTile),
-            widgetCount = 0,
+            widgetCount = own.size,
             shortcutCount = offered.size + 1,
         ) {
             val actions = offered.map { action ->
@@ -291,7 +307,7 @@ object WidgetPickerGroups {
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
             )
-            WidgetPickerContents(emptyList(), actions + activities)
+            WidgetPickerContents(own, actions + activities)
         }
     }
 }

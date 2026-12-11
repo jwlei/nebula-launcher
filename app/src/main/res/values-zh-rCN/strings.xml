@@ -699,8 +699,6 @@
     <string name="palette_wallpaper">壁纸</string>
     <string name="palette_custom">自定义</string>
     <string name="palette_seed_title">自定义调色板颜色</string>
-    <string name="palette_seed_hint">十六进制颜色值，例如 3366FF</string>
-    <string name="palette_seed_invalid">十六进制颜色值无效</string>
     <string name="style_popup">长按菜单</string>
     <string name="style_cards">卡片</string>
     <string name="style_bar_glass_note">玻璃效果会取代背景颜色，可在该搜索栏自己的页面中设置。</string>

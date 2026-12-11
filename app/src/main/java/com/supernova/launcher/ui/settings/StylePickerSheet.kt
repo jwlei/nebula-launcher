@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.widget.SeekBar
@@ -17,7 +18,6 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
-import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.ui.theme.ToneRamp
 
 // Per-surface style editor: Surface/Text/Accent color slots, each picked in
@@ -49,7 +49,7 @@ object StylePickerSheet {
         backdrop.paintSheet(dialog)
 
         val prefs = viewModel.state.value.prefs
-        val fallbackSeed = ThemeEngine.accentColor(context, prefs.accentColor)
+        val fallbackSeed = AccentTheme.color(context, prefs)
         val palette = PaletteFactory.resolve(
             context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
         )

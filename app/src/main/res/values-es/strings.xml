@@ -733,8 +733,6 @@
     <string name="palette_wallpaper">Fondo de pantalla</string>
     <string name="palette_custom">Personalizada</string>
     <string name="palette_seed_title">Color de la paleta personalizada</string>
-    <string name="palette_seed_hint">Color hexadecimal, p. ej. 3366FF</string>
-    <string name="palette_seed_invalid">No es un color hexadecimal válido</string>
     <string name="style_popup">Menú contextual</string>
     <string name="style_cards">Tarjetas</string>
     <string name="style_bar_glass_note">El cristal sustituye al color de la superficie. Se configura en la página de la propia barra.</string>

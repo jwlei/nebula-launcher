@@ -750,8 +750,6 @@
     <string name="palette_wallpaper">Tapeta</string>
     <string name="palette_custom">Niestandardowa</string>
     <string name="palette_seed_title">Kolor niestandardowej palety</string>
-    <string name="palette_seed_hint">Kolor w formacie Hex, np. 3366FF</string>
-    <string name="palette_seed_invalid">Nieprawidłowy kolor Hex</string>
     <string name="style_popup">Menu podręczne</string>
     <string name="style_cards">Karty</string>
     <string name="style_bar_glass_note">Efekt szkła zastępuje kolor powierzchni. Ustawia się go na dedykowanej stronie paska.</string>

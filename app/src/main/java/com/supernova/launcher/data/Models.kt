@@ -428,6 +428,7 @@ data class LauncherPrefs(
     val themeScheduleStart: Int = 1140,
     val themeScheduleEnd: Int = 420,
     val accentColor: AccentColor = AccentColor.BLUE,
+    val accentCustom: String = "",
     // "" = follow the theme; else #AARRGGBB.
     val drawerBgColor: String = "",
     val folderBgColor: String = "",

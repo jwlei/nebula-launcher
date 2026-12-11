@@ -25,7 +25,9 @@ class ColorPickerPanel(
     palette: TonalPalette,
     private val listener: Listener,
     // The opacity moves in steps of this many percent.
-    private val opacityStep: Int = 1
+    private val opacityStep: Int = 1,
+    // Named choices of the setting's own, first on the Palette tab.
+    presets: Presets? = null
 ) {
     interface Listener {
         // A colour picked: a palette tone or a fixed colour, solid. live: a
@@ -36,10 +38,17 @@ class ColorPickerPanel(
         fun onOpacity(percent: Int, live: Boolean)
 
         fun onDone()
+
+        // One of the presets, by its key.
+        fun onPreset(key: String) = Unit
     }
 
     private val binding = ViewColorPickerBinding.inflate(LayoutInflater.from(context), container, true)
-    private val swatches = PaletteSwatches(context, binding.colorPalettePage, palette) { pick(it) }
+    private val swatches = PaletteSwatches(
+        context, binding.colorPalettePage, palette, presets,
+        onPick = { spec, color -> pick(color) { listener.onColor(spec, live = false) } },
+        onPreset = { preset -> pick(preset.color) { listener.onPreset(preset.key) } }
+    )
     private val sample = Checker.Swatch(context, context.dp(SAMPLE_RADIUS_DP).toFloat())
 
     // Hue 0-360, saturation and brightness 0-1: kept here, so the square
@@ -129,9 +138,12 @@ class ColorPickerPanel(
         binding.colorPalettePage.isVisible = palette
     }
 
-    // A swatch: given as it is (a tone keeps its place in the palette).
-    private fun pick(spec: ColorSpec) {
-        listener.onColor(spec, live = false)
+    // A swatch: given as it is (a tone keeps its place in the palette),
+    // and its colour shown in the picker.
+    private fun pick(color: Int, report: () -> Unit) {
+        Color.colorToHSV(color, hsv)
+        report()
+        render()
         swatches.render(RecentColors.read(context))
     }
 

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Blur panel. Any size from a single cell, resized both ways;
+     placed at once with the default look, its settings later from the
+     widget's menu. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:configure="com.supernova.launcher.widget.BlurPanelActivity"
+    android:description="@string/blur_panel_description"
+    android:initialLayout="@layout/widget_blur_panel"
+    android:minWidth="110dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="20dp"
+    android:minResizeHeight="20dp"
+    android:previewImage="@drawable/preview_blur_panel"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional"
+    tools:targetApi="s" />

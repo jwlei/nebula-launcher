@@ -44,7 +44,12 @@ enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
     // Nebula: the system's Material You accent, which follows the wallpaper
     // or the colour picked in the system's settings (resources -v31). Blue
     // before Android 12, where the picker doesn't offer it.
-    SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Supernova_System);
+    SYSTEM(R.color.accentSystem, R.style.ThemeOverlay_Supernova_System),
+
+    // Nebula: any colour, from the colour picker (LauncherPrefs.accentCustom),
+    // laid over the Custom overlay's colours where Android 11+ lets them be
+    // rewritten, else the nearest of the fixed ones (ThemeEngine.applyAccent).
+    CUSTOM(R.color.accentCustom, R.style.ThemeOverlay_Supernova_Custom);
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<AccentColor>("AccentColor", entries, BLUE)
@@ -53,8 +58,8 @@ enum class AccentColor(val colorRes: Int, val overlayRes: Int) {
         fun fromName(name: String): AccentColor = Names.parse(name)
 
         // The fixed colours, for matching another colour to one (by hue) or
-        // picking one at random: System has no hue of its own.
-        val curated: List<AccentColor> get() = entries.filter { it != SYSTEM }
+        // picking one at random: System and Custom have no hue of their own.
+        val curated: List<AccentColor> get() = entries.filter { it != SYSTEM && it != CUSTOM }
 
         // What the accent picker offers: System first, where the system has
         // a Material You accent to give.
@@ -153,36 +158,4 @@ object ThemeEngine {
     fun accentColor(context: Context, accent: AccentColor): Int =
         context.getColor(accent.colorRes)
 
-    // The settings screens' accent: the Settings style's own Accent when one
-    // is picked (any colour, #233), else the curated Accent color. Returns the
-    // colour applied, which the activity compares to know when to recreate.
-    // Call before setContentView.
-    fun applySettingsAccent(activity: Activity, prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-        val custom = CustomAccent.settingsAccent(activity, prefs)
-        // The Settings style's Text rides the same override (#281).
-        val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs))
-        if (custom == null) {
-            overrideColors(activity, text)
-            applyAccent(activity, prefs.accentColor)
-            return accentColor(activity, prefs.accentColor)
-        }
-        val overlay = if (overrideColors(activity, text + CustomAccent.accentColors(activity, custom))) {
-            R.style.ThemeOverlay_Supernova_Custom
-        } else {
-            CustomAccent.nearest(activity, custom).overlayRes
-        }
-        activity.theme.applyStyle(overlay, true)
-        return custom
-    }
-
-    // A successful override also lays Material's PersonalizedColors overlay
-    // on the theme, pointing ~50 colours (the cursor, stock bars, ripples,
-    // text highlight, colorSurface...) at wallpaper-colour placeholders
-    // that are all white here. The app theme goes back over it; the
-    // overridden colour resources stay.
-    private fun overrideColors(activity: Activity, colors: Map<Int, Int>): Boolean {
-        val applied = CustomAccent.override(activity, colors)
-        if (applied) activity.theme.applyStyle(R.style.Theme_Supernova, true)
-        return applied
-    }
 }

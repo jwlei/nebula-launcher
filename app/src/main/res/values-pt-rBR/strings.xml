@@ -733,8 +733,6 @@
     <string name="palette_wallpaper">Papel de parede</string>
     <string name="palette_custom">Personalizada</string>
     <string name="palette_seed_title">Cor da paleta personalizada</string>
-    <string name="palette_seed_hint">Cor hexadecimal, por exemplo, 3366FF</string>
-    <string name="palette_seed_invalid">A cor hexadecimal não é válida</string>
     <string name="style_popup">Menu de contexto</string>
     <string name="style_cards">Cartões</string>
     <string name="style_bar_glass_note">O vidro substitui a cor da superfície. Ele é definido na página da própria barra.</string>

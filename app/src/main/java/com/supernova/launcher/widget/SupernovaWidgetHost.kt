@@ -199,6 +199,11 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.setAppWidget(appWidgetId, info)
         // setAppWidget is where the framework applies its default padding.
         setPadding(0, 0, 0, 0)
+        // 5. Nebula: a Blur panel has no content of its own; the host draws
+        //    it, blurred wallpaper and all (BlurPanelDrawable).
+        if (BlurPanels.isPanel(info) && background !is BlurPanelDrawable) {
+            background = BlurPanelDrawable(this, appWidgetId)
+        }
         applyCornerClip()
     }
 

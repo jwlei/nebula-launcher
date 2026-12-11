@@ -1,6 +1,7 @@
 package com.supernova.launcher
 
 import android.appwidget.AppWidgetHost
+import com.supernova.launcher.ui.theme.AccentTheme
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Intent
@@ -18,8 +19,6 @@ import com.supernova.launcher.widget.WidgetSizing
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import com.supernova.launcher.ui.theme.ThemeEngine
-import com.supernova.launcher.ui.theme.AccentColor
 
 // Handles "add to home screen" requests from other apps. The system routes
 // these here only while Supernova is the default launcher.
@@ -61,7 +60,7 @@ class PinRequestActivity : AppCompatActivity() {
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
         // found no theme colours and this screen crashed on open.
-        ThemeEngine.applyAccent(this, runBlocking { preferences.flow.first() }.accentColor)
+        AccentTheme.apply(this, runBlocking { preferences.flow.first() })
 
         if (savedInstanceState != null) {
             pendingWidgetId = savedInstanceState.getInt(KEY_PENDING_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
