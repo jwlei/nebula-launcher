@@ -792,8 +792,7 @@ class SearchController(
     // its shadow).
     private fun windowBarElevation(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
         val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val glass = com.supernova.launcher.data.IconGlass.fromName(config.glass)
-        val shadow = config.shadow && glass == com.supernova.launcher.data.IconGlass.OFF
+        val shadow = config.shadow && config.pane == null
         return if (shadow) binding.root.dp(BAR_SHADOW_DP) else 0f
     }
 
@@ -806,10 +805,7 @@ class SearchController(
         val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val radius = binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
         val alpha = (config.alpha.coerceIn(0f, 1f) * OPAQUE).toInt()
-        val glass = com.supernova.launcher.data.IconGlass.fromName(config.glass)
-        if (glass != com.supernova.launcher.data.IconGlass.OFF) {
-            return GlassPillDrawable(glass, radius).also { it.alpha = alpha }
-        }
+        config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }
         return android.graphics.drawable.GradientDrawable().apply {
             cornerRadius = radius
             if (config.wireframe) {
@@ -844,7 +840,7 @@ class SearchController(
         // the keyboard.
         const val WINDOW_TOP_DP = 48f
         const val WINDOW_BOTTOM_DP = 160f
-        const val WINDOW_PILL_DP = 60f
+        const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
         const val RESULTS_FOOT_DP = 24f

@@ -15,6 +15,21 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.TonalPalette
 
+// A color setting as its sheet opens: the title, the stored value
+// ("" = Default), Default's color, and how the opacity moves.
+class ColorPick(
+    @StringRes val title: Int,
+    val current: String,
+    val defaultColor: Int,
+    // The opacity moves in steps of this many percent: the slider snaps to
+    // them and the minus and plus go one step.
+    val opacityStep: Int = 1,
+    // The opacity a color starts at when it's picked, until the slider moves.
+    val pickOpacity: Int = 100,
+    // The Default button's name: None where Default is no color at all.
+    @StringRes val defaultLabel: Int = R.string.option_default
+)
+
 // One color and its opacity for a setting stored as an ARGB string
 // ("" = Default), in the colour picker (ColorPickerPanel). Every change goes
 // to onPick at once; the caller decides when it is saved. Nebula: it is
@@ -24,12 +39,12 @@ import com.supernova.launcher.ui.theme.TonalPalette
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
-    private val defaultColor: Int,
-    private val prefs: LauncherPrefs,
-    // The opacity moves in steps of this many percent.
-    opacityStep: Int = 1
+    private val setting: ColorPick,
+    private val prefs: LauncherPrefs
 ) : ColorPickerPanel.Listener {
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
+    private val defaultColor = setting.defaultColor
+    private val opacityStep = setting.opacityStep
     private val defaultOpacity = percent(defaultColor)
     private val dialog = Sheets.open(context)
 
@@ -37,7 +52,8 @@ class ColorSheet(
     private var rgb: Int? = null
     private var opacity = defaultOpacity
 
-    // Picking a color shows it solid, as the fixed list did, until the opacity moves.
+    // Picking a color shows it at pickOpacity (solid, as the fixed list did,
+    // unless the setting says otherwise) until the opacity moves.
     private var opacityMoved = false
     private var onPick: (String) -> Unit = {}
     private val panel = ColorPickerPanel(context, binding.colorPanel, palette, this, opacityStep).apply {
@@ -49,15 +65,16 @@ class ColorSheet(
         binding.colorPanel.findViewById<View>(R.id.colorPlane).layoutParams.height = context.dp(PLANE_DP)
     }
 
-    fun show(@StringRes title: Int, current: String, onPick: (String) -> Unit) {
+    fun show(onPick: (String) -> Unit) {
         this.onPick = onPick
-        val stored = current.takeIf { it.isNotEmpty() }?.let(HexColor::parse)
+        val stored = setting.current.takeIf { it.isNotEmpty() }?.let(HexColor::parse)
         if (stored != null) {
             rgb = stored or OPAQUE
             opacity = percent(stored)
-            opacityMoved = opacity != FULL
+            opacityMoved = opacity != setting.pickOpacity
         }
-        binding.styleTitle.setText(title)
+        binding.styleTitle.setText(setting.title)
+        binding.styleDefault.setText(setting.defaultLabel)
         listOf(binding.slotGroup, binding.stripSurface, binding.contrastRow)
             .forEach { it.visibility = View.GONE }
         // Default is the whole default, its opacity included (#298, #349).
@@ -81,7 +98,7 @@ class ColorSheet(
     override fun onColor(spec: ColorSpec, live: Boolean) {
         rgb = specColor(spec)
         if (!opacityMoved) {
-            opacity = if (rgb == null) defaultOpacity else FULL
+            opacity = if (rgb == null) defaultOpacity else setting.pickOpacity
             panel.showOpacity(opacity)
         }
         onPick(value())

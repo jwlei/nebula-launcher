@@ -209,6 +209,9 @@ data class LauncherPrefs(
     val desktopPaddingH: Int = 0,
     val desktopPaddingV: Int = 12,
     val desktopLocked: Boolean = false,
+    // Unlocked from edit mode's padlock or the "locked" message, the layout
+    // locks again after the next app launch or screen off (#539).
+    val desktopAutoRelock: Boolean = true,
     val dockEnabled: Boolean = true,
     // Dock rank space is page * dockCount + slot; extra pages swipe in place.
     val dockPages: Int = 1,
@@ -278,9 +281,9 @@ data class LauncherPrefs(
     val drawerFrequentRow: Boolean = true,
     // Keep the scroll position across close/reopen instead of resetting to top.
     val drawerRememberPosition: Boolean = false,
-    // Hide the drawer when an app is launched from it; false keeps it open
-    // behind the launched app, which is the default.
-    val drawerAutoClose: Boolean = false,
+    // Hide the drawer when an app is launched from it, which is the default;
+    // false keeps it open behind the launched app.
+    val drawerAutoClose: Boolean = true,
     // FOLDER-type groups render before apps in the drawer grid; false merges
     // them into the list alphabetically.
     val drawerFoldersFirst: Boolean = true,
@@ -370,8 +373,16 @@ data class LauncherPrefs(
     // On by default. The shadow falls outside the icon, which keeps
     // its size (ShadowedIconDrawable).
     val iconShadow: Boolean = true,
-    // IconGlass name (OFF/FROSTED/CLEAR/SMOKED): icon backgrounds as glass.
+    // Icon backgrounds as glass: OFF, or CLEAR for glass as iconGlassFrost
+    // and iconGlassTint set it. FROSTED and SMOKED are the styles from before
+    // those two, read as their Frost and Tint until one changes
+    // (GlassPrefs.icons).
     val iconGlass: IconGlass = IconGlass.OFF,
+    // How frosted the icons' glass is, 0 (clear) to 100 (frosted).
+    val iconGlassFrost: Int = 0,
+    // The colour over the icons' glass as ARGB hex, its opacity in it;
+    // "" = none.
+    val iconGlassTint: String = "",
     // A short bar under any icon that has a swipe action bound. An icon swipe
     // is invisible without it, so it stays on by default; it only ever draws
     // on icons that actually carry one.
@@ -430,6 +441,19 @@ data class LauncherPrefs(
     val searchBarBgBlur: Int = 0,
     val cardsBgBlur: Int = 0,
     val drawerSearchBarBgBlur: Int = 0,
+    // The open folder's window as glass in place of its colour and shadow:
+    // OFF, or CLEAR for glass as folderGlassFrost and folderGlassTint set it.
+    // FROSTED and SMOKED are the styles it had before those two, read as
+    // their Frost and Tint until one changes (GlassPrefs.folder).
+    val folderGlass: IconGlass = IconGlass.OFF,
+    // How frosted the window's glass is, 0 (clear) to 100 (frosted).
+    val folderGlassFrost: Int = 0,
+    // The colour over the window's glass as ARGB hex, its opacity in it;
+    // "" = none.
+    val folderGlassTint: String = "",
+    // How much the window's glass blurs what lies behind it, in percent,
+    // where the phone blurs (FolderBlur); 0 = none.
+    val folderGlassBlur: Int = 0,
     // VERTICAL scrolls the folder grid; HORIZONTAL, the default, pages it
     // (FolderScroll).
     val folderScroll: FolderScroll = FolderScroll.HORIZONTAL,

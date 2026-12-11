@@ -328,6 +328,10 @@
     <string name="icon_glass_frosted">Frosted</string>
     <string name="icon_glass_clear">Clear</string>
     <string name="icon_glass_smoked">Smoked</string>
+    <string name="glass_frost">Frost</string>
+    <string name="glass_tint">Tint color</string>
+    <string name="folder_glass_blur">Background blur</string>
+    <string name="folder_glass_blur_note">Blurs the wallpaper and icons behind the window</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>
     <string name="badge_style">Badge style</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
@@ -775,13 +779,19 @@
     <!-- The button on the "Layout is locked" message, and what it says once pressed. -->
     <string name="desktop_unlock">Unlock</string>
     <string name="desktop_unlocked_toast">Layout unlocked</string>
+    <string name="desktop_unlocked_until_launch">Layout unlocked until you open an app or turn off the screen</string>
+    <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
+    <string name="desktop_unlock_hint">Long-press the padlock to allow changes to the home screen</string>
+    <string name="desktop_auto_relock">Relock automatically</string>
+    <string name="desktop_auto_relock_on">The layout locks again after you open an app or the screen turns off</string>
+    <string name="desktop_auto_relock_off">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Advanced &gt; Lock layout)</string>
     <string name="page_indicator">Page indicator</string>
     <string name="page_indicator_auto_hide">Auto-hide page indicator</string>
     <string name="page_indicator_auto_hide_summary">Show it only while changing pages</string>
     <string name="page_indicator_color">Indicator color</string>
     <string name="infinite_scroll">Infinite scroll</string>
     <string name="remove_empty_pages">Remove empty pages</string>
-    <string name="remove_empty_pages_summary">A page left with nothing on it goes when you leave it</string>
+    <string name="remove_empty_pages_one_summary">One empty page can stay; any more go when you leave them</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
     <string name="indicator_none">None</string>
     <string name="indicator_dots">Dots</string>
@@ -1040,6 +1050,7 @@
     <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
     <string name="needs_two_line_labels">Single-line labels are on, in Home screen</string>
     <string name="needs_animations">Animations are off, in Home screen</string>
+    <string name="needs_phone_animations">Animations are off in your phone\'s settings</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>
     <!-- A settings search hit its page hides: what brings it back (#133). -->
@@ -1222,10 +1233,6 @@
     <string name="onboarding_import_action"><u>Import your settings</u></string>
     <string name="onboarding_privacy_line">Nebula collects no data. Nothing leaves your phone.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
-    <string name="onboarding_animations_title">Launcher animations</string>
-    <string name="onboarding_animations_message">Your phone\'s animations are turned off. Nebula\'s animations have their own switch. Keep them on? You can change this later in Settings.</string>
-    <string name="onboarding_animations_keep">Keep on</string>
-    <string name="onboarding_animations_off">Turn off</string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
     <string name="onboarding_look_title">Pick a starting point</string>
@@ -1245,6 +1252,7 @@
     <!-- How icons are finished: their own colors, or tinted in one. -->
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tinted</string>
+    <string name="onboarding_finish_glass">Glass</string>
     <string name="onboarding_density_title">How much fits on a page?</string>
     <string name="onboarding_density_summary">Fewer, bigger icons or more, smaller ones.</string>
     <!-- How many icons fit on a page, fewest first. -->

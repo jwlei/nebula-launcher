@@ -36,8 +36,8 @@ android {
         applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
-        versionCode = 33
-        versionName = "v0.3.3"
+        versionCode = 35
+        versionName = "v0.3.5"
         // Marks the build as Nebula's; the version follows upstream's, with
         // Nebula's own release number on it, so a second Nebula release on
         // one upstream version still updates the first (NEBULA.md).
