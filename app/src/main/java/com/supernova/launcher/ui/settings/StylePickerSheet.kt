@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceAlpha
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.ToneRamp
 
@@ -141,8 +142,14 @@ object StylePickerSheet {
                 Slot.TEXT -> resolved.text
                 Slot.ACCENT -> resolved.accent
             }
-            panel.opacityShown = slot == Slot.SURFACE && hasOpacity
-            panel.show(color or OPAQUE, opacity)
+            // Nebula: the text and the accent have an opacity of their own.
+            panel.opacityShown = slot != Slot.SURFACE || hasOpacity
+            val shownOpacity = when (slot) {
+                Slot.SURFACE -> opacity
+                Slot.TEXT -> SurfaceAlpha.percent(style.textAlpha)
+                Slot.ACCENT -> SurfaceAlpha.percent(style.accentAlpha)
+            }
+            panel.show(color or OPAQUE, shownOpacity)
         }
 
         // A surface whose opacity is its style's colour's own (the home
@@ -172,6 +179,16 @@ object StylePickerSheet {
         // home bar's), else as the style's alpha. A drag shows at once and
         // is written once it ends.
         fun applyOpacity(percent: Int, live: Boolean) {
+            if (slot != Slot.SURFACE) {
+                style = if (slot == Slot.TEXT) {
+                    style.copy(textAlpha = SurfaceAlpha.of(percent))
+                } else {
+                    style.copy(accentAlpha = SurfaceAlpha.of(percent))
+                }
+                if (!live) persist()
+                renderStrip()
+                return
+            }
             opacity = percent
             if (SurfaceOpacity.handles(surfaceId)) {
                 if (!live) {
@@ -268,7 +285,8 @@ object StylePickerSheet {
         // Default puts back what the slot's page shows besides the colour:
         // the opacity on Surface (#298), the minimum contrast on Text (#349).
         binding.styleDefault.setOnClickListener {
-            if (slot == Slot.TEXT) style = style.copy(minContrast = null)
+            if (slot == Slot.TEXT) style = style.copy(minContrast = null, textAlpha = null)
+            if (slot == Slot.ACCENT) style = style.copy(accentAlpha = null)
             if (slot == Slot.SURFACE) {
                 style = style.copy(alpha = null)
                 if (SurfaceOpacity.handles(surfaceId)) {

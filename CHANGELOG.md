@@ -8,6 +8,8 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+- The Style sheet's Text and Accent colours have an opacity, as the surface and the border colours do
+
 ## 0.3.3 (built on Supernova v0.3.3)
 
 ### 0.3.3.13 (2026-12-11)

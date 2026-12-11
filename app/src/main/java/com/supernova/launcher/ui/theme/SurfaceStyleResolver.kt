@@ -142,12 +142,15 @@ object Styles {
                 surfaceBase
             }
             val styledText = colorFor(style.text, palette)
-            val text = autoText(styledText, surfaceBase, alpha, textFor, style.minContrast)
+            val readable = autoText(styledText, surfaceBase, alpha, textFor, style.minContrast)
                 ?: Contrast.ensure(styledText ?: defaultText, surfaceBase, style.minContrast)
+            // Nebula: the text's own opacity goes on last, once its contrast
+            // has been worked out on the solid colour.
+            val text = SurfaceAlpha.apply(readable, style.textAlpha)
             return ResolvedSurface(
                 surface = surface,
                 text = text,
-                accent = colorFor(style.accent, palette) ?: defaultAccent,
+                accent = SurfaceAlpha.apply(colorFor(style.accent, palette) ?: defaultAccent, style.accentAlpha),
                 // Only the folder window has a radius, on the Folders page. One
                 // an older Style tab stored for another surface goes unread.
                 cornerRadiiDp = style.cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
