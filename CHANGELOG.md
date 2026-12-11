@@ -8,6 +8,20 @@ What's new shows the same group for the version installed, from
 
 ## Unreleased
 
+## 0.3.5 (built on Supernova v0.3.5)
+
+### 0.3.5 (2026-12-11)
+
+Built on Supernova 0.3.5: glass, a layout padlock and a dock that follows your finger.
+
+- Glass with Frost and Tint for icons, search bars and folders
+- Edit mode's padlock unlocks the layout and can relock it, in place of the Lock layout button
+- The dock follows your finger between pages
+- Home opens on the default page after a reboot
+- Samsung phones blur behind the drawer and feed
+- The drawer closes behind a launched app by default
+- Animations follow the phone's Remove animations
+
 ## 0.3.3 (built on Supernova v0.3.3)
 
 ### 0.3.3.20 (2026-12-11)

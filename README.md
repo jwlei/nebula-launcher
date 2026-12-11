@@ -49,8 +49,6 @@ no tracking and no internet access.
   the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
   folders, menus and feed cards, along some sides only on the dock, drawer
   and folders.
-- **Lock layout from the home screen.** A long press on home has a Lock
-  layout button beside Wallpapers and Settings.
 - **Folder padding and margins**: the gap between icons, down to below 0,
   and how far the card's edge sits from them; and Nebula's own icon.
 
