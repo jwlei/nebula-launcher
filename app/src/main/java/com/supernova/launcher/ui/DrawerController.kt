@@ -221,8 +221,9 @@ class DrawerController(
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
-            override fun apps() = viewModel.visibleApps()
-            override fun appList(apps: List<LaunchableApp>) = indexAppList(apps)
+            // Hidden ones too while the drawer shows them (appsForTab).
+            override fun apps() = if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
+            override fun appList(apps: List<LaunchableApp>, update: Boolean) = indexAppList(apps, update)
             override fun allApps() = showIndex(false)
             override fun close() = hide()
             override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
@@ -247,7 +248,7 @@ class DrawerController(
         adapter.tileCompactPx = pageTileCompactPx
     }
 
-    private fun indexAppList(apps: List<LaunchableApp>): View {
+    private fun indexAppList(apps: List<LaunchableApp>, update: Boolean): View {
         val prefs = viewModel.state.value.prefs
         val main = binding.drawerRecycler
         val adapter = indexAdapter
@@ -278,7 +279,7 @@ class DrawerController(
                 }
             }
         }
-        adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = true)
+        adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = !update)
         return list
     }
 
@@ -2130,7 +2131,7 @@ class DrawerController(
             submit()
             // The app list is unchanged when only an override moved, so DiffUtil
             // won't rebind; force it so the re-rendered icons show immediately.
-            if (iconsChanged) adapter.notifyDataSetChanged()
+            if (iconsChanged) rebindRows()
             syncPages()
         } else {
             needsRefresh = true
@@ -2213,8 +2214,16 @@ class DrawerController(
         }
     }
 
-    fun notifyContentChanged() {
+    // The same apps, drawn anew (an icon, a badge, a paused app, the
+    // palette): the list's rows, and an open letter's in Search by index.
+    @android.annotation.SuppressLint("NotifyDataSetChanged")
+    private fun rebindRows() {
         adapter.notifyDataSetChanged()
+        if (indexShowing) indexAdapter.notifyDataSetChanged()
+    }
+
+    fun notifyContentChanged() {
+        rebindRows()
         syncPages()
         // The recents row's icons carry badges too, and its key can't see a
         // count move.
@@ -2369,6 +2378,7 @@ class DrawerController(
         updateWorkViews()
         syncPages()
         updateFrequentRow()
+        if (indexShowing) indexPanel.refresh()
     }
 
     private class TabContent(
@@ -3061,6 +3071,10 @@ class DrawerController(
     fun invalidateStyle() {
         appliedStyle = null
         applyStyle(viewModel.state.value.prefs)
+        if (indexShowing) {
+            indexPanel.refresh()
+            rebindRows()
+        }
     }
 
     // The fast scrollbar rides the list: none over search results, or over
@@ -3214,6 +3228,7 @@ class DrawerController(
         binding.drawerSheet.doOnLayout {
             appliedStyle = null
             applyStyle(viewModel.state.value.prefs)
+            if (indexShowing) indexPanel.refresh()
         }
     }
 

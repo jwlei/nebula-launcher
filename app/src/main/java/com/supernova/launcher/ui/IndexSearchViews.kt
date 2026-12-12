@@ -43,6 +43,9 @@ internal class IndexSearchViews(
             }
         }
 
+    // Square cells: width, less the gaps, shared by the columns.
+    fun cellSize(width: Int, columns: Int): Int = (width - context.dp(GAP_DP) * (columns - 1)) / columns
+
     // A letter's tile, side px square, centred in its cell: the drawer's
     // text colour faint behind it (FILLED), as its outline (OUTLINED), or
     // the letter alone (PLAIN). Its letter grows with it.
