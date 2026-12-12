@@ -9,9 +9,11 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// The rows for a surface's colours on its own page: its Colors row, and
-// (Nebula) whether it has a style of its own or follows its kind's general
-// one. Its row on the Theme page is ThemeCards'.
+// The rows for a surface's colours on its own page: (Nebula) whether it has
+// a style of its own or follows its kind's general one, and while it has
+// its own, its Colors row. Following, the switch alone shows: the general
+// style is set on the Theme page, not here. Its row on the Theme page is
+// ThemeCards'.
 object SurfaceRows {
 
     // First in the surface's Appearance group: the colour sheet (surface,
@@ -39,17 +41,6 @@ object SurfaceRows {
                     context.getString(R.string.surface_own_style_off, context.getString(EnumLabels.of(group)))
                 }
             }
-        )
-    }
-
-    // While the surface follows it: the general style, and a tap that goes
-    // to it on the Theme page.
-    fun general(actions: SettingsCatalogue.Actions, surface: SurfaceId): SettingItem {
-        val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface has no general style" }
-        return SettingItem.StyleTarget(
-            EnumLabels.of(group), surface, { actions.showSurface(R.string.style_tab, EnumLabels.of(group)) },
-            visibleIf = { !isOwn(it, surface) },
-            group = group
         )
     }
 

@@ -149,10 +149,11 @@ object Pref {
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
-    // Background blur, in tenths (BlurTenths) of a dp: 600 is 60dp, the
+    // Background blur, in tenths (BlurTenths) of a dp: 320 is 32dp, the
     // widest WindowBlur and BackdropStore draw. The settings sliders show it
-    // in dp.
-    const val BG_BLUR_MAX = 600
+    // as a share of that. A value stored above it, from before, reads as it.
+    const val BG_BLUR_MAX_DP = 32
+    const val BG_BLUR_MAX = BG_BLUR_MAX_DP * BlurTenths.PER_PERCENT
     // The feed page's shade while feedShadeColor is Default: black at half.
     const val FEED_SHADE_DEFAULT = 0x80000000.toInt()
     // Its opacity moves in fives, as the setting sliders do.

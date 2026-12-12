@@ -658,7 +658,7 @@
     <string name="folder_margin_v">Отступ сверху и снизу</string>
     <string name="desktop_padding_h">Отступы страниц по горизонтали</string>
     <string name="desktop_padding_v">Отступы страниц по вертикали</string>
-    <string name="padding_dp_value">%1$d dp</string>
+    <string name="padding_dp_value">%1$d</string>
     <string name="desktop_locked">Заблокировать макет</string>
     <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
     <string name="widget_padding">Отступы виджетов</string>

@@ -1,0 +1,118 @@
+package com.supernova.launcher.ui.settings.color
+
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.SeekBar
+import android.widget.TextView
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.textSizeOf
+
+// Nebula: the colour pickers' labelled bars, one look for all of them
+// (Opacity, Blur, a Blur panel's corners and margins): the name and its
+// value on a line, the value at the end, over the bar between a minus and
+// a plus, as a settings page's sliders are.
+object PickerRows {
+
+    const val STEPPER_DP = 40
+    private const val GAP_DP = 12
+    private const val STEPPER_PAD_DP = 10
+
+    // The name and value line. value is kept by the caller to update.
+    fun heading(context: Context, @StringRes title: Int, value: TextView): View = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        addView(
+            TextView(context).apply {
+                setText(title)
+                setTextColor(context.getColor(R.color.textPrimary))
+                textSizeOf(R.dimen.text_body)
+            },
+            LinearLayout.LayoutParams(0, WRAP, 1f)
+        )
+        value.setTextColor(context.getColor(R.color.textSecondary))
+        value.textSizeOf(R.dimen.text_secondary)
+        addView(value, LinearLayout.LayoutParams(WRAP, WRAP))
+    }
+
+    // A round minus or plus.
+    fun stepper(context: Context, @DrawableRes icon: Int, @StringRes description: Int): ImageButton =
+        ImageButton(context).apply {
+            setBackgroundResource(R.drawable.bg_step_circle)
+            setImageResource(icon)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            val pad = context.dp(STEPPER_PAD_DP)
+            setPadding(pad, pad, pad, pad)
+            contentDescription = context.getString(description)
+        }
+
+    // bar between down and up, the bar taking the room left.
+    fun bar(context: Context, down: View, bar: View, up: View): LinearLayout = LinearLayout(context).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        val size = context.dp(STEPPER_DP)
+        addView(down, LinearLayout.LayoutParams(size, size))
+        addView(bar, LinearLayout.LayoutParams(0, WRAP, 1f))
+        addView(up, LinearLayout.LayoutParams(size, size))
+    }
+
+    // What a seek row sets: its name, and its bar's end and start.
+    class Range(@StringRes val title: Int, val max: Int, val start: Int)
+
+    // A whole row on a SeekBar: label shows a value, move hears each one
+    // (live while the finger or a held stepper is still on it).
+    fun seek(context: Context, range: Range, label: (Int) -> String, move: (value: Int, live: Boolean) -> Unit): Seek {
+        val title = range.title
+        val start = range.start
+        val value = TextView(context)
+        val seek = SeekBar(context).apply {
+            max = range.max
+            progress = start
+            contentDescription = context.getString(title)
+        }
+        val moved = { live: Boolean ->
+            value.text = label(seek.progress)
+            move(seek.progress, live)
+        }
+        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
+                if (fromUser) moved(true)
+            }
+
+            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+
+            override fun onStopTrackingTouch(bar: SeekBar) = moved(false)
+        })
+        val down = stepper(context, R.drawable.ic_step_minus, R.string.stepper_decrease)
+        val up = stepper(context, R.drawable.ic_step_plus, R.string.stepper_increase)
+        Steppers.bar(down, seek, -1, settle = { moved(false) }) { moved(true) }
+        Steppers.bar(up, seek, 1, settle = { moved(false) }) { moved(true) }
+        value.text = label(start)
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(heading(context, title, value))
+            addView(
+                bar(context, down, seek, up),
+                LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) / 2 }
+            )
+        }
+        return Seek(row, seek, value, label)
+    }
+
+    // A seek row, and what moves it from outside.
+    class Seek(val view: View, val bar: SeekBar, private val value: TextView, private val label: (Int) -> String) {
+        fun show(progress: Int) {
+            bar.progress = progress
+            value.text = label(progress)
+        }
+    }
+
+    private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+    private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+}

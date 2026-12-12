@@ -176,6 +176,11 @@ object Backdrop {
         return raw
     }
 
+    // Nebula: whether the store is known to hold no capture: read, and
+    // nothing there. Not while it is still being read, so a preview doesn't
+    // flash the sample before the real picture lands.
+    val knownMissing: Boolean get() = loaded && raw == null
+
     private const val CACHED = 8
     private const val LOAD_FACTOR = 0.75f
 

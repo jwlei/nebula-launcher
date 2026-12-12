@@ -25,8 +25,13 @@ data class BlurPanelConfig(
         const val DEFAULT_BLUR = 60
         const val DEFAULT_CORNER_DP = 24
         const val CORNER_MAX_DP = 64
-        // A panel's blur is whole percents; the surfaces' are tenths.
+        // A panel's blur is whole percents of the widest; the surfaces' are
+        // tenths of a dp.
         const val BLUR_MAX = 100
+
+        // blur as a surface's strength (tenths of a dp, BlurTenths).
+        fun strength(blur: Int): Int =
+            blur.coerceIn(0, BLUR_MAX) * com.supernova.launcher.data.Pref.BG_BLUR_MAX / BLUR_MAX
         const val MARGIN_MAX_DP = 48
     }
 }

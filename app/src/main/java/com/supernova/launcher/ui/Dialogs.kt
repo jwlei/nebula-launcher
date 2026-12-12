@@ -39,6 +39,29 @@ object Sheets {
     fun overPreview(dialog: BottomSheetDialog) {
         dialog.window?.setDimAmount(0f)
     }
+
+    // Nebula: a sheet that is a page of its own, the whole screen tall with
+    // square corners, which a drag doesn't move: the colour pickers, whose
+    // bars and wheels a drag down would otherwise fight. Back closes it.
+    // After setContentView, which builds the sheet's frame.
+    fun fullPage(dialog: BottomSheetDialog) {
+        dialog.behavior.isDraggable = false
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.window?.setDimAmount(0f)
+        val sheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet) ?: return
+        // No grab handle on something that can't be dragged; a back arrow
+        // before the title instead, as the settings pages have.
+        sheet.findViewById<View>(R.id.sheetHandle)?.visibility = View.GONE
+        sheet.findViewById<View>(R.id.sheetBack)?.let { back ->
+            back.visibility = View.VISIBLE
+            back.setOnClickListener { dialog.dismiss() }
+        }
+        sheet.layoutParams = sheet.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
+        (sheet.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let {
+            it.shapeAppearanceModel = it.shapeAppearanceModel.withCornerSize(0f)
+        }
+    }
 }
 
 // The dialogs and sheets that may be standing over an activity. The launcher

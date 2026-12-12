@@ -45,6 +45,6 @@ object GlassPrefs {
         PrefWrite(Pref.iconGlassTint, stored.tint)
     )
 
-    // Background blur as the window's glass is switched on: 50%, in tenths.
-    private const val FOLDER_ON_BLUR = 50 * BlurTenths.PER_PERCENT
+    // Background blur as the window's glass is switched on: half the widest.
+    private const val FOLDER_ON_BLUR = Pref.BG_BLUR_MAX / 2
 }

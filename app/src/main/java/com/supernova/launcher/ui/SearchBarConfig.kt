@@ -14,6 +14,10 @@ import kotlinx.serialization.json.Json
 enum class SearchBarPlacement {
     NONE, DOCK_ABOVE, DOCK_BELOW, PERSISTENT, TOP, WIDGET;
 
+    // Under a shown dock, between it and the screen's foot: the dock can't
+    // then run behind the navigation bar or edge to edge (LauncherActivity).
+    val underDock: Boolean get() = this == DOCK_BELOW || this == PERSISTENT
+
     companion object {
         fun fromName(name: String): SearchBarPlacement =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: NONE

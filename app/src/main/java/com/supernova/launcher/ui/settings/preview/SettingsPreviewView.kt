@@ -191,7 +191,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
             PreviewKind.THEME -> ThemeSamples(context, this, onSample).also { themeSamples = it }
-                .let { addView(it.build()) }
+                .let { samples -> samples.build().let { addView(it, it.layoutParams) } }
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -221,8 +221,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             else -> return
         }
         stageMap = map
-        // The Home preview's own background already draws the picture.
-        if (kind != PreviewKind.HOME) {
+        // The Home preview's own background already draws the picture, and
+        // the Theme preview's box its own.
+        if (kind != PreviewKind.HOME && kind != PreviewKind.THEME) {
             background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
                 SurfaceId.HOME, clearToo = true, unblurred = true
             ).apply {
@@ -593,6 +594,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )
+        // Its blur follows the page's sliders and stands on the stage, as
+        // the other surfaces' do (tickBlurs, stageBackdrop).
+        menu.previewBlurs = { blurs += it to SurfaceId.POPUP }
         menu.actionIcons = prefs.popupActionIcons
         if (prefs.popupNotifications) {
             menu.addNotification(

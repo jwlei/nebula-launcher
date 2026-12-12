@@ -102,6 +102,21 @@ class ColorPickerPanel(
         binding.colorOpacity.kind = ColorBarView.Kind.OPACITY
         binding.colorOpacity.step = opacityStep / FULL.toFloat()
         binding.colorOpacity.onChange = { fraction, done -> opacityMoved(fraction, done) }
+        // A step at a time, held to run on; the write waits for the release.
+        val settle = { listener.onOpacity(opacity, live = false) }
+        val step = { delta: Int ->
+            val target = (opacity + delta).coerceIn(0, FULL)
+            (target != opacity).also { moves ->
+                if (moves) {
+                    opacity = target
+                    hexRow.stopTyping()
+                    render()
+                    listener.onOpacity(opacity, live = true)
+                }
+            }
+        }
+        com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityDown, { step(-opacityStep) }, settle)
+        com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityUp, { step(opacityStep) }, settle)
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
@@ -175,7 +190,7 @@ class ColorPickerPanel(
         binding.colorHue.show(hsv[0] / FULL_HUE)
         binding.colorOpacity.color = rgb
         binding.colorOpacity.show(opacity / FULL.toFloat())
-        binding.colorOpacityLabel.text = context.getString(R.string.color_opacity_label, opacity)
+        binding.colorOpacityValue.text = context.getString(R.string.opacity_percent, opacity)
         sample.color = if (opacityShown) argb else rgb
         hexRow.show(hex())
         binding.colorHeaderHex.text = hex()

@@ -1,46 +1,38 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.ClickableSpan
-import android.view.View
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaAccessibilityService
-import com.supernova.launcher.data.BlurTenths
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropAge
+import kotlin.math.roundToInt
 
-// Nebula: what a surface's blur (ui/backdrop) shows with it, now set only
-// in its colour sheet (StyleSheetBackdrop): its value, in tenths of a
-// percent with Off at 0, and while blur is on, a note when it can't show
-// the wallpaper as it is: the accessibility service is off, or the
-// wallpaper's picture is missing or of an earlier wallpaper, with a link
-// that takes it (capture).
+// Nebula: what a surface's blur (ui/backdrop) shows with it, set in its
+// colour sheet (StyleSheetBackdrop): its value, as a share of the widest
+// with Off at 0, and while some surface blurs, the Settings home page's
+// warning when it can't show the wallpaper as it is: the accessibility
+// service is off, or the wallpaper's picture is missing or of an earlier
+// wallpaper.
 object BackdropSettings {
 
-    // Why the blur can't show the wallpaper as it is, with a link that
-    // takes its picture; null when it can.
-    fun prompt(context: Context, capture: () -> Unit): CharSequence? = when {
-        !Backdrop.supported() -> null
-        !SupernovaAccessibilityService.isEnabled(context) -> context.getString(R.string.backdrop_needs_service)
-        BackdropAge.missing(context) -> withLink(context, R.string.backdrop_capture_prompt, capture)
-        BackdropAge.outdated(context) -> withLink(context, R.string.backdrop_capture_prompt_outdated, capture)
-        else -> null
-    }
-
-    private fun withLink(context: Context, @StringRes why: Int, capture: () -> Unit): CharSequence =
-        SpannableStringBuilder(context.getString(why)).append(' ').apply {
-            val start = length
-            append(context.getString(R.string.backdrop_capture_now))
-            setSpan(
-                object : ClickableSpan() {
-                    override fun onClick(widget: View) = capture()
-                },
-                start, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
+    // Nebula: why a blur set somewhere can't show the wallpaper as it is,
+    // for the warning on the Settings home page; null while it can, or
+    // while nothing blurs.
+    @StringRes
+    fun warning(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int? {
+        val blurs = com.supernova.launcher.ui.backdrop.BackdropStrength.surfaces
+            .any { com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, it) > 0 } ||
+            com.supernova.launcher.widget.BlurPanels.anyBlur
+        return when {
+            !Backdrop.supported() || !blurs -> null
+            !SupernovaAccessibilityService.isEnabled(context) -> R.string.backdrop_warning_service
+            BackdropAge.missing(context) -> R.string.backdrop_warning_missing
+            BackdropAge.outdated(context) -> R.string.backdrop_warning_outdated
+            else -> null
         }
+    }
 
     // The Permissions page's row for the wallpaper's picture, under
     // Accessibility: whether it is taken, and a tap that takes it.
@@ -60,14 +52,21 @@ object BackdropSettings {
         else -> R.string.backdrop_capture_taken
     }
 
-    // value in tenths of a dp: 125 reads 12.5 dp, 120 reads 12 dp.
-    fun label(context: Context, value: Int): String = when {
-        value == 0 -> context.getString(R.string.mode_off)
-        value % BlurTenths.PER_PERCENT == 0 ->
-            context.getString(R.string.blur_dp, (value / BlurTenths.PER_PERCENT).toString())
-        else -> context.getString(
-            R.string.blur_dp,
-            String.format(java.util.Locale.getDefault(), "%.1f", value / BlurTenths.PER_PERCENT.toFloat())
-        )
-    }
+    // value in tenths of a dp (BlurTenths), read as a share of the widest
+    // blur: 300 reads 50%, anything past the widest 100%.
+    fun label(context: Context, value: Int): String =
+        if (value == 0) {
+            context.getString(R.string.mode_off)
+        } else {
+            context.getString(R.string.blur_dp, percent(value).toString())
+        }
+
+    // The share, rounded, but never 0% for a blur that is on.
+    fun percent(value: Int): Int =
+        (value * FULL_PERCENT / Pref.BG_BLUR_MAX.toFloat()).roundToInt().coerceIn(if (value > 0) 1 else 0, FULL_PERCENT)
+
+    private const val FULL_PERCENT = 100
+
+    // One percent of the widest blur, in tenths: what a stepper moves it by.
+    const val PERCENT_STEP = Pref.BG_BLUR_MAX / FULL_PERCENT
 }

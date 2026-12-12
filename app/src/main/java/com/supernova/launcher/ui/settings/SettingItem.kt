@@ -255,7 +255,15 @@ sealed class SettingItem {
         val group: com.supernova.launcher.ui.theme.SurfaceGroup? = null,
         // Nebula: a line under the title, or null for none.
         val subtitle: ((LauncherPrefs) -> CharSequence?)? = null
-    ) : SettingItem()
+    ) : SettingItem() {
+        // Nebula: whether it shows its colours in a strip. A surface listed
+        // under its kind's row on the Theme page doesn't (withoutStrip):
+        // the kind's strip is the one to look at.
+        var strip: Boolean = true
+            private set
+
+        fun withoutStrip(): StyleTarget = apply { strip = false }
+    }
 
     // A live preview header; has no title of its own.
     class Preview(

@@ -2,15 +2,11 @@ package com.supernova.launcher.widget
 
 import android.content.Context
 import android.graphics.Color
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.SeekBar
-import android.widget.TextView
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -19,11 +15,9 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.settings.StyleStage
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.Sheets
-import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.BackdropSettings
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
-import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
@@ -65,7 +59,7 @@ class BlurPanelSheet(
         renderSample()
         // A panel's blur is in whole percents; the label reads tenths.
         val blurLabel = { value: Int ->
-            BackdropSettings.label(context, value * com.supernova.launcher.data.BlurTenths.PER_PERCENT)
+            BackdropSettings.label(context, BlurPanelConfig.strength(value))
         }
         slider(R.string.backdrop_style, BlurPanelConfig.BLUR_MAX, config.blur, blurLabel) {
             config.copy(blur = it)
@@ -120,7 +114,7 @@ class BlurPanelSheet(
     private fun renderSample() {
         sample.setColor(HexColor.parse(config.color) ?: Color.TRANSPARENT)
         sample.cornerRadius = context.dp(config.cornerDp).toFloat()
-        sample.strength = config.blur * com.supernova.launcher.data.BlurTenths.PER_PERCENT
+        sample.strength = BlurPanelConfig.strength(config.blur)
         val params = binding.stripSurface.layoutParams as FrameLayout.LayoutParams
         params.setMargins(
             context.dp(config.marginXDp), context.dp(config.marginYDp),
@@ -131,8 +125,8 @@ class BlurPanelSheet(
 
     private fun dpLabel(value: Int) = context.getString(R.string.blur_panel_dp, value)
 
-    // A label with its value over a bar between minus and plus, as the
-    // Style sheet's Blur.
+    // A label with its value over a bar between minus and plus, in the
+    // colour pickers' look (PickerRows).
     private fun slider(
         @StringRes title: Int,
         max: Int,
@@ -140,64 +134,18 @@ class BlurPanelSheet(
         label: (Int) -> String,
         apply: (Int) -> BlurPanelConfig
     ) {
-        val value = TextView(context).apply { secondary() }
-        val heading = LinearLayout(context).apply {
-            addView(TextView(context).apply { setText(title); secondary() })
-            addView(value, LinearLayout.LayoutParams(WRAP, WRAP).apply { marginStart = context.dp(GAP_SM_DP) })
+        val range = com.supernova.launcher.ui.settings.color.PickerRows.Range(title, max, start)
+        val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(context, range, label) { v, live ->
+            change(apply(v), live)
         }
-        val seek = SeekBar(context).apply {
-            this.max = max
-            progress = start
-            contentDescription = context.getString(title)
-        }
-        val move = { live: Boolean ->
-            value.text = label(seek.progress)
-            change(apply(seek.progress), live)
-        }
-        seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) move(true)
-            }
-
-            override fun onStartTrackingTouch(bar: SeekBar) = Unit
-
-            override fun onStopTrackingTouch(bar: SeekBar) = move(false)
-        })
-        val bar = LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            addView(stepper(seek, -1, R.drawable.ic_step_minus, R.string.stepper_decrease) { move(false) })
-            addView(seek, LinearLayout.LayoutParams(0, WRAP, 1f))
-            addView(stepper(seek, 1, R.drawable.ic_step_plus, R.string.stepper_increase) { move(false) })
-        }
-        value.text = label(start)
         column.addView(
-            heading, rowAt++, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) }
+            row.view, rowAt++, LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) }
         )
-        column.addView(bar, rowAt++, LinearLayout.LayoutParams(MATCH, context.dp(STEPPER_DP)))
-    }
-
-    private fun stepper(seek: SeekBar, delta: Int, icon: Int, description: Int, step: () -> Unit) =
-        ImageButton(context).apply {
-            setBackgroundResource(R.drawable.bg_step_circle)
-            setImageResource(icon)
-            scaleType = android.widget.ImageView.ScaleType.FIT_CENTER
-            val pad = context.dp(GAP_DP)
-            setPadding(pad, pad, pad, pad)
-            contentDescription = context.getString(description)
-            layoutParams = LinearLayout.LayoutParams(context.dp(STEPPER_DP), context.dp(STEPPER_DP))
-            Steppers.bar(this, seek, delta, onStep = step)
-        }
-
-    private fun TextView.secondary() {
-        setTextColor(context.getColor(R.color.textSecondary))
-        textSizeOf(R.dimen.text_secondary)
     }
 
     private companion object {
         const val PREVIEW_DP = 128
         const val GAP_DP = 12
-        const val GAP_SM_DP = 8
-        const val STEPPER_DP = 40
         const val PERCENT = 100
         const val OPAQUE = 0xFF
         const val ALPHA_SHIFT = 24

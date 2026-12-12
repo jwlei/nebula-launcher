@@ -14,7 +14,7 @@ import com.supernova.launcher.ui.dp
 // The Drawer groups list's cards, to the settings pages' measures
 // (SettingsGroupDecoration): each run of group rows with its New row sits on
 // one rounded card the settings gutter in from the sides, 4dp clear of its first and last
-// row, with a hairline between rows from the text line; a label stands 24dp
+// row, with no line between rows; a label stands 24dp
 // under what is above it, and a card's help line 8dp under the card.
 //
 // The card is drawn where the rows are laid out, not where they are moving:
@@ -32,15 +32,12 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
     private val radius = context.dp(CORNER_DP).toFloat()
-    private val dividerStart = context.dp(DIVIDER_START_DP)
-    private val dividerHeight = context.dp(1).coerceAtLeast(1)
     private val gaps = Gaps(
         first = context.dp(FIRST_GAP_DP), firstLabel = context.dp(ENTRY_GAP_DP),
         label = context.dp(GROUP_GAP_DP), caption = context.dp(CAPTION_GAP_DP), entry = context.dp(ENTRY_GAP_DP)
     )
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val bandPaint = Paint().apply { color = context.getColor(R.color.settingsBand) }
-    private val dividerPaint = Paint().apply { color = context.getColor(R.color.settingsPageDivider) }
     private val slice = RectF()
     private val path = Path()
     private val radii = FloatArray(RADII_SIZE)
@@ -87,19 +84,12 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
             canvas.drawPath(path, cardPaint)
             // The place a lifted row left.
             if (child.isActivated) canvas.drawRect(child.left.toFloat(), top, child.right.toFloat(), bottom, bandPaint)
-            if (!last) {
-                canvas.drawRect(
-                    child.left.toFloat() + dividerStart, bottom - dividerHeight,
-                    child.right.toFloat(), bottom, dividerPaint
-                )
-            }
         }
     }
 
     private companion object {
         const val INSET_DP = 4
         const val CORNER_DP = 20
-        const val DIVIDER_START_DP = 72
         const val FIRST_GAP_DP = 8
         const val GROUP_GAP_DP = 24
         const val CAPTION_GAP_DP = 8

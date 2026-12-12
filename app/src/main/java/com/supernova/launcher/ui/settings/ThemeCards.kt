@@ -9,9 +9,11 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup).
-// Each holds the kind's general style (its colours, opacity and blur in the
-// colour sheet, then its border), and the surfaces it covers, each saying
-// whether it follows that style or has its own, with a tap to its page.
+// Each leads with the kind's general style (its colours, opacity and blur
+// in the colour sheet), then the surfaces it covers on a tray under it,
+// each saying whether it follows that style or has its own, with a tap to
+// its page, then the kind's border. Only the kind's row shows a colour
+// strip: the surfaces under it take its colours unless they have their own.
 // They open the page, under its preview; the home screen's tint and
 // Settings belong to no kind, and close it on a card of their own (others).
 class ThemeCards(
@@ -51,13 +53,15 @@ class ThemeCards(
 
     private fun card(group: SurfaceGroup, vararg members: SettingItem): List<SettingItem> {
         val sample = group.sample
-        return listOfNotNull(
+        val kind = listOf(
             SettingItem.Header(EnumLabels.of(group)),
             SettingItem.StyleTarget(
                 EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
                 group = group,
                 subtitle = { context.getString(EnumLabels.membersOf(group)) }
-            ),
+            )
+        )
+        val border = listOfNotNull(
             BorderSettings.toggle(viewModel, sample, group),
             BorderSettings.thickness(context, viewModel, sample, actions.pickChoice, group).nested(),
             // Only a kind whose sample can draw some sides has them: checked
@@ -68,7 +72,8 @@ class ThemeCards(
                 null
             },
             BorderSettings.generalColor(context, viewModel, group, colorRow).nested()
-        ) + members
+        )
+        return kind + members.map { it.nested() } + border
     }
 
     // The surface's colours at a glance, whether they are its own, and a tap
@@ -94,5 +99,5 @@ class ThemeCards(
                 }
             }
         }
-    )
+    ).let { row -> if (SurfaceGroup.of(surface) != null) row.withoutStrip() else row }
 }

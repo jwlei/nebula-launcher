@@ -46,4 +46,14 @@
     <string name="settings_colors_material">Material You</string>
     <string name="settings_colors_follow">Follow Material You</string>
     <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
+    <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
+    <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
+    <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->
+    <string name="backdrop_warning_title">Blur can\'t show your wallpaper</string>
+    <string name="backdrop_warning_service">Turn on Nebula\'s accessibility service, which takes a picture of the wallpaper for blur. Tap to see how.</string>
+    <string name="backdrop_warning_missing">There is no picture of your wallpaper yet. Tap to take it.</string>
+    <string name="backdrop_warning_outdated">The blur shows your earlier wallpaper. Tap to take a new picture.</string>
+    <!-- The pin on a page's preview, which keeps it out while the list scrolls. -->
+    <string name="preview_pin">Keep the preview in view</string>
+    <string name="preview_unpin">Let the preview fold away on scroll</string>
 </resources>

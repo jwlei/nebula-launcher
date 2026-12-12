@@ -62,12 +62,24 @@ class BackdropDrawable(
         val view = host ?: callback as? View
         if (view != null) Backdrop.track(view)
         val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
-        val image = view?.takeIf { (blur > 0 || unblurred) && seeThrough() }?.let { Backdrop.image(it.context, blur) }
-        if (view != null && image != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            drawBackdrop(canvas, view, image)
+        if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val context = view.context
+            val image = Backdrop.image(context, blur)
+            when {
+                image != null -> drawBackdrop(canvas, view, image, Backdrop.screenWidth, Backdrop.screenHeight)
+                // A preview without a capture: the sample wallpaper.
+                stage != null && Backdrop.knownMissing -> {
+                    val sample = SampleWallpaper.saved(context)
+                    drawBackdrop(
+                        canvas, view, SampleWallpaper.image(context, blur), sample.screenWidth, sample.screenHeight
+                    )
+                }
+            }
         }
         super.draw(canvas)
     }
+
+    private fun drawsPicture(blur: Int): Boolean = (blur > 0 || unblurred) && seeThrough()
 
     private fun seeThrough(): Boolean {
         val alpha = (color?.defaultColor ?: 0) ushr ALPHA_SHIFT
@@ -78,10 +90,10 @@ class BackdropDrawable(
     // through the view's own transform to the screen (its place, and any
     // scale on the way, as a preview shrunk to fit has), turned round.
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun drawBackdrop(canvas: Canvas, view: View, image: Bitmap) {
-        place(view)
+    private fun drawBackdrop(canvas: Canvas, view: View, image: Bitmap, screenWidth: Int, screenHeight: Int) {
+        place(view, screenWidth, screenHeight)
         if (!toScreen.invert(fromScreen)) return
-        screen.set(0f, 0f, Backdrop.screenWidth.toFloat(), Backdrop.screenHeight.toFloat())
+        screen.set(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat())
         area.set(bounds)
         clip.rewind()
         clip.addRoundRect(area, cornerRadii ?: FloatArray(CORNERS) { cornerRadius }, Path.Direction.CW)
@@ -96,9 +108,9 @@ class BackdropDrawable(
     // in for: the stage's width is the screen's, and stageMap says which
     // part of the screen's height it shows.
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun place(view: View) {
+    private fun place(view: View, screenWidth: Int, screenHeight: Int) {
         val stage = stage
-        if (stage == null || stage.width == 0 || Backdrop.screenWidth == 0) {
+        if (stage == null || stage.width == 0 || screenWidth == 0) {
             mapToScreen(view, toScreen)
             return
         }
@@ -107,8 +119,8 @@ class BackdropDrawable(
         if (!stageToScreen.invert(screenToStage)) return
         // view -> screen -> stage, then stage -> the screen it stands for.
         toScreen.postConcat(screenToStage)
-        val scale = Backdrop.screenWidth / stage.width.toFloat()
-        val top = stageMap.top(stage.height * scale, Backdrop.screenHeight.toFloat())
+        val scale = screenWidth / stage.width.toFloat()
+        val top = stageMap.top(stage.height * scale, screenHeight.toFloat())
         toScreen.postScale(scale, scale)
         toScreen.postTranslate(0f, top)
     }

@@ -111,25 +111,33 @@ internal class PaletteSwatches(
         })
     }
 
+    // The picked swatch wears a ring round it, a gap from its colour, in
+    // the text's colour so it reads on any page; the rest a hairline.
     private fun view(swatch: Swatch): ImageView {
         val radius = context.dp(SWATCH_RADIUS_DP).toFloat()
         val selected = swatch.selected()
+        val fill = GradientDrawable().apply {
+            cornerRadius = radius
+            setColor(swatch.color)
+            setStroke(context.dp(1), context.getColor(R.color.settingsDivider))
+        }
         return ImageView(context).apply {
             contentDescription = swatch.name
             isSelected = selected
-            background = GradientDrawable().apply {
-                cornerRadius = radius
-                setColor(swatch.color)
-                setStroke(context.dp(1), context.getColor(R.color.settingsDivider))
-            }
-            if (selected) {
-                setImageResource(R.drawable.ic_check)
-                // The check reads on the swatch, not on the theme.
-                val light = androidx.core.graphics.ColorUtils.calculateLuminance(swatch.color) > HALF
-                setColorFilter(if (light) Color.BLACK else Color.WHITE)
-                scaleType = ImageView.ScaleType.CENTER_INSIDE
-                val pad = context.dp(CHECK_PAD_DP)
-                setPadding(pad, pad, pad, pad)
+            background = if (selected) {
+                val inset = context.dp(RING_INSET_DP)
+                fill.cornerRadius = radius - inset
+                android.graphics.drawable.LayerDrawable(
+                    arrayOf(
+                        GradientDrawable().apply {
+                            cornerRadius = radius
+                            setStroke(context.dp(RING_DP), context.getColor(R.color.textPrimary))
+                        },
+                        fill
+                    )
+                ).apply { setLayerInset(1, inset, inset, inset, inset) }
+            } else {
+                fill
             }
             foreground = PressScale.ripple(PressScale.contrast(swatch.color), radius)
             PressScale.attach(this)
@@ -145,6 +153,8 @@ internal class PaletteSwatches(
     }.getOrDefault(emptyList())
 
     private companion object {
+        const val RING_DP = 2
+        const val RING_INSET_DP = 5
         // SECONDARY has no row: only the themed icons and the search bars
         // tinted to match use it.
         val ROLES = listOf(
@@ -160,12 +170,10 @@ internal class PaletteSwatches(
         const val SWATCH_DP = 34
         const val SWATCH_RADIUS_DP = 9
         const val SWATCH_GAP_DP = 8
-        const val CHECK_PAD_DP = 8
         const val ROW_PAD_DP = 4
         const val LABEL_TOP_DP = 14
         const val LABEL_BOTTOM_DP = 4
         const val LABEL_SPACING = 0.08f
-        const val HALF = 0.5
     }
 }
 

@@ -87,7 +87,10 @@ class StyleStage(
         private const val STAGE_RADIUS_DP = 20
 
         // A style sheet as the settings pages are: their colour, solid.
+        // Every colour picker goes through here: each opens as a full page
+        // (Sheets.fullPage) in the settings page's colour.
         fun paintSheet(context: Context, dialog: BottomSheetDialog, prefs: LauncherPrefs) {
+            com.supernova.launcher.ui.Sheets.fullPage(dialog)
             val page = ColorUtils.compositeColors(
                 Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
                 context.getColor(R.color.settingsPage) or OPAQUE

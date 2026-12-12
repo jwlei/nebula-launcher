@@ -548,6 +548,7 @@ class SettingsActivity : AppCompatActivity() {
             Animations.factor(viewModel.state.value.prefs)
         }
         previews.onTouched = { previewTuck.show() }
+        binding.previewPin.setOnClickListener { setPreviewPinned(!previewTuck.pinned) }
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
@@ -886,8 +887,9 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
             surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
         )
-        groupCards.dividerColor = getColor(R.color.settingsPageDivider)
+        groupCards.trayFallbackColor = getColor(R.color.settingsPageDivider)
         groupCards.accentColor = appliedAccent
+        adapter.trayColor = groupCards.trayColor(1)
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -1141,6 +1143,22 @@ class SettingsActivity : AppCompatActivity() {
         return buildRootItems(shown).also { rootList = key to it }
     }
 
+    // Nebula: blur that can't show the wallpaper says so here, once, rather
+    // than in each colour picker; a tap takes the picture, or says how to
+    // turn the service on first.
+    private fun blurWarning(): SettingItem {
+        val why = { prefs: com.supernova.launcher.data.LauncherPrefs ->
+            com.supernova.launcher.ui.settings.BackdropSettings.warning(this, prefs)
+        }
+        return SettingItem.Row(
+            R.string.backdrop_warning_title,
+            subtitle = { prefs -> why(prefs)?.let(::getString) },
+            onClick = { captureWallpaper() },
+            look = SettingItem.RowLook(icon = R.drawable.ic_settings_warn, warn = true),
+            visibleIf = { prefs -> why(prefs) != null }
+        )
+    }
+
     // The root list, grouped: Default launcher on a card of its own,
     // then the sections in three labelled cards. A section no group names
     // (a new one) joins the last card, so it is never lost from the list.
@@ -1160,6 +1178,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(blurWarning())
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,
@@ -1293,10 +1312,32 @@ class SettingsActivity : AppCompatActivity() {
         if (page != shownPage) {
             shownPage = page
             previewTuck.reset()
+            showPreviewPin(section?.title?.let(::isPreviewPinned) == true)
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
         }
+    }
+
+    // Nebula: the preview's pin, kept per page by the page title's name.
+    private fun isPreviewPinned(@androidx.annotation.StringRes page: Int): Boolean =
+        resources.getResourceEntryName(page) in
+            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).getStringSet(KEY_PINNED_PREVIEWS, emptySet()).orEmpty()
+
+    private fun setPreviewPinned(pinned: Boolean) {
+        val page = currentSection?.title ?: return
+        val store = getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE)
+        val name = resources.getResourceEntryName(page)
+        val pages = store.getStringSet(KEY_PINNED_PREVIEWS, emptySet()).orEmpty().toMutableSet()
+        if (pinned) pages += name else pages -= name
+        store.edit { putStringSet(KEY_PINNED_PREVIEWS, pages) }
+        showPreviewPin(pinned)
+    }
+
+    private fun showPreviewPin(pinned: Boolean) {
+        previewTuck.pinned = pinned
+        binding.previewPin.setImageResource(if (pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)
+        binding.previewPin.contentDescription = getString(if (pinned) R.string.preview_unpin else R.string.preview_pin)
     }
 
     // A new page lands in one frame with its header and preview. The rows
@@ -2875,6 +2916,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = "settings_ui_state"
         private const val KEY_OPEN_ACCORDIONS = "open_accordions"
+        private const val KEY_PINNED_PREVIEWS = "pinned_previews"
 
         // How many of a pack's drawables the icon pack picker samples per row.
         // Enough to read the pack's style, few enough that the strip fits a

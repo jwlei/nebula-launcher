@@ -36,7 +36,7 @@ object BackdropStore {
     // The blur's radius, in the shrunk image's pixels, a shrink aims for:
     // smaller, and a stretched pixel shows as a block.
     private const val PIXELS_PER_STEP = 3f
-    private const val MAX_RADIUS_DP = 60
+    private const val MAX_RADIUS_DP = com.supernova.launcher.data.Pref.BG_BLUR_MAX_DP
     // Strengths are tenths of a percent (BlurTenths).
     private const val FULL = com.supernova.launcher.data.Pref.BG_BLUR_MAX
 

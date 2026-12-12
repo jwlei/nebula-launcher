@@ -624,7 +624,7 @@
     <string name="folder_margin_v">Rand oben und unten</string>
     <string name="desktop_padding_h">Horizontaler Abstand der Seiten</string>
     <string name="desktop_padding_v">Vertikaler Abstand der Seiten</string>
-    <string name="padding_dp_value">%1$d dp</string>
+    <string name="padding_dp_value">%1$d</string>
     <string name="desktop_locked">Layout sperren</string>
     <string name="widget_overlap">Elemente über Widgets platzieren</string>
     <string name="widget_padding">Widget-Abstand</string>

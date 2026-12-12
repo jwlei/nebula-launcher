@@ -641,7 +641,7 @@
     <string name="folder_margin_v">Margine sopra e sotto</string>
     <string name="desktop_padding_h">Spaziatura orizzontale della pagina</string>
     <string name="desktop_padding_v">Spaziatura verticale della pagina</string>
-    <string name="padding_dp_value">%1$d dp</string>
+    <string name="padding_dp_value">%1$d</string>
     <string name="desktop_locked">Blocca layout</string>
     <string name="widget_overlap">Consenti elementi sopra i widget</string>
     <string name="widget_padding">Spaziatura dei widget</string>

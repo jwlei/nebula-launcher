@@ -346,6 +346,15 @@ object SettingsCatalogue {
     private const val ANDROID_16 = 36
 
     // The reasons rows on other pages are greyed (SettingItem.blockedWhen).
+    // The desktop bar under the dock holds the dock's background clear of
+    // the screen's foot and sides, so the settings that let it reach them
+    // say why they do nothing.
+    private val barUnderDock: (LauncherPrefs) -> Int? = { prefs ->
+        R.string.needs_bar_off_dock_bottom.takeIf {
+            SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(prefs).placement).underDock
+        }
+    }
+
     private val animationsOff: (LauncherPrefs) -> Int? = {
         R.string.needs_animations.takeIf { _ -> it.disableAnimations }
     }
@@ -526,7 +535,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Row(
                     R.string.desktop_grid,
-                    subtitle = { context.getString(R.string.grid_value, it.gridRows, it.gridCols) },
+                    subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
                     onClick = actions.pickDesktopGrid
                 ),
                 barPageLink(R.string.desktop_search_bar) {
@@ -711,7 +720,6 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
-                SurfaceRows.general(actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
                 // Colors first: the background switch opens the tray under it.
                 SurfaceRows.colors(actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Toggle(
@@ -719,20 +727,6 @@ object SettingsCatalogue {
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                BorderSettings.toggle(viewModel, SurfaceId.DOCK)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Hidden with the background too, as the switch and colour are:
-                // with no background there is no border to have a thickness or sides.
-                BorderSettings.thickness(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
-                BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
-                BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }
-                    .ownOnly(SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 // Nebula: fully round ends (DockPill), in place of the radius.
                 SettingItem.Toggle(
                     R.string.dock_bg_pill,
@@ -768,7 +762,7 @@ object SettingsCatalogue {
                     R.string.dock_bg_behind_nav,
                     get = { it.dockBgBehindNav },
                     set = { viewModel.set(Pref.dockBgBehindNav, it) }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                ).hiddenWhen(dockBgHidden).blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_padding,
                     get = { it.dockBgPadding },
@@ -776,7 +770,7 @@ object SettingsCatalogue {
                     // Behind-nav already forces the slab full-bleed, so the
                     // inset choice only means something without it.
                 ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                    .blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Nebula: how far a floating background sits from the edges.
                 SettingItem.Slider(
                     R.string.dock_margin,
@@ -790,6 +784,22 @@ object SettingsCatalogue {
                     dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav)
                         ?: needsOn(R.string.dock_bg_padding, !it.dockBgPadding)
                 }.waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Last of the background's rows, after its shape, as on the
+                // other pages: the outline goes round whatever shape it has.
+                BorderSettings.toggle(viewModel, SurfaceId.DOCK)
+                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                // Hidden with the background too, as the switch and colour are:
+                // with no background there is no border to have a thickness or sides.
+                BorderSettings.thickness(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
+                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
+                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }
+                    .ownOnly(SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.dock_count,
@@ -893,7 +903,6 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER),
-                SurfaceRows.general(actions, SurfaceId.DRAWER),
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
                 SurfaceRows.colors(actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
@@ -926,10 +935,11 @@ object SettingsCatalogue {
                     R.string.drawer_grid,
                     subtitle = { prefs ->
                         val auto = context.getString(R.string.drawer_columns_auto)
+                        // Columns by rows, as every grid in Nebula is written.
                         fun grid(rows: Int, cols: Int) = context.getString(
                             R.string.drawer_grid_value,
-                            rows.takeIf { it > 0 }?.toString() ?: auto,
-                            cols.takeIf { it > 0 }?.toString() ?: auto
+                            cols.takeIf { it > 0 }?.toString() ?: auto,
+                            rows.takeIf { it > 0 }?.toString() ?: auto
                         )
                         val portrait = grid(prefs.drawerRows, prefs.drawerColumns)
                         // The landscape grid (#472) shows once it is set.
@@ -1421,7 +1431,6 @@ object SettingsCatalogue {
                 desktopBarPlacement(R.string.search_bar_placement),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
-                SurfaceRows.general(actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SurfaceRows.colors(actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SettingItem.Slider(
                     R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
@@ -1478,7 +1487,6 @@ object SettingsCatalogue {
                 ).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField(),
-                SurfaceRows.general(actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField(),
                 SurfaceRows.colors(actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField()
             ) + glassRows.rows(
                     GlassRows.Pane(
@@ -1627,7 +1635,7 @@ object SettingsCatalogue {
                     SettingItem.Slider(
                         R.string.feed_bg_blur,
                         min = 0, max = Pref.BG_BLUR_MAX,
-                        step = 1,
+                        step = BackdropSettings.PERCENT_STEP,
                         get = { it.feedBgBlur },
                         set = { viewModel.set(Pref.feedBgBlur, it) },
                         display = { BackdropSettings.label(context, it) },
@@ -1637,7 +1645,6 @@ object SettingsCatalogue {
                 // Whether the cards follow the general Windows and menus style;
                 // their own colours and opacity, then their blur and border.
                 add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
-                add(SurfaceRows.general(actions, SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff))
                 add(
                     SettingItem.StyleTarget(
                         R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
@@ -1719,16 +1726,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.FOLDER),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER),
-                SurfaceRows.general(actions, SurfaceId.FOLDER),
                 SurfaceRows.colors(actions, SurfaceId.FOLDER),
-                BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
-                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.FOLDER).nested(),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 32,
@@ -1766,7 +1764,16 @@ object SettingsCatalogue {
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) }
+                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
+                // After the window's shape and shadow, as on the other pages.
+                BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
+                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
+                    .ownOnly(SurfaceId.FOLDER).nested(),
+                BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
+                    .ownOnly(SurfaceId.FOLDER).nested(),
+                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.ownOnly(SurfaceId.FOLDER).nested()
             ) +
                 // Nebula: in Appearance (P3), as glass is how the window looks.
                 // The window as glass in place of its colour and shadow, and
@@ -1787,8 +1794,8 @@ object SettingsCatalogue {
                         SettingItem.Slider(
                             R.string.folder_glass_blur_title,
                             min = 0, max = Pref.BG_BLUR_MAX,
-                            // Nebula: in tenths of a percent, as every blur (BlurTenths).
-                            step = 1,
+                            // Nebula: in tenths (BlurTenths), stepped by the percent it reads.
+                            step = BackdropSettings.PERCENT_STEP,
                             get = { it.folderGlassBlur },
                             set = { viewModel.set(Pref.folderGlassBlur, it) },
                             display = { BackdropSettings.label(context, it) },
@@ -2153,7 +2160,6 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.ICON_ROW),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
-                SurfaceRows.general(actions, SurfaceId.POPUP),
                 SurfaceRows.colors(actions, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
                 BorderSettings.thickness(context, viewModel, SurfaceId.POPUP, actions.pickChoice)

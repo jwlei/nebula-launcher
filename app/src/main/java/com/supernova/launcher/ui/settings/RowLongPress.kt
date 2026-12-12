@@ -36,7 +36,8 @@ internal fun orphanNests(items: List<SettingItem>): List<SettingItem> {
     for ((index, item) in items.withIndex()) {
         if (item.nestLevel == 0) continue
         val over = items.subList(0, index).lastOrNull { it.nestLevel < item.nestLevel }
-        val folds = over is SettingItem.Toggle || over is SettingItem.Row
+        // A kind's row on the Theme page heads its surfaces' tray too.
+        val folds = over is SettingItem.Toggle || over is SettingItem.Row || over is SettingItem.StyleTarget
         if (over == null || !folds || over.nestLevel != item.nestLevel - 1) orphans.add(item)
     }
     return orphans

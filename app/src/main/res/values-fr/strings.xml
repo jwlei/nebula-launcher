@@ -641,7 +641,7 @@
     <string name="folder_margin_v">Marge en haut et en bas</string>
     <string name="desktop_padding_h">Marge horizontale des pages</string>
     <string name="desktop_padding_v">Marge verticale des pages</string>
-    <string name="padding_dp_value">%1$d dp</string>
+    <string name="padding_dp_value">%1$d</string>
     <string name="desktop_locked">Verrouiller la disposition</string>
     <string name="widget_overlap">Autoriser les éléments au-dessus des widgets</string>
     <string name="widget_padding">Marge des widgets</string>

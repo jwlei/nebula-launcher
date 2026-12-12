@@ -121,7 +121,7 @@ class WindowBlur(private val window: Window) {
     }
 
     companion object {
-        const val MAX_RADIUS_DP = 60f
+        const val MAX_RADIUS_DP = Pref.BG_BLUR_MAX_DP.toFloat()
         private const val DIM_AMOUNT = 0.01f
         // How far in the drawer or feed is when the blur starts.
         private const val BLUR_START = 0.5f

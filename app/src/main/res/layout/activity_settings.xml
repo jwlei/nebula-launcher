@@ -84,6 +84,10 @@
                     android:ellipsize="end"
                     android:layout_weight="1"
                     android:maxLines="1"
+                    android:autoSizeTextType="uniform"
+                    android:autoSizeMinTextSize="@dimen/text_title"
+                    android:autoSizeMaxTextSize="@dimen/text_headline"
+                    android:autoSizeStepGranularity="1sp"
                     android:text="@string/settings_title"
                     android:textColor="@color/settingsText"
                     android:textSize="@dimen/text_headline"
@@ -150,6 +154,21 @@
                     android:background="@drawable/bg_settings_preview"
                     android:minHeight="@dimen/settings_preview_min_height"
                     android:paddingVertical="@dimen/space_sm" />
+
+                <!-- Nebula: keeps the preview out while the list scrolls
+                     (PreviewTuck.pinned), remembered per page. -->
+                <ImageButton
+                    android:id="@+id/previewPin"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="top|end"
+                    android:layout_margin="@dimen/space_sm"
+                    android:background="@drawable/bg_preview_pin"
+                    android:contentDescription="@string/preview_pin"
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_pin"
+                    app:tint="@android:color/white" />
             </FrameLayout>
 
             <!-- The search pill is the search field itself: type

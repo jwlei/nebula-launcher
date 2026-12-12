@@ -20,6 +20,13 @@ class PreviewTuck(
     private var tucked = false
     private var animator: ValueAnimator? = null
 
+    // Nebula: pinned, the preview stays out however the list scrolls.
+    var pinned = false
+        set(value) {
+            field = value
+            if (value) tuck(false)
+        }
+
     // How far the list moved in the gesture under way, down positive.
     private var travel = 0
 
@@ -42,7 +49,10 @@ class PreviewTuck(
     }
 
     private fun decide(rv: RecyclerView) {
-        if (!frame.isVisible) return
+        if (!frame.isVisible || pinned) {
+            travel = 0
+            return
+        }
         val slop = SLOP_DP * frame.resources.displayMetrics.density
         when {
             !rv.canScrollVertically(-1) -> tuck(false)

@@ -421,8 +421,8 @@
     <string name="accent_custom">Custom</string>
     <string name="accent_presets">Accents</string>
     <string name="accent_follow_system">Follow system colour</string>
-    <string name="border_thin">Thin (1 dp)</string>
-    <string name="border_thick">Thick (2 dp)</string>
+    <string name="border_thin">Thin</string>
+    <string name="border_thick">Thick</string>
     <string name="border_sides">Border sides</string>
     <string name="border_sides_all">All sides</string>
     <string name="border_sides_top">Top only</string>
@@ -436,7 +436,7 @@
     <string name="blur_panel_corners">Corners</string>
     <string name="blur_panel_margin_x">Side margins</string>
     <string name="blur_panel_margin_y">Top and bottom margins</string>
-    <string name="blur_panel_dp">%1$d dp</string>
+    <string name="blur_panel_dp">%1$d</string>
     <string name="folder_desc">Folder: %1$s</string>
     <string name="page_desc">Page %1$d of %2$d</string>
     <string name="auto_backups">Automatic backups</string>
@@ -479,7 +479,6 @@
     <string name="index_tile_size">Button size</string>
     <string name="index_rows">Rows</string>
     <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Columns on Auto, the letters spread over these rows.</string>
-    <string name="backdrop_needs_service">Needs Nebula\'s accessibility service, which takes the wallpaper\'s picture for blur: the screen blinks once each time the wallpaper changes.</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
     <string name="surface_border_color">Border color</string>
@@ -489,9 +488,6 @@
     <string name="backdrop_capture_missing">Not taken yet · tap to take it</string>
     <string name="backdrop_capture_outdated">Of an earlier wallpaper · tap to take it again</string>
     <string name="backdrop_capture_needs_service">Needs the accessibility service · tap to turn it on</string>
-    <string name="backdrop_capture_prompt">There is no picture of your wallpaper yet, so the blur has nothing to show.</string>
-    <string name="backdrop_capture_prompt_outdated">The blur shows your earlier wallpaper.</string>
-    <string name="backdrop_capture_now">Take the picture now</string>
     <string name="wallpaper_notice_channel">New wallpaper</string>
     <string name="wallpaper_notice_title">New wallpaper</string>
     <string name="wallpaper_notice_text">Tap to update the blur to it. The screen blinks once.</string>
@@ -589,7 +585,7 @@
     <string name="tab_align_center">Center</string>
     <string name="index_button_start">Left of the search bar</string>
     <string name="index_button_end">Right of the search bar</string>
-    <string name="index_button_side">Placement</string>
+    <string name="index_button_side">Button side</string>
     <string name="drawer_search_show">Show</string>
     <string name="drawer_search_show_bar">Search bar</string>
     <string name="drawer_search_show_both">Search bar and Search by index</string>
@@ -764,7 +760,6 @@
     <string name="color_plane">Saturation and brightness</string>
     <string name="color_plane_state">Saturation %1$d%%, brightness %2$d%%</string>
     <string name="color_hue">Hue</string>
-    <string name="color_opacity_label">Opacity %1$d%%</string>
     <string name="color_copy">Copy hex</string>
     <string name="color_paste">Paste hex</string>
     <string name="color_copied">Color copied</string>
@@ -782,10 +777,10 @@
     <string name="folder_margin_v">Margin at top and bottom</string>
     <string name="desktop_padding_h">Horizontal page padding</string>
     <string name="desktop_padding_v">Vertical page padding</string>
-    <string name="padding_dp_value">%1$d dp</string>
+    <string name="padding_dp_value">%1$d</string>
     <!-- A blur strength with a decimal, as 12.5%. -->
-    <!-- Nebula: a blur's width, in dp: "12.5 dp". -->
-    <string name="blur_dp">%1$s dp</string>
+    <!-- Nebula: a blur's strength, as a share of the widest: "45%". -->
+    <string name="blur_dp">%1$s%%</string>
     <string name="desktop_locked">Lock layout</string>
     <string name="widget_overlap">Allow placing items over widgets</string>
     <string name="widget_padding">Widget padding</string>

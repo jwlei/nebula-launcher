@@ -24,6 +24,18 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
+            <!-- Nebula: back, on a picker opened as a page (Sheets.fullPage). -->
+            <ImageButton
+                android:id="@+id/sheetBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="@dimen/space_sm"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back"
+                android:visibility="gone"
+                app:tint="@color/textPrimary" />
+
             <TextView
                 android:id="@+id/styleTitle"
                 style="@style/SheetTitle"

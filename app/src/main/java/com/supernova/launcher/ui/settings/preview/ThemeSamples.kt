@@ -1,11 +1,17 @@
 package com.supernova.launcher.ui.settings.preview
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.SearchBarConfig
@@ -16,13 +22,15 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
+import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the Theme page's preview. Each kind's general style on a sample
-// standing on the wallpaper, drawn as if its sample surface followed it,
-// stacked as the launcher stacks them: a panel underneath, a search bar
-// across its top and a window or menu over its middle. Each is named by
-// its kind, its text in the style's text colour and a dot in its accent,
-// and a tap on one opens its kind's style (onSample).
+// Nebula: the Theme page's preview. One rounded box, as wide as the cards
+// under it, filled with the wallpaper (WallpaperBox), and each kind's
+// general style on a sample standing on it, drawn as if its sample surface
+// followed it, placed as the launcher places them: a search bar across the
+// top, a window or menu over the middle and a panel along the foot. Each is
+// named by its kind, its text in the style's text colour and a dot in its
+// accent, and a tap on one opens its kind's style (onSample).
 internal class ThemeSamples(
     private val context: Context,
     private val stage: View,
@@ -36,26 +44,54 @@ internal class ThemeSamples(
     private val density = context.resources.displayMetrics.density
     private val samples = mutableListOf<Sample>()
 
-    // The stacked samples, to add to the preview.
-    fun build(): View = FrameLayout(context).apply {
+    // The box and its samples, to add to the preview. It reaches out
+    // through the preview's side padding to the cards' gutter.
+    fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat()).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
-        addView(
-            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP, Gravity.BOTTOM),
-            FrameLayout.LayoutParams(MATCH, dp(PANEL_HEIGHT_DP))
-        )
+        // The picture taken of the wallpaper, where there is one, over the
+        // window's own wallpaper the box shows through.
+        background = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
+            setColor(Color.TRANSPARENT)
+            strength = 0
+            stage = this@ThemeSamples.stage
+            stageMap = BackdropDrawable.StageMap.CENTER
+            cornerRadius = dp(BOX_RADIUS_DP).toFloat()
+        }
+        layoutParams = FrameLayout.LayoutParams(MATCH, dp(BOX_HEIGHT_DP)).apply {
+            val reach = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
+            marginStart = reach - stage.paddingStart
+            marginEnd = reach - stage.paddingEnd
+        }
         addView(
             sample(SurfaceGroup.BARS, BAR_RADIUS_DP),
-            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP).apply {
-                val inset = dp(INSET_DP)
-                setMargins(inset, inset, inset, 0)
-            }
+            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP)
         )
         addView(
             sample(SurfaceGroup.WINDOWS, MENU_RADIUS_DP),
-            FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
-                .apply { topMargin = dp(MENU_TOP_DP) }
+            FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.CENTER)
         )
+        addView(
+            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP),
+            FrameLayout.LayoutParams(MATCH, dp(PANEL_HEIGHT_DP), Gravity.BOTTOM)
+        )
+    }
+
+    // Clears its rounded self to the window's wallpaper before drawing, as
+    // PreviewPane clears the pinned card: the settings window shows the
+    // wallpaper under itself, and nothing between here and it draws into a
+    // layer of its own.
+    private class WallpaperBox(context: Context, private val radius: Float) : FrameLayout(context) {
+        private val hole = Path()
+        private val bounds = RectF()
+
+        override fun draw(canvas: Canvas) {
+            bounds.set(0f, 0f, width.toFloat(), height.toFloat())
+            hole.reset()
+            hole.addRoundRect(bounds, radius, radius, Path.Direction.CW)
+            canvas.withClip(hole) { drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR) }
+            super.draw(canvas)
+        }
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -86,7 +122,8 @@ internal class ThemeSamples(
     }
 
     // vertical: where in the plate its name and dot sit.
-    private fun sample(group: SurfaceGroup, radiusDp: Int, vertical: Int = Gravity.CENTER_VERTICAL): View {
+    private fun sample(group: SurfaceGroup, radiusDp: Int): View {
+        val vertical = Gravity.CENTER_VERTICAL
         val label = TextView(context).apply {
             setText(EnumLabels.of(group))
             textSize = LABEL_SP
@@ -119,8 +156,9 @@ internal class ThemeSamples(
 
     private companion object {
         const val PAD_DP = 16
-        const val INSET_DP = 14
-        const val MENU_TOP_DP = 76
+        const val BOX_HEIGHT_DP = 248
+        // As the cards' corners (SettingsGroupDecoration).
+        const val BOX_RADIUS_DP = 20
         const val PLATE_PAD_DP = 16
         const val DOT_DP = 10
         const val BAR_HEIGHT_DP = 44
@@ -128,7 +166,7 @@ internal class ThemeSamples(
         const val MENU_HEIGHT_DP = 60
         const val MENU_WIDTH_DP = 210
         const val MENU_RADIUS_DP = 16
-        const val PANEL_HEIGHT_DP = 196
+        const val PANEL_HEIGHT_DP = 64
         const val PANEL_RADIUS_DP = 24
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255

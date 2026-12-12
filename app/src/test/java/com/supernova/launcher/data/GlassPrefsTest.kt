@@ -10,7 +10,7 @@ class GlassPrefsTest {
         val off = LauncherPrefs(folderGlass = IconGlass.OFF, folderGlassFrost = 40, folderGlassBlur = 0)
         val on = applied(off, on = true, blurs = true)
         assertEquals(IconGlass.CLEAR, on.folderGlass)
-        assertEquals(500, on.folderGlassBlur)
+        assertEquals(Pref.BG_BLUR_MAX / 2, on.folderGlassBlur)
         assertEquals(40, on.folderGlassFrost)
     }
 
