@@ -254,7 +254,8 @@ class OnboardingActivity : AppCompatActivity() {
         val preview = binding.onboardingPreview
         preview.pivotX = 0f
         preview.pivotY = 0f
-        // The phone's outline, which shows while the whole screen is in view.
+        // The phone's outline, which shows while the whole screen is in view
+        // (applyCamera hides it up close, where only its edges would show).
         preview.background = GradientDrawable().apply {
             cornerRadius = dp(FRAME_RADIUS_DP).toFloat()
             setStroke(dp(FRAME_STROKE_DP), FRAME_COLOR)
@@ -296,15 +297,25 @@ class OnboardingActivity : AppCompatActivity() {
             x = (pane.width - homeW * scale) / 2f
             y = (pane.height - homeH * scale) / 2f
         }
+        val frame = preview.background
+        val frameAlpha = if (step in CLOSE_STEPS) 0 else OPAQUE_ALPHA
         if (animate) {
             preview.animate().scaleX(scale).scaleY(scale).translationX(x).translationY(y)
                 .setDuration(CAMERA_MS).setInterpolator(DecelerateInterpolator(2f)).start()
+            if (frame != null && frame.alpha != frameAlpha) {
+                android.animation.ValueAnimator.ofInt(frame.alpha, frameAlpha).apply {
+                    duration = CAMERA_MS
+                    addUpdateListener { frame.alpha = it.animatedValue as Int }
+                    start()
+                }
+            }
         } else {
             preview.animate().cancel()
             preview.scaleX = scale
             preview.scaleY = scale
             preview.translationX = x
             preview.translationY = y
+            frame?.alpha = frameAlpha
         }
     }
 
@@ -693,7 +704,7 @@ class OnboardingActivity : AppCompatActivity() {
             mini.set(rows, cols)
             column.addView(mini, LinearLayout.LayoutParams(dp(GRID_W_DP), dp(GRID_H_DP)))
             column.addView(TextView(this).apply {
-                text = getString(R.string.onboarding_grid_size, rows, cols)
+                text = getString(R.string.onboarding_grid_size, cols, rows)
                 setTextColor(getColor(R.color.onboardingSummary))
                 textSize = SMALL_SP
             }, tiles.wrap().apply { topMargin = dp(OnboardingTiles.GAP_DP) })
@@ -746,12 +757,13 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    // What the steps came to: shape, finish, colour and grid.
+    // What the steps came to: shape, finish, colour, grid and lettering.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
         getString(EnumLabels.of(prefs.iconShape)),
         OnboardingChoices.Finish.of(prefs)?.let { getString(it.labelRes) },
         colourName(prefs),
-        OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) }
+        OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) },
+        getString(OnboardingChoices.Names.of(prefs).labelRes)
     ).joinToString(SUMMARY_SEPARATOR)
 
     // Home role and finishing ---------------------------------------------
@@ -851,6 +863,7 @@ class OnboardingActivity : AppCompatActivity() {
         )
 
         private const val COLOR_COLUMNS = 6
+        private const val OPAQUE_ALPHA = 255
 
         private const val SHAPE_COLUMNS = 5
         private const val SHAPE_TILE_DP = 54

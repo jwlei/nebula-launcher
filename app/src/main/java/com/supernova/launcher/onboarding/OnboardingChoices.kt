@@ -81,25 +81,31 @@ internal object OnboardingChoices {
     }
 
     // How much a page holds: the screen's own grid, one row and column
-    // fewer with bigger icons, or one more of each, with as many dock slots
-    // and drawer columns as the grid has columns. Icons start a little over
-    // the screen's own size, less so the more a page holds: 125%, 120% and
-    // 115%. The first run starts on Roomy.
-    enum class Density(val labelRes: Int, val step: Int, val iconScale: Float) {
-        ROOMY(R.string.onboarding_density_roomy, step = -1, iconScale = 1.25f),
-        BALANCED(R.string.onboarding_density_balanced, step = 0, iconScale = 1.2f),
-        PACKED(R.string.onboarding_density_packed, step = 1, iconScale = 1.15f);
+    // fewer with bigger icons, or one more of each with smaller ones. An
+    // icon keeps the share of its cell it has on Roomy (125% of the
+    // screen's size in its 4 columns), so the cells narrowing as columns
+    // are added never crowd the icons into each other: on a phone, 125%,
+    // 100% and 83%. The drawer has as many columns as the grid; the dock
+    // as many slots too, up to the screen's own dock, so the apps it is
+    // planted with fill it. The first run starts on Roomy.
+    enum class Density(val labelRes: Int, val step: Int) {
+        ROOMY(R.string.onboarding_density_roomy, step = -1),
+        BALANCED(R.string.onboarding_density_balanced, step = 0),
+        PACKED(R.string.onboarding_density_packed, step = 1);
 
         fun cols(profile: DeviceProfile): Int = profile.gridCols + step
 
         fun rows(profile: DeviceProfile): Int = profile.gridRows + step
 
+        fun iconScale(profile: DeviceProfile): Float =
+            profile.iconScale * ROOMY_SCALE * ROOMY.cols(profile) / cols(profile)
+
         fun writes(profile: DeviceProfile): List<PrefWrite<*>> {
-            val scale = profile.iconScale * iconScale
+            val scale = iconScale(profile)
             return listOf(
                 PrefWrite(Pref.gridCols, cols(profile)),
                 PrefWrite(Pref.gridRows, rows(profile)),
-                PrefWrite(Pref.dockCount, cols(profile)),
+                PrefWrite(Pref.dockCount, minOf(cols(profile), profile.dockCount)),
                 PrefWrite(Pref.drawerColumns, cols(profile)),
                 PrefWrite(Pref.iconScale, scale),
                 PrefWrite(Pref.dockIconScale, scale)
@@ -107,6 +113,8 @@ internal object OnboardingChoices {
         }
 
         companion object {
+            private const val ROOMY_SCALE = 1.25f
+
             fun of(prefs: LauncherPrefs, profile: DeviceProfile): Density? =
                 entries.firstOrNull { prefs.gridCols == it.cols(profile) && prefs.gridRows == it.rows(profile) }
         }

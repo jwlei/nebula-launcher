@@ -9,11 +9,11 @@ import kotlin.test.assertEquals
 class DensityTest {
 
     @Test
-    fun theDockAndDrawerHaveAsManySlotsAsTheGridHasColumns() {
+    fun theDrawerHasAsManyColumnsAsTheGridAndTheDockNoMoreThanTheScreensOwn() {
         for (profile in listOf(DeviceProfile.PHONE, DeviceProfile.MEDIUM, DeviceProfile.EXPANDED)) {
             for (density in OnboardingChoices.Density.entries) {
                 val prefs = LauncherPreferences.applied(LauncherPrefs(), density.writes(profile))
-                assertEquals(prefs.gridCols, prefs.dockCount, "$density on $profile")
+                assertEquals(minOf(prefs.gridCols, profile.dockCount), prefs.dockCount, "$density on $profile")
                 assertEquals(prefs.gridCols, prefs.drawerColumns, "$density on $profile")
                 assertEquals(density, OnboardingChoices.Density.of(prefs, profile))
             }
@@ -33,10 +33,22 @@ class DensityTest {
     }
 
     @Test
-    fun aPageThatHoldsMoreStartsWithSmallerIcons() {
-        val scales = OnboardingChoices.Density.entries.map {
-            LauncherPreferences.applied(LauncherPrefs(), it.writes(DeviceProfile.PHONE)).iconScale
+    fun anIconKeepsTheShareOfItsCellAsColumnsAreAdded() {
+        for (profile in listOf(DeviceProfile.PHONE, DeviceProfile.MEDIUM, DeviceProfile.EXPANDED)) {
+            val shares = OnboardingChoices.Density.entries.map {
+                val prefs = LauncherPreferences.applied(LauncherPrefs(), it.writes(profile))
+                prefs.iconScale * prefs.gridCols
+            }
+            shares.forEach { assertEquals(shares.first(), it, 0.001f, "on $profile") }
         }
-        assertEquals(listOf(1.25f, 1.2f, 1.15f), scales)
+    }
+
+    @Test
+    fun packedOnAPhoneIsSixColumnsAtFiveSixthsOfRoomysSize() {
+        val packed = OnboardingChoices.Density.PACKED.writes(DeviceProfile.PHONE)
+        val prefs = LauncherPreferences.applied(LauncherPrefs(), packed)
+        assertEquals(6, prefs.gridCols)
+        assertEquals(5, prefs.dockCount)
+        assertEquals(1.25f * 4 / 6, prefs.iconScale, 0.001f)
     }
 }

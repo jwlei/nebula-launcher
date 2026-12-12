@@ -75,9 +75,11 @@ internal class OnboardingTiles(private val context: Context) {
         return tile
     }
 
-    // A round swatch with a ring around it while chosen.
+    // A round swatch with a ring around it while chosen, as wide as its
+    // column allows up to SWATCH_DP: a narrow screen's six columns are
+    // narrower than that, and a fixed size cut the ring off at its sides.
     fun swatch(label: CharSequence, fill: Drawable, isChosen: (LauncherPrefs) -> Boolean, onPick: () -> Unit): View {
-        val frame = FrameLayout(context)
+        val frame = FitSquare(context, dp(SWATCH_DP), DOT_DP.toFloat() / SWATCH_DP)
         val ring = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setStroke(dp(RING_DP), Color.WHITE)
@@ -88,15 +90,27 @@ internal class OnboardingTiles(private val context: Context) {
         }
         val dot = View(context)
         dot.background = fill
-        frame.addView(dot, FrameLayout.LayoutParams(dp(DOT_DP), dp(DOT_DP), Gravity.CENTER))
+        frame.addView(dot, FrameLayout.LayoutParams(MATCH, MATCH))
         frame.foreground = themeDrawable(android.R.attr.selectableItemBackgroundBorderless)
         makeButton(frame)
         frame.setOnClickListener { onPick() }
         choices += Choice(frame, label, isChosen) {}
         val holder = FrameLayout(context)
-        holder.addView(frame, FrameLayout.LayoutParams(dp(SWATCH_DP), dp(SWATCH_DP), Gravity.CENTER))
-        holder.minimumHeight = dp(SWATCH_DP)
+        holder.addView(frame, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
         return holder
+    }
+
+    // A square as wide as it is given, up to max, its content inset to
+    // fill: the share of it the content takes.
+    private class FitSquare(context: Context, private val max: Int, private val fill: Float) : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val given = MeasureSpec.getSize(widthMeasureSpec)
+            val side = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED) max else minOf(given, max)
+            val inset = (side * (1 - fill) / 2).toInt()
+            if (paddingLeft != inset) setPadding(inset, inset, inset, inset)
+            val exact = MeasureSpec.makeMeasureSpec(side, MeasureSpec.EXACTLY)
+            super.onMeasure(exact, exact)
+        }
     }
 
     // Equal columns, rows apart by the same gap; a short last row keeps
@@ -162,6 +176,8 @@ internal class OnboardingTiles(private val context: Context) {
         private const val LABEL_SP = 13f
         private const val SWATCH_DP = 52
         private const val DOT_DP = 40
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
 
 
     }
