@@ -2491,6 +2491,7 @@ object SettingsCatalogue {
                 onClick = actions.openPaletteDialog,
                 look = SettingItem.RowLook(R.drawable.ic_tab_style)
             ),
+            SurfaceRows.material(viewModel),
             rows.choice(
                 R.string.theme_mode, ThemeMode.entries,
                 { it.themeMode }, { EnumLabels.of(it) }

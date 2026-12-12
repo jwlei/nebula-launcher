@@ -37,6 +37,9 @@ class CalendarWidgetService : RemoteViewsService() {
                 val title = event.title.ifBlank { context.getString(R.string.widget_event_untitled) }
                 setTextViewText(R.id.widgetEventTitle, title)
                 setTextViewText(R.id.widgetEventWhen, CalendarEvents.describe(context, event))
+                val text = WidgetTheme.onPanel(context)
+                setTextColor(R.id.widgetEventTitle, text.main)
+                setTextColor(R.id.widgetEventWhen, text.secondary)
                 setInt(R.id.widgetEventColor, "setColorFilter", event.color or OPAQUE)
                 val open = Intent()
                     .setData(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.eventId))

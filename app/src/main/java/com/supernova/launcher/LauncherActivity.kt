@@ -1082,6 +1082,7 @@ class LauncherActivity :
                 // Based-on-wallpaper status icons; the guard skips it when
                 // their colour stays.
                 applySystemChrome(viewModel.state.value.prefs)
+                com.supernova.launcher.widget.WidgetTheme.sync(this, viewModel.state.value.prefs)
                 appliedDockChrome = null
                 // Palette-derived colors moved under everything the dock
                 // draws, and none of that is in its signature.
@@ -2225,6 +2226,7 @@ class LauncherActivity :
                     applySystemChrome(state.prefs)
                     feed.onPrefs(state.prefs)
                     com.supernova.launcher.ui.backdrop.Backdrop.update(state.prefs)
+                    com.supernova.launcher.widget.WidgetTheme.sync(this@LauncherActivity, state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: its sheet follows (#539).
                     if (::editMode.isInitialized) editMode.lockedPanel.onLockChanged(state.prefs.desktopLocked)

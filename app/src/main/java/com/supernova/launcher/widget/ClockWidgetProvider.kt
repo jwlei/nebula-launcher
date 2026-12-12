@@ -85,6 +85,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.widgetClockAlarm, alarmShown)
             views.setTextViewCompoundDrawablesRelative(R.id.widgetClockAlarm, R.drawable.ic_widget_alarm, 0, 0, 0)
 
+            val text = WidgetTheme.onWallpaper(context)
+            views.setTextColor(R.id.widgetClockTime, text.main)
+            views.setTextColor(R.id.widgetClockDate, text.main)
+            views.setTextColor(R.id.widgetClockAlarm, text.secondary)
+
             val alarms = WidgetIntents.activity(context, REQUEST_ALARMS, Intent(AlarmClock.ACTION_SHOW_ALARMS))
             views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)
             views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, REQUEST_NEXT_ALARM))

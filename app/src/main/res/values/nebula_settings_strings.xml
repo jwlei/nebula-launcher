@@ -59,4 +59,6 @@
     <!-- The toolbar button that brings a folded preview back. -->
     <string name="preview_show">Show the preview</string>
     <!-- Theme: Material You on every surface that follows it. -->
+    <string name="material_surfaces">Material You surfaces</string>
+    <string name="material_surfaces_summary">Panels, menus, search bars and the Clock and Calendar widgets take tones of the color palette. Colors you picked stay.</string>
 </resources>

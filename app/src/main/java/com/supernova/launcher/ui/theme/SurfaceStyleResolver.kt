@@ -26,7 +26,11 @@ class ResolvedSurface(
     val styledAlpha: Float? = null
 )
 
-class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
+class ResolvedStyles(
+    private val surfaces: Map<SurfaceId, ResolvedSurface>,
+    // Nebula: the widgets' colours while Material You is on, else null.
+    val widget: MaterialSurfaces.WidgetColors? = null
+) {
     fun of(id: SurfaceId): ResolvedSurface = surfaces.getValue(id)
 }
 
@@ -128,7 +132,7 @@ object Styles {
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
         val config = StyleConfig.decode(prefs.styleConfig)
-        val styles = withThemedBars(SurfaceId.entries.associateWith(config::effective), prefs, night)
+        val styles = withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night)
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -218,10 +222,9 @@ object Styles {
                 SurfaceId.SETTINGS to SettingsColors.scheme(settingsContext, prefs).let { own ->
                     resolved(SurfaceId.SETTINGS, own.page, own.ink, null)
                 },
-                SurfaceId.HOME to resolved(
-                    SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null
-                )
-            )
+                SurfaceId.HOME to resolved(SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null)
+            ),
+            widget = if (config.material) MaterialSurfaces.widget(palette, night) else null
         )
         cachedKey = key
         cachedStyles = resolvedStyles

@@ -81,7 +81,11 @@ data class StyleConfig(
     val general: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
     // The surfaces drawn with a style of their own. Null is a config from
     // before the general styles: every surface with a style stored has one.
-    val own: Set<SurfaceId>? = null
+    val own: Set<SurfaceId>? = null,
+    // Nebula: Material You where a general style picks no colour
+    // (MaterialSurfaces). Kept here, not as a pref of its own, so all that
+    // redraws on a changed style config redraws on this too.
+    val material: Boolean = false
 ) {
 
     // The surface's own style, as its page edits it.
@@ -112,7 +116,7 @@ data class StyleConfig(
         if (isOwn(id)) styleFor(id) else generalFor(requireNotNull(SurfaceGroup.of(id)))
 
     fun encode(): String =
-        if (surfaces.isEmpty() && general.isEmpty() && own == null) "" else json.encodeToString(serializer(), this)
+        if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
     companion object {
         private val json = Json {

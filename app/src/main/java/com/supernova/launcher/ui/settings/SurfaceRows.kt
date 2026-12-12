@@ -44,6 +44,18 @@ object SurfaceRows {
         )
     }
 
+    // Nebula: Material You on every surface that follows Theme
+    // (MaterialSurfaces), on the Theme page.
+    fun material(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.material_surfaces,
+        get = { StyleConfig.decode(it.styleConfig).material },
+        set = { on ->
+            val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
+            viewModel.set(Pref.styleConfig, config.copy(material = on).encode())
+        },
+        subtitle = R.string.material_surfaces_summary
+    )
+
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 }
 
