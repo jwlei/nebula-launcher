@@ -52,6 +52,9 @@ no tracking and no internet access.
 - **Settings in Material You or any color.** Settings colors, under Theme,
   keeps Nebula's own, follows Material You, or takes its tones from a color
   you pick, with a preview of the Settings window in light and dark.
+- **Material You on every surface.** One switch under Theme gives the dock,
+  drawer, folders, menus, search bars and the Clock and Calendar widgets
+  tones of your color palette, light or dark; colors you picked stay.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your
@@ -81,6 +84,7 @@ Everything else comes from Supernova: see its
 ## Install
 
 Download the APK from [Releases](https://github.com/jwlei/nebula-launcher/releases).
+The ones marked Pre-release are test builds from the `dev` branch.
 
 Nebula starts empty. To bring your Supernova setup across, export a backup
 in Supernova (Settings > Backup) and import it in Nebula.

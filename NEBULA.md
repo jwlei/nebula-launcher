@@ -15,7 +15,7 @@ conflict on the next merge.
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | Drawn by `nebula/icons/make_icons.py` from `mark.json`, which `trace_reference.py` traces out of `reference.webp` (make_icons also writes the SVGs beside it; rerun after changing the reference, a shape or a colour, never edit the drawables by hand) into `res/drawable`; `res/mipmap-anydpi`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
 | Nebula's colours on the launcher action tiles and the placeholder app icon | `drawable/ic_action_*.xml`, `drawable/ic_supernova.xml`, written by `nebula/recolor-icons.ps1` |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
-| Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity`; its look and grid in `data/IndexGrid.kt`, prefs `indexTileStyle`, `indexTileShape`, `indexTileShadow`, `indexTileSize`, `indexColumns`, `indexRows`, `indexTitle` (`IndexTileStyle`, `IndexTileShape` in `ui/DrawerConfig.kt`), rows under its header on the drawer search bar's page |
+| Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`; `refresh` redraws it wherever the drawer redraws itself, what is for `ui/IndexRefresh.kt` to say), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity`; its look and grid in `data/IndexGrid.kt`, prefs `indexTileStyle`, `indexTileShape`, `indexTileShadow`, `indexTileSize`, `indexColumns`, `indexRows`, `indexTitle` (`IndexTileStyle`, `IndexTileShape` in `ui/DrawerConfig.kt`), rows under its header on the drawer search bar's page |
 | Blur behind surfaces: a screenshot of the wallpaper (launcher hidden) through the accessibility service, blurred and drawn under each surface at its own strength | `ui/backdrop/` (`Backdrop`, `BackdropDrawable`, `BackdropStrength`, `BackdropCapture`, `BackdropStore`, `BoxBlur`); prefs `homeBgBlur`, `dockBgBlur`, `folderBgBlur`, `popupBgBlur`, `searchBarBgBlur`, `cardsBgBlur` (the drawer keeps upstream's `drawerBgBlur`); the blur set only in the Style sheet's Blur bar, under Opacity (`BackdropSettings` keeps its label, and the warning at the top of the Settings home page, `SettingsActivity.blurWarning`), sample on the wallpaper and settings colour from `ui/settings/StyleSheetBackdrop.kt` and `ui/settings/StyleStage.kt` (three lines in `StylePickerSheet`); one `Backdrop.apply` line where home, dock, folder card, menus and feed cards set their background; `SearchBarView`'s pill is a `BackdropDrawable`; the previews' blur in `SettingsPreviewView` (`blurred`, `tickBlurs`); `canTakeScreenshot` and Nebula's own consent strings in `accessibility_service_config.xml` and `PermissionPrompts` |
 | A sample wallpaper in previews while no picture of the real one is kept; never on the home screen | `ui/backdrop/SampleWallpaper.kt`, `res/drawable-nodpi/preview_wallpaper.jpg`; `Backdrop.knownMissing`, and the branch for a drawable with a `stage` in `BackdropDrawable.draw` |
 | Any accent colour, or the system's: `AccentColor.CUSTOM` with pref `accentCustom`, laid on through `ThemeOverlay.Supernova.Custom` | `ui/theme/AccentTheme.kt` (every screen applies its accent through it), the accent row in `SettingsCatalogue` opening `ui/settings/SolidColorSheet.kt` |
@@ -46,11 +46,12 @@ conflict on the next merge.
 | Clock and Calendar widgets | `widget/ClockWidgetProvider.kt` (with `WidgetIntents`), `widget/CalendarWidgetProvider.kt`, `CalendarWidgetService.kt`, `CalendarWidgetJob.kt`, `CalendarEvents.kt`, `CalendarPermissionActivity.kt`; `widget_clock*.xml`, `widget_calendar*.xml`, `xml/clock_widget_info.xml`, `xml/calendar_widget_info.xml`, `nebula_widget_dimens.xml`; their manifest entries |
 | Locked apps, behind the phone's lock and apart from the hidden ones | `ui/AppLock.kt` (with `ConfirmCredentialActivity` for Android 9), `ui/LockedAppsCard.kt` (on `PrivateSpaceCard.host`); pref `lockedApps`, left out in `LauncherViewModel.visibleApps`, `appsForPicking` and the smart folders; `lockedAppsCard`, `openLockedApps`, the guard in `launchApp`, the All tab's row and `addLockAppRow` in `LauncherActivity`; `USE_BIOMETRIC` |
 | About opens on the logo, name and version, the chip in place of upstream's Version row | `ui/settings/AboutBanner.kt` (with its holder), `item_setting_about_banner.xml`, `bg_about_version_chip.xml`, string `about_tagline`; `AboutBanner()` first in the About section of `SettingsCatalogue`; in `SettingsAdapter`, `TYPE_ABOUT_BANNER` and its branches, and left out of `isGroupCard` |
-| Settings pages: reset to default (a row's long press, a page's More menu, Undo), a default mark on bars, trays that open when a change brings their rows, search hits that act, Revert in colour sheets, the picker on swatches with any colour behind the brush, the schedule as one sheet, the preview folding away on scroll unless pinned (`previewPin`, kept per page), the Popup menu page and the regrouped Drawer, Folders, Feed, Search and Backup pages | `ui/settings/RowReset.kt` (with `SettingItem.reset`, set by `Toggle`, `Slider`, `Rows.choiceText`, `Rows.color`, `gestureRow` and `MotionChoiceSheet.Rows`), `SettingsResets.kt`, `RowLongPress.kt` (with `orphanNests`), `DefaultTick.kt`, `PreviewTuck.kt` (with `PreviewController.onTouched`), `ThemeScheduleSheet.kt` and `sheet_theme_schedule.xml`; in `SettingsAdapter`, `onResetRow`, `defaults`, `checksNests` and `openRevealed`; in `SettingsActivity`, `resets`, `previewTuck`, `hitRow` and `settingsMoreButton`; `styleRevert` in `sheet_style_picker.xml`; `colorCustom` in `view_color_picker.xml`; strings in `values/nebula_settings_strings.xml`; section `settings_section_popup` in `SettingsCatalogue` and `subPageParents` |
+| Settings pages: reset to default (a row's long press, a page's More menu, Undo), a default mark on bars, trays that open when a change brings their rows, search hits that act, Revert in colour sheets, the picker on swatches with any colour behind the brush, the schedule as one sheet, the preview folding away on scroll unless pinned (`previewPin`, kept per page), back from the toolbar's `previewShow`, the Popup menu page and the regrouped Drawer, Folders, Feed, Search and Backup pages | `ui/settings/RowReset.kt` (with `SettingItem.reset`, set by `Toggle`, `Slider`, `Rows.choiceText`, `Rows.color`, `gestureRow` and `MotionChoiceSheet.Rows`), `SettingsResets.kt`, `RowLongPress.kt` (with `orphanNests`), `DefaultTick.kt`, `PreviewTuck.kt` (with `PreviewController.onTouched`), `ThemeScheduleSheet.kt` and `sheet_theme_schedule.xml`; in `SettingsAdapter`, `onResetRow`, `defaults`, `checksNests` and `openRevealed`; in `SettingsActivity`, `resets`, `previewTuck`, `hitRow` and `settingsMoreButton`; `styleRevert` in `sheet_style_picker.xml`; `colorCustom` in `view_color_picker.xml`; strings in `values/nebula_settings_strings.xml`; section `settings_section_popup` in `SettingsCatalogue` and `subPageParents` |
 | Settings light or dark on its own, in Nebula's palette | `ui/theme/SettingsScheme.kt` (set as `SettingsActivity`'s local night mode; `Styles.resolve` keeps the launcher's surfaces in the launcher's mode through `launcherContext`); pref `settingsScheme`; `values/nebula_settings_colors.xml` and its `values-night` twin (`settingsText`, `settingsNav` and `settingsDivider` in `colors.xml` point at it); the row under Theme in `SettingsCatalogue` |
 | Settings colors: Nebula's, Material You's or a picked colour's | `ui/theme/SettingsColors.kt` (Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, the row under Theme; prefs `settingsColors`, `settingsColorsSeed`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity` |
-| Nebula's release number on upstream's version | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Material You surfaces: one switch on the Theme page, for every surface that follows Theme and the Clock and Calendar widgets | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), filled in by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `SurfaceRows.material`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml` |
+| Nebula's release number on upstream's version, and `-dev` on test builds (`-PnebulaChannel=dev`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
 The code namespace stays `com.supernova.launcher` on purpose. Renaming it
@@ -67,9 +68,10 @@ icons, or a shortcut that opens the official app.
 |---|---|
 | `origin` | jwlei/nebula-launcher, this fork |
 | `upstream` | tanujnotes/Supernova |
-| `main` | Nebula's release branch. Always builds; every release is tagged from it |
-| `feat/<topic>` | One change each, off `main`, merged back with a pull request |
-| `sync/upstream-<version>` | One upstream update, off `main`, merged back with a pull request |
+| `main` | Public releases only. Moves when `dev` is merged for one; every public release is tagged from it |
+| `dev` | Where the work happens. Test builds (pre-releases) are tagged from it |
+| `feat/<topic>` | A larger change, off `dev`, merged back into it |
+| `sync/upstream-<version>` | One upstream update, off `dev`, merged back into it |
 
 Nebula follows `upstream/main`, Supernova's releases. Supernova merges its
 `dev` into `main` with a merge commit, so `upstream/main` only ever moves
@@ -89,7 +91,7 @@ keeps Nebula's README in every merge.
 
 ```
 git fetch upstream
-git switch -c sync/upstream-v0.3.4 main
+git switch -c sync/upstream-v0.3.4 dev
 git merge upstream/main
 ```
 
@@ -103,7 +105,7 @@ powershell -File nebula/rebrand-strings.ps1
 git add app/src/main/res
 ```
 
-Then run the checks, push, and open a pull request into `main`:
+Then run the checks, push, and open a pull request into `dev`:
 
 ```
 ./gradlew --no-daemon :app:testDebugUnitTest :app:lintDebug :app:detekt
@@ -124,10 +126,22 @@ Nebula's version is upstream's, plus Nebula's own release number from
 | 0 | Nebula 0.3.3 | `v0.3.3-nebula` | 3300 |
 | 1 | Nebula 0.3.3.1 | `v0.3.3-nebula.1` | 3301 |
 
+There are two kinds. A **dev release** is a test build from `dev`: built with
+`-PnebulaChannel=dev`, named `v0.3.5-nebula.10-dev`, tagged
+`nebula-v0.3.5.10-dev` and published as a pre-release. A **public release** is
+built from `main`, once `dev` is merged into it, without the flag: this is
+what GitHub shows as latest, and what F-Droid and Play would carry. Both have
+the same app id, key and count, so each installs over the last: a public
+release takes a revision above every dev release before it.
+
 versionCode is upstream's x 100 + revision, so every Nebula release, and the
-next upstream version, is higher than the last. Raise `revision` for a second
+next upstream version, is higher than the last. Raise `revision` for the next
 release on the same upstream version; a sync sets it back to 0.
 (Nebula 0.3.3, the first release, came out as versionCode 33.)
+
+For a dev release, steps 1 to 3 on `dev`. For a public one, first merge
+`dev` into `main` (`git merge --no-ff dev`), then the same on `main`, and
+merge `main` back into `dev`.
 
 1. Update the documents, in the release's own commit:
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
@@ -139,10 +153,12 @@ release on the same upstream version; a sync sets it back to 0.
    - `README.md` ("What Nebula adds") for a feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.
-2. On `main`: `./gradlew --no-daemon :app:assembleRelease`. The release key
+2. `./gradlew --no-daemon :app:assembleRelease`, with `-PnebulaChannel=dev`
+   for a dev release. The release key
    is read from `local/keystore.properties` (not in git).
 3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
-   "Nebula <version>" as `nebula-<version>.apk`.
+   "Nebula <version>" as `nebula-<version>.apk`; a dev release has `-dev`
+   after the version in all three, and is marked as a pre-release.
 
 Every Nebula APK must carry the same key, or it can't update the installed one.

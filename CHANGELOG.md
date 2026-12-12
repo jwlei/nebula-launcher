@@ -10,6 +10,16 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.10 (2026-12-12, dev release)
+
+Material You on every surface, and previews that keep up.
+
+- Material You surfaces under Theme: dock, drawer, folders, menus, search bars, Clock and Calendar in your palette's tones
+- Color picker previews follow color and opacity
+- Revert is an icon, so the page stays put
+- A folded preview stays folded; a header button opens it
+- Search by index updates live with the app drawer
+
 ### 0.3.5.9 (2026-12-12)
 
 A clearer Theme page and one look for every color picker.
