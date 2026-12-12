@@ -2870,10 +2870,20 @@ class LauncherActivity :
             .paddingPx(prefs.dockPaddingV, bgPadV, resources.displayMetrics.density)
         val dockPadLeft = padH + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = padH + if (dockBehindNav) systemInsets.right else 0
-        // Behind the navigation bar the dock's corners are the screen's own,
-        // unless it is Nebula's pill (DockPill), which stays round.
+        // Behind the navigation bar the dock's bottom corners are the
+        // screen's own, unless it is Nebula's pill (DockPill), which stays
+        // round. Its top corners keep the Background radius, square at 0.
         val screenCornered = dockBehindNav && screenCorners.known && !prefs.dockBgPill
-        val cornerRoom = if (screenCornered) dockCornerRoomPx(prefs, padV, dockPadLeft, dockPadRight) else 0
+        val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+        } else {
+            0f
+        }
+        val cornerRoom = if (screenCornered) {
+            dockCornerRoomPx(prefs, dockRadius.toInt(), padV, dockPadLeft, dockPadRight)
+        } else {
+            0
+        }
         binding.dockBar.setPadding(
             dockPadLeft,
             padV + cornerRoom,
@@ -3004,20 +3014,15 @@ class LauncherActivity :
             .apply(binding.root, com.supernova.launcher.ui.theme.SurfaceId.HOME)
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
-        val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
-            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
-        } else {
-            0f
-        }
         val squareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, dockBehindNav || dockFullBleed)
         // [TL, TR, BR, BL]. A dock behind the navigation bar meets the
-        // screen's bottom corners, so all four take the screen's radius on
-        // their side, the top ones echoing the bottom ones; where the phone
-        // reports none, its Background radius over a square bottom as before.
+        // screen's bottom corners, so its bottom ones take the screen's
+        // radius on their side; its top ones are the Background radius the
+        // user set. Where the phone reports none, a square bottom as before.
         val dockRadii = if (screenCornered) {
             val left = screenCorners.bottomLeft.toFloat()
             val right = screenCorners.bottomRight.toFloat()
-            floatArrayOf(left, right, right, left)
+            floatArrayOf(dockRadius, dockRadius, right, left)
         } else {
             val bottom = if (squareBottom) 0f else dockRadius
             floatArrayOf(dockRadius, dockRadius, bottom, bottom)
@@ -3035,14 +3040,16 @@ class LauncherActivity :
     }
 
     // Extra top padding that keeps the end icons clear of a behind-nav dock's
-    // top corners, rounded as the screen's are: the icons at either end sit
-    // under the arc, and a big screen radius would have them touch it. An
+    // top corners, rounded at topRadius (the Background radius): the icons
+    // at either end sit under the arc, and a big radius would have them
+    // touch it; at 0 there is no arc and no room is added. An
     // icon's corner keeps as much room from the arc as the icon has from the
     // dock's straight edges, the nearer of its top and its side. Icon shapes
     // vary (the system's, a custom one, a per-app one), so each icon is taken
     // as a square rounded at DOCK_ICON_CORNER of its size, which squircles and
     // circles both fit inside.
-    private fun dockCornerRoomPx(prefs: LauncherPrefs, padTop: Int, padLeft: Int, padRight: Int): Int {
+    private fun dockCornerRoomPx(prefs: LauncherPrefs, topRadius: Int, padTop: Int, padLeft: Int, padRight: Int): Int {
+        if (topRadius <= 0) return 0
         val width = binding.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
         val slot = (width - padLeft - padRight) / prefs.dockCount.coerceAtLeast(1).toFloat()
         val box = dockIconBoxPx(prefs).toFloat()
@@ -3055,7 +3062,7 @@ class LauncherActivity :
                 gap = minOf(iconTop, iconSide).coerceAtLeast(0f)
             )
         }
-        val extra = maxOf(side(screenCorners.bottomLeft, padLeft), side(screenCorners.bottomRight, padRight))
+        val extra = maxOf(side(topRadius, padLeft), side(topRadius, padRight))
         return kotlin.math.ceil(extra).toInt()
     }
 

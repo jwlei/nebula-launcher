@@ -121,13 +121,18 @@ object ChoiceMenu {
 
         // The card carries the background, the rounded outline and the lift,
         // so the shadow follows the menu's actual shape.
+        // Taken off content first: clearing a view's background clears the
+        // drawable's callback, which the blur (BackdropDrawable) finds its
+        // view by, so it must be set on the card after.
+        val plate = content.background
+        content.background = null
         val card = ScrollView(context).apply {
             isVerticalScrollBarEnabled = false
-            background = content.background
+            background = plate
             clipToOutline = true
             elevation = ELEVATION_DP * density
             addView(
-                content.apply { background = null },
+                content,
                 LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT

@@ -134,6 +134,17 @@ class SupernovaPopupMenu(
     // before any row is added.
     var actionIcons: Boolean = false
 
+    // A settings preview's: each slab can draw the blur whatever the
+    // popup's blur is now, and is handed over for the preview to set its
+    // strength and place it on its stage. Null on the home screen, where a
+    // slab blurs only while the popup's blur is on. Set before any row is
+    // added; the one slab of Block and Android 12 is made already.
+    var previewBlurs: ((com.supernova.launcher.ui.backdrop.BackdropDrawable) -> Unit)? = null
+        set(value) {
+            field = value
+            if (value != null && style != PopupMenuStyle.PILLS) blurBehind(scroller)
+        }
+
     private val surfaceColor = surface.surface
     // Nebula: the menu's outline (SurfaceBorder), round the slab or each pill.
     private val outline = surface.outline
@@ -160,7 +171,7 @@ class SupernovaPopupMenu(
                     context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
                 )
                 clipToOutline = true
-                com.supernova.launcher.ui.backdrop.Backdrop.apply(this, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
+                blurBehind(this)
                 com.supernova.launcher.ui.theme.SurfaceBorder.apply(background, outline, density)
             }
         }
@@ -175,8 +186,12 @@ class SupernovaPopupMenu(
     private val scroller = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
         if (style != PopupMenuStyle.PILLS) {
-            background = content.background
+            // Taken off content first: clearing a view's background clears
+            // the drawable's callback, and the blur (BackdropDrawable) finds
+            // the view it draws on through it, so it must end on this one.
+            val slab = content.background
             content.background = null
+            background = slab
             clipToOutline = true
             elevation = ELEVATION_DP * density
         }
@@ -399,6 +414,25 @@ class SupernovaPopupMenu(
         buttons.forEachIndexed { index, button -> actionStrips[index / perRow].addView(button) }
     }
 
+    // The popup's blur under a slab's colour (Backdrop), or in a preview
+    // one it can draw at any strength (previewBlurs).
+    // A slab made blur-capable here takes its border again, which the
+    // plain one it replaces carried.
+    private fun blurBehind(view: View) {
+        val preview = previewBlurs
+        when (val plain = view.background) {
+            is com.supernova.launcher.ui.backdrop.BackdropDrawable -> preview?.invoke(plain)
+            is GradientDrawable -> if (preview == null) {
+                com.supernova.launcher.ui.backdrop.Backdrop.apply(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
+            } else {
+                view.background = com.supernova.launcher.ui.backdrop.BackdropDrawable
+                    .from(plain, com.supernova.launcher.ui.theme.SurfaceId.POPUP).also(preview)
+                com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
+            }
+            else -> Unit
+        }
+    }
+
     // A Pills row's own slab: the popup's colour, blur and border, as the
     // other styles' one slab has them.
     private fun pill(view: View) {
@@ -406,7 +440,7 @@ class SupernovaPopupMenu(
             setColor(surfaceColor)
             cornerRadius = context.dp(24).toFloat()
         }
-        com.supernova.launcher.ui.backdrop.Backdrop.apply(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
+        blurBehind(view)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
         view.elevation = ELEVATION_DP * density
     }
