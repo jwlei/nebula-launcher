@@ -7,8 +7,11 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
@@ -29,7 +32,9 @@ class SheetPreview private constructor(
     private var boundStyle: String,
     // The wallpaper behind a preview that draws none of its own (the
     // drawer's, which blurs all of it); null for the others.
-    private val behind: BackdropDrawable?
+    private val behind: BackdropDrawable?,
+    // A kind's general style, on its sample surface (shownFor).
+    private val general: Boolean
 ) {
     private var latest: LauncherPrefs? = null
     private val rebind = Runnable {
@@ -39,7 +44,8 @@ class SheetPreview private constructor(
         }
     }
 
-    fun show(prefs: LauncherPrefs) {
+    fun show(edit: LauncherPrefs) {
+        val prefs = shownFor(edit, kind, general)
         latest = prefs
         behind?.strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
         if (prefs.styleConfig == boundStyle) {
@@ -72,9 +78,10 @@ class SheetPreview private constructor(
             stage: View,
             surface: SurfaceId,
             viewModel: LauncherViewModel,
-            prefs: LauncherPrefs = viewModel.state.value.prefs
+            general: Boolean = false
         ): SheetPreview? {
             val kind = KINDS[surface] ?: return null
+            val prefs = shownFor(viewModel.state.value.prefs, kind, general)
             val context = stage.context
             val view = SettingsPreviewView(context)
             view.clipChildren = false
@@ -99,7 +106,27 @@ class SheetPreview private constructor(
                 ).apply { topMargin = context.dp(TOP_DP) }
             )
             stage.visibility = View.GONE
-            return SheetPreview(view, kind, viewModel, prefs.styleConfig, behind)
+            return SheetPreview(view, kind, viewModel, prefs.styleConfig, behind, general)
+        }
+
+        // The prefs the preview is drawn with: a surface that draws nothing
+        // as it is set up gets a plain look, or the colours and the opacity
+        // picked for it would have nothing to show on. The dock without its
+        // background, for either style; the home search bar hidden, glass or
+        // only an outline, for the general one, which other bars follow too.
+        internal fun shownFor(prefs: LauncherPrefs, kind: PreviewKind, general: Boolean): LauncherPrefs = when {
+            kind == PreviewKind.DOCK && prefs.dockBgStyle == DockBgStyle.NONE ->
+                prefs.copy(dockBgStyle = DockBgStyle.ROUNDED)
+            kind == PreviewKind.SEARCH_BAR && general -> SearchBarPrefs.withDesktopBar(prefs) { bar ->
+                bar.copy(
+                    placement = bar.placement.takeUnless {
+                        SearchBarPlacement.fromName(it) == SearchBarPlacement.NONE
+                    } ?: SearchBarPlacement.DOCK_BELOW.name,
+                    glass = IconGlass.OFF.name,
+                    wireframe = false
+                )
+            }
+            else -> prefs
         }
 
         private fun wallpaper(frame: View, prefs: LauncherPrefs) =

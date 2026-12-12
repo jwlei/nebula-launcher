@@ -50,7 +50,7 @@ class BlurPanelSheet(
         binding.styleTitle.setText(R.string.blur_panel_title)
         listOf(
             binding.slotGroup, binding.contrastRow, binding.styleDefault, binding.styleGlassNote,
-            binding.stripText, binding.stripAccent
+            binding.stripText, binding.stripAccent, binding.styleRevert
         ).forEach { it.visibility = View.GONE }
         // The sample is a cell's height; the margins shrink the panel in it.
         binding.stripSurface.layoutParams = FrameLayout.LayoutParams(MATCH, MATCH)

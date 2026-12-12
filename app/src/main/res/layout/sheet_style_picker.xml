@@ -40,16 +40,27 @@
                 android:id="@+id/styleTitle"
                 style="@style/SheetTitle"
                 android:layout_width="0dp"
-                android:layout_weight="1" />
+                android:layout_weight="1"
+                android:autoSizeMaxTextSize="@dimen/text_headline"
+                android:autoSizeMinTextSize="@dimen/text_body"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:maxLines="1" />
 
-            <!-- Nebula: back to what the sheet opened on, once it has changed (E3). -->
-            <Button
+            <!-- Nebula: back to what the sheet opened on, once it has changed
+                 (E3). Invisible until then, not gone: it keeps its place, so
+                 nothing moves as it comes in. -->
+            <ImageButton
                 android:id="@+id/styleRevert"
-                style="@style/Widget.Supernova.Button.Text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/color_revert"
-                android:visibility="gone" />
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/color_revert"
+                android:src="@drawable/ic_revert"
+                android:tooltipText="@string/color_revert"
+                android:visibility="invisible"
+                app:tint="@color/textPrimary" />
 
             <Button
                 android:id="@+id/styleDefault"

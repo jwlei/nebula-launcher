@@ -55,7 +55,7 @@ class StyleSheetBackdrop(
     private lateinit var stage: StyleStage
     init {
         stage()
-        preview = SheetPreview.over(stage.view, surface, viewModel)
+        preview = SheetPreview.over(stage.view, surface, viewModel, general = general != null)
         // Nebula: Settings' own sheet shows a Settings window, not a strip
         // on the wallpaper it never stands on.
         if (general == null && surface == SurfaceId.SETTINGS) {

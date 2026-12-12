@@ -76,6 +76,7 @@ class SolidColorSheet(
         pick.windowPrefs?.let { prefsFor ->
             window = SettingsWindowPreview.over(binding.stripSurface) { prefsFor(windowShown) }
         }
+        if (pick.revert == null) binding.styleRevert.visibility = View.GONE
         binding.styleRevert.setOnClickListener {
             pick.revert?.let { back ->
                 pending = null
@@ -84,7 +85,7 @@ class SolidColorSheet(
                 panel.show(pick.current or OPAQUE, FULL)
                 showFollowing(pick.follow?.on == true)
                 showWindow(null)
-                binding.styleRevert.visibility = View.GONE
+                binding.styleRevert.visibility = View.INVISIBLE
             }
         }
         panel.show(current or OPAQUE, FULL)

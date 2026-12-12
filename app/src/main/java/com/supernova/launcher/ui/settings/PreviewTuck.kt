@@ -8,16 +8,27 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
 
 // Nebula: the pinned preview folds away after a scroll down and comes
-// back after a scroll up, at the top, or when a bar is moved (U3). The
-// preview takes about a third of a phone's height, which left a long page
-// little room for its rows.
+// back at the page's top, when a bar is moved (U3), or from the toolbar's
+// preview button (onChanged shows it). A scroll up on the way leaves it
+// folded: a small one brought it back over the rows being read. The preview
+// takes about a third of a phone's height, which left a long page little
+// room for its rows.
 class PreviewTuck(
     private val frame: View,
     list: RecyclerView,
     // The launcher's animation speed: 0 for none.
     private val speed: () -> Float
 ) {
-    private var tucked = false
+    var tucked = false
+        private set(value) {
+            if (field == value) return
+            field = value
+            onChanged?.invoke()
+        }
+
+    // Folded away or back out.
+    var onChanged: (() -> Unit)? = null
+
     private var animator: ValueAnimator? = null
 
     // Nebula: pinned, the preview stays out however the list scrolls.
@@ -57,7 +68,6 @@ class PreviewTuck(
         when {
             !rv.canScrollVertically(-1) -> tuck(false)
             travel > slop -> tuck(true)
-            travel < -slop -> tuck(false)
         }
         travel = 0
     }

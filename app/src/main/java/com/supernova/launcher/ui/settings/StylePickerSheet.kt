@@ -106,7 +106,7 @@ object StylePickerSheet {
         fun showRevert() {
             binding.styleRevert.visibility =
                 if (style != openedStyle || opacity != openedOpacity) android.view.View.VISIBLE
-                else android.view.View.GONE
+                else android.view.View.INVISIBLE
         }
 
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
@@ -245,12 +245,11 @@ object StylePickerSheet {
             }
             opacity = percent
             if (ownPref) {
-                if (!live) {
-                    // The page's own slider holds it; one stored here
-                    // before goes, or it would override that for good.
-                    SurfaceOpacity.setPref(viewModel, surfaceId, percent)
-                    style = style.copy(alpha = null)
-                }
+                // The page's own slider holds it; one stored here before
+                // goes, or it would override that for good. From the first
+                // step of a drag: it would hold the preview still too.
+                style = style.copy(alpha = null)
+                if (!live) SurfaceOpacity.setPref(viewModel, surfaceId, percent)
             } else {
                 style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
             }

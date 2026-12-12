@@ -113,6 +113,20 @@
                     android:textSize="@dimen/text_body"
                     android:visibility="gone" />
 
+                <!-- Nebula: the page's preview, folded away by a scroll
+                     (PreviewTuck), back out and kept there. Invisible while
+                     it shows, so the title keeps its size. -->
+                <ImageButton
+                    android:id="@+id/previewShow"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/preview_show"
+                    android:src="@drawable/ic_preview_show"
+                    android:tooltipText="@string/preview_show"
+                    android:visibility="gone"
+                    app:tint="@color/settingsText" />
+
                 <ImageButton
                     android:id="@+id/settingsSearchButton"
                     android:layout_width="48dp"

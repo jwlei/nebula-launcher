@@ -549,9 +549,10 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // An alpha the Style sheet stored for the surface, read from the prefs
     // being drawn: the opacity bar's frames clear it (SurfaceOpacity.preview),
-    // so one captured at bind would hold the bar still.
+    // so one captured at bind would hold the bar still. The style it is
+    // drawn with, its kind's general one included, as the resolver reads it.
     private fun storedAlpha(prefs: LauncherPrefs, id: SurfaceId): Float? =
-        StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha
+        StyleConfig.decode(prefs.styleConfig).effective(id).alpha
 
     private fun withAlpha(alpha: Float): Int =
         ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24) or surfaceRgb

@@ -56,4 +56,7 @@
     <!-- The pin on a page's preview, which keeps it out while the list scrolls. -->
     <string name="preview_pin">Keep the preview in view</string>
     <string name="preview_unpin">Let the preview fold away on scroll</string>
+    <!-- The toolbar button that brings a folded preview back. -->
+    <string name="preview_show">Show the preview</string>
+    <!-- Theme: Material You on every surface that follows it. -->
 </resources>

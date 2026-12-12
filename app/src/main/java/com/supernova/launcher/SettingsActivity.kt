@@ -549,6 +549,9 @@ class SettingsActivity : AppCompatActivity() {
         }
         previews.onTouched = { previewTuck.show() }
         binding.previewPin.setOnClickListener { setPreviewPinned(!previewTuck.pinned) }
+        previewTuck.onChanged = ::showPreviewButton
+        // Out as if pinned, until the page is left or its pin is tapped.
+        binding.previewShow.setOnClickListener { showPreviewPin(true) }
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
@@ -1334,6 +1337,15 @@ class SettingsActivity : AppCompatActivity() {
         showPreviewPin(pinned)
     }
 
+    // The toolbar's way back to a preview that has folded away.
+    private fun showPreviewButton() {
+        binding.previewShow.visibility = when {
+            !binding.previewFrame.isVisible -> View.GONE
+            previewTuck.tucked -> View.VISIBLE
+            else -> View.INVISIBLE
+        }
+    }
+
     private fun showPreviewPin(pinned: Boolean) {
         previewTuck.pinned = pinned
         binding.previewPin.setImageResource(if (pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)
@@ -1376,11 +1388,13 @@ class SettingsActivity : AppCompatActivity() {
             as? SettingItem.Preview
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
+            showPreviewButton()
             binding.previewPane.showsWallpaper = false
             previewBlur.setProgress(0f)
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
+        showPreviewButton()
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
         binding.previewPane.showsWallpaper =

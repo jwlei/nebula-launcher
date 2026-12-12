@@ -70,7 +70,7 @@ class ColorSheet(
         // the value is no longer the one the sheet opened on.
         this.onPick = { value ->
             onPick(value)
-            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.GONE
+            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.INVISIBLE
         }
         openOn(setting.current)
         binding.styleRevert.setOnClickListener {
