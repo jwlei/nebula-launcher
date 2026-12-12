@@ -25,12 +25,13 @@ no tracking and no internet access.
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
   columns and rows for a panel that keeps one height.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
-  search bars and feed cards, each at its own strength up to 60dp, kept
+  search bars and feed cards, each at its own strength up to 32dp, kept
   up to date when the wallpaper changes (needs the accessibility service).
 - **Every surface's look in one place.** Colors, opacity, blur and
   borders for each surface sit together on its own settings page, with a
   live preview on your wallpaper; the Theme tab holds the palette, light or
-  dark and the accent, and leads to each surface.
+  dark and the accent, and leads to each surface. Pin a page's preview to
+  keep it in view while you scroll.
 - **General styles.** Panels (dock and drawer), windows and menus (folders,
   popup menu, feed cards) and search bars each have a general style in
   Theme, previewed on your wallpaper with a panel under a search bar and a
@@ -39,7 +40,8 @@ no tracking and no internet access.
 - **A new colour picker** for every colour, the accent included: it opens
   on a palette of your wallpaper's and theme's colours, and the brush opens
   any colour, on a saturation square with hue and opacity bars and a hex
-  field to copy and paste. Every colour but the accent has an opacity, and
+  field to copy and paste. It is a full page, with the surface you are
+  colouring as its sample. Every colour but the accent has an opacity, and
   Revert takes a sheet back to the colour it opened on. The accent
   can be any colour, or follow the system's.
 - **Settings you can undo.** Long-press a changed setting to put it back to

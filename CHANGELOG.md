@@ -10,6 +10,18 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.9 (2026-12-12)
+
+A clearer Theme page and one look for every color picker.
+
+- Color pickers are full pages showing the real dock, drawer, folder or menu
+- Pin a page's preview so it stays while you scroll
+- Theme shows what follows each style, on your wallpaper
+- Blur goes up to 32dp, in percent; stronger blurs are lowered to it
+- Settings warns when blur needs something
+- Blur works on popup menus, and a dock behind the navigation bar can have square corners
+- Setup's Packed grid fits its icons
+
 ### 0.3.5.8 (2026-12-11)
 
 Settings in Material You or any color.

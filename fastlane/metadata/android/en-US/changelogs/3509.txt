@@ -1,0 +1,9 @@
+A clearer Theme page and one look for every color picker.
+
+- Color pickers are full pages showing the real dock, drawer, folder or menu
+- Pin a page's preview so it stays while you scroll
+- Theme shows what follows each style, on your wallpaper
+- Blur goes up to 32dp, in percent; stronger blurs are lowered to it
+- Settings warns when blur needs something
+- Blur works on popup menus, and a dock behind the navigation bar can have square corners
+- Setup's Packed grid fits its icons
