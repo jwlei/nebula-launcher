@@ -10,6 +10,16 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.16 (2026-12-13, dev release)
+
+Material You means Material You, everywhere you turn it on.
+
+- Material You takes over every picked color, border color and the accent; your colors come back when it is off
+- Opacity and blur stay yours to set
+- Theme starts with Launcher colors, and Settings has its own page, Settings look, with its own Material You
+- Settings set to light opens light while the phone is dark
+- Copy from is an icon beside the palette button
+
 ### 0.3.5.15 (2026-12-13, dev release)
 
 Padding, margins and colors you set one by one, and softer fades.

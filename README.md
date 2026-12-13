@@ -52,14 +52,15 @@ no tracking and no internet access.
 - **Settings you can undo.** Long-press a changed setting to put it back to
   its default, or reset a whole page from its menu, with Undo; sliders mark
   their default, and a settings search shows each value.
-- **Settings in light or dark on its own.** Settings theme, under Theme, keeps
+- **Settings in light or dark on its own.** Settings look, under Theme, keeps
   Settings as the launcher is, follows the phone, or stays light or dark.
-- **Settings in Material You or any color.** Settings colors, under Theme,
+- **Settings in Material You or any color.** Settings look, under Theme,
   keeps Nebula's own, follows Material You, or takes its tones from a color
   you pick, with a preview of the Settings window in light and dark.
 - **Material You on every surface.** One switch under Theme gives the dock,
-  drawer, folders, menus, search bars and the Clock and Calendar widgets
-  tones of your color palette, light or dark; colors you picked stay.
+  drawer, folders, menus, search bars, the accent and the Clock and Calendar
+  widgets Material You colors, light or dark, and another does Settings.
+  Colors you picked are back when it is off.
 - **Search without the web.** One switch keeps every search to what is on
   the phone.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
