@@ -10,12 +10,12 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup).
 // Each leads with the kind's general style (its colours, opacity and blur
-// in the colour sheet), heading a block (SettingsBlocks) of the surfaces it
-// covers, each saying whether it follows that style or has its own, with a
-// tap to its page. The kind's border heads a block of its own after it, in
-// view while the surfaces are folded: it is part of the general style, and
-// a surface with its own style has its border on its page. Only the kind's row shows a colour
-// strip: the surfaces under it take its colours unless they have their own.
+// in the colour sheet), which starts the card without a label over it and
+// opens onto the surfaces it covers (SettingsBlocks), each saying whether it follows that style or has its own, with a
+// tap to its page. The kind's border stands beside it with an icon of its
+// own, in view while the surfaces are folded: it is part of the general style, and
+// a surface with its own style has its border on its page. Only the kind's row shows the colour
+// icon: the surfaces under it take its colours unless they have their own.
 // They open the page, under its preview; the home screen's tint and
 // Settings belong to no kind, and close it on a card of their own (others).
 class ThemeCards(
@@ -56,7 +56,6 @@ class ThemeCards(
     private fun card(group: SurfaceGroup, vararg members: SettingItem): List<SettingItem> {
         val sample = group.sample
         val kind = listOf(
-            SettingItem.Header(EnumLabels.of(group)),
             SettingItem.StyleTarget(
                 EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
                 group = group,
@@ -64,7 +63,7 @@ class ThemeCards(
             )
         )
         val border = listOfNotNull(
-            BorderSettings.toggle(viewModel, sample, group),
+            BorderSettings.toggle(viewModel, sample, group).withIcon(R.drawable.ic_style_border),
             if (sample in SurfaceBorder.FADING) {
                 BorderTypeRow.row(context, viewModel, sample, actions.pickChoice, group).nested()
             } else {

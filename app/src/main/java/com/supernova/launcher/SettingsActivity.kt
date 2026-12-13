@@ -765,6 +765,8 @@ class SettingsActivity : AppCompatActivity() {
 
         binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
         binding.settingsRecycler.adapter = adapter
+        // The stock animator a list starts with gives way to animateRows' own.
+        binding.settingsRecycler.itemAnimator = null
         groupCards = com.supernova.launcher.ui.settings.SettingsGroupDecoration(this, adapter)
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
@@ -855,7 +857,7 @@ class SettingsActivity : AppCompatActivity() {
                         // never leave the Cards row on the stale, empty one.
                         if (!searchActive) render()
                     }
-                    binding.settingsRecycler.followLauncherAnimations(state.prefs)
+                    animateRows(state.prefs)
                     adapter.updatePrefs(state.prefs)
                     groupsPane?.refresh()
                     bindPreviewPane(currentSection)
@@ -912,12 +914,11 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
             surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
         )
-        groupCards.blockFallbackColor = getColor(R.color.settingsTextSecondary)
+        groupCards.tintFallbackColor = getColor(R.color.settingsTextSecondary)
         groupCards.accentColor = appliedAccent
         // The text's colour, faint: it shows on any card and block.
         groupCards.dividerColor =
             androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.settingsText), DIVIDER_ALPHA)
-        adapter.blockColor = groupCards.blockColor
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -1087,6 +1088,9 @@ class SettingsActivity : AppCompatActivity() {
 
         applyHeader(section)
         showGroupsPane(onGroupsPage())
+        // Nebula: rows submitted anew come in at once; only a fold or a
+        // change of the same page's rows slides (FoldAnimator).
+        showPageWhole()
 
         // Search mode replaces whatever list was showing with flat results;
         // the rows are plain Rows, so the ordinary adapter renders them. Each
@@ -1363,7 +1367,21 @@ class SettingsActivity : AppCompatActivity() {
         val list = binding.settingsRecycler
         if (list.itemAnimator == null) return
         list.itemAnimator = null
-        list.doOnNextLayout { list.followLauncherAnimations(viewModel.state.value.prefs) }
+        landingWhole = true
+        list.doOnNextLayout {
+            landingWhole = false
+            animateRows(viewModel.state.value.prefs)
+        }
+    }
+
+    // Nebula: rows submitted anew are still to be laid out.
+    private var landingWhole = false
+
+    // Nebula: the list's own animator, which opens a group in one motion.
+    private fun animateRows(prefs: LauncherPrefs) {
+        if (landingWhole) return
+        val list = binding.settingsRecycler
+        list.followLauncherAnimations(prefs) { com.supernova.launcher.ui.settings.FoldAnimator(list) }
     }
 
     // Leading icons for the root list.

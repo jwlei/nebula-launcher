@@ -20,12 +20,16 @@ private const val ADD_MS = 70L
 // at alpha 0 for its unscaled remove + move delay, so they sat blank for a
 // third of a second and then popped in (#312). With animations off, the list
 // just lays its rows out where they go.
-fun RecyclerView.followLauncherAnimations(prefs: LauncherPrefs) {
+// make: the animator for a list that has none (Nebula: Settings has its own).
+fun RecyclerView.followLauncherAnimations(
+    prefs: LauncherPrefs,
+    make: () -> RecyclerView.ItemAnimator = ::DefaultItemAnimator
+) {
     if (!Animations.enabled(prefs)) {
         if (itemAnimator != null) itemAnimator = null
         return
     }
-    val animator = itemAnimator ?: DefaultItemAnimator().also { itemAnimator = it }
+    val animator = itemAnimator ?: make().also { itemAnimator = it }
     animator.removeDuration = Animations.duration(prefs, REMOVE_MS)
     animator.moveDuration = Animations.duration(prefs, MOVE_MS)
     animator.changeDuration = Animations.duration(prefs, MOVE_MS)

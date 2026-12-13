@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings
 
+import com.supernova.launcher.ui.theme.SurfaceGroup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -24,6 +25,20 @@ class OpenFoldsTest {
         assertEquals(FoldKey(1, 2, 4), keys[panels])
         assertEquals(FoldKey(1, 3, 4), keys[windows])
         assertEquals(FoldKey(1, 0, 5), keys[advanced])
+    }
+
+    @Test
+    fun aKindsRowTellsItsCardApartWithoutALabelOverIt() {
+        fun kind(title: Int, group: SurfaceGroup) =
+            SettingItem.StyleTarget(title, group.sample, onClick = {}, group = group)
+        val panels = toggle(4)
+        val windows = toggle(4)
+        val page = listOf(kind(2, SurfaceGroup.PANELS), panels, kind(3, SurfaceGroup.WINDOWS), windows)
+
+        val keys = FoldKey.of(1, page) { true }
+
+        assertEquals(FoldKey(1, 2, 4), keys[panels])
+        assertEquals(FoldKey(1, 3, 4), keys[windows])
     }
 
     @Test

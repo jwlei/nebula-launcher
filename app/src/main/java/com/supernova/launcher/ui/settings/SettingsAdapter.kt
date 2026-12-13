@@ -116,9 +116,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         return (opener as? SettingItem.Header)?.title ?: 0
     }
 
-    // Where the row sits among the blocks (SettingsBlocks): inside as many as
-    // its nesting depth, one more under an open accordion, and at the head
-    // of one of its own when rows belong to it.
+    // Where the row sits among the open groups (SettingsBlocks): inside as
+    // many as its nesting depth, one more under an open accordion, and
+    // whether it is an open one's own row.
     fun placeOf(position: Int): SettingsBlocks.Place = places.getOrNull(position) ?: SettingsBlocks.Place(0)
 
     private var places: List<SettingsBlocks.Place> = emptyList()
@@ -128,39 +128,34 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     fun textStart(position: Int): Int = starts[position]
 
-    private fun place(position: Int, item: SettingItem) = SettingsBlocks.Place(
-        if (isGroupCard(position)) SettingsBlocks.depth(item.nestLevel, underAccordion[position]) else 0,
-        item in nests || item is SettingItem.Accordion || item is SettingItem.LabelGroup
-    )
-
-    private fun shape(position: Int, item: SettingItem): SettingsBlocks.Shape {
-        val iconless = item is SettingItem.Toggle || (item is SettingItem.Row && item.look.icon == 0)
-        return SettingsBlocks.Shape(
-            places[position],
-            tile = (item is SettingItem.StyleTarget && item.strip) || (item is SettingItem.Row && !iconless),
-            pastTiles = tiled && iconless
-        )
+    private fun place(position: Int, item: SettingItem): SettingsBlocks.Place {
+        val opens = when (item) {
+            is SettingItem.LabelGroup -> item.shown(prefs)
+            is SettingItem.Accordion -> true
+            else -> nestOf(item)?.opens == true
+        }
+        val depth = if (isGroupCard(position)) SettingsBlocks.depth(item.nestLevel, underAccordion[position]) else 0
+        return SettingsBlocks.Place(depth, opens && isOpen(item))
     }
 
-    // Whether a head has anything to open now: a switch that is off may not.
-    fun hasRowsUnder(position: Int): Boolean = when (val item = visible[position]) {
-        is SettingItem.LabelGroup -> item.shown(prefs)
-        is SettingItem.Accordion -> true
-        else -> nestOf(item)?.opens == true
+    private fun shape(position: Int, item: SettingItem): SettingsBlocks.Shape {
+        val icon = when (item) {
+            is SettingItem.StyleTarget -> item.strip
+            is SettingItem.Row -> item.look.icon != 0
+            is SettingItem.Toggle -> item.icon != 0
+            else -> false
+        }
+        return SettingsBlocks.Shape(
+            places[position].depth,
+            head = item in nests || item is SettingItem.Accordion,
+            icon = icon,
+            pastIcons = tiled && !icon && (item is SettingItem.Toggle || item is SettingItem.Row)
+        )
     }
 
     // Whether each shown row is one of an open accordion's (its rows run to
     // the next Header, Accordion or Preview).
     private var underAccordion = BooleanArray(0)
-
-    // The colour inside a block, for a row that draws its own (the Label
-    // group's options); the activity sets it with the cards' colours.
-    var blockColor: Int = 0
-        set(value) {
-            if (field == value) return
-            field = value
-            visible.forEachIndexed { index, item -> if (item is SettingItem.LabelGroup) notifyItemChanged(index) }
-        }
 
     fun startsCard(position: Int): Boolean =
         isGroupCard(position) && (!isGroupCard(position - 1) || breaksBefore(position))
@@ -169,7 +164,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         isGroupCard(position) && (!isGroupCard(position + 1) || breaksBefore(position + 1))
 
     private fun breaksBefore(position: Int): Boolean =
-        visible[position] is SettingItem.Accordion
+        visible[position].headsCard
 
     // The open ones, for the activity to carry across a recreate and to keep.
     // Set before the first submit, the list's saved scroll finds the rows it
@@ -231,6 +226,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
         this.tiled = tiled
         previews.latestPrefs = prefs
+        anew = true
         rebuild()
     }
 
@@ -282,11 +278,51 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             // its rows go by their own conditions.
             if (shown && item in nests && !isOpen(item)) folded = item.nestLevel
         }
+        val before = visible
         visible = out
         underAccordion = accordionRows(out)
         places = out.mapIndexed(::place)
         starts = SettingsBlocks.starts(out.mapIndexed(::shape))
-        notifyDataSetChanged()
+        notifyRows(before, out)
+    }
+
+    // The rows were just submitted: another page's, or the same made anew.
+    private var anew = false
+
+    // Those come in at once. Else the rows that came and went are told
+    // apart, so they can slide (FoldAnimator), and the rest are rebound in
+    // their own views.
+    private fun notifyRows(before: List<SettingItem>, after: List<SettingItem>) {
+        if (anew) {
+            anew = false
+            notifyDataSetChanged()
+            return
+        }
+        // A change on top of one still on its way starts from its end.
+        if (before != after) list?.itemAnimator?.endAnimations()
+        androidx.recyclerview.widget.DiffUtil.calculateDiff(RowsDiff(before, after), false).dispatchUpdatesTo(this)
+    }
+
+    private var list: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        list = recyclerView
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        list = null
+    }
+
+    // The same item is the same row, always rebound: what it shows comes
+    // from the prefs. The payload keeps it in its own view.
+    private class RowsDiff(private val before: List<SettingItem>, private val after: List<SettingItem>) :
+        androidx.recyclerview.widget.DiffUtil.Callback() {
+        override fun getOldListSize() = before.size
+        override fun getNewListSize() = after.size
+        override fun areItemsTheSame(oldItemPosition: Int, newItemPosition: Int) =
+            before[oldItemPosition] === after[newItemPosition]
+        override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int) = false
+        override fun getChangePayload(oldItemPosition: Int, newItemPosition: Int): Any = REBIND
     }
 
     // For each row, whether an open accordion above it heads its card.
@@ -379,10 +415,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is SettingItem.Preview -> (holder as PreviewHolder).bind(item)
             is SettingItem.Header -> (holder as GroupLabelHolder).bind(item)
             is SettingItem.Accordion ->
-                (holder as AccordionHolder).bind(item, isOpen(item))
+                (holder as AccordionHolder).bind(item, isOpen(item), turnMs)
             is SettingItem.StyleTarget -> (holder as StyleTargetHolder).bind(item, prefs, nestOf(item))
             is SettingItem.LabelGroup ->
-                (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), blockColor)
+                (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), turnMs)
             is AboutBanner -> (holder as AboutBanner.Holder).bind()
         }
         indent(holder.itemView, position)
@@ -409,7 +445,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     private fun nestOf(item: SettingItem): Nest? =
-        nests[item]?.let { rows -> Nest(rows.any { it.shownIn(prefs) }, isOpen(item)) }
+        nests[item]?.let { rows -> Nest(rows.any { it.shownIn(prefs) }, isOpen(item), turnMs) }
+
+    // As long as the rows take to slide (FoldAnimator).
+    private val turnMs: Long get() = com.supernova.launcher.ui.Animations.duration(prefs, TURN_MS)
 
     private fun flashIfLanding(holder: RecyclerView.ViewHolder, item: SettingItem) {
         if (highlightTitle == 0 || item.title != highlightTitle) return
@@ -417,20 +456,18 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         flashHighlight((holder as? LabelGroupHolder)?.header ?: holder.itemView)
     }
 
-    // A card's and a block's first and last rows are clipped to its rounded
-    // corners, so a press ripple or the search-landing wash doesn't square
-    // them off. The row's corners are the card's less the card's 4dp inset,
-    // and a block's own (SettingsBlocks.CORNER_DP), which is the same.
+    // A card's first and last rows are clipped to its rounded corners, so a
+    // press ripple or the search-landing wash doesn't square them off. The
+    // row's corners are the card's less the card's 4dp inset.
     private fun clipToCard(view: View, position: Int) {
-        val place = placeOf(position)
-        val top = startsCard(position) || place.head
-        val bottom = endsCard(position) || place.blocks > placeOf(position + 1).tray
+        val top = startsCard(position)
+        val bottom = endsCard(position)
         if (!top && !bottom) {
             view.clipToOutline = false
             view.outlineProvider = ViewOutlineProvider.BACKGROUND
             return
         }
-        val radius = view.resources.displayMetrics.density * SettingsBlocks.CORNER_DP
+        val radius = view.resources.displayMetrics.density * ROW_CORNER_DP
         val overhang = radius.toInt() + 1
         view.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(v: View, outline: Outline) {
@@ -473,19 +510,17 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // A switch's nested rows: whether any shows (something to open), and
     // whether they are open.
-    private class Nest(val opens: Boolean, val expanded: Boolean)
+    private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long)
 
     // The chevron that opens or closes the rows nested under a row whose own
-    // tap does something else, in place of the row's own chevron; a divider
-    // keeps the two taps apart.
-    private class FoldEnd(private val chevron: View, private val divider: View, private val fold: View) {
-        fun bind(nest: Nest?, toggle: () -> Unit) {
+    // tap does something else, in place of the row's own chevron.
+    private class FoldEnd(private val chevron: View, private val fold: View) {
+        fun bind(item: SettingItem, nest: Nest?, toggle: () -> Unit) {
             val shown = when {
                 nest == null -> View.GONE
                 nest.opens -> View.VISIBLE
                 else -> View.INVISIBLE
             }
-            divider.visibility = shown
             fold.visibility = shown
             // The fold's room, seen or not, stands in for the row's own end.
             if (nest != null) chevron.visibility = View.GONE
@@ -493,7 +528,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 fold.setOnClickListener(null)
                 return
             }
-            fold.rotation = if (nest.expanded) CHEVRON_OPEN_DEGREES else 0f
+            ChevronTurn.set(fold, item, nest.expanded, nest.turnMs)
             fold.contentDescription =
                 fold.context.getString(if (nest.expanded) R.string.a11y_collapse else R.string.a11y_expand)
             fold.setOnClickListener { toggle() }
@@ -507,6 +542,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val longPress: RowLongPress
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.Toggle, prefs: LauncherPrefs, nest: Nest?) {
+            bindIcon(item.icon)
             val titleText = item.titleText
             if (titleText != null) binding.settingTitle.text = titleText else binding.settingTitle.setText(item.title)
             val blocked = item.blockedBy(prefs)
@@ -533,7 +569,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     else -> binding.settingSwitch.toggle()
                 }
             }
-            bindNest(nest)
+            bindNest(item, nest)
             // A row that opens something leaves the switch its own taps; on
             // the rest the whole row is the switch. Set both ways: rows are
             // reused.
@@ -544,6 +580,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             longPress.bind(binding.root, item, prefs)
         }
 
+        private fun bindIcon(icon: Int) {
+            binding.settingIcon.visibility = if (icon != 0) View.VISIBLE else View.GONE
+            if (icon != 0) binding.settingIcon.setImageResource(icon)
+        }
+
         // Greyed: the title and switch fade, the reason stays readable. A
         // row waiting on another fades whole and still takes the tap.
         private fun bindGreyed(blocked: Boolean, waiting: Boolean) {
@@ -551,16 +592,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingTitle.alpha = alpha
             binding.settingSubtitle.alpha = if (waiting) BLOCKED_ALPHA else 1f
             binding.settingSwitch.alpha = alpha
-            binding.settingDivider.alpha = alpha
+            binding.settingIcon.alpha = alpha
             binding.settingSwitch.isEnabled = !blocked && !waiting
             binding.root.isEnabled = !blocked
         }
 
-        // As the Label group: a chevron and a divider before the switch
+        // As the Label group: a chevron before the switch
         // while there is something to open. A switch that can open rows but
         // has none yet (Border off) keeps their room, unseen, so turning it
         // on doesn't slide the switch from under the finger.
-        private fun bindNest(nest: Nest?) {
+        private fun bindNest(item: SettingItem, nest: Nest?) {
             val context = binding.root.context
             val shown = when {
                 nest == null -> View.GONE
@@ -568,8 +609,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 else -> View.INVISIBLE
             }
             binding.settingChevron.visibility = shown
-            binding.settingChevron.rotation = if (nest?.expanded == true) CHEVRON_OPEN_DEGREES else 0f
-            binding.settingDivider.visibility = shown
+            ChevronTurn.set(binding.settingChevron, item, nest?.expanded == true, nest?.turnMs ?: 0L)
             val params = binding.settingSwitch.layoutParams as ViewGroup.MarginLayoutParams
             params.marginStart = context.resources.getDimensionPixelSize(
                 if (nest == null) R.dimen.space_md else R.dimen.space_sm
@@ -706,7 +746,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
     }
 
-    // A Row in a card: its icon tile, the title, and its value on the right
+    // A Row in a card: its icon, the title, and its value on the right
     // (with the swatch dot before it) - or, too long for there, under the
     // title.
     private class GroupRowHolder(
@@ -726,7 +766,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.settingTitle.setText(item.title)
             }
             val density = binding.root.resources.displayMetrics.density
-            bindTile(item.look)
+            bindIcon(item.look)
             bindEnd(item.look)
             val twoLines = bindValue(item, prefs)
             // Two lines get the taller row's padding: 64dp, as on the root list.
@@ -748,7 +788,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val waitsFor = item.waitingOn(prefs)
             val alpha = if (blocked != null || waitsFor != null) BLOCKED_ALPHA else 1f
             binding.settingTitle.alpha = alpha
-            binding.groupRowTile.alpha = alpha
+            binding.groupRowIcon.alpha = alpha
             binding.groupRowChevron.alpha = alpha
             // Waiting on another row: the value fades too, and the tap leads there.
             val valueAlpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
@@ -777,25 +817,22 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             } else {
                 this.longPress.bind(binding.root, item, prefs)
             }
-            FoldEnd(binding.groupRowChevron, binding.groupRowDivider, binding.groupRowFold)
-                .bind(nest) { onToggleNest(item) }
+            FoldEnd(binding.groupRowChevron, binding.groupRowFold)
+                .bind(item, nest) { onToggleNest(item) }
         }
 
-        // The accent tile, or the warning's amber one.
         private fun bindEnd(look: SettingItem.RowLook) {
             val shows = look.end != 0 && look.tappable
             if (shows) binding.groupRowChevron.setImageResource(look.end)
             binding.groupRowChevron.visibility = if (shows) View.VISIBLE else View.INVISIBLE
         }
 
-        private fun bindTile(look: SettingItem.RowLook) {
-            binding.groupRowTile.visibility = if (look.icon != 0) View.VISIBLE else View.GONE
+        // In the accent, or a warning's amber.
+        private fun bindIcon(look: SettingItem.RowLook) {
+            binding.groupRowIcon.visibility = if (look.icon != 0) View.VISIBLE else View.GONE
             if (look.icon == 0) return
             binding.groupRowIcon.setImageResource(look.icon)
             val context = binding.root.context
-            binding.groupRowTile.setBackgroundResource(
-                if (look.warn) R.drawable.bg_settings_tile_warn else R.drawable.bg_settings_tile
-            )
             binding.groupRowIcon.imageTintList =
                 if (look.warn) ColorStateList.valueOf(context.getColor(R.color.settingsWarn)) else accentTint
         }
@@ -880,34 +917,17 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs, nest: Nest?) {
             binding.styleTargetChevron.visibility = View.VISIBLE
-            FoldEnd(binding.styleTargetChevron, binding.styleTargetDivider, binding.styleTargetFold)
-                .bind(nest) { onToggleNest(item) }
+            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold)
+                .bind(item, nest) { onToggleNest(item) }
             binding.settingTitle.setText(item.title)
             val subtitle = item.subtitle?.invoke(prefs)
             binding.settingSubtitle.text = subtitle
             binding.settingSubtitle.visibility = if (subtitle == null) View.GONE else View.VISIBLE
-            binding.styleStrip.visibility = if (item.strip) View.VISIBLE else View.GONE
-            val shown = item.group?.let {
-                val config = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
-                prefs.copy(styleConfig = config.withOwn(item.surface, false).encode())
-            } ?: prefs
-            val resolved = com.supernova.launcher.ui.theme.Styles
-                .resolve(binding.root.context, shown).of(item.surface)
-            val density = binding.root.resources.displayMetrics.density
-            binding.styleStrip.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface,
-                resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
-                12f * density
-            )
-            binding.styleStripIcon.imageTintList = android.content.res.ColorStateList.valueOf(resolved.text)
-            binding.styleStripAccent.background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL
-                setColor(resolved.accent)
-            }
+            binding.styleIcon.visibility = if (item.strip) View.VISIBLE else View.GONE
             val waitsFor = item.waitingOn(prefs)
             val alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
             binding.settingTitle.alpha = alpha
-            binding.styleStrip.alpha = alpha
+            binding.styleIcon.alpha = alpha
             binding.styleTargetChevron.alpha = alpha
             binding.root.setOnClickListener {
                 if (waitsFor != null) {
@@ -929,7 +949,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         val header: View get() = binding.labelHeader
 
-        fun bind(item: SettingItem.LabelGroup, prefs: LauncherPrefs, expanded: Boolean, blockColor: Int) {
+        fun bind(item: SettingItem.LabelGroup, prefs: LauncherPrefs, expanded: Boolean, turnMs: Long) {
             binding.labelTitle.setText(item.title)
             binding.labelSummary.text = binding.root.context.getString(
                 R.string.label_group_summary, item.sizeDisplay(item.size(prefs)), item.font(prefs)
@@ -939,10 +959,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val shown = item.shown(prefs)
             binding.labelSummary.visibility = if (shown) View.VISIBLE else View.GONE
             binding.labelChevron.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-            binding.labelChevron.rotation = if (expanded) 180f else 0f
+            ChevronTurn.set(binding.labelChevron, item, expanded, turnMs)
             binding.labelBody.visibility = if (expanded && shown) View.VISIBLE else View.GONE
-            // Inside the block its header heads, whose corners clip the row.
-            binding.labelBody.setBackgroundColor(blockColor)
             binding.labelHeader.setOnClickListener {
                 if (shown) onToggle(item) else binding.labelSwitch.toggle()
             }
@@ -1013,9 +1031,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val binding: ItemSettingAccordionBinding,
         private val onToggle: (SettingItem) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-        fun bind(item: SettingItem.Accordion, expanded: Boolean) {
+        fun bind(item: SettingItem.Accordion, expanded: Boolean, turnMs: Long) {
             binding.settingTitle.setText(item.title)
-            binding.accordionChevron.rotation = if (expanded) 180f else 0f
+            ChevronTurn.set(binding.accordionChevron, item, expanded, turnMs)
             binding.root.setOnClickListener { onToggle(item) }
             // Open or closed, said as well as drawn by the chevron.
             val context = binding.root.context
@@ -1031,7 +1049,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     private companion object {
-        const val CHEVRON_OPEN_DEGREES = 180f
         const val TYPE_TOGGLE = 0
         const val TYPE_SLIDER = 1
         const val TYPE_ROW = 2
@@ -1043,7 +1060,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TYPE_LABEL_GROUP = 9
         const val TYPE_ABOUT_BANNER = 10
 
+        const val ROW_CORNER_DP = 16f
         const val SLIDER_OVERHANG_DP = 8
+        const val TURN_MS = 250L
+        const val REBIND = "rebind"
         const val FLASH_HOLD_MS = 250L
         const val FLASH_FADE_MS = 750L
         const val TAG = "SettingsAdapter"

@@ -25,6 +25,5 @@
     <color name="settingsPickerTile">#0FFFFFFF</color>
     <color name="settingsBand">#161D29</color>
     <color name="settingsWarn">#FFB077</color>
-    <color name="settingsWarnTile">#29FFB077</color>
     <color name="settingsOk">#5FD3A6</color>
 </resources>

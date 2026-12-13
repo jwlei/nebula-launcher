@@ -64,10 +64,9 @@
     <!-- A tile in a picker sheet (the icon shapes). -->
     <color name="settingsPickerTile">#F4F5F7</color>
     <color name="settingsBand">#F7F8FA</color>
-    <!-- Status text on a settings row: a warning (and its icon tile), and a
+    <!-- Status text on a settings row: a warning (and its icon), and a
          granted permission. Both read 4.5:1 on the card. -->
     <color name="settingsWarn">#A64B00</color>
-    <color name="settingsWarnTile">#24E8743B</color>
     <color name="settingsOk">#1A7F5A</color>
 
     <!-- Text and icons on an accent-filled control (a pill button, a

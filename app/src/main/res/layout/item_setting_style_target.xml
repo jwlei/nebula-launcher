@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A Style-tab target, in the Surfaces card: a 40dp tile previewing the
-     surface's resolved style (its background and shape, its text colour
-     on the palette, its accent on the dot), the name, a chevron. -->
+<!-- A Style-tab target: the colour icon, the name, a chevron. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -14,28 +12,15 @@
     android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_xs">
 
-    <FrameLayout
-        android:id="@+id/styleStrip"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="@dimen/space_md"
-        android:foreground="@drawable/bg_settings_tile_outline">
-
-        <ImageView
-            android:id="@+id/styleStripIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_tab_style" />
-
-        <View
-            android:id="@+id/styleStripAccent"
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="@dimen/space_xs" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/styleIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="20dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_tab_style"
+        app:tint="?attr/colorAccent" />
 
     <!-- The title, and under it what the surface is drawn with (its own
          style or its kind's general one) where the row says. -->
@@ -74,14 +59,6 @@
 
     <!-- Nebula: a kind's row folds the surfaces under it, as
          item_setting_group_row.xml's rows do theirs. -->
-    <View
-        android:id="@+id/styleTargetDivider"
-        android:layout_width="1dp"
-        android:layout_height="32dp"
-        android:layout_marginStart="@dimen/space_ms"
-        android:background="@color/settingsPageDivider"
-        android:visibility="gone" />
-
     <ImageView
         android:id="@+id/styleTargetFold"
         android:layout_width="48dp"

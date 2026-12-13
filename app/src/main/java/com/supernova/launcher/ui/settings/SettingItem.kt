@@ -61,6 +61,10 @@ sealed class SettingItem {
 
     fun shownIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
 
+    // Nebula: whether the row starts a card of its own without a label over
+    // it: an Accordion, or a kind's row on the Theme page.
+    val headsCard: Boolean get() = this is Accordion || (this is StyleTarget && group != null)
+
     // How deep the row sits under the switch it depends on, 0 for none: a
     // Toggle followed by deeper rows opens and closes them like the Label
     // group, and they sit on its band (#227).
@@ -120,6 +124,13 @@ sealed class SettingItem {
         val subtitleText: ((LauncherPrefs) -> CharSequence?)? = null,
         val onOpen: (() -> Unit)? = null
     ) : SettingItem() {
+        // Nebula: an icon before the title, 0 for none.
+        @DrawableRes
+        var icon: Int = 0
+            private set
+
+        fun withIcon(@DrawableRes icon: Int): Toggle = apply { this.icon = icon }
+
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }
@@ -243,8 +254,7 @@ sealed class SettingItem {
         override val visibleIf: (LauncherPrefs) -> Boolean = { true }
     ) : SettingItem()
 
-    // A Style-tab target row with a mini strip previewing its resolved
-    // surface, text and accent (F6).
+    // A Style-tab target row, with the colour icon (F6).
     class StyleTarget(
         @StringRes override val title: Int,
         val surface: com.supernova.launcher.ui.theme.SurfaceId,
@@ -256,9 +266,8 @@ sealed class SettingItem {
         // Nebula: a line under the title, or null for none.
         val subtitle: ((LauncherPrefs) -> CharSequence?)? = null
     ) : SettingItem() {
-        // Nebula: whether it shows its colours in a strip. A surface listed
-        // under its kind's row on the Theme page doesn't (withoutStrip):
-        // the kind's strip is the one to look at.
+        // Nebula: whether it leads with the colour icon. A surface listed
+        // under its kind's row on the Theme page doesn't (withoutStrip).
         var strip: Boolean = true
             private set
 

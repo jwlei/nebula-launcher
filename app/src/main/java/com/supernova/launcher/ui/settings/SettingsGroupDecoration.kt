@@ -7,9 +7,11 @@ import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.view.View
+import androidx.core.graphics.withSave
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.dp
+import java.util.WeakHashMap
 
 // The cards of a settings page: each run of rows between Headers sits on
 // one rounded card, the settings gutter in from the sides, with a 4dp inset above its first
@@ -20,9 +22,9 @@ import com.supernova.launcher.ui.dp
 // two rows of the same card or block. Each row draws its
 // own slice of the card, so a card scrolled half off screen still draws
 // right.
-// A row others belong to (SettingItem.nested, an Advanced accordion's) heads
-// a coloured block they sit inside (SettingsBlocks), 8dp in from the card's
-// sides; a second level is a block inside the first.
+// An open row others belong to (SettingItem.nested, an Advanced accordion's)
+// is tinted with them, from edge to edge of the card (SettingsBlocks); while
+// it opens or closes, the card and the tint follow the rows (FoldAnimator).
 class SettingsGroupDecoration(context: Context, private val adapter: SettingsAdapter) :
     RecyclerView.ItemDecoration() {
 
@@ -32,8 +34,8 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             cardPaint.color = value
         }
 
-    // What the blocks are tinted toward while there is no accent.
-    var blockFallbackColor: Int = 0
+    // What an open block is tinted toward while there is no accent.
+    var tintFallbackColor: Int = 0
 
     var dividerColor: Int
         get() = dividerPaint.color
@@ -41,13 +43,8 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             dividerPaint.color = value
         }
 
-    // The settings accent, which tints the blocks toward it.
+    // The settings accent, which tints an open block toward it.
     var accentColor: Int = 0
-
-    private val tint: Int get() = if (accentColor == 0) blockFallbackColor else accentColor
-
-    // The colour inside an outermost block, for a row that draws its own.
-    val blockColor: Int get() = SettingsBlocks.body(cardPaint.color, tint, 1)
 
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
@@ -58,9 +55,23 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
     private val radius = context.dp(CORNER_DP).toFloat()
     private val density = context.dp(1f)
-    private val blockSide = context.dp(SettingsBlocks.SIDE_DP)
-    private val blockRadius = context.dp(SettingsBlocks.CORNER_DP).toFloat()
     private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val stripHeight = context.dp(STRIP_DP).toFloat()
+
+    // How each row was last drawn and placed, for one that is on its way out:
+    // the adapter no longer knows it.
+    private val drawn = WeakHashMap<View, Slice>()
+    private val offsets = WeakHashMap<View, Rect>()
+
+    // A row's slice of its card: whether it is the card's first or last, its
+    // place and the next row's, and where its text starts.
+    private class Slice(
+        val first: Boolean,
+        val last: Boolean,
+        val place: SettingsBlocks.Place,
+        val below: SettingsBlocks.Place,
+        val textStart: Int
+    )
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val dividerPaint = Paint()
     private val dividerSide = context.dp(DIVIDER_SIDE_DP).toFloat()
@@ -71,18 +82,20 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
 
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
-        if (position == RecyclerView.NO_POSITION) return
-        val side = gutter + blockSide * adapter.placeOf(position).blocks
-        outRect.left = side
-        outRect.right = side
+        if (position == RecyclerView.NO_POSITION) {
+            offsets[view]?.let(outRect::set)
+            return
+        }
         val firstGap = if (adapter.tiled) tiledFirstGap else groupGap
+        outRect.left = gutter
+        outRect.right = gutter
         if (adapter.isGroupCard(position)) {
-            outRect.top = gapOver(position) +
-                if (adapter.startsCard(position)) inset + gapAbove(position, firstGap) else 0
-            outRect.bottom = gapUnder(position) + if (adapter.endsCard(position)) inset else 0
+            outRect.top = if (adapter.startsCard(position)) inset + gapAbove(position, firstGap) else 0
+            outRect.bottom = if (adapter.endsCard(position)) inset else 0
         } else {
             outRect.top = if (position == 0) firstGap else groupGap
         }
+        offsets[view] = Rect(outRect)
     }
 
     // A card under its label sits 8dp under it (the label's padding); one
@@ -95,45 +108,72 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     }
 
     override fun onDraw(canvas: Canvas, parent: RecyclerView, state: RecyclerView.State) {
+        val tracks = (parent.itemAnimator as? FoldAnimator)?.tracks.orEmpty()
         for (i in 0 until parent.childCount) {
             val child = parent.getChildAt(i)
-            val position = parent.getChildAdapterPosition(child)
-            if (position == RecyclerView.NO_POSITION || !adapter.isGroupCard(position)) continue
-            val first = adapter.startsCard(position)
-            val last = adapter.endsCard(position)
-            val place = adapter.placeOf(position)
-            val top = child.top + child.translationY - gapOver(position)
-            val bottom = child.bottom + child.translationY + gapUnder(position)
-            val side = (blockSide * place.blocks).toFloat()
-            slice.set(
-                child.left - side, if (first) top - inset else top,
-                child.right + side, if (last) bottom + inset else bottom
-            )
-            drawRounded(canvas, cardPaint, if (first) radius else 0f, if (last) radius else 0f)
-            for (level in 1..place.blocks) drawBlock(canvas, child, position, level)
-            if (!last && SettingsBlocks.divided(place, below(position))) drawDivider(canvas, child, position)
+            val row = sliceOf(parent, child, tracks) ?: continue
+            val edge = tracks.firstOrNull { it.view === child }?.edge
+            if (edge == null) {
+                drawSlice(canvas, child, row, tracks)
+            } else {
+                canvas.withSave {
+                    clipRect(0f, edge, parent.width.toFloat(), parent.height.toFloat())
+                    drawSlice(canvas, child, row, tracks)
+                }
+            }
         }
     }
 
-    // The row's slice of the block at level: from its head down to its last
-    // row, rounded at both ends, reaching over the gaps the blocks inside it
-    // leave. The head's own slice is the stronger colour while there is
-    // something under it to open.
-    private fun drawBlock(canvas: Canvas, child: View, position: Int, level: Int) {
-        val place = adapter.placeOf(position)
-        val opens = SettingsBlocks.opens(place, above(position), level)
-        val closes = SettingsBlocks.closes(level, below(position))
-        val side = (blockSide * (place.blocks - level)).toFloat()
-        val top = child.top + child.translationY
-        val reach = SettingsBlocks.reach(place, below(position), level) * density
-        slice.set(
-            child.left - side, if (opens) top else top - gapOver(position),
-            child.right + side, child.bottom + child.translationY + reach
+    // The row as the page has it, or as it last was while it leaves, or
+    // while the rows under it or its own foot do; null outside the cards.
+    private fun sliceOf(parent: RecyclerView, child: View, tracks: List<FoldTrack>): Slice? {
+        val position = parent.getChildAdapterPosition(child)
+        val closing = tracks.any {
+            (it.over === child && it.kind == FoldTrack.Kind.REMOVE) || (it.view === child && it.stretch > 0f)
+        }
+        if (position == RecyclerView.NO_POSITION || closing) return drawn[child]
+        val slice = if (adapter.isGroupCard(position)) sliceAt(position) else null
+        if (slice == null) drawn.remove(child) else drawn[child] = slice
+        return slice
+    }
+
+    private fun sliceAt(position: Int): Slice {
+        val last = adapter.endsCard(position)
+        val below = if (last) SettingsBlocks.Place(0) else adapter.placeOf(position + 1)
+        return Slice(
+            adapter.startsCard(position), last, adapter.placeOf(position), below, adapter.textStart(position)
         )
-        val heads = level > place.tray && adapter.hasRowsUnder(position)
-        blockPaint.color =
-            if (heads) SettingsBlocks.head(cardColor, tint, level) else SettingsBlocks.body(cardColor, tint, level)
-        drawRounded(canvas, blockPaint, if (opens) blockRadius else 0f, if (closes) blockRadius else 0f)
+    }
+
+    private fun drawSlice(canvas: Canvas, child: View, row: Slice, tracks: List<FoldTrack>) {
+        val foot = tracks.firstOrNull { it.view === child }?.foot ?: 0f
+        val top = child.top + child.translationY
+        val bottom = child.bottom + child.translationY + foot
+        slice.set(
+            child.left.toFloat(), if (row.first) top - inset else top,
+            child.right.toFloat(), if (row.last) bottom + inset else bottom
+        )
+        val upper = if (row.first) radius else 0f
+        val lower = if (row.last) radius else 0f
+        drawRounded(canvas, cardPaint, upper, lower)
+        if (row.place.tinted) {
+            if (SettingsBlocks.meets(row.place, row.below)) slice.bottom -= stripHeight
+            val toward = if (accentColor == 0) tintFallbackColor else accentColor
+            blockPaint.color = SettingsBlocks.tint(cardColor, toward, openness(child, row, tracks))
+            drawRounded(canvas, blockPaint, upper, lower)
+        }
+        if (!row.last && SettingsBlocks.divided(row.place, row.below)) drawDivider(canvas, child, row)
+    }
+
+    // How open the tinted block the row is in is: part of the way while the
+    // card's own group opens or closes, not while one inside it does.
+    private fun openness(child: View, row: Slice, tracks: List<FoldTrack>): Float {
+        val track = tracks.firstOrNull { it.over === child }
+            ?: tracks.firstOrNull { it.view === child && (it.over != null || it.stretch != 0f) }
+        val head = track?.over?.takeIf { it !== child }?.let { drawn[it] } ?: row
+        // A row that grows is its own group only with none under it.
+        val folds = track?.over != null || row.below.depth == 0
+        return if (track != null && folds && head.place.depth == 0) track.openness else 1f
     }
 
     private fun drawRounded(canvas: Canvas, paint: Paint, upper: Float, lower: Float) {
@@ -147,13 +187,9 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     }
 
     // In a block it starts where the rows' text does.
-    private fun drawDivider(canvas: Canvas, child: View, position: Int) {
+    private fun drawDivider(canvas: Canvas, child: View, row: Slice) {
         val bottom = child.bottom + child.translationY
-        val start = if (adapter.placeOf(position).tray == 0) {
-            dividerSide
-        } else {
-            adapter.textStart(position) * density
-        }
+        val start = if (row.place.depth == 0) dividerSide else row.textStart * density
         val mirrored = child.layoutDirection == View.LAYOUT_DIRECTION_RTL
         canvas.drawRect(
             child.left + if (mirrored) dividerSide else start, bottom - dividerHeight,
@@ -161,25 +197,11 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         )
     }
 
-    // The rows around one on its card, or nothing's place past its ends.
-    private fun above(position: Int) =
-        if (adapter.startsCard(position)) NOWHERE else adapter.placeOf(position - 1)
-
-    private fun below(position: Int) =
-        if (adapter.endsCard(position)) NOWHERE else adapter.placeOf(position + 1)
-
-    private fun gapOver(position: Int): Int =
-        (SettingsBlocks.gapOver(adapter.placeOf(position), above(position)) * density).toInt()
-
-    private fun gapUnder(position: Int): Int =
-        (SettingsBlocks.gapUnder(adapter.placeOf(position), below(position)) * density).toInt()
-
     private companion object {
-        private val NOWHERE = SettingsBlocks.Place(0)
-
         private const val INSET_DP = 4
         private const val DIVIDER_SIDE_DP = 20
         private const val DIVIDER_DP = 0.5f
+        private const val STRIP_DP = 4
         private const val GROUP_GAP_DP = 24
         private const val SEARCH_PADDING_DP = 8
         private const val CORNER_DP = 20

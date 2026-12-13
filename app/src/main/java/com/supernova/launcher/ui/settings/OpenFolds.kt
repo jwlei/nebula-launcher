@@ -18,7 +18,7 @@ data class FoldKey(val page: Int, val group: Int, val title: Int) {
             val keys = java.util.IdentityHashMap<SettingItem, FoldKey>()
             var group = 0
             for (item in items) {
-                if (item is SettingItem.Header) group = item.title
+                if (item is SettingItem.Header || item.headsCard) group = item.title
                 if (folds(item)) keys[item] = FoldKey(page, if (item.title in repeated) group else 0, item.title)
             }
             return keys
