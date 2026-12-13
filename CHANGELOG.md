@@ -10,6 +10,15 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.19 (2026-12-13, dev release)
+
+Your own colors over Material You.
+
+- With Material You on, pick a color for the dock, drawer, folders, menus, cards or a search bar and it is used there: turn on Override theme on its page
+- The rest stays Material You, and Default goes back to it
+- Border and folder icon colors can be picked over it too
+- Text stays readable on the color you pick
+
 ### 0.3.5.18 (2026-12-13, dev release)
 
 A clearer first run, and app name fonts that work.

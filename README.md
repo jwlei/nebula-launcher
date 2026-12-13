@@ -62,7 +62,8 @@ no tracking and no internet access.
 - **Material You on every surface.** One switch under Theme gives the dock,
   drawer, folders, menus, search bars, the accent and the Clock and Calendar
   widgets Material You colors, light or dark, and another does Settings.
-  Colors you picked are back when it is off.
+  Pick a color on one surface and it wins there; those you had before are
+  back when it is off.
 - **Search without the web.** One switch keeps every search to what is on
   the phone.
 - **A first run with more to pick.** The phone's own colors, a blurred
