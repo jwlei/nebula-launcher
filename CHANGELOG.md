@@ -10,6 +10,16 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.18 (2026-12-13, dev release)
+
+A clearer first run, and app name fonts that work.
+
+- Choose System to follow your phone's colors everywhere
+- Blurred: frosted icons with a blurred app drawer, folders and feed
+- Each material is shown on a small home screen and says what it does
+- Try Nebula without setting it as your home screen
+- Narrow, Serif and Mono names now look different on phones that swap fonts (OxygenOS)
+
 ### 0.3.5.17 (2026-12-13, dev release)
 
 The long-press menu blurs what is really behind it.

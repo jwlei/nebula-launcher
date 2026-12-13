@@ -65,6 +65,8 @@ no tracking and no internet access.
   Colors you picked are back when it is off.
 - **Search without the web.** One switch keeps every search to what is on
   the phone.
+- **A first run with more to pick.** The phone's own colors, a blurred
+  material, and a way in without making Nebula your home screen first.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your
