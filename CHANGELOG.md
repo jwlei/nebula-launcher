@@ -10,6 +10,15 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.14 (2026-12-13, dev release)
+
+Calmer Settings: color now only means "this is open".
+
+- Folded settings are plain; open one and it is tinted together with the rows under it
+- No more boxes inside boxes, tiles around icons or lines beside arrows
+- Groups open and close in one smooth motion, and the arrow turns with them
+- The Theme page drops its repeated labels, and Border has its own icon
+
 ### 0.3.5.13 (2026-12-13, dev release)
 
 Settings that show what belongs together, and a border that fades.
