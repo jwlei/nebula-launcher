@@ -10,6 +10,15 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.12 (2026-12-13, dev release)
+
+Search that stays on your phone, and tidier previews.
+
+- Web search can be turned off, on the Search page and both search bars' pages
+- Previews show one wallpaper, edge to edge, with nothing stretched
+- The Panels color picker shows the text and accent colors
+- Back in Settings returns to where you were on the page
+
 ### 0.3.5.11 (2026-12-13, dev release)
 
 Blur that follows your finger.

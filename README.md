@@ -55,6 +55,8 @@ no tracking and no internet access.
 - **Material You on every surface.** One switch under Theme gives the dock,
   drawer, folders, menus, search bars and the Clock and Calendar widgets
   tones of your color palette, light or dark; colors you picked stay.
+- **Search without the web.** One switch keeps every search to what is on
+  the phone.
 - **Blur panel widget.** A blank panel of blurred wallpaper to set behind
   other widgets, with its own tint, opacity, blur, corners and margins.
 - **An alphabet list in the drawer.** The fast scroller as # and your
