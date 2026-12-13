@@ -57,13 +57,14 @@ no tracking and no internet access.
 - **Settings in light or dark on its own.** Settings look, under Theme, keeps
   Settings as the launcher is, follows the phone, or stays light or dark.
 - **Settings in Material You or any color.** Settings look, under Theme,
-  keeps Nebula's own, follows Material You, or takes its tones from a color
-  you pick, with a preview of the Settings window in light and dark.
-- **Material You on every surface.** One switch under Theme gives the dock,
+  keeps Nebula's own, follows Material You, or takes a background, text and
+  accent you pick, with a preview of the Settings window in light and dark.
+- **Material You on every surface.** Color palette under Theme gives the dock,
   drawer, folders, menus, search bars, the accent and the Clock and Calendar
-  widgets Material You colors, light or dark, and another does Settings.
+  widgets the phone's colors, the wallpaper's or tones of one you pick, light
+  or dark, and a switch does Settings.
   Pick a color on one surface and it wins there; those you had before are
-  back when it is off.
+  back with Nebula's own.
 - **Search without the web.** One switch keeps every search to what is on
   the phone.
 - **A first run with more to pick.** The phone's own colors, a blurred

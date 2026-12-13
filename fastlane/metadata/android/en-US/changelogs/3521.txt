@@ -1,0 +1,3 @@
+- One color palette for the launcher: yours, your phone's or your wallpaper's
+
+Smaller improvements and fixes.
