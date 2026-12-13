@@ -53,6 +53,8 @@ data class SurfaceStyle(
     // Nebula: which sides the dock's border runs along (BorderSides), null
     // for all of them.
     val borderSides: String? = null,
+    // Nebula: a line or a fade (BorderType), null for a line.
+    val borderType: String? = null,
     // Nebula: the text's and the accent's opacity (0 to 1), null for solid.
     val textAlpha: Float? = null,
     val accentAlpha: Float? = null,
@@ -63,7 +65,7 @@ data class SurfaceStyle(
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
             alpha == null && cornerRadii == null && minContrast == null &&
-            borderWidth == null && borderColor == null && borderSides == null &&
+            borderWidth == null && borderColor == null && borderSides == null && borderType == null &&
             textAlpha == null && accentAlpha == null && blur == null
 }
 

@@ -1,0 +1,90 @@
+package com.supernova.launcher.ui.settings
+
+import android.graphics.Color
+import android.graphics.Outline
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewOutlineProvider
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
+import com.supernova.launcher.ui.theme.SurfaceId
+
+// Nebula: a settings page's preview at the top of a colour sheet, where the
+// sheet's sample (stage) was: its rounded corners, and the wallpaper behind
+// a preview that draws none of its own (the drawer's, which blurs all of
+// it). Shared by the surfaces' sheet (SheetPreview) and the single colours'
+// (PagePreview).
+internal class PreviewFrame(
+    stage: View,
+    private val kind: PreviewKind,
+    prefs: LauncherPrefs,
+    private val viewModel: LauncherViewModel,
+    showsInks: Boolean = false
+) {
+    val view = SettingsPreviewView(stage.context)
+    private val behind: BackdropDrawable?
+    private var latest = prefs
+    private val rebind = Runnable { view.bind(kind, latest, viewModel) }
+
+    init {
+        val context = stage.context
+        view.clipChildren = false
+        view.showsInks = showsInks
+        view.bind(kind, prefs, viewModel)
+        val radius = context.dp(RADIUS_DP).toFloat()
+        val frame = FrameLayout(context)
+        frame.addView(view)
+        behind = if (kind in ON_DRAWER) wallpaper(frame) else null
+        frame.background = behind
+        frame.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(v: View, outline: Outline) = outline.setRoundRect(0, 0, v.width, v.height, radius)
+        }
+        frame.clipToOutline = true
+        val parent = stage.parent as ViewGroup
+        parent.addView(
+            frame, parent.indexOfChild(stage),
+            LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { topMargin = context.dp(TOP_DP) }
+        )
+        stage.visibility = View.GONE
+        blur(prefs)
+    }
+
+    // Re-tints it: an opacity, a blur.
+    fun tick(prefs: LauncherPrefs) {
+        blur(prefs)
+        view.tick(prefs)
+    }
+
+    // Builds it again, once a frame however fast a drag sends changes.
+    fun rebuild(prefs: LauncherPrefs) {
+        blur(prefs)
+        latest = prefs
+        view.removeCallbacks(rebind)
+        view.postOnAnimation(rebind)
+    }
+
+    private fun blur(prefs: LauncherPrefs) {
+        behind?.strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
+    }
+
+    private fun wallpaper(frame: View) = BackdropDrawable(SurfaceId.DRAWER, clearToo = true, unblurred = true).apply {
+        setColor(Color.TRANSPARENT)
+        stage = frame
+        stageMap = BackdropDrawable.StageMap.CENTER
+    }
+
+    companion object {
+        private const val RADIUS_DP = 20
+        private const val TOP_DP = 12
+
+        // The previews that stand on the drawer, whose blur is the window's.
+        val ON_DRAWER = setOf(PreviewKind.DRAWER, PreviewKind.INDEX, PreviewKind.SEARCH)
+    }
+}

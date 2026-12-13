@@ -457,7 +457,7 @@
     <string name="folder_window_radius">Eckenradius des Fensters</string>
     <string name="drawer_bar_filled">Gefüllter Hintergrund</string>
     <string name="drawer_search_bar">Drawer-Suchleiste</string>
-    <string name="drawer_scrubber_color">Farbe des Schnellbildlaufs</string>
+    <string name="drawer_scrubber_color">Farbe</string>
     <string name="drawer_isolate_tabs">Tabs isolieren</string>
     <string name="drawer_isolate_tabs_summary">Verhindert, dass seitliches Wischen den Tab wechselt</string>
     <string name="drawer_tabs_loop">Tabs endlos wechseln</string>
@@ -814,7 +814,6 @@
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
     <string name="desktop_search_bar">Suchleiste auf dem Startbildschirm</string>
     <string name="search_bar_placement">Platzierung</string>
-    <string name="search_bar_none">Keine</string>
     <string name="search_bar_above_dock">Über dem Dock</string>
     <string name="search_bar_below_dock">Unter dem Dock</string>
     <string name="search_bar_persistent">Immer unten anzeigen</string>

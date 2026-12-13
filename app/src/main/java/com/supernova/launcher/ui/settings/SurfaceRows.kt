@@ -22,8 +22,8 @@ object SurfaceRows {
         SettingItem.StyleTarget(R.string.surface_colors, surface, { actions.openStylePicker(surface) })
             .ownOnly(surface)
 
-    // Nebula: first in a surface's Appearance group. On, the rows under it
-    // set the surface's own style; off, it is drawn with its kind's general
+    // Nebula: first on a surface's page, and never greyed out, whatever else
+    // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
     // one, set on the Theme page.
     fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
         val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface has no general style" }

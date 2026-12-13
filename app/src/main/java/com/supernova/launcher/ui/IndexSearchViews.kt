@@ -132,6 +132,11 @@ internal class IndexSearchViews(
     }
 
     companion object {
+        // Filled tiles: the drawer's text colour, faint, so they read on any
+        // drawer surface, light or dark.
+        fun tileColor(text: Int): Int = (TILE_ALPHA shl ALPHA_SHIFT) or (text and RGB)
+
+        private const val TILE_ALPHA = 0x1F
         const val GAP_DP = 12
         // At the default size (five columns, about 60dp), 14dp corners and
         // a 20sp letter, as the tiles had before they could be resized.

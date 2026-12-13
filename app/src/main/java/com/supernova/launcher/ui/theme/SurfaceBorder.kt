@@ -3,6 +3,8 @@ package com.supernova.launcher.ui.theme
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.backdrop.EdgeFade
 
 // Nebula: an outline round a surface, set on its page: the dock, folders,
 // the popup menu, the app drawer and the feed's cards. The search bars have
@@ -13,8 +15,16 @@ import android.view.View
 // blur takes the shape and colour into a new drawable, not the stroke.
 object SurfaceBorder {
 
-    // A resolved outline: its width in dp (0 = none), colour and sides.
-    data class Outline(val widthDp: Int, val color: Int, val sides: BorderSides = BorderSides.ALL) {
+    // A resolved outline: its width in dp (0 = none), colour, sides and type.
+    data class Outline(
+        val widthDp: Int,
+        val color: Int,
+        val sides: BorderSides = BorderSides.ALL,
+        val type: BorderType = BorderType.LINE
+    ) {
+        // Fades the surface out in place of drawing a line round it.
+        val fades: Boolean get() = widthDp > 0 && type == BorderType.FADE
+
         companion object {
             val NONE = Outline(0, 0)
         }
@@ -26,6 +36,13 @@ object SurfaceBorder {
     // The ones whose border can run along some sides only: drawn as their
     // view's foreground (apply(view, ...)).
     val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER)
+
+    // The ones that can fade into the wallpaper. Not the drawer: it fills the
+    // screen, and its blur is the window's, the same all over.
+    val FADING = SURFACES - SurfaceId.DRAWER
+
+    // How wide a fade is for each dp a line would be: 16dp Thin, 32dp Thick.
+    private const val FADE_PER_DP = 16
 
     // Off, Thin and Thick. A wider one stored before is Thick.
     const val THIN_DP = 1
@@ -50,14 +67,20 @@ object SurfaceBorder {
     // with others (the drawer's sheet), which would take the stroke too.
     // The outline a style draws round the surface, its text given.
     fun outline(id: SurfaceId, style: SurfaceStyle, text: Int): Outline =
-        Outline(widthDp(id, style), color(style, text), sides(id, style))
+        Outline(widthDp(id, style), color(style, text), sides(id, style), BorderType.of(style.borderType))
+            .let { if (it.fades && id !in FADING) Outline.NONE else it }
+
+    fun fades(id: SurfaceId, style: SurfaceStyle): Boolean = outline(id, style, 0).fades
 
     fun apply(background: Drawable?, resolved: ResolvedSurface, density: Float) =
         apply(background, resolved.outline, density)
 
     fun apply(background: Drawable?, outline: Outline, density: Float) {
         val shape = background?.mutate() as? GradientDrawable ?: return
-        val whole = outline.sides == BorderSides.ALL
+        val fades = outline.fadesOn(shape)
+        (shape as? BackdropDrawable)?.fade =
+            if (fades) EdgeFade(outline.widthDp * FADE_PER_DP * density, outline.sides) else null
+        val whole = outline.sides == BorderSides.ALL && !fades
         shape.setStroke(if (whole) (outline.widthDp * density).toInt() else 0, outline.color)
     }
 
@@ -65,13 +88,17 @@ object SurfaceBorder {
     // some sides only (SIDED): those are drawn over it as its foreground.
     fun apply(view: View, outline: Outline, density: Float) {
         apply(view.background, outline, density)
-        val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL
+        val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL && !outline.fadesOn(view.background)
         view.foreground = if (partial) {
             SideOutlineDrawable({ view.background as? GradientDrawable }, outline, outline.widthDp * density)
         } else {
             null
         }
     }
+
+    // A plain background (Android 10 and older, a menu over Settings) can't
+    // fade: it takes the line.
+    private fun Outline.fadesOn(background: Drawable?): Boolean = fades && background is BackdropDrawable
 
     private const val ALPHA_SHIFT = 24
     private const val RGB = 0x00FFFFFF

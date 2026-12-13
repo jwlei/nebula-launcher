@@ -10,6 +10,8 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewTreeObserver
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import java.util.Collections
 import java.util.WeakHashMap
@@ -66,10 +68,12 @@ object Backdrop {
 
     // A surface's plain shape becomes one that can draw the backdrop, once
     // blur is on for it. Its colour and corners stay as they were; turned
-    // off later, the BackdropDrawable draws only them. The home screen's
+    // off later, the BackdropDrawable draws only them. A border that fades
+    // needs one too (EdgeFade), blur or not. The home screen's
     // plain colour too, which draws the blur even while it is clear.
     fun apply(view: View, surface: SurfaceId) {
-        if (!supported() || BackdropStrength.of(prefs, surface) == 0) return
+        val fades = SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
+        if (!supported() || BackdropStrength.of(prefs, surface) == 0 && !fades) return
         when (val plain = view.background) {
             is BackdropDrawable -> Unit
             is ColorDrawable ->

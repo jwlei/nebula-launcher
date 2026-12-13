@@ -481,7 +481,7 @@
     <string name="folder_window_radius">Радиус углов окна</string>
     <string name="drawer_bar_filled">Фон с заливкой</string>
     <string name="drawer_search_bar">Строка поиска в меню приложений</string>
-    <string name="drawer_scrubber_color">Цвет быстрой прокрутки</string>
+    <string name="drawer_scrubber_color">Цвет</string>
     <string name="drawer_isolate_tabs">Изолировать вкладки</string>
     <string name="drawer_isolate_tabs_summary">Свайп вбок не переключает вкладки</string>
     <string name="drawer_tabs_loop">Вкладки по кругу</string>
@@ -850,7 +850,6 @@
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="desktop_search_bar">Строка поиска на главном экране</string>
     <string name="search_bar_placement">Расположение</string>
-    <string name="search_bar_none">Нет</string>
     <string name="search_bar_above_dock">Над док-панелью</string>
     <string name="search_bar_below_dock">Под док-панелью</string>
     <string name="search_bar_persistent">Всегда внизу</string>

@@ -95,6 +95,7 @@
         android:id="@+id/groupRowDivider"
         android:layout_width="1dp"
         android:layout_height="32dp"
+        android:layout_marginStart="@dimen/space_ms"
         android:background="@color/settingsPageDivider"
         android:visibility="gone" />
     <ImageView

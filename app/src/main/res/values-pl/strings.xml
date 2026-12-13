@@ -481,7 +481,7 @@
     <string name="folder_window_radius">Promień zaokrąglenia okna</string>
     <string name="drawer_bar_filled">Wypełnione tło</string>
     <string name="drawer_search_bar">Pasek wyszukiwania w menu</string>
-    <string name="drawer_scrubber_color">Kolor szybkiego przewijacza</string>
+    <string name="drawer_scrubber_color">Kolor</string>
     <string name="drawer_isolate_tabs">Izoluj zakładki</string>
     <string name="drawer_isolate_tabs_summary">Zapobiegaj zmianie zakładek podczas przesunięcia w bok</string>
     <string name="drawer_tabs_loop">Zapętl zakładki</string>
@@ -850,7 +850,6 @@
     <string name="settings_search_hint">Szukaj w ustawieniach</string>
     <string name="desktop_search_bar">Pasek wyszukiwania na pulpicie</string>
     <string name="search_bar_placement">Położenie</string>
-    <string name="search_bar_none">Brak</string>
     <string name="search_bar_above_dock">Nad dockiem</string>
     <string name="search_bar_below_dock">Pod dockiem</string>
     <string name="search_bar_persistent">Zawsze pokazuj na dole</string>

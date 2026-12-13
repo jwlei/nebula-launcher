@@ -469,7 +469,7 @@
     <string name="folder_window_radius">Radio de las esquinas de la ventana</string>
     <string name="drawer_bar_filled">Fondo con relleno</string>
     <string name="drawer_search_bar">Barra de búsqueda del cajón</string>
-    <string name="drawer_scrubber_color">Color del desplazamiento rápido</string>
+    <string name="drawer_scrubber_color">Color</string>
     <string name="drawer_isolate_tabs">Aislar pestañas</string>
     <string name="drawer_isolate_tabs_summary">Evita cambiar de pestaña al deslizar hacia los lados</string>
     <string name="drawer_tabs_loop">Pestañas en bucle</string>
@@ -832,7 +832,6 @@
     <string name="settings_search_hint">Buscar en los ajustes</string>
     <string name="desktop_search_bar">Barra de búsqueda de inicio</string>
     <string name="search_bar_placement">Ubicación</string>
-    <string name="search_bar_none">Ninguna</string>
     <string name="search_bar_above_dock">Encima del dock</string>
     <string name="search_bar_below_dock">Debajo del dock</string>
     <string name="search_bar_persistent">Siempre visible abajo</string>

@@ -41,6 +41,8 @@ enum class SearchBarChip {
 data class DesktopSearchBarConfig(
     // SearchBarPlacement name; tolerated free-form, unknown decodes as NONE.
     val placement: String = "NONE",
+    // Nebula: where it stood before it was turned off (SearchBarSwitch).
+    val lastPlacement: String = "",
     // Pill corner radius in dp (0..28; 28 on the 56dp bar = full pill).
     val radius: Int = 28,
     // Background opacity 0..1.
@@ -102,6 +104,8 @@ data class DrawerSearchBarConfig(
     val globalOnTap: Boolean = false,
     // DrawerBarPlacement name; "" derives from enabled (TOP or HIDDEN).
     val placement: String = "",
+    // Nebula: as the home bar's.
+    val lastPlacement: String = "",
     // Box corner radius in dp; null keeps the stock outlined-box radius.
     // 28 on the 56dp field is a full pill, which is the default look.
     val radius: Int? = 28,

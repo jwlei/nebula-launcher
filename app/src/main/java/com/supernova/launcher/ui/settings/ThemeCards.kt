@@ -10,9 +10,11 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the Theme page's cards, one per kind of surface (SurfaceGroup).
 // Each leads with the kind's general style (its colours, opacity and blur
-// in the colour sheet), then the surfaces it covers on a tray under it,
-// each saying whether it follows that style or has its own, with a tap to
-// its page, then the kind's border. Only the kind's row shows a colour
+// in the colour sheet), heading a block (SettingsBlocks) of the surfaces it
+// covers, each saying whether it follows that style or has its own, with a
+// tap to its page. The kind's border heads a block of its own after it, in
+// view while the surfaces are folded: it is part of the general style, and
+// a surface with its own style has its border on its page. Only the kind's row shows a colour
 // strip: the surfaces under it take its colours unless they have their own.
 // They open the page, under its preview; the home screen's tint and
 // Settings belong to no kind, and close it on a card of their own (others).
@@ -63,6 +65,11 @@ class ThemeCards(
         )
         val border = listOfNotNull(
             BorderSettings.toggle(viewModel, sample, group),
+            if (sample in SurfaceBorder.FADING) {
+                BorderTypeRow.row(context, viewModel, sample, actions.pickChoice, group).nested()
+            } else {
+                null
+            },
             BorderSettings.thickness(context, viewModel, sample, actions.pickChoice, group).nested(),
             // Only a kind whose sample can draw some sides has them: checked
             // before building the row, which refuses any other surface.
@@ -93,7 +100,7 @@ class ThemeCards(
         subtitle = { prefs ->
             SurfaceGroup.of(surface)?.let { group ->
                 if (SurfaceRows.isOwn(prefs, surface)) {
-                    context.getString(R.string.surface_own_style_on)
+                    context.getString(R.string.theme_own_style)
                 } else {
                     context.getString(R.string.general_follows, context.getString(EnumLabels.of(group)))
                 }

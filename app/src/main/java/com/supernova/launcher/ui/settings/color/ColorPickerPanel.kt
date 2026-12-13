@@ -15,7 +15,7 @@ import com.supernova.launcher.ui.theme.TonalPalette
 import kotlin.math.roundToInt
 
 // Nebula: any colour and its opacity, for the Style sheet and the colour
-// sheet. It opens on the swatches (PaletteSwatches); the brush in its
+// sheet. It opens on the swatches (PaletteSwatches); the palette in its
 // header opens the picker in their place: a square for saturation and
 // brightness, the Hue bar, and the colour's hex to type, copy or paste.
 // The Opacity bar is under both. It holds the colour being made and reports
@@ -121,7 +121,7 @@ class ColorPickerPanel(
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
     // argb's colour, and opacity in percent. It opens on the swatches;
-    // the picker is the brush away.
+    // the picker is the palette button away.
     fun show(argb: Int, opacityPercent: Int) {
         Color.colorToHSV(argb, hsv)
         opacity = opacityPercent
@@ -145,13 +145,13 @@ class ColorPickerPanel(
         made?.let { RecentColors.add(context, it) }
     }
 
-    // The swatches, or the picker in their place; the brush reads as on
+    // The swatches, or the picker in their place; the button reads as on
     // while the picker shows, and says where a tap goes.
     private fun showTab(palette: Boolean) {
         binding.colorPickerPage.isVisible = !palette
         binding.colorPalettePage.isVisible = palette
         binding.colorCustom.isActivated = !palette
-        binding.colorCustom.alpha = if (palette) BRUSH_IDLE_ALPHA else 1f
+        binding.colorCustom.alpha = if (palette) BUTTON_IDLE_ALPHA else 1f
         binding.colorCustom.contentDescription =
             context.getString(if (palette) R.string.color_tab_picker else R.string.color_tab_palette)
     }
@@ -225,7 +225,7 @@ class ColorPickerPanel(
         const val PICKED_SATURATION = 0.7f
         const val PICKED_BRIGHTNESS = 0.8f
         const val SAMPLE_RADIUS_DP = 12
-        const val BRUSH_IDLE_ALPHA = 0.7f
+        const val BUTTON_IDLE_ALPHA = 0.7f
     }
 }
 

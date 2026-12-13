@@ -15,7 +15,7 @@ import com.supernova.launcher.ui.theme.SettingsColors
 
 // Nebula: Theme's Settings colors row, built as the Accent row is: Default
 // as a swatch, a switch to follow Material You, and any colour behind the
-// brush, whose tones the pages take (SettingsColors).
+// palette button, whose tones the pages take (SettingsColors).
 object SettingsColorsRow {
 
     fun row(context: Context, viewModel: LauncherViewModel, pickSolidColor: (SolidColorPick) -> Unit) =
@@ -23,7 +23,7 @@ object SettingsColorsRow {
             R.string.settings_colors,
             subtitle = { prefs -> subtitle(context, prefs) },
             onClick = { pickSolidColor(pick(context, viewModel)) },
-            look = SettingItem.RowLook(R.drawable.ic_style_theme, swatch = { swatch(context, it) }),
+            look = SettingItem.RowLook(R.drawable.ic_tab_style, swatch = { swatch(context, it) }),
             // The colours are rewritten through a resources override, which
             // Android has from 11 on.
             visibleIf = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }

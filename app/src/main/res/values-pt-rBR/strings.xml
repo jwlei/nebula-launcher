@@ -469,7 +469,7 @@
     <string name="folder_window_radius">Raio dos cantos da janela</string>
     <string name="drawer_bar_filled">Fundo preenchido</string>
     <string name="drawer_search_bar">Barra de pesquisa da gaveta</string>
-    <string name="drawer_scrubber_color">Cor da barra de rolagem rápida</string>
+    <string name="drawer_scrubber_color">Cor</string>
     <string name="drawer_isolate_tabs">Isolar abas</string>
     <string name="drawer_isolate_tabs_summary">Não muda de aba ao deslizar para os lados</string>
     <string name="drawer_tabs_loop">Abas em loop</string>
@@ -832,7 +832,6 @@
     <string name="settings_search_hint">Pesquisar nas configurações</string>
     <string name="desktop_search_bar">Barra de pesquisa da tela inicial</string>
     <string name="search_bar_placement">Posição</string>
-    <string name="search_bar_none">Nenhuma</string>
     <string name="search_bar_above_dock">Acima do dock</string>
     <string name="search_bar_below_dock">Abaixo do dock</string>
     <string name="search_bar_persistent">Sempre visível embaixo</string>

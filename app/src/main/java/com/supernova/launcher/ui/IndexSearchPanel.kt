@@ -91,8 +91,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     private fun wear(look: Look) {
         this.look = look
-        val tile = (TILE_ALPHA shl IndexSearchViews.ALPHA_SHIFT) or (look.text and IndexSearchViews.RGB)
-        views = IndexSearchViews(context, look.text, tile, look.font)
+        views = IndexSearchViews(context, look.text, IndexSearchViews.tileColor(look.text), look.font)
         drawerButton = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
             host.allApps()
         }
@@ -244,9 +243,6 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         const val ROW_GAP_DP = 16
         const val TITLE_SP = 28f
         const val LETTER_SP = 34f
-        // Filled tiles: the drawer's text colour, faint, so they read on any
-        // drawer surface, light or dark.
-        const val TILE_ALPHA = 0x1F
         const val SWAP_MS = 120L
     }
 }

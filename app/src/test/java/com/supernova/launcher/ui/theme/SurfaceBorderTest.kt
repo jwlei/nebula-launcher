@@ -80,4 +80,25 @@ class SurfaceBorderTest {
         val config = StyleConfig.EMPTY.with(SurfaceId.DOCK, style)
         assertEquals(style, StyleConfig.decode(config.encode()).styleFor(SurfaceId.DOCK))
     }
+
+    @Test
+    fun aFadeIsKeptWhereThereIsAnEdgeToFade() {
+        val style = SurfaceStyle(borderWidth = 1, borderType = "FADE")
+        assertTrue(SurfaceBorder.outline(SurfaceId.DOCK, style, text).fades)
+        assertTrue(SurfaceBorder.outline(SurfaceId.POPUP, style, text).fades)
+        // The drawer fills the screen: following a faded style, it has no border.
+        assertEquals(SurfaceBorder.Outline.NONE, SurfaceBorder.outline(SurfaceId.DRAWER, style, text))
+    }
+
+    @Test
+    fun aFadeNeedsTheBorderOn() {
+        assertTrue(!SurfaceBorder.fades(SurfaceId.DOCK, SurfaceStyle(borderType = "FADE")))
+        assertTrue(!SurfaceStyle(borderType = "FADE").isEmpty())
+    }
+
+    @Test
+    fun anUnknownTypeIsALine() {
+        assertEquals(BorderType.LINE, BorderType.of(null))
+        assertEquals(BorderType.LINE, BorderType.of("DOTTED"))
+    }
 }

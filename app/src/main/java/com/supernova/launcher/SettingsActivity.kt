@@ -596,7 +596,11 @@ class SettingsActivity : AppCompatActivity() {
                     this, prefs.paletteSource, prefs.paletteSeed,
                     AccentTheme.color(this, prefs)
                 )
-                ColorSheet(this, palette, pick, prefs).show(onPick)
+                // Nebula: under the preview of the page its row is on.
+                val preview = visiblePreview(currentSection)?.let {
+                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel)
+                }
+                ColorSheet(this, palette, pick, prefs, preview).show(onPick)
             },
             pickSolidColor = ::showSolidColor,
             pickChoice = {
@@ -751,11 +755,13 @@ class SettingsActivity : AppCompatActivity() {
             shownPage = currentTab to currentSection?.title
             // That scroll is a row position, so the accordions open then are
             // opened again before the first render lays the rows out.
-            state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openAccordions = it }
+            state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openFolds = it }
             places.restore(state.getBundle(STATE_PLACES))
         }
         // A fresh open brings back the sections left open last time (#254).
-        if (savedInstanceState == null) adapter.openAccordions = loadOpenAccordions()
+        if (savedInstanceState == null) {
+            adapter.openFolds = com.supernova.launcher.ui.settings.OpenFolds.load(this, UI_STATE_PREFS)
+        }
 
         binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
         binding.settingsRecycler.adapter = adapter
@@ -906,9 +912,12 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
             surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
         )
-        groupCards.trayFallbackColor = getColor(R.color.settingsPageDivider)
+        groupCards.blockFallbackColor = getColor(R.color.settingsTextSecondary)
         groupCards.accentColor = appliedAccent
-        adapter.trayColor = groupCards.trayColor(1)
+        // The text's colour, faint: it shows on any card and block.
+        groupCards.dividerColor =
+            androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.settingsText), DIVIDER_ALPHA)
+        adapter.blockColor = groupCards.blockColor
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -970,49 +979,15 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
-        outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openAccordions)
+        outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
     }
 
     override fun onStop() {
         super.onStop()
-        saveOpenAccordions()
+        // What is open stays so the next time Settings opens.
+        com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
-
-    // The open Advanced sections and nested switches, kept across launches.
-    // Stored by resource name: the ids can change from one build to the next.
-    private fun saveOpenAccordions() {
-        val pairs = adapter.openAccordions
-        val names = (0 until pairs.size / 2).mapNotNull { i ->
-            val page = if (pairs[2 * i] == 0) "" else resourceName(pairs[2 * i]) ?: return@mapNotNull null
-            val title = resourceName(pairs[2 * i + 1]) ?: return@mapNotNull null
-            "$page/$title"
-        }
-        runCatching {
-            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).edit {
-                putStringSet(KEY_OPEN_ACCORDIONS, names.toSet())
-            }
-        }
-    }
-
-    private fun loadOpenAccordions(): IntArray {
-        val names = runCatching {
-            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).getStringSet(KEY_OPEN_ACCORDIONS, null)
-        }.getOrNull().orEmpty()
-        return names.flatMap { entry ->
-            val page = entry.substringBefore('/')
-            val pageId = if (page.isEmpty()) 0 else stringId(page)
-            val titleId = stringId(entry.substringAfter('/'))
-            if (pageId == null || titleId == null) emptyList() else listOf(pageId, titleId)
-        }.toIntArray()
-    }
-
-    private fun resourceName(id: Int): String? = runCatching { resources.getResourceEntryName(id) }.getOrNull()
-
-    @android.annotation.SuppressLint("DiscouragedApi")
-    private fun stringId(name: String): Int? =
-        resources.getIdentifier(name, "string", resources.getResourcePackageName(R.string.advanced))
-            .takeIf { it != 0 }
 
     private fun requestFeedCalendarIfNeeded() {
         if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) !=
@@ -1036,6 +1011,7 @@ class SettingsActivity : AppCompatActivity() {
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
+        R.string.action_index_search to R.string.settings_section_drawer,
         // Nebula: the popup menu's page (P2).
         R.string.settings_section_popup to R.string.settings_section_icons
     )
@@ -1065,7 +1041,7 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             // Up to the page above, on the row, flashed as a search landing is.
-            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar) }
+            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar_shown) }
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor
@@ -1402,16 +1378,19 @@ class SettingsActivity : AppCompatActivity() {
             com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
             opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER)
         )
-        previewBlur.setProgress(if (kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH) 1f else 0f)
+        previewBlur.setProgress(if (kind in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER) 1f else 0f)
+    }
+
+    private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
+        val prefs = viewModel.state.value.prefs
+        return section?.items?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) } as? SettingItem.Preview
     }
 
     // Parks the section's first visible Preview in the pinned pane. Returns
     // whether the pane took it; false hides the pane (root, search, Style).
     private fun bindPreviewPane(section: SettingsSection?): Boolean {
         val prefs = viewModel.state.value.prefs
-        val preview = section?.items
-            ?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) }
-            as? SettingItem.Preview
+        val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
             showPreviewButton()
@@ -1423,11 +1402,8 @@ class SettingsActivity : AppCompatActivity() {
         showPreviewButton()
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
-        binding.previewPane.showsWallpaper =
-            preview.kind == PreviewKind.HOME || preview.kind == PreviewKind.SEARCH_BAR ||
-            preview.kind == PreviewKind.DRAWER || preview.kind == PreviewKind.DOCK ||
-            preview.kind == PreviewKind.SEARCH || preview.kind == PreviewKind.FOLDER ||
-            preview.kind == PreviewKind.ICON_ROW
+        // Theme's samples stand in a box with a wallpaper of its own.
+        binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {
@@ -2159,7 +2135,10 @@ class SettingsActivity : AppCompatActivity() {
                 AccentTheme.color(this, prefs)
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
-            ColorSheet(this, palette, pick, prefs).show { plateColor = it; refresh() }
+            val preview = com.supernova.launcher.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
+                prefs.copy(folderPlateColor = color, folderMatchWindowColor = false, folderIconShape = shapeName)
+            }
+            ColorSheet(this, palette, pick, prefs, preview).show { plateColor = it; refresh() }
         }
         listOf(
             dialogBinding.outlineRow to dialogBinding.outlineCheck,
@@ -2953,11 +2932,11 @@ class SettingsActivity : AppCompatActivity() {
 
 
         private const val STATE_SECTION = "settings_section"
+        private const val DIVIDER_ALPHA = 0x1A
         private const val STATE_GROUP = "settings_group"
         private const val STATE_PLACES = "settings_places"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
-        private const val UI_STATE_PREFS = "settings_ui_state"
-        private const val KEY_OPEN_ACCORDIONS = "open_accordions"
+        private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
         private const val KEY_PINNED_PREVIEWS = "pinned_previews"
 
         // How many of a pack's drawables the icon pack picker samples per row.

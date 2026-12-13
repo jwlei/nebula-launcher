@@ -469,7 +469,7 @@
     <string name="folder_window_radius">Raggio degli angoli della finestra</string>
     <string name="drawer_bar_filled">Sfondo pieno</string>
     <string name="drawer_search_bar">Barra di ricerca del cassetto</string>
-    <string name="drawer_scrubber_color">Colore barra di scorrimento veloce</string>
+    <string name="drawer_scrubber_color">Colore</string>
     <string name="drawer_isolate_tabs">Isola le schede</string>
     <string name="drawer_isolate_tabs_summary">Impedisce di cambiare scheda scorrendo di lato</string>
     <string name="drawer_tabs_loop">Schede a ciclo continuo</string>
@@ -832,7 +832,6 @@
     <string name="settings_search_hint">Cerca nelle impostazioni</string>
     <string name="desktop_search_bar">Barra di ricerca della Home</string>
     <string name="search_bar_placement">Posizione</string>
-    <string name="search_bar_none">Nessuna</string>
     <string name="search_bar_above_dock">Sopra il dock</string>
     <string name="search_bar_below_dock">Sotto il dock</string>
     <string name="search_bar_persistent">Sempre visibile in basso</string>

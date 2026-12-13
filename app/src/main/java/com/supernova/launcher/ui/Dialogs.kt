@@ -34,12 +34,6 @@ object Sheets {
             OpenDialogs.track(this)
         }
 
-    // Nebula: a sheet over a live preview (a settings page's, an editor's):
-    // no dim, so the preview above it shows each change as it is made.
-    fun overPreview(dialog: BottomSheetDialog) {
-        dialog.window?.setDimAmount(0f)
-    }
-
     // Nebula: a sheet that is a page of its own, the whole screen tall with
     // square corners, which a drag doesn't move: the colour pickers, whose
     // bars and wheels a drag down would otherwise fight. Back closes it.

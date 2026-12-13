@@ -64,4 +64,18 @@
     <!-- Search and both search bars' pages: web results in search at all. -->
     <string name="search_web">Web search</string>
     <string name="search_web_summary">Off, every search finds only what is on this phone</string>
+    <!-- First on each search bar's page: the bar on or off. -->
+    <string name="search_bar_shown">Show search bar</string>
+    <!-- Search by index's page. -->
+    <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
+    <string name="index_look">Colors, blur and font</string>
+    <!-- A border's type: a line, or the blur fading into the wallpaper. -->
+    <string name="border_type">Type</string>
+    <string name="border_type_line">Line</string>
+    <string name="border_type_fade">Faded blur</string>
+    <!-- Theme page: a surface with its own style, not its kind's. -->
+    <string name="theme_own_style">Own style</string>
+    <!-- Switches for parts that were turned off with None or Hidden. -->
+    <string name="drawer_tab_bar_shown">Tab bar</string>
+    <string name="page_indicator_look">Page indicator style</string>
 </resources>

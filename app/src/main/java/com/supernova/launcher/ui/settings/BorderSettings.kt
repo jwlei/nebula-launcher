@@ -14,7 +14,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 
 // Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
-// switch, with its thickness (Thin, Thick), its sides (where
+// switch, with its type (BorderTypeRow), its thickness (Thin, Thick), its sides (where
 // SurfaceBorder.SIDED) and its colour folded under it while it is on. All
 // are kept in the surface's style, as its corner radius is,
 // or with a group, in that kind's general style (Theme page).
@@ -106,7 +106,7 @@ object BorderSettings {
     private fun widthIndex(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Int =
         if ((styleOf(prefs, surface, group).borderWidth ?: 0) > SurfaceBorder.THIN_DP) 1 else 0
 
-    private fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
+    internal fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
             .takeIf { (styleOf(prefs, surface, group).borderWidth ?: 0) == 0 }
 
@@ -136,16 +136,16 @@ object BorderSettings {
             { styleOf(it, surface, group).borderColor.orEmpty() },
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex -> edit(viewModel, surface, group) { it.copy(borderColor = hex.ifEmpty { null }) } }
-            .hiddenWhen { prefs -> needsBorder(prefs, surface, group) }
+            .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
     }
 
     // The style the rows set: the surface's own, or the general one.
-    private fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
+    internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
         val config = StyleConfig.decode(prefs.styleConfig)
         return group?.let(config::generalFor) ?: config.styleFor(surface)
     }
 
-    private fun edit(
+    internal fun edit(
         viewModel: LauncherViewModel,
         surface: SurfaceId,
         group: SurfaceGroup?,

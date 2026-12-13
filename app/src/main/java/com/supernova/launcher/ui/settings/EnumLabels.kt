@@ -450,7 +450,7 @@ object EnumLabels {
 
     @StringRes
     fun of(placement: SearchBarPlacement): Int = when (placement) {
-        SearchBarPlacement.NONE -> R.string.search_bar_none
+        SearchBarPlacement.NONE -> R.string.mode_off
         SearchBarPlacement.DOCK_ABOVE -> R.string.search_bar_above_dock
         SearchBarPlacement.DOCK_BELOW -> R.string.search_bar_below_dock
         SearchBarPlacement.PERSISTENT -> R.string.search_bar_persistent

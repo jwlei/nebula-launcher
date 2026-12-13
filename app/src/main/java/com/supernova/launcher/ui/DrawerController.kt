@@ -3141,9 +3141,7 @@ class DrawerController(
     // Nebula: the letter column's room beside the list, while it shows at
     // rest; none when it hides until touched, or isn't there.
     private fun alphabetRoomPx(prefs: LauncherPrefs): Int {
-        val shown = prefs.drawerFastScroller && prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
-            !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
-        return if (shown) context.dp(ALPHABET_ROOM_DP) else 0
+        return context.dp(AlphabetLook.roomDp(prefs))
     }
 
     // Columns for the current window. Landscape has a grid of its own, as
@@ -3598,7 +3596,6 @@ class DrawerController(
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         // The letter column's room beside the list, and a percent as a share.
-        const val ALPHABET_ROOM_DP = 26
         const val PERCENT = 100f
         // The Bubble tab type's pill: fully round, 6dp inside the bar's
         // height at top and bottom.

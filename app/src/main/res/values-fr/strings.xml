@@ -469,7 +469,7 @@
     <string name="folder_window_radius">Rayon des coins de la fenêtre</string>
     <string name="drawer_bar_filled">Fond plein</string>
     <string name="drawer_search_bar">Barre de recherche du tiroir</string>
-    <string name="drawer_scrubber_color">Couleur du défilement rapide</string>
+    <string name="drawer_scrubber_color">Couleur</string>
     <string name="drawer_isolate_tabs">Isoler les onglets</string>
     <string name="drawer_isolate_tabs_summary">Empêcher le changement d’onglet lors d’un balayage latéral</string>
     <string name="drawer_tabs_loop">Boucler les onglets</string>
@@ -832,7 +832,6 @@
     <string name="settings_search_hint">Rechercher dans les paramètres</string>
     <string name="desktop_search_bar">Barre de recherche de l’écran d’accueil</string>
     <string name="search_bar_placement">Emplacement</string>
-    <string name="search_bar_none">Aucune</string>
     <string name="search_bar_above_dock">Au-dessus du dock</string>
     <string name="search_bar_below_dock">Sous le dock</string>
     <string name="search_bar_persistent">Toujours afficher en bas</string>

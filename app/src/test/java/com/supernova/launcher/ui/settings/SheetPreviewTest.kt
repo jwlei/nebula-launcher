@@ -2,7 +2,11 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerSearchShow
 import com.supernova.launcher.ui.SearchBarPlacement
+import com.supernova.launcher.ui.isShown
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.withShown
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -20,7 +24,7 @@ class SheetPreviewTest {
         val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.NONE)
         listOf(false, true).forEach { general ->
             assertEquals(
-                DockBgStyle.ROUNDED, SheetPreview.shownFor(prefs, PreviewKind.DOCK, general).dockBgStyle
+                DockBgStyle.ROUNDED, SheetPreview.shownFor(prefs, SurfaceId.DOCK, general).dockBgStyle
             )
         }
     }
@@ -28,7 +32,7 @@ class SheetPreviewTest {
     @Test
     fun aDockWithABackgroundIsLeftAsItIs() {
         val prefs = LauncherPrefs(dockBgStyle = DockBgStyle.SQUARE)
-        assertSame(prefs, SheetPreview.shownFor(prefs, PreviewKind.DOCK, general = true))
+        assertSame(prefs, SheetPreview.shownFor(prefs, SurfaceId.DOCK, general = true))
     }
 
     @Test
@@ -36,10 +40,22 @@ class SheetPreviewTest {
         val off = SearchBarPrefs.withDesktopBar(LauncherPrefs()) {
             it.copy(placement = SearchBarPlacement.NONE.name, wireframe = true)
         }
-        val shown = SheetPreview.shownFor(off, PreviewKind.SEARCH_BAR, general = true)
+        val shown = SheetPreview.shownFor(off, SurfaceId.SEARCH_BAR, general = true)
 
         assertNotEquals(SearchBarPlacement.NONE, placement(shown))
         assertEquals(false, SearchBarPrefs.desktopBar(shown).wireframe)
-        assertSame(off, SheetPreview.shownFor(off, PreviewKind.SEARCH_BAR, general = false))
+        assertSame(off, SheetPreview.shownFor(off, SurfaceId.SEARCH_BAR, general = false))
+    }
+
+    @Test
+    fun theDrawerBarsSheetShowsTheBarWhenTheDrawerHasNone() {
+        val off = SearchBarPrefs.withDrawerBar(LauncherPrefs(drawerSearchShow = DrawerSearchShow.INDEX)) {
+            it.withShown(false)
+        }
+        val shown = SheetPreview.shownFor(off, SurfaceId.DRAWER_SEARCH_BAR, general = false)
+
+        assertEquals(true, SearchBarPrefs.drawerBar(shown).isShown)
+        assertEquals(true, shown.drawerSearchShow.field)
+        assertSame(off, SheetPreview.shownFor(off, SurfaceId.DRAWER, general = false))
     }
 }

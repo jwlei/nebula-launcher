@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The Label group, a row in its card. Its switch shows or hides the
      labels; the rest of the row opens the group, whose own options (size,
-     font, shadow, single line) sit on a faint band across the card, in the
-     same rows and control column as everything around them. -->
+     font, shadow, single line) sit inside the coloured block it heads
+     (SettingsBlocks), indented under its name. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -28,7 +28,7 @@
             android:minHeight="64dp"
             android:orientation="horizontal"
             android:paddingVertical="@dimen/space_sm"
-            android:paddingStart="@dimen/space_md"
+            android:paddingStart="@dimen/space_ms"
             android:paddingEnd="@dimen/space_sm">
 
             <LinearLayout
@@ -86,6 +86,8 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingVertical="@dimen/space_xs"
+        android:paddingStart="@dimen/space_ms"
+        android:paddingEnd="0dp"
         android:visibility="gone">
 
         <LinearLayout

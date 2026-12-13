@@ -54,6 +54,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
             invalidate()
         }
 
+    // A settings preview's, with room for a few letters only: they keep the
+    // drawer's own size, the rest are left out, and the first stands out, as
+    // with the list at its top.
+    var cropped = false
+
     private val density = resources.displayMetrics.density
     // The strip along the edge that takes a touch, and the letters' centre
     // line in from the edge.
@@ -145,19 +150,21 @@ class AlphabetScrollerView @JvmOverloads constructor(
             paddingTop.toFloat(), (height - paddingBottom).toFloat(),
             resources.displayMetrics.heightPixels.toFloat(), look.heightFraction
         )
+    private val litAtRest: Int get() = if (cropped) 0 else current
     private val centreX: Float get() = if (onLeft) edgeInset else width - edgeInset
 
     override fun onDraw(canvas: Canvas) {
-        val count = letters.size
         val (top, bottom) = column
-        if (count == 0 || bottom <= top) return
+        if (letters.isEmpty() || bottom <= top) return
+        val whole = resources.displayMetrics.heightPixels * look.heightFraction
+        val count = if (cropped) AlphabetMath.fitting(bottom - top, whole, letters.size) else letters.size
         // Hidden at rest, the column comes in with the wave.
         val alpha = ((if (look.hideAtRest) swell else 1f) * OPAQUE).toInt()
         if (alpha == 0) return
         val step = (bottom - top) / count
         val size = minOf(maxTextSize, step * TEXT_OF_STEP)
         val toward = if (onLeft) 1f else -1f
-        val lit = if (touching) touched else current
+        val lit = if (touching) touched else litAtRest
         for (index in 0 until count) {
             val rise = swell * AlphabetMath.wave(index + HALF - finger)
             val paint = if (index == lit) highlightPaint else letterPaint
@@ -287,7 +294,16 @@ data class AlphabetLook(
     // The letter in a circle out beside the finger.
     val bubble: Boolean = false
 ) {
-    private companion object {
-        const val DEFAULT_HEIGHT = 0.6f
+    companion object {
+        private const val DEFAULT_HEIGHT = 0.6f
+        private const val ROOM_DP = 26
+
+        // The room the list leaves beside the letters, in dp: none while they
+        // hide until touched, or aren't there.
+        fun roomDp(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
+            val shown = prefs.drawerFastScroller && prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
+                !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
+            return if (shown) ROOM_DP else 0
+        }
     }
 }

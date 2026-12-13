@@ -16,14 +16,13 @@ import com.supernova.launcher.ui.dp
 // row and below its last. 24dp separates a card from the next group's label, or from the
 // card an Accordion heads; the label sits 8dp over its card (its own
 // padding); the Cards page's entries stand 12dp apart, and from the
-// card beside them. No line divides the rows. Each row draws its
+// card beside them. A faint hairline, short of both sides, stands between
+// two rows of the same card or block. Each row draws its
 // own slice of the card, so a card scrolled half off screen still draws
 // right.
-// Rows that only show while the row above them is on (SettingItem.nested),
-// and an open Advanced accordion's rows, sit on a tray (SettingsTray): a
-// tinted, rounded inset under that row, 8dp in from the card's sides, with
-// 8dp of card below it. A second level sits on a deeper
-// tray inside the first. The tray says whose rows they are.
+// A row others belong to (SettingItem.nested, an Advanced accordion's) heads
+// a coloured block they sit inside (SettingsBlocks), 8dp in from the card's
+// sides; a second level is a block inside the first.
 class SettingsGroupDecoration(context: Context, private val adapter: SettingsAdapter) :
     RecyclerView.ItemDecoration() {
 
@@ -33,15 +32,22 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             cardPaint.color = value
         }
 
-    // What the trays are tinted toward while there is no accent.
-    var trayFallbackColor: Int = 0
+    // What the blocks are tinted toward while there is no accent.
+    var blockFallbackColor: Int = 0
 
-    // The settings accent, which tints the trays toward it.
+    var dividerColor: Int
+        get() = dividerPaint.color
+        set(value) {
+            dividerPaint.color = value
+        }
+
+    // The settings accent, which tints the blocks toward it.
     var accentColor: Int = 0
 
-    // The tray at level (SettingsTray), for a row that draws its own.
-    fun trayColor(level: Int): Int =
-        SettingsTray.color(cardPaint.color, if (accentColor == 0) trayFallbackColor else accentColor, level)
+    private val tint: Int get() = if (accentColor == 0) blockFallbackColor else accentColor
+
+    // The colour inside an outermost block, for a row that draws its own.
+    val blockColor: Int get() = SettingsBlocks.body(cardPaint.color, tint, 1)
 
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
@@ -51,11 +57,14 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     // starts under its toolbar or its preview card.
     private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
     private val radius = context.dp(CORNER_DP).toFloat()
-    private val traySide = context.dp(SettingsTray.SIDE_DP)
-    private val trayGap = context.dp(SettingsTray.GAP_DP)
-    private val trayRadius = context.dp(SettingsTray.CORNER_DP).toFloat()
-    private val trayPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val density = context.dp(1f)
+    private val blockSide = context.dp(SettingsBlocks.SIDE_DP)
+    private val blockRadius = context.dp(SettingsBlocks.CORNER_DP).toFloat()
+    private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val cardPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val dividerPaint = Paint()
+    private val dividerSide = context.dp(DIVIDER_SIDE_DP).toFloat()
+    private val dividerHeight = context.dp(DIVIDER_DP).coerceAtLeast(1f)
     private val slice = RectF()
     private val path = Path()
     private val radii = FloatArray(RADII_SIZE)
@@ -63,13 +72,14 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     override fun getItemOffsets(outRect: Rect, view: View, parent: RecyclerView, state: RecyclerView.State) {
         val position = parent.getChildAdapterPosition(view)
         if (position == RecyclerView.NO_POSITION) return
-        val depth = adapter.trayDepth(position)
-        outRect.left = gutter + traySide * depth
-        outRect.right = gutter + traySide * depth
+        val side = gutter + blockSide * adapter.placeOf(position).blocks
+        outRect.left = side
+        outRect.right = side
         val firstGap = if (adapter.tiled) tiledFirstGap else groupGap
         if (adapter.isGroupCard(position)) {
-            if (adapter.startsCard(position)) outRect.top = inset + gapAbove(position, firstGap)
-            outRect.bottom = closingGap(position) + if (adapter.endsCard(position)) inset else 0
+            outRect.top = gapOver(position) +
+                if (adapter.startsCard(position)) inset + gapAbove(position, firstGap) else 0
+            outRect.bottom = gapUnder(position) + if (adapter.endsCard(position)) inset else 0
         } else {
             outRect.top = if (position == 0) firstGap else groupGap
         }
@@ -91,39 +101,39 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
             if (position == RecyclerView.NO_POSITION || !adapter.isGroupCard(position)) continue
             val first = adapter.startsCard(position)
             val last = adapter.endsCard(position)
-            val depth = adapter.trayDepth(position)
-            val top = child.top + child.translationY
-            val bottom = child.bottom + child.translationY + closingGap(position)
-            val side = (traySide * depth).toFloat()
+            val place = adapter.placeOf(position)
+            val top = child.top + child.translationY - gapOver(position)
+            val bottom = child.bottom + child.translationY + gapUnder(position)
+            val side = (blockSide * place.blocks).toFloat()
             slice.set(
                 child.left - side, if (first) top - inset else top,
                 child.right + side, if (last) bottom + inset else bottom
             )
             drawRounded(canvas, cardPaint, if (first) radius else 0f, if (last) radius else 0f)
-            drawTrays(canvas, child, position, depth)
+            for (level in 1..place.blocks) drawBlock(canvas, child, position, level)
+            if (!last && SettingsBlocks.divided(place, below(position))) drawDivider(canvas, child, position)
         }
     }
 
-    // Tray 1 is the outermost. Each one runs from the row under the row it
-    // belongs to down to its last row, rounded where it starts and ends,
-    // and reaches over the gaps the deeper trays leave as they close.
-    private fun drawTrays(canvas: Canvas, child: View, position: Int, depth: Int) {
-        if (depth == 0) return
-        val above = if (adapter.startsCard(position)) 0 else adapter.trayDepth(position - 1)
-        val below = depthBelow(position)
+    // The row's slice of the block at level: from its head down to its last
+    // row, rounded at both ends, reaching over the gaps the blocks inside it
+    // leave. The head's own slice is the stronger colour while there is
+    // something under it to open.
+    private fun drawBlock(canvas: Canvas, child: View, position: Int, level: Int) {
+        val place = adapter.placeOf(position)
+        val opens = SettingsBlocks.opens(place, above(position), level)
+        val closes = SettingsBlocks.closes(level, below(position))
+        val side = (blockSide * (place.blocks - level)).toFloat()
         val top = child.top + child.translationY
-        val bottom = child.bottom + child.translationY
-        for (level in 1..depth) {
-            val side = (traySide * (depth - level)).toFloat()
-            val closingDeeper = trayReach(depth, below, level) * trayGap
-            slice.set(child.left - side, top, child.right + side, bottom + closingDeeper)
-            trayPaint.color = trayColor(level)
-            drawRounded(
-                canvas, trayPaint,
-                if (above < level) trayRadius else 0f,
-                if (below < level) trayRadius else 0f
-            )
-        }
+        val reach = SettingsBlocks.reach(place, below(position), level) * density
+        slice.set(
+            child.left - side, if (opens) top else top - gapOver(position),
+            child.right + side, child.bottom + child.translationY + reach
+        )
+        val heads = level > place.tray && adapter.hasRowsUnder(position)
+        blockPaint.color =
+            if (heads) SettingsBlocks.head(cardColor, tint, level) else SettingsBlocks.body(cardColor, tint, level)
+        drawRounded(canvas, blockPaint, if (opens) blockRadius else 0f, if (closes) blockRadius else 0f)
     }
 
     private fun drawRounded(canvas: Canvas, paint: Paint, upper: Float, lower: Float) {
@@ -136,24 +146,40 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         canvas.drawPath(path, paint)
     }
 
-    private fun depthBelow(position: Int): Int =
-        if (adapter.endsCard(position)) 0 else adapter.trayDepth(position + 1)
+    // In a block it starts where the rows' text does.
+    private fun drawDivider(canvas: Canvas, child: View, position: Int) {
+        val bottom = child.bottom + child.translationY
+        val start = if (adapter.placeOf(position).tray == 0) {
+            dividerSide
+        } else {
+            adapter.textStart(position) * density
+        }
+        val mirrored = child.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        canvas.drawRect(
+            child.left + if (mirrored) dividerSide else start, bottom - dividerHeight,
+            child.right - if (mirrored) start else dividerSide, bottom, dividerPaint
+        )
+    }
 
-    // The card left under the row by the trays that end on it.
-    private fun closingGap(position: Int): Int =
-        traysClosing(adapter.trayDepth(position), depthBelow(position)) * trayGap
+    // The rows around one on its card, or nothing's place past its ends.
+    private fun above(position: Int) =
+        if (adapter.startsCard(position)) NOWHERE else adapter.placeOf(position - 1)
 
-    companion object {
-        // The trays that end on a row at depth, over one at depthBelow: each
-        // leaves a gap of card under it.
-        fun traysClosing(depth: Int, depthBelow: Int): Int = (depth - depthBelow).coerceAtLeast(0)
+    private fun below(position: Int) =
+        if (adapter.endsCard(position)) NOWHERE else adapter.placeOf(position + 1)
 
-        // How many of those gaps tray `level` reaches down over: the ones
-        // the trays inside it leave.
-        fun trayReach(depth: Int, depthBelow: Int, level: Int): Int =
-            (depth - maxOf(depthBelow, level)).coerceAtLeast(0)
+    private fun gapOver(position: Int): Int =
+        (SettingsBlocks.gapOver(adapter.placeOf(position), above(position)) * density).toInt()
+
+    private fun gapUnder(position: Int): Int =
+        (SettingsBlocks.gapUnder(adapter.placeOf(position), below(position)) * density).toInt()
+
+    private companion object {
+        private val NOWHERE = SettingsBlocks.Place(0)
 
         private const val INSET_DP = 4
+        private const val DIVIDER_SIDE_DP = 20
+        private const val DIVIDER_DP = 0.5f
         private const val GROUP_GAP_DP = 24
         private const val SEARCH_PADDING_DP = 8
         private const val CORNER_DP = 20

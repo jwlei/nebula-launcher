@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.backdrop
 
 import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
@@ -38,6 +39,14 @@ class BackdropDrawable(
             invalidateSelf()
         }
 
+    // The border that fades the surface away (SurfaceBorder); null for none.
+    var fade: EdgeFade? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+
     // The view this draws on, when its callback isn't it: a layer of a
     // LayerDrawable (the Style sheet's stage) calls back to the layer.
     var host: View? = null
@@ -50,6 +59,7 @@ class BackdropDrawable(
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
     private val area = RectF()
+    private val whole = RectF()
     private val screen = RectF()
     private val at = IntArray(2)
     private val corner = FloatArray(2)
@@ -59,6 +69,21 @@ class BackdropDrawable(
     private val screenToStage = Matrix()
 
     override fun draw(canvas: Canvas) {
+        val edges = fade ?: return drawSurface(canvas)
+        whole.set(bounds)
+        val layer = canvas.saveLayer(whole, null)
+        drawSurface(canvas)
+        edges.erase(canvas, whole, cornerRadii?.max() ?: cornerRadius)
+        canvas.restoreToCount(layer)
+    }
+
+    // A faded edge casts no shadow: it would draw the edge again.
+    override fun getOutline(outline: Outline) {
+        super.getOutline(outline)
+        if (fade != null) outline.alpha = 0f
+    }
+
+    private fun drawSurface(canvas: Canvas) {
         val view = host ?: callback as? View
         if (view != null) Backdrop.track(view)
         val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
