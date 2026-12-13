@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 11 December 2026. Applies to the Nebula launcher app
+Effective 13 December 2026. Applies to the Nebula launcher app
 (`com.jwlei.nebula`), as released at
 https://github.com/jwlei/nebula-launcher. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova); this policy covers
@@ -42,6 +42,10 @@ over the status and navigation bars. It is taken only while blur is on,
 when you ask for it in Settings, or when you tap the new-wallpaper notice.
 It is kept, shrunk, in Nebula's private app storage, used only to draw the
 blur, and never shared or sent anywhere.
+
+While blur is on for the long-press menu, Nebula also copies its own screen
+(your icons, widgets or drawer) as the menu opens, to blur what is behind
+it. That copy stays in memory, is never saved, and goes with the menu.
 
 ## What Nebula stores locally
 

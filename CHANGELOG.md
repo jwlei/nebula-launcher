@@ -10,6 +10,14 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.17 (2026-12-13, dev release)
+
+The long-press menu blurs what is really behind it.
+
+- The menu's blur includes the icons behind it, not only the wallpaper
+- A small arrow on the menu points at the icon it was opened from
+- Material You no longer leaves the drawer and dock navy on phones whose own palette misses a tone (OxygenOS)
+
 ### 0.3.5.16 (2026-12-13, dev release)
 
 Material You means Material You, everywhere you turn it on.

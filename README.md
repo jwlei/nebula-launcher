@@ -31,6 +31,8 @@ no tracking and no internet access.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
   search bars and feed cards, each at its own strength up to 32dp, kept
   up to date when the wallpaper changes (needs the accessibility service).
+  The long-press menu blurs the icons behind it too, and has a small arrow
+  to the one it was opened from.
 - **Every surface's look in one place.** Colors, opacity, blur and
   borders for each surface sit together on its own settings page, with a
   live preview on your wallpaper; the Theme tab holds the palette, light or

@@ -1,0 +1,5 @@
+The long-press menu blurs what is really behind it.
+
+- The menu's blur includes the icons behind it, not only the wallpaper
+- A small arrow on the menu points at the icon it was opened from
+- Material You no longer leaves the drawer and dock navy on phones whose own palette misses a tone (OxygenOS)
