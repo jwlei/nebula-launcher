@@ -691,9 +691,6 @@
     <string name="normalize_icon_size_summary">Zmniejsza duże ikony zgodnie z wytycznymi Material</string>
     <string name="drawer_pull_to_search">Przeciągnij, aby wyszukać</string>
     <string name="index_button_side">Położenie</string>
-    <string name="drawer_search_show">Pokaż</string>
-    <string name="drawer_search_show_bar">Pasek wyszukiwania</string>
-    <string name="drawer_search_show_both">Pasek wyszukiwania i wyszukiwanie po indeksie</string>
     <string name="pull_search_type">Szukaj, pisząc</string>
     <string name="folder_prioritize_first">Priorytet dla pierwszej ikony</string>
     <string name="folder_prioritize_first_summary">Pierwsza aplikacja na ikonie folderu jest duża, a pozostałe są małe</string>

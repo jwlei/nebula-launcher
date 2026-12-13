@@ -5633,8 +5633,7 @@ class LauncherActivity :
     private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean {
         val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
         val drawerTypable = !drawerBar.globalOnTap &&
-            com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(drawerBar) !=
-            com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN
+            com.supernova.launcher.ui.DrawerSearchRow.hasField(prefs)
         return prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW || !drawerTypable
     }
 

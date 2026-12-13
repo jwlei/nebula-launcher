@@ -691,9 +691,6 @@
     <string name="normalize_icon_size_summary">Уменьшать крупные иконки по рекомендациям Material</string>
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
     <string name="index_button_side">Расположение</string>
-    <string name="drawer_search_show">Показывать</string>
-    <string name="drawer_search_show_bar">Строка поиска</string>
-    <string name="drawer_search_show_both">Строка поиска и поиск по алфавиту</string>
     <string name="pull_search_type">Поиск вводом текста</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
     <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>

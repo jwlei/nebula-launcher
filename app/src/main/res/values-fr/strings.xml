@@ -674,9 +674,6 @@
     <string name="normalize_icon_size_summary">Réduire les grandes icônes pour suivre les recommandations Material</string>
     <string name="drawer_pull_to_search">Tirer pour rechercher</string>
     <string name="index_button_side">Position</string>
-    <string name="drawer_search_show">Afficher</string>
-    <string name="drawer_search_show_bar">Barre de recherche</string>
-    <string name="drawer_search_show_both">Barre de recherche et recherche par index</string>
     <string name="pull_search_type">Rechercher en tapant</string>
     <string name="folder_prioritize_first">Prioriser la première icône</string>
     <string name="folder_prioritize_first_summary">La première appli en grand dans l’icône du dossier, les autres en petit</string>

@@ -317,13 +317,6 @@ object EnumLabels {
     }
 
     @StringRes
-    fun of(show: com.supernova.launcher.ui.DrawerSearchShow): Int = when (show) {
-        com.supernova.launcher.ui.DrawerSearchShow.BAR -> R.string.drawer_search_show_bar
-        com.supernova.launcher.ui.DrawerSearchShow.INDEX -> R.string.action_index_search
-        com.supernova.launcher.ui.DrawerSearchShow.BOTH -> R.string.drawer_search_show_both
-    }
-
-    @StringRes
     fun of(category: SmartCategory): Int = when (category) {
         SmartCategory.GAMES -> R.string.category_games
         SmartCategory.ENTERTAINMENT -> R.string.category_entertainment

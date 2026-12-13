@@ -37,6 +37,7 @@ import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderScroll
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DrawerBarPlacement
+import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.DrawerSearchBarConfig
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
@@ -460,6 +461,10 @@ object SettingsCatalogue {
                 DrawerBarPlacement.BOTTOM -> R.string.tab_bar_bottom
                 DrawerBarPlacement.HIDDEN -> R.string.mode_off
             }
+        }
+        val drawerBarSummary = { prefs: LauncherPrefs ->
+            val place = SearchBarPrefs.drawerBar(prefs).place
+            drawerBarLabel(if (DrawerSearchRow.hasField(prefs)) place else DrawerBarPlacement.HIDDEN)
         }
         val drawerBarPlacement = { title: Int ->
             rows.choice(
@@ -983,9 +988,7 @@ object SettingsCatalogue {
                         }
                     }
                 ).blockedWhen {
-                    R.string.needs_drawer_search_bar.takeUnless { _ ->
-                        SearchBarConfig.decode(it.searchBarConfig).drawer.enabled
-                    }
+                    R.string.needs_drawer_search_bar.takeUnless { _ -> DrawerSearchRow.hasField(it) }
                 },
                 // Open App Drawer options, live only while a swipe opens the
                 // drawer (and, for the arrow, a dock to draw it on).
@@ -1025,7 +1028,7 @@ object SettingsCatalogue {
                     )
                 },
                 barPageLink(R.string.drawer_search_bar) {
-                    drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
+                    drawerBarSummary(it)
                 },
                 SearchRows.indexLink(context, actions),
                 // The icons, their room, and their labels.
@@ -1416,7 +1419,7 @@ object SettingsCatalogue {
                     EnumLabels.of(SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement))
                 },
                 barPageLink(R.string.drawer_search_bar) {
-                    drawerBarLabel(DrawerBarPlacement.fromConfig(SearchBarPrefs.drawerBar(it)))
+                    drawerBarSummary(it)
                 },
                 SearchRows.indexLink(context, actions)
             )
@@ -1431,10 +1434,10 @@ object SettingsCatalogue {
             R.string.desktop_search_bar,
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH_BAR),
-                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR),
                 SearchRows.shown({ SearchBarPrefs.desktopBar(it).isShown }) { on ->
                     rows.editDesktopBar { it.withShown(on) }
                 },
+                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR),
                 desktopBarPlacement(R.string.search_bar_placement).waitsOnDesktopBar(),
                 SearchRows.web(viewModel),
                 SettingItem.Header(R.string.group_appearance),
@@ -1483,22 +1486,9 @@ object SettingsCatalogue {
             listOf(
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
+                SearchRows.drawerBar(viewModel),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
-                SearchRows.shown({ SearchBarPrefs.drawerBar(it).isShown }) { on ->
-                    rows.editDrawerBar { it.withShown(on) }
-                },
                 drawerBarPlacement(R.string.search_bar_placement).waitsOnDrawerField(),
-                // The row holds the field, the Search by index button, or both.
-                rows.choice(
-                    R.string.drawer_search_show, com.supernova.launcher.ui.DrawerSearchShow.entries,
-                    { it.drawerSearchShow }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerSearchShow, it) }.waitsOnDrawerField(),
-                // Nebula: the Search by index button's side of the row.
-                rows.choice(
-                    R.string.index_button_side, INDEX_SIDES,
-                    { it.drawerIndexButton.side },
-                    { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerIndexButton, it) }.hiddenWhen(indexHidden).waitsOnDrawerField(),
                 SearchRows.web(viewModel),
                 SettingItem.Toggle(
                     R.string.drawer_search_global,
@@ -1542,12 +1532,22 @@ object SettingsCatalogue {
             ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
         ),
         // Nebula: Search by index's own page, opened from the App drawer and
-        // Search pages: the panel however it opens (the search row's button,
-        // a gesture, pull to search).
+        // Search pages: its button in the drawer, and the panel however it
+        // opens (that button, a gesture, pull to search), so how the panel
+        // looks doesn't wait on the button's switch.
         SettingsSection(
             R.string.action_index_search,
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
+                SearchRows.index(viewModel),
+                // The end of the drawer it is at, with the search bar if that
+                // is there too, and its side of the row.
+                drawerBarPlacement(R.string.index_row_placement).waitsOnIndex(),
+                rows.choice(
+                    R.string.index_button_side, INDEX_SIDES,
+                    { it.drawerIndexButton.side },
+                    { EnumLabels.of(it) }
+                ) { viewModel.set(Pref.drawerIndexButton, it) }.waitsOnIndex(),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
@@ -2713,11 +2713,6 @@ private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch?, Int> =
 // into the search row).
 private val INDEX_SIDES = listOf(DrawerIndexButton.START, DrawerIndexButton.END)
 
-// Its side only matters while the row shows the button.
-private val indexHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-    dependsOn(R.string.drawer_search_show, !prefs.drawerSearchShow.index)
-}
-
 // Nebula: the letter column's own rows, there only with that style.
 private val alphabetHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
     dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
@@ -2730,7 +2725,7 @@ private val alphabetHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs -
 
 // A bar's own rows grey out while it is off, and a tap on one leads to its
 // switch (#323).
-private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !SearchBarPrefs.drawerFieldShown(it) }
+private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !DrawerSearchRow.hasField(it) }
 private val desktopBarOff: (LauncherPrefs) -> Boolean = { !SearchBarPrefs.desktopBar(it).isShown }
 
 // The page's even row spacing (#347), under its labels: it only does
@@ -2806,10 +2801,6 @@ internal object SearchBarPrefs {
 
     fun drawerBar(prefs: LauncherPrefs): DrawerSearchBarConfig =
         SearchBarConfig.decode(prefs.searchBarConfig).drawer
-
-    // Whether the drawer has a field at all (its placement isn't Hidden).
-    fun drawerFieldShown(prefs: LauncherPrefs): Boolean =
-        DrawerBarPlacement.fromConfig(drawerBar(prefs)) != DrawerBarPlacement.HIDDEN
 
     fun withDrawerBar(
         prefs: LauncherPrefs,

@@ -640,9 +640,6 @@
     <string name="normalize_icon_size_summary">缩小偏大的图标，使其符合 Material 规范</string>
     <string name="drawer_pull_to_search">在列表末尾上拉以搜索</string>
     <string name="index_button_side">位置</string>
-    <string name="drawer_search_show">显示</string>
-    <string name="drawer_search_show_bar">搜索栏</string>
-    <string name="drawer_search_show_both">搜索栏和索引搜索</string>
     <string name="pull_search_type">输入搜索</string>
     <string name="folder_prioritize_first">突出第一个图标</string>
     <string name="folder_prioritize_first_summary">在文件夹图标中，第一个应用显示得较大，其余较小</string>

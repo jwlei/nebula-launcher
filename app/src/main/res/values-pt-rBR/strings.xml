@@ -674,9 +674,6 @@
     <string name="normalize_icon_size_summary">Reduz ícones grandes para seguir as diretrizes do Material Design</string>
     <string name="drawer_pull_to_search">Puxar para pesquisar</string>
     <string name="index_button_side">Posição</string>
-    <string name="drawer_search_show">Mostrar</string>
-    <string name="drawer_search_show_bar">Barra de pesquisa</string>
-    <string name="drawer_search_show_both">Barra de pesquisa e pesquisa por índice</string>
     <string name="pull_search_type">Pesquisar digitando</string>
     <string name="folder_prioritize_first">Destacar o primeiro ícone</string>
     <string name="folder_prioritize_first_summary">No ícone da pasta, o primeiro app fica grande, e os outros, pequenos</string>

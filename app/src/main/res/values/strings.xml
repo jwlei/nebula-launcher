@@ -582,12 +582,9 @@
     <string name="drawer_tab_align">Tab alignment</string>
     <string name="tab_align_start">Left</string>
     <string name="tab_align_center">Center</string>
-    <string name="index_button_start">Left of the search bar</string>
-    <string name="index_button_end">Right of the search bar</string>
+    <string name="index_button_start">Left</string>
+    <string name="index_button_end">Right</string>
     <string name="index_button_side">Index button placement</string>
-    <string name="drawer_search_show">Search row holds</string>
-    <string name="drawer_search_show_bar">Search bar</string>
-    <string name="drawer_search_show_both">Search bar and Search by index</string>
     <string name="pull_search_type">Search by typing</string>
     <string name="group_keep_in_main">Keep apps in main app tab</string>
     <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>

@@ -674,9 +674,6 @@
     <string name="normalize_icon_size_summary">Riduce le icone grandi secondo le linee guida Material</string>
     <string name="drawer_pull_to_search">Trascina oltre la fine per cercare</string>
     <string name="index_button_side">Posizione</string>
-    <string name="drawer_search_show">Mostra</string>
-    <string name="drawer_search_show_bar">Barra di ricerca</string>
-    <string name="drawer_search_show_both">Barra di ricerca e ricerca per indice</string>
     <string name="pull_search_type">Cerca digitando</string>
     <string name="folder_prioritize_first">Metti in evidenza la prima icona</string>
     <string name="folder_prioritize_first_summary">Nell’icona della cartella, la prima app è grande e le altre piccole</string>

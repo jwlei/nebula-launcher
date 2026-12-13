@@ -79,8 +79,11 @@
     <string name="search_web">Web search</string>
     <string name="search_web_summary">Off, every search finds only what is on this phone</string>
     <!-- First on each search bar's page: the bar on or off. -->
-    <string name="search_bar_shown">Show search bar</string>
-    <!-- Search by index's page. -->
+    <string name="search_bar_shown">Enable search bar</string>
+    <!-- Search by index's page: first its switch, then where its button is. -->
+    <string name="index_shown">Enable Search by index</string>
+    <string name="index_shown_summary">Its button in the app drawer. Off, a gesture or Pull to search set to it still opens it.</string>
+    <string name="index_row_placement">Placement, shared with the search bar</string>
     <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>

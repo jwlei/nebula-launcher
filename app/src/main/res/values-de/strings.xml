@@ -657,9 +657,6 @@
     <string name="normalize_icon_size_summary">Verkleinert große Icons gemäß den Material-Richtlinien</string>
     <string name="drawer_pull_to_search">Am Listenende zum Suchen ziehen</string>
     <string name="index_button_side">Platzierung</string>
-    <string name="drawer_search_show">Anzeigen</string>
-    <string name="drawer_search_show_bar">Suchleiste</string>
-    <string name="drawer_search_show_both">Suchleiste und Suche nach Index</string>
     <string name="pull_search_type">Suche durch Tippen</string>
     <string name="folder_prioritize_first">Erstes Icon hervorheben</string>
     <string name="folder_prioritize_first_summary">Die erste App groß im Ordner-Icon, die übrigen klein</string>
