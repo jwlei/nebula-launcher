@@ -23,7 +23,11 @@ no tracking and no internet access.
   icon, a button in the drawer's search row (beside the bar or in its
   place), pulling past the end of the drawer, or the long press on
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
-  columns and rows for a panel that keeps one height.
+  columns and rows for a panel that keeps one height. The panel and its
+  buttons can each have their own colors and blur.
+- **Room where you want it.** The dock's padding over and under its icons
+  and its side and bottom margins are set apart, and Search by index and
+  the home search bar have margins of their own.
 - **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
   search bars and feed cards, each at its own strength up to 32dp, kept
   up to date when the wallpaper changes (needs the accessibility service).
@@ -33,7 +37,7 @@ no tracking and no internet access.
   dark and the accent, and leads to each surface. Pin a page's preview to
   keep it in view while you scroll.
 - **General styles.** Panels (dock and drawer), windows and menus (folders,
-  popup menu, feed cards) and search bars each have a general style in
+  popup menu, feed cards, index buttons) and search bars each have a general style in
   Theme, previewed on your wallpaper with a panel under a search bar and a
   menu (tap one to edit it); a surface follows its kind's until you turn
   on Override theme on its page.
@@ -42,7 +46,8 @@ no tracking and no internet access.
   any colour, on a saturation square with hue and opacity bars and a hex
   field to copy and paste. It is a full page, with the surface you are
   colouring as its sample. Every colour but the accent has an opacity, and
-  Revert takes a sheet back to the colour it opened on. The accent
+  Revert takes a sheet back to the colour it opened on. Copy from takes
+  another surface's colours, opacity and blur. The accent
   can be any colour, or follow the system's.
 - **Settings you can undo.** Long-press a changed setting to put it back to
   its default, or reset a whole page from its menu, with Undo; sliders mark

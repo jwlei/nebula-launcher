@@ -10,6 +10,17 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.15 (2026-12-13, dev release)
+
+Padding, margins and colors you set one by one, and softer fades.
+
+- Search by index: its own colors, blur, border and letter buttons
+- Copy from: take another surface's colors, opacity and blur
+- Dock padding top and bottom, margins side and bottom; margins for Search by index and the home search bar
+- Settings that need Override theme stay in view, greyed
+- Wider, softer faded borders, and Extra thick
+- Blur behind the navigation bar shows the real wallpaper
+
 ### 0.3.5.14 (2026-12-13, dev release)
 
 Calmer Settings: color now only means "this is open".
