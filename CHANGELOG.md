@@ -10,6 +10,15 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.11 (2026-12-13, dev release)
+
+Blur that follows your finger.
+
+- Blur changes with every percent and shows as you drag
+- Blur set to Off is off, on every surface that follows a Theme style and in the app drawer
+- Blur sliders reach 100%
+- Revert in a color picker puts the blur back too
+
 ### 0.3.5.10 (2026-12-12, dev release)
 
 Material You on every surface, and previews that keep up.
