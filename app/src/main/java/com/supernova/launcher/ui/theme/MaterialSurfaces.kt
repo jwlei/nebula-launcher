@@ -3,11 +3,13 @@ package com.supernova.launcher.ui.theme
 import com.supernova.launcher.data.LauncherPrefs
 import kotlinx.serialization.Serializable
 
-// Nebula: Material You for every surface that follows Theme, as one switch
-// (StyleConfig.material): Material 3's tones of the Color palette for each
-// kind of surface, light or dark as the launcher is, and for the Clock and
-// Calendar widgets. It only fills in what nothing was picked for, so a
-// colour picked for a kind, and a surface with a style of its own, stay.
+// Nebula: Material You on the launcher, as one switch (StyleConfig.material):
+// Material 3's tones of the Color palette for each kind of surface, light or
+// dark as the launcher is, for the accent, and for the Clock and Calendar
+// widgets. It wins over every colour picked: those stay stored, unread, and
+// are back once it is off. Opacity, blur and borders are no colours, and
+// stay. Settings has a switch of its own (SettingsColors.SYSTEM), which wins
+// over the Settings style the same way.
 object MaterialSurfaces {
 
     // Each kind's plate by day and by night: the dock and drawer lowest,
@@ -29,39 +31,78 @@ object MaterialSurfaces {
     // the plate, so it is left to the surface's own default.
     private const val INK_MIN_ALPHA = 0.5f
 
-    // What each surface is drawn with, Material You's tones filled in
-    // for those that follow Theme.
+    fun on(prefs: LauncherPrefs): Boolean = StyleConfig.decode(prefs.styleConfig).material
+
+    fun inSettings(prefs: LauncherPrefs): Boolean = prefs.settingsColors == SettingsColors.SYSTEM
+
+    // What each surface is drawn with: its own style or the one it follows,
+    // in Material's tones while that is on.
     fun drawn(config: StyleConfig, prefs: LauncherPrefs, night: Boolean): Map<SurfaceId, SurfaceStyle> =
         SurfaceId.entries.associateWith { id ->
             val style = config.effective(id)
-            val group = SurfaceGroup.of(id)
-            if (!config.material || group == null || config.isOwn(id)) {
-                style
-            } else {
-                val alpha = style.alpha ?: when (id) {
-                    SurfaceId.DOCK -> prefs.dockBgOpacity
-                    SurfaceId.DRAWER -> prefs.drawerBgOpacity
-                    else -> 1f
-                }
-                fill(style, group, night, alpha)
+            // Search by index is no kind's own: it dresses as the drawer it
+            // follows.
+            val group = SurfaceGroup.of(id.follows ?: id)
+            when {
+                id == SurfaceId.SETTINGS -> settingsStyle(config, prefs)
+                !config.material || group == null -> style
+                else -> dress(style, group, night, style.alpha ?: pageAlpha(id, config, prefs))
             }
         }
 
-    // style with Material's tones where it picks none. A picked background
-    // keeps the text worked out for it. alpha: how solid it is drawn.
-    fun fill(style: SurfaceStyle, group: SurfaceGroup, night: Boolean, alpha: Float): SurfaceStyle {
-        val accent = style.accent.or(ColorSpec(PaletteRole.PRIMARY, if (night) NIGHT_ACCENT else DAY_ACCENT))
-        if (!style.surface.isDefault) return style.copy(accent = accent)
+    // The Settings style, none while Settings is in Material You.
+    fun settingsStyle(config: StyleConfig, prefs: LauncherPrefs): SurfaceStyle =
+        if (inSettings(prefs)) SurfaceStyle() else config.styleFor(SurfaceId.SETTINGS)
+
+    // The opacity of a surface whose style sets none: its page's, and for
+    // Search by index the drawer's as drawn.
+    private fun pageAlpha(id: SurfaceId, config: StyleConfig, prefs: LauncherPrefs): Float = when (id) {
+        SurfaceId.DOCK -> prefs.dockBgOpacity
+        SurfaceId.DRAWER -> prefs.drawerBgOpacity
+        SurfaceId.INDEX -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
+        else -> 1f
+    }
+
+    // style in Material's tones, whatever colours it picks. alpha: how solid
+    // it is drawn.
+    fun dress(style: SurfaceStyle, group: SurfaceGroup, night: Boolean, alpha: Float): SurfaceStyle {
         val plate = PLATES.getValue(group)
         val ink = ColorSpec(PaletteRole.NEUTRAL, if (night) NIGHT_INK else DAY_INK)
         return style.copy(
             surface = ColorSpec(plate.role, if (night) plate.night else plate.day),
-            text = if (alpha < INK_MIN_ALPHA) style.text else style.text.or(ink),
-            accent = accent
+            text = if (alpha < INK_MIN_ALPHA) ColorSpec() else ink,
+            accent = ColorSpec(PaletteRole.PRIMARY, if (night) NIGHT_ACCENT else DAY_ACCENT),
+            textAlpha = null,
+            accentAlpha = null,
+            borderColor = null
         )
     }
 
-    private fun ColorSpec.or(other: ColorSpec): ColorSpec = if (isDefault) other else this
+    // The accent the launcher wears: the one picked, or while Material You is
+    // on the phone's, or the Custom palette's colour. custom is the colour
+    // for AccentColor.CUSTOM.
+    data class Accent(val accent: AccentColor, val custom: String) {
+        // The Custom colour, opaque; null for the others, and for a Custom
+        // with none stored, which reads as its default.
+        val color: Int? get() = if (accent == AccentColor.CUSTOM) HexColor.parse(custom)?.or(OPAQUE) else null
+    }
+
+    private const val OPAQUE = 0xFF000000.toInt()
+
+    fun accent(prefs: LauncherPrefs, systemOffered: Boolean = AccentColor.SYSTEM in AccentColor.offered()): Accent {
+        val seeded = prefs.paletteSource == PaletteSourceMode.CUSTOM && HexColor.parse(prefs.paletteSeed) != null
+        return when {
+            !on(prefs) -> Accent(prefs.accentColor, prefs.accentCustom)
+            seeded -> Accent(AccentColor.CUSTOM, prefs.paletteSeed)
+            systemOffered -> Accent(AccentColor.SYSTEM, "")
+            else -> Accent(prefs.accentColor, prefs.accentCustom)
+        }
+    }
+
+    // Whether a folder's icon takes the folder window's colour: as set, and
+    // in place of a colour picked for it while Material You is on.
+    fun folderIconMatches(prefs: LauncherPrefs): Boolean =
+        prefs.folderMatchWindowColor || (prefs.folderPlateColor.isNotEmpty() && on(prefs))
 
     // Nebula's widgets: a panel as the menus', and light text for what
     // stands straight on the wallpaper, in either mode.

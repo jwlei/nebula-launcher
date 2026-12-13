@@ -71,6 +71,15 @@ class ColorPickerPanel(
             render()
         }
 
+    // Nebula: only the opacity to set: something else has the colour
+    // (Material You).
+    var colorsLocked = false
+        set(value) {
+            field = value
+            binding.colorCustom.isVisible = !value
+            binding.colorPalettePage.isVisible = !value
+        }
+
     // Which swatch shows as picked.
     var isSelected: (ColorSpec) -> Boolean
         get() = swatches.isSelected
@@ -149,7 +158,7 @@ class ColorPickerPanel(
     // while the picker shows, and says where a tap goes.
     private fun showTab(palette: Boolean) {
         binding.colorPickerPage.isVisible = !palette
-        binding.colorPalettePage.isVisible = palette
+        binding.colorPalettePage.isVisible = palette && !colorsLocked
         binding.colorCustom.isActivated = !palette
         binding.colorCustom.alpha = if (palette) BUTTON_IDLE_ALPHA else 1f
         binding.colorCustom.contentDescription =

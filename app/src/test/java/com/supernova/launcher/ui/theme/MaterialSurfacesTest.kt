@@ -1,49 +1,121 @@
 package com.supernova.launcher.ui.theme
 
+import com.supernova.launcher.data.LauncherPrefs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-// Material You surfaces (StyleConfig.material) fill in what a general style
-// leaves unpicked, and nothing else.
+// Material You (StyleConfig.material) wins over every colour picked, and
+// leaves what is no colour alone.
 class MaterialSurfacesTest {
 
     private val red = ColorSpec(fixed = "#FFFF0000")
+    private val picked = SurfaceStyle(
+        surface = red, text = red, accent = red, alpha = 0.7f, blur = 40,
+        borderWidth = 2, borderColor = "#FFFF0000", textAlpha = 0.5f
+    )
 
-    private fun fill(style: SurfaceStyle, night: Boolean = true, alpha: Float = 1f) =
-        MaterialSurfaces.fill(style, SurfaceGroup.PANELS, night, alpha)
+    private fun dress(style: SurfaceStyle, night: Boolean = true, alpha: Float = 1f) =
+        MaterialSurfaces.dress(style, SurfaceGroup.PANELS, night, alpha)
+
+    private fun prefs(config: StyleConfig) = LauncherPrefs(styleConfig = config.encode())
 
     @Test
-    fun anUnpickedStyleTakesMaterialsTonesForItsMode() {
-        val night = fill(SurfaceStyle())
-        val day = fill(SurfaceStyle(), night = false)
-
-        listOf(night, day).forEach {
-            assertTrue(!it.surface.isDefault && !it.text.isDefault && !it.accent.isDefault)
-        }
-        assertNotEquals(night.surface, day.surface)
+    fun aStyleTakesMaterialsTonesForItsMode() {
+        assertNotEquals(dress(SurfaceStyle()).surface, dress(SurfaceStyle(), night = false).surface)
     }
 
     @Test
-    fun aPickedBackgroundStaysWithTheTextWorkedOutForIt() {
-        val filled = fill(SurfaceStyle(surface = red))
+    fun pickedColoursGiveWayAndTheRestStays() {
+        val dressed = dress(picked)
+        val plain = dress(SurfaceStyle())
 
-        assertEquals(red, filled.surface)
-        assertTrue(filled.text.isDefault)
-    }
-
-    @Test
-    fun pickedTextAccentAndOpacityStay() {
-        val picked = SurfaceStyle(text = red, accent = red, alpha = 0.7f, blur = 40)
-        val filled = fill(picked, alpha = 0.7f)
-
-        assertEquals(picked, filled.copy(surface = ColorSpec()))
+        assertEquals(plain.copy(alpha = 0.7f, blur = 40, borderWidth = 2), dressed)
     }
 
     @Test
     fun aSeeThroughSurfaceKeepsItsOwnText() {
-        assertTrue(fill(SurfaceStyle(), alpha = 0.3f).text.isDefault)
+        assertTrue(dress(picked, alpha = 0.3f).text.isDefault)
+    }
+
+    @Test
+    fun everySurfaceOfAKindIsDressedItsOwnStyleOrNot() {
+        val config = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to picked, SurfaceId.INDEX to picked), material = true)
+        val drawn = MaterialSurfaces.drawn(config, prefs(config), night = true)
+        val kinds = SurfaceGroup.entries.flatMap { it.surfaces } + SurfaceId.INDEX
+
+        kinds.forEach { assertTrue(drawn.getValue(it).surface.role != null, "$it") }
+    }
+
+    @Test
+    fun opacityAndBlurSetWhileItIsOnAreDrawn() {
+        val see = SurfaceStyle(alpha = 0.6f, blur = 80)
+        val config = StyleConfig(
+            surfaces = mapOf(SurfaceId.FOLDER to see), general = mapOf(SurfaceGroup.BARS to see),
+            own = setOf(SurfaceId.FOLDER), material = true
+        )
+        val drawn = MaterialSurfaces.drawn(config, prefs(config), night = true)
+
+        listOf(SurfaceId.FOLDER, SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR).forEach {
+            assertEquals(0.6f, drawn.getValue(it).alpha, "$it")
+            assertEquals(80, drawn.getValue(it).blur, "$it")
+        }
+    }
+
+    @Test
+    fun searchByIndexReadsItsTextOnTheDrawersOpacity() {
+        val config = StyleConfig(
+            surfaces = mapOf(SurfaceId.INDEX to SurfaceStyle(surface = red)),
+            general = mapOf(SurfaceGroup.PANELS to SurfaceStyle(alpha = 0.2f)), own = setOf(SurfaceId.INDEX),
+            material = true
+        )
+
+        val drawn = MaterialSurfaces.drawn(config, prefs(config), night = true)
+
+        assertTrue(drawn.getValue(SurfaceId.INDEX).text.isDefault)
+    }
+
+    @Test
+    fun switchedOffThePickedColoursAreBack() {
+        val config = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to picked), material = true)
+        val off = config.copy(material = false)
+
+        assertEquals(picked, MaterialSurfaces.drawn(off, prefs(off), night = true).getValue(SurfaceId.DOCK))
+    }
+
+    @Test
+    fun theHomeScreensTintAndSettingsAreNotTheLaunchersSwitch() {
+        val config = StyleConfig(
+            surfaces = mapOf(SurfaceId.HOME to picked, SurfaceId.SETTINGS to picked), material = true
+        )
+        val drawn = MaterialSurfaces.drawn(config, prefs(config), night = true)
+
+        assertEquals(picked, drawn.getValue(SurfaceId.HOME))
+        assertEquals(picked, drawn.getValue(SurfaceId.SETTINGS))
+    }
+
+    @Test
+    fun settingsInMaterialYouDropsItsOwnStyle() {
+        val config = StyleConfig(surfaces = mapOf(SurfaceId.SETTINGS to picked))
+        val prefs = prefs(config).copy(settingsColors = SettingsColors.SYSTEM)
+
+        assertTrue(MaterialSurfaces.drawn(config, prefs, night = true).getValue(SurfaceId.SETTINGS).isEmpty())
+    }
+
+    @Test
+    fun theAccentFollowsThePhoneOrTheCustomPalette() {
+        val own = LauncherPrefs(accentColor = AccentColor.RED)
+        val on = own.copy(styleConfig = StyleConfig(material = true).encode())
+        val seeded = on.copy(paletteSource = PaletteSourceMode.CUSTOM, paletteSeed = "#336699")
+
+        assertEquals(AccentColor.RED, MaterialSurfaces.accent(own, systemOffered = true).accent)
+        assertEquals(AccentColor.SYSTEM, MaterialSurfaces.accent(on, systemOffered = true).accent)
+        assertEquals(AccentColor.RED, MaterialSurfaces.accent(on, systemOffered = false).accent)
+        assertEquals(
+            MaterialSurfaces.Accent(AccentColor.CUSTOM, "#336699"),
+            MaterialSurfaces.accent(seeded, systemOffered = true)
+        )
     }
 
     @Test

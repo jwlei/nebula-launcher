@@ -40,11 +40,10 @@
     <!-- The dark mode schedule, as one sheet. -->
     <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
     <string name="border_thickness">Thickness</string>
-    <string name="settings_scheme">Settings theme</string>
+    <string name="settings_scheme">Light or dark</string>
     <string name="settings_scheme_launcher">Same as the launcher</string>
-    <string name="settings_colors">Settings colors</string>
+    <string name="settings_colors">Page color</string>
     <string name="settings_colors_material">Material You</string>
-    <string name="settings_colors_follow">Follow Material You</string>
     <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
@@ -58,9 +57,22 @@
     <string name="preview_unpin">Let the preview fold away on scroll</string>
     <!-- The toolbar button that brings a folded preview back. -->
     <string name="preview_show">Show the preview</string>
-    <!-- Theme: Material You on every surface that follows it. -->
-    <string name="material_surfaces">Material You surfaces</string>
-    <string name="material_surfaces_summary">Panels, menus, search bars and the Clock and Calendar widgets take tones of the color palette. Colors you picked stay.</string>
+    <!-- The Theme page: Material You on the launcher; the same name for Settings, on its look page. -->
+    <string name="material_surfaces">Material You</string>
+    <string name="material_surfaces_summary">Panels, menus, search bars, borders, the accent and Nebula\'s widgets take Material You colors. Opacity and blur stay yours to set, and colors you picked are kept for when this is off.</string>
+    <!-- Under a surface's Colors row, in its color sheet and under a border's color while Material You is on. -->
+    <string name="material_colors_row">Colors from Material You. Set opacity and blur here.</string>
+    <string name="material_sheet_note">Material You sets the colors; opacity and blur are yours to set here. To pick colors, turn it off at the top of the Theme page.</string>
+    <string name="material_sets_color">Material You sets this</string>
+    <!-- %1$s: the palette's source, as System. -->
+    <string name="palette_use">%1$s: the tones Material You and themed icons use</string>
+    <!-- Settings' own look, a page opened from the Theme page. -->
+    <string name="settings_look">Settings look</string>
+    <!-- %1$s: light or dark, as Same as the launcher. -->
+    <string name="settings_look_material">%1$s, Material You</string>
+    <string name="settings_material_summary">The phone\'s Material You colors, in place of those below. Yours are kept for when this is off.</string>
+    <string name="settings_own_colors">Background, text and accent</string>
+    <string name="settings_background_covers">The background picked below covers this</string>
     <!-- Search and both search bars' pages: web results in search at all. -->
     <string name="search_web">Web search</string>
     <string name="search_web_summary">Off, every search finds only what is on this phone</string>

@@ -6,6 +6,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -27,8 +28,14 @@ object SurfaceRows {
     ): SettingItem = SettingItem.StyleTarget(
         title, surface, { actions.openStylePicker(surface) },
         subtitle = { prefs ->
-            context.getString(R.string.surface_own_needed, context.getString(ownTitle(surface)))
-                .takeIf { !isOwn(prefs, surface) }
+            when {
+                !isOwn(prefs, surface) ->
+                    context.getString(R.string.surface_own_needed, context.getString(ownTitle(surface)))
+                // The home screen's tint is no kind's, and keeps its colour.
+                MaterialSurfaces.on(prefs) && surface != SurfaceId.HOME ->
+                    context.getString(R.string.material_colors_row)
+                else -> null
+            }
         }
     ).ownOnly(surface)
 
@@ -61,8 +68,8 @@ object SurfaceRows {
     fun ownTitle(surface: SurfaceId): Int =
         if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
 
-    // Nebula: Material You on every surface that follows Theme
-    // (MaterialSurfaces), on the Theme page.
+    // Nebula: Material You on the launcher, over every colour picked
+    // (MaterialSurfaces), first on the Theme page.
     fun material(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.material_surfaces,
         get = { StyleConfig.decode(it.styleConfig).material },

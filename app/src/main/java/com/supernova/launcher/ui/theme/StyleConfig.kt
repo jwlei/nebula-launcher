@@ -93,8 +93,8 @@ data class StyleConfig(
     // The surfaces drawn with a style of their own. Null is a config from
     // before the general styles: every surface with a style stored has one.
     val own: Set<SurfaceId>? = null,
-    // Nebula: Material You where a general style picks no colour
-    // (MaterialSurfaces). Kept here, not as a pref of its own, so all that
+    // Nebula: Material You in place of every colour picked, here and in the
+    // surfaces' own styles (MaterialSurfaces). Kept here, not as a pref of its own, so all that
     // redraws on a changed style config redraws on this too.
     val material: Boolean = false,
     // Nebula: room in and around surfaces, where a pref doesn't hold it

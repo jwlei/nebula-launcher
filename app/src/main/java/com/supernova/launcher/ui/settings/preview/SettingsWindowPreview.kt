@@ -204,7 +204,7 @@ class SettingsWindowPreview(context: Context) : View(context) {
                     scheme.inkSecondary
                 },
                 divider = scheme.divider,
-                accent = CustomAccent.settingsAccent(own, prefs) ?: AccentTheme.color(own, prefs)
+                accent = AccentTheme.settingsColor(own, prefs)
             )
         }
 

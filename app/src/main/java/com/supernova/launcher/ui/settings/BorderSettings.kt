@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.BorderSides
+import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -137,6 +138,7 @@ object BorderSettings {
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex -> edit(viewModel, surface, group) { it.copy(borderColor = hex.ifEmpty { null }) } }
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
+            .blockedWhen { prefs -> R.string.material_sets_color.takeIf { MaterialSurfaces.on(prefs) } }
     }
 
     // The style the rows show: the one the surface is drawn with (its own,

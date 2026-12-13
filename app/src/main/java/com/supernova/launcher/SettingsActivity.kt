@@ -85,6 +85,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
@@ -454,16 +455,35 @@ class SettingsActivity : AppCompatActivity() {
         return com.supernova.launcher.ui.WideScreen.gutterPx(this, available)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        // Nebula: light or dark as Settings theme says, set before the
-        // window is made so it opens in it.
-        appliedScheme = viewModel.state.value.prefs.settingsScheme
+    // Nebula: the settings this page was made with, read before anything is
+    // drawn. The view model starts on defaults until the stored ones arrive.
+    private lateinit var openedPrefs: LauncherPrefs
+
+    private val pagePrefs: LauncherPrefs
+        get() = viewModel.state.value.let { if (it.loaded) it.prefs else openedPrefs }
+
+    // Nebula: light or dark as Settings has it, set before the base context
+    // is attached. Set any later, AppCompat patches the resources in place,
+    // and the Settings colors' override (a resources loader) rebuilds them
+    // from what the activity was attached with: the phone's dark.
+    override fun attachBaseContext(newBase: android.content.Context) {
+        openedPrefs = kotlinx.coroutines.runBlocking { newBase.appGraph.preferences.flow.first() }
+        appliedScheme = openedPrefs.settingsScheme
         delegate.localNightMode = appliedScheme.nightMode
+        super.attachBaseContext(newBase)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Nebula: it has a light look of its own; the phone's dark mode is
+        // not to darken that.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            window.decorView.isForceDarkAllowed = false
+        }
         com.supernova.launcher.ui.DialogDims.drawDims(theme)
-        appliedAccent = AccentTheme.applySettingsAccent(this, viewModel.state.value.prefs)
-        appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
-        appliedColors = colorsKey(viewModel.state.value.prefs)
+        appliedAccent = AccentTheme.applySettingsAccent(this, openedPrefs)
+        appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, openedPrefs)
+        appliedColors = colorsKey(openedPrefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Edge-to-edge, like the launcher window: the toolbar takes the status
@@ -829,7 +849,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.tabSettings.clipToOutline = true
         binding.tabStyle.clipToOutline = true
 
-        applySettingsSurface(viewModel.state.value.prefs)
+        applySettingsSurface(pagePrefs)
         render()
 
         // A recreate keeps the intent it was opened with, deep link and all,
@@ -861,7 +881,10 @@ class SettingsActivity : AppCompatActivity() {
                     adapter.updatePrefs(state.prefs)
                     groupsPane?.refresh()
                     bindPreviewPane(currentSection)
-                    applySettingsSurface(state.prefs)
+                    applySettingsSurface(pagePrefs)
+                    // Nebula: the defaults shown until the stored settings
+                    // arrive say nothing about the theme.
+                    if (!state.loaded) return@collect
                     // Night mode recreates activities on its own; an accent
                     // change has to ask, and only when it really changed.
                     ThemeEngine.applyMode(this@SettingsActivity, state.prefs)
@@ -883,8 +906,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun recreateForAccent(prefs: LauncherPrefs) {
         if (colorSheetOpen) return
-        val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
-            ?: AccentTheme.color(this, prefs)
+        val accent = AccentTheme.settingsColor(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText || colorsKey(prefs) != appliedColors) {
             appliedAccent = accent
@@ -1014,7 +1036,9 @@ class SettingsActivity : AppCompatActivity() {
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
         // Nebula: the popup menu's page (P2).
-        R.string.settings_section_popup to R.string.settings_section_icons
+        R.string.settings_section_popup to R.string.settings_section_icons,
+        // Nebula: Settings' own look, opened from the Theme page.
+        R.string.settings_look to R.string.style_tab
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1422,7 +1446,7 @@ class SettingsActivity : AppCompatActivity() {
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
         // Theme's samples stand in a box with a wallpaper of its own.
-        binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME
+        binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME && preview.kind != PreviewKind.SETTINGS
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {

@@ -20,14 +20,14 @@ object CustomAccent {
 
     // The Settings style's Accent as an opaque colour, or null when unset.
     fun settingsAccent(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SETTINGS).accent
+        val spec = MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs).accent
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).accent or OPAQUE
     }
 
     // The Settings style's Text as an opaque colour, or null when unset (#281).
     fun settingsText(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SETTINGS).text
+        val spec = MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs).text
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).text or OPAQUE
     }

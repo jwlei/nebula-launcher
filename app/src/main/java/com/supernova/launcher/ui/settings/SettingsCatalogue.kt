@@ -58,6 +58,7 @@ import com.supernova.launcher.ui.placedAt
 import com.supernova.launcher.ui.withShown
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.settings.color.Preset
 import com.supernova.launcher.ui.settings.color.Presets
 import com.supernova.launcher.ui.theme.PaletteSourceMode
@@ -303,8 +304,12 @@ object SettingsCatalogue {
         return SettingItem.Row(
             R.string.accent_color,
             subtitle = { prefs ->
-                AccentTheme.customAccent(prefs)?.let { HexColor.format(it, withAlpha = false) }
-                    ?: context.getString(EnumLabels.of(prefs.accentColor))
+                if (MaterialSurfaces.on(prefs)) {
+                    context.getString(R.string.material_surfaces)
+                } else {
+                    AccentTheme.customAccent(prefs)?.let { HexColor.format(it, withAlpha = false) }
+                        ?: context.getString(EnumLabels.of(prefs.accentColor))
+                }
             },
             onClick = {
                 val prefs = viewModel.state.value.prefs
@@ -485,6 +490,14 @@ object SettingsCatalogue {
         }
         val fitHint = IconFitHint(context)
         return listOf(
+        // Nebula: Settings' own look, opened from the Theme page.
+        SettingsLookPage.section(
+            context, viewModel, actions,
+            rows.choice(
+                R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
+                { it.settingsScheme }, { it.label }
+            ) { viewModel.set(Pref.settingsScheme, it) }
+        ),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -2499,9 +2512,9 @@ object SettingsCatalogue {
     )
     }
 
-    // The Theme bottom tab: what colours every surface at once (palette,
-    // light or dark, accent), then a row per surface leading to its page,
-    // where its colours sit with the rest of its appearance.
+    // The Theme bottom tab: what colours the whole launcher (Material You,
+    // light or dark, palette, accent), then a row per surface leading to its
+    // page, where its colours sit with the rest of its appearance.
     fun styleSection(
         context: Context,
         viewModel: LauncherViewModel,
@@ -2509,33 +2522,13 @@ object SettingsCatalogue {
     ): SettingsSection {
         val rows = Rows(context, viewModel, actions)
         val cards = ThemeCards(context, viewModel, actions) { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
-        return SettingsSection(
-        R.string.style_tab,
-        // A grouped page: the general samples on the wallpaper (a tap on
-        // one opens its kind's style), a card per kind of surface, the
-        // all-surfaces card, then the home screen and Settings.
-        listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) + cards.general() +
-            listOf(
+        val launcher = listOf(
             SettingItem.Header(R.string.style_group_theme),
-            SettingItem.Row(
-                R.string.color_palette,
-                subtitle = {
-                    context.getString(EnumLabels.of(it.paletteSource))
-                },
-                onClick = actions.openPaletteDialog,
-                look = SettingItem.RowLook(R.drawable.ic_tab_style)
-            ),
             SurfaceRows.material(viewModel),
             rows.choice(
                 R.string.theme_mode, ThemeMode.entries,
                 { it.themeMode }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.themeMode, it) }.withLook(SettingItem.RowLook(R.drawable.ic_style_theme)),
-            // Nebula: Settings light or dark on its own, or as the launcher is.
-            rows.choice(
-                R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
-                { it.settingsScheme }, { it.label }
-            ) { viewModel.set(Pref.settingsScheme, it) },
-            SettingsColorsRow.row(context, viewModel, actions.pickSolidColor),
             SettingItem.Row(
                 R.string.theme_schedule_times,
                 subtitle = {
@@ -2547,9 +2540,25 @@ object SettingsCatalogue {
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
-            accentRow(context, viewModel, actions),
-        ) + cards.others()
-    )
+            SettingItem.Row(
+                R.string.color_palette,
+                subtitle = {
+                    context.getString(R.string.palette_use, context.getString(EnumLabels.of(it.paletteSource)))
+                },
+                onClick = actions.openPaletteDialog,
+                look = SettingItem.RowLook(R.drawable.ic_tab_style)
+            ),
+            accentRow(context, viewModel, actions).waitsOn(R.string.material_surfaces, MaterialSurfaces::on)
+        )
+        return SettingsSection(
+            R.string.style_tab,
+            // A grouped page: the general samples on the wallpaper (a tap on
+            // one opens its kind's style), the launcher's colours, which the
+            // cards under them start from, a card per kind of surface, then
+            // the home screen and Settings.
+            listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) +
+                launcher + cards.general() + cards.others()
+        )
     }
 
     // A row saying what a setting still needs (a permission, a service):

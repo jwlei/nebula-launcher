@@ -11,11 +11,13 @@ import com.supernova.launcher.ui.settings.color.Preset
 import com.supernova.launcher.ui.settings.color.Presets
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SettingsColors
 
-// Nebula: Theme's Settings colors row, built as the Accent row is: Default
-// as a swatch, a switch to follow Material You, and any colour behind the
-// palette button, whose tones the pages take (SettingsColors).
+// Nebula: the Settings look page's rows for its colours: Material You, over
+// everything else picked there, and Page color, Default as a swatch and any
+// colour behind the palette button, whose tones the pages take
+// (SettingsColors).
 object SettingsColorsRow {
 
     fun row(context: Context, viewModel: LauncherViewModel, pickSolidColor: (SolidColorPick) -> Unit) =
@@ -28,6 +30,30 @@ object SettingsColorsRow {
             // Android has from 11 on.
             visibleIf = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }
         )
+
+    // Material You in Settings, where the phone has it (Android 12).
+    fun material(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.material_surfaces,
+        get = MaterialSurfaces::inSettings,
+        set = { on ->
+            val (colors, seed) = afterMaterial(viewModel.state.value.prefs, on)
+            viewModel.setAll(listOf(PrefWrite(Pref.settingsColors, colors), PrefWrite(Pref.settingsColorsSeed, seed)))
+        },
+        visibleIf = { AccentColor.SYSTEM in AccentColor.offered() },
+        subtitle = R.string.settings_material_summary
+    )
+
+    // The colours and their seed once Material You goes on or off: off, the
+    // page colour picked before is back. The seed is what remembers it, so
+    // Default leaves none behind.
+    internal fun afterMaterial(prefs: LauncherPrefs, on: Boolean): Pair<SettingsColors, String> {
+        val seed = prefs.settingsColorsSeed.takeIf { prefs.settingsColors != SettingsColors.DEFAULT }.orEmpty()
+        return when {
+            on -> SettingsColors.SYSTEM to seed
+            seed.isEmpty() -> SettingsColors.DEFAULT to seed
+            else -> SettingsColors.CUSTOM to seed
+        }
+    }
 
     private fun subtitle(context: Context, prefs: LauncherPrefs): String = when (prefs.settingsColors) {
         SettingsColors.DEFAULT -> context.getString(R.string.color_default)
@@ -56,11 +82,6 @@ object SettingsColorsRow {
         return SolidColorPick(
             R.string.settings_colors, swatch(context, prefs), presets,
             onPreset = { write(SettingsColors.DEFAULT) },
-            follow = FollowOption(
-                R.string.settings_colors_follow,
-                context.getColor(AccentColor.SYSTEM.colorRes),
-                prefs.settingsColors == SettingsColors.SYSTEM
-            ) { write(SettingsColors.SYSTEM) }.takeIf { AccentColor.SYSTEM in AccentColor.offered() },
             onColor = { write(SettingsColors.CUSTOM, HexColor.format(it, withAlpha = false)) }
         ).apply {
             revert = { write(prefs.settingsColors, prefs.settingsColorsSeed) }
@@ -72,7 +93,6 @@ object SettingsColorsRow {
     private fun prefsFor(now: LauncherPrefs, shown: SolidColorPick.Shown?): LauncherPrefs = when {
         shown == null -> now
         shown.preset != null -> now.copy(settingsColors = SettingsColors.DEFAULT)
-        shown.following -> now.copy(settingsColors = SettingsColors.SYSTEM)
         else -> now.copy(
             settingsColors = SettingsColors.CUSTOM,
             settingsColorsSeed = HexColor.format(shown.color, withAlpha = false)

@@ -401,7 +401,7 @@
     <string name="settings_section_drawer">App drawer</string>
     <string name="settings_section_folders">Folders</string>
     <string name="settings_section_icons">Icons &amp; labels</string>
-    <string name="theme_mode">Theme</string>
+    <string name="theme_mode">Light or dark</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -891,7 +891,7 @@
     <string name="settings_group_screens">Screens</string>
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
-    <string name="style_group_theme">All surfaces</string>
+    <string name="style_group_theme">Launcher colors</string>
     <string name="style_group_surfaces">Home screen and Settings</string>
     <!-- Nebula: the general styles on the Theme page, one per kind of surface, which
          each surface follows until it has a style of its own. -->

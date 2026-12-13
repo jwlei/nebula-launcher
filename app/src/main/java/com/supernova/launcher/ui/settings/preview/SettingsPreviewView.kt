@@ -160,6 +160,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceRgb = 0
     private var styleAlpha: Float? = null
 
+    // Nebula: the Settings look page's window.
+    private var settingsWindow: SettingsWindowPreview? = null
+
     // Nebula: the Theme preview's tap on a sample, set by its row.
     var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
 
@@ -213,8 +216,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
-            PreviewKind.THEME -> ThemeSamples(context, this, onSample).also { themeSamples = it }
-                .let { samples -> samples.build().let { addView(it, it.layoutParams) } }
+            PreviewKind.THEME, PreviewKind.SETTINGS -> buildTheme(kind, viewModel)
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -262,6 +264,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // Nebula: the Theme page's samples, or the Settings look page's window.
+    private fun buildTheme(kind: PreviewKind, viewModel: LauncherViewModel) {
+        settingsWindow = null
+        if (kind == PreviewKind.THEME) {
+            val samples = ThemeSamples(context, this, onSample).also { themeSamples = it }
+            samples.build().let { addView(it, it.layoutParams) }
+        } else {
+            val window = SettingsWindowPreview(context).also { settingsWindow = it }
+            window.prefs = { viewModel.state.value.prefs }
+            addView(window)
+        }
+    }
+
     fun tick(prefs: LauncherPrefs) {
         when (kind) {
             PreviewKind.ICON_ROW -> {
@@ -302,7 +317,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
                 indexPreview?.show(prefs)
             }
-            PreviewKind.THEME -> themeSamples?.tick(prefs)
+            PreviewKind.THEME, PreviewKind.SETTINGS -> {
+                themeSamples?.tick(prefs)
+                settingsWindow?.refresh()
+            }
             null -> Unit
         }
         tickBlurs(prefs)
@@ -1107,7 +1125,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 icons, dp(64),
                 style = prefs.folderPreviewStyle,
                 plateColor = FolderIconDrawable.plateColor(
-                    prefs.folderMatchWindowColor, prefs.folderPlateColor, resolved.surface
+                    com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
+                    prefs.folderPlateColor, resolved.surface
                 ),
                 shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
                 customSpec = com.supernova.launcher.data.CustomShapeSpec.decode(prefs.iconShapeCustom),

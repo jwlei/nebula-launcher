@@ -147,17 +147,6 @@
             android:paddingHorizontal="@dimen/space_ml"
             android:paddingBottom="@dimen/space_ml">
 
-        <!-- Nebula: another surface's colours, opacity and blur (StyleCopy). -->
-        <Button
-            android:id="@+id/styleCopy"
-            style="@style/Widget.Supernova.Button.Text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:text="@string/style_copy"
-            app:icon="@drawable/glyph_copy"
-            app:iconGravity="textStart" />
-
         <!-- Minimum contrast, shown on the Text slot. -->
         <LinearLayout
             android:id="@+id/contrastRow"
