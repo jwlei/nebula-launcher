@@ -77,4 +77,38 @@ class GeneralStyleTest {
 
         assertEquals(300, BackdropStrength.of(prefs, SurfaceId.DOCK))
     }
+
+    @Test
+    fun aGeneralSheetNeverSaysOffWhileASurfaceFollowingItBlurs() {
+        val prefs = LauncherPrefs(drawerBgBlur = 120)
+        assertEquals(120, BackdropStrength.of(prefs, SurfaceGroup.PANELS))
+
+        // Nor counts one with a style of its own, and Off once set is off.
+        val own = StyleConfig.EMPTY.withOwn(SurfaceId.DRAWER, true)
+        assertEquals(0, BackdropStrength.of(prefs.copy(styleConfig = own.encode()), SurfaceGroup.PANELS))
+        val off = BackdropStrength.shown(prefs, SurfaceId.DOCK, 0)
+        assertEquals(0, BackdropStrength.of(off, SurfaceGroup.PANELS))
+        assertEquals(0, BackdropStrength.of(off, SurfaceId.DRAWER))
+    }
+
+    @Test
+    fun aBlurBeingPickedShowsWhereverTheSurfaceTakesItFrom() {
+        val general = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue.copy(blur = 200))
+        listOf(general, general.withOwn(SurfaceId.DOCK, true)).forEach { config ->
+            val prefs = LauncherPrefs(dockBgBlur = 300, styleConfig = config.encode())
+            listOf(0, 50).forEach {
+                assertEquals(it, BackdropStrength.of(BackdropStrength.shown(prefs, SurfaceId.DOCK, it), SurfaceId.DOCK))
+            }
+        }
+    }
+
+    @Test
+    fun onlyAGeneralStylesBlurIsLeftOutOfWhatAPreviewIsRebuiltFor() {
+        val plain = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
+        assertEquals(plain, plain.withGeneral(SurfaceGroup.PANELS, blue.copy(blur = 40)).withoutBlurs())
+        assertEquals(
+            StyleConfig.EMPTY,
+            StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, SurfaceStyle(blur = 40)).withoutBlurs()
+        )
+    }
 }

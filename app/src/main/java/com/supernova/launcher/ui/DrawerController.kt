@@ -2758,6 +2758,8 @@ class DrawerController(
             prefs.drawerBgOpacity,
             prefs.drawerFastScroller, prefs.drawerBgColor,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
+            // Nebula: set on its own, it changes nothing else here.
+            prefs.drawerBgBlur,
             prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
             prefs.drawerIndexButton, prefs.drawerSearchShow,
             prefs.drawerScrubberColor,

@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.color.PickerRows
 import com.supernova.launcher.ui.settings.preview.SettingsWindowPreview
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -40,8 +41,9 @@ class StyleSheetBackdrop(
 
     private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
     private var blur = stored()
+    private val openedBlur = blur
     // The Blur row, once placed under Opacity (placeBlur), and its bar.
-    private var blurRow: View? = null
+    private var blurRow: PickerRows.Seek? = null
 
     // The page's preview standing in for the sample (SheetPreview), and the
     // prefs it shows: the sheet's edit as it stands (StylePickerSheet).
@@ -68,13 +70,22 @@ class StyleSheetBackdrop(
     fun placeBlur(anchor: View) {
         if (pref == null || blurRow != null) return
         addBlurRow(anchor)
+        Backdrop.warm(context)
+    }
+
+    // Revert: the blur the sheet opened on. A general style's is stored
+    // with the rest of it, by the sheet.
+    fun revertBlur() {
+        blurRow?.show(BackdropSettings.percent(openedBlur))
+        show(openedBlur)
+        if (general == null) save()
     }
 
     // Blur is the background's, so it shows on the Background slot only.
     var blurShown: Boolean = true
         set(shown) {
             field = shown
-            blurRow?.visibility = if (shown) View.VISIBLE else View.GONE
+            blurRow?.view?.visibility = if (shown) View.VISIBLE else View.GONE
         }
 
     // The sheet as the settings pages are: their colour, solid.
@@ -103,13 +114,13 @@ class StyleSheetBackdrop(
     // Blur, under Opacity and in its look (PickerRows): its name and value
     // over the bar between minus and plus.
     private fun addBlurRow(anchor: View) {
-        val range = com.supernova.launcher.ui.settings.color.PickerRows.Range(
-            R.string.backdrop_style, com.supernova.launcher.data.Pref.BG_BLUR_MAX / STEP, blur / STEP
+        val range = PickerRows.Range(
+            R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur)
         )
-        val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(
-            context, range, label = { BackdropSettings.label(context, it * STEP) }
-        ) { progress, live ->
-            show(progress * STEP)
+        val row = PickerRows.seek(
+            context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
+        ) { percent, live ->
+            show(BackdropSettings.strength(percent))
             if (!live) save()
         }
         val parent = anchor.parent as ViewGroup
@@ -117,7 +128,7 @@ class StyleSheetBackdrop(
             row.view, parent.indexOfChild(anchor) + 1,
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_MS_DP) }
         )
-        blurRow = row.view
+        blurRow = row
         show(blur)
     }
 
@@ -125,7 +136,7 @@ class StyleSheetBackdrop(
         blur = strength
         (binding.stripSurface.background as? BackdropDrawable)?.strength = strength
         // The page's preview, from the sheet's edit with this blur.
-        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.with(it, surface, strength)) }
+        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.shown(it, surface, strength)) }
     }
 
     // The general style's, or the surface's own.
@@ -138,8 +149,6 @@ class StyleSheetBackdrop(
     }
 
     private companion object {
-        // One percent, as the label reads it.
-        const val STEP = BackdropSettings.PERCENT_STEP
         const val SPACE_MS_DP = 12
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT

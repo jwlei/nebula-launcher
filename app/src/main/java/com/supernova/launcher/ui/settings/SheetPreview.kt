@@ -16,6 +16,7 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
+import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: a colour sheet's view of the surface on its page's preview, in
@@ -29,7 +30,7 @@ class SheetPreview private constructor(
     private val view: SettingsPreviewView,
     private val kind: PreviewKind,
     private val viewModel: LauncherViewModel,
-    private var boundStyle: String,
+    private var boundStyle: StyleConfig,
     // The wallpaper behind a preview that draws none of its own (the
     // drawer's, which blurs all of it); null for the others.
     private val behind: BackdropDrawable?,
@@ -39,7 +40,7 @@ class SheetPreview private constructor(
     private var latest: LauncherPrefs? = null
     private val rebind = Runnable {
         latest?.let { prefs ->
-            boundStyle = prefs.styleConfig
+            boundStyle = styleOf(prefs)
             view.bind(kind, prefs, viewModel)
         }
     }
@@ -48,7 +49,7 @@ class SheetPreview private constructor(
         val prefs = shownFor(edit, kind, general)
         latest = prefs
         behind?.strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
-        if (prefs.styleConfig == boundStyle) {
+        if (styleOf(prefs) == boundStyle) {
             view.tick(prefs)
         } else {
             view.removeCallbacks(rebind)
@@ -106,8 +107,13 @@ class SheetPreview private constructor(
                 ).apply { topMargin = context.dp(TOP_DP) }
             )
             stage.visibility = View.GONE
-            return SheetPreview(view, kind, viewModel, prefs.styleConfig, behind, general)
+            return SheetPreview(view, kind, viewModel, styleOf(prefs), behind, general)
         }
+
+        // What the preview is rebuilt for. A general style's blur isn't: it
+        // only re-tints, as a surface's own does.
+        private fun styleOf(prefs: LauncherPrefs): StyleConfig =
+            StyleConfig.decode(prefs.styleConfig).withoutBlurs()
 
         // The prefs the preview is drawn with: a surface that draws nothing
         // as it is set up gets a plain look, or the colours and the opacity

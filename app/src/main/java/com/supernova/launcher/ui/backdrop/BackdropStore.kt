@@ -7,9 +7,9 @@ import android.graphics.BitmapFactory
 import androidx.core.content.edit
 import androidx.core.graphics.scale
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.backdrop.BlurLadder.BlurSize
 import java.io.File
 import java.util.concurrent.Executors
-import kotlin.math.roundToInt
 
 // Nebula: the wallpaper's picture on disk, so a restart needn't take it
 // again (and blink): the small capture as a PNG in the app's own files, and
@@ -32,13 +32,6 @@ object BackdropStore {
     private const val KEY_HEIGHT = "height"
     private const val KEY_WALLPAPER = "wallpaper"
     private const val QUALITY = 100
-    private const val MAX_BLUR_SCALE = 4
-    // The blur's radius, in the shrunk image's pixels, a shrink aims for:
-    // smaller, and a stretched pixel shows as a block.
-    private const val PIXELS_PER_STEP = 3f
-    private const val MAX_RADIUS_DP = com.supernova.launcher.data.Pref.BG_BLUR_MAX_DP
-    // Strengths are tenths of a percent (BlurTenths).
-    private const val FULL = com.supernova.launcher.data.Pref.BG_BLUR_MAX
 
     const val NO_ID = -1
 
@@ -64,31 +57,12 @@ object BackdropStore {
         }
     }
 
-    // The blur a strength (0 to Pref.BG_BLUR_MAX) asks for: how far the
-    // capture is shrunk, and the radius in the shrunk image's pixels. Many
-    // strengths come out the same, and share one blurred picture (Backdrop's
-    // cache is keyed by this, so a slider's sweep blurs a few dozen times,
-    // not once per step).
-    data class BlurSize(val shrink: Int, val radius: Int) {
-        // The radius in the capture's pixels, to find the nearest one kept.
-        val reach: Int get() = shrink * radius
-    }
-
-    // Shrunk further first for a wide blur, which needs no detail and costs
-    // less small; a light blur keeps the capture's size, or its pixels would
-    // show as blocks. Full strength is a blur MAX_RADIUS_DP wide.
-    fun size(strength: Int, density: Float): BlurSize {
-        val radiusPx = density * MAX_RADIUS_DP * strength.coerceIn(0, FULL) / FULL / Backdrop.CAPTURE_SCALE
-        val shrink = blurScale(radiusPx)
-        return BlurSize(shrink, (radiusPx / shrink).roundToInt().coerceAtLeast(1))
-    }
-
     // The blurs the surfaces are set to in prefs, for the worker to make
     // ahead of a new picture so the surfaces don't blink as it lands.
     fun sizes(prefs: com.supernova.launcher.data.LauncherPrefs, density: Float): Set<BlurSize> =
         BackdropStrength.surfaces.map { BackdropStrength.of(prefs, it) }
             .filter { it > 0 }
-            .mapTo(mutableSetOf()) { size(it, density) }
+            .flatMapTo(mutableSetOf()) { BlurLadder.of(it, density) }
 
     // On the worker: source blurred to each of sizes.
     fun blurAll(source: Bitmap, sizes: Set<BlurSize>): Map<BlurSize, Bitmap> =
@@ -104,10 +78,6 @@ object BackdropStore {
         if (small !== source) small.recycle()
         return Bitmap.createBitmap(BoxBlur.blur(pixels, width, size.radius), width, height, Bitmap.Config.ARGB_8888)
     }
-
-    // How much to shrink the capture for a blur radiusPx wide (in the
-    // capture's pixels): 1 for a light one, up to MAX_BLUR_SCALE.
-    fun blurScale(radiusPx: Float): Int = (radiusPx / PIXELS_PER_STEP).toInt().coerceIn(1, MAX_BLUR_SCALE)
 
     // A screenshot, out of graphics memory, its bars painted over with the wallpaper next to them, and
     // halved down to 1/CAPTURE_SCALE: halving step by step keeps it smooth.

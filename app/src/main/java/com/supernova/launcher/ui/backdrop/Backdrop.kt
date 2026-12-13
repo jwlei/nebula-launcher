@@ -13,7 +13,6 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.SurfaceId
 import java.util.Collections
 import java.util.WeakHashMap
-import kotlin.math.abs
 
 // Nebula: blur behind a surface (the home screen, the dock, a folder, a
 // menu, the search bar, a feed card). Android won't hand a launcher its
@@ -38,20 +37,15 @@ object Backdrop {
     val hasImage: Boolean get() = raw != null
     private var loaded = false
 
-    // The capture blurred, by the blur a strength comes to: the launcher's
-    // surfaces share a few, a settings slider walks through the rest. Only
-    // touched on the main thread; the blurring itself runs on
-    // BackdropStore.worker, and a draw meanwhile takes the nearest kept.
-    private val blurred = object : LinkedHashMap<BackdropStore.BlurSize, Bitmap>(CACHED, LOAD_FACTOR, true) {
-        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<BackdropStore.BlurSize, Bitmap>?) =
-            size > CACHED
-    }
-    private val pending = mutableSetOf<BackdropStore.BlurSize>()
-    // Raised with each new capture, so a blur of the one before that ends
-    // late is dropped.
-    private var generation = 0
+    // The capture blurred, for every strength (BlurLadder). A new capture
+    // brings new ones, so a blur of the one before that ends late is lost.
+    private var levels: BlurLevels? = null
+    // The screen's density once a blur slider has been open, 0 before: a
+    // capture landing meanwhile gets all its blurs made too.
+    private var warmDensity = 0f
     private var loading = false
     private val main = Handler(Looper.getMainLooper())
+    internal val redraw: () -> Unit = { views.forEach(View::invalidate) }
 
     // Every view a BackdropDrawable has drawn on, to redraw when the image
     // changes and whenever it moves on screen.
@@ -96,16 +90,16 @@ object Backdrop {
     fun keep(
         context: Context,
         capture: BackdropStore.Saved,
-        ready: Map<BackdropStore.BlurSize, Bitmap> = emptyMap(),
+        ready: Map<BlurLadder.BlurSize, Bitmap> = emptyMap(),
         fresh: Boolean = true
     ) {
         raw = capture
         loaded = true
-        generation++
-        pending.clear()
-        blurred.clear()
-        blurred.putAll(ready)
-        views.forEach(View::invalidate)
+        levels = BlurLevels(capture.image, redraw).also {
+            it.add(ready)
+            if (warmDensity > 0f) it.warm(warmDensity)
+        }
+        redraw()
         if (fresh) {
             BackdropStore.write(context, capture)
             onKept.toList().forEach { it() }
@@ -113,33 +107,17 @@ object Backdrop {
     }
 
     // The capture blurred at strength, as taken at 0; null without a
-    // capture. Never blurs or reads the disk here, on the main thread inside
-    // a draw: a blur not made yet is asked of the worker, and meanwhile the
-    // nearest one kept stands in (null for none, drawing the colour alone).
-    fun image(context: Context, strength: Int): Bitmap? {
-        val source = raw?.image
-        if (source == null) load(context)
-        if (source == null || strength == 0) return source
-        val size = BackdropStore.size(strength, context.resources.displayMetrics.density)
-        val kept = blurred[size]
-        if (kept == null) request(source, size)
-        return kept ?: blurred.entries.minByOrNull { abs(it.key.reach - size.reach) }?.value
+    // capture, or while its first blur is still being made.
+    internal fun picture(context: Context, strength: Int): BlurLevels.Picture? {
+        if (raw == null) load(context)
+        return levels?.picture(strength, context.resources.displayMetrics.density)
     }
 
-    private fun request(source: Bitmap, size: BackdropStore.BlurSize) {
-        if (!pending.add(size)) return
-        val asked = generation
-        BackdropStore.worker.execute {
-            val image = runCatching { BackdropStore.blurred(source, size) }.getOrNull()
-            main.post {
-                if (asked != generation) return@post
-                pending.remove(size)
-                if (image != null) {
-                    blurred[size] = image
-                    views.forEach(View::invalidate)
-                }
-            }
-        }
+    // A blur slider is on screen: every blur it can ask for made ahead, so
+    // it only ever mixes pictures that are there.
+    fun warm(context: Context) {
+        warmDensity = context.resources.displayMetrics.density
+        levels?.warm(warmDensity) ?: load(context)
     }
 
     // The picture on disk read, and the blurs in use made, on the worker.
@@ -171,7 +149,8 @@ object Backdrop {
         if (!loaded) {
             loaded = true
             raw = BackdropStore.read(context)
-            views.forEach(View::invalidate)
+            levels = raw?.let { BlurLevels(it.image, redraw) }
+            redraw()
         }
         return raw
     }
@@ -180,9 +159,6 @@ object Backdrop {
     // nothing there. Not while it is still being read, so a preview doesn't
     // flash the sample before the real picture lands.
     val knownMissing: Boolean get() = loaded && raw == null
-
-    private const val CACHED = 8
-    private const val LOAD_FACTOR = 0.75f
 
     // Redraws its view whenever the view's place on screen changes: a view
     // only moved (a sliding drawer, a scrolled card) keeps the picture it

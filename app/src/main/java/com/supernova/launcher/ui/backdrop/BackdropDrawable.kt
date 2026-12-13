@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.backdrop
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Paint
@@ -12,6 +11,7 @@ import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
 import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.roundToInt
 
 // Nebula: a surface's shape and colour, as the GradientDrawable it replaces,
 // with its part of the blurred wallpaper (Backdrop) drawn under the colour,
@@ -64,15 +64,14 @@ class BackdropDrawable(
         val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
         if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val context = view.context
-            val image = Backdrop.image(context, blur)
+            val picture = Backdrop.picture(context, blur)
             when {
-                image != null -> drawBackdrop(canvas, view, image, Backdrop.screenWidth, Backdrop.screenHeight)
+                picture != null -> drawBackdrop(canvas, view, picture, Backdrop.screenWidth, Backdrop.screenHeight)
                 // A preview without a capture: the sample wallpaper.
                 stage != null && Backdrop.knownMissing -> {
                     val sample = SampleWallpaper.saved(context)
-                    drawBackdrop(
-                        canvas, view, SampleWallpaper.image(context, blur), sample.screenWidth, sample.screenHeight
-                    )
+                    val stand = SampleWallpaper.picture(context, blur, Backdrop.redraw)
+                    drawBackdrop(canvas, view, stand, sample.screenWidth, sample.screenHeight)
                 }
             }
         }
@@ -90,7 +89,9 @@ class BackdropDrawable(
     // through the view's own transform to the screen (its place, and any
     // scale on the way, as a preview shrunk to fit has), turned round.
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun drawBackdrop(canvas: Canvas, view: View, image: Bitmap, screenWidth: Int, screenHeight: Int) {
+    private fun drawBackdrop(
+        canvas: Canvas, view: View, picture: BlurLevels.Picture, screenWidth: Int, screenHeight: Int
+    ) {
         place(view, screenWidth, screenHeight)
         if (!toScreen.invert(fromScreen)) return
         screen.set(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat())
@@ -100,7 +101,11 @@ class BackdropDrawable(
         paint.alpha = alpha
         canvas.withClip(clip) {
             concat(fromScreen)
-            drawBitmap(image, null, screen, paint)
+            drawBitmap(picture.under, null, screen, paint)
+            picture.over?.let {
+                paint.alpha = (alpha * picture.share).roundToInt()
+                drawBitmap(it, null, screen, paint)
+            }
         }
     }
 

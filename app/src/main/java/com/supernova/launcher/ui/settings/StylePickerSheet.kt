@@ -10,6 +10,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
@@ -61,8 +62,7 @@ object StylePickerSheet {
         // general style keeps its blur with the rest of it (onBlur, below).
         var onBlur: (Int) -> Unit = {}
         val generalBlur = group?.let {
-            val start = StyleConfig.decode(prefs.styleConfig).generalFor(it).blur ?: 0
-            StyleSheetBackdrop.GeneralBlur(start) { b -> onBlur(b) }
+            StyleSheetBackdrop.GeneralBlur(BackdropStrength.of(prefs, it)) { b -> onBlur(b) }
         }
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, generalBlur)
         backdrop.paintSheet(dialog)
@@ -359,6 +359,7 @@ object StylePickerSheet {
             style = openedStyle
             if (ownPref && opacity != openedOpacity) SurfaceOpacity.setPref(viewModel, surfaceId, openedOpacity)
             opacity = openedOpacity
+            backdrop.revertBlur()
             persist()
             renderContrast()
             renderStrip()

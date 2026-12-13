@@ -115,6 +115,11 @@ data class StyleConfig(
     fun effective(id: SurfaceId): SurfaceStyle =
         if (isOwn(id)) styleFor(id) else generalFor(requireNotNull(SurfaceGroup.of(id)))
 
+    // Everything but the general styles' blurs, for a preview that rebuilds
+    // for a new style and only redraws for a blur.
+    fun withoutBlurs(): StyleConfig =
+        general.entries.fold(this) { config, (group, style) -> config.withGeneral(group, style.copy(blur = null)) }
+
     fun encode(): String =
         if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 

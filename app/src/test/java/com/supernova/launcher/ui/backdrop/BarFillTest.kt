@@ -36,12 +36,4 @@ class BarFillTest {
         BarFill.fill(pixels, 3, BarFill.Bars(left = 0, top = 3, right = 0, bottom = 2))
         assertArrayEquals(picture(), pixels)
     }
-
-    @Test
-    fun `a light blur keeps the capture's size, a wide one shrinks it`() {
-        assertEquals(1, BackdropStore.blurScale(0.5f))
-        assertEquals(1, BackdropStore.blurScale(5f))
-        assertEquals(2, BackdropStore.blurScale(6f))
-        assertEquals(4, BackdropStore.blurScale(40f))
-    }
 }

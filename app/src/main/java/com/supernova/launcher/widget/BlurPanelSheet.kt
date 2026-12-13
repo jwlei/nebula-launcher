@@ -11,6 +11,7 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetStylePickerBinding
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.settings.StyleStage
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -57,6 +58,7 @@ class BlurPanelSheet(
         stage.view.layoutParams.height = context.dp(PREVIEW_DP)
         binding.stripSurface.background = sample
         renderSample()
+        Backdrop.warm(context)
         // A panel's blur is in whole percents; the label reads tenths.
         val blurLabel = { value: Int ->
             BackdropSettings.label(context, BlurPanelConfig.strength(value))

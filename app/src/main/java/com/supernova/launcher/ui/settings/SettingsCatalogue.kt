@@ -1634,11 +1634,10 @@ object SettingsCatalogue {
                 add(
                     SettingItem.Slider(
                         R.string.feed_bg_blur,
-                        min = 0, max = Pref.BG_BLUR_MAX,
-                        step = BackdropSettings.PERCENT_STEP,
-                        get = { it.feedBgBlur },
-                        set = { viewModel.set(Pref.feedBgBlur, it) },
-                        display = { BackdropSettings.label(context, it) },
+                        min = 0, max = BackdropSettings.FULL_PERCENT,
+                        get = { BackdropSettings.percent(it.feedBgBlur) },
+                        set = { viewModel.set(Pref.feedBgBlur, BackdropSettings.strength(it)) },
+                        display = { BackdropSettings.label(context, BackdropSettings.strength(it)) },
                         visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
@@ -1793,12 +1792,11 @@ object SettingsCatalogue {
                     between = listOf(
                         SettingItem.Slider(
                             R.string.folder_glass_blur_title,
-                            min = 0, max = Pref.BG_BLUR_MAX,
-                            // Nebula: in tenths (BlurTenths), stepped by the percent it reads.
-                            step = BackdropSettings.PERCENT_STEP,
-                            get = { it.folderGlassBlur },
-                            set = { viewModel.set(Pref.folderGlassBlur, it) },
-                            display = { BackdropSettings.label(context, it) },
+                            // Nebula: kept in tenths (BlurTenths), moved by the percent it reads.
+                            min = 0, max = BackdropSettings.FULL_PERCENT,
+                            get = { BackdropSettings.percent(it.folderGlassBlur) },
+                            set = { viewModel.set(Pref.folderGlassBlur, BackdropSettings.strength(it)) },
+                            display = { BackdropSettings.label(context, BackdropSettings.strength(it)) },
                             visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
                             note = { context.getString(R.string.folder_glass_blur_note) }
                         ).searchableBy(R.string.folder_glass_blur)

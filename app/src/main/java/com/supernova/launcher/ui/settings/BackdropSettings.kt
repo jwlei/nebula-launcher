@@ -65,8 +65,9 @@ object BackdropSettings {
     fun percent(value: Int): Int =
         (value * FULL_PERCENT / Pref.BG_BLUR_MAX.toFloat()).roundToInt().coerceIn(if (value > 0) 1 else 0, FULL_PERCENT)
 
-    private const val FULL_PERCENT = 100
+    // The blur a share comes to, percent's other way round. The sliders run
+    // in percent: steps of a whole number of tenths end at 99%.
+    fun strength(percent: Int): Int = (percent * Pref.BG_BLUR_MAX / FULL_PERCENT.toFloat()).roundToInt()
 
-    // One percent of the widest blur, in tenths: what a stepper moves it by.
-    const val PERCENT_STEP = Pref.BG_BLUR_MAX / FULL_PERCENT
+    const val FULL_PERCENT = 100
 }
