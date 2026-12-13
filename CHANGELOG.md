@@ -10,6 +10,14 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.20 (2026-12-13, dev release)
+
+Search by index and the search bars each get their own switch.
+
+- Search by index has its switch and placement on its own page, apart from the search bar's
+- Each search bar's page starts with a switch to enable it
+- With only Search by index in the drawer, the home search bar opens the search window, as the drawer has no bar to type in
+
 ### 0.3.5.19 (2026-12-13, dev release)
 
 Your own colors over Material You.
