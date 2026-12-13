@@ -2114,7 +2114,10 @@ class SettingsActivity : AppCompatActivity() {
         val dialogBinding = DialogFolderIconBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
         var shapeName = prefs.folderIconShape
-        var plateColor = prefs.folderPlateColor
+        // Nebula: with Material You on, the colour picked over it.
+        var plateColor = com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs)
+        fun colored(color: String) =
+            com.supernova.launcher.ui.theme.MaterialOverrides.withFolderIcon(prefs, color)
         dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
         dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
 
@@ -2144,7 +2147,10 @@ class SettingsActivity : AppCompatActivity() {
                     dp(FOLDER_PREVIEW_DP),
                     style = prefs.folderPreviewStyle,
                     plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
-                        dialogBinding.matchColorCheck.isChecked, plateColor, resolved.surface
+                        com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(
+                            colored(plateColor).copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
+                        ),
+                        plateColor, resolved.surface
                     ),
                     shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shapeName, prefs),
                     customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
@@ -2179,7 +2185,7 @@ class SettingsActivity : AppCompatActivity() {
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
             val preview = com.supernova.launcher.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
-                prefs.copy(folderPlateColor = color, folderMatchWindowColor = false, folderIconShape = shapeName)
+                colored(color).copy(folderMatchWindowColor = false, folderIconShape = shapeName)
             }
             ColorSheet(this, palette, pick, prefs, preview).show { plateColor = it; refresh() }
         }
@@ -2199,10 +2205,18 @@ class SettingsActivity : AppCompatActivity() {
                 viewModel.set(Pref.folderIconShape, shapeName)
                 viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
                 viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
-                viewModel.set(Pref.folderPlateColor, plateColor)
+                saveFolderIconColor(plateColor)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // Nebula: kept as the folder icon's own colour, or over Material You.
+    private fun saveFolderIconColor(color: String) {
+        val picked = com.supernova.launcher.ui.theme.MaterialOverrides
+            .withFolderIcon(viewModel.state.value.prefs, color)
+        viewModel.set(Pref.folderPlateColor, picked.folderPlateColor)
+        viewModel.set(Pref.styleConfig, picked.styleConfig)
     }
 
     // A curated color by name, any other by hex, and the opacity when it

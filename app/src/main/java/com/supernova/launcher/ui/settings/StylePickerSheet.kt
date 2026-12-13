@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
@@ -75,12 +76,13 @@ object StylePickerSheet {
         val density = context.resources.displayMetrics.density
 
         var config = StyleConfig.decode(prefs.styleConfig)
-        var style = group?.let(config::generalFor) ?: config.styleFor(surfaceId)
+        var style = group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
         var slot = Slot.SURFACE
 
         // The edited style put back: the surface's own, or the general one.
+        // With Material You on, the colours picked go over it.
         fun stored(into: StyleConfig): StyleConfig =
-            group?.let { into.withGeneral(it, style) } ?: into.with(surfaceId, style)
+            group?.let { into.withGeneral(it, style) } ?: MaterialOverrides.withEdited(into, surfaceId, style)
 
         // A general style keeps its opacity in the style, as most surfaces do.
         val ownPref = group == null && SurfaceOpacity.handles(surfaceId)
@@ -368,7 +370,7 @@ object StylePickerSheet {
         }
         // Nebula: another surface's colours, opacity and blur on this one.
         val copyFrom = binding.colorPanel.findViewById<android.view.View>(R.id.colorCopyFrom)
-        val copies = StyleCopy.offeredFor(surfaceId) && !config.material
+        val copies = StyleCopy.offeredFor(surfaceId) && !(group != null && config.material)
         copyFrom.visibility = if (copies) android.view.View.VISIBLE else android.view.View.GONE
         copyFrom.setOnClickListener {
             StyleCopy.pick(context, viewModel.state.value.prefs, surfaceId, group) { look ->
@@ -407,12 +409,15 @@ object StylePickerSheet {
             if (surfaceId == SurfaceId.FOLDER) binding.styleGlassNote.setText(R.string.style_glass_note)
             backdrop.blurShown = false
         }
-        // Nebula: Material You has the colours; the opacity and blur stay
-        // the surface's to set.
+        // Nebula: Material You has a kind's colours, the opacity and blur
+        // still its own to set; on one surface, a colour picked wins over it.
         if (config.material && StyleCopy.offeredFor(surfaceId)) {
-            panel.colorsLocked = true
-            listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }
-            if (!glass) binding.styleGlassNote.setText(R.string.material_sheet_note)
+            panel.colorsLocked = group != null
+            if (group != null) {
+                listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }
+            }
+            val note = if (group != null) R.string.material_sheet_note else R.string.material_sheet_pick
+            if (!glass) binding.styleGlassNote.setText(note)
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
         renderSlotButtons()

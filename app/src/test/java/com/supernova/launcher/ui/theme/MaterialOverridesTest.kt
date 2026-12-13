@@ -1,0 +1,105 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPrefs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// A colour picked while Material You is on wins over it, and leaves the rest
+// of Material You and the colours from before it alone.
+class MaterialOverridesTest {
+
+    private val red = ColorSpec(fixed = "#FF800000")
+    private val white = ColorSpec(fixed = "#FFFFFFFF")
+    private val before = SurfaceStyle(surface = white, text = white, alpha = 0.9f, borderWidth = 2)
+    private val material = StyleConfig(
+        surfaces = mapOf(SurfaceId.DOCK to before), own = setOf(SurfaceId.DOCK), material = true
+    )
+
+    private fun pick(config: StyleConfig, id: SurfaceId, change: (SurfaceStyle) -> SurfaceStyle): StyleConfig =
+        MaterialOverrides.withEdited(config, id, change(MaterialOverrides.edited(config, id)))
+
+    private fun drawn(config: StyleConfig, id: SurfaceId, night: Boolean = true): SurfaceStyle =
+        MaterialSurfaces.drawn(config, LauncherPrefs(styleConfig = config.encode()), night).getValue(id)
+
+    @Test
+    fun aPickedColourWinsAndTheOthersStayMaterials() {
+        val plain = drawn(material, SurfaceId.DOCK)
+        val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }
+
+        assertEquals(plain.copy(surface = red), drawn(config, SurfaceId.DOCK))
+        assertEquals(drawn(material, SurfaceId.FOLDER), drawn(config, SurfaceId.FOLDER))
+    }
+
+    @Test
+    fun aBorderColourWinsToo() {
+        val config = pick(material, SurfaceId.DOCK) { it.copy(borderColor = "#FF00FF00") }
+
+        assertEquals("#FF00FF00", drawn(config, SurfaceId.DOCK).borderColor)
+    }
+
+    @Test
+    fun textOnAPickedBackgroundIsReadOnThatNotOnTheMode() {
+        val light = pick(material, SurfaceId.DOCK) { it.copy(surface = white) }
+        val dark = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }
+
+        assertEquals(drawn(material, SurfaceId.DOCK, night = false).text, drawn(light, SurfaceId.DOCK).text)
+        assertEquals(drawn(material, SurfaceId.DOCK).text, drawn(dark, SurfaceId.DOCK, night = false).text)
+    }
+
+    @Test
+    fun theColoursFromBeforeAreBackOnceItIsOff() {
+        val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red, alpha = 0.5f) }
+        val off = config.copy(material = false)
+
+        assertEquals(before.copy(alpha = 0.5f), drawn(off, SurfaceId.DOCK))
+        assertEquals(red, drawn(off.copy(material = true), SurfaceId.DOCK).surface)
+    }
+
+    @Test
+    fun defaultGoesBackToMaterial() {
+        val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }
+        val back = pick(config, SurfaceId.DOCK) { it.copy(surface = ColorSpec()) }
+
+        assertTrue(MaterialOverrides.has(config, SurfaceId.DOCK))
+        assertFalse(MaterialOverrides.has(back, SurfaceId.DOCK))
+        assertEquals(material, back)
+    }
+
+    @Test
+    fun aSurfaceFollowingItsKindKeepsItsPickUnread() {
+        val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }
+        val following = config.withOwn(SurfaceId.DOCK, false)
+
+        assertTrue(drawn(following, SurfaceId.DOCK).surface.role != null)
+        assertEquals(red, drawn(following.withOwn(SurfaceId.DOCK, true), SurfaceId.DOCK).surface)
+    }
+
+    @Test
+    fun searchByIndexTakesTheDrawersPickAndStartsFromIt() {
+        val config = pick(material.withOwn(SurfaceId.DRAWER, true), SurfaceId.DRAWER) { it.copy(surface = red) }
+
+        assertEquals(red, drawn(config, SurfaceId.INDEX).surface)
+        assertEquals(red, drawn(config.withOwn(SurfaceId.INDEX, true), SurfaceId.INDEX).surface)
+    }
+
+    @Test
+    fun aFolderIconPickedOverItWinsOverTheOneFromBefore() {
+        val on = LauncherPrefs(folderPlateColor = "#FF123456", styleConfig = StyleConfig(material = true).encode())
+        val picked = MaterialOverrides.withFolderIcon(on, "#FF800000")
+
+        assertTrue(MaterialSurfaces.folderIconMatches(on))
+        assertFalse(MaterialSurfaces.folderIconMatches(picked))
+        assertEquals("#FF800000", MaterialOverrides.folderIcon(picked))
+        assertEquals("#FF123456", picked.folderPlateColor)
+        assertEquals(on, MaterialOverrides.withFolderIcon(picked, ""))
+    }
+
+    @Test
+    fun theyAreStoredAndReadBack() {
+        val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }.copy(folderIconOver = "#FF800000")
+
+        assertEquals(config, StyleConfig.decode(config.encode()))
+    }
+}

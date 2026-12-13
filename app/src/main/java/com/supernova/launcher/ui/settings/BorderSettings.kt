@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.BorderSides
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
@@ -138,14 +139,17 @@ object BorderSettings {
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex -> edit(viewModel, surface, group) { it.copy(borderColor = hex.ifEmpty { null }) } }
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
-            .blockedWhen { prefs -> R.string.material_sets_color.takeIf { MaterialSurfaces.on(prefs) } }
+            // A surface's own wins over Material You (MaterialOverrides).
+            .blockedWhen { prefs ->
+                R.string.material_sets_color.takeIf { group != null && MaterialSurfaces.on(prefs) }
+            }
     }
 
     // The style the rows show: the one the surface is drawn with (its own,
     // or the one it follows, while they only read), or the general one.
     internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
         val config = StyleConfig.decode(prefs.styleConfig)
-        return group?.let(config::generalFor) ?: config.effective(surface)
+        return group?.let(config::generalFor) ?: MaterialOverrides.worn(config, surface)
     }
 
     internal fun edit(
@@ -156,7 +160,7 @@ object BorderSettings {
     ) {
         val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
         val changed = group?.let { config.withGeneral(it, change(config.generalFor(it))) }
-            ?: config.with(surface, change(config.styleFor(surface)))
+            ?: MaterialOverrides.withEdited(config, surface, change(MaterialOverrides.edited(config, surface)))
         viewModel.set(Pref.styleConfig, changed.encode())
     }
 }

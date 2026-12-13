@@ -355,7 +355,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             style = prefs.folderPreviewStyle,
             plateColor = FolderIconDrawable.plateColor(
                 com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
-                prefs.folderPlateColor, resolvedFolder.surface
+                com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), resolvedFolder.surface
             ),
             shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
             customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),

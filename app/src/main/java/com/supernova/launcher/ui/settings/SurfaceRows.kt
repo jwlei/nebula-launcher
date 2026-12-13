@@ -6,6 +6,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
@@ -33,11 +34,20 @@ object SurfaceRows {
                     context.getString(R.string.surface_own_needed, context.getString(ownTitle(surface)))
                 // The home screen's tint is no kind's, and keeps its colour.
                 MaterialSurfaces.on(prefs) && surface != SurfaceId.HOME ->
-                    context.getString(R.string.material_colors_row)
+                    context.getString(materialNote(prefs, surface))
                 else -> null
             }
         }
     ).ownOnly(surface)
+
+    // Whose colours it has while Material You is on.
+    @StringRes
+    private fun materialNote(prefs: LauncherPrefs, surface: SurfaceId): Int =
+        if (MaterialOverrides.has(StyleConfig.decode(prefs.styleConfig), surface)) {
+            R.string.material_colors_yours
+        } else {
+            R.string.material_colors_row
+        }
 
     // Nebula: first on a surface's page, and never greyed out, whatever else
     // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
@@ -68,8 +78,8 @@ object SurfaceRows {
     fun ownTitle(surface: SurfaceId): Int =
         if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
 
-    // Nebula: Material You on the launcher, over every colour picked
-    // (MaterialSurfaces), first on the Theme page.
+    // Nebula: Material You on the launcher, over the colours picked
+    // before it (MaterialSurfaces), first on the Theme page.
     fun material(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.material_surfaces,
         get = { StyleConfig.decode(it.styleConfig).material },

@@ -59,10 +59,12 @@
     <string name="preview_show">Show the preview</string>
     <!-- The Theme page: Material You on the launcher; the same name for Settings, on its look page. -->
     <string name="material_surfaces">Material You</string>
-    <string name="material_surfaces_summary">Panels, menus, search bars, borders, the accent and Nebula\'s widgets take Material You colors. Opacity and blur stay yours to set, and colors you picked are kept for when this is off.</string>
+    <string name="material_surfaces_summary">Panels, menus, search bars, borders, the accent and Nebula\'s widgets take Material You colors. Pick a color on a surface\'s own page to use it instead. Opacity and blur stay yours to set, and colors you picked before are kept for when this is off.</string>
     <!-- Under a surface's Colors row, in its color sheet and under a border's color while Material You is on. -->
-    <string name="material_colors_row">Colors from Material You. Set opacity and blur here.</string>
-    <string name="material_sheet_note">Material You sets the colors; opacity and blur are yours to set here. To pick colors, turn it off at the top of the Theme page.</string>
+    <string name="material_colors_row">Colors from Material You, until you pick one here</string>
+    <string name="material_colors_yours">Your colors, over Material You</string>
+    <string name="material_sheet_note">Material You sets the colors; opacity and blur are yours to set here. To pick a color for one of these surfaces, open its page and turn on Override theme.</string>
+    <string name="material_sheet_pick">A color you pick here is used instead of Material You\'s. Default goes back to it.</string>
     <string name="material_sets_color">Material You sets this</string>
     <!-- %1$s: the palette's source, as System. -->
     <string name="palette_use">%1$s: the tones Material You and themed icons use</string>

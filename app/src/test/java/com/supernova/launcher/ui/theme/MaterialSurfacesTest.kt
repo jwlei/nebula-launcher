@@ -6,8 +6,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-// Material You (StyleConfig.material) wins over every colour picked, and
-// leaves what is no colour alone.
+// Material You (StyleConfig.material) takes over the colours picked before
+// it, and leaves what is no colour alone.
 class MaterialSurfacesTest {
 
     private val red = ColorSpec(fixed = "#FFFF0000")
@@ -27,16 +27,16 @@ class MaterialSurfacesTest {
     }
 
     @Test
-    fun pickedColoursGiveWayAndTheRestStays() {
-        val dressed = dress(picked)
-        val plain = dress(SurfaceStyle())
+    fun coloursFromBeforeItGiveWayAndTheRestStays() {
+        val config = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to picked), material = true)
+        val drawn = MaterialSurfaces.drawn(config, prefs(config), night = true).getValue(SurfaceId.DOCK)
 
-        assertEquals(plain.copy(alpha = 0.7f, blur = 40, borderWidth = 2), dressed)
+        assertEquals(dress(SurfaceStyle()).copy(alpha = 0.7f, blur = 40, borderWidth = 2), drawn)
     }
 
     @Test
     fun aSeeThroughSurfaceKeepsItsOwnText() {
-        assertTrue(dress(picked, alpha = 0.3f).text.isDefault)
+        assertTrue(dress(SurfaceStyle(), alpha = 0.3f).text.isDefault)
     }
 
     @Test

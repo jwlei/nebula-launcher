@@ -16,6 +16,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.PlateContrast
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -140,7 +141,9 @@ internal class IndexSearchViews(
                 val styles = Styles.resolve(context, prefs)
                 val plate = styles.of(SurfaceId.INDEX_TILE)
                 // A colour someone picked stays as picked.
-                val picked = !StyleConfig.decode(prefs.styleConfig).effective(SurfaceId.INDEX_TILE).surface.isDefault
+                val picked = !MaterialOverrides.worn(
+                    StyleConfig.decode(prefs.styleConfig), SurfaceId.INDEX_TILE
+                ).surface.isDefault
                 val fill = if (picked) {
                     plate.surface
                 } else {

@@ -93,10 +93,14 @@ data class StyleConfig(
     // The surfaces drawn with a style of their own. Null is a config from
     // before the general styles: every surface with a style stored has one.
     val own: Set<SurfaceId>? = null,
-    // Nebula: Material You in place of every colour picked, here and in the
-    // surfaces' own styles (MaterialSurfaces). Kept here, not as a pref of its own, so all that
+    // Nebula: Material You in place of the colours picked, here and in the
+    // surfaces' own styles (MaterialSurfaces), but for those in over. Kept here, not as a pref of its own, so all that
     // redraws on a changed style config redraws on this too.
     val material: Boolean = false,
+    // Nebula: the colours picked while that is on, which win over it
+    // (MaterialOverrides): a surface's, and a folder icon's ("#AARRGGBB").
+    val over: Map<SurfaceId, SurfaceStyle> = emptyMap(),
+    val folderIconOver: String? = null,
     // Nebula: room in and around surfaces, where a pref doesn't hold it
     // (SurfaceSpacing). Their shape, not their theme: set whichever style
     // colours them.
@@ -129,8 +133,14 @@ data class StyleConfig(
         val before = followed(id) ?: return this
         val owned = SurfaceId.entries.filter { followed(it) != null && isOwn(it) }.toSet()
         val start = if (id.blurInStyle) before else before.copy(blur = null)
-        val seeded = if (on && id !in surfaces) with(id, start) else this
-        return seeded.copy(own = if (on) owned + id else owned - id)
+        val starts = on && id !in surfaces
+        val seeded = if (starts) with(id, start) else this
+        // With the colours the followed surface has over Material You too.
+        val tint = id.follows?.takeIf { starts && id !in over && isOwn(it) }?.let(over::get)
+        return seeded.copy(
+            own = if (on) owned + id else owned - id,
+            over = if (tint == null) over else over + (id to tint)
+        )
     }
 
     // The style a surface is drawn with: its own, or the one it follows.

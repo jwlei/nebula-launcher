@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
@@ -61,7 +62,7 @@ object StyleCopy {
             .let { if (source.group != null) it.withOwn(source.surface, false) else it }
         val shown = prefs.copy(styleConfig = config.encode())
         return Look(
-            colors(config.effective(source.surface), Styles.resolve(context, shown).of(source.surface)),
+            colors(MaterialOverrides.worn(config, source.surface), Styles.resolve(context, shown).of(source.surface)),
             SurfaceOpacity.percent(context, shown, source.surface),
             source.group?.let { BackdropStrength.of(shown, it) } ?: BackdropStrength.of(shown, source.surface)
         )

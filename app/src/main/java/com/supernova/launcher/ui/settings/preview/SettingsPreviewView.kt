@@ -1126,7 +1126,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 style = prefs.folderPreviewStyle,
                 plateColor = FolderIconDrawable.plateColor(
                     com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
-                    prefs.folderPlateColor, resolved.surface
+                    com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), resolved.surface
                 ),
                 shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
                 customSpec = com.supernova.launcher.data.CustomShapeSpec.decode(prefs.iconShapeCustom),

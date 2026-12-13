@@ -6,8 +6,9 @@ import kotlinx.serialization.Serializable
 // Nebula: Material You on the launcher, as one switch (StyleConfig.material):
 // Material 3's tones of the Color palette for each kind of surface, light or
 // dark as the launcher is, for the accent, and for the Clock and Calendar
-// widgets. It wins over every colour picked: those stay stored, unread, and
-// are back once it is off. Opacity, blur and borders are no colours, and
+// widgets. It takes over the colours picked before it: those stay stored,
+// unread, and are back once it is off. One picked while it is on wins over
+// it (MaterialOverrides). Opacity, blur and borders are no colours, and
 // stay. Settings has a switch of its own (SettingsColors.SYSTEM), which wins
 // over the Settings style the same way.
 object MaterialSurfaces {
@@ -30,16 +31,18 @@ object MaterialSurfaces {
     // Under this opacity the text is read on the wallpaper as much as on
     // the plate, so it is left to the surface's own default.
     private const val INK_MIN_ALPHA = 0.5f
+    private const val MID_TONE = 50.0
 
     fun on(prefs: LauncherPrefs): Boolean = StyleConfig.decode(prefs.styleConfig).material
 
     fun inSettings(prefs: LauncherPrefs): Boolean = prefs.settingsColors == SettingsColors.SYSTEM
 
     // What each surface is drawn with: its own style or the one it follows,
-    // in Material's tones while that is on.
+    // in Material's tones while that is on, but for the colours picked over
+    // them.
     fun drawn(config: StyleConfig, prefs: LauncherPrefs, night: Boolean): Map<SurfaceId, SurfaceStyle> =
         SurfaceId.entries.associateWith { id ->
-            val style = config.effective(id)
+            val style = MaterialOverrides.worn(config, id)
             // Search by index is no kind's own: it dresses as the drawer it
             // follows.
             val group = SurfaceGroup.of(id.follows ?: id)
@@ -63,18 +66,17 @@ object MaterialSurfaces {
         else -> 1f
     }
 
-    // style in Material's tones, whatever colours it picks. alpha: how solid
-    // it is drawn.
+    // style with Material's tones for the colours it doesn't pick. alpha: how
+    // solid it is drawn. A picked background may be light at night, or dark by
+    // day: what is read on it takes the tones for it, not for the mode.
     fun dress(style: SurfaceStyle, group: SurfaceGroup, night: Boolean, alpha: Float): SurfaceStyle {
         val plate = PLATES.getValue(group)
-        val ink = ColorSpec(PaletteRole.NEUTRAL, if (night) NIGHT_INK else DAY_INK)
+        val onDark = toneOf(style.surface)?.let { it < MID_TONE } ?: night
+        val ink = ColorSpec(PaletteRole.NEUTRAL, if (onDark) NIGHT_INK else DAY_INK)
         return style.copy(
-            surface = ColorSpec(plate.role, if (night) plate.night else plate.day),
-            text = if (alpha < INK_MIN_ALPHA) ColorSpec() else ink,
-            accent = ColorSpec(PaletteRole.PRIMARY, if (night) NIGHT_ACCENT else DAY_ACCENT),
-            textAlpha = null,
-            accentAlpha = null,
-            borderColor = null
+            surface = style.surface.or(ColorSpec(plate.role, if (night) plate.night else plate.day)),
+            text = style.text.or(if (alpha < INK_MIN_ALPHA) ColorSpec() else ink),
+            accent = style.accent.or(ColorSpec(PaletteRole.PRIMARY, if (onDark) NIGHT_ACCENT else DAY_ACCENT))
         )
     }
 
@@ -100,9 +102,10 @@ object MaterialSurfaces {
     }
 
     // Whether a folder's icon takes the folder window's colour: as set, and
-    // in place of a colour picked for it while Material You is on.
+    // in place of a colour picked for it before Material You was on.
     fun folderIconMatches(prefs: LauncherPrefs): Boolean =
-        prefs.folderMatchWindowColor || (prefs.folderPlateColor.isNotEmpty() && on(prefs))
+        prefs.folderMatchWindowColor ||
+            (on(prefs) && prefs.folderPlateColor.isNotEmpty() && MaterialOverrides.folderIcon(prefs).isEmpty())
 
     // Nebula's widgets: a panel as the menus', and light text for what
     // stands straight on the wallpaper, in either mode.
@@ -135,3 +138,9 @@ object MaterialSurfaces {
     private const val WALLPAPER_INK = 90
     private const val WALLPAPER_MUTED = 80
 }
+
+private fun ColorSpec.or(other: ColorSpec): ColorSpec = if (isDefault) other else this
+
+// How light a colour is (Contrast's tone), null for none.
+private fun toneOf(color: ColorSpec): Double? =
+    if (color.fixed != null) HexColor.parse(color.fixed)?.let(Contrast::tone) else color.tone?.toDouble()
