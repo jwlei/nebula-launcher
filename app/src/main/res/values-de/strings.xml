@@ -710,7 +710,7 @@
     <string name="dock_overlay_summary">Das Dock liegt über dem Startbildschirm statt darunter</string>
     <string name="dock_auto_close">Automatisch schließen</string>
     <string name="dock_remember_position">Position merken</string>
-    <string name="settings_group_screens">Bildschirme</string>
+    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Anpassen</string>
     <string name="style_group_theme">Alle Oberflächen</string>
     <string name="general_panels">Leisten</string>
@@ -803,8 +803,6 @@
     <string name="search_calculator">Rechner</string>
     <string name="search_hidden_apps">Ausgeblendete Apps durchsuchen</string>
     <string name="search_hidden_apps_summary">Ausgeblendete Apps erscheinen in den Suchergebnissen</string>
-    <string name="search_private_keyboard">Privater Tastaturmodus</string>
-    <string name="search_private_keyboard_summary">Bittet die Tastatur, nicht aus deinen Suchanfragen zu lernen</string>
     <string name="home_button_action">Aktion der Home-Taste</string>
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
     <string name="desktop_search_bar">Suchleiste auf dem Startbildschirm</string>

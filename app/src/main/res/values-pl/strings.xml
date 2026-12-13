@@ -744,7 +744,7 @@
     <string name="dock_overlay_summary">Dock nakłada się na ekran główny, zamiast zajmować miejsce pod nim</string>
     <string name="dock_auto_close">Automatyczne zamykanie</string>
     <string name="dock_remember_position">Zapamiętaj pozycję</string>
-    <string name="settings_group_screens">Ekrany</string>
+    <string name="settings_group_screens">Układ</string>
     <string name="settings_group_customize">Dostosowywanie</string>
     <string name="style_group_theme">Wszystkie powierzchnie</string>
     <string name="general_panels">Panele</string>
@@ -839,8 +839,6 @@
     <string name="search_calculator">Kalkulator</string>
     <string name="search_hidden_apps">Szukaj w ukrytych aplikacjach</string>
     <string name="search_hidden_apps_summary">Ukryte aplikacje będą widoczne w wynikach wyszukiwania</string>
-    <string name="search_private_keyboard">Prywatny tryb klawiatury</string>
-    <string name="search_private_keyboard_summary">Prosi klawiaturę, aby nie uczyła się na podstawie Twoich wyszukiwań</string>
     <string name="home_button_action">Akcja przycisku ekranu głównego</string>
     <string name="settings_search_hint">Szukaj w ustawieniach</string>
     <string name="desktop_search_bar">Pasek wyszukiwania na pulpicie</string>

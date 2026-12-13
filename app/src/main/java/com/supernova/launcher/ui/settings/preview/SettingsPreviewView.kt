@@ -578,6 +578,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchRows["shortcut"]?.visibility = if (prefs.searchShortcuts) VISIBLE else GONE
         searchRows["folder"]?.visibility = if (prefs.searchFolders) VISIBLE else GONE
         searchRows["card"]?.visibility = if (prefs.searchCards) VISIBLE else GONE
+        // Nebula: web search can be off.
+        searchRows["web"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
+        searchRows["marks"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
         styleLabels(prefs, visible = true)
     }
 
@@ -1302,17 +1305,18 @@ class SettingsPreviewView @JvmOverloads constructor(
             searchRows["card"] = row
             panel.addView(row)
         }
-        panel.addView(
-            searchResultRow(
-                resolved, R.drawable.ic_search,
-                context.getString(
-                    R.string.search_web_for,
-                    com.supernova.launcher.search.WebEngine.of(prefs).name,
-                    SEARCH_DEMO_QUERY
-                )
+        searchRows["web"] = searchResultRow(
+            resolved, R.drawable.ic_search,
+            context.getString(
+                R.string.search_web_for,
+                com.supernova.launcher.search.WebEngine.of(prefs).name,
+                SEARCH_DEMO_QUERY
             )
-        )
-        searchMarks(prefs, resolved)?.let { panel.addView(it, matchWidth()) }
+        ).also { panel.addView(it) }
+        searchMarks(prefs, resolved)?.let {
+            searchRows["marks"] = it
+            panel.addView(it, matchWidth())
+        }
 
         addSearchStage(panel, windowMode)
     }

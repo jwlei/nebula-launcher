@@ -17,7 +17,6 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.CustomAccent
 import com.supernova.launcher.ui.theme.SettingsColors
-import com.supernova.launcher.ui.theme.SettingsScheme
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
@@ -44,7 +43,7 @@ class SettingsWindowPreview(context: Context) : View(context) {
     var prefs: () -> LauncherPrefs = { LauncherPrefs() }
 
     // Starts in the mode Settings is in.
-    private var night = SettingsScheme.isNight(context)
+    private var night = ThemedColors.isNight(context)
     private var look: Look? = null
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -190,7 +189,7 @@ class SettingsWindowPreview(context: Context) : View(context) {
         // Settings as prefs would draw it in one mode: its colors, then the
         // Settings style over them, as SettingsActivity lays them on.
         fun look(context: Context, prefs: LauncherPrefs, night: Boolean): Look {
-            val own = if (SettingsScheme.isNight(context) == night) context else ThemedColors.inMode(context, night)
+            val own = if (ThemedColors.isNight(context) == night) context else ThemedColors.inMode(context, night)
             val scheme = SettingsColors.scheme(own, prefs)
             val resolved = Styles.resolve(own, prefs).of(SurfaceId.SETTINGS)
             val page = ColorUtils.compositeColors(resolved.surface, scheme.page or OPAQUE)

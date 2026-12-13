@@ -727,7 +727,7 @@
     <string name="dock_overlay_summary">Le dock se superpose à l’écran d’accueil au lieu d’être en dessous</string>
     <string name="dock_auto_close">Fermer automatiquement</string>
     <string name="dock_remember_position">Mémoriser la position</string>
-    <string name="settings_group_screens">Écrans</string>
+    <string name="settings_group_screens">Disposition</string>
     <string name="settings_group_customize">Personnalisation</string>
     <string name="style_group_theme">Toutes les surfaces</string>
     <string name="general_panels">Panneaux</string>
@@ -821,8 +821,6 @@
     <string name="search_calculator">Calculatrice</string>
     <string name="search_hidden_apps">Inclure les applis masquées</string>
     <string name="search_hidden_apps_summary">Les applis masquées apparaîtront dans les résultats de recherche</string>
-    <string name="search_private_keyboard">Mode clavier privé</string>
-    <string name="search_private_keyboard_summary">Demande au clavier de ne pas apprendre de vos recherches</string>
     <string name="home_button_action">Action du bouton d’accueil</string>
     <string name="settings_search_hint">Rechercher dans les paramètres</string>
     <string name="desktop_search_bar">Barre de recherche de l’écran d’accueil</string>

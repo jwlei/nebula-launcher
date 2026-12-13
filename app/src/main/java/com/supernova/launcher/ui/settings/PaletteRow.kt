@@ -12,9 +12,9 @@ import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 
 // Nebula: the Theme page's Color palette, the one choice of what colours the
-// launcher: Nebula's own colours (null), or the tones of the phone's palette
-// (Material You), the wallpaper's or a picked colour on every surface
-// (MaterialSurfaces). With Nebula's own, the palette stored last stays what
+// launcher: Default, Nebula's own colours (null), or the tones of the phone's palette
+// (System), the wallpaper's or a picked colour on every surface
+// (MaterialSurfaces). With Default, the palette stored last stays what
 // themed icons and the colour picker's tones are drawn from.
 object PaletteRow {
 
@@ -35,10 +35,10 @@ object PaletteRow {
 
     @StringRes
     fun label(choice: PaletteSourceMode?): Int = when (choice) {
-        null -> R.string.palette_own
-        PaletteSourceMode.SYSTEM -> R.string.material_surfaces
+        null -> R.string.option_default
+        PaletteSourceMode.SYSTEM -> R.string.palette_system
         PaletteSourceMode.WALLPAPER -> R.string.palette_wallpaper
-        PaletteSourceMode.CUSTOM -> R.string.palette_custom
+        PaletteSourceMode.CUSTOM -> R.string.palette_one_color
     }
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {

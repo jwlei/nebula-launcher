@@ -16,8 +16,7 @@ object SearchRows {
     fun web(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_web,
         get = { it.searchWeb },
-        set = { viewModel.set(Pref.searchWeb, it) },
-        subtitle = R.string.search_web_summary
+        set = { viewModel.set(Pref.searchWeb, it) }
     )
 
     // A bar on or off (SearchBarSwitch), at the top of its page, over whose
@@ -37,6 +36,21 @@ object SearchRows {
         set = { on -> viewModel.save(DrawerSearchRow.withIndex(viewModel.state.value.prefs, on)) },
         subtitle = R.string.index_shown_summary
     )
+
+    // Private keyboard mode said the other way round, as what it allows: on,
+    // the keyboard learns from searches and Nebula may keep them
+    // (RecentSearches), which is the row under it. Stored as it was.
+    fun keyboardLearns(viewModel: LauncherViewModel) = SettingItem.Toggle(
+        R.string.search_keyboard_learns,
+        get = { !it.searchPrivateKeyboard },
+        set = { viewModel.set(Pref.searchPrivateKeyboard, !it) }
+    ).searchableBy(R.string.search_keyboard_learns_keywords)
+
+    fun recentSearches(viewModel: LauncherViewModel) = SettingItem.Toggle(
+        R.string.search_recent_searches,
+        get = { it.searchHistory },
+        set = { viewModel.set(Pref.searchHistory, it) }
+    ).waitsOn(R.string.search_keyboard_learns) { it.searchPrivateKeyboard }.nested()
 
     private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
         listOf(

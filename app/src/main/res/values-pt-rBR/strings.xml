@@ -727,7 +727,7 @@
     <string name="dock_overlay_summary">O dock fica sobre a tela inicial, e não abaixo dela</string>
     <string name="dock_auto_close">Fechar automaticamente</string>
     <string name="dock_remember_position">Lembrar posição</string>
-    <string name="settings_group_screens">Telas</string>
+    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Personalização</string>
     <string name="style_group_theme">Todas as superfícies</string>
     <string name="general_panels">Painéis</string>
@@ -821,8 +821,6 @@
     <string name="search_calculator">Calculadora</string>
     <string name="search_hidden_apps">Pesquisar apps ocultos</string>
     <string name="search_hidden_apps_summary">Os apps ocultos aparecem nos resultados da pesquisa</string>
-    <string name="search_private_keyboard">Modo privado do teclado</string>
-    <string name="search_private_keyboard_summary">Pede ao teclado que não aprenda com suas pesquisas</string>
     <string name="home_button_action">Ação do botão Início</string>
     <string name="settings_search_hint">Pesquisar nas configurações</string>
     <string name="desktop_search_bar">Barra de pesquisa da tela inicial</string>

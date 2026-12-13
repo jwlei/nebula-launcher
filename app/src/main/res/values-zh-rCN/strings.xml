@@ -693,7 +693,7 @@
     <string name="dock_overlay_summary">Dock 栏叠在主屏幕上，而不是排在主屏幕下方</string>
     <string name="dock_auto_close">自动关闭</string>
     <string name="dock_remember_position">记住位置</string>
-    <string name="settings_group_screens">界面</string>
+    <string name="settings_group_screens">布局</string>
     <string name="settings_group_customize">个性化</string>
     <string name="style_group_theme">所有界面元素</string>
     <string name="general_panels">面板</string>
@@ -785,8 +785,6 @@
     <string name="search_calculator">计算器</string>
     <string name="search_hidden_apps">搜索隐藏的应用</string>
     <string name="search_hidden_apps_summary">隐藏的应用会出现在搜索结果中</string>
-    <string name="search_private_keyboard">隐私键盘模式</string>
-    <string name="search_private_keyboard_summary">请求键盘不要学习你的搜索内容</string>
     <string name="home_button_action">主屏幕按钮操作</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="desktop_search_bar">主屏幕搜索栏</string>

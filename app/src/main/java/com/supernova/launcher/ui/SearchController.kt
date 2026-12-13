@@ -175,7 +175,7 @@ class SearchController(
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
         val prefs = viewModel.state.value.prefs
-        if (trimmed.isEmpty() || prefs.searchPrivateKeyboard || !prefs.searchHistory) return
+        if (trimmed.isEmpty() || !RecentSearches.kept(prefs)) return
         viewModel.recordSearch(trimmed)
         recentQueries = (listOf(trimmed) + recentQueries.filterNot { it.equals(trimmed, ignoreCase = true) })
             .take(com.supernova.launcher.data.LauncherPreferences.MAX_RECENT_SEARCHES)
@@ -637,7 +637,7 @@ class SearchController(
         // Each list has its own switch (#368, #509); the store keeps the
         // queries, so turning Recent searches back on brings them back.
         val frequent = if (prefs.searchRecentApps) viewModel.recentApps(gridColumns()) else emptyList()
-        val queries = if (prefs.searchHistory) recentQueries else emptyList()
+        val queries = if (RecentSearches.kept(prefs)) recentQueries else emptyList()
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {

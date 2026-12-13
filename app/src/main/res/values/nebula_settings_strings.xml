@@ -11,7 +11,6 @@
     <string name="folder_glass_blur_title">Glass blur</string>
 
     <!-- The popup menu's own page, a sub-page of Icons & labels. -->
-    <string name="settings_section_popup">Popup menu</string>
     <string name="section_popup_subtitle">Look, items and grouping</string>
     <string name="group_popup_menu">Menu</string>
 
@@ -40,8 +39,6 @@
     <!-- The dark mode schedule, as one sheet. -->
     <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
     <string name="border_thickness">Thickness</string>
-    <string name="settings_scheme">Light or dark</string>
-    <string name="settings_scheme_launcher">Same as the launcher</string>
     <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
@@ -56,6 +53,7 @@
     <!-- The toolbar button that brings a folded preview back. -->
     <string name="preview_show">Show the preview</string>
     <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
+    <string name="palette_one_color">One color</string>
     <string name="material_surfaces">Material You</string>
     <!-- Under a surface's Colors row, in its color sheet and under a border's color while a Color palette is on. -->
     <string name="material_colors_row">Colors from the color palette, until you pick one here</string>
@@ -64,16 +62,14 @@
     <string name="material_sheet_pick">A color you pick here is used instead of the color palette\'s. Default goes back to it.</string>
     <string name="material_sets_color">The color palette sets this</string>
     <!-- The Color palette that leaves Nebula's colors, and those picked, as they are. -->
-    <string name="palette_own">Nebula\'s own</string>
     <!-- Settings' own look, a page opened from the Theme page. -->
     <string name="settings_look">Settings look</string>
     <!-- %1$s: light or dark, as Same as the launcher. -->
-    <string name="settings_look_material">%1$s, Material You</string>
-    <string name="settings_material_summary">The phone\'s Material You colors, in place of those below. Yours are kept for when this is off.</string>
     <string name="settings_own_colors">Background, text and accent</string>
     <!-- Search and both search bars' pages: web results in search at all. -->
     <string name="search_web">Web search</string>
-    <string name="search_web_summary">Off, every search finds only what is on this phone</string>
+    <string name="search_keyboard_learns">Keyboard learns from searches</string>
+    <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->
     <string name="search_bar_shown">Enable search bar</string>
     <!-- Search by index's page: first its switch, then where its button is. -->

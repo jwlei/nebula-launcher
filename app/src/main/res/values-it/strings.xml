@@ -727,7 +727,7 @@
     <string name="dock_overlay_summary">Il dock si sovrappone alla schermata Home invece di stare sotto di essa</string>
     <string name="dock_auto_close">Chiudi automaticamente</string>
     <string name="dock_remember_position">Ricorda la posizione</string>
-    <string name="settings_group_screens">Schermate</string>
+    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Personalizzazione</string>
     <string name="style_group_theme">Tutte le superfici</string>
     <string name="general_panels">Pannelli</string>
@@ -821,8 +821,6 @@
     <string name="search_calculator">Calcolatrice</string>
     <string name="search_hidden_apps">Cerca app nascoste</string>
     <string name="search_hidden_apps_summary">Le app nascoste compariranno nei risultati di ricerca</string>
-    <string name="search_private_keyboard">Modalità privata della tastiera</string>
-    <string name="search_private_keyboard_summary">Chiede alla tastiera di non imparare dalle tue ricerche</string>
     <string name="home_button_action">Azione del pulsante Home</string>
     <string name="settings_search_hint">Cerca nelle impostazioni</string>
     <string name="desktop_search_bar">Barra di ricerca della Home</string>

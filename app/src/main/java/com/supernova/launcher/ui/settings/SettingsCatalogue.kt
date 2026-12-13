@@ -496,13 +496,7 @@ object SettingsCatalogue {
         val fitHint = IconFitHint(context)
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
-        SettingsLookPage.section(
-            viewModel, actions,
-            rows.choice(
-                R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
-                { it.settingsScheme }, { it.label }
-            ) { viewModel.set(Pref.settingsScheme, it) }
-        ),
+        SettingsLookPage.section(context, viewModel, actions),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -1299,6 +1293,16 @@ object SettingsCatalogue {
             R.string.settings_section_search,
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH),
+                // Nebula: both search bars' pages, from where people look for
+                // them (P7); Home screen and App drawer still lead there too.
+                SettingItem.Header(R.string.group_search_bars),
+                barPageLink(R.string.desktop_search_bar) {
+                    EnumLabels.of(SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement))
+                },
+                barPageLink(R.string.drawer_search_bar) {
+                    drawerBarSummary(it)
+                },
+                SearchRows.indexLink(context, actions),
                 SettingItem.Header(R.string.group_providers),
                 SearchRows.web(viewModel),
                 // Custom asks for its URL first, and stays as it was on Cancel.
@@ -1391,12 +1395,6 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.searchWindowHint, it) }
                 ),
                 SettingItem.Toggle(
-                    R.string.search_recent_searches,
-                    get = { it.searchHistory },
-                    set = { viewModel.set(Pref.searchHistory, it) },
-                    subtitle = R.string.search_recent_searches_summary
-                ),
-                SettingItem.Toggle(
                     R.string.search_recent_apps,
                     get = { it.searchRecentApps },
                     set = { viewModel.set(Pref.searchRecentApps, it) }
@@ -1406,22 +1404,8 @@ object SettingsCatalogue {
                     get = { it.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
                 ).hiddenWhen { needsOn(R.string.search_contacts, !it.searchContacts) },
-                SettingItem.Toggle(
-                    R.string.search_private_keyboard,
-                    get = { it.searchPrivateKeyboard },
-                    set = { viewModel.set(Pref.searchPrivateKeyboard, it) },
-                    subtitle = R.string.search_private_keyboard_summary
-                ),
-                // Nebula: both search bars' pages, from where people look for
-                // them (P7); Home screen and App drawer still lead there too.
-                SettingItem.Header(R.string.group_search_bars),
-                barPageLink(R.string.desktop_search_bar) {
-                    EnumLabels.of(SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement))
-                },
-                barPageLink(R.string.drawer_search_bar) {
-                    drawerBarSummary(it)
-                },
-                SearchRows.indexLink(context, actions)
+                SearchRows.keyboardLearns(viewModel),
+                SearchRows.recentSearches(viewModel)
             )
         ),
         // The Drawer groups page, opened from the App drawer page's row;
@@ -2187,20 +2171,12 @@ object SettingsCatalogue {
                     subtitle = { context.getString(R.string.badge_test_summary) },
                     onClick = actions.postTestBadge
                 ).describedBy(R.string.badge_test_summary).waitsOn(R.string.badges, badgesOff),
-                // Nebula: the popup menu has a page of its own (P2), so this
-                // page opens on icons; the link is last, under its own label.
-                SettingItem.Header(R.string.group_popup),
-                SettingItem.Row(
-                    R.string.settings_section_popup,
-                    subtitle = { context.getString(R.string.section_popup_subtitle) },
-                    onClick = { actions.openSection(R.string.settings_section_popup) }
-                )
             )
         ),
-        // Nebula: the popup menu's look and behaviour on one page (P2), a
-        // sub-page of Icons & labels; Theme's Popup menu row opens it.
+        // Nebula: the popup menu's look and behaviour on one page (P2), in
+        // the main list; Theme's Popup menu row opens it too.
         SettingsSection(
-            R.string.settings_section_popup,
+            R.string.group_popup,
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
@@ -2522,12 +2498,14 @@ object SettingsCatalogue {
     ): SettingsSection {
         val rows = Rows(context, viewModel, actions)
         val cards = ThemeCards(context, viewModel, actions) { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
-        val launcher = listOf(
-            SettingItem.Header(R.string.style_group_theme),
+        // Nebula: light or dark is for everything, Settings too, so it has a
+        // card of its own over the colours.
+        val mode = listOf(
             rows.choice(
                 R.string.theme_mode, ThemeMode.entries,
                 { it.themeMode }, { EnumLabels.of(it) }
-            ) { viewModel.set(Pref.themeMode, it) }.withLook(SettingItem.RowLook(R.drawable.ic_style_theme)),
+            ) { viewModel.set(Pref.themeMode, it) }
+                .withLook(SettingItem.RowLook(R.drawable.ic_style_theme)).leadingCard(),
             SettingItem.Row(
                 R.string.theme_schedule_times,
                 subtitle = {
@@ -2538,18 +2516,21 @@ object SettingsCatalogue {
                 },
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
-            ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
+            ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) }
+        )
+        val launcher = listOf(
+            SettingItem.Header(R.string.style_group_theme),
             PaletteRow.row(context, viewModel, actions.openPaletteDialog),
             accentRow(context, viewModel, actions).waitsOn(R.string.color_palette, MaterialSurfaces::on)
         )
         return SettingsSection(
             R.string.style_tab,
             // A grouped page: the general samples on the wallpaper (a tap on
-            // one opens its kind's style), the launcher's colours, which the
-            // cards under them start from, a card per kind of surface, then
-            // the home screen and Settings.
+            // one opens its kind's style), light or dark, the launcher's
+            // colours, which the cards under them start from, a card per
+            // kind of surface, then the home screen and Settings.
             listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) +
-                launcher + cards.general() + cards.others()
+                mode + launcher + cards.general() + cards.others()
         )
     }
 

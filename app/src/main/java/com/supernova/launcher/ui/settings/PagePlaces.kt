@@ -9,16 +9,15 @@ import com.google.android.material.appbar.AppBarLayout
 
 // Nebula: where each settings page was scrolled to when another one took its
 // place in the list, for Back to return to: the row at the top and how far
-// it was past it, the header out or away, and the preview folded or not.
+// it was past it, and the header (the title, or the preview) out or away.
 class PagePlaces(
     private val list: RecyclerView,
-    private val header: AppBarLayout,
-    private val tuck: PreviewTuck
+    private val header: AppBarLayout
 ) {
 
     // The row at the top, how far it stood from the list's top, the header
-    // scrolled away, the preview folded.
-    private class Place(val row: Int, val offset: Int, val away: Boolean, val folded: Boolean)
+    // scrolled away.
+    private class Place(val row: Int, val offset: Int, val away: Boolean)
 
     private val left = mutableMapOf<String, Place>()
 
@@ -29,7 +28,7 @@ class PagePlaces(
         val manager = list.layoutManager as? LinearLayoutManager
         val row = manager?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
         manager?.findViewByPosition(row)?.let {
-            left[page] = Place(row, it.top - list.paddingTop, away = header.top < 0, folded = tuck.tucked)
+            left[page] = Place(row, it.top - list.paddingTop, away = header.top < 0)
         }
     }
 
@@ -37,7 +36,6 @@ class PagePlaces(
     // stays as it is.
     fun back(page: String) {
         val place = left[page] ?: return
-        if (place.folded) tuck.fold()
         header.setExpanded(!place.away, false)
         (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(place.row, place.offset)
     }
@@ -45,14 +43,14 @@ class PagePlaces(
     // Across a recreate, which a new accent or theme makes.
     fun save(): Bundle = Bundle().apply {
         left.forEach { (page, at) ->
-            putBundle(page, bundleOf(ROW to at.row, OFFSET to at.offset, AWAY to at.away, FOLDED to at.folded))
+            putBundle(page, bundleOf(ROW to at.row, OFFSET to at.offset, AWAY to at.away))
         }
     }
 
     fun restore(saved: Bundle?) {
         saved?.keySet()?.forEach { page ->
             saved.getBundle(page)?.let {
-                left[page] = Place(it.getInt(ROW), it.getInt(OFFSET), it.getBoolean(AWAY), it.getBoolean(FOLDED))
+                left[page] = Place(it.getInt(ROW), it.getInt(OFFSET), it.getBoolean(AWAY))
             }
         }
     }
@@ -61,6 +59,5 @@ class PagePlaces(
         const val ROW = "row"
         const val OFFSET = "offset"
         const val AWAY = "away"
-        const val FOLDED = "folded"
     }
 }

@@ -744,7 +744,7 @@
     <string name="dock_overlay_summary">Док-панель лежит поверх главного экрана, а не ниже него</string>
     <string name="dock_auto_close">Закрывать автоматически</string>
     <string name="dock_remember_position">Запоминать позицию</string>
-    <string name="settings_group_screens">Экраны</string>
+    <string name="settings_group_screens">Компоновка</string>
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Все поверхности</string>
     <string name="general_panels">Панели</string>
@@ -839,8 +839,6 @@
     <string name="search_calculator">Калькулятор</string>
     <string name="search_hidden_apps">Поиск скрытых приложений</string>
     <string name="search_hidden_apps_summary">Скрытые приложения появятся в результатах поиска</string>
-    <string name="search_private_keyboard">Приватный режим клавиатуры</string>
-    <string name="search_private_keyboard_summary">Просит клавиатуру не обучаться на ваших поисковых запросах</string>
     <string name="home_button_action">Действие кнопки «Главный экран»</string>
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="desktop_search_bar">Строка поиска на главном экране</string>
