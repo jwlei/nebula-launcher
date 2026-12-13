@@ -63,12 +63,31 @@ class SettingsPreviewView @JvmOverloads constructor(
     // preview that draws the picture at its own place, or none.
     private var stageMap: StageMap? = null
 
+    // Nebula: the card this preview is pinned in, which then carries the
+    // wallpaper's picture, edge to edge, and is what stands for the screen;
+    // null while the preview is on its own (a colour sheet's).
+    var pane: PreviewPane? = null
+    private val screen: View get() = pane ?: this
+    private var wallpaper: Drawable? = null
+        set(value) {
+            field = value
+            pane?.let { it.picture = value } ?: run { background = value }
+        }
+
+    // Nebula: whether the dock comes with a plate that names the style's text
+    // and accent in their colours (a general style's sheet): the dock itself
+    // has no accent, and text only with its labels on.
+    var showsInks = false
+
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
     // the card's (SettingsActivity sizes the card around them).
     val fillsPane: Boolean
         get() = kind == PreviewKind.DRAWER || kind == PreviewKind.DRAWER_SEARCH_BAR || kind == PreviewKind.DOCK ||
-            (kind == PreviewKind.SEARCH && searchFillsScreen)
+            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims
+
+    // Nebula: the Home strip's shades lie along the card's edges.
+    private var homeScrims = false
 
     // The full-screen search window, which paints the whole card rather
     // than sitting in it with a band of the card above and below (#334).
@@ -148,6 +167,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         removeAllViews()
         // The pinned card reuses this view across pages.
         background = null
+        wallpaper = null
+        homeScrims = false
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -224,17 +245,17 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The Home preview's own background already draws the picture, and
         // the Theme preview's box its own.
         if (kind != PreviewKind.HOME && kind != PreviewKind.THEME) {
-            background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+            wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
                 SurfaceId.HOME, clearToo = true, unblurred = true
             ).apply {
                 setColor(android.graphics.Color.TRANSPARENT)
                 strength = 0
-                stage = this@SettingsPreviewView
+                stage = screen
                 stageMap = map
             }
         }
         blurs.forEach { (drawable, _) ->
-            drawable.stage = this
+            drawable.stage = screen
             drawable.stageMap = map
         }
     }
@@ -249,7 +270,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.HOME -> {
                 // Its background's opacity, as the slider moves.
                 com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-                    background, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
+                    wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
                 )
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 fitHomeIcons(prefs)
@@ -289,7 +310,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             bar.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
             // The bar may have taken a new background this tick.
             stageMap?.let {
-                bar.stage = this
+                bar.stage = screen
                 bar.stageMap = it
             }
         }
@@ -753,7 +774,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         // Unblurred: at no blur it is the wallpaper's picture as taken.
-        background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+        wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
             SurfaceId.HOME, clearToo = true, unblurred = true
         ).apply {
             setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
@@ -772,6 +793,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The edge scrims under everything else, as the home screen has
         // them, at the strip's ends.
         if (prefs.showScrims) {
+            homeScrims = true
             addView(View(context).apply { setBackgroundResource(R.drawable.scrim_top) },
                 LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.TOP))
             addView(View(context).apply { setBackgroundResource(R.drawable.scrim_bottom) },
@@ -908,7 +930,41 @@ class SettingsPreviewView @JvmOverloads constructor(
             bar.addView(column, slotParams())
         }
         val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
-        addDockContent(bar, side = margin, bottom = dockBottom(behindNav, fullBleed, nav, dp(prefs.dockMargin)))
+        addDockContent(
+            bar, side = margin, bottom = dockBottom(behindNav, fullBleed, nav, dp(prefs.dockMargin)),
+            inks = if (showsInks) inkPlate(prefs, resolved) else null
+        )
+    }
+
+    // Nebula: a panel of the dock's own look that says Text and Accent, each
+    // in its colour (showsInks).
+    private fun inkPlate(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
+        fun word(title: Int, color: Int) = TextView(context).apply {
+            setText(title)
+            textSize = INK_SP
+            setTextColor(color)
+        }
+        val colour = withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
+        val plate = FrameLayout(context).apply {
+            val pad = dp(INK_PAD_DP)
+            setPadding(pad, pad, pad, pad)
+            background = blurred(
+                com.supernova.launcher.ui.theme.SurfaceShapes.background(
+                    colour, null, dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+                ),
+                SurfaceId.DOCK
+            )
+            addView(
+                word(R.string.style_slot_text, resolved.text),
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.START)
+            )
+            addView(
+                word(R.string.style_slot_accent, resolved.accent),
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END)
+            )
+        }
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(plate, resolved.outline, resources.displayMetrics.density)
+        return plate
     }
 
     // The dock's distance from the preview's bottom edge.
@@ -956,11 +1012,12 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
-    private fun addDockContent(bar: View, side: Int, bottom: Int) {
+    private fun addDockContent(bar: View, side: Int, bottom: Int, inks: View? = null) {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
         }
+        inks?.let { content.addView(it, matchWidth().apply { setMargins(side, dp(DOCK_WALLPAPER_ABOVE_DP), side, 0) }) }
         content.addView(bar, matchWidth().apply {
             topMargin = dp(DOCK_WALLPAPER_ABOVE_DP)
             leftMargin = side
@@ -2002,6 +2059,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The Home strip's height and the range of
         // desktop columns it mirrors, one icon per column.
         const val HOME_HEIGHT_DP = 144
+        const val INK_SP = 16f
+        const val INK_PAD_DP = 16
         const val DOCK_WALLPAPER_ABOVE_DP = 12
         const val OPAQUE = 255
         const val MAX_PILL_RADIUS_DP = com.supernova.launcher.ui.DesktopSearchBarConfig.MAX_RADIUS

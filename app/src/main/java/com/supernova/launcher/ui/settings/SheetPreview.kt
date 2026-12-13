@@ -86,6 +86,7 @@ class SheetPreview private constructor(
             val context = stage.context
             val view = SettingsPreviewView(context)
             view.clipChildren = false
+            view.showsInks = general
             view.bind(kind, prefs, viewModel)
             val radius = context.dp(RADIUS_DP).toFloat()
             // The preview's frame: its rounded corners, and the wallpaper

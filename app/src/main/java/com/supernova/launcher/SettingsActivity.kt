@@ -387,6 +387,21 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun navigateBack() {
+        val from = shownPage
+        leaveFor()
+        // Nebula: as the page was left; where that isn't known, on the row
+        // that led away from it, as each way back above has it.
+        if (shownPage != from) places.back(shownPage.toString())
+    }
+
+    // Nebula: where each page was scrolled to, for Back.
+    private val places by lazy {
+        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler, binding.settingsAppBar, previewTuck)
+    }
+    // Whether the list shows search results, not the page they cover.
+    private var listsResults = false
+
+    private fun leaveFor() {
         val parent = currentSection?.title?.let(subPageParents::get)
         when {
             searchActive -> setSearchActive(false)
@@ -737,6 +752,7 @@ class SettingsActivity : AppCompatActivity() {
             // That scroll is a row position, so the accordions open then are
             // opened again before the first render lays the rows out.
             state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openAccordions = it }
+            places.restore(state.getBundle(STATE_PLACES))
         }
         // A fresh open brings back the sections left open last time (#254).
         if (savedInstanceState == null) adapter.openAccordions = loadOpenAccordions()
@@ -955,6 +971,7 @@ class SettingsActivity : AppCompatActivity() {
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openAccordions)
+        outState.putBundle(STATE_PLACES, places.save())
     }
 
     override fun onStop() {
@@ -1099,13 +1116,21 @@ class SettingsActivity : AppCompatActivity() {
         // the rows are plain Rows, so the ordinary adapter renders them. Each
         // new query starts its results from the top.
         if (searchActive) {
+            if (!listsResults) places.leave(shownPage.toString())
+            listsResults = true
             // Results span every section, so a section's pinned preview goes.
             bindPreviewPane(section)
             adapter.submit(searchResultItems(), viewModel.state.value.prefs)
             binding.settingsRecycler.scrollToPosition(0)
             return
         }
+        showPageRows(section)
+        // Out of search: the page as it was under the results.
+        if (listsResults) places.back(shownPage.toString())
+        listsResults = false
+    }
 
+    private fun showPageRows(section: SettingsSection?) {
         if (currentTab == Tab.STYLE) {
             // A section's pinned preview stays behind with it.
             bindPreviewPane(null)
@@ -1313,6 +1338,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         val page = currentTab to section?.title
         if (page != shownPage) {
+            if (!listsResults) shownPage?.let { places.leave(it.toString()) }
             shownPage = page
             previewTuck.reset()
             showPreviewPin(section?.title?.let(::isPreviewPinned) == true)
@@ -1406,6 +1432,7 @@ class SettingsActivity : AppCompatActivity() {
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {
                 paneView = it
+                it.pane = binding.previewPane
                 // As item_setting_preview.xml has it: a corner badge
                 // reaches above its icon's row (#250).
                 it.clipChildren = false
@@ -2927,6 +2954,7 @@ class SettingsActivity : AppCompatActivity() {
 
         private const val STATE_SECTION = "settings_section"
         private const val STATE_GROUP = "settings_group"
+        private const val STATE_PLACES = "settings_places"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = "settings_ui_state"
         private const val KEY_OPEN_ACCORDIONS = "open_accordions"

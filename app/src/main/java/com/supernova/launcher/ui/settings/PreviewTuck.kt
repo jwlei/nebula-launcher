@@ -81,6 +81,14 @@ class PreviewTuck(
         setHeight(ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
+    // Folded at once: a page returned to as it was left (PagePlaces).
+    fun fold() {
+        if (pinned || !frame.isVisible) return
+        animator?.cancel()
+        tucked = true
+        setHeight(0)
+    }
+
     private fun tuck(hide: Boolean) {
         if (hide == tucked || !frame.isVisible) return
         tucked = hide
