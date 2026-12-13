@@ -440,6 +440,7 @@ class SearchController(
             com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
             com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
             ContactSearchProvider.ID -> prefs.searchContacts
+            WebSearchProvider.ID -> prefs.searchWeb
             else -> true
         }
     }
@@ -562,7 +563,9 @@ class SearchController(
                 surface.dismiss()
             }
             else -> {
-                val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
+                val prefs = viewModel.state.value.prefs
+                if (!prefs.searchWeb) return
+                val engine = com.supernova.launcher.search.WebEngine.of(prefs)
                 if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
             }
         }

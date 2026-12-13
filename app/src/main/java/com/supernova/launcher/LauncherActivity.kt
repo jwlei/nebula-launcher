@@ -593,7 +593,9 @@ class LauncherActivity :
 
     override fun startVoiceSearch() {
         // No recognizer to answer: the phone's own voice search instead.
-        if (runCatching { voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent()) }.isFailure) {
+        if (runCatching { voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent()) }.isFailure &&
+            viewModel.state.value.prefs.searchWeb
+        ) {
             com.supernova.launcher.ui.VoiceSearch.webSearch(this)
         }
     }

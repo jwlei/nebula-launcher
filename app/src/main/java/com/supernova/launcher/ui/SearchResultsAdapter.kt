@@ -210,7 +210,8 @@ class SearchResultsAdapter(
             .mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
-        if (rows.isEmpty() && showNoMatches) rows.add(Row.Header(R.string.search_no_matches))
+        // Nebula: with web search off, in the drawer too: nothing else would show.
+        if (rows.isEmpty() && (showNoMatches || !prefs.searchWeb)) rows.add(Row.Header(R.string.search_no_matches))
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
         // Only Google has a mark among them, so another engine keeps its row.

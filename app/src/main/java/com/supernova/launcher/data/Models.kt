@@ -538,6 +538,9 @@ data class LauncherPrefs(
     // Extra padding inside the dock bar, in dp per axis.
     val dockPaddingH: Int = 0,
     val dockPaddingV: Int = 0,
+    // Nebula: off, search finds only what is on the phone: no web engine,
+    // no "Search with" row, and Enter never leaves for the web.
+    val searchWeb: Boolean = true,
     // Global search: web engine (WebProvider name) and per-provider toggles.
     val searchWebProvider: WebProvider = WebProvider.GOOGLE,
     // The search URL for the Custom engine, %s where the query goes.

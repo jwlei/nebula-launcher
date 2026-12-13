@@ -383,6 +383,8 @@ object SettingsCatalogue {
     // off, is hidden instead (hiddenWhen) (#406).
     private val noAnimations: (LauncherPrefs) -> Boolean = { it.disableAnimations }
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
+    private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
+
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
     private val indicatorOff: (LauncherPrefs) -> Boolean = { it.pageIndicatorStyle == IndicatorStyle.NONE }
@@ -1296,6 +1298,7 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH),
                 SettingItem.Header(R.string.group_providers),
+                SearchRows.web(viewModel),
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
@@ -1307,14 +1310,14 @@ object SettingsCatalogue {
                     } else {
                         viewModel.set(Pref.searchWebProvider, it)
                     }
-                },
+                }.waitsOn(R.string.search_web, webSearchOff),
                 SettingItem.Row(
                     R.string.search_web_custom_url,
                     subtitle = { it.searchWebCustomUrl },
                     onClick = { actions.editSearchUrl(false) }
                 ).hiddenWhen {
                     dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
-                },
+                }.waitsOn(R.string.search_web, webSearchOff),
                 SettingItem.Toggle(
                     R.string.search_contacts,
                     get = { it.searchContacts },
@@ -1360,7 +1363,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editSearchChips
-                ),
+                ).waitsOn(R.string.search_web, webSearchOff),
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(
@@ -1429,6 +1432,7 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.SEARCH_BAR),
                 desktopBarPlacement(R.string.search_bar_placement),
+                SearchRows.web(viewModel),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SurfaceRows.colors(actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
@@ -1480,6 +1484,7 @@ object SettingsCatalogue {
                     R.string.drawer_search_show, com.supernova.launcher.ui.DrawerSearchShow.entries,
                     { it.drawerSearchShow }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.drawerSearchShow, it) }.waitsOnDrawerField(),
+                SearchRows.web(viewModel),
                 SettingItem.Toggle(
                     R.string.drawer_search_global,
                     get = { SearchBarPrefs.drawerBar(it).globalOnTap },

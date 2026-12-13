@@ -246,6 +246,7 @@ class AppDrawerAdapter(
                 labelPrefs?.labelColor != prefs.labelColor ||
                 labelPrefs?.labelShadow != prefs.labelShadow ||
                 labelPrefs?.labelFont != prefs.labelFont ||
+                labelPrefs?.searchWeb != prefs.searchWeb ||
                 labelPrefs?.labelSingleLine != prefs.labelSingleLine ||
                 labelPrefs?.let { LabelStyler.evenRows(LabelContext.DRAWER, it) } !=
                 LabelStyler.evenRows(LabelContext.DRAWER, prefs) ||
@@ -424,6 +425,8 @@ class AppDrawerAdapter(
     // provider off the engine row stands alone.
     private fun footerTypes(): List<Int> {
         val prefs = labelPrefs
+        // Nebula: web search off, so only that nothing was found.
+        if (prefs?.searchWeb == false) return listOf(TYPE_NO_MATCHES)
         val marks = SearchMarks.hasProviders(prefs)
         val engine = prefs?.searchWebProvider ?: com.supernova.launcher.search.WebProvider.GOOGLE
         return buildList {
@@ -478,9 +481,9 @@ class AppDrawerAdapter(
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_ROW -> RowHolder(rowBinding(inflater, parent))
-            TYPE_MARKS_HEADER -> HeaderHolder(
+            TYPE_MARKS_HEADER, TYPE_NO_MATCHES -> HeaderHolder(
                 android.widget.TextView(parent.context).apply {
-                    setText(R.string.search_with)
+                    setText(if (viewType == TYPE_NO_MATCHES) R.string.search_no_matches else R.string.search_with)
                     setTextColor(parent.context.getColor(R.color.textSecondary))
                     val pad = (16 * resources.displayMetrics.density).toInt()
                     setPadding(pad, pad, pad, pad / 2)
@@ -800,6 +803,7 @@ class AppDrawerAdapter(
         private const val TYPE_EMPTY = 7
         private const val TYPE_WEB_ROW = 8
         private const val TYPE_PRIVATE_HEADER = 9
+        private const val TYPE_NO_MATCHES = 10
         private const val EMPTY_PAD_DP = 32
         private const val EMPTY_BUTTON_SP = 16f
         private const val EMPTY_BUTTON_MIN_DP = 48

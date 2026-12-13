@@ -61,4 +61,7 @@
     <!-- Theme: Material You on every surface that follows it. -->
     <string name="material_surfaces">Material You surfaces</string>
     <string name="material_surfaces_summary">Panels, menus, search bars and the Clock and Calendar widgets take tones of the color palette. Colors you picked stay.</string>
+    <!-- Search and both search bars' pages: web results in search at all. -->
+    <string name="search_web">Web search</string>
+    <string name="search_web_summary">Off, every search finds only what is on this phone</string>
 </resources>
