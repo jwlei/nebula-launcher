@@ -69,6 +69,7 @@ import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.settings.SettingItem
@@ -920,7 +921,7 @@ class SettingsActivity : AppCompatActivity() {
     // they are laid on in onCreate, so a change recreates it.
     private var appliedColors = ""
 
-    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name + prefs.settingsColorsSeed
+    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name
 
     // The SETTINGS surface falls back to the settings page colour when
     // unstyled. The pages' cards stand out from it (SettingsColors.cardOn).
@@ -1710,13 +1711,14 @@ class SettingsActivity : AppCompatActivity() {
 
 
     private fun showPaletteSourcePicker() {
-        val modes = PaletteSourceMode.entries
-        val labels = modes.map { getString(EnumLabels.of(it)) }.toTypedArray()
-        val current = modes.indexOf(viewModel.state.value.prefs.paletteSource)
+        // Nebula: with Nebula's own colours, and the others on every surface.
+        val modes = PaletteRow.OPTIONS
+        val labels = modes.map { getString(PaletteRow.label(it)) }.toTypedArray()
+        val current = modes.indexOf(PaletteRow.current(viewModel.state.value.prefs))
 
         showChoice(R.string.color_palette, labels, current) { which ->
             val mode = modes[which]
-            viewModel.set(Pref.paletteSource, mode)
+            viewModel.setAll(PaletteRow.writes(viewModel.state.value.prefs, mode))
             if (mode == PaletteSourceMode.CUSTOM) promptPaletteSeed()
         }
     }

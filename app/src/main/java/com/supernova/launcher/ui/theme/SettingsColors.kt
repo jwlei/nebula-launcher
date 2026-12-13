@@ -6,16 +6,16 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 
-// Nebula: the settings pages' colours: Nebula's own (DEFAULT), the phone's
-// Material You tones (SYSTEM), or tones made from a picked colour (CUSTOM).
+// Nebula: the settings pages' colours: Nebula's own (DEFAULT), or the phone's
+// Material You tones (SYSTEM). A page colour picked when there was one
+// (CUSTOM) reads as Nebula's own: the Settings style's background is for that.
 // AccentTheme lays them over the settings colour resources when Settings
 // opens, so the page, cards, tab bar, sheets and text all take them; light
 // or dark is SettingsScheme's.
 @kotlinx.serialization.Serializable(with = SettingsColors.Names::class)
 enum class SettingsColors {
     DEFAULT,
-    SYSTEM,
-    CUSTOM;
+    SYSTEM;
 
     object Names : SettingEnumSerializer<SettingsColors>("SettingsColors", entries, DEFAULT)
 
@@ -45,13 +45,9 @@ enum class SettingsColors {
         private const val CARD_LIFT_DARK = 0.06f
 
         fun scheme(context: Context, prefs: LauncherPrefs): Scheme {
-            val mode = when (prefs.settingsColors) {
-                DEFAULT -> return base(context)
-                SYSTEM -> PaletteSourceMode.SYSTEM
-                CUSTOM -> PaletteSourceMode.CUSTOM
-            }
+            if (prefs.settingsColors == DEFAULT) return base(context)
             val palette = PaletteFactory.resolve(
-                context, mode, prefs.settingsColorsSeed, AccentTheme.color(context, prefs)
+                context, PaletteSourceMode.SYSTEM, "", AccentTheme.color(context, prefs)
             )
             return fromPalette(palette, SettingsScheme.isNight(context))
         }

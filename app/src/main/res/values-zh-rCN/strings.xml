@@ -696,7 +696,6 @@
     <string name="settings_group_screens">界面</string>
     <string name="settings_group_customize">个性化</string>
     <string name="style_group_theme">所有界面元素</string>
-    <string name="style_group_surfaces">主屏幕和设置</string>
     <string name="general_panels">面板</string>
     <string name="general_windows">窗口和菜单</string>
     <string name="general_bars">搜索栏</string>

@@ -2,21 +2,17 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
-import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.MaterialSurfaces
-import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: everything that colours Settings itself, on one page under its
-// preview, opened from the Theme page. Each row is greyed while one over it
-// has the colours: Material You over all of them, a picked background over
-// the page colour.
+// preview, opened from the Theme page. Its colours are greyed while Material
+// You has them.
 object SettingsLookPage {
 
     // mode: the Light or dark row, the catalogue's to build.
     fun section(
-        context: Context,
         viewModel: LauncherViewModel,
         actions: SettingsCatalogue.Actions,
         mode: SettingItem
@@ -27,9 +23,6 @@ object SettingsLookPage {
             SettingItem.Header(R.string.surface_colors),
             mode,
             SettingsColorsRow.material(viewModel),
-            SettingsColorsRow.row(context, viewModel, actions.pickSolidColor)
-                .blockedWhen { prefs -> R.string.settings_background_covers.takeIf { hasBackground(prefs) } }
-                .waitsOn(R.string.material_surfaces, MaterialSurfaces::inSettings),
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
             ).waitsOn(R.string.material_surfaces, MaterialSurfaces::inSettings)
@@ -47,9 +40,7 @@ object SettingsLookPage {
                 mode
             }
         },
-        onClick = { actions.showSurface(R.string.settings_look, 0) }
+        onClick = { actions.showSurface(R.string.settings_look, 0) },
+        look = SettingItem.RowLook(icon = R.drawable.ic_tab_style)
     )
-
-    private fun hasBackground(prefs: LauncherPrefs): Boolean =
-        !MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs).surface.isDefault
 }

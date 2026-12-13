@@ -730,7 +730,6 @@
     <string name="settings_group_screens">Écrans</string>
     <string name="settings_group_customize">Personnalisation</string>
     <string name="style_group_theme">Toutes les surfaces</string>
-    <string name="style_group_surfaces">Écran d’accueil et Paramètres</string>
     <string name="general_panels">Panneaux</string>
     <string name="general_windows">Fenêtres et menus</string>
     <string name="general_bars">Barres de recherche</string>

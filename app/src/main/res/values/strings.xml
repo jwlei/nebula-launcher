@@ -889,7 +889,6 @@
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
     <string name="style_group_theme">Launcher colors</string>
-    <string name="style_group_surfaces">Home screen and Settings</string>
     <!-- Nebula: the general styles on the Theme page, one per kind of surface, which
          each surface follows until it has a style of its own. -->
     <string name="general_panels">Panels</string>

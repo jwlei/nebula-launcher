@@ -713,7 +713,6 @@
     <string name="settings_group_screens">Bildschirme</string>
     <string name="settings_group_customize">Anpassen</string>
     <string name="style_group_theme">Alle Oberflächen</string>
-    <string name="style_group_surfaces">Startbildschirm und Einstellungen</string>
     <string name="general_panels">Leisten</string>
     <string name="general_windows">Fenster und Menüs</string>
     <string name="general_bars">Suchleisten</string>

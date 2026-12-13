@@ -747,7 +747,6 @@
     <string name="settings_group_screens">Экраны</string>
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Все поверхности</string>
-    <string name="style_group_surfaces">Главный экран и Настройки</string>
     <string name="general_panels">Панели</string>
     <string name="general_windows">Окна и меню</string>
     <string name="general_bars">Строки поиска</string>

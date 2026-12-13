@@ -18,7 +18,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // icon: the surfaces under it take its colours unless they have their own.
 // They follow the launcher's colours; the home screen's tint and the link
 // to Settings' own look (SettingsLookPage) belong to no kind, and close the
-// page on a card of their own (others).
+// page on a card of their own, without a label as the kinds' (others).
 class ThemeCards(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -51,8 +51,7 @@ class ThemeCards(
 
     fun others(): List<SettingItem> =
         listOf(
-            SettingItem.Header(R.string.style_group_surfaces),
-            link(R.string.settings_section_home, SurfaceId.HOME),
+            link(R.string.settings_section_home, SurfaceId.HOME).leadingCard(),
             SettingsLookPage.link(context, actions)
         )
 

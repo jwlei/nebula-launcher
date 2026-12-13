@@ -78,18 +78,6 @@ object SurfaceRows {
     fun ownTitle(surface: SurfaceId): Int =
         if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
 
-    // Nebula: Material You on the launcher, over the colours picked
-    // before it (MaterialSurfaces), first on the Theme page.
-    fun material(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
-        R.string.material_surfaces,
-        get = { StyleConfig.decode(it.styleConfig).material },
-        set = { on ->
-            val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-            viewModel.set(Pref.styleConfig, config.copy(material = on).encode())
-        },
-        subtitle = R.string.material_surfaces_summary
-    )
-
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 }
 

@@ -63,7 +63,7 @@ object Styles {
         val seed: String,
         val night: Boolean,
         val ownNight: Boolean,
-        // Nebula: Settings colors and Custom's colour (SettingsColors).
+        // Nebula: Settings colors (SettingsColors).
         val settingsColors: String,
         val accent: String,
         val drawerBgColor: String,
@@ -83,7 +83,7 @@ object Styles {
             fun of(context: Context, prefs: LauncherPrefs, night: Boolean, ownNight: Boolean) =
                 Key(
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-                    ownNight, prefs.settingsColors.name + prefs.settingsColorsSeed,
+                    ownNight, prefs.settingsColors.name,
                     AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
                     prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context)

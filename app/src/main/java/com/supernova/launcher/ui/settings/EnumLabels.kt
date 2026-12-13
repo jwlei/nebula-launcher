@@ -31,7 +31,6 @@ import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
-import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
 
@@ -399,13 +398,6 @@ object EnumLabels {
         com.supernova.launcher.ui.PopupMenuStyle.BLOCK -> R.string.popup_style_block
         com.supernova.launcher.ui.PopupMenuStyle.PILLS -> R.string.popup_style_pills
         com.supernova.launcher.ui.PopupMenuStyle.ANDROID12 -> R.string.popup_style_android12
-    }
-
-    @StringRes
-    fun of(mode: PaletteSourceMode): Int = when (mode) {
-        PaletteSourceMode.SYSTEM -> R.string.palette_system
-        PaletteSourceMode.WALLPAPER -> R.string.palette_wallpaper
-        PaletteSourceMode.CUSTOM -> R.string.palette_custom
     }
 
     @StringRes

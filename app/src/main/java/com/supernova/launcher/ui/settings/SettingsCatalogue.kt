@@ -306,7 +306,7 @@ object SettingsCatalogue {
             R.string.accent_color,
             subtitle = { prefs ->
                 if (MaterialSurfaces.on(prefs)) {
-                    context.getString(R.string.material_surfaces)
+                    context.getString(PaletteRow.label(prefs.paletteSource))
                 } else {
                     AccentTheme.customAccent(prefs)?.let { HexColor.format(it, withAlpha = false) }
                         ?: context.getString(EnumLabels.of(prefs.accentColor))
@@ -497,7 +497,7 @@ object SettingsCatalogue {
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(
-            context, viewModel, actions,
+            viewModel, actions,
             rows.choice(
                 R.string.settings_scheme, com.supernova.launcher.ui.theme.SettingsScheme.entries,
                 { it.settingsScheme }, { it.label }
@@ -2512,8 +2512,8 @@ object SettingsCatalogue {
     )
     }
 
-    // The Theme bottom tab: what colours the whole launcher (Material You,
-    // light or dark, palette, accent), then a row per surface leading to its
+    // The Theme bottom tab: what colours the whole launcher (light or
+    // dark, palette, accent), then a row per surface leading to its
     // page, where its colours sit with the rest of its appearance.
     fun styleSection(
         context: Context,
@@ -2524,7 +2524,6 @@ object SettingsCatalogue {
         val cards = ThemeCards(context, viewModel, actions) { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val launcher = listOf(
             SettingItem.Header(R.string.style_group_theme),
-            SurfaceRows.material(viewModel),
             rows.choice(
                 R.string.theme_mode, ThemeMode.entries,
                 { it.themeMode }, { EnumLabels.of(it) }
@@ -2540,15 +2539,8 @@ object SettingsCatalogue {
                 onClick = actions.editThemeSchedule,
                 look = SettingItem.RowLook(R.drawable.ic_style_schedule)
             ).hiddenWhen { dependsOn(R.string.theme_mode, it.themeMode != ThemeMode.SCHEDULE) },
-            SettingItem.Row(
-                R.string.color_palette,
-                subtitle = {
-                    context.getString(R.string.palette_use, context.getString(EnumLabels.of(it.paletteSource)))
-                },
-                onClick = actions.openPaletteDialog,
-                look = SettingItem.RowLook(R.drawable.ic_tab_style)
-            ),
-            accentRow(context, viewModel, actions).waitsOn(R.string.material_surfaces, MaterialSurfaces::on)
+            PaletteRow.row(context, viewModel, actions.openPaletteDialog),
+            accentRow(context, viewModel, actions).waitsOn(R.string.color_palette, MaterialSurfaces::on)
         )
         return SettingsSection(
             R.string.style_tab,

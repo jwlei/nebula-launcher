@@ -62,8 +62,12 @@ sealed class SettingItem {
     fun shownIn(prefs: LauncherPrefs): Boolean = visibleIf(prefs) && hiddenBy(prefs) == null
 
     // Nebula: whether the row starts a card of its own without a label over
-    // it: an Accordion, or a kind's row on the Theme page.
-    val headsCard: Boolean get() = this is Accordion || (this is StyleTarget && group != null)
+    // it: an Accordion, a kind's row on the Theme page, or one that says so.
+    val headsCard: Boolean get() = leadsCard || this is Accordion || (this is StyleTarget && group != null)
+
+    private var leadsCard = false
+
+    fun leadingCard(): SettingItem = apply { leadsCard = true }
 
     // How deep the row sits under the switch it depends on, 0 for none: a
     // Toggle followed by deeper rows opens and closes them like the Label

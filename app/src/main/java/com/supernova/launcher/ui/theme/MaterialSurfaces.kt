@@ -3,7 +3,8 @@ package com.supernova.launcher.ui.theme
 import com.supernova.launcher.data.LauncherPrefs
 import kotlinx.serialization.Serializable
 
-// Nebula: Material You on the launcher, as one switch (StyleConfig.material):
+// Nebula: Material You on the launcher (StyleConfig.material), on with any
+// Color palette but Nebula's own (PaletteRow):
 // Material 3's tones of the Color palette for each kind of surface, light or
 // dark as the launcher is, for the accent, and for the Clock and Calendar
 // widgets. It takes over the colours picked before it: those stay stored,
