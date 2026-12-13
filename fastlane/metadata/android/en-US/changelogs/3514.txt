@@ -1,6 +1,1 @@
-Calmer Settings: color now only means "this is open".
-
-- Folded settings are plain; open one and it is tinted together with the rows under it
-- No more boxes inside boxes, tiles around icons or lines beside arrows
-- Groups open and close in one smooth motion, and the arrow turns with them
-- The Theme page drops its repeated labels, and Border has its own icon
+Smaller improvements and fixes.

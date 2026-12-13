@@ -1,6 +1,1 @@
-Blur that follows your finger.
-
-- Blur changes with every percent and shows as you drag
-- Blur set to Off is off, on every surface that follows a Theme style and in the app drawer
-- Blur sliders reach 100%
-- Revert in a color picker puts the blur back too
+Smaller improvements and fixes.

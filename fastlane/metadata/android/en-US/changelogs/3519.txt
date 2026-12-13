@@ -1,6 +1,1 @@
-Your own colors over Material You.
-
-- With Material You on, pick a color for the dock, drawer, folders, menus, cards or a search bar and it is used there: turn on Override theme on its page
-- The rest stays Material You, and Default goes back to it
-- Border and folder icon colors can be picked over it too
-- Text stays readable on the color you pick
+- Your own colors alongside Material You

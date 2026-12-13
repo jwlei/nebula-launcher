@@ -1,8 +1,4 @@
-Padding, margins and colors you set one by one, and softer fades.
+- Padding and margins for the dock, the search bar and Search by index
+- Copy one surface's look to another
 
-- Search by index: its own colors, blur, border and letter buttons
-- Copy from: take another surface's colors, opacity and blur
-- Dock padding top and bottom, margins side and bottom; margins for Search by index and the home search bar
-- Settings that need Override theme stay in view, greyed
-- Wider, softer faded borders, and Extra thick
-- Blur behind the navigation bar shows the real wallpaper
+Smaller improvements and fixes.

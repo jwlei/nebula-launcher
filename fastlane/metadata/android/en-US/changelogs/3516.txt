@@ -1,7 +1,1 @@
-Material You means Material You, everywhere you turn it on.
-
-- Material You takes over every picked color, border color and the accent; your colors come back when it is off
-- Opacity and blur stay yours to set
-- Theme starts with Launcher colors, and Settings has its own page, Settings look, with its own Material You
-- Settings set to light opens light while the phone is dark
-- Copy from is an icon beside the palette button
+Smaller improvements and fixes.

@@ -1,3 +1,1 @@
-Settings open again.
-
-- Fixes Settings closing as soon as it opened in 0.3.3.18
+Smaller improvements and fixes.

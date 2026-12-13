@@ -1,8 +1,6 @@
-A dock of up to three rows, locked apps, widgets and new gesture actions.
-
-- Dock rows: up to three rows of icons in the dock
-- Locked apps: apps behind your fingerprint, face or PIN, apart from the hidden ones
+- Up to three rows in the dock
+- Locked apps, behind your fingerprint, face or PIN
 - Clock and Calendar widgets
-- New gesture actions: Flashlight, Screenshot, Power menu, Camera, Alarms, media controls, Volume and Locked apps
-- Blur no longer stutters and goes up to 60dp
-- The glass presets are gone from the colour sheet
+- New gesture actions, such as Flashlight, Screenshot and media controls
+
+Smaller improvements and fixes.
