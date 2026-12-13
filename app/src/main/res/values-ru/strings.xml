@@ -651,7 +651,6 @@
     <string name="color_hex">HEX</string>
     <string name="color_recent">Недавние</string>
     <string name="dock_padding_h">Отступы по горизонтали</string>
-    <string name="dock_padding_v">Отступы по вертикали</string>
     <string name="drawer_padding_h">Отступы по горизонтали</string>
     <string name="drawer_padding_v">Отступы по вертикали</string>
     <string name="folder_margin_h">Отступ по бокам</string>

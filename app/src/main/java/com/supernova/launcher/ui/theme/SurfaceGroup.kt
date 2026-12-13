@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 enum class SurfaceGroup(val surfaces: List<SurfaceId>, val sample: SurfaceId) {
     PANELS(listOf(SurfaceId.DOCK, SurfaceId.DRAWER), SurfaceId.DOCK),
-    WINDOWS(listOf(SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS), SurfaceId.POPUP),
+    WINDOWS(listOf(SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS, SurfaceId.INDEX_TILE), SurfaceId.POPUP),
     BARS(listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR), SurfaceId.SEARCH_BAR);
 
     companion object {

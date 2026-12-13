@@ -30,9 +30,16 @@ class SurfaceBorderTest {
     }
 
     @Test
-    fun aWiderOneFromBeforeIsThick() {
+    fun aWiderOneFromBeforeIsExtraThick() {
         assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 6)))
-        assertEquals(2, SurfaceBorder.MAX_DP)
+        assertEquals(3, SurfaceBorder.MAX_DP)
+    }
+
+    @Test
+    fun eachThicknessFadesWiderThanTheOneBefore() {
+        val fades = (0..SurfaceBorder.MAX_DP).map(SurfaceBorder::fadeDp)
+        assertEquals(0, fades.first())
+        assertTrue(fades.zipWithNext().all { (thinner, wider) -> thinner < wider })
     }
 
     @Test

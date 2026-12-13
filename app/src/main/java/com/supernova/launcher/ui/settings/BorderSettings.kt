@@ -14,7 +14,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 
 // Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
-// switch, with its type (BorderTypeRow), its thickness (Thin, Thick), its sides (where
+// switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
 // SurfaceBorder.SIDED) and its colour folded under it while it is on. All
 // are kept in the surface's style, as its corner radius is,
 // or with a group, in that kind's general style (Theme page).
@@ -26,9 +26,9 @@ object BorderSettings {
         fun build(title: Int, current: (LauncherPrefs) -> String, default: Int, onPick: (String) -> Unit): SettingItem
     }
 
-    // The thicknesses offered, in dp: Thin, Thick.
-    private val WIDTHS = listOf(SurfaceBorder.THIN_DP, SurfaceBorder.MAX_DP)
-    private val WIDTH_LABELS = listOf(R.string.border_thin, R.string.border_thick)
+    // The thicknesses offered, in dp.
+    private val WIDTHS = (SurfaceBorder.THIN_DP..SurfaceBorder.MAX_DP).toList()
+    private val WIDTH_LABELS = listOf(R.string.border_thin, R.string.border_thick, R.string.border_extra_thick)
 
     private val SIDE_LABELS = mapOf(
         BorderSides.ALL to R.string.border_sides_all,
@@ -101,10 +101,10 @@ object BorderSettings {
         ).hiddenWhen { needsBorder(it, surface, group) }
     }
 
-    // The offered thickness for the one stored: anything wider than Thin
-    // from before is Thick.
+    // The offered thickness for the one stored, the widest for any from
+    // before that is wider.
     private fun widthIndex(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): Int =
-        if ((styleOf(prefs, surface, group).borderWidth ?: 0) > SurfaceBorder.THIN_DP) 1 else 0
+        WIDTHS.indexOf((styleOf(prefs, surface, group).borderWidth ?: 0).coerceIn(WIDTHS.first(), WIDTHS.last()))
 
     internal fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
@@ -139,10 +139,11 @@ object BorderSettings {
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
     }
 
-    // The style the rows set: the surface's own, or the general one.
+    // The style the rows show: the one the surface is drawn with (its own,
+    // or the one it follows, while they only read), or the general one.
     internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
         val config = StyleConfig.decode(prefs.styleConfig)
-        return group?.let(config::generalFor) ?: config.styleFor(surface)
+        return group?.let(config::generalFor) ?: config.effective(surface)
     }
 
     internal fun edit(

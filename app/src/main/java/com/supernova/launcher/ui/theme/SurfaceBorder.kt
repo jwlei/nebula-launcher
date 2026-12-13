@@ -31,22 +31,34 @@ object SurfaceBorder {
     }
 
     // The surfaces that offer one.
-    val SURFACES = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS)
+    val SURFACES = setOf(
+        SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS, SurfaceId.INDEX
+    )
 
     // The ones whose border can run along some sides only: drawn as their
     // view's foreground (apply(view, ...)).
-    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER)
+    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER, SurfaceId.INDEX)
 
-    // The ones that can fade into the wallpaper. Not the drawer: it fills the
-    // screen, and its blur is the window's, the same all over.
-    val FADING = SURFACES - SurfaceId.DRAWER
+    // The ones that can fade into the wallpaper. Not the drawer, nor
+    // Search by index in it: it fills the screen, and its blur is the
+    // window's, the same all over.
+    val FADING = SURFACES - SurfaceId.DRAWER - SurfaceId.INDEX
 
-    // How wide a fade is for each dp a line would be: 16dp Thin, 32dp Thick.
-    private const val FADE_PER_DP = 16
-
-    // Off, Thin and Thick. A wider one stored before is Thick.
+    // Off, Thin, Thick and Extra thick. A wider one stored before is the last.
     const val THIN_DP = 1
-    const val MAX_DP = 2
+    const val MAX_DP = 3
+
+    // How wide a fade is for each of them: it needs room to be soft.
+    private const val THIN_FADE_DP = 24
+    private const val THICK_FADE_DP = 44
+    private const val EXTRA_THICK_FADE_DP = 72
+
+    fun fadeDp(widthDp: Int): Int = when {
+        widthDp <= 0 -> 0
+        widthDp == THIN_DP -> THIN_FADE_DP
+        widthDp < MAX_DP -> THICK_FADE_DP
+        else -> EXTRA_THICK_FADE_DP
+    }
 
     fun sides(id: SurfaceId, style: SurfaceStyle): BorderSides =
         if (id in SIDED) BorderSides.of(style.borderSides) else BorderSides.ALL
@@ -79,7 +91,7 @@ object SurfaceBorder {
         val shape = background?.mutate() as? GradientDrawable ?: return
         val fades = outline.fadesOn(shape)
         (shape as? BackdropDrawable)?.fade =
-            if (fades) EdgeFade(outline.widthDp * FADE_PER_DP * density, outline.sides) else null
+            if (fades) EdgeFade(fadeDp(outline.widthDp) * density, outline.sides) else null
         val whole = outline.sides == BorderSides.ALL && !fades
         shape.setStroke(if (whole) (outline.widthDp * density).toInt() else 0, outline.color)
     }

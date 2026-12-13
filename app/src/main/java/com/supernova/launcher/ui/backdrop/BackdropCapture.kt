@@ -20,8 +20,8 @@ import com.supernova.launcher.SupernovaAccessibilityService
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
 // can't read the wallpaper, so the accessibility service screenshots the
 // screen with this activity's window hidden for those frames: the screen
-// blinks once. The status and navigation bars are in the screenshot; they
-// are painted over with the wallpaper next to them (BarFill).
+// blinks once. The status and navigation bars are in the screenshot; what
+// they draw is taken off the wallpaper again (BarFill).
 //
 // auto (the home screen): taken by itself when the picture is missing or
 // taken at another screen size, on a home screen with nothing open over it.

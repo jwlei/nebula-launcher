@@ -5,6 +5,7 @@ import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DrawerSearchShow
+import com.supernova.launcher.ui.IndexTileStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.place
 import com.supernova.launcher.ui.withShown
@@ -47,7 +48,9 @@ class SheetPreview private constructor(
             SurfaceId.POPUP to PreviewKind.ICON_ROW,
             SurfaceId.SEARCH_BAR to PreviewKind.SEARCH_BAR,
             // On the drawer it is in.
-            SurfaceId.DRAWER_SEARCH_BAR to PreviewKind.DRAWER
+            SurfaceId.DRAWER_SEARCH_BAR to PreviewKind.DRAWER,
+            SurfaceId.INDEX to PreviewKind.INDEX,
+            SurfaceId.INDEX_TILE to PreviewKind.INDEX
         )
 
         // The preview put where stage is, which it hides; null for a
@@ -74,7 +77,8 @@ class SheetPreview private constructor(
         // picked for it would have nothing to show on. The dock without its
         // background, for either style; the home search bar hidden, glass or
         // only an outline, for the general one, which other bars follow too; the
-        // drawer's bar off, or Search by index alone in its row.
+        // drawer's bar off, or Search by index alone in its row; its buttons
+        // without a fill.
         internal fun shownFor(prefs: LauncherPrefs, surface: SurfaceId, general: Boolean): LauncherPrefs = when {
             surface == SurfaceId.DOCK && prefs.dockBgStyle == DockBgStyle.NONE ->
                 prefs.copy(dockBgStyle = DockBgStyle.ROUNDED)
@@ -89,6 +93,7 @@ class SheetPreview private constructor(
                 SearchBarPrefs.withDrawerBar(prefs) { it.withShown(true) }.let {
                     if (it.drawerSearchShow.field) it else it.copy(drawerSearchShow = DrawerSearchShow.BAR)
                 }
+            surface == SurfaceId.INDEX_TILE -> prefs.copy(indexTileStyle = IndexTileStyle.FILLED)
             else -> prefs
         }
     }

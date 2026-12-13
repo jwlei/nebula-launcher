@@ -11,6 +11,7 @@ import com.supernova.launcher.data.AppIndex
 import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Search by index (Nebula, the INDEX_SEARCH action), in the app drawer in
 // place of its list (DrawerController.showIndexSearch): a tile for each first
@@ -62,6 +63,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         showTiles()
     }
 
+    // Its spacing as set (SurfaceSpacing), in px.
+    private data class Room(val side: Int, val foot: Int, val gap: Int, val rowGap: Int)
+
     // Everything the panel draws itself with, apart from the apps.
     private data class Look(
         val text: Int,
@@ -69,6 +73,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val tiles: IndexSearchViews.TileLook,
         // The tiles' size, columns and rows, and whether the title shows.
         val grid: List<Any>,
+        val room: Room,
         val bottomInset: Int,
         // The room for the tiles: the panel's, less its sides.
         val width: Int
@@ -77,11 +82,15 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             fun of(host: Host, container: View): Look = host.prefs().let { prefs ->
                 val context = container.context
                 val width = container.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
+                val set = SurfaceSpacing.index(prefs)
+                val room = Room(
+                    context.dp(set.side), context.dp(set.foot), context.dp(set.gap), context.dp(set.rowGap)
+                )
                 Look(
                     host.textColor(), LabelStyler.typeface(prefs, LabelContext.DRAWER),
-                    IndexSearchViews.TileLook.of(prefs),
+                    IndexSearchViews.TileLook.of(context, prefs),
                     listOf(prefs.indexTileSize, prefs.indexColumns, prefs.indexRows, prefs.indexTitle),
-                    host.bottomInset(), width - context.dp(SIDE_DP) * 2
+                    room, host.bottomInset(), width - room.side * 2
                 )
             }
         }
@@ -91,15 +100,15 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     private fun wear(look: Look) {
         this.look = look
-        views = IndexSearchViews(context, look.text, IndexSearchViews.tileColor(look.text), look.font)
+        views = IndexSearchViews(context, look.text, look.font, look.room.gap)
         drawerButton = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
             host.allApps()
         }
         // The sides pad the header and the tiles; a letter's list pads
         // itself as the drawer's does.
-        val side = context.dp(SIDE_DP)
+        val side = look.room.side
         header.setPadding(side, 0, side, 0)
-        panel.setPadding(0, 0, 0, look.bottomInset + context.dp(FOOT_DP))
+        panel.setPadding(0, 0, 0, look.bottomInset + look.room.foot)
     }
 
     fun hide() {
@@ -174,7 +183,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         shownKey = null
         val prefs = host.prefs()
         val title = if (prefs.indexTitle) {
-            views.title(TITLE_SP).apply { text = context.getString(R.string.index_search_title) }
+            views.title(IndexSearchViews.TITLE_SP).apply { text = context.getString(R.string.action_index_search) }
         } else {
             View(context)
         }
@@ -183,7 +192,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
         val side = views.cellSize(look.width, grid.columns) * size / IndexGrid.SIZE_MAX
         val tiles = groups.map { (key, _) -> views.letterTile(key, side, look.tiles) { showLetter(key) } }
-        body.setPadding(context.dp(SIDE_DP), 0, context.dp(SIDE_DP), 0)
+        body.setPadding(look.room.side, 0, look.room.side, 0)
         val rows = views.rows(tiles, grid.columns, side)
         // Rows the letters leave empty go above them, so the tiles stay at
         // the foot and the panel's top stays put.
@@ -222,7 +231,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         body.removeAllViews()
         rows.forEachIndexed { i, row ->
             body.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply {
-                if (i > 0) topMargin = context.dp(ROW_GAP_DP)
+                if (i > 0) topMargin = look.room.rowGap
             })
         }
         scroll.scrollTo(0, 0)
@@ -237,11 +246,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private companion object {
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        const val SIDE_DP = 24
         const val HEADER_DP = 64
-        const val FOOT_DP = 16
-        const val ROW_GAP_DP = 16
-        const val TITLE_SP = 28f
         const val LETTER_SP = 34f
         const val SWAP_MS = 120L
     }

@@ -15,13 +15,14 @@ object BackdropStrength {
     // The surfaces that draw the picture, in the order Settings lists them.
     val surfaces = listOf(
         SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
-        SurfaceId.DRAWER_SEARCH_BAR
+        SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE
     )
 
     // What the surface is drawn with: the general style's blur while the
     // surface follows it and it sets one, else the surface's own.
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Int {
         val config = StyleConfig.decode(prefs.styleConfig)
+        surface.follows?.let { if (!config.isOwn(surface)) return of(prefs, it) }
         val general = SurfaceGroup.of(surface)
             ?.takeIf { !config.isOwn(surface) }
             ?.let { config.generalFor(it).blur }
@@ -38,10 +39,19 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.cardsBgBlur
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.drawerSearchBarBgBlur
         SurfaceId.DRAWER -> prefs.drawerBgBlur
+        // Kept in its style; the drawer's until it is set.
+        SurfaceId.INDEX -> styled(prefs, surface) ?: of(prefs, SurfaceId.DRAWER)
+        // A menu's, as the rest of it is.
+        SurfaceId.INDEX_TILE -> styled(prefs, surface) ?: prefs.popupBgBlur
         else -> 0
     }
 
-    // The pref a slider writes; null for a surface with no blur.
+    // The blur in its own style, for a surface that keeps it there.
+    private fun styled(prefs: LauncherPrefs, surface: SurfaceId): Int? =
+        StyleConfig.decode(prefs.styleConfig).takeIf { it.isOwn(surface) }?.styleFor(surface)?.blur
+
+    // The pref a slider writes; null for a surface with no blur, and for
+    // one that keeps it in its style (blurInStyle).
     fun pref(surface: SurfaceId): PrefSpec<Int>? = when (surface) {
         SurfaceId.HOME -> Pref.homeBgBlur
         SurfaceId.DOCK -> Pref.dockBgBlur
@@ -84,6 +94,9 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
+        SurfaceId.INDEX, SurfaceId.INDEX_TILE -> StyleConfig.decode(prefs.styleConfig).let {
+            prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
+        }
         else -> prefs
     }
 }

@@ -29,6 +29,7 @@ import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
@@ -218,6 +219,12 @@ class DrawerController(
     // with the list. Typing leaves it for the results; Back goes from a
     // letter to the tiles (clearQuery), and the drawer closing ends it.
     private var indexShowing = false
+
+    // What the sheet is drawn as: Search by index may have a style of its
+    // own. It is told when that changes (the system bars' icons read it).
+    val surface: SurfaceId get() = if (indexShowing) SurfaceId.INDEX else SurfaceId.DRAWER
+    var onSurfaceChanged: (() -> Unit)? = null
+
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
@@ -226,7 +233,7 @@ class DrawerController(
             override fun appList(apps: List<LaunchableApp>, update: Boolean) = indexAppList(apps, update)
             override fun allApps() = showIndex(false)
             override fun close() = hide()
-            override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
+            override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.INDEX).text
             override fun bottomInset() = barInsets.bottom
         })
     }
@@ -235,7 +242,7 @@ class DrawerController(
     // drawer's tiles or rows, icon size, labels and font, its columns, and
     // its tap and long press (the app menu, a drag to the home screen).
     private var indexList: RecyclerView? = null
-    private val indexAdapter by lazy { newCellAdapter() }
+    private val indexAdapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
 
     // The paged grid's tiles as its pages have them, at their natural
     // height: a page's rows are cut to fill it, which a letter's few apps
@@ -288,6 +295,12 @@ class DrawerController(
     private fun showIndex(show: Boolean) {
         if (show == indexShowing) return
         indexShowing = show
+        val prefs = viewModel.state.value.prefs
+        if (StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.INDEX)) {
+            paintSheet(prefs)
+            paintSearchRow(prefs)
+            onSurfaceChanged?.invoke()
+        }
         showSearchResults(show)
         if (show) {
             binding.drawerSearchResults.visibility = View.GONE
@@ -2841,46 +2854,10 @@ class DrawerController(
             sheet.addView(tabBar, target)
         }
 
-        // Field styling (C7): filled pill vs outline, radius, start icon.
-        val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
-        val resolvedField = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
-        val density = context.resources.displayMetrics.density
-        searchPill.cornerRadius =
-            (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
-        val glass = searchConfig.pane
-        binding.drawerSearchField.background = if (glass == null) {
-            searchPill
-        } else {
-            GlassPillDrawable(glass, searchPill.cornerRadius)
-        }
-        if (searchConfig.filled) {
-            searchPill.setColor(resolvedField.surface)
-            searchPill.setStroke(0, android.graphics.Color.TRANSPARENT)
-        } else {
-            searchPill.setColor(android.graphics.Color.TRANSPARENT)
-            searchPill.setStroke(
-                (2 * density).toInt(),
-                (0x5A shl 24) or (resolvedField.text and 0xFFFFFF)
-            )
-        }
-        // The magnifier on the left is fixed, in the drawer's text colour.
-        binding.drawerSearchIcon.visibility = View.VISIBLE
-        binding.drawerSearchIcon.setImageResource(R.drawable.ic_search)
-        binding.drawerSearchIcon.imageTintList =
-            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolvedField.text))
-        // The field isn't on a Material card, so its text follows its own style.
-        binding.drawerSearch.setTextColor(resolvedField.text)
-        binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
-        binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
-        // The empty field's text can be turned off, as the home bar's; the
-        // field keeps its name for TalkBack either way.
-        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.drawer_search_hint) else null
-        binding.drawerSearch.contentDescription =
-            if (searchConfig.hint) null else context.getString(R.string.drawer_search_hint)
-        binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
-        binding.drawerSearch.highlightColor =
-            (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
+        paintSearchRow(prefs)
 
+        val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        val density = context.resources.displayMetrics.density
         // The group tabs follow the drawer palette too. The Tab type: a
         // short bar under the label (Classic) or a pill behind it (Bubble).
         tabs.setTabTextColors(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA), resolvedForBar.text)
@@ -2895,11 +2872,6 @@ class DrawerController(
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
-        // Nebula: the Search by index button beside the search field (its
-        // place is applyStyle's), in the colour of a tab not selected.
-        val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
-        binding.drawerIndexButtonStart.imageTintList = indexTint
-        binding.drawerIndexButtonEnd.imageTintList = indexTint
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
         binding.drawerWorkPausedBody.setTextColor(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
@@ -2932,32 +2904,6 @@ class DrawerController(
             tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
         }
 
-        // Header action buttons (C10): inside the field, at its right end,
-        // rebuilt on every style pass; previous ones are tagged for removal.
-        val field = binding.drawerSearchField
-        val actionTag = "drawer-action-button"
-        for (index in field.childCount - 1 downTo 0) {
-            if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
-        }
-        val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
-        // Buttons carry their own touch padding, so the field's end inset shrinks.
-        field.setPaddingRelative(
-            field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
-            field.paddingBottom
-        )
-        dateButton = null
-        actionButtons.forEach { button ->
-            lateinit var view: View
-            view = SearchBarButtons.view(context, button, resolvedField.text) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
-            }
-            view.tag = actionTag
-            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
-            val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
-            field.addView(view, LinearLayout.LayoutParams(width, size))
-            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
-        }
         // Focusability is the pre-IME interception point: a non-focusable
         // EditText delivers a plain click and never starts an input connection.
         binding.drawerSearch.isFocusable = !searchGlobalOnTap
@@ -3012,10 +2958,6 @@ class DrawerController(
         syncPages()
         adapter.notifyDataSetChanged()
 
-        // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
-        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
-        // style override exists.
         val resolvedDrawer = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         // Fast scrollbar: the thumb and its letter bubble follow the accent
         // (or a fixed color from the pref, "Scroll accent color"), the
@@ -3042,19 +2984,110 @@ class DrawerController(
             bubble = prefs.drawerAlphabetBubble
         )
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        paintSheet(prefs)
+
+        updateFastScrollerVisibility()
+    }
+
+    // Nebula: the sheet's background, border and blur, and the search row's
+    // colours, apart from applyStyle: they change with Search by index
+    // (surface) as well as with the prefs.
+    private fun paintSheet(prefs: LauncherPrefs) {
+        // Mutate the shape's color rather than replacing the background, so
+        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
+        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
+        // style override exists.
+        val resolved = Styles.resolve(context, prefs).of(surface)
+        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolved.surface)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            binding.drawerSheet, resolvedDrawer.outline, context.resources.displayMetrics.density
+            binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
-            if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
+            if (resolved.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
         wallpaperBlur.setStrength(
-            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
-            opaque = resolvedDrawer.surface ushr 24 == 0xFF
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
+            opaque = resolved.surface ushr 24 == 0xFF
         )
+    }
 
-        updateFastScrollerVisibility()
+    private fun paintSearchRow(prefs: LauncherPrefs) {
+        val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        val styles = Styles.resolve(context, prefs)
+        // Field styling (C7): filled pill vs outline, radius, start icon.
+        val resolvedField = styles.fieldOn(surface)
+        val density = context.resources.displayMetrics.density
+        searchPill.cornerRadius =
+            (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
+        val glass = searchConfig.pane
+        binding.drawerSearchField.background = if (glass == null) {
+            searchPill
+        } else {
+            GlassPillDrawable(glass, searchPill.cornerRadius)
+        }
+        if (searchConfig.filled) {
+            searchPill.setColor(resolvedField.surface)
+            searchPill.setStroke(0, android.graphics.Color.TRANSPARENT)
+        } else {
+            searchPill.setColor(android.graphics.Color.TRANSPARENT)
+            searchPill.setStroke(
+                (2 * density).toInt(),
+                (0x5A shl 24) or (resolvedField.text and 0xFFFFFF)
+            )
+        }
+        // The magnifier on the left is fixed, in the drawer's text colour.
+        binding.drawerSearchIcon.visibility = View.VISIBLE
+        binding.drawerSearchIcon.setImageResource(R.drawable.ic_search)
+        binding.drawerSearchIcon.imageTintList =
+            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolvedField.text))
+        // The field isn't on a Material card, so its text follows its own style.
+        binding.drawerSearch.setTextColor(resolvedField.text)
+        binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
+        binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
+        // The empty field's text can be turned off, as the home bar's; the
+        // field keeps its name for TalkBack either way.
+        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.drawer_search_hint) else null
+        binding.drawerSearch.contentDescription =
+            if (searchConfig.hint) null else context.getString(R.string.drawer_search_hint)
+        binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
+        binding.drawerSearch.highlightColor =
+            (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
+        // Nebula: the Search by index button beside the search field (its
+        // place is applyStyle's), in the colour of a tab not selected.
+        val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(styles.of(surface).text, TAB_TEXT_ALPHA))
+        binding.drawerIndexButtonStart.imageTintList = indexTint
+        binding.drawerIndexButtonEnd.imageTintList = indexTint
+        paintFieldButtons(prefs, resolvedField.text)
+    }
+
+    private fun paintFieldButtons(prefs: LauncherPrefs, color: Int) {
+        val density = context.resources.displayMetrics.density
+        // Header action buttons (C10): inside the field, at its right end,
+        // rebuilt on every paint; previous ones are tagged for removal.
+        val field = binding.drawerSearchField
+        val actionTag = "drawer-action-button"
+        for (index in field.childCount - 1 downTo 0) {
+            if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
+        }
+        val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
+        // Buttons carry their own touch padding, so the field's end inset shrinks.
+        field.setPaddingRelative(
+            field.paddingStart, field.paddingTop,
+            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
+            field.paddingBottom
+        )
+        dateButton = null
+        actionButtons.forEach { button ->
+            lateinit var view: View
+            view = SearchBarButtons.view(context, button, color) {
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
+            }
+            view.tag = actionTag
+            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
+            val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
+            field.addView(view, LinearLayout.LayoutParams(width, size))
+            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
+        }
     }
 
     // A new layout manager starts at the list's top. A style pass comes with

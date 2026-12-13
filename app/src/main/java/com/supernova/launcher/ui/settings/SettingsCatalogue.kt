@@ -490,7 +490,7 @@ object SettingsCatalogue {
             listOfNotNull(
                 SettingItem.Preview(PreviewKind.HOME),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(actions, SurfaceId.HOME),
+                SurfaceRows.colors(context, actions, SurfaceId.HOME),
                 SettingItem.Toggle(
                     R.string.show_scrims,
                     get = { it.showScrims },
@@ -725,7 +725,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Header(R.string.group_appearance),
                 // Colors first: the background switch opens the block under it.
-                SurfaceRows.colors(actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
+                SurfaceRows.colors(context, actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Toggle(
                     R.string.dock_bg_style,
                     get = { it.dockBgStyle != DockBgStyle.NONE },
@@ -775,19 +775,6 @@ object SettingsCatalogue {
                     // inset choice only means something without it.
                 ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
                     .blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                // Nebula: how far a floating background sits from the edges.
-                SettingItem.Slider(
-                    R.string.dock_margin,
-                    min = 0, max = 48,
-                    step = 2,
-                    get = { it.dockMargin },
-                    set = { viewModel.set(Pref.dockMargin, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(dockMargin = v) }
-                ).hiddenWhen {
-                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav)
-                        ?: needsOn(R.string.dock_bg_padding, !it.dockBgPadding)
-                }.waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Last of the background's rows, after its shape, as on the
                 // other pages: the outline goes round whatever shape it has.
                 BorderSettings.toggle(viewModel, SurfaceId.DOCK)
@@ -867,16 +854,8 @@ object SettingsCatalogue {
                     get = { it.dockPaddingH },
                     set = { viewModel.set(Pref.dockPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
-                ).waitsOn(R.string.dock_enabled, dockOff),
-                SettingItem.Slider(
-                    R.string.dock_padding_v,
-                    // Below 0 draws the background in closer to the icons.
-                    min = Pref.PADDING_MIN, max = 48,
-                    step = 2,
-                    get = { it.dockPaddingV },
-                    set = { viewModel.set(Pref.dockPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
-                ).waitsOn(R.string.dock_enabled, dockOff),
+                ).waitsOn(R.string.dock_enabled, dockOff)
+            ) + SpacingRows(context, viewModel).dock().map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
                 SettingItem.Accordion(R.string.advanced),
                 SettingItem.Toggle(
                     R.string.dock_infinite_scroll,
@@ -912,7 +891,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
-                SurfaceRows.colors(actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
+                SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
                 BorderSettings.toggle(viewModel, SurfaceId.DRAWER).ownOnly(SurfaceId.DRAWER),
                 BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
                     .ownOnly(SurfaceId.DRAWER).nested(),
@@ -1446,7 +1425,7 @@ object SettingsCatalogue {
                 desktopBarPlacement(R.string.search_bar_placement).waitsOnDesktopBar(),
                 SearchRows.web(viewModel),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
+                SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SettingItem.Slider(
                     R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
                     get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
@@ -1454,6 +1433,7 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
                 ).waitsOnDesktopBar(),
+                SpacingRows(context, viewModel).homeBar().waitsOnDesktopBar()
             ) + glassRows.rows(
                     GlassRows.Pane(
                         stored = { SearchBarPrefs.desktopBar(it).glassStored },
@@ -1513,7 +1493,7 @@ object SettingsCatalogue {
                     set = { on -> rows.editDrawerBar { it.copy(globalOnTap = on) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField()
+                SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField()
             ) + glassRows.rows(
                     GlassRows.Pane(
                         stored = { SearchBarPrefs.drawerBar(it).glassStored },
@@ -1555,13 +1535,30 @@ object SettingsCatalogue {
             R.string.action_index_search,
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX),
                 SettingItem.Header(R.string.group_appearance),
-                SearchRows.indexLook(context, actions),
+                SurfaceRows.colors(context, actions, SurfaceId.INDEX),
+                BorderSettings.toggle(viewModel, SurfaceId.INDEX).ownOnly(SurfaceId.INDEX),
+                BorderSettings.thickness(context, viewModel, SurfaceId.INDEX, actions.pickChoice)
+                    .ownOnly(SurfaceId.INDEX).nested(),
+                BorderSettings.sides(context, viewModel, SurfaceId.INDEX, actions.pickChoice)
+                    .ownOnly(SurfaceId.INDEX).nested(),
+                BorderSettings.color(context, viewModel, SurfaceId.INDEX) { t, c, d, p ->
+                    rows.color(t, c, default = d, onPick = p)
+                }.ownOnly(SurfaceId.INDEX).nested(),
                 SettingItem.Toggle(
                     R.string.index_show_title,
                     get = { it.indexTitle },
                     set = { viewModel.set(Pref.indexTitle, it) }
                 ),
+                // The letters' buttons: coloured as Windows and menus until
+                // they have a style of their own.
+                SettingItem.Header(R.string.index_tiles),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE),
+                SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
+                    .waitsOn(R.string.index_tile_style) {
+                        it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
+                    },
                 rows.choice(
                     R.string.index_tile_style, com.supernova.launcher.ui.IndexTileStyle.entries,
                     { it.indexTileStyle }, { EnumLabels.of(it) }
@@ -1608,7 +1605,7 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
                 )
-            )
+            ) + SpacingRows(context, viewModel).index()
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
@@ -1677,9 +1674,8 @@ object SettingsCatalogue {
                 // The cards' own colours and opacity, then their border, while
                 // they don't follow the general style (the page's first row).
                 add(
-                    SettingItem.StyleTarget(
-                        R.string.feed_card_colors, SurfaceId.CARDS, { actions.openStylePicker(SurfaceId.CARDS) }
-                    ).ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
+                    SurfaceRows.colors(context, actions, SurfaceId.CARDS, R.string.feed_card_colors)
+                        .waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
                     BorderSettings.toggle(viewModel, SurfaceId.CARDS)
@@ -1761,7 +1757,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.FOLDER),
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(actions, SurfaceId.FOLDER),
+                SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 32,
@@ -2196,7 +2192,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.ICON_ROW),
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(actions, SurfaceId.POPUP),
+                SurfaceRows.colors(context, actions, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
                 BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
                     .ownOnly(SurfaceId.POPUP).nested(),

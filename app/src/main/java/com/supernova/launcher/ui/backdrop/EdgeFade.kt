@@ -15,8 +15,29 @@ import kotlin.math.roundToInt
 // surface has drawn, blur and colour alike, more and more towards its
 // edges, so the blurred wallpaper turns into the sharp one behind it with
 // no line between them. Drawn in a layer of the surface's own
-// (BackdropDrawable), or it would rub out what is behind it too.
-data class EdgeFade(private val widthPx: Float, private val sides: BorderSides) {
+// (BackdropDrawable), or it would rub out what is behind it too. share: how
+// much of the way in it runs, 1 for all of it.
+data class EdgeFade(
+    private val widthPx: Float,
+    private val sides: BorderSides,
+    private val share: Float = 1f
+) {
+
+    // The same fade run shorter, for a lighter blur under the surface's own:
+    // the wallpaper blurs a little before it blurs in full, so neither the
+    // blur nor the colour has a visible start.
+    val light: EdgeFade by lazy(LazyThreadSafetyMode.NONE) { copy(share = LIGHT_SHARE) }
+
+    // How far past the surface's edge it starts, where there is room.
+    val outset: Float get() = widthPx * OUTSET_SHARE
+
+    // area with that room, on the sides that fade.
+    fun grow(area: RectF) {
+        if (sides.left) area.left -= outset
+        if (sides.top) area.top -= outset
+        if (sides.right) area.right += outset
+        if (sides.bottom) area.bottom += outset
+    }
 
     private class Band(val area: RectF, val shader: Shader)
 
@@ -43,8 +64,16 @@ data class EdgeFade(private val widthPx: Float, private val sides: BorderSides) 
     // is a quarter of a ring; along some sides only, each runs its length.
     private fun build(area: RectF, corner: Float): List<Band> {
         val shortest = minOf(area.width(), area.height())
-        val reach = reach(widthPx, shortest)
-        val round = if (sides == BorderSides.ALL) corner.coerceIn(reach, shortest / 2) else 0f
+        val round = if (sides == BorderSides.ALL) {
+            corner.coerceIn(share * reach(widthPx, shortest, opposite = true), shortest / 2)
+        } else {
+            0f
+        }
+        val reach = share * when (sides) {
+            BorderSides.ALL -> reach(widthPx, shortest, opposite = true)
+            BorderSides.LEFT_RIGHT -> reach(widthPx, area.width(), opposite = true)
+            else -> reach(widthPx, area.height(), opposite = sides.top && sides.bottom)
+        }
         val left = area.left + round
         val right = area.right - round
         val top = area.top + round
@@ -76,18 +105,24 @@ data class EdgeFade(private val widthPx: Float, private val sides: BorderSides) 
     }
 
     companion object {
-        private const val STEPS = 8
+        private const val STEPS = 16
         private const val OPAQUE = 255
         private const val ALPHA_SHIFT = 24
-        // The middle third stays whole, however thin the surface.
-        private const val MOST = 3
+        // However thin the surface, something of it stays whole: a strip
+        // down the middle of two fades, more behind a single one.
+        private const val MOST_EACH = 0.45f
+        private const val MOST_ALONE = 0.8f
+        private const val LIGHT_SHARE = 0.6f
+        private const val OUTSET_SHARE = 0.25f
 
         private val INWARDS = IntArray(STEPS + 1) {
             (erased(it / STEPS.toFloat()) * OPAQUE).roundToInt() shl ALPHA_SHIFT
         }
 
-        // How far in the fade runs, on a surface this many pixels across.
-        fun reach(widthPx: Float, shortest: Float): Float = widthPx.coerceIn(0f, shortest / MOST)
+        // How far in the fade runs, on a surface this many pixels across;
+        // opposite: another comes to meet it from the other side.
+        fun reach(widthPx: Float, across: Float, opposite: Boolean): Float =
+            widthPx.coerceIn(0f, across * if (opposite) MOST_EACH else MOST_ALONE)
 
         // How much is rubbed out, `along` the way in from the edge (0 to 1):
         // all of it, easing to nothing at both ends so neither shows.

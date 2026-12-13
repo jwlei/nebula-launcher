@@ -30,16 +30,18 @@ class StyleSheetBackdrop(
     private val binding: SheetStylePickerBinding,
     private val viewModel: LauncherViewModel,
     private val surface: SurfaceId,
-    // Nebula: a general style's blur (StyleConfig.general), which the sheet
-    // keeps with the rest of that style: where it starts, and where a
-    // change goes. Null for the surface's own, kept in its pref.
-    private val general: GeneralBlur? = null
+    // Nebula: a blur the sheet keeps with the rest of the style (a general
+    // style's, Search by index's): where it starts, and where a change
+    // goes. Null for one kept in the surface's pref.
+    private val styleBlur: StyleBlur? = null,
+    // It edits a kind's general style, on its sample surface.
+    private val general: Boolean = false
 ) {
 
-    class GeneralBlur(val start: Int, val save: (Int) -> Unit)
+    class StyleBlur(val start: Int, val save: (Int) -> Unit)
 
-
-    private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
+    private val pref = BackdropStrength.pref(surface)
+    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null)
     private var blur = stored()
     private val openedBlur = blur
     // The Blur row, once placed under Opacity (placeBlur), and its bar.
@@ -57,10 +59,10 @@ class StyleSheetBackdrop(
     private lateinit var stage: StyleStage
     init {
         stage()
-        preview = SheetPreview.over(stage.view, surface, viewModel, general = general != null)
+        preview = SheetPreview.over(stage.view, surface, viewModel, general = general)
         // Nebula: Settings' own sheet shows a Settings window, not a strip
         // on the wallpaper it never stands on.
-        if (general == null && surface == SurfaceId.SETTINGS) {
+        if (!general && surface == SurfaceId.SETTINGS) {
             window = SettingsWindowPreview.over(stage.view) { livePrefs?.invoke() ?: viewModel.state.value.prefs }
         }
     }
@@ -68,17 +70,25 @@ class StyleSheetBackdrop(
     // The Blur row under anchor, the picker's Opacity: the picker is built
     // after this, so the sheet places it.
     fun placeBlur(anchor: View) {
-        if (pref == null || blurRow != null) return
+        if (!blurs || blurRow != null) return
         addBlurRow(anchor)
         Backdrop.warm(context)
     }
 
-    // Revert: the blur the sheet opened on. A general style's is stored
-    // with the rest of it, by the sheet.
+    // Revert: the blur the sheet opened on. One kept in the style is
+    // stored with the rest of it, by the sheet.
     fun revertBlur() {
         blurRow?.show(BackdropSettings.percent(openedBlur))
         show(openedBlur)
-        if (general == null) save()
+        if (styleBlur == null) save()
+    }
+
+    // A blur copied from another surface, saved as the bar's own is.
+    fun takeBlur(strength: Int) {
+        if (!blurs) return
+        blurRow?.show(BackdropSettings.percent(strength))
+        show(strength)
+        save()
     }
 
     // Blur is the background's, so it shows on the Background slot only.
@@ -139,13 +149,14 @@ class StyleSheetBackdrop(
         livePrefs?.invoke()?.let { preview?.show(BackdropStrength.shown(it, surface, strength)) }
     }
 
-    // The general style's, or the surface's own.
-    private fun stored(): Int = general?.start ?: BackdropStrength.own(viewModel.state.value.prefs, surface)
+    // The style's, or the surface's own.
+    private fun stored(): Int = styleBlur?.start ?: BackdropStrength.own(viewModel.state.value.prefs, surface)
 
     private fun save() {
-        val spec = pref ?: return
-        val toGeneral = general ?: return run { if (stored() != blur) viewModel.set(spec, blur) }
-        toGeneral.save(blur)
+        when {
+            styleBlur != null -> styleBlur.save(blur)
+            pref != null && stored() != blur -> viewModel.set(pref, blur)
+        }
     }
 
     private companion object {

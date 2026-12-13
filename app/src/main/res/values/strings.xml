@@ -423,6 +423,7 @@
     <string name="accent_follow_system">Follow system colour</string>
     <string name="border_thin">Thin</string>
     <string name="border_thick">Thick</string>
+    <string name="border_extra_thick">Extra thick</string>
     <string name="border_sides">Border sides</string>
     <string name="border_sides_all">All sides</string>
     <string name="border_sides_top">Top only</string>
@@ -430,7 +431,6 @@
     <string name="border_sides_top_bottom">Top and bottom</string>
     <string name="border_sides_left_right">Left and right</string>
     <string name="dock_bg_pill">Pill shape</string>
-    <string name="dock_margin">Distance from edges</string>
     <string name="blur_panel_title">Blur panel</string>
     <string name="blur_panel_description">A blank panel of blurred wallpaper to set behind other widgets</string>
     <string name="blur_panel_corners">Corners</string>
@@ -465,7 +465,6 @@
     <string name="action_default_page">Go to home page</string>
     <string name="action_open_search">Open search</string>
     <string name="action_index_search">Search by index</string>
-    <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
     <string name="index_show_title">Show title</string>
     <string name="index_tile_style">Button style</string>
@@ -769,7 +768,6 @@
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>
-    <string name="dock_padding_v">Vertical padding</string>
     <string name="drawer_padding_h">Horizontal padding</string>
     <string name="drawer_padding_v">Vertical padding</string>
     <!-- How far the open folder card's edge sits from its content. -->
@@ -901,7 +899,7 @@
     <string name="general_windows">Windows and menus</string>
     <string name="general_bars">Search bars</string>
     <string name="general_panels_members">Dock and app drawer</string>
-    <string name="general_windows_members">Folders, popup menu and feed cards</string>
+    <string name="general_windows_members">Folders, popup menu, feed cards and index buttons</string>
     <string name="general_bars_members">Home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>

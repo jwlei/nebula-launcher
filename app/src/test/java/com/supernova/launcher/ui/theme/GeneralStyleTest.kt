@@ -102,6 +102,62 @@ class GeneralStyleTest {
         }
     }
 
+    // Search by index is drawn as the App drawer until it has its own style,
+    // whichever style the drawer has itself.
+    @Test
+    fun searchByIndexFollowsTheDrawer() {
+        val general = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)
+        assertFalse(general.isOwn(SurfaceId.INDEX))
+        assertEquals(blue, general.effective(SurfaceId.INDEX))
+
+        val drawerOwn = general.with(SurfaceId.DRAWER, red).withOwn(SurfaceId.DRAWER, true)
+        assertEquals(red, drawerOwn.effective(SurfaceId.INDEX))
+    }
+
+    @Test
+    fun searchByIndexStartsItsOwnStyleFromTheDrawersAndKeepsIt() {
+        val own = StyleConfig.EMPTY.with(SurfaceId.DRAWER, red).withOwn(SurfaceId.INDEX, true)
+        assertEquals(red, own.effective(SurfaceId.INDEX))
+
+        // Its colour and the drawer's no longer move together, and switching
+        // another surface leaves it its own.
+        val edited = own.with(SurfaceId.INDEX, blue).withOwn(SurfaceId.DOCK, true)
+        assertEquals(blue, edited.effective(SurfaceId.INDEX))
+        assertEquals(red, edited.effective(SurfaceId.DRAWER))
+        assertEquals(edited, StyleConfig.decode(edited.encode()))
+
+        assertEquals(red, edited.withOwn(SurfaceId.INDEX, false).effective(SurfaceId.INDEX))
+    }
+
+    @Test
+    fun searchByIndexBlursAsTheDrawerUntilItsOwnBlurIsSet() {
+        val own = LauncherPrefs(
+            drawerBgBlur = 120, styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.INDEX, true).encode()
+        )
+        assertEquals(120, BackdropStrength.of(own, SurfaceId.INDEX))
+
+        val set = BackdropStrength.shown(own, SurfaceId.INDEX, 0)
+        assertEquals(0, BackdropStrength.of(set, SurfaceId.INDEX))
+        assertEquals(120, BackdropStrength.of(set, SurfaceId.DRAWER))
+
+        // Switched back, the drawer's again, its own kept.
+        val config = StyleConfig.decode(set.styleConfig).withOwn(SurfaceId.INDEX, false)
+        assertEquals(120, BackdropStrength.of(set.copy(styleConfig = config.encode()), SurfaceId.INDEX))
+    }
+
+    // Its letters' buttons are one of the Windows and menus, blur and all.
+    @Test
+    fun theIndexButtonsFollowWindowsAndMenus() {
+        val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.WINDOWS, blue.copy(blur = 40))
+        val prefs = LauncherPrefs(popupBgBlur = 90, styleConfig = config.encode())
+        assertEquals(40, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE))
+        assertEquals(90, BackdropStrength.of(LauncherPrefs(popupBgBlur = 90), SurfaceId.INDEX_TILE))
+
+        // Their own style starts as they were, the blur too.
+        val own = config.withOwn(SurfaceId.INDEX_TILE, true)
+        assertEquals(blue.copy(blur = 40), own.effective(SurfaceId.INDEX_TILE))
+    }
+
     @Test
     fun onlyAGeneralStylesBlurIsLeftOutOfWhatAPreviewIsRebuiltFor() {
         val plain = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue)

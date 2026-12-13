@@ -21,7 +21,12 @@ class EdgeFadeTest {
 
     @Test
     fun aThinSurfaceKeepsItsMiddle() {
-        assertEquals(32f, EdgeFade.reach(32f, 300f), 0f)
-        assertEquals(20f, EdgeFade.reach(32f, 60f), 0f)
+        assertEquals(32f, EdgeFade.reach(32f, 300f, opposite = true), 0f)
+        assertEquals(27f, EdgeFade.reach(32f, 60f, opposite = true), 0.001f)
+    }
+
+    @Test
+    fun aFadeOnOneSideAloneMayRunFurtherIn() {
+        assertEquals(48f, EdgeFade.reach(64f, 60f, opposite = false), 0.001f)
     }
 }

@@ -90,6 +90,8 @@ object SurfaceOpacity {
     private fun pref(prefs: LauncherPrefs, id: SurfaceId): Float = when (id) {
         SurfaceId.DRAWER -> prefs.drawerBgOpacity
         SurfaceId.SEARCH_BAR -> SearchBarPrefs.desktopBar(prefs).alpha.coerceIn(0f, 1f)
+        // The drawer's as drawn, until its own is set.
+        SurfaceId.INDEX -> effective(prefs, SurfaceId.DRAWER) / PERCENT
         else -> prefs.dockBgOpacity
     }
 

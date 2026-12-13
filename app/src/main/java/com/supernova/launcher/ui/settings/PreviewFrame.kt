@@ -71,7 +71,7 @@ internal class PreviewFrame(
     }
 
     private fun blur(prefs: LauncherPrefs) {
-        behind?.strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
+        behind?.strength = BackdropStrength.of(prefs, drawerSurface(kind))
     }
 
     private fun wallpaper(frame: View) = BackdropDrawable(SurfaceId.DRAWER, clearToo = true, unblurred = true).apply {
@@ -86,5 +86,9 @@ internal class PreviewFrame(
 
         // The previews that stand on the drawer, whose blur is the window's.
         val ON_DRAWER = setOf(PreviewKind.DRAWER, PreviewKind.INDEX, PreviewKind.SEARCH)
+
+        // Which of the drawer's surfaces one of them shows.
+        fun drawerSurface(kind: PreviewKind): SurfaceId =
+            if (kind == PreviewKind.INDEX) SurfaceId.INDEX else SurfaceId.DRAWER
     }
 }

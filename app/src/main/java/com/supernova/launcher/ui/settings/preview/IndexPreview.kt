@@ -14,12 +14,19 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the head of Search by index (IndexSearchPanel) for its settings
 // page, in the panel's own pieces: the title, and as many rows of the phone's
 // own letters as fit. One height at every size and column count, so dragging
 // a bar never moves the list under the finger.
-class IndexPreview(private val context: Context, viewModel: LauncherViewModel, private val textColor: Int) {
+// blurs: puts a tile's blur on it, as the preview draws one.
+class IndexPreview(
+    private val context: Context,
+    viewModel: LauncherViewModel,
+    private val textColor: Int,
+    private val blurs: (View) -> Unit
+) {
 
     private val letters = AppIndex.group(viewModel.visibleApps()) { it.label }.map { it.first }
 
@@ -31,8 +38,6 @@ class IndexPreview(private val context: Context, viewModel: LauncherViewModel, p
 
     val view: View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
-        val side = context.dp(SIDE_DP)
-        setPadding(side, 0, side, 0)
         // A picture of the panel: nothing on it takes a tap or is read out.
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
@@ -41,16 +46,19 @@ class IndexPreview(private val context: Context, viewModel: LauncherViewModel, p
     }
 
     fun show(prefs: LauncherPrefs) {
+        val room = SurfaceSpacing.index(prefs)
+        val edge = context.dp(room.side)
+        view.setPadding(edge, 0, edge, 0)
         val views = IndexSearchViews(
-            context, textColor, IndexSearchViews.tileColor(textColor), LabelStyler.typeface(prefs, LabelContext.DRAWER)
+            context, textColor, LabelStyler.typeface(prefs, LabelContext.DRAWER), context.dp(room.gap)
         )
         showHeader(prefs, views)
         val columns = IndexGrid.shape(letters.size, prefs.indexColumns, prefs.indexRows).columns
-        val cell = views.cellSize(context.resources.displayMetrics.widthPixels - context.dp(SIDE_DP) * 2, columns)
+        val cell = views.cellSize(context.resources.displayMetrics.widthPixels - edge * 2, columns)
         val side = cell * prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX) / IndexGrid.SIZE_MAX
-        val gap = context.dp(ROW_GAP_DP)
+        val gap = context.dp(room.rowGap)
         val rows = ((context.dp(TILES_DP) + gap) / (side + gap)).coerceAtLeast(1)
-        val look = IndexSearchViews.TileLook.of(prefs)
+        val look = IndexSearchViews.TileLook.of(context, prefs).also { it.blurs = blurs }
         val shown = letters.take(columns * rows).map { letter ->
             views.letterTile(letter, side, look) {}
         }
@@ -61,8 +69,8 @@ class IndexPreview(private val context: Context, viewModel: LauncherViewModel, p
     }
 
     private fun showHeader(prefs: LauncherPrefs, views: IndexSearchViews) {
-        val title = views.title(TITLE_SP)
-        if (prefs.indexTitle) title.setText(R.string.index_search_title)
+        val title = views.title(IndexSearchViews.TITLE_SP)
+        if (prefs.indexTitle) title.setText(R.string.action_index_search)
         val drawer = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {}
         val size = context.dp(HEADER_DP)
         header.removeAllViews()
@@ -75,10 +83,7 @@ class IndexPreview(private val context: Context, viewModel: LauncherViewModel, p
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
 
         // As the panel's own.
-        const val SIDE_DP = 24
         const val HEADER_DP = 64
-        const val ROW_GAP_DP = 16
-        const val TITLE_SP = 28f
 
         // Two rows of the default tiles, and the room under them.
         const val TILES_DP = 160

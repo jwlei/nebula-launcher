@@ -289,9 +289,17 @@ class SettingsPreviewView @JvmOverloads constructor(
                         com.supernova.launcher.ui.SearchBarPlacement.NONE
                     ) INVISIBLE else VISIBLE
                 searchBar?.apply(config, surface)
+                val inset = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs))
+                (searchBar?.layoutParams as? LayoutParams)?.let { room ->
+                    room.leftMargin = inset
+                    room.rightMargin = inset
+                    searchBar?.layoutParams = room
+                }
             }
             PreviewKind.INDEX -> {
-                tickDrawerSurface(prefs)
+                tickDrawerSurface(prefs, SurfaceId.INDEX)
+                // Its tiles are made anew, and their blurs with them.
+                blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
                 indexPreview?.show(prefs)
             }
             PreviewKind.THEME -> themeSamples?.tick(prefs)
@@ -437,6 +445,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
         }
         dockBar?.let { bar ->
+            padDock(bar, prefs)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
@@ -554,9 +563,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = true)
     }
 
-    private fun tickDrawerSurface(prefs: LauncherPrefs) = com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-        surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
-    )
+    // The drawer's, or Search by index's in it.
+    private fun tickDrawerSurface(prefs: LauncherPrefs, surface: SurfaceId = SurfaceId.DRAWER) {
+        val alpha = storedAlpha(prefs, surface) ?: storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity
+        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(surfaceBg, withAlpha(alpha))
+    }
 
     private fun tickDrawer(prefs: LauncherPrefs) {
         tickDrawerSurface(prefs)
@@ -686,9 +697,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(
             bar,
             LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP)).apply {
-                val inset = dp(SEARCH_BAR_INSET_DP)
                 val pad = dp(SEARCH_BAR_PAD_DP)
-                setMargins(inset, pad, inset, pad)
+                setMargins(0, pad, 0, pad)
             }
         )
     }
@@ -890,11 +900,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             clipChildren = false
         }
-        val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
-        val density = resources.displayMetrics.density
-        val padH = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, density)
-        val padV = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingV, bgPadV, density)
-        bar.setPadding(padH, padV, padH, padV + if (behindNav) nav else 0)
+        padDock(bar, prefs)
         dockBar = bar
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
@@ -919,9 +925,22 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
         addDockContent(
-            bar, side = margin, bottom = dockBottom(behindNav, fullBleed, nav, dp(prefs.dockMargin)),
+            bar, side = margin, bottom = dockBottom(
+                behindNav, fullBleed, nav, dp(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomMargin(prefs))
+            ),
             inks = if (showsInks) inkPlate(prefs, resolved) else null
         )
+    }
+
+    private fun padDock(bar: View, prefs: LauncherPrefs) {
+        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
+        val density = resources.displayMetrics.density
+        fun pad(value: Int, own: Int) = com.supernova.launcher.ui.DockPill.paddingPx(value, own, density)
+        val side = pad(prefs.dockPaddingH, 0)
+        val bottom = pad(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), room)
+        val nav = if (bg && prefs.dockBgBehindNav) navBarInset() else 0
+        bar.setPadding(side, pad(prefs.dockPaddingV, room), side, bottom + nav)
     }
 
     // Nebula: a panel of the dock's own look that says Text and Accent, each
@@ -1466,13 +1485,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // then one row of the grid (or a few of the list) inside the drawer's
     // padding, at its column count. It shows on the real wallpaper, so the
     // background opacity reads as it will.
-    // Nebula: Search by index on the drawer's surface, at the screen's width
-    // shrunk into the card, as the drawer is.
+    // Nebula: Search by index on its surface, at the screen's width shrunk
+    // into the card, as the drawer is.
     private fun buildIndex(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        val resolved = Styles.resolve(context, prefs).of(SurfaceId.INDEX)
         surfaceRgb = resolved.surface and 0xFFFFFF
         background = surfaceDrawable(resolved, 0f)
-        val preview = IndexPreview(context, viewModel, resolved.text).also { indexPreview = it }
+        val preview = IndexPreview(context, viewModel, resolved.text) { tile ->
+            tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
+        }
+        indexPreview = preview
         addView(
             FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
                 .apply { addView(preview.view) },

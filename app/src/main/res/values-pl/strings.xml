@@ -651,7 +651,6 @@
     <string name="color_hex">Hex</string>
     <string name="color_recent">Ostatnie</string>
     <string name="dock_padding_h">Poziomy margines</string>
-    <string name="dock_padding_v">Pionowy margines</string>
     <string name="drawer_padding_h">Poziomy margines</string>
     <string name="drawer_padding_v">Pionowy margines</string>
     <string name="folder_margin_h">Margines po bokach</string>

@@ -634,7 +634,6 @@
     <string name="color_hex">Hex</string>
     <string name="color_recent">Recientes</string>
     <string name="dock_padding_h">Margen horizontal</string>
-    <string name="dock_padding_v">Margen vertical</string>
     <string name="drawer_padding_h">Margen horizontal</string>
     <string name="drawer_padding_v">Margen vertical</string>
     <string name="folder_margin_h">Margen a los lados</string>

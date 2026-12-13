@@ -37,6 +37,10 @@ class ThemeCards(
             link(
                 R.string.style_cards, SurfaceId.CARDS,
                 page = R.string.settings_section_feed, row = R.string.feed_card_colors
+            ),
+            link(
+                R.string.index_tiles, SurfaceId.INDEX_TILE,
+                page = R.string.action_index_search, row = R.string.index_tile_colors
             )
         ) + card(
             SurfaceGroup.BARS,

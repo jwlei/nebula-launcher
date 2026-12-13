@@ -121,6 +121,18 @@ class AppDrawerAdapter(
     private var showLabels = true
     private var labelPrefs: com.supernova.launcher.data.LauncherPrefs? = null
 
+    // Nebula: what the labels stand on, the drawer or Search by index.
+    var surface = com.supernova.launcher.ui.theme.SurfaceId.DRAWER
+
+    private fun styleLabel(label: android.widget.TextView, inGrid: Boolean) {
+        val prefs = labelPrefs ?: return
+        LabelStyler.apply(label, prefs, onWallpaper = false, LabelContext.DRAWER, inGrid)
+        if (surface == com.supernova.launcher.ui.theme.SurfaceId.DRAWER) return
+        // Coloured for the drawer; on another surface, as that one's text.
+        val look = com.supernova.launcher.ui.theme.Styles.resolve(label.context, prefs).of(surface)
+        label.setTextColor(if (look.textPicked) look.text else LabelStyler.parseColor(prefs.labelColor, look.text))
+    }
+
     var displayMode: DisplayMode = DisplayMode.TILE
     // Exact tile width for the paged style; 0 = natural width.
     var cellWidthPx: Int = 0
@@ -621,7 +633,7 @@ class AppDrawerAdapter(
         fun bind(app: LaunchableApp) {
             applyTileWidth(binding.root)
             binding.appLabel.text = app.label
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
+            styleLabel(binding.appLabel, inGrid = true)
             binding.appLabel.visibility = if (showLabels && !app.hideLabel) View.VISIBLE else View.GONE
             binding.root.contentDescription = app.label
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -640,11 +652,7 @@ class AppDrawerAdapter(
 
         fun bind(app: LaunchableApp) {
             binding.appLabel.text = app.label
-            labelPrefs?.let {
-                LabelStyler.apply(
-                    binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER, inGrid = false
-                )
-            }
+            styleLabel(binding.appLabel, inGrid = false)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             bindIcon(binding.appIcon, app)
@@ -662,7 +670,7 @@ class AppDrawerAdapter(
         fun bind(folder: FolderEntry) {
             applyTileWidth(binding.root)
             binding.appLabel.text = folder.group.shownLabel
-            labelPrefs?.let { LabelStyler.apply(binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER) }
+            styleLabel(binding.appLabel, inGrid = true)
             binding.appLabel.visibility = if (showLabels) View.VISIBLE else View.GONE
             // Announce like workspace folders ("Folder: name"), not as a bare app label.
             binding.root.contentDescription =
@@ -684,11 +692,7 @@ class AppDrawerAdapter(
 
         fun bind(folder: FolderEntry) {
             binding.appLabel.text = folder.group.name
-            labelPrefs?.let {
-                LabelStyler.apply(
-                    binding.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER, inGrid = false
-                )
-            }
+            styleLabel(binding.appLabel, inGrid = false)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
@@ -784,7 +788,7 @@ class AppDrawerAdapter(
 
     private fun accent(context: android.content.Context): Int = labelPrefs?.let { prefs ->
         com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
-            .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).accent
+            .of(surface).accent
     } ?: 0
 
     companion object {

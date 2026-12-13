@@ -59,12 +59,13 @@ object StylePickerSheet {
         dialog.setContentView(binding.root)
         val prefs = viewModel.state.value.prefs
         // Nebula: blur, the sample on the wallpaper, the settings colour. A
-        // general style keeps its blur with the rest of it (onBlur, below).
+        // general style keeps its blur with the rest of it (onBlur, below),
+        // as a surface without a blur pref does.
         var onBlur: (Int) -> Unit = {}
-        val generalBlur = group?.let {
-            StyleSheetBackdrop.GeneralBlur(BackdropStrength.of(prefs, it)) { b -> onBlur(b) }
-        }
-        val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, generalBlur)
+        val openedBlur = group?.let { BackdropStrength.of(prefs, it) }
+            ?: BackdropStrength.of(prefs, surfaceId).takeIf { surfaceId.blurInStyle }
+        val styleBlur = openedBlur?.let { StyleSheetBackdrop.StyleBlur(it) { b -> onBlur(b) } }
+        val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, general = group != null)
         backdrop.paintSheet(dialog)
 
         val fallbackSeed = AccentTheme.color(context, prefs)
@@ -365,6 +366,23 @@ object StylePickerSheet {
             renderStrip()
             showPanel()
         }
+        // Nebula: another surface's colours, opacity and blur on this one.
+        binding.styleCopy.visibility =
+            if (StyleCopy.offeredFor(surfaceId)) android.view.View.VISIBLE else android.view.View.GONE
+        binding.styleCopy.setOnClickListener {
+            StyleCopy.pick(context, viewModel.state.value.prefs, surfaceId, group) { look ->
+                binding.root.removeCallbacks(persistLater)
+                opacity = if (hasOpacity) look.opacity else opacity
+                val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity && !ownPref }
+                style = look.onto(style).copy(alpha = alpha)
+                if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
+                persist()
+                backdrop.takeBlur(look.blur)
+                renderContrast()
+                renderStrip()
+                showPanel()
+            }
+        }
         dialog.setOnDismissListener {
             if (binding.root.removeCallbacks(persistLater)) persist()
             panel.remember()
@@ -378,9 +396,9 @@ object StylePickerSheet {
                 binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
             ).forEach { it.visibility = android.view.View.GONE }
         }
-        if (group == null && surfaceId == SurfaceId.DOCK) {
+        if (group == null && (surfaceId in NO_ACCENT)) {
             // The dock's Text colours its labels on a plate; nothing on it
-            // takes an accent.
+            // takes an accent, nor on Search by index or its buttons.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
         if (glass) {
@@ -407,6 +425,7 @@ object StylePickerSheet {
         up.contentDescription = context.getString(R.string.a11y_increase, name)
     }
 
+    private val NO_ACCENT = setOf(SurfaceId.DOCK, SurfaceId.INDEX, SurfaceId.INDEX_TILE)
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L
     private const val CONTRAST_STEP = 1

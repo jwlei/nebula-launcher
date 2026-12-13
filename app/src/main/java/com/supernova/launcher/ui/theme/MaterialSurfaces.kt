@@ -74,6 +74,10 @@ object MaterialSurfaces {
         val onWallpaperMuted: Int
     )
 
+    // Null while Material You is off.
+    fun widgetFor(config: StyleConfig, palette: TonalPalette, night: Boolean): WidgetColors? =
+        if (config.material) widget(palette, night) else null
+
     fun widget(palette: TonalPalette, night: Boolean): WidgetColors {
         val plate = PLATES.getValue(SurfaceGroup.WINDOWS)
         return WidgetColors(

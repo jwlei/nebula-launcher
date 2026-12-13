@@ -37,7 +37,7 @@ object BackdropStore {
 
     // Raised when BarFill paints differently: a picture from before is used
     // until the home screen has taken a new one (BackdropAge.due).
-    const val BAR_FILL = 1
+    const val BAR_FILL = 2
     private const val QUALITY = 100
 
     const val NO_ID = -1
@@ -86,16 +86,14 @@ object BackdropStore {
         return Bitmap.createBitmap(BoxBlur.blur(pixels, width, size.radius), width, height, Bitmap.Config.ARGB_8888)
     }
 
-    // A screenshot, out of graphics memory, its bars painted over with the wallpaper next to them, and
-    // halved down to 1/CAPTURE_SCALE: halving step by step keeps it smooth.
+    // A screenshot, out of graphics memory, halved down to 1/CAPTURE_SCALE
+    // (halving step by step keeps it smooth) and what its bars draw on the
+    // wallpaper taken off.
     fun shrink(shot: Bitmap, bars: BarFill.Bars, wallpaperId: Int): Saved {
         val soft = shot.copy(Bitmap.Config.ARGB_8888, true)
         shot.recycle()
         val width = soft.width
         val height = soft.height
-        val pixels = IntArray(width * height).also { soft.getPixels(it, 0, width, 0, 0, width, height) }
-        BarFill.fill(pixels, width, bars)
-        soft.setPixels(pixels, 0, width, 0, 0, width, height)
         var small = soft
         var scale = 1
         while (scale < Backdrop.CAPTURE_SCALE) {
@@ -104,7 +102,12 @@ object BackdropStore {
             small = half
             scale *= 2
         }
-        return Saved(small, width, height, wallpaperId)
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        BarFill.fill(pixels, small.width, bars.shrunk(Backdrop.CAPTURE_SCALE))
+        val bare = Bitmap.createBitmap(pixels, small.width, small.height, Bitmap.Config.ARGB_8888)
+        small.recycle()
+        return Saved(bare, width, height, wallpaperId)
     }
 
     fun write(context: Context, saved: Saved) {

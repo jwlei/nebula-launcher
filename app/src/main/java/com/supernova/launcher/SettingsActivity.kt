@@ -1392,9 +1392,10 @@ class SettingsActivity : AppCompatActivity() {
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
+        val surface = com.supernova.launcher.ui.settings.PreviewFrame.drawerSurface(kind)
         previewBlur.setStrength(
-            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
-            opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER)
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
+            opaque = SurfaceOpacity.isOpaque(prefs, surface)
         )
         previewBlur.setProgress(if (kind in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER) 1f else 0f)
     }

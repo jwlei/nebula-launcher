@@ -426,6 +426,8 @@ object EnumLabels {
         SurfaceId.SETTINGS -> R.string.settings
         SurfaceId.HOME -> R.string.settings_section_home
         SurfaceId.CARDS -> R.string.style_cards
+        SurfaceId.INDEX -> R.string.action_index_search
+        SurfaceId.INDEX_TILE -> R.string.index_tiles
     }
 
     @StringRes

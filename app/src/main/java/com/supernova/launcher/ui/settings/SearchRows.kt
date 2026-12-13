@@ -30,13 +30,4 @@ object SearchRows {
         onClick = { actions.openSection(R.string.action_index_search) }
     )
 
-    // Search by index shows in the drawer, with its colours, blur and label
-    // font: where those are set.
-    fun indexLook(context: Context, actions: SettingsCatalogue.Actions) = SettingItem.Row(
-        R.string.index_look,
-        subtitle = {
-            context.getString(R.string.general_follows, context.getString(R.string.settings_section_drawer))
-        },
-        onClick = { actions.openSection(R.string.settings_section_drawer) }
-    )
 }

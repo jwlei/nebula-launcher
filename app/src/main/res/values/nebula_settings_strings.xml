@@ -68,7 +68,23 @@
     <string name="search_bar_shown">Show search bar</string>
     <!-- Search by index's page. -->
     <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
-    <string name="index_look">Colors, blur and font</string>
+    <string name="index_tiles">Letter buttons</string>
+    <string name="index_tile_colors">Button colors</string>
+    <string name="index_gap">Space between buttons</string>
+    <!-- Room in and around a surface. -->
+    <string name="dock_padding_top">Top padding</string>
+    <string name="dock_padding_bottom">Bottom padding</string>
+    <string name="margin_side">Side margin</string>
+    <string name="margin_bottom">Bottom margin</string>
+    <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
+    <string name="surface_own_needed">Turn on %1$s to change these</string>
+    <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
+    <string name="style_copy">Copy from</string>
+    <!-- %1$s: a kind of surface on the Theme page, as Panels. -->
+    <string name="style_copy_general">Theme: %1$s</string>
+    <!-- First on Search by index's page: a style of its own, not the app drawer's. -->
+    <string name="surface_own_drawer">Override App drawer</string>
+    <string name="surface_own_drawer_on">Set here, overriding App drawer</string>
     <!-- A border's type: a line, or the blur fading into the wallpaper. -->
     <string name="border_type">Type</string>
     <string name="border_type_line">Line</string>

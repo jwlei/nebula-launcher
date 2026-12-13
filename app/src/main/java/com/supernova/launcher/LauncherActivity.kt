@@ -1815,6 +1815,7 @@ class LauncherActivity :
             drawerOverBars = open
             applyBarIcons(viewModel.state.value.prefs)
         }
+        drawer.onSurfaceChanged = { applyBarIcons(viewModel.state.value.prefs) }
     }
 
     // Search's private space row (PrivateSpaceSearchProvider): offered
@@ -2368,7 +2369,7 @@ class LauncherActivity :
     private fun applyBarIcons(prefs: LauncherPrefs, force: Boolean = false) {
         val surface = if (drawerOverBars) {
             com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface
+                .of(drawer.surface).surface
         } else {
             null
         }
@@ -2872,6 +2873,10 @@ class LauncherActivity :
         val padH = dockPadHPx(prefs)
         val padV = com.supernova.launcher.ui.DockPill
             .paddingPx(prefs.dockPaddingV, bgPadV, resources.displayMetrics.density)
+        val padBottom = com.supernova.launcher.ui.DockPill.paddingPx(
+            com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), bgPadV,
+            resources.displayMetrics.density
+        )
         val dockPadLeft = padH + if (dockBehindNav) systemInsets.left else 0
         val dockPadRight = padH + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's bottom corners are the
@@ -2892,7 +2897,7 @@ class LauncherActivity :
             dockPadLeft,
             padV + cornerRoom,
             dockPadRight,
-            padV + if (dockBehindNav) systemInsets.bottom else 0
+            padBottom + if (dockBehindNav) systemInsets.bottom else 0
         )
         val density = resources.displayMetrics.density
         val arrowWanted = swipeArrowWanted(prefs)
@@ -2915,7 +2920,7 @@ class LauncherActivity :
                 dockOverlay = prefs.dockOverlay,
                 dockBehindNav = dockBehindNav,
                 dockFullBleed = dockFullBleed,
-                dockMargin = dp(prefs.dockMargin),
+                dockMargin = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomMargin(prefs)),
                 dockHeight = dockHeightPx.takeIf { it > 0 } ?: dp(72),
                 dockIconInset = binding.dockBar.paddingTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP),
                 dockBare = prefs.dockBgStyle == DockBgStyle.NONE,
@@ -2959,8 +2964,12 @@ class LauncherActivity :
         val barParams = binding.desktopSearchBar.layoutParams as ViewGroup.MarginLayoutParams
         barParams.bottomMargin = if (topBar != null) 0 else chrome.barBottom
         barParams.topMargin = topBar?.barTop ?: 0
-        barParams.leftMargin = dp(16) + systemInsets.left
-        barParams.rightMargin = dp(16) + systemInsets.right
+        // Sharing its row with the dock, the bar keeps that row's own gaps.
+        val barSide = dp(
+            if (shared != null) SIDE_BY_SIDE_GAP_DP else com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs)
+        )
+        barParams.leftMargin = barSide + systemInsets.left
+        barParams.rightMargin = barSide + systemInsets.right
         // Same landscape cap the dock takes: a search field running the full
         // width of a landscape window is a very long, very empty box.
         // Side by side it takes what the dock leaves of the row, at the start.
