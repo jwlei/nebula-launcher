@@ -23,7 +23,8 @@ import java.util.WeakHashMap
 // keeps it, blurred at each strength asked for, and each surface's
 // BackdropDrawable draws its own part of it under its colour, where the
 // surface is on screen. Only the wallpaper is blurred: the icons on the
-// home screen behind a folder are not.
+// home screen behind a folder are not. Behind the popup menu they are
+// (BehindMenu).
 object Backdrop {
 
     // The capture is kept at a quarter of the screen's size.
@@ -33,7 +34,8 @@ object Backdrop {
         private set
 
     // The capture as taken (screen at 1/CAPTURE_SCALE, and the screen's size).
-    private var raw: BackdropStore.Saved? = null
+    internal var raw: BackdropStore.Saved? = null
+        private set
     val screenWidth: Int get() = raw?.screenWidth ?: 0
     val screenHeight: Int get() = raw?.screenHeight ?: 0
     val hasImage: Boolean get() = raw != null

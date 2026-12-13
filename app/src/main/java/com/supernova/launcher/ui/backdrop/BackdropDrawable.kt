@@ -25,7 +25,7 @@ import kotlin.math.roundToInt
 // except the home screen's, whose clear colour is the blurred wallpaper
 // itself (clearToo). unblurred: the picture as taken, even at strength 0
 // (the Style sheet's stage, which shows the wallpaper a sample stands on).
-class BackdropDrawable(
+open class BackdropDrawable(
     private val surface: SurfaceId,
     private val clearToo: Boolean = false,
     private val unblurred: Boolean = false
@@ -57,6 +57,19 @@ class BackdropDrawable(
     var stage: View? = null
     var stageMap: StageMap = StageMap.CENTER
 
+    // What this stands on, when more than the wallpaper (BehindMenu): drawn
+    // in its place once its blur is made.
+    internal var scene: BlurLevels? = null
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
+    private val blur: Int get() = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
+
+    // Whether it draws a blur now: one is set, and its colour lets it through.
+    val showsBlur: Boolean get() = drawsPicture(blur)
+
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
     private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -72,7 +85,7 @@ class BackdropDrawable(
     override fun draw(canvas: Canvas) {
         val view = host ?: callback as? View
         if (view != null) Backdrop.track(view)
-        val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
+        val blur = blur
         whole.set(bounds)
         val edges = fade
         if (edges == null) {
@@ -82,6 +95,14 @@ class BackdropDrawable(
         } else {
             drawFading(canvas, view, blur, edges)
         }
+    }
+
+    // The blur alone, in this shape, for a subclass that draws its own.
+    protected fun drawBlur(canvas: Canvas, shape: Path) {
+        val view = host ?: callback as? View
+        if (view != null) Backdrop.track(view)
+        clip.set(shape)
+        drawPicture(canvas, view, blur)
     }
 
     // The surface under its fade, in two layers: a lighter blur that reaches
@@ -125,7 +146,8 @@ class BackdropDrawable(
     private fun drawPicture(canvas: Canvas, view: View?, blur: Int) {
         if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val context = view.context
-            val picture = Backdrop.picture(context, blur)
+            val picture = scene?.picture(blur, context.resources.displayMetrics.density)
+                ?: Backdrop.picture(context, blur)
             when {
                 picture != null -> drawBackdrop(canvas, view, picture, Backdrop.screenWidth, Backdrop.screenHeight)
                 // A preview without a capture: the sample wallpaper.
@@ -138,11 +160,10 @@ class BackdropDrawable(
         }
     }
 
-    private fun drawsPicture(blur: Int): Boolean = (blur > 0 || unblurred) && seeThrough()
-
-    private fun seeThrough(): Boolean {
+    private fun drawsPicture(blur: Int): Boolean {
         val alpha = (color?.defaultColor ?: 0) ushr ALPHA_SHIFT
-        return alpha < OPAQUE && (clearToo || alpha > 0)
+        val seeThrough = alpha < OPAQUE && (clearToo || alpha > 0)
+        return (blur > 0 || unblurred) && seeThrough
     }
 
     // The whole screen's image, drawn where the screen is from this view:
