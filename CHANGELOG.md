@@ -10,6 +10,18 @@ What's new shows the same group for the version installed, from
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.13 (2026-12-13, dev release)
+
+Settings that show what belongs together, and a border that fades.
+
+- A setting and the ones under it share a colored block, and folds are remembered
+- Faded blur, a border that melts into the wallpaper
+- On and off switches for search bars, the page indicator and the tab bar
+- Search by index has its own page and follows the app drawer
+- Every color picker is a full page with a preview
+- Override theme comes first
+- The alphabet list's preview is its real size
+
 ### 0.3.5.12 (2026-12-13, dev release)
 
 Search that stays on your phone, and tidier previews.

@@ -38,7 +38,7 @@ no tracking and no internet access.
   menu (tap one to edit it); a surface follows its kind's until you turn
   on Override theme on its page.
 - **A new colour picker** for every colour, the accent included: it opens
-  on a palette of your wallpaper's and theme's colours, and the brush opens
+  on a palette of your wallpaper's and theme's colours, and the palette button opens
   any colour, on a saturation square with hue and opacity bars and a hex
   field to copy and paste. It is a full page, with the surface you are
   colouring as its sample. Every colour but the accent has an opacity, and
@@ -65,7 +65,8 @@ no tracking and no internet access.
 - **Dock shape and borders.** A pill-shaped dock at a distance you set from
   the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
   folders, menus and feed cards, along some sides only on the dock, drawer
-  and folders.
+  and folders. Over blur, the border can be a fade instead: the surface
+  melts into the wallpaper at its edges (all but the drawer).
 - **A dock of up to three rows**, the rows added above the one you have.
 - **More gesture actions**: flashlight, screenshot, power menu, camera,
   alarms, media controls (play or pause, next, previous) and the volume
