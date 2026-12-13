@@ -7,6 +7,12 @@ version it is built on. Features only: the rest is one sentence.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.22 (2026-12-14, dev release)
+
+- Easier to find your way around Settings
+
+Smaller improvements and fixes.
+
 ### 0.3.5.21 (2026-12-13, dev release)
 
 - One color palette for the launcher: yours, your phone's or your wallpaper's
@@ -25,8 +31,7 @@ Smaller improvements and fixes.
 
 ### 0.3.5.18 (2026-12-13, dev release)
 
-- Match your phone's colors or pick a blurred style during setup
-- Try Nebula without making it your home screen
+- Improved onboarding
 
 Smaller improvements and fixes.
 
