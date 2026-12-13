@@ -29,11 +29,15 @@ object BackdropAge {
         return taken != BackdropStore.NO_ID && now != BackdropStore.NO_ID && taken != now
     }
 
+    private fun oldFill(context: Context): Boolean =
+        Backdrop.saved(context)?.barFill != BackdropStore.BAR_FILL
+
     // Whether the home screen should take a picture by itself: blur is on
-    // and there is none for this screen, or it is of an earlier wallpaper
+    // and there is none for this screen, or one with its bars painted over
+    // the earlier way (BarFill), or it is of an earlier wallpaper
     // (changed: since the home screen came up) and the new-wallpaper
     // notification can't ask instead.
     fun due(context: Context, changed: Boolean): Boolean =
         Backdrop.wanted() &&
-            (missing(context) || ((changed || outdated(context)) && !WallpaperNotice.post(context)))
+            (missing(context) || oldFill(context) || ((changed || outdated(context)) && !WallpaperNotice.post(context)))
 }

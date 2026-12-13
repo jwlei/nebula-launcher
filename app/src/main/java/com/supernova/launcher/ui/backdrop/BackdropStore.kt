@@ -20,7 +20,9 @@ object BackdropStore {
         val image: Bitmap,
         val screenWidth: Int,
         val screenHeight: Int,
-        val wallpaperId: Int = NO_ID
+        val wallpaperId: Int = NO_ID,
+        // How its bars were painted over (BAR_FILL), 0 before that was kept.
+        val barFill: Int = BAR_FILL
     )
 
     // v2: pictures from before held the launcher and the bars now and then,
@@ -31,6 +33,11 @@ object BackdropStore {
     private const val KEY_WIDTH = "width"
     private const val KEY_HEIGHT = "height"
     private const val KEY_WALLPAPER = "wallpaper"
+    private const val KEY_BAR_FILL = "bar_fill"
+
+    // Raised when BarFill paints differently: a picture from before is used
+    // until the home screen has taken a new one (BackdropAge.due).
+    const val BAR_FILL = 1
     private const val QUALITY = 100
 
     const val NO_ID = -1
@@ -52,7 +59,7 @@ object BackdropStore {
         return image?.let {
             Saved(
                 it, store.getInt(KEY_WIDTH, 0), store.getInt(KEY_HEIGHT, 0),
-                store.getInt(KEY_WALLPAPER, NO_ID)
+                store.getInt(KEY_WALLPAPER, NO_ID), store.getInt(KEY_BAR_FILL, 0)
             )
         }
     }
@@ -105,6 +112,7 @@ object BackdropStore {
             putInt(KEY_WIDTH, saved.screenWidth)
             putInt(KEY_HEIGHT, saved.screenHeight)
             putInt(KEY_WALLPAPER, saved.wallpaperId)
+            putInt(KEY_BAR_FILL, saved.barFill)
         }
         val file = File(context.filesDir, FILE)
         worker.execute {
