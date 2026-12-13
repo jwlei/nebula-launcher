@@ -1,4 +1,3 @@
-- Match your phone's colors or pick a blurred style during setup
-- Try Nebula without making it your home screen
+- Improved onboarding
 
 Smaller improvements and fixes.
