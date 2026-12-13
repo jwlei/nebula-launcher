@@ -18,7 +18,6 @@ import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.addCallback
@@ -37,9 +36,7 @@ import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.ContainerType
-import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.DeviceProfile
-import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
@@ -48,9 +45,11 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.databinding.ActivityOnboardingBinding
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
+import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.settings.AboutLinks
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.preview.MiniGridView
@@ -179,7 +178,7 @@ class OnboardingActivity : AppCompatActivity() {
             // The first run starts on the wallpaper's colours and on Roomy, so
             // those are the colour and density steps' picks until another is
             // tapped. Once per run: a rotation keeps whatever was picked since.
-            if (savedInstanceState == null) choose(OnboardingChoices.start(wallpaperColors?.first, accents, profile))
+            if (savedInstanceState == null) chooseStart()
         }
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
@@ -204,6 +203,8 @@ class OnboardingActivity : AppCompatActivity() {
             }
         }
     }
+
+    private fun chooseStart() = choose(OnboardingChoices.start(prefs, wallpaperColors?.first, accents, profile))
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
@@ -291,7 +292,10 @@ class OnboardingActivity : AppCompatActivity() {
         if (step in CLOSE_STEPS) {
             scale = pane.width / homeW
             x = 0f
-            y = pane.height - homeH * scale
+            // Nebula: for the names, down to the page's last row, over the
+            // dock, which has none.
+            val foot = if (step == STEP_NAMES && preview.pageBottom > 0) preview.pageBottom.toFloat() else homeH
+            y = pane.height - foot * scale
         } else {
             scale = min(pane.width / homeW, pane.height / homeH) * FIT_MARGIN
             x = (pane.width - homeW * scale) / 2f
@@ -378,9 +382,9 @@ class OnboardingActivity : AppCompatActivity() {
         val base = prefs
         val night = night()
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.entries.map { it.writes(base, profile, night) }
+            STEP_LOOK -> OnboardingChoices.Look.offered(blurs).map { it.writes(base, profile, night) }
             STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
-            STEP_FINISH -> OnboardingChoices.Finish.entries.map { it.writes(base, night) }
+            STEP_FINISH -> OnboardingChoices.Finish.offered(blurs).map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
         prefetchJob = lifecycleScope.launch(Dispatchers.Default) {
@@ -518,44 +522,23 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun buildLooks(): View {
         setTexts(R.string.onboarding_look_title, getString(R.string.onboarding_look_summary))
-        val views = OnboardingChoices.Look.entries.map { look ->
-            val minis = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(dp(MINI_PAD_DP), dp(MINI_PAD_DP), dp(MINI_PAD_DP), dp(MINI_PAD_DP))
-                background = roundedPlate(MINI_PLATE, dp(MINI_RADIUS_DP).toFloat())
-            }
-            repeat(2) { row ->
-                val line = LinearLayout(this)
-                repeat(2) { col ->
-                    val swatch = ShapeSwatchView(this)
-                    swatch.shape = look.shape
-                    swatch.color = FinishSamples.color(look.finish, LOOK_COLORS[row * 2 + col])
-                    line.addView(swatch, LinearLayout.LayoutParams(dp(MINI_DP), dp(MINI_DP)).apply {
-                        if (col > 0) marginStart = dp(MINI_GAP_DP)
-                    })
-                }
-                val params = tiles.wrap()
-                if (row > 0) params.topMargin = dp(MINI_GAP_DP)
-                minis.addView(line, params)
-            }
-            val holder = FrameLayout(this)
-            holder.addView(minis, FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER
-            ))
-            tiles.tile(getString(look.labelRes), holder, LOOK_TILE_DP, { !shuffled && look.matches(it, profile) }) {
+        val views = OnboardingChoices.Look.offered(blurs).map { look ->
+            val minis = LookSamples.icons(this, look)
+            tiles.tile(getString(look.labelRes), minis, LOOK_TILE_DP, { !shuffled && look.matches(it, profile) }) {
                 shuffled = false
                 choose(look.writes(prefs, profile, night()))
             }
         }
-        val column = tiles.vertical()
-        column.addView(tiles.grid(LOOK_COLUMNS, views), tiles.matchWrap())
+        // Nebula: Shuffle is a tile among them, four shapes on it, so the
+        // looks have room for one more.
         val label = getString(R.string.onboarding_shuffle)
-        val shuffle = tiles.tile(label, null, SHUFFLE_TILE_DP, { shuffled }, labelSp = SHUFFLE_SP) {
+        val sample = LookSamples.shuffle(this)
+        val shuffle = tiles.tile(label, sample, LOOK_TILE_DP, { shuffled }, showLabel = false) {
             shuffled = true
-            choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default))
+            val finishes = OnboardingChoices.Finish.offered(blurs)
+            choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default, finishes))
         }
-        column.addView(shuffle, tiles.matchWrap().apply { topMargin = dp(OnboardingTiles.GAP_DP) })
-        return column
+        return tiles.grid(LOOK_COLUMNS, views + shuffle)
     }
 
     // Colour -------------------------------------------------------------
@@ -579,6 +562,12 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildColors(): View {
         setTexts(R.string.onboarding_color_title, getString(R.string.onboarding_color_summary))
         val swatches = mutableListOf<View>()
+        // Nebula: the system's own colours first, where it has some.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            swatches += tiles.swatch(
+                getString(R.string.palette_system), SystemColour.swatch(this), { SystemColour.isChosen(it) }
+            ) { choose(SystemColour.writes(prefs)) }
+        }
         val wallpaper = wallpaperColors
         swatches += tiles.swatch(
             getString(R.string.palette_wallpaper),
@@ -586,8 +575,8 @@ class OnboardingActivity : AppCompatActivity() {
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(wallpaper?.first ?: Color.GRAY, wallpaper?.second ?: Color.DKGRAY)
             ).apply { shape = GradientDrawable.OVAL },
-            { OnboardingChoices.colourOf(it, accents) == null }
-        ) { choose(OnboardingChoices.wallpaperWrites(wallpaper?.first, accents)) }
+            { OnboardingChoices.colourOf(it, accents) == null && !SystemColour.isChosen(it) }
+        ) { choose(OnboardingChoices.wallpaperWrites(prefs, wallpaper?.first, accents)) }
         AccentColor.curated.forEach { accent ->
             val color = accents.getValue(accent)
             swatches += tiles.swatch(
@@ -597,7 +586,7 @@ class OnboardingActivity : AppCompatActivity() {
                     setColor(color)
                 },
                 { OnboardingChoices.colourOf(it, accents) == accent }
-            ) { choose(OnboardingChoices.accentWrites(accent, color)) }
+            ) { choose(OnboardingChoices.accentWrites(prefs, accent, color)) }
         }
         val column = tiles.vertical()
         column.addView(tiles.grid(COLOR_COLUMNS, swatches, gapDp = OnboardingTiles.GAP_DP), tiles.matchWrap())
@@ -612,9 +601,11 @@ class OnboardingActivity : AppCompatActivity() {
         return column
     }
 
-    private fun colourName(prefs: LauncherPrefs): CharSequence =
-        OnboardingChoices.colourOf(prefs, accents)?.let { getString(EnumLabels.of(it)) }
+    private fun colourName(prefs: LauncherPrefs): CharSequence = when {
+        SystemColour.isChosen(prefs) -> getString(R.string.palette_system)
+        else -> OnboardingChoices.colourOf(prefs, accents)?.let { getString(EnumLabels.of(it)) }
             ?: getString(R.string.palette_wallpaper)
+    }
 
     // Shape --------------------------------------------------------------
 
@@ -643,51 +634,20 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun buildFinishes(): View {
         setTexts(R.string.onboarding_finish_title, getString(R.string.onboarding_finish_summary))
-        val source = sampleIcon()
-        val renderer = IconRenderer(this)
-        val current = prefs
-        val custom = CustomShapeSpec.decode(current.iconShapeCustom)
-        val accent = AccentTheme.color(this, current)
-        val views = OnboardingChoices.Finish.entries.map { finish ->
-            val image = ImageView(this)
-            if (source != null) {
-                val icon = runCatching {
-                    val glass = FinishSamples.glass(finish, current)
-                    renderer.render(source, shape = current.iconShape, customShape = custom, glass = glass)
-                }.getOrNull()
-                image.setImageDrawable(icon)
-                if (finish.themed) image.colorFilter = FinishSamples.duotone(accent)
-            }
-            // Glass shows what lies under it: the plate stands in for the
-            // wallpaper.
-            val plate = FrameLayout(this)
-            plate.background = roundedPlate(MINI_PLATE, dp(MINI_RADIUS_DP).toFloat())
-            plate.addView(image, FrameLayout.LayoutParams(dp(FINISH_ICON_DP), dp(FINISH_ICON_DP), Gravity.CENTER))
-            val holder = FrameLayout(this)
-            holder.addView(plate, FrameLayout.LayoutParams(dp(FINISH_PLATE_DP), dp(FINISH_PLATE_DP), Gravity.CENTER))
+        // Nebula: each finish drawn on a corner of a home screen, with what
+        // it does beside it (FinishSampleView).
+        val shape = prefs.iconShape
+        val accent = AccentTheme.color(this, prefs)
+        val wallpaper = wallpaperColors ?: (Color.GRAY to Color.DKGRAY)
+        val views = OnboardingChoices.Finish.offered(blurs).map { finish ->
+            val content = FinishSampleView.tileContent(FinishSampleView(this, finish, shape, wallpaper, accent))
             val isChosen = { prefs: LauncherPrefs -> OnboardingChoices.Finish.of(prefs) == finish }
-            tiles.tile(getString(finish.labelRes), holder, FINISH_TILE_DP, isChosen) {
+            val label = "${getString(finish.labelRes)}. ${getString(finish.aboutRes)}"
+            tiles.tile(label, content, FINISH_TILE_DP, isChosen, showLabel = false) {
                 choose(finish.writes(prefs, night()))
             }
         }
         return tiles.grid(FINISH_COLUMNS, views)
-    }
-
-    // The first dock app's own icon, unshaped, to show each finish on.
-    private fun sampleIcon(): Drawable? {
-        val items = viewModel.state.value.model.items
-        val item = items.filter { it.container == ContainerType.DOCK && it.itemType == ItemType.APP }
-            .minByOrNull { it.rank }
-            ?: items.firstOrNull { it.itemType == ItemType.APP }
-        val pkg = item?.packageName ?: return null
-        return runCatching {
-            val cls = item.className
-            if (cls != null) {
-                packageManager.getActivityIcon(ComponentName(pkg, cls))
-            } else {
-                packageManager.getApplicationIcon(pkg)
-            }
-        }.getOrNull()
     }
 
     // Density ------------------------------------------------------------
@@ -726,12 +686,7 @@ class OnboardingActivity : AppCompatActivity() {
                 setTextColor(Color.WHITE)
                 textSize = SAMPLE_SP
                 gravity = Gravity.CENTER_HORIZONTAL
-                typeface = when (names.font) {
-                    LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-                    LabelFont.SERIF -> Typeface.SERIF
-                    LabelFont.MONOSPACE -> Typeface.MONOSPACE
-                    else -> Typeface.SANS_SERIF
-                }
+                typeface = LabelStyler.typefaceFor(names.font ?: LabelFont.DEFAULT)
                 if (names.font == null) {
                     alpha = HIDDEN_ALPHA
                     paintFlags = paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -750,11 +705,33 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildDone(): View {
         setTexts(R.string.onboarding_done_title, "")
         liveText = binding.onboardingSubtitle to { prefs -> summary(prefs) }
-        return TextView(this).apply {
+        val column = tiles.vertical()
+        column.addView(TextView(this).apply {
             if (!isRerun) setText(R.string.onboarding_done_later)
             setTextColor(getColor(R.color.onboardingSummary))
             textSize = SMALL_TEXT_SP
+        }, tiles.matchWrap())
+        if (!isRerun && HomeRole.isNeeded(this)) {
+            column.addView(tryFirst(), tiles.wrap().apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                topMargin = dp(OnboardingTiles.GAP_DP * 2)
+            })
         }
+        return column
+    }
+
+    // Nebula: into the launcher without the home-role question, quieter than
+    // the button under it. The launcher's own prompt doesn't come after it
+    // either (markOnboardingComplete).
+    private fun tryFirst(): View = TextView(this).apply {
+        setText(R.string.onboarding_try_first)
+        setTextColor(getColor(R.color.onboardingTextQuiet))
+        textSize = QUIET_SP
+        gravity = Gravity.CENTER
+        minHeight = dp(TOUCH_DP)
+        setPadding(dp(OnboardingTiles.GAP_DP), 0, dp(OnboardingTiles.GAP_DP), 0)
+        tiles.makeButton(this)
+        setOnClickListener { finishOnboarding() }
     }
 
     // What the steps came to: shape, finish, colour, grid and lettering.
@@ -807,6 +784,9 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    // Nebula: whether the Blurred finish has anything to blur with here.
+    private val blurs by lazy { WindowBlur.isSupported(this) }
+
     private fun night(): Boolean = ThemeEngine.isNight(this, prefs)
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
@@ -827,9 +807,10 @@ class OnboardingActivity : AppCompatActivity() {
         private const val STEP_DONE = 7
         private const val CHOICE_STEPS = 6
 
-        // The steps that look closely at the icons in the dock (the names
-        // step needs the page, where the names are).
-        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH)
+        // The steps that look closely at the icons in the dock.
+        // Nebula: the names step too, over the page's last rows: with the
+        // whole screen in view a lettering was too small to tell.
+        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
 
         private const val CAMERA_MS = 450L
         private const val PENDING_MS = 2000L
@@ -848,19 +829,11 @@ class OnboardingActivity : AppCompatActivity() {
         private const val SMALL_SP = 12f
         private const val SMALL_TEXT_SP = 14f
         private const val NAME_SP = 14f
+        private const val QUIET_SP = 13f
+        private const val TOUCH_DP = 48
 
-        private const val LOOK_COLUMNS = 4
-        private const val LOOK_TILE_DP = 112
-        private const val SHUFFLE_TILE_DP = 52
-        private const val SHUFFLE_SP = 15f
-        private const val MINI_DP = 22
-        private const val MINI_GAP_DP = 5
-        private const val MINI_PAD_DP = 8
-        private const val MINI_RADIUS_DP = 12
-        private const val MINI_PLATE = 0x33FFFFFF
-        private val LOOK_COLORS = intArrayOf(
-            0xFF2EAD5B.toInt(), 0xFF2F7DE1.toInt(), 0xFFD98A1F.toInt(), 0xFFD8503F.toInt()
-        )
+        private const val LOOK_COLUMNS = 3
+        private const val LOOK_TILE_DP = 94
 
         private const val COLOR_COLUMNS = 6
         private const val OPAQUE_ALPHA = 255
@@ -871,10 +844,8 @@ class OnboardingActivity : AppCompatActivity() {
         private const val SHAPE_IDLE = 0x9EFFFFFF.toInt()
         private const val ACCENT_LIFT = 0.25f
 
-        private const val FINISH_COLUMNS = 3
-        private const val FINISH_TILE_DP = 104
-        private const val FINISH_PLATE_DP = 50
-        private const val FINISH_ICON_DP = 36
+        private const val FINISH_COLUMNS = 2
+        private const val FINISH_TILE_DP = 90
 
         private const val DENSITY_TILE_DP = 132
         private const val GRID_W_DP = 54

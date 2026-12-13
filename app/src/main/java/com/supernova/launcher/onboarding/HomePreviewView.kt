@@ -45,6 +45,11 @@ class HomePreviewView @JvmOverloads constructor(
     var topInset = 0
     var bottomInset = 0
 
+    // Nebula: where the page ends and the dock or the search bar starts, as
+    // last bound; 0 before.
+    var pageBottom = 0
+        private set
+
     init {
         // Icons' shadows fall outside them (ShadowedIconDrawable), below
         // a dock icon past its column.
@@ -65,6 +70,7 @@ class HomePreviewView @JvmOverloads constructor(
         removeAllViews()
         if (homeWidth <= 0 || homeHeight <= 0) return
         val chrome = chromeFor(prefs)
+        pageBottom = chrome.top
         // A bar pinned at the top pushes the grid down under it.
         val gridTop = (chrome.gridTop ?: topInset) + dp(GRID_TOP_DP)
         val gridBottom = chrome.top - dp(GRID_GAP_DP)

@@ -36,14 +36,9 @@ object LabelStyler {
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
 
-    private fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
-        when (font) {
-            LabelFont.DEFAULT -> Typeface.SANS_SERIF
-            LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-            LabelFont.SERIF -> Typeface.SERIF
-            LabelFont.MONOSPACE -> Typeface.MONOSPACE
-        }
-    }
+    // Nebula: LabelTypefaces, past a phone that swaps them; the first run's
+    // samples are drawn in them too.
+    internal fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) { LabelTypefaces.of(font) }
 
     // The font a surface's labels are in (its own, else the desktop's).
     fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =

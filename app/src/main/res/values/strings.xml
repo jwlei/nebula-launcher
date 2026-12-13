@@ -1284,17 +1284,26 @@
     <string name="onboarding_look_glass">Glass</string>
     <string name="onboarding_look_quiet">Quiet</string>
     <string name="onboarding_look_bold">Bold</string>
+    <string name="onboarding_look_blur">Blur</string>
     <!-- Button: makes up a random look. -->
     <string name="onboarding_shuffle">Shuffle a look nobody else has</string>
+    <!-- The same button's name, one short word under its picture. -->
+    <string name="onboarding_shuffle_short">Shuffle</string>
     <string name="onboarding_color_title">Choose your color</string>
     <string name="onboarding_color_summary">It tints search, menus and tinted icons.</string>
     <string name="onboarding_shape_title">Shape your icons</string>
-    <string name="onboarding_finish_title">Pick a finish</string>
-    <string name="onboarding_finish_summary">Glass lets your wallpaper show through.</string>
+    <string name="onboarding_finish_title">Pick a material</string>
+    <string name="onboarding_finish_summary">What your icons and search bar are made of.</string>
     <!-- How icons are finished: their own colors, or tinted in one. -->
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tinted</string>
     <string name="onboarding_finish_glass">Glass</string>
+    <string name="onboarding_finish_blurred">Blurred</string>
+    <!-- What each of them does, a few words under its name. -->
+    <string name="onboarding_finish_original_about">As each app made it</string>
+    <string name="onboarding_finish_tinted_about">All in your color</string>
+    <string name="onboarding_finish_glass_about">Clear, wallpaper shows through</string>
+    <string name="onboarding_finish_blurred_about">Frosted, with a blurred app drawer and folders</string>
     <string name="onboarding_density_title">How much fits on a page?</string>
     <string name="onboarding_density_summary">Fewer, bigger icons or more, smaller ones.</string>
     <!-- How many icons fit on a page, fewest first. -->
@@ -1316,6 +1325,9 @@
     <string name="onboarding_done_title">That\'s your home.</string>
     <string name="onboarding_done_later">Change any of it later in Settings, under Quick start.</string>
     <string name="onboarding_set_home">Set as my home screen</string>
+    <!-- Keep the u tags: they underline it as a link. Opens the launcher
+         without making it the phone's home screen. -->
+    <string name="onboarding_try_first"><u>Try it without setting it as home</u></string>
     <string name="onboarding_done_rerun">Done</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->
     <string name="onboarding_selected">%1$s, selected</string>
