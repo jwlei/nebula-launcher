@@ -15,13 +15,16 @@ import kotlinx.serialization.json.Json
 // follows: the surface this one is drawn as until it has a style of its own,
 // in place of a kind's general one (SurfaceGroup). INDEX is the drawer while
 // Search by index shows in it, INDEX_TILE its letter buttons. LETTERS is the
-// A-Z list's column of letters and its search button.
+// A-Z list's column of letters and its search button,
+// LIST_APPS the container its apps are in and LIST_PANEL what all of it stands on.
 // blurInStyle: the blur is in SurfaceStyle.blur, the surface having no pref.
 enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = false) {
     DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS,
     INDEX(follows = DRAWER, blurInStyle = true),
     INDEX_TILE(blurInStyle = true),
-    LETTERS(blurInStyle = true)
+    LETTERS(blurInStyle = true),
+    LIST_PANEL(blurInStyle = true),
+    LIST_APPS(blurInStyle = true)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2

@@ -51,7 +51,9 @@ class SheetPreview private constructor(
             SurfaceId.DRAWER_SEARCH_BAR to PreviewKind.DRAWER,
             SurfaceId.INDEX to PreviewKind.INDEX,
             SurfaceId.INDEX_TILE to PreviewKind.INDEX,
-            SurfaceId.LETTERS to PreviewKind.LIST
+            SurfaceId.LETTERS to PreviewKind.LIST,
+            SurfaceId.LIST_PANEL to PreviewKind.LIST,
+            SurfaceId.LIST_APPS to PreviewKind.LIST
         )
 
         // The preview put where stage is, which it hides; null for a

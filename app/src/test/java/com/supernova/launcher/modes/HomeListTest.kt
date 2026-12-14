@@ -61,7 +61,7 @@ class HomeListTest {
     fun everyAppFollowsTheFavoritesUnderItsLetter() {
         val list = HomeList(favorites = listOf(Favorite(app = key("Maps"))))
         val expected = listOf(
-            ListRow.Fav(app("Maps")),
+            ListRow.Fav(app("Maps")), ListRow.Gap(above = 1),
             ListRow.Letter("C"), ListRow.App(app("Camera")), ListRow.App(app("Clock")),
             ListRow.Letter("M"), ListRow.App(app("Mail")), ListRow.App(app("Maps"))
         )
@@ -81,6 +81,12 @@ class HomeListTest {
         val expected = listOf(ListRow.Letter("M"), ListRow.App(app("Mail")), ListRow.App(app("Maps")))
         assertEquals(expected, rows.letter("M"))
         assertEquals(emptyList(), rows.letter("Z"))
+    }
+
+    @Test
+    fun aLettersTilesShareLinesUnderIt() {
+        assertEquals(listOf(0, 1, 2, 2, 3), listOf(0, 1, 2, 5, 6).map { ListRows.lines(it, columns = 4) })
+        assertEquals(3, ListRows.lines(3, columns = 1))
     }
 
     @Test

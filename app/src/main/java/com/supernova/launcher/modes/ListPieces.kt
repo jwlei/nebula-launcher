@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -16,7 +16,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AlphabetLook
 import com.supernova.launcher.ui.AlphabetScrollerView
 import com.supernova.launcher.ui.FastScrollMath
-import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -24,7 +24,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The A-Z list's pieces as drawn. They know nothing of the launcher round
 // them (ListScreen), so Settings' preview draws the same views.
 
-// The rows: the favorites, then every app.
+// The rows: the favorites, then every app, on their backgrounds.
 class ListPiece(context: Context) : HomePieceFrame(context) {
 
     val recycler = RecyclerView(context)
@@ -32,11 +32,23 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     // A tap on no app.
     var onEmptyTap: () -> Unit = {}
 
+    // Whether the favorites have the list to themselves until it is scrolled.
+    var favoritesFirst: Boolean = false
+
+    val backgrounds = ListBackgrounds(this, recycler)
     private var look: ListLook? = null
     private var lower = 0
 
+    // One column, or a letter's tiles in several with the rest across them.
+    private val lines = GridLayoutManager(context, 1).apply {
+        spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int =
+                if ((recycler.adapter as? HomeListAdapter)?.isApp(position) == true) 1 else spanCount
+        }
+    }
+
     init {
-        recycler.layoutManager = LinearLayoutManager(context)
+        recycler.layoutManager = lines
         recycler.clipToPadding = false
         recycler.isVerticalFadingEdgeEnabled = true
         recycler.setFadingEdgeLength(dp(FADE_DP))
@@ -45,6 +57,17 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         recycler.itemAnimator = null
         recycler.addOnItemTouchListener(EmptyTaps())
         addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resizeGap() }
+        }
+    }
+
+    // The room left under that many favorites, which are all of one height.
+    private fun gapUnder(favorites: Int): Int {
+        val look = look?.takeIf { favoritesFirst } ?: return 0
+        val row = AppRow(context).apply { wear(look, look.list.favoriteRows, SAMPLE_NAME) }
+        row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
+        return (recycler.measuredHeight - recycler.paddingTop - favorites * row.measuredHeight).coerceAtLeast(0)
     }
 
     private inner class EmptyTaps : RecyclerView.SimpleOnItemTouchListener() {
@@ -52,7 +75,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
             context,
             object : android.view.GestureDetector.SimpleOnGestureListener() {
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (isEmptyAt(e.x, e.y)) onEmptyTap()
+                    if (recycler.findChildViewUnder(e.x, e.y) !is AppRow) onEmptyTap()
                     return false
                 }
             }
@@ -64,13 +87,17 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         }
     }
 
-    fun isEmptyAt(x: Float, y: Float): Boolean = recycler.findChildViewUnder(x, y) !is AppRow
+    fun isEmptyAt(x: Float, y: Float): Boolean =
+        recycler.findChildViewUnder(x - recycler.left, y - recycler.top) !is AppRow
 
     // The apps have a hold of their own.
     override fun holdsAt(x: Float, y: Float): Boolean = isEmptyAt(x, y)
 
     fun wear(look: ListLook) {
         this.look = look
+        lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
+        (recycler.adapter as? HomeListAdapter)?.gapUnder = ::gapUnder
+        backgrounds.wear(look)
         rest(lower)
     }
 
@@ -79,33 +106,43 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     fun rest(lower: Int) {
         this.lower = lower
         val side = dp(look?.list?.marginSide ?: return)
-        recycler.setPadding(side, lower, side, dp(LAST_ROW_DP))
+        val top = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
+        recycler.setPadding(side, top + lower, side, dp(LAST_ROW_DP))
     }
 
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
-    fun lowered(count: Int, rows: AppRowLook, y: Float): Int {
-        val rowsHeight = (dp(maxOf(rows.iconSize, AppRow.MIN_HEIGHT_DP)) + dp(rows.gap)) * count
-        val lowest = height - dp(LAST_ROW_DP) - rowsHeight
+    fun lowered(count: Int, list: HomeList, y: Float): Int {
+        val apps = list.appsLook
+        val name = if (list.grid && apps.showsNames) {
+            (apps.textSize * LINE_HEIGHT).toInt() + AppRow.TILE_NAME_GAP_DP
+        } else {
+            0
+        }
+        val line = maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap
+        val rowsHeight = dp(line) * ListRows.lines(count, lines.spanCount)
+        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
         return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
     }
 
     fun scrollTo(position: Int, smooth: Boolean) {
-        val manager = recycler.layoutManager as LinearLayoutManager
         if (!smooth) {
-            manager.scrollToPositionWithOffset(position, 0)
+            lines.scrollToPositionWithOffset(position, 0)
             return
         }
         val scroller = object : LinearSmoothScroller(context) {
             override fun getVerticalSnapPreference(): Int = SNAP_TO_START
         }
         scroller.targetPosition = position
-        manager.startSmoothScroll(scroller)
+        lines.startSmoothScroll(scroller)
     }
 
     private companion object {
         const val FADE_DP = 32
         const val LAST_ROW_DP = 40
+        const val LINE_HEIGHT = 1.35f
+        const val CONTAINER_TOP_DP = 8
+        const val SAMPLE_NAME = "Ag"
     }
 }
 
@@ -129,12 +166,13 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         val column = look.list.letters
         this.look = column
         val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
-        val ink = if (column.plate && column.color.isEmpty()) surface.text else look.color(column.color)
+        val ink = LabelStyler.parseColor(column.color, if (column.plate) surface.text else look.ink)
         letters.setColors(ink, surface.accent, surface.surface or OPAQUE)
         letters.sections = { sections.mapIndexed { index, label -> FastScrollMath.Section(label, index) } }
         plate.isVisible = column.plate && !column.autoHide && sections.isNotEmpty()
-        plate.background = plateOf(surface.surface, PLATE_WIDTH_DP / 2f)
-        Backdrop.apply(plate, SurfaceId.LETTERS)
+        plate.wearSurface(surface, SurfaceId.LETTERS, PLATE_WIDTH_DP / 2f)
+        val inset = if (look.panel != null) dp(END_DP) else 0
+        plate.standIn(0, inset)
         fit()
         letters.refresh()
     }
@@ -180,9 +218,8 @@ class SearchPiece(context: Context) : HomePieceFrame(context) {
 
     fun wear(prefs: LauncherPrefs) {
         val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
-        button.background = plateOf(surface.surface, BUTTON_DP / 2f)
+        button.wearSurface(surface, SurfaceId.LETTERS, BUTTON_DP / 2f)
         button.setColorFilter(surface.text)
-        Backdrop.apply(button, SurfaceId.LETTERS)
     }
 
     private companion object {

@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import androidx.core.view.doOnLayout
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.ViewPager2
+import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.isBlurPanel
@@ -514,20 +516,20 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
 
             // As fitted to the grid in use: after a grid change, an item that
             // no longer lines up shows on a free cell (WorkspaceGeometry.fitted).
-            // Blur panels first, so they lie under whatever is set over them.
+            // Blur panels first, so they lie under whatever is set over them,
+            // then the A-Z list, whose background goes behind its other pieces.
             val pageItems = WorkspaceGeometry.fitted(state.model, cols, rows).items
                 .filter { it.container == ContainerType.WORKSPACE && it.page == page }
-                .sortedBy { !it.isBlurPanel }
+                .sortedWith(compareBy({ !it.isBlurPanel }, { it.homePiece != HomePiece.LIST }))
             pageItems.forEach { item ->
                 val child = host.viewForItem(item)
                 if (child.parent != null) {
                     (child.parent as? ViewGroup)?.removeView(child)
                 }
                 // A reused view (cached widget host) may still carry the
-                // drag-source hiding, a reorder-preview offset or a drag
-                // wiggle's tilt; the rebind is authoritative that the item
-                // lives here, so it always lands visible, upright and
-                // unshifted - unless its drop is still in flight, in which
+                // drag-source hiding or a reorder-preview offset; the rebind
+                // is authoritative that the item lives here, so it always
+                // lands visible and unshifted - unless its drop is still in flight, in which
                 // case the drag layer reveals it.
                 child.alpha = if (host.isSettling(item.id)) 0f else 1f
                 child.translationX = 0f

@@ -5,6 +5,9 @@ import com.supernova.launcher.data.LaunchableApp
 
 // One row of the A-Z list.
 sealed interface ListRow {
+    // Fills the list under the favorites, so every app starts below it.
+    // above: the rows over it.
+    data class Gap(val above: Int) : ListRow
     data class Fav(val app: LaunchableApp) : ListRow
 
     // index: its place among the stored favorites.
@@ -31,6 +34,7 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
         list.favorites.orEmpty().forEachIndexed { index, favorite ->
             addAll(favoriteRows(index, favorite, open = index == openFolder))
         }
+        if (list.allApps && isNotEmpty() && byLetter.isNotEmpty()) add(ListRow.Gap(size))
         if (list.allApps) byLetter.keys.forEach { addAll(letterRows(it, list.headers)) }
     }
 
@@ -51,5 +55,12 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
     private fun letterRows(label: String, header: Boolean): List<ListRow> {
         val held = byLetter[label] ?: return emptyList()
         return listOfNotNull(ListRow.Letter(label).takeIf { header }) + held.map(ListRow::App)
+    }
+
+    companion object {
+        // How many lines a letter's rows (letter()) take: its own, then its
+        // apps, so many to a line.
+        fun lines(count: Int, columns: Int): Int =
+            if (count == 0) 0 else 1 + (count - 1 + columns - 1) / columns
     }
 }

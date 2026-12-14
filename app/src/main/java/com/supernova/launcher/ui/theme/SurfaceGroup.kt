@@ -10,8 +10,11 @@ import kotlinx.serialization.Serializable
 // own colour (a tint over the wallpaper) and Settings belong to none.
 @Serializable
 enum class SurfaceGroup(val surfaces: List<SurfaceId>, val sample: SurfaceId) {
-    PANELS(listOf(SurfaceId.DOCK, SurfaceId.DRAWER), SurfaceId.DOCK),
-    WINDOWS(listOf(SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS, SurfaceId.INDEX_TILE), SurfaceId.POPUP),
+    PANELS(listOf(SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.LIST_PANEL), SurfaceId.DOCK),
+    WINDOWS(
+        listOf(SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS, SurfaceId.INDEX_TILE, SurfaceId.LIST_APPS),
+        SurfaceId.POPUP
+    ),
     BARS(listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.LETTERS), SurfaceId.SEARCH_BAR);
 
     companion object {

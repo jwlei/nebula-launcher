@@ -75,16 +75,26 @@ data class HomeList(
     // LabelFont name; "" for the labels' own.
     val font: String = "",
     val textShadow: Boolean = true,
+    // Backgrounds, coloured as the LIST_PANEL and LIST_APPS surfaces: behind
+    // everything, and behind the apps.
+    val panel: Boolean = false,
+    val container: Boolean = false,
     val favoriteRows: AppRowLook = AppRowLook(iconSize = 44, textSize = 20, gap = 14),
     // Every app under the favorites, as a scroll down.
     val allApps: Boolean = true,
     val appRows: AppRowLook = AppRowLook(),
+    // Each letter's apps as tiles, with a look of their own.
+    val grid: Boolean = false,
+    val columns: Int = 4,
+    val tiles: AppRowLook = AppRowLook(iconSize = 48, textSize = 12, gap = 16),
     // A letter over each one's apps.
     val headers: Boolean = true,
     val letters: LettersLook = LettersLook(),
     val swipeRight: RowSwipe = RowSwipe.MENU,
     val swipeLeft: RowSwipe = RowSwipe.NONE
-)
+) {
+    val appsLook: AppRowLook get() = if (grid) tiles else appRows
+}
 
 enum class ListAlign { START, CENTER, END }
 
@@ -107,6 +117,9 @@ data class AppRowLook(
 
 @Serializable
 data class LettersLook(
+    // The side they were last put on (LauncherModes.withLettersOn); they can
+    // be dragged anywhere after.
+    val onLeft: Boolean = false,
     val color: String = "",
     // A plate behind them, coloured as the LETTERS surface.
     val plate: Boolean = false,

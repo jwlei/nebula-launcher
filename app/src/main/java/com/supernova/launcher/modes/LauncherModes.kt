@@ -42,16 +42,10 @@ object LauncherModes {
 
     // model showing mode: the layout it had is kept, and mode's comes back, or
     // is laid out the first time.
-    fun switched(
-        model: LauncherModel,
-        mode: LauncherMode,
-        cols: Int,
-        rows: Int,
-        label: (HomePiece) -> String = { "" }
-    ): LauncherModel {
+    fun switched(model: LauncherModel, mode: LauncherMode, room: PieceRoom): LauncherModel {
         val from = modeOf(model)
         if (from == mode) return model
-        val next = model.layouts[mode.name] ?: HomeLayout(items = pieces(mode, cols, rows, label))
+        val next = model.layouts[mode.name] ?: HomeLayout(items = PiecePlaces.first(mode, room))
         return show(model, next).copy(
             mode = if (mode == LauncherMode.GRID) "" else mode.name,
             layouts = model.layouts - mode.name + (from.name to layoutOf(model))
@@ -79,9 +73,11 @@ object LauncherModes {
     // The pieces of the mode showing that were taken off, where they first
     // were, on the first page. Over what is there now, if it must be: a
     // widget can lie over another, and be moved.
-    fun withPieces(model: LauncherModel, cols: Int, rows: Int, label: (HomePiece) -> String): LauncherModel {
+    fun withPieces(model: LauncherModel, room: PieceRoom): LauncherModel {
+        val cols = room.cols
+        val rows = room.rows
         val held = model.items.mapNotNull { it.homePiece }
-        val missing = pieces(modeOf(model), cols, rows, label).filterNot { it.homePiece in held }
+        val missing = PiecePlaces.first(modeOf(model), room).filterNot { it.homePiece in held }
         val placed = missing.fold(model) { current, piece ->
             val area = WorkspaceGeometry.itemRect(piece, cols, rows)
             val spot = if (piece.halfCells || WorkspaceGeometry.isAreaFree(current, 0, area, cols, rows)) {
@@ -96,42 +92,14 @@ object LauncherModes {
         return placed
     }
 
-    // Where the pieces start. The list has the lower two thirds, its letters
-    // and search button down the side; Search by index the lower half.
-    private fun pieces(
-        mode: LauncherMode,
-        cols: Int,
-        rows: Int,
-        label: (HomePiece) -> String
-    ): List<LauncherItem> {
-        fun piece(piece: HomePiece, x: Int, y: Int, spanX: Int, spanY: Int) = LauncherItem(
-            id = "piece-${piece.name}", itemType = ItemType.WIDGET, cellX = x, cellY = y,
-            spanX = spanX.coerceAtLeast(1), spanY = spanY.coerceAtLeast(1),
-            widgetProvider = piece.provider, label = label(piece)
-        )
-        val top = rows / LIST_TOP
-        return when (mode) {
-            LauncherMode.GRID -> emptyList()
-            LauncherMode.LIST -> listOf(
-                piece(HomePiece.LIST, 0, top, cols - 1, rows - top),
-                piece(HomePiece.LETTERS, cols - 1, top, 1, rows - top - 1),
-                piece(HomePiece.SEARCH, cols - 1, rows - 1, 1, 1)
-            )
-            // Counted in half cells when the rows don't halve.
-            LauncherMode.INDEX -> listOf(
-                if (rows % 2 == 0) {
-                    piece(HomePiece.INDEX, 0, rows / 2, cols, rows / 2)
-                } else {
-                    piece(HomePiece.INDEX, 0, rows, cols * 2, rows).copy(halfCells = true)
-                }
-            )
-        }
-    }
+    // The A-Z list's letters on that side of the screen, with the list and
+    // the search button changing sides too. Widgets stay, and so does
+    // everything when the letters are there already, or were taken off.
+    fun withLettersOn(model: LauncherModel, left: Boolean, cols: Int): LauncherModel =
+        onEvery(model) { it.copy(items = PiecePlaces.withLettersOn(it.items, left, cols)) }
 
     private fun layoutOf(model: LauncherModel) = HomeLayout(model.items, model.pageCount, model.defaultPage)
 
     private fun show(model: LauncherModel, layout: HomeLayout): LauncherModel =
         model.copy(items = layout.items, pageCount = layout.pageCount, defaultPage = layout.defaultPage)
-
-    private const val LIST_TOP = 3
 }

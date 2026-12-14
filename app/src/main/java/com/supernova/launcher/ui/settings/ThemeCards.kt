@@ -3,6 +3,8 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
@@ -30,7 +32,8 @@ class ThemeCards(
         card(
             SurfaceGroup.PANELS,
             link(R.string.settings_section_dock, SurfaceId.DOCK),
-            link(R.string.settings_section_drawer, SurfaceId.DRAWER)
+            link(R.string.settings_section_drawer, SurfaceId.DRAWER),
+            listLink(R.string.list_panel, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
         ) + card(
             SurfaceGroup.WINDOWS,
             link(R.string.settings_section_folders, SurfaceId.FOLDER),
@@ -42,11 +45,13 @@ class ThemeCards(
             link(
                 R.string.index_tiles, SurfaceId.INDEX_TILE,
                 page = R.string.action_index_search, row = R.string.index_tile_colors
-            )
+            ),
+            listLink(R.string.list_container, SurfaceId.LIST_APPS, R.string.list_container_colors)
         ) + card(
             SurfaceGroup.BARS,
             link(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
-            link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR)
+            link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR),
+            listLink(R.string.list_letters, SurfaceId.LETTERS, R.string.list_letters_colors)
         )
 
     fun others(): List<SettingItem> =
@@ -84,6 +89,13 @@ class ThemeCards(
         return kind + members.map { it.nested() } + border
     }
 
+    // One of the A-Z list's, listed while that is the home screen.
+    private fun listLink(@StringRes title: Int, surface: SurfaceId, @StringRes row: Int): SettingItem =
+        link(title, surface, page = R.string.home_list, row = row).hiddenWhen { prefs ->
+            SettingItem.HiddenBy(R.string.launcher_mode, SettingItem.HiddenBy.Needs.OTHER, R.string.labs)
+                .takeIf { HomeScreens.mode(prefs) != LauncherMode.LIST }
+        }
+
     // The surface's colours at a glance, whether they are its own, and a tap
     // that opens its page on its Colors row, or on Own style while it
     // follows the general one. The page is the one named title unless given.
@@ -96,7 +108,7 @@ class ThemeCards(
         title, surface,
         {
             val own = SurfaceRows.isOwn(viewModel.state.value.prefs, surface)
-            actions.showSurface(page, if (own) row else R.string.surface_own_style)
+            actions.showSurface(page, if (own) row else SurfaceRows.ownTitle(surface))
         },
         subtitle = { prefs ->
             SurfaceGroup.of(surface)?.let { group ->

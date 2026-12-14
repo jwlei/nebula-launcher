@@ -413,7 +413,14 @@ object EnumLabels {
         SurfaceId.CARDS -> R.string.style_cards
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
-        SurfaceId.LETTERS -> R.string.list_letters
+        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
+    }
+
+    // The A-Z list's own surfaces.
+    private fun ofList(surface: SurfaceId): Int = when (surface) {
+        SurfaceId.LIST_PANEL -> R.string.list_panel
+        SurfaceId.LIST_APPS -> R.string.list_container
+        else -> R.string.list_letters
     }
 
     @StringRes

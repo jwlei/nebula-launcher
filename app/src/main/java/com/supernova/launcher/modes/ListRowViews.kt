@@ -11,6 +11,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.widget.AppCompatTextView
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
@@ -18,13 +19,22 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // What the list's rows are drawn with, worked out once for a set of prefs.
 class ListLook(context: Context, prefs: LauncherPrefs) {
     val list: HomeList = HomeScreens.list(prefs)
 
-    // The labels' colour on the wallpaper, for a piece with none of its own.
-    val ink: Int = LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
+    private val surfaces = Styles.resolve(context, prefs)
+    val panel: ResolvedSurface? = surfaces.of(SurfaceId.LIST_PANEL).takeIf { list.panel }
+    val container: ResolvedSurface? = surfaces.of(SurfaceId.LIST_APPS).takeIf { list.container }
+
+    // What is read on the wallpaper, or on the whole list's background, and
+    // on what the apps stand on, where no colour is picked.
+    val ink: Int = panel?.text ?: LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
+    private val appInk: Int = container?.text ?: ink
     val font: Typeface = if (list.font.isEmpty()) {
         LabelStyler.typeface(prefs, LabelContext.DESKTOP)
     } else {
@@ -36,17 +46,16 @@ class ListLook(context: Context, prefs: LauncherPrefs) {
         ListAlign.END -> Gravity.END
     }
 
-    fun color(own: String): Int = LabelStyler.parseColor(own, ink)
+    fun color(own: String): Int = LabelStyler.parseColor(own, appInk)
 }
 
-// An app or a folder: its icon, then its name.
+// An app or a folder: its icon, then its name beside it, or under it as a tile.
 class AppRow(context: Context) : LinearLayout(context) {
 
     val icon = ImageView(context)
     private val name = TextView(context)
 
     init {
-        gravity = Gravity.CENTER_VERTICAL
         setBackgroundResource(R.drawable.bg_list_row)
         icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         name.maxLines = 1
@@ -57,10 +66,28 @@ class AppRow(context: Context) : LinearLayout(context) {
 
     // indent: an app in an open folder stands in from it.
     fun wear(look: ListLook, rows: AppRowLook, label: String, indent: Boolean = false) {
+        dress(look, rows, label)
+        orientation = HORIZONTAL
         gravity = look.gravity or Gravity.CENTER_VERTICAL
         val between = dp(rows.gap) / 2
         setPadding(if (indent) dp(INDENT_DP) else 0, between, 0, between)
         minimumHeight = dp(MIN_HEIGHT_DP) + between * 2
+        name.setPaddingRelative(if (rows.icons) dp(NAME_GAP_DP) else 0, 0, 0, 0)
+    }
+
+    // One of a letter's tiles, in the middle of its column.
+    fun wearTile(look: ListLook, label: String) {
+        val tile = look.list.tiles
+        dress(look, tile, label)
+        orientation = VERTICAL
+        gravity = Gravity.CENTER
+        val between = dp(tile.gap) / 2
+        setPadding(dp(TILE_SIDE_DP), between, dp(TILE_SIDE_DP), between)
+        minimumHeight = dp(MIN_HEIGHT_DP) + between * 2
+        name.setPaddingRelative(0, if (tile.icons) dp(TILE_NAME_GAP_DP) else 0, 0, 0)
+    }
+
+    private fun dress(look: ListLook, rows: AppRowLook, label: String) {
         icon.isVisible = rows.icons
         icon.layoutParams = LayoutParams(dp(rows.iconSize), dp(rows.iconSize))
         name.isVisible = rows.showsNames
@@ -69,12 +96,13 @@ class AppRow(context: Context) : LinearLayout(context) {
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, rows.textSize.toFloat())
         name.setTextColor(look.color(rows.color))
         name.shade(look.list.textShadow)
-        name.setPaddingRelative(if (rows.icons) dp(NAME_GAP_DP) else 0, 0, 0, 0)
         contentDescription = label
     }
 
     companion object {
         const val MIN_HEIGHT_DP = 44
+        const val TILE_NAME_GAP_DP = 6
+        private const val TILE_SIDE_DP = 4
         private const val INDENT_DP = 24
         private const val NAME_GAP_DP = 16
     }
@@ -107,8 +135,14 @@ class LetterRow(context: Context) : AppCompatTextView(context) {
 internal fun rowParams() =
     ViewGroup.MarginLayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
 
+// Only light text: round dark text, on a light background, it is a smudge.
 private fun TextView.shade(on: Boolean) =
-    if (on) setShadowLayer(dp(SHADOW_DP), 0f, dp(1f), SHADOW) else setShadowLayer(0f, 0f, 0f, 0)
+    if (on && ColorUtils.calculateLuminance(currentTextColor) > HALF) {
+        setShadowLayer(dp(SHADOW_DP), 0f, dp(1f), SHADOW)
+    } else {
+        setShadowLayer(0f, 0f, 0f, 0)
+    }
 
+private const val HALF = 0.5
 private const val SHADOW_DP = 3f
 private const val SHADOW = 0x99000000.toInt()

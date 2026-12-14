@@ -96,6 +96,7 @@ object Styles {
     private var cachedPalette: TonalPalette? = null
 
     const val DOCK_BASE_RGB = 0x1A2230
+    private const val DOCK_BASE = (0xFF shl 24) or DOCK_BASE_RGB
     private const val DRAWER_FIELD_ALPHA = 0x24
     // Below this opacity (above 70% transparency) the drawer's labels and
     // text default to the wallpaper's light ones.
@@ -199,10 +200,8 @@ object Styles {
         val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, themeSurface)
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
-        val drawer = resolved(
-            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
-            textFor = { base, alpha -> drawerText(base, alpha, onWallpaper) }
-        )
+        val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
+        val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, textFor = readable)
 
         // Nebula: the drawer's, but for what its own style sets.
         val index = if (config.isOwn(SurfaceId.INDEX)) {
@@ -233,10 +232,14 @@ object Styles {
                 // Nebula: a menu's plate, as Windows and menus are coloured.
                 SurfaceId.INDEX_TILE to plate(SurfaceId.INDEX_TILE, themeSurface, themeText, accent),
                 SurfaceId.LETTERS to plate(SurfaceId.LETTERS, themeSurface, themeText, accent),
-                SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
-                SurfaceId.DOCK to resolved(
-                    SurfaceId.DOCK, (0xFF shl 24) or DOCK_BASE_RGB, onWallpaper, prefs.dockBgOpacity
+                SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
+                // As the dock, until a style says otherwise.
+                SurfaceId.LIST_PANEL to resolved(
+                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity,
+                    textFor = readable
                 ),
+                SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
+                SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,

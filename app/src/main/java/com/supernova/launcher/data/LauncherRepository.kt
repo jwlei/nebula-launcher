@@ -9,6 +9,7 @@ import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.PieceRoom
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.util.UUID
@@ -753,12 +754,16 @@ class LauncherRepository(private val context: Context) {
     }
 
     // Nebula: the home screen of another launcher mode (LauncherModes).
-    suspend fun showMode(mode: LauncherMode, cols: Int, rows: Int, label: (HomePiece) -> String) {
-        mutate { current -> LauncherModes.switched(current, mode, cols, rows, label) }
+    suspend fun showMode(mode: LauncherMode, room: PieceRoom) {
+        mutate { current -> LauncherModes.switched(current, mode, room) }
     }
 
-    suspend fun restorePieces(cols: Int, rows: Int, label: (HomePiece) -> String) {
-        mutate { current -> LauncherModes.withPieces(current, cols, rows, label) }
+    suspend fun restorePieces(room: PieceRoom) {
+        mutate { current -> LauncherModes.withPieces(current, room) }
+    }
+
+    suspend fun setLettersSide(left: Boolean, cols: Int) {
+        mutate { current -> LauncherModes.withLettersOn(current, left, cols) }
     }
 
     suspend fun setDefaultPage(page: Int) {
@@ -1104,7 +1109,7 @@ class LauncherRepository(private val context: Context) {
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = LauncherModes.switched(
-                modelFlow.first(), LauncherMode.GRID, currentPrefs.gridCols, currentPrefs.gridRows
+                modelFlow.first(), LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
             ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),

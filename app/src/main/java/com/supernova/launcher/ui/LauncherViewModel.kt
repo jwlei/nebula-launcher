@@ -1059,13 +1059,25 @@ class LauncherViewModel(
     suspend fun showMode() {
         val prefs = preferences.snapshot()
         val mode = com.supernova.launcher.modes.HomeScreens.mode(prefs)
-        repository.showMode(mode, prefs.gridCols, prefs.gridRows, ::pieceName)
+        repository.showMode(mode, pieceRoom(prefs))
     }
 
-    fun restorePieces() = persist {
-        val prefs = preferences.snapshot()
-        repository.restorePieces(prefs.gridCols, prefs.gridRows, ::pieceName)
+    fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
+
+    // The A-Z list's letters on the left or right: where they lie now, and
+    // where they first will on a list not shown yet.
+    fun setLettersSide(left: Boolean) = persist {
+        val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) {
+            copy(letters = letters.copy(onLeft = left))
+        }
+        preferences.set(Pref.homeScreens, prefs.homeScreens)
+        repository.setLettersSide(left, prefs.gridCols)
     }
+
+    private fun pieceRoom(prefs: LauncherPrefs) = com.supernova.launcher.modes.PieceRoom(
+        prefs.gridCols, prefs.gridRows,
+        com.supernova.launcher.modes.HomeScreens.list(prefs).letters.onLeft, ::pieceName
+    )
 
     private fun pieceName(piece: com.supernova.launcher.modes.HomePiece): String =
         getApplication<Application>().getString(com.supernova.launcher.modes.HomePieceLabels.of(piece))

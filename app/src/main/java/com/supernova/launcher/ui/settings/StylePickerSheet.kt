@@ -451,7 +451,9 @@ object StylePickerSheet {
         up.contentDescription = context.getString(R.string.a11y_increase, name)
     }
 
-    private val NO_ACCENT = setOf(SurfaceId.DOCK, SurfaceId.INDEX, SurfaceId.INDEX_TILE)
+    private val NO_ACCENT = setOf(
+        SurfaceId.DOCK, SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+    )
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L
     private const val CONTRAST_STEP = 1

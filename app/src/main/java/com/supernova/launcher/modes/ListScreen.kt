@@ -53,6 +53,8 @@ class ListScreen(
 
     init {
         list.recycler.adapter = adapter
+        list.favoritesFirst = true
+        list.backgrounds.spreadBehind(listOf(letters, search))
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction))
         list.onEmptyTap = { if (letter != null) showHome() }
         letters.letters.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
@@ -100,8 +102,8 @@ class ListScreen(
         openFolder = null
         redraw()
         list.recycler.stopScroll()
-        val finger = letters.screenRect().top + y - list.screenRect().top
-        list.rest(list.lowered(adapter.itemCount, settings.appRows, finger))
+        val finger = letters.screenRect().top + y - list.recycler.screenRect().top
+        list.rest(list.lowered(adapter.itemCount, settings, finger))
         list.recycler.scrollToPosition(0)
     }
 

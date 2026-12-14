@@ -32,6 +32,7 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     private val letters = LettersPiece(context)
     private val search = SearchPiece(context)
     private val screen = LinearLayout(context)
+    private val side = LinearLayout(context)
     private val apps = viewModel.visibleApps()
     private val rows = ListRows(apps, LabelSections::of)
     private val adapter = HomeListAdapter(object : HomeListAdapter.Host {
@@ -45,7 +46,7 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         list.recycler.adapter = adapter
-        val side = LinearLayout(context)
+        list.backgrounds.spreadBehind(listOf(letters, search))
         side.orientation = LinearLayout.VERTICAL
         side.clipChildren = false
         side.addView(letters, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
@@ -62,8 +63,16 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         val shown = if (look.list.favorites == null) look.list.copy(favorites = sample()) else look.list
         adapter.show(rows.home(shown, openFolder = null), look, restyled = true)
         list.wear(look)
+        placeLetters(look.list.letters.onLeft)
         letters.wear(prefs, look, rows.letters)
         search.wear(prefs)
+    }
+
+    private fun placeLetters(onLeft: Boolean) {
+        val at = if (onLeft) 0 else 1
+        if (screen.indexOfChild(side) == at) return
+        screen.removeView(side)
+        screen.addView(side, at)
     }
 
     private fun sample(): List<Favorite> = apps.take(SAMPLE_FAVORITES).map { Favorite(app = AppKeys.of(it)) }

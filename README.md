@@ -22,7 +22,9 @@ no tracking and no internet access.
   straight in the drawer.
 - **Launcher modes (beta).** Other home screens to try, turned on in Settings,
   Labs. *A–Z list* shows your favorites, then every app; slide down the letters
-  to see only that letter's apps. *Search by index* keeps the letter tiles on the
+  to see only that letter's apps. The letters go on the left or right, and the
+  apps in a list or a grid, with or without labels. The apps, the letters and the whole list can each have
+  a background, colored with the theme or on their own. *Search by index* keeps the letter tiles on the
   lower half of the home screen. Each mode has its own layout: move and resize
   its pieces on the grid and add your own widgets around them. Your standard
   home screen is kept for when you switch back.

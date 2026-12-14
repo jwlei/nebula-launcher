@@ -76,8 +76,13 @@ object SurfaceRows {
 
     // The switch, as the rows waiting on it name it.
     @StringRes
-    fun ownTitle(surface: SurfaceId): Int =
-        if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
+    fun ownTitle(surface: SurfaceId): Int = when (surface) {
+        // Three on one page, told apart by name.
+        SurfaceId.LETTERS -> R.string.list_letters_own
+        SurfaceId.LIST_PANEL -> R.string.list_panel_own
+        SurfaceId.LIST_APPS -> R.string.list_container_own
+        else -> if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
+    }
 
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 }

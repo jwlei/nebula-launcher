@@ -7,7 +7,6 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -36,8 +35,7 @@ class IndexPiece(
     })
 
     fun wear(prefs: LauncherPrefs) {
-        background = plateOf(Styles.resolve(context, prefs).of(SurfaceId.INDEX).surface, RADIUS_DP)
-        Backdrop.apply(this, SurfaceId.INDEX)
+        wearSurface(Styles.resolve(context, prefs).of(SurfaceId.INDEX), SurfaceId.INDEX, RADIUS_DP)
         if (panel.isShowing) panel.refresh() else panel.show()
     }
 

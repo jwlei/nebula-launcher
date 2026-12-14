@@ -32,7 +32,7 @@ class HomeListPage(
         R.string.home_list,
         listOf(
             SettingItem.Preview(PreviewKind.LIST)
-        ) + layout() + favorites() + allApps() + letters() + swipes()
+        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes()
     )
 
     // In Labs: the switch, the mode, and the pages of those with one.
@@ -103,8 +103,13 @@ class HomeListPage(
             subtitle = R.string.list_all_apps_summary
         ),
         items.toggle(R.string.list_headers, { it.headers }) { copy(headers = it) }
-            .waitsOn(R.string.list_all_apps_under) { !of(it).allApps }
-    ) + rows({ it.appRows }) { copy(appRows = it) }
+            .waitsOn(R.string.list_all_apps_under) { !of(it).allApps },
+        items.choice(R.string.list_apps_layout, listOf(false, true), { of(it).grid }, ::layoutLabel) {
+            items.edit { copy(grid = it) }
+        },
+        items.number(R.string.grid_cols, COLUMNS, { it.columns }) { copy(columns = it) }.shownAs(grid = true)
+    ) + rows({ it.appRows }) { copy(appRows = it) }.map { it.shownAs(grid = false) } +
+        rows({ it.tiles }) { copy(tiles = it) }.map { it.shownAs(grid = true) }
 
     // How an app's row looks, the same for the favorites and all apps.
     private fun rows(get: (HomeList) -> AppRowLook, put: HomeList.(AppRowLook) -> HomeList): List<SettingItem> {
@@ -126,6 +131,10 @@ class HomeListPage(
         fun HomeList.with(change: LettersLook.() -> LettersLook) = copy(letters = letters.change())
         return listOf(
             SettingItem.Header(R.string.list_letters),
+            items.choice(
+                R.string.list_letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
+                onPick = viewModel::setLettersSide
+            ),
             items.color(R.string.list_color, { it.letters.color }) { v -> with { copy(color = v) } },
             items.toggle(R.string.list_letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
             items.toggle(R.string.list_letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
@@ -151,10 +160,21 @@ class HomeListPage(
         const val ROW_GAP_MAX = 40
         val TEXT_SIZES = 10..40
         val ICON_SIZES = 20..72
+        val COLUMNS = 2..8
     }
 }
 
 private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
+
+// Rows and tiles each keep a look of their own: only the one in use shows.
+private fun SettingItem.shownAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
+    SettingItem.HiddenBy(R.string.list_apps_layout, SettingItem.HiddenBy.Needs.OTHER)
+        .takeIf { of(prefs).grid != grid }
+}
+
+private fun layoutLabel(grid: Boolean): Int = if (grid) R.string.preview_grid else R.string.style_vertical_list
+
+private fun sideLabel(left: Boolean): Int = if (left) R.string.side_left else R.string.side_right
 
 private fun label(align: ListAlign): Int = when (align) {
     ListAlign.START -> R.string.list_align_start
@@ -187,17 +207,35 @@ private class HomeListItems(
         set: HomeList.(Boolean) -> HomeList
     ): SettingItem = SettingItem.Toggle(title, get = { get(of(it)) }, set = { on -> edit { set(on) } })
 
+    // What all of it stands on, then the apps' own container on that. The
+    // letters' is with the letters.
+    fun backgrounds(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.list_panel),
+        toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL),
+        SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
+            .waitsOn(R.string.list_panel_show) { !of(it).panel },
+        SettingItem.Header(R.string.list_container),
+        toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS),
+        SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
+            .waitsOn(R.string.list_container_show) { !of(it).container }
+    )
+
     fun dp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
-        slider(title, range, get, R.string.list_dp, set)
+        slider(title, range, get, { context.getString(R.string.list_dp, it) }, set)
 
     fun sp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
-        slider(title, range, get, R.string.label_size_value, set)
+        slider(title, range, get, { context.getString(R.string.label_size_value, it) }, set)
+
+    fun number(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
+        slider(title, range, get, Int::toString, set)
 
     private fun slider(
         @StringRes title: Int,
         range: IntRange,
         get: (HomeList) -> Int,
-        @StringRes unit: Int,
+        display: (Int) -> String,
         set: HomeList.(Int) -> HomeList
     ): SettingItem = SettingItem.Slider(
         title,
@@ -205,7 +243,7 @@ private class HomeListItems(
         max = range.last,
         get = { get(of(it)) },
         set = { value -> edit { set(value) } },
-        display = { context.getString(unit, it) },
+        display = display,
         preview = { prefs, value -> HomeScreens.withList(prefs) { set(value) } }
     )
 

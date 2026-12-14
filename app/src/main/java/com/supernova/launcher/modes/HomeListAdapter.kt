@@ -5,6 +5,7 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
@@ -37,14 +38,25 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
 
     override fun getItemCount(): Int = rows.size
 
+    // The room a Gap fills under that many favorites (ListPiece).
+    var gapUnder: (Int) -> Int = { 0 }
+
+    // The list has another size.
+    fun resizeGap() = rows.indexOfFirst { it is ListRow.Gap }.let { if (it >= 0) notifyItemChanged(it) }
+
+    // Whether the row is one of a letter's apps, which can share a line.
+    fun isApp(position: Int): Boolean = rows.getOrNull(position) is ListRow.App
+
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
         is ListRow.Letter -> TYPE_LETTER
+        is ListRow.Gap -> TYPE_GAP
         else -> TYPE_APP
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val view = when (viewType) {
             TYPE_LETTER -> LetterRow(parent.context)
+            TYPE_GAP -> View(parent.context)
             else -> AppRow(parent.context)
         }
         view.layoutParams = RecyclerView.LayoutParams(rowParams())
@@ -55,9 +67,15 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         holder.itemView.translationX = 0f
         when (val row = rows[position]) {
             is ListRow.Letter -> (holder.itemView as LetterRow).wear(look, row.label)
+            is ListRow.Gap -> holder.itemView.updateLayoutParams { height = gapUnder(row.above) }
             is ListRow.Fav -> bindApp(holder, row, row.app, look.list.favoriteRows)
             is ListRow.Member -> bindApp(holder, row, row.app, look.list.favoriteRows, indent = true)
-            is ListRow.App -> bindApp(holder, row, row.app, look.list.appRows)
+            is ListRow.App -> if (look.list.grid) {
+                (holder.itemView as AppRow).wearTile(look, row.app.label)
+                bindRow(holder, row) { host.icon(row.app, it) }
+            } else {
+                bindApp(holder, row, row.app, look.list.appRows)
+            }
             is ListRow.Folder -> {
                 (holder.itemView as AppRow).wear(look, look.list.favoriteRows, row.name)
                 bindRow(holder, row) { host.folderIcon(row, it) }
@@ -101,5 +119,6 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     private companion object {
         const val TYPE_LETTER = 1
         const val TYPE_APP = 2
+        const val TYPE_GAP = 3
     }
 }

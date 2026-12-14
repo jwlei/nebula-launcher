@@ -2,7 +2,6 @@ package com.supernova.launcher.modes
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.drawable.GradientDrawable
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
@@ -67,10 +66,5 @@ open class HomePieceFrame(context: Context) : FrameLayout(context) {
     override fun onDetachedFromWindow() {
         removeCallbacks(hold)
         super.onDetachedFromWindow()
-    }
-
-    protected fun plateOf(color: Int, radiusDp: Float) = GradientDrawable().apply {
-        setColor(color)
-        cornerRadius = dp(radiusDp)
     }
 }

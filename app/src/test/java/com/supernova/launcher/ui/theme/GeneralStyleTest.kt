@@ -167,4 +167,24 @@ class GeneralStyleTest {
             StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, SurfaceStyle(blur = 40)).withoutBlurs()
         )
     }
+
+    // The A-Z list is coloured a level at a time: all of it as a panel, the
+    // apps on that as a window, and each on its own once it is given a style.
+    @Test
+    fun theListsBackgroundsFollowTheirOwnKinds() {
+        fun style(color: String) = SurfaceStyle(surface = ColorSpec(fixed = color))
+        val config = StyleConfig(
+            general = mapOf(
+                SurfaceGroup.PANELS to style("#FF000001"), SurfaceGroup.WINDOWS to style("#FF000002"),
+                SurfaceGroup.BARS to style("#FF000003")
+            ),
+            own = emptySet()
+        )
+        fun colors(config: StyleConfig) = listOf(SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.LETTERS)
+            .map { config.effective(it).surface.fixed }
+
+        assertEquals(listOf("#FF000001", "#FF000002", "#FF000003"), colors(config))
+        val own = config.withOwn(SurfaceId.LIST_APPS, true).with(SurfaceId.LIST_APPS, style("#FF000009"))
+        assertEquals(listOf("#FF000001", "#FF000009", "#FF000003"), colors(own))
+    }
 }

@@ -15,7 +15,8 @@ object BackdropStrength {
     // The surfaces that draw the picture, in the order Settings lists them.
     val surfaces = listOf(
         SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
-        SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE, SurfaceId.LETTERS
+        SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE, SurfaceId.LETTERS,
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
     )
 
     // What the surface is drawn with: the general style's blur while the
@@ -48,6 +49,8 @@ object BackdropStrength {
         // A menu's, as the rest of it is.
         SurfaceId.INDEX_TILE -> prefs.popupBgBlur
         SurfaceId.LETTERS -> prefs.searchBarBgBlur
+        SurfaceId.LIST_PANEL -> prefs.dockBgBlur
+        SurfaceId.LIST_APPS -> prefs.popupBgBlur
         else -> 0
     }
 
@@ -99,9 +102,10 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
-        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS -> StyleConfig.decode(prefs.styleConfig).let {
-            prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
-        }
+        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS ->
+            StyleConfig.decode(prefs.styleConfig).let {
+                prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
+            }
         else -> prefs
     }
 }
