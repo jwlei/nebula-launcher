@@ -28,7 +28,8 @@ no tracking and no internet access.
 - **Material You compatible.** Use your phone's colors across the whole
   launcher, or pick your own.
 - **Search by index.** Tap a letter to see only the apps that start with it,
-  in a layout of their own, and show your hidden apps with a button.
+  in a layout of their own. Hold its app drawer button for your hidden and
+  private apps.
 - **Alphabet scroll bar.** Slide along the letters in the app drawer to jump
   through your apps.
 - **New launcher styles (beta).** Use the alphabet list as your home screen,

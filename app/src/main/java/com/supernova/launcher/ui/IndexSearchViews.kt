@@ -135,13 +135,6 @@ internal class IndexSearchViews(
         setOnClickListener { onTap() }
     }
 
-    // Shows the hidden apps, or hides them again while they show.
-    fun hiddenButton(shown: Boolean, onTap: () -> Unit): ImageView = button(
-        if (shown) R.drawable.ic_menu_hide else R.drawable.ic_menu_show,
-        context.getString(if (shown) R.string.hide_hidden_apps else R.string.show_hidden_apps),
-        onTap
-    )
-
     // How the letter tiles look, as Settings sets them. blur: how much, so
     // that a look with another is another; blurs: puts it on a tile.
     data class TileLook(

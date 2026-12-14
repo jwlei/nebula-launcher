@@ -20,13 +20,14 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 // rows, icons, labels and font, tap and long press); its header has the
 // drawer's full list (at its end, on the tiles too) and the way back to the
 // letters. Back goes from a letter to the tiles (back()), and from the tiles
-// closes the drawer, as a tap off the panel does from either.
+// closes the drawer, as a tap off the panel does from either. Holding the
+// drawer's button shows the hidden and private apps too (IndexReveal).
 class IndexSearchPanel(private val container: ViewGroup, private val host: Host) {
 
     interface Host {
         fun prefs(): LauncherPrefs
-        // The drawer's apps, in its order, with the hidden ones while they show.
-        fun apps(): List<LaunchableApp>
+        // The drawer's apps, in its order, with those revealed.
+        fun apps(reveal: IndexReveal): List<LaunchableApp>
         val hiddenShown: Boolean
         fun toggleHidden()
         // A list of the drawer's own showing apps, set out as the drawer is;
@@ -46,7 +47,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private var groups: List<Pair<String, List<LaunchableApp>>> = emptyList()
     private var shownKey: String? = null
     private val grouped: List<Pair<String, List<LaunchableApp>>>
-        get() = AppIndex.group(host.apps(), numbersTogether = SurfaceSpacing.numbersTogether(host.prefs())) { it.label }
+        get() = AppIndex.group(
+            host.apps(hold.reveal), numbersTogether = SurfaceSpacing.numbersTogether(host.prefs())
+        ) { it.label }
     private val lettersHeight: Int
         get() = views.tileGrid(groups.size, look.width, host.prefs())
             .let { (grid, side) -> IndexGrid.height(grid.rows, side, look.room.rowGap) }
@@ -62,9 +65,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     // one view, moved between them as the header is rebuilt, and made anew
     // with the colours on each show.
     private lateinit var drawerButton: View
-    // Shows the hidden apps, and hides them again; null without any, or
-    // with its setting off.
-    private var hiddenButton: View? = null
+    // The hidden and private apps, by a hold of the drawer's button.
+    val hold = IndexHold(context, host, { isShowing }, ::refresh)
 
     val isShowing: Boolean get() = root?.visibility == View.VISIBLE
     val isOnTiles: Boolean get() = shownKey == null
@@ -75,7 +77,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     fun show() {
         groups = grouped
         val shown = root ?: build().also { root = it }
-        wear(Look.of(host, container))
+        wear(Look.of(host, container, hold.reveal))
         shown.visibility = View.VISIBLE
         shown.bringToFront()
         showTiles()
@@ -94,15 +96,16 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val grid: List<Any>,
         // A letter's apps set out on their own, and their labels.
         val apps: Pair<IndexApps, String>?,
-        // Whether the hidden apps show, null without a button for it.
-        val hidden: Boolean?,
+        // What shows beyond the usual apps, and what a hold has to show.
+        val reveal: IndexReveal,
+        val holdable: IndexReveal,
         val room: Room,
         val bottomInset: Int,
         // The room for the tiles: the panel's, less its sides.
         val width: Int
     ) {
         companion object {
-            fun of(host: Host, container: View): Look = host.prefs().let { prefs ->
+            fun of(host: Host, container: View, reveal: IndexReveal): Look = host.prefs().let { prefs ->
                 val context = container.context
                 val width = container.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
                 val set = SurfaceSpacing.index(prefs)
@@ -115,7 +118,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                     IndexSearchViews.TileLook.of(context, prefs),
                     listOf(prefs.indexTileSize, prefs.indexColumns, prefs.indexRows, prefs.indexTitle),
                     IndexApps.of(prefs)?.to(prefs.labelConfig),
-                    host.hiddenShown.takeIf { SurfaceSpacing.findsHidden(prefs) && prefs.hiddenApps.isNotEmpty() },
+                    reveal, IndexReveal.holdable(prefs),
                     room, host.bottomInset(), width - room.side * 2
                 )
             }
@@ -130,12 +133,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         drawerButton = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
             host.allApps()
         }
-        hiddenButton = look.hidden?.let { shown ->
-            views.hiddenButton(shown) {
-                host.toggleHidden()
-                refresh()
-            }
-        }
+        hold.attach(drawerButton)
         // The sides pad the header and the tiles; a letter's list pads
         // itself as the drawer's does.
         val side = look.room.side
@@ -146,6 +144,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     fun hide() {
         root?.visibility = View.GONE
         shownKey = null
+        hold.reset()
     }
 
     // The drawer redrew its own list or look while this shows: an app
@@ -153,7 +152,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     // colours, labels or tile settings. Only what changed is drawn again.
     fun refresh() {
         if (!isShowing) return
-        val now = Look.of(host, container)
+        val now = Look.of(host, container, hold.reveal)
         val restyled = now != look
         if (restyled) wear(now)
         val before = groups.map { it.first }
@@ -200,7 +199,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
             addView(scroll, LinearLayout.LayoutParams(MATCH, WRAP))
         }
-        return FrameLayout(context).apply {
+        return Root().apply {
             // A tap off the panel closes it, and keeps off the list's views.
             isClickable = true
             setOnClickListener { host.close() }
@@ -212,6 +211,13 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                 view.post { scroll.requestLayout() }
             }
             container.addView(this, FrameLayout.LayoutParams(MATCH, MATCH))
+        }
+    }
+
+    private inner class Root : FrameLayout(context) {
+        override fun onWindowVisibilityChanged(visibility: Int) {
+            super.onWindowVisibilityChanged(visibility)
+            if (visibility != VISIBLE) hold.relock()
         }
     }
 
@@ -261,7 +267,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         header.removeAllViews()
         header.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
         val side = context.dp(HEADER_DP)
-        (listOfNotNull(hiddenButton) + buttons).forEach { header.addView(it, LinearLayout.LayoutParams(side, side)) }
+        buttons.forEach { header.addView(it, LinearLayout.LayoutParams(side, side)) }
     }
 
     private fun fill(rows: List<View>) {
