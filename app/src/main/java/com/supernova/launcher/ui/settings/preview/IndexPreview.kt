@@ -28,31 +28,15 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 // page, in the panel's own pieces: the title, and as many rows of the phone's
 // own letters as fit. One height at every size and column count, so dragging
 // a bar never moves the list under the finger.
-// While its apps' own layout is being set, a letter's apps instead (Page).
+// Or a letter's apps, as page says (IndexPreviewPage).
 // blurs: puts a tile's blur on it, as the preview draws one.
 class IndexPreview(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val textColor: Int,
-    private val page: Page,
+    private val page: IndexPreviewPage,
     private val blurs: (View) -> Unit
 ) {
-
-    // Which of the two it shows: a letter's apps once a setting of theirs
-    // changes, the letters once any other does.
-    class Page {
-        private var last: LauncherPrefs? = null
-        var showsApps = false
-            private set
-
-        fun follow(prefs: LauncherPrefs) {
-            val before = last?.takeIf { it != prefs }
-            last = prefs
-            if (before != null) showsApps = IndexApps.of(prefs) != null && appsOf(before) != appsOf(prefs)
-        }
-
-        private fun appsOf(prefs: LauncherPrefs) = IndexApps.of(prefs) to prefs.labelConfig
-    }
 
     private val apps by lazy { IndexReveal().apps(viewModel) }
 
@@ -87,7 +71,6 @@ class IndexPreview(
     fun show(prefs: LauncherPrefs) {
         val room = SurfaceSpacing.index(prefs)
         val edge = context.dp(room.side)
-        page.follow(prefs)
         header.setPadding(edge, 0, edge, 0)
         tiles.setPadding(edge, 0, edge, 0)
         val views = IndexSearchViews(
@@ -98,7 +81,7 @@ class IndexPreview(
         val letters = groups.map { it.first }
         val width = context.resources.displayMetrics.widthPixels
         val (grid, tile) = views.tileGrid(letters.size, width - edge * 2, prefs)
-        val look = IndexApps.of(prefs)?.over(prefs).takeIf { page.showsApps }
+        val look = if (page.showsApps) IndexApps.look(prefs) else null
         // The letter with the most apps, to fill the most columns.
         val (letter, its) = groups.takeIf { look != null }?.maxByOrNull { it.second.size } ?: (null to emptyList())
         tiles.visibility = if (letter == null) View.VISIBLE else View.GONE
