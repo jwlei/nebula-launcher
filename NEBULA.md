@@ -84,7 +84,7 @@ conflict on the next merge.
 | Settings look: one page for Settings' own Color palette (System goes over everything else there) and style | `ui/settings/SettingsLookPage.kt`, linked from `ThemeCards.others`; `ui/theme/SettingsColors.kt` (Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, its Color palette row; pref `settingsColors`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity` |
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ColorPickerPanel.colorsLocked` leaves a kind's colour sheet its opacity and blur; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor` |
-| Nebula's version, upstream's with a release number on it, and `-dev` on test builds (`-PnebulaChannel=dev`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Nebula's version, upstream's with a release number on it, and `-dev.<n>` on test builds (`-PnebulaDev=<n>`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | The store listing F-Droid shows: names and texts by `nebula/rebrand-strings.ps1`, `icon.png` by `make_icons.py --listing` | `fastlane/metadata/android` |
 | Hidden and private apps in Search by index | `ui/IndexReveal.kt`, `ui/IndexMenu.kt` |
 | The Index list and App list chips on its settings preview | `ui/settings/preview/IndexPreviewPage.kt`, `IndexPreviewChips.kt`, put in by `SettingsPreviewView.buildIndex` |
@@ -105,7 +105,7 @@ icons, or a shortcut that opens the official app.
 | `origin` | jwlei/nebula-launcher, this fork |
 | `upstream` | tanujnotes/Supernova |
 | `main` | Public releases only. Moves when `dev` is merged for one; every public release is tagged from it |
-| `dev` | Where the work happens. Test builds (pre-releases) are tagged from it |
+| `dev` | Where the work happens. Test builds are made from it: the `nebula-dev` pre-release |
 | `feat/<topic>` | A larger change, off `dev`, merged back into it |
 | `sync/upstream-<version>` | One upstream update, off `dev`, merged back into it |
 
@@ -154,33 +154,41 @@ git may show the same change twice. Prefer whole merges.
 
 ## Releasing
 
-Nebula's version is upstream's, plus Nebula's own release number (the
-revision). `nebula/release.properties` holds both lines written out whole,
-because F-Droid reads them with a regex and can't run Gradle; the build fails
-if they don't follow upstream's version in `app/build.gradle.kts`:
+Nebula's version is upstream's: Nebula 0.3.5 is built on Supernova 0.3.5.
+`nebula/release.properties` holds its two lines written out whole, because
+F-Droid reads them with a regex and can't run Gradle; the build fails if they
+don't follow upstream's version in `app/build.gradle.kts`:
 
-| revision | Release | versionName | versionCode |
-|---|---|---|---|
-| 0 | Nebula 0.3.3 | `0.3.3` | 3300 |
-| 1 | Nebula 0.3.3.1 | `0.3.3.1` | 3301 |
+| Release | versionName | versionCode |
+|---|---|---|
+| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... | 3500 |
+| Nebula 0.3.5 | `0.3.5` | 3500 |
+| Nebula 0.3.6 | `0.3.6` | 3600 |
 
-Tags and APK names are made from versionName (`nebula-v0.3.3.1`,
-`nebula-0.3.3.1.apk`): F-Droid's recipe finds the APK by it. Up to 0.3.5.35
-versionName was `v0.3.3-nebula.1`.
+Tags and APK names are made from versionName (`nebula-v0.3.5`,
+`nebula-0.3.5.apk`): F-Droid's recipe finds the APK by it.
 
-There are two kinds. A **dev release** is a test build from `dev`: built with
-`-PnebulaChannel=dev`, named `0.3.5.10-dev`, tagged
-`nebula-v0.3.5.10-dev` and published as a pre-release. A **public release** is
-built from `main`, once `dev` is merged into it, without the flag: this is
-what GitHub shows as latest, and what F-Droid and Play would carry. Both have
-the same app id, key and count, so each installs over the last: a public
-release takes a revision above every dev release before it.
+There are two kinds. A **public release** is built from `main`, once `dev` is
+merged into it: this is what GitHub shows as latest, and what F-Droid and Play
+would carry. A **dev release** is a test build from `dev`, built with
+`-PnebulaDev=<n>`. There is only ever one on GitHub: the pre-release
+`nebula-dev`, which each new build replaces, its APK always `nebula-dev.apk`, so
+its link stays the same. The title has the version. n starts at 1 for each
+upstream version and only goes up, also after that version's public release; the
+tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it.
 
-versionCode is upstream's x 100 + revision, so every Nebula release, and the
-next upstream version, is higher than the last. Raise both lines by one for the
-next release on the same upstream version; a sync sets them to the new
-upstream version's first (3600 and `0.3.6`).
-(Nebula 0.3.3, the first release, came out as versionCode 33.)
+Every build on one upstream version has the same app id, key and versionCode,
+so each installs over the last, dev or public (Android refuses only a lower
+code). A store offers only a higher one, so a phone on a dev build gets the
+public release by hand.
+
+versionCode is upstream's x 100, so the next upstream version is always higher;
+a sync sets both lines to it. The two digits left over are for a public fix that
+can't wait for upstream (3501 and `0.3.5.1`), or for a count of Nebula's own if
+it parts from upstream. Nothing else uses them.
+
+The count was started over on 2026-12-14 with Nebula 0.3.5 (3500). Builds before
+it went up to 3537, and have to be uninstalled before anything lower installs.
 
 For a dev release, steps 1 to 3 on `dev`. For a public one, first merge
 `dev` into `main` (`git merge --no-ff dev`), then the same on `main`, and
@@ -203,12 +211,13 @@ merge `main` back into `dev`.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.
 2. `./gradlew --no-daemon :app:assembleRelease -x :app:lintVitalRelease`, with
-   `-PnebulaChannel=dev` for a dev release (`lintDebug`, run before, covers
+   `-PnebulaDev=<n>` for a dev release (`lintDebug`, run before, covers
    the lint left out). The release key
    is read from `local/keystore.properties` (not in git).
 3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
-   "Nebula <version>" as `nebula-<version>.apk`; a dev release has `-dev`
-   after the version in all three, and is marked as a pre-release.
+   "Nebula <version>" as `nebula-<version>.apk`. A dev release replaces the
+   `nebula-dev` pre-release instead, with the APK as `nebula-dev.apk`; its own
+   tag stays local (so never `git push --tags`).
 
 Every Nebula APK must carry the same key, or it can't update the installed one.

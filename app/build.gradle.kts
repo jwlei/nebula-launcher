@@ -25,10 +25,13 @@ val nebulaRelease = Properties().apply {
     rootProject.file("nebula/release.properties").inputStream().use(::load)
 }
 
-// Nebula: -PnebulaChannel=dev marks a test build from the dev branch in its
-// version name (0.3.5.10-dev). Without it, as F-Droid builds, the
-// build is a public release.
-val nebulaDev = providers.gradleProperty("nebulaChannel").orNull == "dev"
+// Nebula: -PnebulaDev=2 makes the second test build on this version
+// (0.3.5-dev.2). It has the same version code as the release, so test builds
+// use up no public numbers and each installs over the other.
+// Without it, as F-Droid builds, the build is a public release.
+val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.also {
+    require((it.toIntOrNull() ?: 0) > 0) { "-PnebulaDev takes the test build's number, 1 or up, not '$it'" }
+}
 
 android {
     namespace = "com.supernova.launcher"
@@ -43,9 +46,8 @@ android {
         targetSdk = 36
         versionCode = 35
         versionName = "v0.3.5"
-        // Nebula: its own version in place of upstream's above, which it
-        // follows with a release number of its own, so a second Nebula
-        // release on one upstream version still updates the first (NEBULA.md).
+        // Nebula: upstream's version, with its code x 100. That leaves room for
+        // a fix of Nebula's own between two upstream versions (NEBULA.md).
         val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()
         val nebulaName: String = nebulaRelease.getProperty("versionName")
         val revision = nebulaCode - versionCode!! * 100
@@ -55,7 +57,7 @@ android {
         }
         versionCode = nebulaCode
         versionName = nebulaName
-        versionNameSuffix = if (nebulaDev) "-dev" else null
+        versionNameSuffix = nebulaDev?.let { "-dev.$it" }
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"

@@ -31,7 +31,7 @@ object ReleaseNotes {
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n", prefix = "Nebula $version\n\n")
     }
 
-    // Supernova's part of it: "0.3.3.9-dev" -> "0.3.3".
+    // Supernova's part of it: "0.3.3.9-dev.2" -> "0.3.3".
     fun version(versionName: String): String =
         versionName.substringBefore("-").split(".").take(VERSION_PARTS).joinToString(".")
 }
