@@ -1,3 +1,0 @@
-- Search by index can show your hidden and private apps
-
-Smaller improvements and fixes.

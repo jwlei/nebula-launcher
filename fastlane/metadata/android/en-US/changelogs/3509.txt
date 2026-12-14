@@ -1,7 +1,0 @@
-- A dock of up to three rows
-- Apps locked behind your fingerprint, face or PIN
-- Clock and Calendar widgets, and more gesture actions
-- A new look for Settings, with reset and Undo
-- Glass for icons, search bars and folders
-
-Smaller improvements and fixes.

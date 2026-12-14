@@ -1,7 +1,0 @@
-- Improved, more consistent and user-friendly UI, with better live previews
-- Launcher styles in Labs: an A-Z list or Search by index as your home screen
-- Color presets, and Material You across the whole launcher
-- Search also finds system settings and sets timers and alarms
-- Improved onboarding, widget stacks and your own label font
-
-Smaller improvements and fixes.
