@@ -220,7 +220,6 @@
     <string name="hide_label">Ocultar rótulo</string>
     <string name="change_icon">Mudar ícone</string>
     <string name="select_apps">Selecionar apps</string>
-    <string name="checklist_hide_placed">Ocultar apps que estão em outros grupos</string>
     <string name="drawer_tab_empty">Ainda não há apps nesta aba</string>
     <string name="sort">Ordenar</string>
     <string name="move_to_drawer">Mover para a gaveta</string>

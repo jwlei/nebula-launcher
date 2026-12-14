@@ -233,7 +233,6 @@
     <string name="hide_label">Hide label</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>
-    <string name="checklist_hide_placed">Hide apps in other groups</string>
     <string name="drawer_tab_empty">No apps in this tab yet</string>
     <string name="sort">Sort</string>
     <string name="move_to_drawer">Move to drawer</string>

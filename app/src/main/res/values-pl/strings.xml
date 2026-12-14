@@ -229,7 +229,6 @@
     <string name="hide_label">Ukryj etykietę</string>
     <string name="change_icon">Zmień ikonę</string>
     <string name="select_apps">Wybierz aplikacje</string>
-    <string name="checklist_hide_placed">Ukryj aplikacje z innych grup</string>
     <string name="drawer_tab_empty">W tej zakładce nie ma jeszcze aplikacji</string>
     <string name="sort">Sortuj</string>
     <string name="move_to_drawer">Przenieś do menu aplikacji</string>

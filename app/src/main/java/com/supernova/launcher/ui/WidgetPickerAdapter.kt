@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.annotation.SuppressLint
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.graphics.drawable.Drawable
@@ -39,6 +40,25 @@ class WidgetPickerAdapter(
     // in-activity sheet's (WidgetPickerSheet.readableContext).
     var inflationContext: Context? = null
 
+    // Nebula: the settings pages' colours (PickerLook), which both hosts set.
+    var look: PickerLook? = null
+        @SuppressLint("NotifyDataSetChanged") // Every row wears it.
+        set(value) {
+            field = value
+            notifyDataSetChanged()
+        }
+
+    // Nebula: the tray's app (WidgetAppTray), listed alone and open; null for
+    // all. onApps: the apps, or which of them it is, changed.
+    var only: String? = null
+        set(value) {
+            field = value
+            rebuild()
+            onApps()
+        }
+    var onApps: () -> Unit = {}
+    val apps: List<WidgetPickerGroup> get() = groups
+
     private var groups: List<WidgetPickerGroup> = emptyList()
     private var query: String = ""
     // Packages currently expanded. A single-app picker (the popup "Widgets"
@@ -76,7 +96,7 @@ class WidgetPickerAdapter(
         kept.forEach { (group, loaded) -> contents[group.key] = loaded }
         startExpanded = expandAll
         if (expandAll) list.forEach { expanded.add(it.key) }
-        rebuild()
+        only = only?.takeIf { key -> list.any { it.key == key } }
     }
 
     fun filter(text: String) {
@@ -113,8 +133,8 @@ class WidgetPickerAdapter(
     private fun rebuild() {
         flat.clear()
         val q = query
-        for (group in groups) {
-            val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded
+        for (group in if (q.isEmpty() && only != null) groups.filter { it.key == only } else groups) {
+            val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded || group.key == only
             // Searching looks inside every app, so all of them get loaded.
             if (isExpanded) ensureLoaded(group)
             val loaded = contents[group.key]
@@ -152,44 +172,29 @@ class WidgetPickerAdapter(
         onNoMatches(q.isNotEmpty() && flat.isEmpty() && loading.isEmpty())
     }
 
-    // An expanded app reads as one card: the header takes the top corners,
-    // the group's last row the bottom ones, and the rows between are square
-    // and butt together with no gap.
+    // Nebula: the list reads as one settings card: each row its slice, a
+    // hairline between two closed apps, and an open app tinted with its rows.
     private fun shapeAsCard(view: View, position: Int) {
-        val isHeader = flat[position] is WidgetPickerEntry.Header
-        val next = flat.getOrNull(position + 1)
-        val closesGroup = next == null || next is WidgetPickerEntry.Header
-        val res = view.resources
-        val radius = res.getDimension(R.dimen.picker_card_radius)
-        val top = if (isHeader) radius else 0f
-        val bottom = if (closesGroup) radius else 0f
-        val background = AppCompatResources.getDrawable(view.context, R.drawable.bg_picker_card)
-            ?.mutate() as? GradientDrawable
-        background?.cornerRadii = floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom)
-        // An open app's title gets a faint rule under it, inset from the
-        // card's sides, between it and the previews.
-        view.background = if (isHeader && !closesGroup && background != null) {
-            val ink = view.context.getColor(R.color.textPrimary)
-            val rule = ColorUtils.setAlphaComponent(ink, DIVIDER_ALPHA).toDrawable()
-            LayerDrawable(arrayOf(background, rule)).apply {
-                val inset = res.getDimensionPixelSize(R.dimen.space_md)
-                setLayerGravity(1, Gravity.BOTTOM or Gravity.FILL_HORIZONTAL)
-                setLayerHeight(1, res.getDimensionPixelSize(R.dimen.divider_thin).coerceAtLeast(1))
-                setLayerInsetLeft(1, inset)
-                setLayerInsetRight(1, inset)
-            }
-        } else {
-            background
-        }
-        val gap = res.getDimensionPixelSize(R.dimen.space_xs)
+        val colors = look ?: return
+        val entry = flat[position]
+        val over = flat.getOrNull(position - 1)
+        val closed = entry is WidgetPickerEntry.Header && !entry.expanded
+        val lined = closed && over is WidgetPickerEntry.Header && !over.expanded
+        val fill = if (closed) colors.card else colors.tinted
+        view.background = colors.row(position == 0, position == flat.lastIndex, fill, lined)
         (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            lp.topMargin = if (isHeader) gap else 0
-            lp.bottomMargin = if (closesGroup) gap else 0
+            val side = view.resources.getDimensionPixelSize(R.dimen.settings_gutter)
+            lp.setMargins(side, 0, side, 0)
             view.layoutParams = lp
         }
     }
 
     private fun toggle(key: String) {
+        if (key == only) {
+            expanded.remove(key)
+            only = null
+            return
+        }
         if (key in expanded) expanded.remove(key) else expanded.add(key)
         rebuild()
     }
@@ -229,6 +234,10 @@ class WidgetPickerAdapter(
         fun bind(entry: WidgetPickerEntry.Header) {
             val res = binding.root.context.resources
             binding.headerLabel.text = entry.label
+            look?.let {
+                binding.headerLabel.setTextColor(it.ink)
+                binding.headerCount.setTextColor(it.muted)
+            }
             binding.headerIcon.setImageDrawable(entry.icon)
             val parts = buildList {
                 if (entry.widgetCount > 0) {
@@ -273,6 +282,10 @@ class WidgetPickerAdapter(
         ) {
             val context = cell.context
             label.text = widget.label
+            look?.let {
+                label.setTextColor(it.ink)
+                span.setTextColor(it.muted)
+            }
             span.text = context.getString(R.string.widget_span, widget.spanX, widget.spanY)
 
             // A preview is boxed by its widget's span and only ever shrunk
@@ -338,6 +351,10 @@ class WidgetPickerAdapter(
         fun bind(entry: WidgetPickerEntry.Shortcut) {
             val context = binding.root.context
             binding.shortcutLabel.text = entry.label
+            look?.let {
+                binding.shortcutLabel.setTextColor(it.ink)
+                binding.shortcutSubtitle.setTextColor(it.muted)
+            }
             binding.shortcutIcon.setImageDrawable(entry.icon)
             binding.shortcutSubtitle.text = context.getString(
                 when (entry.target) {
@@ -357,9 +374,6 @@ class WidgetPickerAdapter(
         private const val TYPE_HEADER = 0
         private const val TYPE_WIDGET_ROW = 1
         private const val TYPE_SHORTCUT = 2
-
-        // About 12% of the text colour: visible on both sheet themes, faint.
-        private const val DIVIDER_ALPHA = 31
 
         // One background thread for working out apps' contents, apart from
         // the previews so an opened app never waits behind pictures.

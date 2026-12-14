@@ -2654,7 +2654,8 @@ class SettingsActivity : AppCompatActivity() {
     ) {
         val states = apps.map(checked).toBooleanArray()
         val checklist = com.supernova.launcher.ui.AppChecklist(
-            this, apps, states.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
+            com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs),
+            apps, states.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
         )
         checklist.show(title) { ticks ->
             val changes = apps.indices.filter { ticks[it] != states[it] }.associate { apps[it] to ticks[it] }

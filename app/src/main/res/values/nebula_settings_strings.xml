@@ -254,5 +254,12 @@
     <string name="stack_remove">Remove stack</string>
 
     <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
+    <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
+    <string name="checklist_ungrouped">Not in other groups</string>
+    <string name="tray_empty">Tap apps below to pick them</string>
+    <string name="tray_take_out">Take out %1$s</string>
+    <!-- Save, and how many are picked. -->
+    <string name="tray_save">%1$s (%2$d)</string>
+
     <string name="popup_row_shortcuts">App shortcuts</string>
 </resources>

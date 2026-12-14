@@ -38,7 +38,9 @@ class GroupChecklist(
         val placedElsewhere: (GroupPick) -> Boolean = { pick ->
             pick is GroupPick.App && others.any { viewModel.isPicked(pick, it) }
         }
-        AppChecklist(context, picks, checked.copyOf(), iconOf, GroupPick::label, placedElsewhere)
+        val filter = ChecklistFilter.ungrouped(context, placedElsewhere)
+        val look = PickerLook.of(context, viewModel.state.value.prefs)
+        AppChecklist(look, picks, checked.copyOf(), iconOf, GroupPick::label, filter)
             .showRenamable(title) { ticks, typed ->
                 val stored = viewModel.drawerGroups().firstOrNull { it.id == group.id } ?: group
                 viewModel.renameGroup(stored, typed)

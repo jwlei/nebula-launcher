@@ -5166,7 +5166,8 @@ class LauncherActivity :
             .toBooleanArray()
 
         val checklist = com.supernova.launcher.ui.AppChecklist(
-            this, apps, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
+            com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs),
+            apps, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
         )
         checklist.show(shownFolderName(folder.label)) { ticks ->
             val added = ArrayList<LaunchableApp>()
@@ -5405,7 +5406,8 @@ class LauncherActivity :
         val apps = viewModel.state.value.apps
         val checked = apps.map { viewModel.isAppHidden(it) }.toBooleanArray()
         val checklist = com.supernova.launcher.ui.AppChecklist(
-            this, apps, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
+            com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs),
+            apps, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
         )
         checklist.show(getString(R.string.hidden_apps)) { ticks ->
             apps.indices.filter { ticks[it] != checked[it] }.forEach { viewModel.setAppHidden(apps[it], ticks[it]) }
@@ -6114,7 +6116,6 @@ class LauncherActivity :
                 override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
                 override fun setDefaultPage(page: Int) = viewModel.setDefaultPage(page)
                 override fun openWallpapers() = showWallpaperSources()
-                override fun newFolder() = this@LauncherActivity.newFolder.onHome(currentPage())
                 override fun openSettings() {
                     startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java))
                 }
@@ -6301,8 +6302,8 @@ class LauncherActivity :
         // Above the drawer (12dp), the edit sheet (14dp) and the search
         // window (16dp); below the drop targets (20dp).
         private const val OVER_OVERLAYS_ELEVATION_DP = 18f
-        // Above the Desktop previews scrim (24dp).
         private const val MENU_SHORTCUTS = 4
+        // Above the Desktop previews scrim (24dp).
         private const val OVER_PREVIEWS_ELEVATION_DP = 26f
         // How close to rest a settling page lets a press through as a press.
         private const val SETTLE_TAP_THROUGH_DP = 48

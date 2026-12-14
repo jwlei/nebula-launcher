@@ -8,6 +8,24 @@
 
     <include layout="@layout/sheet_handle" />
 
+    <!-- Nebula: as the app list has them (sheet_app_tray). -->
+    <TextView
+        android:id="@+id/widgetPickerTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:paddingHorizontal="@dimen/space_lg"
+        android:paddingVertical="@dimen/space_sm"
+        android:text="@string/edit_widgets_title"
+        android:textSize="@dimen/text_headline"
+        android:textStyle="bold" />
+
+    <com.supernova.launcher.ui.IconTray
+        android:id="@+id/widgetPickerTray"
+        android:layout_width="match_parent"
+        android:layout_height="92dp"
+        android:layout_marginBottom="@dimen/space_sm" />
+
     <EditText
         android:id="@+id/widgetSearch"
         android:layout_width="match_parent"

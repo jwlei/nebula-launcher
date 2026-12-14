@@ -37,7 +37,6 @@ class HomeEditController(
         fun defaultPage(): Int
         fun setDefaultPage(page: Int)
         fun openWallpapers()
-        fun newFolder()
         fun openSettings()
         fun pickWidget(info: AppWidgetProviderInfo)
         // A widget long-pressed in the sheet; true picks it up for a drag.
@@ -95,6 +94,11 @@ class HomeEditController(
         onDragWidget = { info, preview -> host.dragWidget(info, preview) },
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
+
+    private val tray = WidgetAppTray(binding.editWidgetTray, adapter, binding.editWidgetSearch) {
+        val instant = !Animations.enabled(viewModel.state.value.prefs)
+        behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_EXPANDED, instant)
+    }
 
     // Edge-to-edge: the widget sheet runs under the navigation bar (enter()
     // paints the bar with the sheet's own surface), so only its list pads out.
@@ -205,7 +209,7 @@ class HomeEditController(
             overlay = inflated
             listOf(
                 inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers,
-                inflated.editChipFolder, inflated.editChipLock, inflated.editChipSettings
+                inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
             inflated.editHomeMarker.onTapWhen(::isOpen) {
@@ -227,7 +231,6 @@ class HomeEditController(
                 exit()
                 host.openWallpapers()
             }
-            inflated.editChipFolder.onTapWhen(::isOpen) { leaveFor(host::newFolder) }
             inflated.editChipLock.onTapWhen(::isOpen) { EditLockChip.lock(it, viewModel) }
             inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()
@@ -249,7 +252,6 @@ class HomeEditController(
         fitSheetHeight()
         behavior.peekHeight = peek
         val chips = ov.editChips
-        EditLockChip.fit(chips, binding.root.width)
         (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(12)
         chips.requestLayout()
         chips.measure(
@@ -278,16 +280,12 @@ class HomeEditController(
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
 
-        // The sheet wears the drawer surface color, and the nav bar takes the
-        // same color so the sheet reads as running under it; the window's
-        // normal nav color comes back on exit. Opaque, whatever the drawer's
-        // transparency: the home screen showing through the list made it
-        // unreadable.
-        val surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
-            com.supernova.launcher.ui.theme.Styles.resolve(activity, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
-            OPAQUE
-        )
+        // The sheet wears the settings pages' color (Nebula: PickerLook), and
+        // the nav bar takes the same color so the sheet reads as running
+        // under it; the window's normal nav color comes back on exit.
+        val look = PickerLook.of(activity, prefs)
+        val surface = look.page
+        tray.wear(look)
         (binding.editWidgetSheet.background?.mutate() as? android.graphics.drawable.GradientDrawable)
             ?.setColor(surface)
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
@@ -301,10 +299,11 @@ class HomeEditController(
             .isAppearanceLightNavigationBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
         val ink = WidgetPickerSheet.readableContext(activity, surface)
-        paintWidgetSheetInk(binding, adapter, ink)
+        paintWidgetSheetInk(binding, adapter, ink, look)
         lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
+        adapter.only = null
         // Locked, the sheet holds the padlock in place of the widgets, and
         // is only as tall as that.
         lockedPanel.show(prefs.desktopLocked)
@@ -416,7 +415,6 @@ class HomeEditController(
         const val PEEK_FRACTION = 0.22f
         const val ZOOM_MS = 220L
         const val FADE_MS = 150L
-        const val OPAQUE = 0xFF
         const val LIGHT_SURFACE = 0.5
     }
 }
@@ -442,17 +440,16 @@ private fun View.onTapWhen(open: () -> Boolean, action: (View) -> Unit) = setOnC
 // The sheet's text and icons in the shade that reads on its color, as
 // the standalone picker's (#498). Rows made for another shade are made
 // again.
-private fun paintWidgetSheetInk(binding: ActivityLauncherBinding, adapter: WidgetPickerAdapter, ink: Context) {
-    val primary = ink.getColor(R.color.textPrimary)
-    val secondary = ink.getColor(R.color.textSecondary)
-    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(primary))
-    binding.editWidgetTitle.setTextColor(primary)
-    binding.editWidgetSearch.setTextColor(primary)
-    binding.editWidgetSearch.setHintTextColor(secondary)
-    androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
-        binding.editWidgetSearch, ColorStateList.valueOf(secondary)
-    )
-    binding.editWidgetNoMatches.setTextColor(secondary)
+private fun paintWidgetSheetInk(
+    binding: ActivityLauncherBinding,
+    adapter: WidgetPickerAdapter,
+    ink: Context,
+    look: PickerLook
+) {
+    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(look.ink))
+    binding.editWidgetTitle.setTextColor(look.ink)
+    look.search(binding.editWidgetSearch)
+    binding.editWidgetNoMatches.setTextColor(look.muted)
     val uiMode = ink.resources.configuration.uiMode
     if (adapter.inflationContext?.resources?.configuration?.uiMode != uiMode) {
         adapter.inflationContext = ink

@@ -25,7 +25,8 @@ object LockedAppsPicker {
         val keys = apps.map(viewModel::hiddenKey)
         val locked = viewModel.state.value.prefs.lockedApps
         val checked = keys.map { it in locked }.toBooleanArray()
-        AppChecklist(activity, apps, checked, viewModel.appCatalog()::iconFor, LaunchableApp::label)
+        val look = PickerLook.of(activity, viewModel.state.value.prefs)
+        AppChecklist(look, apps, checked, viewModel.appCatalog()::iconFor, LaunchableApp::label)
             .show(activity.getString(R.string.locked_apps)) { ticks ->
                 val (on, off) = keys.indices.partition { ticks[it] }
                 AppLock.setLocked(viewModel, on.map(keys::get).toSet(), locked = true)

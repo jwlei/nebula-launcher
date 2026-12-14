@@ -220,7 +220,6 @@
     <string name="hide_label">Ocultar etiqueta</string>
     <string name="change_icon">Cambiar icono</string>
     <string name="select_apps">Seleccionar apps</string>
-    <string name="checklist_hide_placed">Ocultar apps de otros grupos</string>
     <string name="drawer_tab_empty">Aún no hay apps en esta pestaña</string>
     <string name="sort">Ordenar</string>
     <string name="move_to_drawer">Mover al cajón</string>

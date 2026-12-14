@@ -1,239 +1,170 @@
 package com.supernova.launcher.ui
 
-import android.content.Context
-import androidx.core.content.edit
+import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.widget.BaseAdapter
 import android.widget.CheckedTextView
-import android.widget.EditText
 import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.ListView
-import androidx.appcompat.app.AlertDialog
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
+import com.supernova.launcher.databinding.SheetAppTrayBinding
 import com.supernova.launcher.search.AppMatcher
 
 // Every app checklist (Select apps for home, dock and drawer folders, a
-// drawer group's apps and folders, Hidden apps, Badged apps): a search field
-// over the rows, the ticked ones first, then a divider and the rest. The
-// order is set as the list opens, so a tick doesn't move its row. checked is
-// indexed as apps is, and holds every tick, filtered out of view or not.
+// drawer group's apps and folders, Hidden apps, Badged apps). Nebula: a
+// sheet in the settings pages' colours, with a tray of what is picked over
+// the search field and the rows, so a pick is in sight wherever the list is
+// and whatever it is cut down to. checked is indexed as apps is.
 class AppChecklist<T>(
-    private val context: Context,
+    private val look: PickerLook,
     private val apps: List<T>,
     private val checked: BooleanArray,
     private val iconFor: (T) -> Drawable?,
     private val labelOf: (T) -> String,
-    // A drawer group's list: whether an unticked row already sits in another
-    // group. A switch over the list hides those (#257); null for no switch.
-    private val placedElsewhere: ((T) -> Boolean)? = null
+    // The choice of a shorter list than all the apps; null for none.
+    private val filter: ChecklistFilter<T>? = null
 ) {
-    private val inFolder = apps.indices.filter { checked[it] }
-    private val others = apps.indices.filterNot { checked[it] }
-    private val placed: Set<Int> = placedElsewhere?.let { test -> others.filter { test(apps[it]) }.toSet() }.orEmpty()
-    private var hidePlaced = placed.isNotEmpty() && readHidePlaced()
+    private val context = look.context
+    private val out: Set<Int> =
+        filter?.let { by -> apps.indices.filter { !checked[it] && by.hides(apps[it]) }.toSet() }.orEmpty()
+    private var short = out.isNotEmpty() && (filter?.remembered != true || ChecklistFilter.readShort(context))
     private var query: String? = null
-    // Indices into apps; DIVIDER between the two groups.
-    private var rows: List<Int> = arrange(null)
+
+    // Indices into apps: the rows listed, and the picks in the order made.
+    private var rows: List<Int> = arrange()
+    private val picked = apps.indices.filter { checked[it] }.toMutableList()
     private val adapter = RowAdapter()
+    private val views = SheetAppTrayBinding.inflate(LayoutInflater.from(context))
 
-    val view: View = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        val search = EditText(context).apply {
-            hint = context.getString(R.string.search_apps)
-            isSingleLine = true
-            doAfterTextChanged { text ->
-                query = text?.toString()?.takeIf { it.isNotBlank() }
-                rows = arrange(query)
-                adapter.notifyDataSetChanged()
-            }
-        }
-        // DialogField brings the dialog's own 24dp sides.
-        addView(
-            DialogField.wrap(search),
-            LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                bottomMargin = context.dp(BELOW_FIELD_DP)
-            }
-        )
-        if (placed.isNotEmpty()) addView(placedSwitch())
-        val maxHeight = (context.resources.displayMetrics.heightPixels * LIST_SHARE).toInt()
-        val list = BoundedListView(context, maxHeight).apply {
-            adapter = this@AppChecklist.adapter
-            divider = null
-            setOnItemClickListener { _, _, position, _ ->
-                val index = rows[position]
-                if (index != DIVIDER) {
-                    checked[index] = !checked[index]
-                    this@AppChecklist.adapter.notifyDataSetChanged()
-                }
-            }
-        }
-        // Weighted, so the keyboard squeezes the list rather than cutting
-        // off its bottom.
-        addView(list, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+    // With Save and Cancel. Ticks are kept until Save, which hands them
+    // over; Cancel or Back drops them. Nothing else closes it: not a tap
+    // outside, nor a drag, as a long list is scrolled with one.
+    fun show(title: CharSequence, onSave: (BooleanArray) -> Unit) {
+        views.appTrayTitle.text = title
+        open { onSave(checked) }
     }
-
-    // In a dialog with Save and Cancel. Ticks are kept until Save, which
-    // hands them over; Cancel or Back drops them. A tap just outside doesn't,
-    // as the boxes sit close to the dialog's edge.
-    fun show(title: CharSequence, onSave: (BooleanArray) -> Unit): AlertDialog? =
-        open(title, renamable = false) { ticks, _ -> onSave(ticks) }
 
     // The same, with the title a field: a drawer group's name, typed over
     // in place and handed to Save with the ticks (trimmed, maybe empty).
-    fun showRenamable(title: String, onSave: (BooleanArray, String) -> Unit): AlertDialog? =
-        open(title, renamable = true, onSave)
+    // The keyboard waits for a tap: the search field is what most opens are for.
+    fun showRenamable(title: String, onSave: (BooleanArray, String) -> Unit) {
+        views.appTrayTitle.isVisible = false
+        views.appTrayPencil.isVisible = true
+        views.appTrayName.isVisible = true
+        views.appTrayName.setText(title)
+        LabelLimit.apply(views.appTrayName)
+        open { onSave(checked, views.appTrayName.text.toString().trim()) }
+    }
 
-    private fun open(title: CharSequence, renamable: Boolean, onSave: (BooleanArray, String) -> Unit): AlertDialog? {
-        if (apps.isEmpty()) return null
-        val builder = MaterialAlertDialogBuilder(context)
-        val titleField = if (renamable) titleField(builder.context, title) else null
-        if (titleField != null) {
-            builder.setCustomTitle(titleField.parent as View)
-        } else {
-            builder.setTitle(title)
+    private fun open(onSave: () -> Unit) {
+        if (apps.isEmpty()) return
+        val dialog = Sheets.open(context)
+        fill()
+        views.appTrayCancel.setOnClickListener { dialog.dismiss() }
+        views.appTraySave.setOnClickListener {
+            dialog.dismiss()
+            onSave()
         }
-        val dialog = builder
-            .setView(view)
-            .setBackgroundInsetTop(context.dp(INSET_V_DP))
-            .setBackgroundInsetBottom(context.dp(INSET_V_DP))
-            .setPositiveButton(R.string.save) { _, _ ->
-                onSave(checked, titleField?.text?.toString()?.trim() ?: title.toString())
+        AppTraySheet.show(dialog, views, look)
+    }
+
+    private fun fill() {
+        views.appTrayList.layoutManager = LinearLayoutManager(context)
+        views.appTrayList.adapter = adapter
+        views.appTrayList.itemAnimator = null
+        views.appTray.onTap = { index -> picked.getOrNull(index)?.let(::toggle) }
+        views.appTraySearch.doAfterTextChanged { text ->
+            query = text?.toString()?.takeIf { it.isNotBlank() }
+            relist()
+        }
+        views.appTrayChoice.isVisible = out.isNotEmpty()
+        views.appTrayFew.text = filter?.label
+        views.appTrayFew.setOnClickListener { choose(few = true) }
+        views.appTrayAll.setOnClickListener { choose(few = false) }
+        AppTraySheet.mark(views, look, short)
+        showPicked()
+    }
+
+    private fun choose(few: Boolean) {
+        short = few
+        if (filter?.remembered == true) ChecklistFilter.writeShort(context, few)
+        AppTraySheet.mark(views, look, short)
+        relist()
+    }
+
+    // The rows stay where they are: an app taken out in the shorter list
+    // goes from it only once the list is made anew.
+    private fun toggle(index: Int) {
+        checked[index] = !checked[index]
+        if (checked[index]) picked.add(index) else picked.remove(index)
+        val row = rows.indexOf(index)
+        if (row >= 0) adapter.notifyItemChanged(row)
+        showPicked()
+    }
+
+    private fun showPicked() {
+        views.appTrayEmpty.isVisible = picked.isEmpty()
+        views.appTray.show(
+            picked.map { index ->
+                val label = labelOf(apps[index])
+                val takeOut = context.getString(R.string.tray_take_out, label)
+                IconTray.Item(label, { iconFor(apps[index]) }, takeOut = takeOut)
             }
-            .setNegativeButton(R.string.cancel, null)
-            .create()
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        dialog.show()
-        OpenDialogs.track(dialog)
-        return dialog
+        )
+        views.appTraySave.text = context.getString(R.string.tray_save, context.getString(R.string.save), picked.size)
     }
 
-    // The title as a one-line field in the title's own type, on the line it
-    // would sit on; its underline is what says it can be typed over. The
-    // keyboard waits for a tap: the search field is what most opens are for.
-    private fun titleField(themed: Context, title: CharSequence): EditText {
-        val field = EditText(themed).apply {
-            setTextAppearance(R.style.TextAppearance_Supernova_DialogTitle)
-            setText(title)
-            hint = themed.getString(R.string.group_name)
-            isSingleLine = true
-            imeOptions = EditorInfo.IME_ACTION_DONE
-            LabelLimit.apply(this)
-            setPadding(0, context.dp(TITLE_FIELD_PAD_V_DP), 0, context.dp(TITLE_FIELD_PAD_V_DP))
+    @SuppressLint("NotifyDataSetChanged") // A search can change every row.
+    private fun relist() {
+        rows = arrange()
+        adapter.notifyDataSetChanged()
+        views.appTrayList.scrollToPosition(0)
+    }
+
+    private fun arrange(): List<Int> {
+        val all = apps.indices.toList()
+        val shown = if (short) ChecklistFilter.kept(all, out) { checked[it] } else all
+        val asked = query ?: return shown
+        return AppMatcher.filter(shown, asked) { labelOf(apps[it]) }
+    }
+
+    private class Holder(row: View) : RecyclerView.ViewHolder(row) {
+        val icon: ImageView = row.findViewById(R.id.folderCheckIcon)
+        val label: CheckedTextView = row.findViewById(R.id.folderCheckLabel)
+    }
+
+    private inner class RowAdapter : RecyclerView.Adapter<Holder>() {
+        override fun getItemCount() = rows.size
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
+            val row = LayoutInflater.from(context).inflate(R.layout.row_folder_check, parent, false)
+            val holder = Holder(row)
+            holder.label.setTextColor(look.ink)
+            holder.label.checkMarkTintList = ColorStateList(
+                arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
+                intArrayOf(look.accent, look.muted)
+            )
+            row.setOnClickListener { rows.getOrNull(holder.bindingAdapterPosition)?.let(::toggle) }
+            return holder
         }
-        LinearLayout(themed).apply {
-            setPadding(context.dp(TITLE_PAD_H_DP), context.dp(TITLE_PAD_TOP_DP), context.dp(TITLE_PAD_H_DP), 0)
-            addView(field, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        }
-        return field
-    }
 
-    // "Hide apps in other groups", on by default and remembered.
-    private fun placedSwitch(): View = androidx.appcompat.widget.SwitchCompat(context).apply {
-        text = context.getString(R.string.checklist_hide_placed)
-        isChecked = hidePlaced
-        val padH = context.dp(SWITCH_PAD_H_DP)
-        setPadding(padH, 0, padH, context.dp(BELOW_FIELD_DP))
-        setOnCheckedChangeListener { _, on ->
-            hidePlaced = on
-            writeHidePlaced(on)
-            rows = arrange(query)
-            adapter.notifyDataSetChanged()
-        }
-    }
-
-    private fun prefs() = context.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE)
-
-    private fun readHidePlaced(): Boolean =
-        runCatching { prefs().getBoolean(KEY_HIDE_PLACED, true) }.getOrDefault(true)
-
-    private fun writeHidePlaced(on: Boolean) {
-        runCatching { prefs().edit { putBoolean(KEY_HIDE_PLACED, on) } }
-    }
-
-    // Matched across all apps at once, so a typo match in one group drops
-    // out when the other has a real one.
-    private fun arrange(query: String?): List<Int> {
-        val matched = query?.let { AppMatcher.filter(apps.indices.toList(), it) { i -> labelOf(apps[i]) }.toHashSet() }
-        val first = if (matched == null) inFolder else inFolder.filter { it in matched }
-        val shown = if (hidePlaced) others.filterNot { it in placed } else others
-        val rest = if (matched == null) shown else shown.filter { it in matched }
-        return if (first.isNotEmpty() && rest.isNotEmpty()) first + DIVIDER + rest else first + rest
-    }
-
-    private inner class RowAdapter : BaseAdapter() {
-        override fun getCount() = rows.size
-        override fun getItem(position: Int) = rows[position]
-        override fun getItemId(position: Int) = rows[position].toLong()
-        override fun getViewTypeCount() = 2
-        override fun getItemViewType(position: Int) = if (rows[position] == DIVIDER) 1 else 0
-        override fun isEnabled(position: Int) = rows[position] != DIVIDER
-
-        override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        override fun onBindViewHolder(holder: Holder, position: Int) {
             val index = rows[position]
-            if (index == DIVIDER) {
-                return convertView
-                    ?: LayoutInflater.from(context).inflate(R.layout.row_folder_check_divider, parent, false)
-            }
-            val row = convertView ?: LayoutInflater.from(context).inflate(R.layout.row_folder_check, parent, false)
-            val app = apps[index]
-            row.findViewById<ImageView>(R.id.folderCheckIcon).setImageDrawable(iconFor(app))
-            row.findViewById<CheckedTextView>(R.id.folderCheckLabel).apply {
-                text = labelOf(app)
-                isChecked = checked[index]
-                // A row reused for another app shows its tick at once: the
-                // box's own animation would play the old app's untick.
-                if (tag != index) jumpDrawablesToCurrentState()
-                tag = index
-            }
-            return row
+            holder.icon.setImageDrawable(iconFor(apps[index]))
+            holder.label.text = labelOf(apps[index])
+            holder.label.isChecked = checked[index]
+            // A row reused for another app shows its tick at once: the
+            // box's own animation would play the old app's untick.
+            if (holder.label.tag != index) holder.label.jumpDrawablesToCurrentState()
+            holder.label.tag = index
+            holder.itemView.background =
+                look.row(position == 0, position == rows.lastIndex, look.card, lined = position > 0)
         }
-    }
-
-    // Takes its full share of the screen while there is room, and whatever
-    // is left once the keyboard is up.
-    private class BoundedListView(context: Context, private val maxHeight: Int) : ListView(context) {
-        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            val size = MeasureSpec.getSize(heightMeasureSpec)
-            val height = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.UNSPECIFIED) {
-                maxHeight
-            } else {
-                minOf(maxHeight, size)
-            }
-            // Its full width, always: the dialog measures it "at most" on a
-            // keyboard's resize, which the rows kept (each label shrank to
-            // its text, the box beside it instead of at the end).
-            val width = if (MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.AT_MOST) {
-                MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY)
-            } else {
-                widthMeasureSpec
-            }
-            super.onMeasure(width, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
-        }
-    }
-
-    private companion object {
-        const val DIVIDER = -1
-        const val SWITCH_PAD_H_DP = 24
-        const val UI_PREFS = "checklist_ui_state"
-        const val KEY_HIDE_PLACED = "hide_placed"
-        const val LIST_SHARE = 0.55f
-        const val BELOW_FIELD_DP = 8
-        // The dialog's own 80dp leaves a band above and below the card
-        // once the keyboard shrinks the window.
-        const val INSET_V_DP = 24
-        // The editable title's place: the dialog title's 24dp sides, a
-        // little less on top for the field's own room under the text.
-        const val TITLE_PAD_H_DP = 24
-        const val TITLE_PAD_TOP_DP = 16
-        const val TITLE_FIELD_PAD_V_DP = 8
     }
 }

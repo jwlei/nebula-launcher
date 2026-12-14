@@ -638,6 +638,13 @@
                 android:textSize="@dimen/text_title" />
         </LinearLayout>
 
+        <!-- Nebula: the apps that have widgets (ui/WidgetAppTray). -->
+        <com.supernova.launcher.ui.IconTray
+            android:id="@+id/editWidgetTray"
+            android:layout_width="match_parent"
+            android:layout_height="92dp"
+            android:layout_marginBottom="@dimen/space_sm" />
+
         <!-- No saved state, as with drawerSearch. -->
         <EditText
             android:id="@+id/editWidgetSearch"

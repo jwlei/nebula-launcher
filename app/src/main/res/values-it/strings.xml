@@ -220,7 +220,6 @@
     <string name="hide_label">Nascondi etichetta</string>
     <string name="change_icon">Cambia icona</string>
     <string name="select_apps">Seleziona app</string>
-    <string name="checklist_hide_placed">Nascondi le app di altri gruppi</string>
     <string name="drawer_tab_empty">Ancora nessuna app in questa scheda</string>
     <string name="sort">Ordina</string>
     <string name="move_to_drawer">Sposta nel cassetto</string>

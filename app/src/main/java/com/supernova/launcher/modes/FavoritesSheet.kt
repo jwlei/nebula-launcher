@@ -15,6 +15,7 @@ import com.supernova.launcher.databinding.ItemFavoriteBinding
 import com.supernova.launcher.databinding.SheetFavoritesBinding
 import com.supernova.launcher.ui.AppChecklist
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.Sheets
 
 // Nebula: the A-Z list's favorites: dragged into order, taken off,
@@ -72,7 +73,8 @@ class FavoritesSheet(
     }
 
     private fun checklist(ticked: (String) -> Boolean): AppChecklist<LaunchableApp> = AppChecklist(
-        activity, apps, apps.map { ticked(AppKeys.of(it)) }.toBooleanArray(),
+        PickerLook.of(activity, viewModel.state.value.prefs),
+        apps, apps.map { ticked(AppKeys.of(it)) }.toBooleanArray(),
         viewModel.appCatalog()::iconFor, LaunchableApp::label
     )
 

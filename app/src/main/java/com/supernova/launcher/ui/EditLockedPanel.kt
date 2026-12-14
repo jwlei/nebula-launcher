@@ -48,6 +48,7 @@ class EditLockedPanel(
     fun show(locked: Boolean) {
         binding.editLockedPanel.isVisible = locked
         binding.editWidgetHeader.isVisible = !locked
+        binding.editWidgetTray.isVisible = !locked
         binding.editWidgetSearch.isVisible = !locked
         binding.editWidgetRecycler.isVisible = !locked
         if (!locked) return

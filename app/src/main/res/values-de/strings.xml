@@ -211,7 +211,6 @@
     <string name="hide_label">Beschriftung ausblenden</string>
     <string name="change_icon">Icon ändern</string>
     <string name="select_apps">Apps auswählen</string>
-    <string name="checklist_hide_placed">Apps aus anderen Gruppen ausblenden</string>
     <string name="drawer_tab_empty">Noch keine Apps in diesem Tab</string>
     <string name="sort">Sortieren</string>
     <string name="move_to_drawer">In den Drawer verschieben</string>

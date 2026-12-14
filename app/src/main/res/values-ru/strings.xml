@@ -229,7 +229,6 @@
     <string name="hide_label">Скрыть подпись</string>
     <string name="change_icon">Сменить иконку</string>
     <string name="select_apps">Выбрать приложения</string>
-    <string name="checklist_hide_placed">Скрыть приложения из других групп</string>
     <string name="drawer_tab_empty">На этой вкладке пока нет приложений</string>
     <string name="sort">Сортировать</string>
     <string name="move_to_drawer">Переместить в меню приложений</string>

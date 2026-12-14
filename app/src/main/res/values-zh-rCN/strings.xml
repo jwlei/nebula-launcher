@@ -202,7 +202,6 @@
     <string name="hide_label">隐藏名称</string>
     <string name="change_icon">更换图标</string>
     <string name="select_apps">选择应用</string>
-    <string name="checklist_hide_placed">隐藏已在其他分组中的应用</string>
     <string name="drawer_tab_empty">此标签页中还没有应用</string>
     <string name="sort">排序</string>
     <string name="move_to_drawer">移到抽屉</string>

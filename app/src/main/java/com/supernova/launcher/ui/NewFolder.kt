@@ -18,15 +18,16 @@ class NewFolder(private val activity: AppCompatActivity, private val viewModel: 
     fun inDrawer(tab: DrawerGroup?, first: LaunchableApp? = null) {
         // As a drawer folder's Select apps: the Work tab keeps its own.
         val apps = if (viewModel.workTabActive()) viewModel.personalApps() else viewModel.visibleApps()
-        val others = viewModel.drawerGroups().filter { it.id != tab?.id }
-        pick(apps, first, { app -> others.any { viewModel.isPicked(GroupPick.App(app), it) } }) { folder, _ ->
-            viewModel.addDrawerFolder(folder, tab?.id)
+        val inTab = tab?.let { apps.filter { app -> viewModel.isPicked(GroupPick.App(app), it) }.toSet() }.orEmpty()
+        // From a tab, its own apps until all are asked for; one with none yet
+        // lists them as the main list does.
+        val filter = if (tab != null && inTab.isNotEmpty()) {
+            ChecklistFilter.inTab<LaunchableApp>(tab.name) { it !in inTab }
+        } else {
+            val others = viewModel.drawerGroups()
+            ChecklistFilter.ungrouped(activity) { app -> others.any { viewModel.isPicked(GroupPick.App(app), it) } }
         }
-    }
-
-    fun onHome(page: Int) {
-        if (DesktopLock.refused(activity, viewModel)) return
-        pick(viewModel.visibleApps(), null, null) { folder, picked -> place(folder, picked, page) }
+        pick(apps, first, filter) { folder, _ -> viewModel.addDrawerFolder(folder, tab?.id) }
     }
 
     // In an app icon's place, with the app in it.
@@ -36,15 +37,15 @@ class NewFolder(private val activity: AppCompatActivity, private val viewModel: 
         pick(apps, own, null) { folder, picked ->
             // Unticked, the icon stays, and the folder goes beside it.
             if (own != null && own !in picked) {
-                place(folder, picked, viewModel.state.value.currentPage)
+                place(folder, picked)
             } else {
                 viewModel.addFolderAround(item.id, folder.name, picked.filter { it != own })
             }
         }
     }
 
-    private fun place(folder: DrawerGroup, apps: List<LaunchableApp>, page: Int) {
-        TappedPlacement.place(viewModel, page) { spot ->
+    private fun place(folder: DrawerGroup, apps: List<LaunchableApp>) {
+        TappedPlacement.place(viewModel, viewModel.state.value.currentPage) { spot ->
             viewModel.addFolderToWorkspace(folder, apps, spot.page, spot.cellX, spot.cellY)
         }
     }
@@ -52,12 +53,13 @@ class NewFolder(private val activity: AppCompatActivity, private val viewModel: 
     private fun pick(
         apps: List<LaunchableApp>,
         first: LaunchableApp?,
-        elsewhere: ((LaunchableApp) -> Boolean)?,
+        filter: ChecklistFilter<LaunchableApp>?,
         onPicked: (DrawerGroup, List<LaunchableApp>) -> Unit
     ) {
         val unnamed = activity.getString(R.string.folder)
         val ticked = BooleanArray(apps.size) { apps[it] == first }
-        AppChecklist(activity, apps, ticked, viewModel.appCatalog()::iconFor, LaunchableApp::label, elsewhere)
+        val look = PickerLook.of(activity, viewModel.state.value.prefs)
+        AppChecklist(look, apps, ticked, viewModel.appCatalog()::iconFor, LaunchableApp::label, filter)
             .showRenamable(unnamed) { ticks, typed ->
                 val picked = apps.filterIndexed { index, _ -> ticks[index] }
                 if (picked.isNotEmpty()) {
