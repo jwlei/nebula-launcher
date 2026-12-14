@@ -72,8 +72,9 @@ class ReleaseNotesTest {
 
     @Test
     fun theVersionComesFromTheVersionName() {
-        assertEquals("0.3.3", ReleaseNotes.version("v0.3.3-nebula.9"))
-        assertEquals("0.3.3", ReleaseNotes.version("v0.3.3-nebula"))
+        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9"))
+        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9-dev"))
+        assertEquals("0.3.3", ReleaseNotes.version("0.3.3"))
     }
 
     private companion object {

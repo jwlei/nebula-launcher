@@ -1,7 +1,8 @@
 """Draws Nebula's icons from one set of shapes and writes them three ways:
 the SVG sources (nebula/icons/*.svg), the Android VectorDrawables
 (app/src/main/res/drawable/ic_nebula_*.xml) and, with --preview DIR, PNG
-previews masked to a circle, so what you look at is what ships.
+previews masked to a circle, so what you look at is what ships. With
+--listing it also draws the store listing's icon.png (needs Pillow, numpy).
 
 The mark is a two-armed swirl traced from the reference artwork
 (reference.webp) by trace_reference.py into mark.json: per arm a cobalt
@@ -10,7 +11,7 @@ and a thin violet crescent, round a pink core with a soft glow. The
 themed (one-tint) icons use a slightly shrunk outline of each crescent, so
 dark gaps keep them apart.
 
-    python nebula/icons/make_icons.py [--preview DIR]
+    python nebula/icons/make_icons.py [--listing] [--preview DIR]
 
 Palette: inspired by Firefox Nightly's night colours (see PALETTE).
 """
@@ -290,6 +291,22 @@ def render(layers, px=512, mask_circle=True):
     return out.resize((px, px), Image.LANCZOS)
 
 
+# ----------------------------------------------------------------- listing
+
+LISTING_ICON = ROOT / "fastlane" / "metadata" / "android" / "en-US" / "images" / "icon.png"
+
+
+def write_listing_icon(layers, px=512, corner=0.22):
+    """The icon F-Droid shows, on a plate with rounded corners."""
+    from PIL import Image, ImageDraw
+    ss = 4
+    plate = Image.new("L", (px * ss, px * ss), 0)
+    ImageDraw.Draw(plate).rounded_rectangle((0, 0, px * ss - 1, px * ss - 1), px * ss * corner, fill=255)
+    icon = render(layers, px, mask_circle=False)
+    icon.putalpha(plate.resize((px, px), Image.LANCZOS))
+    icon.save(LISTING_ICON, optimize=True)
+
+
 # -------------------------------------------------------------------- main
 
 def main():
@@ -321,6 +338,9 @@ def main():
                  "The welcome page's mark: the launcher icon's spiral with no plate,\n"
                  "     cropped to its 64-unit safe zone so the page shows through around it.",
                  fg, viewport=64, size=120, shift=-22)
+
+    if "--listing" in sys.argv:
+        write_listing_icon(bg + fg)
 
     if "--preview" in sys.argv:
         out = Path(sys.argv[sys.argv.index("--preview") + 1])

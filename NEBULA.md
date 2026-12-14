@@ -9,7 +9,7 @@ conflict on the next merge.
 
 | What | Where |
 |---|---|
-| App id `com.jwlei.nebula` (debug: `com.jwlei.nebula.debug`), version suffix `-nebula` | `app/build.gradle.kts` |
+| App id `com.jwlei.nebula` (debug: `com.jwlei.nebula.debug`), its own version | `app/build.gradle.kts` |
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
 | External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | Drawn by `nebula/icons/make_icons.py` from `mark.json`, which `trace_reference.py` traces out of `reference.webp` (make_icons also writes the SVGs beside it; rerun after changing the reference, a shape or a colour, never edit the drawables by hand) into `res/drawable`; `res/mipmap-anydpi`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
@@ -82,7 +82,9 @@ conflict on the next merge.
 | Settings look: one page for Settings' own Color palette (System goes over everything else there) and style | `ui/settings/SettingsLookPage.kt`, linked from `ThemeCards.others`; `ui/theme/SettingsColors.kt` (Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, its Color palette row; pref `settingsColors`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity` |
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ColorPickerPanel.colorsLocked` leaves a kind's colour sheet its opacity and blur; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor` |
-| Nebula's release number on upstream's version, and `-dev` on test builds (`-PnebulaChannel=dev`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Nebula's version, upstream's with a release number on it, and `-dev` on test builds (`-PnebulaChannel=dev`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| The store listing F-Droid shows: names and texts by `nebula/rebrand-strings.ps1`, `icon.png` by `make_icons.py --listing` | `fastlane/metadata/android` |
+| Hidden and private apps in Search by index | `ui/IndexReveal.kt`, `ui/IndexHold.kt` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
 The code namespace stays `com.supernova.launcher` on purpose. Renaming it
@@ -149,16 +151,22 @@ git may show the same change twice. Prefer whole merges.
 
 ## Releasing
 
-Nebula's version is upstream's, plus Nebula's own release number from
-`nebula/release.properties`:
+Nebula's version is upstream's, plus Nebula's own release number (the
+revision). `nebula/release.properties` holds both lines written out whole,
+because F-Droid reads them with a regex and can't run Gradle; the build fails
+if they don't follow upstream's version in `app/build.gradle.kts`:
 
 | revision | Release | versionName | versionCode |
 |---|---|---|---|
-| 0 | Nebula 0.3.3 | `v0.3.3-nebula` | 3300 |
-| 1 | Nebula 0.3.3.1 | `v0.3.3-nebula.1` | 3301 |
+| 0 | Nebula 0.3.3 | `0.3.3` | 3300 |
+| 1 | Nebula 0.3.3.1 | `0.3.3.1` | 3301 |
+
+Tags and APK names are made from versionName (`nebula-v0.3.3.1`,
+`nebula-0.3.3.1.apk`): F-Droid's recipe finds the APK by it. Up to 0.3.5.35
+versionName was `v0.3.3-nebula.1`.
 
 There are two kinds. A **dev release** is a test build from `dev`: built with
-`-PnebulaChannel=dev`, named `v0.3.5-nebula.10-dev`, tagged
+`-PnebulaChannel=dev`, named `0.3.5.10-dev`, tagged
 `nebula-v0.3.5.10-dev` and published as a pre-release. A **public release** is
 built from `main`, once `dev` is merged into it, without the flag: this is
 what GitHub shows as latest, and what F-Droid and Play would carry. Both have
@@ -166,8 +174,9 @@ the same app id, key and count, so each installs over the last: a public
 release takes a revision above every dev release before it.
 
 versionCode is upstream's x 100 + revision, so every Nebula release, and the
-next upstream version, is higher than the last. Raise `revision` for the next
-release on the same upstream version; a sync sets it back to 0.
+next upstream version, is higher than the last. Raise both lines by one for the
+next release on the same upstream version; a sync sets them to the new
+upstream version's first (3600 and `0.3.6`).
 (Nebula 0.3.3, the first release, came out as versionCode 33.)
 
 For a dev release, steps 1 to 3 on `dev`. For a public one, first merge

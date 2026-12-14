@@ -20,13 +20,13 @@ val keystoreProperties = Properties().apply {
         ?.inputStream()?.use(::load)
 }
 
-// Nebula's release number on the upstream version: nebula/release.properties.
-val nebulaRevision = Properties().apply {
+// Nebula's own version, written out whole for F-Droid: nebula/release.properties.
+val nebulaRelease = Properties().apply {
     rootProject.file("nebula/release.properties").inputStream().use(::load)
-}.getProperty("revision").toInt()
+}
 
 // Nebula: -PnebulaChannel=dev marks a test build from the dev branch in its
-// version name (v0.3.5-nebula.10-dev). Without it, as F-Droid builds, the
+// version name (0.3.5.10-dev). Without it, as F-Droid builds, the
 // build is a public release.
 val nebulaDev = providers.gradleProperty("nebulaChannel").orNull == "dev"
 
@@ -43,12 +43,19 @@ android {
         targetSdk = 36
         versionCode = 35
         versionName = "v0.3.5"
-        // Marks the build as Nebula's; the version follows upstream's, with
-        // Nebula's own release number on it, so a second Nebula release on
-        // one upstream version still updates the first (NEBULA.md).
-        versionCode = versionCode!! * 100 + nebulaRevision
-        versionNameSuffix = "-nebula" + (if (nebulaRevision > 0) ".$nebulaRevision" else "") +
-            if (nebulaDev) "-dev" else ""
+        // Nebula: its own version in place of upstream's above, which it
+        // follows with a release number of its own, so a second Nebula
+        // release on one upstream version still updates the first (NEBULA.md).
+        val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()
+        val nebulaName: String = nebulaRelease.getProperty("versionName")
+        val revision = nebulaCode - versionCode!! * 100
+        val expectedName = versionName!!.removePrefix("v") + if (revision > 0) ".$revision" else ""
+        require(revision in 0..99 && nebulaName == expectedName) {
+            "nebula/release.properties ($nebulaCode, $nebulaName) doesn't follow upstream's $versionCode, $versionName"
+        }
+        versionCode = nebulaCode
+        versionName = nebulaName
+        versionNameSuffix = if (nebulaDev) "-dev" else null
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"

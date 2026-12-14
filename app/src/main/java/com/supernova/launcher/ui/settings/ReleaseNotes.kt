@@ -12,6 +12,7 @@ object ReleaseNotes {
     private const val NEBULA_CODES = 100L
     private const val PER_VERSION = 100L
     private const val BULLET = "- "
+    private const val VERSION_PARTS = 3
 
     // A note file's last line when the release changed more than it lists.
     const val MINOR = "Smaller improvements and fixes."
@@ -30,6 +31,7 @@ object ReleaseNotes {
         return parts.takeIf { it.isNotEmpty() }?.joinToString("\n\n", prefix = "Nebula $version\n\n")
     }
 
-    // "v0.3.3-nebula.9" -> "0.3.3".
-    fun version(versionName: String): String = versionName.removePrefix("v").substringBefore("-")
+    // Supernova's part of it: "0.3.3.9-dev" -> "0.3.3".
+    fun version(versionName: String): String =
+        versionName.substringBefore("-").split(".").take(VERSION_PARTS).joinToString(".")
 }
