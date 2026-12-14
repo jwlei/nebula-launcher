@@ -9,17 +9,16 @@ import com.supernova.launcher.ui.LauncherViewModel
 class ListTouches(
     private val view: ListPiece,
     private val viewModel: LauncherViewModel,
-    private val host: HomePieces.Host,
-    // Whether one letter's apps show.
-    private val onLetter: () -> Boolean
+    private val host: HomePieces.Host
 ) {
 
     private val list: HomeList get() = HomeScreens.list(viewModel.state.value.prefs)
 
-    // x, y: in the list.
+    // x, y: in the list. Up and down only as far as it scrolls: past that a
+    // swipe is the home screen's, or turns the letter (HomePieces.takes).
     fun claims(x: Float, y: Float) = HomePieces.Claims(
         up = view.recycler.canScrollVertically(1),
-        down = onLetter() || view.recycler.canScrollVertically(-1),
+        down = view.recycler.canScrollVertically(-1),
         sideways = view.itemAt(x, y) is AppRow && (list.swipeLeft != RowSwipe.NONE || list.swipeRight != RowSwipe.NONE)
     )
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.view.View
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherUiState
@@ -92,7 +93,19 @@ class HomePieces(
         return shows
     }
 
-    val replacesDrawer: Boolean get() = mode == LauncherMode.LIST && listScreen.value.hasAllApps
+    // A swipe anywhere on the home screen that the list has a use for before
+    // what the gesture is set to.
+    fun takes(gesture: Gesture): Boolean {
+        val vertical = gesture == Gesture.SWIPE_UP || gesture == Gesture.SWIPE_DOWN
+        return mode == LauncherMode.LIST && vertical &&
+            listScreen.value.turnLetter(next = gesture == Gesture.SWIPE_UP)
+    }
+
+    // Whether a swipe up can't pull the app drawer in.
+    val holdsDrawerPull: Boolean
+        get() = replacesDrawer || mode == LauncherMode.LIST && listScreen.value.onLetter
+
+    private val replacesDrawer: Boolean get() = mode == LauncherMode.LIST && listScreen.value.hasAllApps
 
     // For a press there, in the screen's coordinates.
     fun claims(x: Float, y: Float): Claims = when (mode) {

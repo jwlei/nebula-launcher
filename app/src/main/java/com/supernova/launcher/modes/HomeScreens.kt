@@ -14,7 +14,9 @@ data class HomeScreens(
     // whatever mode was chosen.
     val experimental: Boolean = false,
     val mode: LauncherMode = LauncherMode.GRID,
-    val list: HomeList = HomeList()
+    val list: HomeList = HomeList(),
+    // A mode's own, by its name (StyleGestures).
+    val gestures: Map<String, ModeGestures> = emptyMap()
 ) {
     fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
@@ -49,11 +51,12 @@ data class HomeScreens(
             prefs.copy(homeScreens = of(prefs).copy(mode = mode).encode())
 
         // The settings as the home screen draws them: a mode's pieces stand
-        // in for the dock, but for the list with one of its own.
+        // in for the dock, but for the list with one of its own, and its
+        // gestures for the Gestures page's.
         fun onHome(prefs: LauncherPrefs): LauncherPrefs = when (mode(prefs)) {
             LauncherMode.GRID -> prefs
-            LauncherMode.LIST -> prefs.copy(dockEnabled = list(prefs).dock)
-            LauncherMode.INDEX -> prefs.copy(dockEnabled = false)
+            LauncherMode.LIST -> StyleGestures.onHome(prefs, LauncherMode.LIST).copy(dockEnabled = list(prefs).dock)
+            LauncherMode.INDEX -> StyleGestures.onHome(prefs, LauncherMode.INDEX).copy(dockEnabled = false)
         }
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list

@@ -8,8 +8,6 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.AppRowLook
 import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
-import com.supernova.launcher.modes.HomePieceLabels
-import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
@@ -17,8 +15,8 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the A-Z list's page, a group per piece of it, and Labs' rows that
-// turn the launcher modes on and choose one.
+// Nebula: the A-Z list's page, a group per piece of it. Opened from Launcher
+// style (LauncherStylePage).
 class HomeListPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -34,39 +32,6 @@ class HomeListPage(
             SettingItem.Preview(PreviewKind.LIST)
         ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes()
     )
-
-    // In Labs: the switch, the mode, and the pages of those with one.
-    fun labs(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.launcher_modes),
-        SettingItem.Toggle(
-            R.string.launcher_modes_use,
-            get = { HomeScreens.of(it).experimental },
-            set = { on -> use(experimental = on) },
-            subtitle = R.string.launcher_modes_summary
-        ),
-        items.choice(
-            R.string.launcher_mode, LauncherMode.entries, { HomeScreens.of(it).mode }, HomePieceLabels::of
-        ) { use(mode = it) }.waitsOn(R.string.launcher_modes_use, ::off),
-        SettingItem.Row(
-            R.string.home_list_settings, onClick = { actions.openSection(R.string.home_list) }
-        ).waitsOn(R.string.launcher_modes_use, ::off),
-        SettingItem.Row(
-            R.string.mode_index_settings, onClick = { actions.openSection(R.string.action_index_search) }
-        ).waitsOn(R.string.launcher_modes_use, ::off),
-        SettingItem.Row(
-            R.string.mode_restore,
-            subtitle = { context.getString(R.string.mode_restore_summary) },
-            onClick = viewModel::restorePieces,
-            look = SettingItem.RowLook(end = 0)
-        ).waitsOn(R.string.launcher_mode) { HomeScreens.mode(it) == LauncherMode.GRID }
-    )
-
-    private fun off(prefs: LauncherPrefs): Boolean = !HomeScreens.of(prefs).experimental
-
-    private fun use(
-        experimental: Boolean = HomeScreens.of(viewModel.state.value.prefs).experimental,
-        mode: LauncherMode = HomeScreens.of(viewModel.state.value.prefs).mode
-    ) = viewModel.setLauncherMode(experimental, mode)
 
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),

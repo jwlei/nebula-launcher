@@ -61,6 +61,10 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
         }
     }
 
+    // The letter after or before that one, null past the ends.
+    fun beside(letter: String, next: Boolean): String? =
+        letters.getOrNull(letters.indexOf(letter) + if (next) 1 else -1)
+
     // One letter's apps alone, as a finger on the letters shows them.
     fun letter(label: String): List<ListRow> = letterRows(label, header = true)
 

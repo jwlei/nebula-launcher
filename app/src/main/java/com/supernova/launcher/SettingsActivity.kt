@@ -669,6 +669,7 @@ class SettingsActivity : AppCompatActivity() {
             editHomeButton = {
                 showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
             },
+            pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
             exportBackup = backup::pickExportFile,
@@ -1007,7 +1008,7 @@ class SettingsActivity : AppCompatActivity() {
     // and the page above each: where back goes from one opened from outside.
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
-        R.string.home_list to R.string.labs,
+        R.string.home_list to R.string.launcher_style,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
@@ -1149,8 +1150,10 @@ class SettingsActivity : AppCompatActivity() {
     private var rootList: Pair<List<Int>, List<SettingItem>>? = null
 
     private fun rootItems(): List<SettingItem> {
+        // Nebula: on the menu once Labs has the launcher styles on.
+        val styles = com.supernova.launcher.modes.HomeScreens.of(viewModel.state.value.prefs).experimental
         val shown = sections.filter {
-            it.items.isNotEmpty() && it.title !in subPageParents
+            it.items.isNotEmpty() && it.title !in subPageParents && (it.title != R.string.launcher_style || styles)
         }
         val key = shown.map { it.title }
         rootList?.let { (titles, rows) -> if (titles == key) return rows }
@@ -1179,6 +1182,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun buildRootItems(shown: List<SettingsSection>): List<SettingItem> {
         val groups = listOf(
             R.string.settings_group_screens to listOf(
+                R.string.launcher_style,
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
                 R.string.settings_section_folders, R.string.group_popup, R.string.settings_section_feed
             ),
@@ -2975,6 +2979,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // Each root section's icon and the blurb under its title.
         private val ROOT_SECTIONS: Map<Int, Pair<Int, Int>> = mapOf(
+            R.string.launcher_style to (R.drawable.ic_settings_style to R.string.section_launcher_style_subtitle),
             R.string.settings_section_home to (R.drawable.ic_settings_home to R.string.section_home_subtitle),
             R.string.settings_section_dock to (R.drawable.ic_settings_dock to R.string.section_dock_subtitle),
             R.string.settings_section_drawer to (R.drawable.ic_settings_drawer to R.string.section_drawer_subtitle),

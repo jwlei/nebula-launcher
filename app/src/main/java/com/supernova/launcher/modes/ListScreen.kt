@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.Pref
@@ -10,6 +11,8 @@ import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LabelSections
 import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.screenRect
 
 // Nebula: the A-Z list on the launcher: what its rows show, and the letters
@@ -51,9 +54,15 @@ class ListScreen(
     private var letter: String? = null
     private var openFolder: Int? = null
 
+    // How far down the list the finger was on the letters.
+    private var finger = 0f
+
+    // Whether one letter's apps show.
+    val onLetter: Boolean get() = letter != null && list.isShown
+
     // What a press on the list does.
     val touches: ListTouches =
-        ListTouches(list, viewModel, host, onLetter = { letter != null })
+        ListTouches(list, viewModel, host)
 
     private val settings: HomeList get() = HomeScreens.list(viewModel.state.value.prefs)
     private val animates: Boolean get() = Animations.enabled(viewModel.state.value.prefs)
@@ -64,7 +73,10 @@ class ListScreen(
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction))
         list.onEmptyTap = { if (letter != null) showHome() }
         letters.letters.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
-        letters.letters.onLetter = ::showLetter
+        letters.letters.onLetter = { label, y ->
+            finger = letters.screenRect().top + y - list.recycler.screenRect().top
+            show(label)
+        }
         search.button.setOnClickListener { host.openSearch() }
     }
 
@@ -102,15 +114,34 @@ class ListScreen(
         letters.letters.marked = letter
     }
 
-    // y: where on the letters the finger is; the apps come up beside it.
-    private fun showLetter(label: String, y: Float) {
+    // Its apps come up beside where the finger is, or was, on the letters.
+    private fun show(label: String) {
         letter = label
         openFolder = null
         redraw()
         list.recycler.stopScroll()
-        val finger = letters.screenRect().top + y - list.recycler.screenRect().top
         list.rest(list.lowered(adapter.itemCount, settings, finger))
         list.recycler.scrollToPosition(0)
+    }
+
+    // A swipe up or down with one letter's apps there: the next letter's, or
+    // the one's before, and at either end nothing. False with no letter open.
+    fun turnLetter(next: Boolean): Boolean {
+        val from = letter.takeIf { onLetter } ?: return false
+        rows.beside(from, next)?.let { to ->
+            show(to)
+            if (settings.letters.haptic) list.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            if (animates) comeIn(if (next) 1 else -1)
+        }
+        return true
+    }
+
+    // from: 1 up from below, -1 down from above.
+    private fun comeIn(from: Int) {
+        list.recycler.alpha = 0f
+        list.recycler.translationY = from * list.dp(TURN_DP).toFloat()
+        list.recycler.animate().alpha(1f).translationY(0f).setInterpolator(Motion.OUT)
+            .setDuration(Animations.duration(viewModel.state.value.prefs, FADE_MS)).start()
     }
 
     private fun showHome() {
@@ -151,6 +182,7 @@ class ListScreen(
 
     private companion object {
         const val FADE_MS = 160L
+        const val TURN_DP = 32
     }
 }
 

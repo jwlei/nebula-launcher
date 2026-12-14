@@ -75,11 +75,19 @@
     <!-- Search by index's page: first its switch, then where its button is. -->
     <string name="index_shown">Enable Search by index</string>
     <string name="index_shown_summary">Its button in the app drawer. Off, a gesture or Pull to search set to it still opens it.</string>
-    <!-- Launcher modes (Labs): other home screens than the grid. -->
-    <string name="launcher_modes">Experimental launcher modes</string>
-    <string name="launcher_modes_use">Launcher modes (beta)</string>
-    <string name="launcher_modes_summary">Other home screens to try. Each has its own layout: add widgets, and hold a piece to move or resize it. Your own home screen is kept for when you switch back.</string>
-    <string name="launcher_mode">Launcher mode</string>
+    <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
+    <string name="launcher_styles">Launcher styles</string>
+    <string name="launcher_styles_use">Launcher styles (beta)</string>
+    <string name="launcher_styles_summary">Adds Launcher style to the main menu, with other home screens to try. Your own is kept for when you switch back.</string>
+    <string name="launcher_style">Launcher style</string>
+    <string name="section_launcher_style_subtitle">The home screen you use, and its own gestures</string>
+    <string name="launcher_mode">Style</string>
+    <string name="style_home_list">Home while on your favorites</string>
+    <string name="style_home_index">Home button action</string>
+    <string name="style_gestures_own">Separate gestures for this style</string>
+    <string name="style_gestures_own_summary">When off, it uses the ones on the Gestures page</string>
+    <string name="style_gestures_elsewhere">Your launcher style has its own settings</string>
+    <string name="style_gestures_elsewhere_summary">Its Home button, and its gestures if you set any, are under Launcher style</string>
     <string name="mode_grid">Standard</string>
     <string name="mode_list">A–Z list (beta)</string>
     <string name="mode_index">Search by index (beta)</string>

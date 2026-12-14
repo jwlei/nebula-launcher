@@ -99,6 +99,14 @@ class HomeListTest {
     }
 
     @Test
+    fun aSwipeGoesToTheLetterBesideAndStopsAtTheEnds() {
+        assertEquals("M", rows.beside("C", next = true))
+        assertEquals("C", rows.beside("M", next = false))
+        assertEquals(null, rows.beside("M", next = true))
+        assertEquals(null, rows.beside("C", next = false))
+    }
+
+    @Test
     fun aLettersTilesShareLinesUnderIt() {
         assertEquals(listOf(0, 1, 2, 2, 3), listOf(0, 1, 2, 5, 6).map { ListRows.lines(it, columns = 4) })
         assertEquals(3, ListRows.lines(3, columns = 1))

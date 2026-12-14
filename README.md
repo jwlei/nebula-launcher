@@ -20,13 +20,13 @@ no tracking and no internet access.
   Search shortcut, and a "Nebula actions" picker makes home-screen shortcuts
   for each action. Opened from another app, the drawer actions come up
   straight in the drawer.
-- **Launcher modes (beta).** Other home screens to try, turned on in Settings,
-  Labs. *A–Z list* shows your favorites, then every app; slide down the letters
-  to see only that letter's apps. The letters go on the left or right, and the
+- **Launcher styles (beta).** Other home screens to try. Turn them on in Settings,
+  Labs, then pick one under Launcher style, where each can have its own gestures. *A–Z list* shows your favorites, then every app; slide down the letters
+  to see only that letter's apps, and swipe up or down for the next or previous one. The letters go on the left or right, and the
   apps in a list or a grid, with or without labels. Your favorites can hold widgets too, in a list or a grid that
   starts from the top, center or bottom, with a dock under it if you like. The apps, the letters and the whole list can each have
   a background, colored with the theme or on their own. *Search by index* keeps the letter tiles on the
-  lower half of the home screen. Each mode has its own layout: move and resize
+  lower half of the home screen. Each style has its own layout: move and resize
   its pieces on the grid and add your own widgets around them. Your standard
   home screen is kept for when you switch back.
 - **Search by index.** A tile for each first letter your apps start with,

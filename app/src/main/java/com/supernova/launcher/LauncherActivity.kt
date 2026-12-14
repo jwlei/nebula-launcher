@@ -211,7 +211,7 @@ class LauncherActivity :
     private val gestureDetector by lazy {
         HomeGestureDetector(
             this,
-            { actions.runGesture(it) },
+            { homePieces.takes(it) || actions.runGesture(it) },
             ::workspaceCanScroll,
             ::pressOnItem,
             pageTookSwipe = { pageSwipeGuard.pageTookStream }
@@ -1633,7 +1633,7 @@ class LauncherActivity :
     // later, and the sheet closing again swallowed the Home press that
     // followed. Nebula: nor on the A-Z list, which scrolls there.
     private fun pullTakenAt(ev: MotionEvent): Boolean =
-        inGestureStrip(ev) || homePieces.replacesDrawer || homePieces.claims(ev.rawX, ev.rawY).up
+        inGestureStrip(ev) || homePieces.holdsDrawerPull || homePieces.claims(ev.rawX, ev.rawY).up
 
     private fun drawerPullAllowed(ev: MotionEvent): Boolean {
         if (!::drawer.isInitialized || (drawer.isVisible && !drawer.isClosing)) return false

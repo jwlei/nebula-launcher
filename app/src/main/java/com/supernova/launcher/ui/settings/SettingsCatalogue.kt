@@ -101,6 +101,9 @@ object SettingsCatalogue {
         val showWhatsNew: () -> Unit = {},
         val editGesture: (Gesture) -> Unit = {},
         val editHomeButton: () -> Unit = {},
+        // Nebula: the action picker for a gesture kept elsewhere than the
+        // Gestures page (its title, what it offers, what a pick writes).
+        val pickAction: (Int, List<GestureAction>, (GestureBinding) -> Unit) -> Unit = { _, _, _ -> },
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
@@ -503,10 +506,12 @@ object SettingsCatalogue {
         val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
+        val stylePage = LauncherStylePage(context, viewModel, actions)
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(context, viewModel, actions),
-        // Nebula: the A-Z list, opened from Labs.
+        // Nebula: the launcher styles, and the A-Z list's page, opened from there.
+        stylePage.section(),
         listPage.section(),
         SettingsSection(
             R.string.settings_section_home,
@@ -2271,6 +2276,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.gestures,
             listOf(
+                LauncherStylePage.elsewhere(context, actions),
                 // One row per gesture, its action as the subtitle: a
                 // single "Gestures" row opening a list of
                 // "gesture - action" lines read as a menu, not settings.
@@ -2460,7 +2466,7 @@ object SettingsCatalogue {
         // Labs: switches for unusual setups and icon theme makers.
         SettingsSection(
             R.string.labs,
-            listPage.labs() + listOf(
+            stylePage.labs() + listOf(
                 SettingItem.Header(R.string.labs_tools),
                 SettingItem.Toggle(
                     R.string.labs_show_component,
@@ -2820,5 +2826,5 @@ internal object SearchBarPrefs {
 }
 
 // The app, shortcut or page a binding opens, else its action.
-private fun bindingLabel(context: Context, binding: GestureBinding): CharSequence =
+internal fun bindingLabel(context: Context, binding: GestureBinding): CharSequence =
     binding.label ?: context.getString(EnumLabels.of(binding.action))

@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.abs
 
 // The A-Z list's pieces as drawn. They know nothing of the launcher round
 // them (ListScreen), so Settings' preview draws the same views.
@@ -128,11 +129,18 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
             override fun getVerticalSnapPreference(): Int = SNAP_TO_START
         }
         scroller.targetPosition = position
-        lines.startSmoothScroll(scroller)
+        // From far off it starts close by: at its steady pace, every app
+        // from Z back to the favorites took seconds.
+        val first = lines.findFirstVisibleItemPosition()
+        if (abs(first - position) > NEAR_ROWS) {
+            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, 0)
+        }
+        recycler.post { lines.startSmoothScroll(scroller) }
     }
 
     private companion object {
         const val FADE_DP = 32
+        const val NEAR_ROWS = 12
         const val LAST_ROW_DP = 40
         const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
