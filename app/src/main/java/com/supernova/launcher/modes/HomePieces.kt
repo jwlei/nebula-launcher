@@ -85,6 +85,15 @@ class HomePieces(
         LauncherMode.INDEX -> index.value.back()
     }
 
+    // A press of Home, or the launcher left for an app. True when going back
+    // was all the press was for, so its action stays out of it. The favorites
+    // are the list's home page: keepPage leaves it where it is, and with Only
+    // on favorites off the action runs from anywhere in it.
+    fun home(animate: Boolean, keepPage: Boolean): Boolean {
+        if (mode != LauncherMode.LIST) return back(animate)
+        return !keepPage && back(animate) && viewModel.state.value.prefs.homeButtonOnMainPage
+    }
+
     // What opening the app drawer comes to with every app in the list. False
     // where the drawer has them.
     fun showAllApps(): Boolean {

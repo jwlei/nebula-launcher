@@ -21,8 +21,8 @@ no tracking and no internet access.
   for each action. Opened from another app, the drawer actions come up
   straight in the drawer.
 - **Launcher styles (beta).** Other home screens to try. Turn them on in Settings,
-  Labs, then pick Grid, List or Index under Launcher style on the main menu; the settings below it follow the one you pick, and each can have its own gestures. *List* shows your favorites, then every app; slide down the letters
-  to see only that letter's apps, and swipe up or down for the next or previous one. The letters go on the left or right, and the
+  Labs, then pick Grid, List or Index under Launcher style on the main menu; the settings below it follow the one you pick, and the Gestures page sets that style's Home button, and gestures of its own if you like. *List* shows your favorites, then every app; slide down the letters
+  to see only that letter's apps, and swipe up or down for the next or previous one, or scroll smoothly through them all. The letters go on the left or right, and the
   apps in a list or a grid, with or without labels. Your favorites can hold widgets too, in a list or a grid that
   starts from the top, center or bottom, with a dock under it if you like. The apps, the letters and the whole list can each have
   a background, colored with the theme or on their own. *Index* keeps the letter tiles on the

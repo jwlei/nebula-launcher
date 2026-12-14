@@ -49,8 +49,11 @@ import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
 import com.supernova.launcher.gesture.Gesture
+import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.StyleGestures
 import com.supernova.launcher.onboarding.DefaultLayoutBuilder
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.runLogged
@@ -1227,8 +1230,49 @@ class LauncherViewModel(
     suspend fun restoredDockPage(): Int = preferences.restoredDockPage()
 
     fun setGestureBinding(gesture: Gesture, binding: GestureBinding) {
-        viewModelScope.launch {
-            preferences.setGestureBinding(gesture.name, GestureDefaults.encode(gesture, binding))
+        // Nebula: the style's own while it has them.
+        editGestures({ prefs, mode ->
+            StyleGestures.with(prefs, mode, gesture, binding).takeIf { StyleGestures.of(prefs, mode).own }
+        }) { preferences.setGestureBinding(gesture.name, GestureDefaults.encode(gesture, binding)) }
+    }
+
+    // Nebula: the Gestures page sets the style on the home screen: the grid's
+    // in the settings it always had, another's among its own (StyleGestures).
+    fun setHomeButton(binding: GestureBinding) =
+        editGestures({ prefs, mode -> StyleGestures.withHome(prefs, mode, binding) }) {
+            preferences.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
+            // Mirror the legacy pref so old builds and backups derive the same
+            // behavior, like badgeStyle keeps badgeCounts in sync.
+            preferences.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
+        }
+
+    fun setHomeOnMainPage(on: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withHomeOnMain(prefs, mode, on) }) {
+            preferences.set(Pref.homeButtonOnMainPage, on)
+        }
+
+    fun setReturnToDefaultPage(on: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withReturnHome(prefs, mode, on) }) {
+            preferences.set(Pref.homeReturnToDefaultPage, on)
+        }
+
+    fun setOwnGestures(own: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withOwn(prefs, mode, own) }) {}
+
+    // One at a time: each writes all the styles' gestures back, so two at
+    // once (a page's reset) would lose one. inStyle: null for a setting the
+    // style shares with the grid.
+    private val gestureEdits = kotlinx.coroutines.sync.Mutex()
+
+    private fun editGestures(
+        inStyle: (LauncherPrefs, LauncherMode) -> LauncherPrefs?,
+        onGrid: suspend () -> Unit
+    ) = persist {
+        gestureEdits.withLock {
+            val prefs = preferences.snapshot()
+            val mode = com.supernova.launcher.modes.HomeScreens.mode(prefs)
+            val changed = if (mode == LauncherMode.GRID) null else inStyle(prefs, mode)
+            if (changed == null) onGrid() else preferences.set(Pref.homeScreens, changed.homeScreens)
         }
     }
 

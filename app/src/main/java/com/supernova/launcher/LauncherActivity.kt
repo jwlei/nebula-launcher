@@ -1271,7 +1271,7 @@ class LauncherActivity :
         // the lifted icon comes back.
         launchPrelude.clear()
         if (::drag.isInitialized) drag.cancel()
-        homePieces.back(animate = false)
+        homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
         runCatching { unregisterReceiver(dateChangeReceiver) }
@@ -3291,7 +3291,7 @@ class LauncherActivity :
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
-        if (homePieces.back(animate)) closed = true
+        if (homePieces.home(animate, keepPage)) closed = true
         reopenDockIfAutoClosed()
         if (::feed.isInitialized && feed.isOpen) {
             feed.close()

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import androidx.core.graphics.toColorInt
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.theme.AccentTheme
 import android.content.Context
@@ -253,13 +254,14 @@ object SettingsCatalogue {
         fun gestureRow(gesture: Gesture): SettingItem.Row = SettingItem.Row(
             EnumLabels.of(gesture),
             subtitle = { prefs ->
-                val binding = GestureDefaults.decode(prefs.gestureBindings)[gesture]
+                // Nebula: the style's on the home screen, as the Gestures page's other rows.
+                val binding = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
                     ?: GestureBinding(GestureAction.NONE)
                 bindingLabel(context, binding)
             },
             onClick = { actions.editGesture(gesture) }
         ).apply {
-            fun binding(prefs: LauncherPrefs) = GestureDefaults.decode(prefs.gestureBindings)[gesture]
+            fun binding(prefs: LauncherPrefs) = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
                 ?: GestureBinding(GestureAction.NONE)
             resettable(
                 RowReset({ a, b -> binding(a) != binding(b) }) { viewModel.setGestureBinding(gesture, binding(it)) }
@@ -412,6 +414,11 @@ object SettingsCatalogue {
     private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
     // Home's Infinite scroll, on its own page, stands in for swipe left and right.
+    // Nebula: the Home button's action in the style on the home screen.
+    private val homeButton: (LauncherPrefs) -> GestureBinding = { prefs ->
+        HomeScreens.onHome(prefs).let { HomeButtonAction.effective(it.homeButtonAction, it.homeSearch) }
+    }
+
     private val infiniteScrollHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
         needsOff(R.string.infinite_scroll, it.infiniteScroll, R.string.settings_section_home)
     }
@@ -504,7 +511,7 @@ object SettingsCatalogue {
             )
         }
         val fitHint = IconFitHint(context)
-        val stylePage = LauncherStylePage(context, viewModel, actions)
+        val stylePage = LauncherStylePage(context, viewModel)
         val restoreList = stylePage.restore(LauncherMode.LIST)
         val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
@@ -512,8 +519,7 @@ object SettingsCatalogue {
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(context, viewModel, actions),
-        // Nebula: the launcher styles' own pages, opened from the main list.
-        stylePage.section(),
+        // Nebula: the List style's page, opened from the main list.
         listPage.section(),
         SettingsSection(
             R.string.settings_section_home,
@@ -2279,7 +2285,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.gestures,
             listOf(
-                LauncherStylePage.elsewhere(context, actions),
+                stylePage.ownGestures(),
                 // One row per gesture, its action as the subtitle: a
                 // single "Gestures" row opening a list of
                 // "gesture - action" lines read as a menu, not settings.
@@ -2289,7 +2295,8 @@ object SettingsCatalogue {
                     R.string.gestures_need_accessibility_summary,
                     actions.explainAccessibility
                 ) {
-                    com.supernova.launcher.ui.PermissionPrompts.gesturesNeedAccessibility(it) &&
+                    com.supernova.launcher.ui.PermissionPrompts
+                        .gesturesNeedAccessibility(HomeScreens.onHome(it)) &&
                         !com.supernova.launcher.SupernovaAccessibilityService.isEnabled(context)
                 },
                 SettingItem.Header(R.string.group_one_finger),
@@ -2302,7 +2309,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.swipeDownHaptic, it) },
                     subtitle = R.string.swipe_down_haptic_summary
                 ).hiddenWhen {
-                    val down = GestureDefaults.decode(it.gestureBindings)[Gesture.SWIPE_DOWN]?.action
+                    val bound = GestureDefaults.decode(HomeScreens.onHome(it).gestureBindings)
+                    val down = bound[Gesture.SWIPE_DOWN]?.action
                     dependsOn(R.string.gesture_swipe_down, down != GestureAction.EXPAND_NOTIFICATIONS)
                 },
                 // Every sideways swipe turns the page with infinite scroll
@@ -2335,23 +2343,13 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.home_button_action,
                     subtitle = {
-                        bindingLabel(context, HomeButtonAction.effective(it.homeButtonAction, it.homeSearch))
+                        bindingLabel(context, homeButton(it))
                     },
                     onClick = { actions.editHomeButton() }
-                ),
-                SettingItem.Toggle(
-                    R.string.home_button_main_page_only,
-                    get = { it.homeButtonOnMainPage },
-                    set = { viewModel.set(Pref.homeButtonOnMainPage, it) }
-                ).waitsOn(R.string.home_button_action) {
-                    HomeButtonAction.effective(it.homeButtonAction, it.homeSearch).action == GestureAction.NONE
-                },
-                SettingItem.Toggle(
-                    R.string.home_return_default_page,
-                    get = { it.homeReturnToDefaultPage },
-                    set = { viewModel.set(Pref.homeReturnToDefaultPage, it) },
-                    subtitle = R.string.home_return_default_page_summary
-                ),
+                )
+            ) + stylePage.homeOnMain().map { row ->
+                row.waitsOn(R.string.home_button_action) { homeButton(it).action == GestureAction.NONE }
+            } + stylePage.returnHome() + listOf(
                 SettingItem.Header(R.string.action_lock_screen),
                 SettingItem.Row(
                     R.string.lock_method,

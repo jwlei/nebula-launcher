@@ -7,6 +7,7 @@ import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class StyleGesturesTest {
@@ -63,5 +64,18 @@ class StyleGesturesTest {
         val set = StyleGestures.withHome(list, LauncherMode.LIST, lock)
         assertEquals(GestureAction.LOCK_SCREEN, home(set))
         assertEquals(list.homeButtonAction, set.homeButtonAction)
+    }
+
+    @Test
+    fun whereHomeRunsAndReturnsIsTheStylesOwn() {
+        val list = prefs(LauncherMode.LIST)
+            .let { StyleGestures.withHomeOnMain(it, LauncherMode.LIST, false) }
+            .let { StyleGestures.withReturnHome(it, LauncherMode.LIST, false) }
+        assertFalse(HomeScreens.onHome(list).homeButtonOnMainPage)
+        assertFalse(HomeScreens.onHome(list).homeReturnToDefaultPage)
+
+        val grid = HomeScreens.onHome(HomeScreens.withMode(list, LauncherMode.GRID))
+        assertTrue(grid.homeButtonOnMainPage)
+        assertTrue(grid.homeReturnToDefaultPage)
     }
 }

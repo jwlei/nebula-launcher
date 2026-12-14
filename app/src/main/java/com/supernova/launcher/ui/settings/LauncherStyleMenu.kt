@@ -46,13 +46,11 @@ class LauncherStyleMenu(
             R.string.home_list_settings, R.drawable.ic_settings_style,
             R.string.home_list_settings_summary, page = R.string.home_list
         ).shownFor(LauncherMode.LIST),
-        gestures().shownFor(LauncherMode.LIST),
         SettingItem.Header(R.string.mode_index),
         link(
             R.string.mode_index_settings, R.drawable.ic_settings_search,
             R.string.mode_index_settings_summary, page = R.string.action_index_search
-        ).shownFor(LauncherMode.INDEX),
-        gestures().shownFor(LauncherMode.INDEX)
+        ).shownFor(LauncherMode.INDEX)
     )
 
     // The main list's link to a page every style shares, but for the Dock's:
@@ -92,18 +90,13 @@ class LauncherStyleMenu(
 
     private fun styleNames(): List<String> = LauncherMode.entries.map { context.getString(HomePieceLabels.of(it)) }
 
-    private fun gestures(): SettingItem = link(
-        R.string.style_home_gestures, R.drawable.ic_settings_gestures,
-        R.string.style_home_gestures_summary, page = R.string.style_home_gestures
-    )
-
     private fun link(title: Int, icon: Int, summary: Int, page: Int): SettingItem = SettingItem.SectionLink(
         title, icon, subtitle = { context.getString(summary) }, onClick = { actions.openSection(page) }
     )
 
     companion object {
-        // The styles' own pages: opened from their card, not listed as the
-        // other sections are.
-        val PAGES = setOf(R.string.home_list, R.string.style_home_gestures)
+        // A style's own page: opened from its card, not listed as the other
+        // sections are.
+        val PAGES = setOf(R.string.home_list)
     }
 }

@@ -668,7 +668,8 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             editHomeButton = {
-                showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
+                val title = getString(R.string.home_button_action)
+                showActionPicker(title, HomeButtonAction.choices, viewModel::setHomeButton)
             },
             pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
             pickLockMethod = ::showLockMethodPicker,
@@ -1836,13 +1837,6 @@ class SettingsActivity : AppCompatActivity() {
             }
             save(binding)
         }
-    }
-
-    private fun saveHomeButton(binding: GestureBinding) {
-        viewModel.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
-        // Mirror the legacy pref so old builds and backups derive the same
-        // behavior, like badgeStyle keeps badgeCounts in sync.
-        viewModel.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
     }
 
     // Icon shape: a sheet of every shape drawn as itself, so the choice is

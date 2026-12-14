@@ -2,31 +2,16 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
-import com.supernova.launcher.SupernovaAccessibilityService
-import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.Pref
-import com.supernova.launcher.gesture.Gesture
-import com.supernova.launcher.gesture.GestureBinding
-import com.supernova.launcher.gesture.GestureDefaults
-import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.StyleGestures
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.PermissionPrompts
-import com.supernova.launcher.ui.settings.SettingItem.HiddenBy
 
-// Nebula: a launcher style's Home button and gestures, opened from its card on
-// the main list (LauncherStyleMenu), and Labs' switch for the styles.
-class LauncherStylePage(
-    private val context: Context,
-    private val viewModel: LauncherViewModel,
-    private val actions: SettingsCatalogue.Actions
-) {
-
-    private val prefs: LauncherPrefs get() = viewModel.state.value.prefs
-
-    fun section(): SettingsSection = SettingsSection(R.string.style_home_gestures, home() + gestures())
+// Nebula: the launcher styles' rows on pages that are not theirs: Labs' switch,
+// the pieces' way back, and on the Gestures page those that differ by style.
+// Its other rows read the settings as the home screen has them
+// (HomeScreens.onHome), and the view model saves to the style.
+class LauncherStylePage(private val context: Context, private val viewModel: LauncherViewModel) {
 
     // Labs only turns the styles on.
     fun labs(): List<SettingItem> = listOf(
@@ -34,7 +19,7 @@ class LauncherStylePage(
         SettingItem.Toggle(
             R.string.launcher_styles_use,
             get = { HomeScreens.of(it).experimental },
-            set = { on -> viewModel.setLauncherMode(on, HomeScreens.of(prefs).mode) },
+            set = { on -> viewModel.setLauncherMode(on, HomeScreens.of(viewModel.state.value.prefs).mode) },
             subtitle = R.string.launcher_styles_summary
         )
     )
@@ -47,83 +32,38 @@ class LauncherStylePage(
         look = SettingItem.RowLook(end = 0)
     ).shownFor(mode)
 
-    private fun home(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.group_home_button).shownFor(LauncherMode.LIST, LauncherMode.INDEX),
-        homeRow(R.string.style_home_list).shownFor(LauncherMode.LIST),
-        homeRow(R.string.style_home_index).shownFor(LauncherMode.INDEX)
+    // First on the Gestures page: whether the rows under it are the style's.
+    fun ownGestures(): SettingItem = SettingItem.Toggle(
+        R.string.style_gestures_own,
+        get = { StyleGestures.of(it, HomeScreens.mode(it)).own },
+        set = viewModel::setOwnGestures,
+        subtitle = R.string.style_gestures_own_summary
+    ).shownFor(LauncherMode.LIST, LauncherMode.INDEX)
+
+    // Where the Home button's action runs, and where Home from an app leads:
+    // the favorites are the list's home page.
+    fun homeOnMain(): List<SettingItem> = listOf(
+        homeOnMain(R.string.home_button_main_page_only).shownFor(LauncherMode.GRID, LauncherMode.INDEX),
+        homeOnMain(R.string.list_home_favorites_only).shownFor(LauncherMode.LIST)
     )
 
-    private fun homeRow(title: Int): SettingItem = SettingItem.Row(
+    fun returnHome(): List<SettingItem> = listOf(
+        returnHome(R.string.home_return_default_page, R.string.home_return_default_page_summary)
+            .shownFor(LauncherMode.GRID, LauncherMode.INDEX),
+        returnHome(R.string.list_return_favorites, R.string.list_return_favorites_summary)
+            .shownFor(LauncherMode.LIST)
+    )
+
+    private fun homeOnMain(title: Int): SettingItem = SettingItem.Toggle(
         title,
-        subtitle = { bindingLabel(context, StyleGestures.home(it, HomeScreens.mode(it))) },
-        onClick = {
-            actions.pickAction(title, HomeButtonAction.choices) { binding ->
-                write { mode -> StyleGestures.withHome(this, mode, binding) }
-            }
-        }
+        get = { HomeScreens.onHome(it).homeButtonOnMainPage },
+        set = viewModel::setHomeOnMainPage
     )
 
-    private fun gestures(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.gestures).shownFor(LauncherMode.LIST, LauncherMode.INDEX),
-        SettingItem.Toggle(
-            R.string.style_gestures_own,
-            get = { StyleGestures.of(it, HomeScreens.mode(it)).own },
-            set = { on -> write { mode -> StyleGestures.withOwn(this, mode, on) } },
-            subtitle = R.string.style_gestures_own_summary
-        ).shownFor(LauncherMode.LIST, LauncherMode.INDEX),
-        SettingItem.Row(
-            R.string.gestures_need_accessibility,
-            subtitle = { context.getString(R.string.gestures_need_accessibility_summary) },
-            onClick = actions.explainAccessibility,
-            look = SettingItem.RowLook(icon = R.drawable.ic_settings_warn, warn = true),
-            visibleIf = {
-                HomeScreens.mode(it) != LauncherMode.GRID && !SupernovaAccessibilityService.isEnabled(context) &&
-                    PermissionPrompts.gesturesNeedAccessibility(HomeScreens.onHome(it))
-            }
-        )
-    ) + Gesture.entries.map(::gestureRow)
-
-    private fun gestureRow(gesture: Gesture): SettingItem {
-        val title = EnumLabels.of(gesture)
-        fun bound(prefs: LauncherPrefs) =
-            StyleGestures.bindings(prefs, HomeScreens.mode(this.prefs)).getValue(gesture)
-        fun set(binding: GestureBinding) =
-            write { mode -> StyleGestures.with(this, mode, gesture, binding) }
-        return SettingItem.Row(
-            title,
-            subtitle = { bindingLabel(context, bound(it)) },
-            onClick = { actions.pickAction(title, GestureDefaults.pickerActions, ::set) }
-        ).resettable(RowReset({ a, b -> bound(a) != bound(b) }) { set(bound(it)) })
-            .hiddenWhen { whyHidden(gesture, it) }
-    }
-
-    private fun whyHidden(gesture: Gesture, shown: LauncherPrefs): HiddenBy? {
-        val mode = HomeScreens.mode(shown)
-        val sideways = gesture == Gesture.SWIPE_LEFT || gesture == Gesture.SWIPE_RIGHT
-        return when {
-            mode == LauncherMode.GRID -> styleMissing(shown, setOf(LauncherMode.LIST, LauncherMode.INDEX))
-            !StyleGestures.of(shown, mode).own -> HiddenBy(R.string.style_gestures_own, HiddenBy.Needs.ON)
-            // Every sideways swipe turns the page then.
-            sideways && shown.infiniteScroll ->
-                HiddenBy(R.string.infinite_scroll, HiddenBy.Needs.OFF, R.string.settings_section_home)
-            else -> null
-        }
-    }
-
-    private fun write(change: LauncherPrefs.(LauncherMode) -> LauncherPrefs) =
-        viewModel.set(Pref.homeScreens, prefs.change(HomeScreens.mode(prefs)).homeScreens)
-
-    companion object {
-        // On the Gestures page, while the style on the home screen has its own.
-        fun elsewhere(context: Context, actions: SettingsCatalogue.Actions): SettingItem = SettingItem.Row(
-            R.string.style_gestures_elsewhere,
-            subtitle = { context.getString(R.string.style_gestures_elsewhere_summary) },
-            onClick = { actions.openSection(R.string.style_home_gestures) },
-            visibleIf = { prefs ->
-                val mode = HomeScreens.mode(prefs)
-                val gestures = StyleGestures.of(prefs, mode)
-                mode == LauncherMode.LIST || mode != LauncherMode.GRID && (gestures.own || gestures.home.isNotEmpty())
-            }
-        )
-    }
+    private fun returnHome(title: Int, summary: Int): SettingItem = SettingItem.Toggle(
+        title,
+        get = { HomeScreens.onHome(it).homeReturnToDefaultPage },
+        set = viewModel::setReturnToDefaultPage,
+        subtitle = summary
+    )
 }
