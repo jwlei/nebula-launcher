@@ -7,6 +7,12 @@ version it is built on. Features only: the rest is one sentence.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.36 (2026-12-14)
+
+- Search by index can show your hidden and private apps
+
+Smaller improvements and fixes.
+
 ### 0.3.5.35 (2026-12-14)
 
 - Improved, more consistent and user-friendly UI, with better live previews

@@ -1,5 +1,10 @@
 # Nebula Launcher
 
+<p align="center">
+  <a href="https://github.com/jwlei/nebula-launcher/releases/latest"><img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
+</p>
+
 A customizable Android home screen. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova) by
 [tanujnotes](https://github.com/tanujnotes). It follows Supernova's updates
@@ -66,8 +71,11 @@ Everything else comes from Supernova: see its
 
 ## Install
 
-Download the APK from [Releases](https://github.com/jwlei/nebula-launcher/releases).
-The ones marked Pre-release are test builds from the `dev` branch.
+- **GitHub:** download the APK from the [latest release](https://github.com/jwlei/nebula-launcher/releases/latest).
+- **Obtainium:** [add Nebula to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher)
+  to get each new release as an update.
+
+Releases marked Pre-release are test builds from the `dev` branch.
 
 Nebula starts empty. To bring your Supernova setup across, export a backup
 in Supernova (Settings > Backup) and import it in Nebula.
