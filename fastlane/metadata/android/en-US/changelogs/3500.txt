@@ -1,5 +1,0 @@
-- Glass for icons, search bars and folders
-- A padlock in edit mode that locks the layout
-- A dock that follows your finger between pages
-
-Smaller improvements and fixes.

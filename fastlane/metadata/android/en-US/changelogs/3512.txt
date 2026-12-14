@@ -1,3 +1,0 @@
-- Web search can be turned off
-
-Smaller improvements and fixes.

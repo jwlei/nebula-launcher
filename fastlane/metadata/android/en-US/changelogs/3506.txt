@@ -1,3 +1,0 @@
-- Long-press a setting to reset it, with Undo
-
-Smaller improvements and fixes.

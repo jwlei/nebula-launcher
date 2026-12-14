@@ -1,3 +1,0 @@
-- A new look for Settings, light or dark on its own
-
-Smaller improvements and fixes.

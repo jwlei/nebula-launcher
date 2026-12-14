@@ -1,1 +1,0 @@
-- An alphabet list to scroll the app drawer by

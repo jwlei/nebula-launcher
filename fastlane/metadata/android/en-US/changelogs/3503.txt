@@ -1,6 +1,0 @@
-- Up to three rows in the dock
-- Locked apps, behind your fingerprint, face or PIN
-- Clock and Calendar widgets
-- New gesture actions, such as Flashlight, Screenshot and media controls
-
-Smaller improvements and fixes.

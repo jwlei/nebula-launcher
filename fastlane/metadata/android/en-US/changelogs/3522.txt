@@ -1,3 +1,0 @@
-- Easier to find your way around Settings
-
-Smaller improvements and fixes.

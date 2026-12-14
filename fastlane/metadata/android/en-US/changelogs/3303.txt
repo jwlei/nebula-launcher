@@ -1,3 +1,0 @@
-- Search by index opens in the app drawer
-
-Smaller improvements and fixes.

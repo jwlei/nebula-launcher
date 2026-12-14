@@ -1,3 +1,0 @@
-- Theme styles that panels, menus and search bars follow
-
-Smaller improvements and fixes.

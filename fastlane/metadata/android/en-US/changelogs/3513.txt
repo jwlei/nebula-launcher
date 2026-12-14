@@ -1,3 +1,0 @@
-- Borders that fade into the wallpaper
-
-Smaller improvements and fixes.

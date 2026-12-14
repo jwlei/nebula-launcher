@@ -1,3 +1,0 @@
-- A pill-shaped dock
-
-Smaller improvements and fixes.

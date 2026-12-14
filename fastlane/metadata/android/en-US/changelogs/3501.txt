@@ -1,3 +1,0 @@
-- Style Search by index: its buttons, size and grid
-
-Smaller improvements and fixes.

@@ -1,4 +1,0 @@
-- A new color picker
-- Opacity, blur and borders for every surface
-
-Smaller improvements and fixes.

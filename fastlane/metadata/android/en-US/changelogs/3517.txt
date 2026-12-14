@@ -1,3 +1,0 @@
-- The long-press menu blurs the icons behind it
-
-Smaller improvements and fixes.

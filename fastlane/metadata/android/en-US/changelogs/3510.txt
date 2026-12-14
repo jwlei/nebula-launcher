@@ -1,3 +1,0 @@
-- Material You for the whole launcher
-
-Smaller improvements and fixes.

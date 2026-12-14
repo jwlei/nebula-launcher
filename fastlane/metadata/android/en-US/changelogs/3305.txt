@@ -1,3 +1,0 @@
-- Blur behind the dock, folders, drawer, menus and search bar
-
-Smaller improvements and fixes.

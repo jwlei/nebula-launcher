@@ -1,2 +1,0 @@
-- Any accent color
-- A Blur panel widget to set behind other widgets
