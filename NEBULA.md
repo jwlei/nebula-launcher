@@ -84,7 +84,8 @@ conflict on the next merge.
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ColorPickerPanel.colorsLocked` leaves a kind's colour sheet its opacity and blur; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor` |
 | Nebula's version, upstream's with a release number on it, and `-dev` on test builds (`-PnebulaChannel=dev`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | The store listing F-Droid shows: names and texts by `nebula/rebrand-strings.ps1`, `icon.png` by `make_icons.py --listing` | `fastlane/metadata/android` |
-| Hidden and private apps in Search by index | `ui/IndexReveal.kt`, `ui/IndexHold.kt` |
+| Hidden and private apps in Search by index | `ui/IndexReveal.kt`, `ui/IndexMenu.kt` |
+| The Index list and App list chips on its settings preview | `ui/settings/preview/IndexPreviewPage.kt`, `IndexPreviewChips.kt`, put in by `SettingsPreviewView.buildIndex` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
 The code namespace stays `com.supernova.launcher` on purpose. Renaming it

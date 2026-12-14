@@ -6,11 +6,11 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
-// What a hold of Search by index's app drawer button shows.
+// What the menu of Search by index's app drawer button has a row for.
 class IndexRevealTest {
 
-    private val nothing = IndexReveal()
     private val hidden = LauncherPrefs(hiddenApps = setOf("0/a/a"))
     private val both = hidden.copy(lockedApps = setOf("0/b/b"))
 
@@ -18,35 +18,21 @@ class IndexRevealTest {
         SurfaceSpacing.with(prefs, SurfaceId.INDEX) { it.copy(alwaysHidden = true) }
 
     @Test
-    fun aHoldHasNothingToShowWithoutHiddenOrPrivateApps() {
-        assertFalse(IndexReveal.holdable(LauncherPrefs()).any)
-        assertFalse(nothing.afterHold(LauncherPrefs()).any)
+    fun onlyWhatThereIsHasARow() {
+        assertFalse(IndexReveal.offered(LauncherPrefs()).any)
+        assertEquals(IndexReveal(hidden = true), IndexReveal.offered(hidden))
+        assertEquals(IndexReveal(hidden = true, locked = true), IndexReveal.offered(both))
     }
 
     @Test
-    fun aHoldShowsWhatThereIsAndTheNextPutsItAway() {
-        assertEquals(IndexReveal(hidden = true), nothing.afterHold(hidden))
-        assertEquals(IndexReveal(hidden = true, locked = true), nothing.afterHold(both))
-        assertEquals(nothing, IndexReveal(hidden = true, locked = true).afterHold(both))
-    }
-
-    // The lock was cancelled: the hidden ones show alone.
-    @Test
-    fun theNextHoldPutsTheHiddenAwayWhenThePrivateNeverCame() {
-        assertEquals(nothing, IndexReveal(hidden = true).afterHold(both))
+    fun hiddenAppsThatAlwaysShowHaveNoneAndPrivateOnesKeepTheirs() {
+        assertFalse(IndexReveal.offered(always(hidden)).any)
+        assertEquals(IndexReveal(locked = true), IndexReveal.offered(always(both)))
     }
 
     @Test
-    fun withTheHiddenAlwaysThereAHoldIsForThePrivateOnly() {
-        assertFalse(IndexReveal.holdable(always(hidden)).any)
-        assertEquals(IndexReveal(locked = true), nothing.afterHold(always(both)))
-        // Shown from the drawer's All tab, they don't use up the hold.
-        assertEquals(IndexReveal(locked = true), IndexReveal(hidden = true).afterHold(always(both)))
-    }
-
-    @Test
-    fun hiddenAppsAreNotAlwaysFoundUnlessAskedFor() {
+    fun hiddenAppsDoNotAlwaysShowUnlessAskedFor() {
         assertFalse(SurfaceSpacing.alwaysFindsHidden(hidden))
-        assertEquals(true, SurfaceSpacing.alwaysFindsHidden(always(hidden)))
+        assertTrue(SurfaceSpacing.alwaysFindsHidden(always(hidden)))
     }
 }

@@ -212,11 +212,13 @@
     <string name="index_apps_rows">App rows</string>
     <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
     <string name="index_always_hidden">Show hidden</string>
-    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps here. Hint: when off, long press the app drawer button to show them, and private apps once you unlock.</string>
-    <!-- Said when that button is held: what shows now, or that it went away again. -->
-    <string name="index_reveal_hidden">Showing hidden apps</string>
-    <string name="index_reveal_locked">Showing private apps</string>
-    <string name="index_reveal_away">Only the usual apps</string>
+    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps here. Hint: when off, long press the app drawer button for a menu that shows them, and your private apps.</string>
+    <!-- In that button's menu, under Show hidden apps. -->
+    <string name="index_show_private">Show private apps</string>
+    <string name="index_hide_private">Hide private apps again</string>
+    <!-- The two chips over Search by index's preview: the letters, and a letter's apps. -->
+    <string name="index_preview_letters">Index list</string>
+    <string name="index_preview_apps">App list</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <string name="dock_pill_radius">Pill radius</string>
     <string name="dock_pill_full">Full</string>

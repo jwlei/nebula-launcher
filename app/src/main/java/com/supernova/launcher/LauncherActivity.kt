@@ -374,6 +374,14 @@ class LauncherActivity :
     private fun showFavorites() =
         com.supernova.launcher.modes.FavoritesSheet(this, viewModel) { widgets.addFavorite(null) }.show()
 
+    // The app drawer button of Search by index held, in the drawer or on the
+    // home screen: its rows, then the page's settings.
+    private fun showIndexMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) =
+        privateSpaceCard.host.showMenu(anchor) { menu ->
+            rows(menu)
+            addPieceRows(menu, HomePiece.INDEX)
+        }
+
     // A piece's rows in its menu, beside those every widget has.
     private fun addPieceRows(menu: SupernovaPopupMenu, piece: HomePiece) {
         if (piece == HomePiece.LIST) {
@@ -1897,6 +1905,7 @@ class LauncherActivity :
             drawerOverBars = open
             applyBarIcons(viewModel.state.value.prefs)
         }
+        drawer.onIndexMenu = ::showIndexMenu
         drawer.onSurfaceChanged = { applyBarIcons(viewModel.state.value.prefs) }
     }
 
