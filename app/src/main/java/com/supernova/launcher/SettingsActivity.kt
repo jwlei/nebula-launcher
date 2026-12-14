@@ -620,7 +620,7 @@ class SettingsActivity : AppCompatActivity() {
             resetCustomIcons = ::confirmResetCustomIcons,
             resetHiddenLabels = ::confirmResetHiddenLabels,
             confirmDrawerKeyboard = ::confirmDrawerKeyboard,
-            exportIcons = { exportIconsLauncher.launch("supernova-icons.zip") },
+            exportIcons = { exportIconsLauncher.launch(com.supernova.launcher.ui.ExportNames.ICONS) },
             managePermission = ::manageLabsPermission,
             clearIconCache = {
                 viewModel.clearIconCache()
@@ -2288,7 +2288,7 @@ class SettingsActivity : AppCompatActivity() {
             runLogged("share backup") {
                 val payload = viewModel.exportBackup()
                 val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
-                val file = java.io.File(dir, "backup-${System.currentTimeMillis()}.json")
+                val file = java.io.File(dir, com.supernova.launcher.ui.ExportNames.backup(this@SettingsActivity))
                 file.writeText(payload)
                 val uri = androidx.core.content.FileProvider.getUriForFile(
                     this@SettingsActivity, "$packageName.fileprovider", file
@@ -2342,11 +2342,11 @@ class SettingsActivity : AppCompatActivity() {
     // FileProvider exposes.
     private fun shareCrashLog() {
         runLogged("share crash log") {
-            val header = "Supernova ${SupernovaApp.versionLabel(this)}\n" +
+            val header = "Nebula ${SupernovaApp.versionLabel(this)}\n" +
                 "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), " +
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
-            val file = java.io.File(dir, "supernova-crash-log.txt")
+            val file = java.io.File(dir, com.supernova.launcher.ui.ExportNames.CRASH_LOG)
             file.writeText(header + SupernovaApp.crashLog(this).readText())
             val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", file)
             val send = Intent(Intent.ACTION_SEND)

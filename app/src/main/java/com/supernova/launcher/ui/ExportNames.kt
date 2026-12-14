@@ -1,0 +1,28 @@
+package com.supernova.launcher.ui
+
+import android.content.Context
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+// Nebula: what the files it hands out are called.
+object ExportNames {
+
+    const val ICONS = "nebula-icons.zip"
+    const val CRASH_LOG = "nebula-crash-log.txt"
+
+    fun backup(context: Context): String {
+        val version = runCatching {
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty()
+        return backup(version, Date())
+    }
+
+    // Nebula_0.3.5.37_2026-12-14_19-05-42.json: the version that wrote it
+    // and a readable local time, where it ended in a raw millisecond count
+    // (#296). No colons: some file providers refuse them.
+    internal fun backup(version: String, at: Date): String {
+        val stamp = SimpleDateFormat("yyyy-MM-dd_HH-mm-ss", Locale.ROOT).format(at)
+        return listOf("Nebula", version, stamp).filter { it.isNotEmpty() }.joinToString("_") + ".json"
+    }
+}

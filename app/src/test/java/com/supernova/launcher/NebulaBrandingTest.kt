@@ -28,6 +28,18 @@ class NebulaBrandingTest {
         assertTrue("Run nebula/rebrand-strings.ps1: $left", left.isEmpty())
     }
 
+    // File names and headers written in code, which the script doesn't reach.
+    @Test
+    fun `no file it hands out is named Supernova`() {
+        val named = Regex(""""(?:Supernova[ _$]|supernova-)""")
+        val left = File(src, "main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            file.readLines().withIndex()
+                .filter { (_, line) -> !line.trimStart().startsWith("//") && named.containsMatchIn(line) }
+                .map { (i, _) -> "${file.name}:${i + 1}" }
+        }.toList()
+        assertTrue("Name these Nebula (ui/ExportNames): $left", left.isEmpty())
+    }
+
     // What F-Droid shows: its own name, and short descriptions as it asks for.
     @Test
     fun `the store listing is Nebula's`() {
