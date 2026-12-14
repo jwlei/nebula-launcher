@@ -762,6 +762,10 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> LauncherModes.withPieces(current, room) }
     }
 
+    suspend fun fillListDock() {
+        mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
+    }
+
     suspend fun setLettersSide(left: Boolean, cols: Int) {
         mutate { current -> LauncherModes.withLettersOn(current, left, cols) }
     }
@@ -1149,7 +1153,7 @@ class LauncherRepository(private val context: Context) {
             payload.prefs
         } else {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
-        }
+        }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
 
         if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
 

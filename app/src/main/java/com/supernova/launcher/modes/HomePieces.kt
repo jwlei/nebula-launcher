@@ -29,6 +29,10 @@ class HomePieces(
         // The piece's own menu, and its drag.
         fun holdPiece(view: View, item: LauncherItem)
         fun editFavorites()
+        // A favorite widget, or null when its id is no longer bound.
+        fun widgetView(id: Int): View?
+        // One more, or one in the place of a widget that can't be shown.
+        fun addWidget(missing: FavoriteWidget?)
         fun openSearch()
         fun openDrawer()
         fun indexList(width: () -> Int): DrawerController.IndexAppList

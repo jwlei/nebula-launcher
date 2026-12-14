@@ -5,7 +5,6 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
-import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
@@ -19,6 +18,9 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         fun folderIcon(folder: ListRow.Folder, onLate: () -> Unit): Drawable?
         fun onTap(view: View, row: ListRow)
         fun onHold(view: View, row: ListRow)
+        // A favorite widget, or null while it can't be shown.
+        fun widget(widget: FavoriteWidget): View?
+        fun onMissing(widget: FavoriteWidget)
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view)
@@ -38,25 +40,31 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
 
     override fun getItemCount(): Int = rows.size
 
-    // The room a Gap fills under that many favorites (ListPiece).
-    var gapUnder: (Int) -> Int = { 0 }
+    // The height the favorites fill (ListPiece).
+    var room: () -> Int = { 0 }
 
     // The list has another size.
-    fun resizeGap() = rows.indexOfFirst { it is ListRow.Gap }.let { if (it >= 0) notifyItemChanged(it) }
+    fun resized() = rows.indexOfFirst { it is ListRow.Favorites }.let { if (it >= 0) notifyItemChanged(it) }
+
+    private val favorites = object : FavoritesSection.Host {
+        override fun wear(view: AppRow, item: ListRow) = bindItem(view, item)
+        override fun widget(widget: FavoriteWidget): View? = host.widget(widget)
+        override fun onMissing(widget: FavoriteWidget) = host.onMissing(widget)
+    }
 
     // Whether the row is one of a letter's apps, which can share a line.
     fun isApp(position: Int): Boolean = rows.getOrNull(position) is ListRow.App
 
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
         is ListRow.Letter -> TYPE_LETTER
-        is ListRow.Gap -> TYPE_GAP
+        is ListRow.Favorites -> TYPE_FAVORITES
         else -> TYPE_APP
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
         val view = when (viewType) {
             TYPE_LETTER -> LetterRow(parent.context)
-            TYPE_GAP -> View(parent.context)
+            TYPE_FAVORITES -> FavoritesSection(parent.context).also { it.room = { room() } }
             else -> AppRow(parent.context)
         }
         view.layoutParams = RecyclerView.LayoutParams(rowParams())
@@ -67,32 +75,27 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         holder.itemView.translationX = 0f
         when (val row = rows[position]) {
             is ListRow.Letter -> (holder.itemView as LetterRow).wear(look, row.label)
-            is ListRow.Gap -> holder.itemView.updateLayoutParams { height = gapUnder(row.above) }
-            is ListRow.Fav -> bindApp(holder, row, row.app, look.list.favoriteRows)
-            is ListRow.Member -> bindApp(holder, row, row.app, look.list.favoriteRows, indent = true)
-            is ListRow.App -> if (look.list.grid) {
-                (holder.itemView as AppRow).wearTile(look, row.app.label)
-                bindRow(holder, row) { host.icon(row.app, it) }
-            } else {
-                bindApp(holder, row, row.app, look.list.appRows)
-            }
-            is ListRow.Folder -> {
-                (holder.itemView as AppRow).wear(look, look.list.favoriteRows, row.name)
-                bindRow(holder, row) { host.folderIcon(row, it) }
-            }
+            is ListRow.Favorites -> (holder.itemView as FavoritesSection).show(row.items, look, favorites)
+            else -> bindItem(holder.itemView as AppRow, row)
         }
     }
 
-    private fun bindApp(holder: Holder, row: ListRow, app: LaunchableApp, rows: AppRowLook, indent: Boolean = false) {
-        (holder.itemView as AppRow).wear(look, rows, app.label, indent)
-        bindRow(holder, row) { host.icon(app, it) }
-    }
-
-    private fun bindRow(holder: Holder, row: ListRow, icon: (onLate: () -> Unit) -> Drawable?) {
-        val view = holder.itemView as AppRow
+    // An app's or a folder's row or tile.
+    private fun bindItem(view: AppRow, row: ListRow) {
+        val list = look.list
+        val favorite = row !is ListRow.App
+        val label = if (row is ListRow.Folder) row.name else row.app?.label.orEmpty()
+        val rows = if (favorite) list.favoritesLook else list.appsLook
+        if (if (favorite) list.favoriteGrid else list.grid) {
+            view.wearTile(look, rows, label)
+        } else {
+            view.wear(look, rows, label, indent = row is ListRow.Member)
+        }
+        view.shown = row
         if (view.icon.isVisible) {
             // Late, the row draws it only if it still shows the same thing.
-            view.icon.setImageDrawable(icon { redraw(holder, row, icon) })
+            val redraw = { if (view.shown == row) view.icon.setImageDrawable(iconOf(row) {}) }
+            view.icon.setImageDrawable(iconOf(row, redraw))
         }
         view.setOnClickListener { host.onTap(it, row) }
         view.setOnLongClickListener {
@@ -101,17 +104,15 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         }
     }
 
-    private fun redraw(holder: Holder, row: ListRow, icon: (onLate: () -> Unit) -> Drawable?) {
-        if (rows.getOrNull(holder.bindingAdapterPosition) != row) return
-        (holder.itemView as AppRow).icon.setImageDrawable(icon {})
-    }
+    private fun iconOf(row: ListRow, onLate: () -> Unit): Drawable? =
+        if (row is ListRow.Folder) host.folderIcon(row, onLate) else row.app?.let { host.icon(it, onLate) }
 
     private class Changes(private val old: List<ListRow>, private val new: List<ListRow>) : DiffUtil.Callback() {
         override fun getOldListSize(): Int = old.size
         override fun getNewListSize(): Int = new.size
         override fun areItemsTheSame(a: Int, b: Int): Boolean {
             val (from, to) = old[a] to new[b]
-            return from == to || (from is ListRow.Folder && to is ListRow.Folder && from.index == to.index)
+            return from == to || (from is ListRow.Favorites && to is ListRow.Favorites)
         }
         override fun areContentsTheSame(a: Int, b: Int): Boolean = old[a] == new[b]
     }
@@ -119,6 +120,6 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     private companion object {
         const val TYPE_LETTER = 1
         const val TYPE_APP = 2
-        const val TYPE_GAP = 3
+        const val TYPE_FAVORITES = 3
     }
 }

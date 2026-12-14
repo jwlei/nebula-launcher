@@ -6,11 +6,12 @@ import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.LinearLayout
+import android.view.Gravity
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.AppKeys
 import com.supernova.launcher.modes.Favorite
+import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.HomeListAdapter
 import com.supernova.launcher.modes.LettersPiece
 import com.supernova.launcher.modes.ListLook
@@ -18,6 +19,7 @@ import com.supernova.launcher.modes.ListPiece
 import com.supernova.launcher.modes.ListRow
 import com.supernova.launcher.modes.ListRows
 import com.supernova.launcher.modes.SearchPiece
+import com.supernova.launcher.modes.WidgetStandIn
 import com.supernova.launcher.ui.LabelSections
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
@@ -31,8 +33,7 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     private val list = ListPiece(context)
     private val letters = LettersPiece(context)
     private val search = SearchPiece(context)
-    private val screen = LinearLayout(context)
-    private val side = LinearLayout(context)
+    private val screen = FrameLayout(context)
     private val apps = viewModel.visibleApps()
     private val rows = ListRows(apps, LabelSections::of)
     private val adapter = HomeListAdapter(object : HomeListAdapter.Host {
@@ -41,19 +42,19 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
             folder.apps.firstOrNull()?.let(viewModel.appCatalog()::iconFor)
         override fun onTap(view: View, row: ListRow) = Unit
         override fun onHold(view: View, row: ListRow) = Unit
+        override fun widget(widget: FavoriteWidget): View = WidgetStandIn.of(context, widget)
+        override fun onMissing(widget: FavoriteWidget) = Unit
     })
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         list.recycler.adapter = adapter
         list.backgrounds.spreadBehind(listOf(letters, search))
-        side.orientation = LinearLayout.VERTICAL
-        side.clipChildren = false
-        side.addView(letters, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
-        side.addView(search, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_DP)))
+        list.favoritesShare = FAVORITES_SHARE
         screen.clipChildren = false
-        screen.addView(list, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, LIST_SHARE))
-        screen.addView(side, LinearLayout.LayoutParams(0, LayoutParams.MATCH_PARENT, 1f))
+        // The list first, whichever side the letters are on: the background of
+        // all of it is the list's, and would cover what is under it.
+        for (piece in listOf(list, letters, search)) screen.addView(piece)
         addView(screen)
     }
 
@@ -69,10 +70,14 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     }
 
     private fun placeLetters(onLeft: Boolean) {
-        val at = if (onLeft) 0 else 1
-        if (screen.indexOfChild(side) == at) return
-        screen.removeView(side)
-        screen.addView(side, at)
+        val lettersAt = if (onLeft) Gravity.START else Gravity.END
+        val listAt = if (onLeft) Gravity.END else Gravity.START
+        val wide = (resources.displayMetrics.widthPixels * LIST_SHARE).toInt()
+        val narrow = resources.displayMetrics.widthPixels - wide
+        list.layoutParams = LayoutParams(wide, LayoutParams.MATCH_PARENT, listAt)
+        letters.layoutParams = LayoutParams(narrow, LayoutParams.MATCH_PARENT, lettersAt)
+            .apply { bottomMargin = dp(SEARCH_DP) }
+        search.layoutParams = LayoutParams(narrow, dp(SEARCH_DP), lettersAt or Gravity.BOTTOM)
     }
 
     private fun sample(): List<Favorite> = apps.take(SAMPLE_FAVORITES).map { Favorite(app = AppKeys.of(it)) }
@@ -101,7 +106,9 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         const val HEIGHT_DP = 300
         const val SCALE = 0.55f
         const val SAMPLE_FAVORITES = 4
-        const val LIST_SHARE = 4f
+        // The list's part of the width, and the favorites' of its height.
+        const val LIST_SHARE = 0.8f
+        const val FAVORITES_SHARE = 0.6f
         const val SEARCH_DP = 72
     }
 }

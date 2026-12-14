@@ -5,9 +5,10 @@ import com.supernova.launcher.data.LaunchableApp
 
 // One row of the A-Z list.
 sealed interface ListRow {
-    // Fills the list under the favorites, so every app starts below it.
-    // above: the rows over it.
-    data class Gap(val above: Int) : ListRow
+    // All the favorites, as one row (FavoritesSection); those under it here
+    // are what it holds.
+    data class Favorites(val items: List<ListRow>) : ListRow
+    data class Widget(val widget: FavoriteWidget) : ListRow
     data class Fav(val app: LaunchableApp) : ListRow
 
     // index: its place among the stored favorites.
@@ -18,6 +19,15 @@ sealed interface ListRow {
     data class Letter(val label: String) : ListRow
     data class App(val app: LaunchableApp) : ListRow
 }
+
+// The app a row stands for; null for a letter, a folder, a widget.
+val ListRow.app: LaunchableApp?
+    get() = when (this) {
+        is ListRow.Fav -> app
+        is ListRow.Member -> app
+        is ListRow.App -> app
+        else -> null
+    }
 
 // Which rows the list shows, apart from the views. letterOf: the letter a
 // name is under (LabelSections, which needs the phone's own alphabet data).
@@ -31,15 +41,17 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
 
     // openFolder: the index of the favorite whose apps show under it.
     fun home(list: HomeList, openFolder: Int?): List<ListRow> = buildList {
-        list.favorites.orEmpty().forEachIndexed { index, favorite ->
-            addAll(favoriteRows(index, favorite, open = index == openFolder))
-        }
-        if (list.allApps && isNotEmpty() && byLetter.isNotEmpty()) add(ListRow.Gap(size))
+        val favorites = list.favorites.orEmpty()
+            .flatMapIndexed { index, favorite -> favoriteRows(index, favorite, open = index == openFolder) }
+        if (favorites.isNotEmpty()) add(ListRow.Favorites(favorites))
         if (list.allApps) byLetter.keys.forEach { addAll(letterRows(it, list.headers)) }
     }
 
     private fun favoriteRows(index: Int, favorite: Favorite, open: Boolean): List<ListRow> {
-        if (!favorite.isFolder) return AppKeys.resolve(listOf(favorite.app), apps).map(ListRow::Fav)
+        if (!favorite.isFolder) {
+            return favorite.widget?.let { listOf(ListRow.Widget(it)) }
+                ?: AppKeys.resolve(listOf(favorite.app), apps).map(ListRow::Fav)
+        }
         val held = AppKeys.resolve(favorite.apps, apps)
         val folder = ListRow.Folder(index, favorite.folder, held, open)
         return when {

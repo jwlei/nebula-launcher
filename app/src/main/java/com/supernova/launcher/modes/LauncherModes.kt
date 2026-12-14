@@ -45,28 +45,29 @@ object LauncherModes {
     fun switched(model: LauncherModel, mode: LauncherMode, room: PieceRoom): LauncherModel {
         val from = modeOf(model)
         if (from == mode) return model
-        val next = model.layouts[mode.name] ?: HomeLayout(items = PiecePlaces.first(mode, room))
-        return show(model, next).copy(
+        val kept = model.layouts[mode.name]
+        val next = model.showing(kept ?: HomeLayout(items = PiecePlaces.first(mode, room))).copy(
             mode = if (mode == LauncherMode.GRID) "" else mode.name,
-            layouts = model.layouts - mode.name + (from.name to layoutOf(model))
+            layouts = model.layouts - mode.name + (from.name to model.layout())
         )
+        return if (kept == null && mode == LauncherMode.LIST && room.dock) ListDock.filled(next, room.newId) else next
     }
 
     // The grid's home screen, whichever shows.
     fun grid(model: LauncherModel): LauncherModel =
         model.layouts[LauncherMode.GRID.name]?.takeIf { modeOf(model) != LauncherMode.GRID }
-            ?.let { show(model, it) } ?: model
+            ?.let(model::showing) ?: model
 
     // An edit meant for the grid's home screen, whichever shows.
     fun onGrid(model: LauncherModel, edit: (LauncherModel) -> LauncherModel): LauncherModel {
         if (modeOf(model) == LauncherMode.GRID) return edit(model)
         val edited = edit(grid(model))
-        return model.copy(layouts = model.layouts + (LauncherMode.GRID.name to layoutOf(edited)))
+        return model.copy(layouts = model.layouts + (LauncherMode.GRID.name to edited.layout()))
     }
 
     // An edit for every home screen: an app uninstalled, widget ids restored.
     fun onEvery(model: LauncherModel, edit: (LauncherModel) -> LauncherModel): LauncherModel =
-        edit(model).copy(layouts = model.layouts.mapValues { (_, layout) -> layoutOf(edit(show(model, layout))) })
+        edit(model).copy(layouts = model.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() })
 
     fun itemsOf(model: LauncherModel): List<LauncherItem> = model.items + model.layouts.values.flatMap { it.items }
 
@@ -97,9 +98,9 @@ object LauncherModes {
     // everything when the letters are there already, or were taken off.
     fun withLettersOn(model: LauncherModel, left: Boolean, cols: Int): LauncherModel =
         onEvery(model) { it.copy(items = PiecePlaces.withLettersOn(it.items, left, cols)) }
-
-    private fun layoutOf(model: LauncherModel) = HomeLayout(model.items, model.pageCount, model.defaultPage)
-
-    private fun show(model: LauncherModel, layout: HomeLayout): LauncherModel =
-        model.copy(items = layout.items, pageCount = layout.pageCount, defaultPage = layout.defaultPage)
 }
+
+internal fun LauncherModel.layout() = HomeLayout(items, pageCount, defaultPage)
+
+internal fun LauncherModel.showing(layout: HomeLayout): LauncherModel =
+    copy(items = layout.items, pageCount = layout.pageCount, defaultPage = layout.defaultPage)

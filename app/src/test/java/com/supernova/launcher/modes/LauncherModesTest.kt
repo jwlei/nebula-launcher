@@ -1,5 +1,6 @@
 package com.supernova.launcher.modes
 
+import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
@@ -24,6 +25,36 @@ class LauncherModesTest {
 
     private fun rect(model: LauncherModel, piece: HomePiece, rows: Int = ROWS) =
         WorkspaceGeometry.itemRect(model.items.single { it.homePiece == piece }, COLS, rows)
+
+    // The list's dock starts as the grid's, as items of its own, and is not
+    // filled over what is in it.
+    @Test
+    fun theListsDockStartsAsTheGrids() {
+        val docked = grid.copy(
+            items = grid.items + listOf(
+                LauncherItem("mail", ItemType.APP, ContainerType.DOCK, packageName = "com.mail"),
+                LauncherItem("photos", ItemType.FOLDER, ContainerType.DOCK, rank = 1, label = "Photos"),
+                LauncherItem("camera", ItemType.APP, ContainerType.FOLDER, folderId = "photos")
+            )
+        )
+        var made = 0
+        val ids = { "new${made++}" }
+        fun dockOf(model: LauncherModel) = model.items.filter { it.container == ContainerType.DOCK }
+
+        val there = ListDock.filled(to(docked, LauncherMode.LIST), ids)
+        assertEquals(listOf("new0", "new1"), dockOf(there).map { it.id })
+        assertEquals("new1", there.items.single { it.container == ContainerType.FOLDER }.folderId)
+        assertEquals(there, ListDock.filled(there, ids))
+        assertEquals(docked.items, to(there, LauncherMode.GRID).items)
+
+        // While the grid shows, the list's stored home screen gets it.
+        val stored = ListDock.filled(to(to(docked, LauncherMode.LIST), LauncherMode.GRID), ids)
+        assertEquals(2, dockOf(to(stored, LauncherMode.LIST)).size)
+        assertEquals(docked.items, stored.items)
+        // And a list laid out for the first time, with the dock on.
+        val first = LauncherModes.switched(docked, LauncherMode.LIST, PieceRoom(COLS, ROWS, dock = true, newId = ids))
+        assertEquals(2, dockOf(first).size)
+    }
 
     @Test
     fun theGridComesBackAsItWas() {

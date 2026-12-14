@@ -49,9 +49,12 @@ data class HomeScreens(
             prefs.copy(homeScreens = of(prefs).copy(mode = mode).encode())
 
         // The settings as the home screen draws them: a mode's pieces stand
-        // in for the dock.
-        fun onHome(prefs: LauncherPrefs): LauncherPrefs =
-            if (mode(prefs) == LauncherMode.GRID) prefs else prefs.copy(dockEnabled = false)
+        // in for the dock, but for the list with one of its own.
+        fun onHome(prefs: LauncherPrefs): LauncherPrefs = when (mode(prefs)) {
+            LauncherMode.GRID -> prefs
+            LauncherMode.LIST -> prefs.copy(dockEnabled = list(prefs).dock)
+            LauncherMode.INDEX -> prefs.copy(dockEnabled = false)
+        }
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 
@@ -70,7 +73,6 @@ data class HomeScreens(
 data class HomeList(
     // Null until the list is first turned on, which fills it (Favorites.seed).
     val favorites: List<Favorite>? = null,
-    val align: ListAlign = ListAlign.START,
     val marginSide: Int = 12,
     // LabelFont name; "" for the labels' own.
     val font: String = "",
@@ -79,6 +81,16 @@ data class HomeList(
     // everything, and behind the apps.
     val panel: Boolean = false,
     val container: Boolean = false,
+    // The whole list's runs to the screen's sides and behind the navigation bar.
+    val behindNav: Boolean = false,
+    // A dock under the list, of its own (ListDock).
+    val dock: Boolean = false,
+    // The favorites in a grid, with a look of its own, and which end of their
+    // room they start from.
+    val favoriteGrid: Boolean = false,
+    val favoriteColumns: Int = 4,
+    val favoriteTiles: AppRowLook = AppRowLook(iconSize = 48, textSize = 12, gap = 16),
+    val grow: ListGrow = ListGrow.TOP,
     val favoriteRows: AppRowLook = AppRowLook(iconSize = 44, textSize = 20, gap = 14),
     // Every app under the favorites, as a scroll down.
     val allApps: Boolean = true,
@@ -94,9 +106,10 @@ data class HomeList(
     val swipeLeft: RowSwipe = RowSwipe.NONE
 ) {
     val appsLook: AppRowLook get() = if (grid) tiles else appRows
+    val favoritesLook: AppRowLook get() = if (favoriteGrid) favoriteTiles else favoriteRows
 }
 
-enum class ListAlign { START, CENTER, END }
+enum class ListGrow { TOP, CENTER, BOTTOM }
 
 // What swiping an app's row sideways does.
 enum class RowSwipe { NONE, MENU, FAVORITE, APP_INFO, HIDE }
@@ -128,12 +141,13 @@ data class LettersLook(
     val bubble: Boolean = false
 )
 
-// An app (its key, AppKeys), or a folder of them by its name.
+// An app (its key, AppKeys), a widget, or a folder of apps by its name.
 @Serializable
 data class Favorite(
     val app: String = "",
     val folder: String = "",
-    val apps: List<String> = emptyList()
+    val apps: List<String> = emptyList(),
+    val widget: FavoriteWidget? = null
 ) {
-    val isFolder: Boolean get() = app.isEmpty()
+    val isFolder: Boolean get() = app.isEmpty() && widget == null
 }

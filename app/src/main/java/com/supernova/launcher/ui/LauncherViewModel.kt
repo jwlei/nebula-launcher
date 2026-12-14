@@ -1012,9 +1012,11 @@ class LauncherViewModel(
     suspend fun persistedWidgetIds(): Set<Int>? {
         if (!repository.modelReadable()) return null
         val model = repository.modelFlow.first()
-        val searchBarWidget = preferences.snapshot().searchBarWidgetId
+        val prefs = preferences.snapshot()
+        val searchBarWidget = prefs.searchBarWidgetId
         return (com.supernova.launcher.modes.LauncherModes.itemsOf(model).mapNotNull { it.appWidgetId } +
             model.feedCards.mapNotNull { it.appWidgetId } +
+            com.supernova.launcher.modes.FavoriteWidgets.ids(prefs) +
             listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
     }
 
@@ -1030,6 +1032,8 @@ class LauncherViewModel(
         if (moved != null && bound(moved, prefs.searchBarWidgetProvider)) {
             preferences.setSearchBarWidget(moved, prefs.searchBarWidgetProvider)
         }
+        val favorites = com.supernova.launcher.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).homeScreens
+        if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
         return true
     }
 
@@ -1074,10 +1078,20 @@ class LauncherViewModel(
         repository.setLettersSide(left, prefs.gridCols)
     }
 
-    private fun pieceRoom(prefs: LauncherPrefs) = com.supernova.launcher.modes.PieceRoom(
-        prefs.gridCols, prefs.gridRows,
-        com.supernova.launcher.modes.HomeScreens.list(prefs).letters.onLeft, ::pieceName
-    )
+    // Nebula: the A-Z list's own dock, filled the first time before it shows.
+    fun setListDock(on: Boolean) = persist {
+        if (on) repository.fillListDock()
+        val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) { copy(dock = on) }
+        preferences.set(Pref.homeScreens, prefs.homeScreens)
+    }
+
+    private fun pieceRoom(prefs: LauncherPrefs): com.supernova.launcher.modes.PieceRoom {
+        val list = com.supernova.launcher.modes.HomeScreens.list(prefs)
+        return com.supernova.launcher.modes.PieceRoom(
+            prefs.gridCols, prefs.gridRows, list.letters.onLeft, list.dock,
+            { java.util.UUID.randomUUID().toString() }, ::pieceName
+        )
+    }
 
     private fun pieceName(piece: com.supernova.launcher.modes.HomePiece): String =
         getApplication<Application>().getString(com.supernova.launcher.modes.HomePieceLabels.of(piece))

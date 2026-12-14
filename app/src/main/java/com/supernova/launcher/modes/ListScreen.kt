@@ -33,6 +33,13 @@ class ListScreen(
             if (row is ListRow.Folder) toggleFolder(row) else touches.tap(view, row)
         }
         override fun onHold(view: View, row: ListRow) = touches.hold(view, row)
+        override fun widget(widget: FavoriteWidget): View? = host.widgetView(widget.id)?.apply {
+            setOnLongClickListener {
+                host.editFavorites()
+                true
+            }
+        }
+        override fun onMissing(widget: FavoriteWidget) = host.addWidget(widget)
     })
 
     private var rows = ListRows(emptyList(), LabelSections::of)
@@ -46,14 +53,13 @@ class ListScreen(
 
     // What a press on the list does.
     val touches: ListTouches =
-        ListTouches(list, viewModel, host, rowAt = { adapter.rows.getOrNull(it) }, onLetter = { letter != null })
+        ListTouches(list, viewModel, host, onLetter = { letter != null })
 
     private val settings: HomeList get() = HomeScreens.list(viewModel.state.value.prefs)
     private val animates: Boolean get() = Animations.enabled(viewModel.state.value.prefs)
 
     init {
         list.recycler.adapter = adapter
-        list.favoritesFirst = true
         list.backgrounds.spreadBehind(listOf(letters, search))
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction))
         list.onEmptyTap = { if (letter != null) showHome() }

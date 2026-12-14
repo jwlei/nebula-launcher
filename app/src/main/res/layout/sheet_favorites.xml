@@ -49,4 +49,15 @@
         android:text="@string/list_folder_new"
         android:textColor="@color/textPrimary"
         android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/favoritesWidget"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:text="@string/list_widget_add"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_body" />
 </LinearLayout>

@@ -40,12 +40,6 @@ class ListLook(context: Context, prefs: LauncherPrefs) {
     } else {
         LabelStyler.typefaceFor(LabelFont.fromName(list.font))
     }
-    val gravity: Int = when (list.align) {
-        ListAlign.START -> Gravity.START
-        ListAlign.CENTER -> Gravity.CENTER_HORIZONTAL
-        ListAlign.END -> Gravity.END
-    }
-
     fun color(own: String): Int = LabelStyler.parseColor(own, appInk)
 }
 
@@ -53,6 +47,9 @@ class ListLook(context: Context, prefs: LauncherPrefs) {
 class AppRow(context: Context) : LinearLayout(context) {
 
     val icon = ImageView(context)
+
+    // What it stands for, for a press found on it.
+    var shown: ListRow? = null
     private val name = TextView(context)
 
     init {
@@ -68,16 +65,15 @@ class AppRow(context: Context) : LinearLayout(context) {
     fun wear(look: ListLook, rows: AppRowLook, label: String, indent: Boolean = false) {
         dress(look, rows, label)
         orientation = HORIZONTAL
-        gravity = look.gravity or Gravity.CENTER_VERTICAL
+        gravity = Gravity.START or Gravity.CENTER_VERTICAL
         val between = dp(rows.gap) / 2
         setPadding(if (indent) dp(INDENT_DP) else 0, between, 0, between)
         minimumHeight = dp(MIN_HEIGHT_DP) + between * 2
         name.setPaddingRelative(if (rows.icons) dp(NAME_GAP_DP) else 0, 0, 0, 0)
     }
 
-    // One of a letter's tiles, in the middle of its column.
-    fun wearTile(look: ListLook, label: String) {
-        val tile = look.list.tiles
+    // A tile, in the middle of its column.
+    fun wearTile(look: ListLook, tile: AppRowLook, label: String) {
         dress(look, tile, label)
         orientation = VERTICAL
         gravity = Gravity.CENTER
@@ -119,7 +115,7 @@ class LetterRow(context: Context) : AppCompatTextView(context) {
 
     fun wear(look: ListLook, label: String) {
         text = label
-        gravity = look.gravity
+        gravity = Gravity.START
         setTypeface(look.font, Typeface.BOLD)
         setTextColor(look.color(look.list.letters.color))
         shade(look.list.textShadow)

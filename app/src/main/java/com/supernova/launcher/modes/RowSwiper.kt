@@ -2,7 +2,6 @@ package com.supernova.launcher.modes
 
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
-import android.view.View
 import android.view.ViewConfiguration
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.ui.Motion
@@ -15,12 +14,12 @@ import kotlin.math.abs
 class RowSwiper(
     recycler: RecyclerView,
     // What a swipe that way does to the row; null when nothing.
-    private val actionFor: (position: Int, toRight: Boolean) -> (() -> Unit)?
+    private val actionFor: (row: AppRow, toRight: Boolean) -> (() -> Unit)?
 ) : RecyclerView.SimpleOnItemTouchListener() {
 
     private val slop = ViewConfiguration.get(recycler.context).scaledTouchSlop
     private val reach = recycler.dp(REACH_DP).toFloat()
-    private var row: View? = null
+    private var row: AppRow? = null
     private var downX = 0f
     private var downY = 0f
     private var action: (() -> Unit)? = null
@@ -29,7 +28,7 @@ class RowSwiper(
     override fun onInterceptTouchEvent(list: RecyclerView, e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                row = list.findChildViewUnder(e.x, e.y) as? AppRow
+                row = list.itemAt(e.x, e.y) as? AppRow
                 downX = e.x
                 downY = e.y
             }
@@ -44,7 +43,7 @@ class RowSwiper(
         val scrolls = abs(e.y - downY) > slop || list.scrollState != RecyclerView.SCROLL_STATE_IDLE
         if (scrolls) row = null
         val view = row?.takeIf { abs(dx) > slop } ?: return false
-        action = actionFor(list.getChildAdapterPosition(view), dx > 0)
+        action = actionFor(view, dx > 0)
         if (action == null) row = null
         armed = false
         // Taken from here, not from where the finger came down.

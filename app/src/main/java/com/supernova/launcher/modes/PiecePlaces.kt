@@ -8,6 +8,10 @@ class PieceRoom(
     val cols: Int,
     val rows: Int,
     val lettersOnLeft: Boolean = false,
+    // Whether a list laid out the first time gets its dock (ListDock), and
+    // the ids for what goes in it.
+    val dock: Boolean = false,
+    val newId: () -> String = { "" },
     val label: (HomePiece) -> String = { "" }
 )
 

@@ -11,7 +11,7 @@ import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.HomePieceLabels
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LettersLook
-import com.supernova.launcher.modes.ListAlign
+import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -70,16 +70,19 @@ class HomeListPage(
 
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
-        items.choice(R.string.list_align, ListAlign.entries, { of(it).align }, ::label) {
-            items.edit { copy(align = it) }
-        },
         items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) },
         items.choice(
             R.string.label_font, listOf<LabelFont?>(null) + LabelFont.entries,
             { prefs -> of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName) },
             { font -> font?.let { EnumLabels.of(it) } ?: R.string.list_font_labels }
         ) { items.edit { copy(font = it?.name.orEmpty()) } },
-        items.toggle(R.string.label_shadow, { it.textShadow }) { copy(textShadow = it) }
+        items.toggle(R.string.label_shadow, { it.textShadow }) { copy(textShadow = it) },
+        SettingItem.Toggle(
+            R.string.list_dock,
+            get = { of(it).dock },
+            set = viewModel::setListDock,
+            subtitle = R.string.list_dock_summary
+        )
     )
 
     private fun favorites(): List<SettingItem> = listOf(
@@ -91,8 +94,17 @@ class HomeListPage(
                 context.resources.getQuantityString(R.plurals.list_favorites_count, count, count)
             },
             onClick = actions.editFavorites
-        )
-    ) + rows({ it.favoriteRows }) { copy(favoriteRows = it) }
+        ),
+        items.choice(R.string.list_grow, ListGrow.entries, { of(it).grow }, ::label) {
+            items.edit { copy(grow = it) }
+        },
+        items.choice(R.string.list_favorites_layout, listOf(false, true), { of(it).favoriteGrid }, ::layoutLabel) {
+            items.edit { copy(favoriteGrid = it) }
+        },
+        items.number(R.string.grid_cols, COLUMNS, { it.favoriteColumns }) { copy(favoriteColumns = it) }
+            .favoritesAs(grid = true)
+    ) + rows({ it.favoriteRows }) { copy(favoriteRows = it) }.map { it.favoritesAs(grid = false) } +
+        rows({ it.favoriteTiles }) { copy(favoriteTiles = it) }.map { it.favoritesAs(grid = true) }
 
     private fun allApps(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.list_all_apps),
@@ -172,14 +184,19 @@ private fun SettingItem.shownAs(grid: Boolean): SettingItem = hiddenWhen { prefs
         .takeIf { of(prefs).grid != grid }
 }
 
+private fun SettingItem.favoritesAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
+    SettingItem.HiddenBy(R.string.list_favorites_layout, SettingItem.HiddenBy.Needs.OTHER)
+        .takeIf { of(prefs).favoriteGrid != grid }
+}
+
 private fun layoutLabel(grid: Boolean): Int = if (grid) R.string.preview_grid else R.string.style_vertical_list
 
 private fun sideLabel(left: Boolean): Int = if (left) R.string.side_left else R.string.side_right
 
-private fun label(align: ListAlign): Int = when (align) {
-    ListAlign.START -> R.string.list_align_start
-    ListAlign.CENTER -> R.string.list_align_center
-    ListAlign.END -> R.string.list_align_end
+private fun label(grow: ListGrow): Int = when (grow) {
+    ListGrow.TOP -> R.string.tab_bar_top
+    ListGrow.CENTER -> R.string.tab_align_center
+    ListGrow.BOTTOM -> R.string.tab_bar_bottom
 }
 
 private fun label(swipe: RowSwipe): Int = when (swipe) {
@@ -212,6 +229,8 @@ private class HomeListItems(
     fun backgrounds(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.list_panel),
         toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
+        toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
+            .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },

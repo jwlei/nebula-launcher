@@ -19,6 +19,8 @@ class HomeListTest {
     private val apps = listOf(app("Maps"), app("Camera"), app("Mail"), app("Clock"))
     private val rows = ListRows(apps) { it.take(1) }
 
+    private fun favorites(vararg items: ListRow) = listOf<ListRow>(ListRow.Favorites(items.toList()))
+
     @Test
     fun theGridIsTheDefaultAndStoresNothing() {
         assertEquals(LauncherMode.GRID, HomeScreens.mode(LauncherPrefs()))
@@ -57,11 +59,24 @@ class HomeListTest {
         assertTrue(HomeScreens.onHome(prefs(on = false)).dockEnabled)
     }
 
+    // The list has a dock when it is given one, whatever the grid has.
+    @Test
+    fun theListsDockIsItsOwnSwitch() {
+        fun home(dock: Boolean) = HomeScreens.onHome(
+            LauncherPrefs(
+                dockEnabled = !dock,
+                homeScreens = HomeScreens(true, LauncherMode.LIST, HomeList(dock = dock)).encode()
+            )
+        )
+        assertTrue(home(dock = true).dockEnabled)
+        assertFalse(home(dock = false).dockEnabled)
+    }
+
     @Test
     fun everyAppFollowsTheFavoritesUnderItsLetter() {
         val list = HomeList(favorites = listOf(Favorite(app = key("Maps"))))
         val expected = listOf(
-            ListRow.Fav(app("Maps")), ListRow.Gap(above = 1),
+            ListRow.Favorites(listOf(ListRow.Fav(app("Maps")))),
             ListRow.Letter("C"), ListRow.App(app("Camera")), ListRow.App(app("Clock")),
             ListRow.Letter("M"), ListRow.App(app("Mail")), ListRow.App(app("Maps"))
         )
@@ -96,9 +111,9 @@ class HomeListTest {
             favorites = listOf(folder), allApps = false
         )
         val held = listOf(app("Mail"), app("Maps"))
-        assertEquals(listOf<ListRow>(ListRow.Folder(0, "Both", held, open = false)), rows.home(list, null))
+        assertEquals(favorites(ListRow.Folder(0, "Both", held, open = false)), rows.home(list, null))
         assertEquals(
-            listOf(ListRow.Folder(0, "Both", held, open = true), ListRow.Member(held[0]), ListRow.Member(held[1])),
+            favorites(ListRow.Folder(0, "Both", held, open = true), ListRow.Member(held[0]), ListRow.Member(held[1])),
             rows.home(list, openFolder = 0)
         )
     }

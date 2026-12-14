@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.view.MotionEvent
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -17,8 +18,13 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Sheets
 
 // Nebula: the A-Z list's favorites: dragged into order, taken off,
-// put in folders. Every change is kept as it is made.
-class FavoritesSheet(private val activity: Activity, private val viewModel: LauncherViewModel) {
+// put in folders, widgets added and sized. Every change is kept as it is made.
+class FavoritesSheet(
+    private val activity: Activity,
+    private val viewModel: LauncherViewModel,
+    // Picks a widget, on the home screen: only that can host one.
+    private val addWidget: (() -> Unit)? = null
+) {
 
     private val apps = viewModel.visibleApps()
     private var favorites: List<Favorite> =
@@ -37,6 +43,14 @@ class FavoritesSheet(private val activity: Activity, private val viewModel: Laun
         binding.favoritesFolder.setOnClickListener { editFolder(null) }
         showEmpty()
         val sheet = Sheets.open(activity)
+        binding.favoritesWidget.setOnClickListener {
+            if (addWidget == null) {
+                Toast.makeText(activity, R.string.list_widget_where, Toast.LENGTH_LONG).show()
+            } else {
+                sheet.dismiss()
+                addWidget()
+            }
+        }
         sheet.setContentView(binding.root)
         sheet.show()
     }
@@ -84,6 +98,14 @@ class FavoritesSheet(private val activity: Activity, private val viewModel: Laun
         }
     }
 
+    private fun sizeWidget(index: Int) {
+        val widget = favorites.getOrNull(index)?.widget ?: return
+        val inGrid = HomeScreens.list(viewModel.state.value.prefs).favoriteGrid
+        FavoriteWidgetSize.show(activity, widget, inGrid) { sized ->
+            change(favorites.mapIndexed { i, old -> if (i == index) Favorite(widget = sized) else old })
+        }
+    }
+
     private class Holder(val row: ItemFavoriteBinding) : RecyclerView.ViewHolder(row.root)
 
     private inner class Rows : RecyclerView.Adapter<Holder>() {
@@ -97,7 +119,11 @@ class FavoritesSheet(private val activity: Activity, private val viewModel: Laun
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val row = holder.row
             val favorite = favorites[position]
-            if (favorite.isFolder) bindFolder(holder, favorite) else bindApp(row, favorite)
+            when {
+                favorite.widget != null -> bindWidget(holder, favorite.widget)
+                favorite.isFolder -> bindFolder(holder, favorite)
+                else -> bindApp(row, favorite)
+            }
             row.favoriteRemove.contentDescription =
                 activity.getString(R.string.list_favorite_remove, row.favoriteName.text)
             row.favoriteRemove.setOnClickListener { remove(holder.bindingAdapterPosition) }
@@ -107,11 +133,17 @@ class FavoritesSheet(private val activity: Activity, private val viewModel: Laun
             }
         }
 
-        private fun bindFolder(holder: Holder, favorite: Favorite) {
-            holder.row.favoriteIcon.setImageResource(R.drawable.ic_folder)
+        private fun bindWidget(holder: Holder, widget: FavoriteWidget) =
+            bindNamed(holder, R.drawable.ic_menu_widgets, widget.label, ::sizeWidget)
+
+        private fun bindFolder(holder: Holder, favorite: Favorite) =
+            bindNamed(holder, R.drawable.ic_folder, favorite.folder) { editFolder(it) }
+
+        private fun bindNamed(holder: Holder, icon: Int, name: String, onTap: (Int) -> Unit) {
+            holder.row.favoriteIcon.setImageResource(icon)
             holder.row.favoriteIcon.setColorFilter(activity.getColor(R.color.textSecondary))
-            holder.row.favoriteName.text = favorite.folder
-            holder.row.root.setOnClickListener { editFolder(holder.bindingAdapterPosition) }
+            holder.row.favoriteName.text = name
+            holder.row.root.setOnClickListener { onTap(holder.bindingAdapterPosition) }
         }
 
         private fun bindApp(row: ItemFavoriteBinding, favorite: Favorite) {

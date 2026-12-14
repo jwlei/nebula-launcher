@@ -27,13 +27,14 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The rows: the favorites, then every app, on their backgrounds.
 class ListPiece(context: Context) : HomePieceFrame(context) {
 
-    val recycler = RecyclerView(context)
+    val recycler: RecyclerView = FadingList(context)
 
     // A tap on no app.
     var onEmptyTap: () -> Unit = {}
 
-    // Whether the favorites have the list to themselves until it is scrolled.
-    var favoritesFirst: Boolean = false
+    // How much of the list the favorites have to themselves until it is
+    // scrolled: all of it, and less in a preview, to show the apps too.
+    var favoritesShare: Float = 1f
 
     val backgrounds = ListBackgrounds(this, recycler)
     private var look: ListLook? = null
@@ -58,24 +59,18 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         recycler.addOnItemTouchListener(EmptyTaps())
         addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resizeGap() }
+            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resized() }
         }
     }
 
-    // The room left under that many favorites, which are all of one height.
-    private fun gapUnder(favorites: Int): Int {
-        val look = look?.takeIf { favoritesFirst } ?: return 0
-        val row = AppRow(context).apply { wear(look, look.list.favoriteRows, SAMPLE_NAME) }
-        row.measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-        return (recycler.measuredHeight - recycler.paddingTop - favorites * row.measuredHeight).coerceAtLeast(0)
-    }
+    private fun favoritesRoom(): Int = ((recycler.measuredHeight - recycler.paddingTop) * favoritesShare).toInt()
 
     private inner class EmptyTaps : RecyclerView.SimpleOnItemTouchListener() {
         private val taps = android.view.GestureDetector(
             context,
             object : android.view.GestureDetector.SimpleOnGestureListener() {
                 override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (recycler.findChildViewUnder(e.x, e.y) !is AppRow) onEmptyTap()
+                    if (recycler.itemAt(e.x, e.y) == null) onEmptyTap()
                     return false
                 }
             }
@@ -87,16 +82,15 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         }
     }
 
-    fun isEmptyAt(x: Float, y: Float): Boolean =
-        recycler.findChildViewUnder(x - recycler.left, y - recycler.top) !is AppRow
+    fun itemAt(x: Float, y: Float): View? = recycler.itemAt(x - recycler.left, y - recycler.top)
 
-    // The apps have a hold of their own.
-    override fun holdsAt(x: Float, y: Float): Boolean = isEmptyAt(x, y)
+    // The apps and widgets have a hold of their own.
+    override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null
 
     fun wear(look: ListLook) {
         this.look = look
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
-        (recycler.adapter as? HomeListAdapter)?.gapUnder = ::gapUnder
+        (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
         backgrounds.wear(look)
         rest(lower)
     }
@@ -142,8 +136,24 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val LAST_ROW_DP = 40
         const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
-        const val SAMPLE_NAME = "Ag"
     }
+}
+
+// The rows fade out at the list's own edges. A view fades inside its padding,
+// and rows scrolled into that were drawn in full past the fade.
+private class FadingList(context: Context) : RecyclerView(context) {
+    override fun isPaddingOffsetRequired(): Boolean = true
+    override fun getLeftPaddingOffset(): Int = -paddingLeft
+    override fun getTopPaddingOffset(): Int = -paddingTop
+    override fun getRightPaddingOffset(): Int = paddingRight
+    override fun getBottomPaddingOffset(): Int = paddingBottom
+}
+
+// The app or favorite widget there, in the list's own coordinates.
+internal fun RecyclerView.itemAt(x: Float, y: Float): View? = when (val row = findChildViewUnder(x, y)) {
+    is AppRow -> row
+    is FavoritesSection -> row.itemAt(x - row.left, y - row.top)
+    else -> null
 }
 
 // The letters, down the middle of whatever room they are given.

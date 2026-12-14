@@ -32,6 +32,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.modes.FavoriteWidget
+import com.supernova.launcher.modes.FavoriteWidgets
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
@@ -140,6 +142,26 @@ class WidgetController(
         }
     }
 
+    // Nebula: a widget among the A-Z list's favorites. Kept with the
+    // workspace's, so a scroll inside it is its own there too.
+    fun favoriteWidgetView(widgetId: Int): View? =
+        widgetHostViews[widgetId]?.also(::applyWidgetCornerRadius)
+            ?: appWidgetManager.getAppWidgetInfo(widgetId)?.let { info ->
+                createWidgetHostView(widgetId, info)
+            }?.also { hostView ->
+                widgetHostViews[widgetId] = hostView
+                hostView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                    reportCardWidgetSize(widgetId, view as AppWidgetHostView)
+                }
+            }
+
+    // Nebula: one more favorite widget, or missing bound again in its place.
+    fun addFavorite(missing: FavoriteWidget?) {
+        val target = Target.Favorite(missing?.id ?: 0)
+        val info = missing?.let { installedProvider(it.provider) }
+        if (info != null) bind(info, target) else showPickerForCard { bind(it, target) }
+    }
+
     private fun reportCardWidgetSize(widgetId: Int, hostView: AppWidgetHostView) {
         if (hostView.width <= 0 || hostView.height <= 0) return
         val size = SizeF(hostView.width.toFloat(), hostView.height.toFloat())
@@ -162,6 +184,9 @@ class WidgetController(
         data class Card(val cardId: String) : Target
         // A widget restored without a live id, on its placeholder's tap.
         data class Restored(val itemId: String) : Target
+        // Nebula: among the A-Z list's favorites, in the place of the one with
+        // that id (0: a new one).
+        data class Favorite(val replaces: Int) : Target
         // Replace: the widget stands in for the desktop search bar.
         data object SearchBar : Target
     }
@@ -1043,6 +1068,9 @@ class WidgetController(
                 )
             }
             is Target.Restored -> viewModel.setWidgetId(target.itemId, pending.widgetId)
+            is Target.Favorite -> FavoriteWidgets.place(
+                activity, viewModel, pending.widgetId to info, host.currentCellSizePx(), target.replaces
+            )
             is Target.Card -> {
                 viewModel.setCardWidget(
                     target.cardId, pending.widgetId, info.provider?.flattenToString().orEmpty()

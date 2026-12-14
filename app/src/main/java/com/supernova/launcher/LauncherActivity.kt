@@ -364,13 +364,15 @@ class LauncherActivity :
         }
         override fun holdPiece(view: View, item: LauncherItem) = onWidgetLongPress(view, item)
         override fun editFavorites() = showFavorites()
+        override fun widgetView(id: Int): View? = widgets.favoriteWidgetView(id)
+        override fun addWidget(missing: com.supernova.launcher.modes.FavoriteWidget?) = widgets.addFavorite(missing)
         override fun openSearch() = search.open()
         override fun openDrawer() = this@LauncherActivity.openDrawer()
         override fun indexList(width: () -> Int) = drawer.IndexAppList(width)
     }
 
     private fun showFavorites() =
-        com.supernova.launcher.modes.FavoritesSheet(this, viewModel).show()
+        com.supernova.launcher.modes.FavoritesSheet(this, viewModel) { widgets.addFavorite(null) }.show()
 
     // A piece's rows in its menu, beside those every widget has.
     private fun addPieceRows(menu: SupernovaPopupMenu, piece: HomePiece) {
