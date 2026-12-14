@@ -95,11 +95,6 @@ class HomeEditController(
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
 
-    private val tray = WidgetAppTray(binding.editWidgetTray, adapter, binding.editWidgetSearch) {
-        val instant = !Animations.enabled(viewModel.state.value.prefs)
-        behavior.settle(binding.editWidgetSheet, BottomSheetBehavior.STATE_EXPANDED, instant)
-    }
-
     // Edge-to-edge: the widget sheet runs under the navigation bar (enter()
     // paints the bar with the sheet's own surface), so only its list pads out.
     // The overlay's marker takes the status bar inset when edit mode opens.
@@ -285,7 +280,7 @@ class HomeEditController(
         // under it; the window's normal nav color comes back on exit.
         val look = PickerLook.of(activity, prefs)
         val surface = look.page
-        tray.wear(look)
+        adapter.look = look
         (binding.editWidgetSheet.background?.mutate() as? android.graphics.drawable.GradientDrawable)
             ?.setColor(surface)
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
@@ -303,7 +298,6 @@ class HomeEditController(
         lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
-        adapter.only = null
         // Locked, the sheet holds the padlock in place of the widgets, and
         // is only as tall as that.
         lockedPanel.show(prefs.desktopLocked)

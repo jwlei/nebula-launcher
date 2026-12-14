@@ -54,8 +54,8 @@ no tracking and no internet access.
   pick it. They are in the first run and under Theme, and everything they set
   can be changed afterwards.
 - **Pickers that match Settings.** Choosing apps for a folder or a tab, and
-  adding widgets, happens on a sheet in your settings colors: what you have
-  picked stays in a tray at the top, and widgets can be browsed by app icon.
+  adding widgets, happens in your settings colors: apps on a full page, where
+  what you have picked stays in a tray at the top.
 - **General styles.** Panels (dock and drawer), windows and menus (folders,
   popup menu, feed cards, index buttons) and search bars each have a general style in
   Theme, previewed on your wallpaper with a panel under a search bar and a

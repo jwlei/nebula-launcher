@@ -48,17 +48,6 @@ class WidgetPickerAdapter(
             notifyDataSetChanged()
         }
 
-    // Nebula: the tray's app (WidgetAppTray), listed alone and open; null for
-    // all. onApps: the apps, or which of them it is, changed.
-    var only: String? = null
-        set(value) {
-            field = value
-            rebuild()
-            onApps()
-        }
-    var onApps: () -> Unit = {}
-    val apps: List<WidgetPickerGroup> get() = groups
-
     private var groups: List<WidgetPickerGroup> = emptyList()
     private var query: String = ""
     // Packages currently expanded. A single-app picker (the popup "Widgets"
@@ -96,7 +85,7 @@ class WidgetPickerAdapter(
         kept.forEach { (group, loaded) -> contents[group.key] = loaded }
         startExpanded = expandAll
         if (expandAll) list.forEach { expanded.add(it.key) }
-        only = only?.takeIf { key -> list.any { it.key == key } }
+        rebuild()
     }
 
     fun filter(text: String) {
@@ -133,8 +122,8 @@ class WidgetPickerAdapter(
     private fun rebuild() {
         flat.clear()
         val q = query
-        for (group in if (q.isEmpty() && only != null) groups.filter { it.key == only } else groups) {
-            val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded || group.key == only
+        for (group in groups) {
+            val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded
             // Searching looks inside every app, so all of them get loaded.
             if (isExpanded) ensureLoaded(group)
             val loaded = contents[group.key]
@@ -190,11 +179,6 @@ class WidgetPickerAdapter(
     }
 
     private fun toggle(key: String) {
-        if (key == only) {
-            expanded.remove(key)
-            only = null
-            return
-        }
         if (key in expanded) expanded.remove(key) else expanded.add(key)
         rebuild()
     }

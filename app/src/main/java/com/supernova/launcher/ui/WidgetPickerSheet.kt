@@ -70,7 +70,7 @@ object WidgetPickerSheet {
                 onPickShortcut?.invoke(target)
             }
         )
-        dress(binding, look, adapter, dialog.behavior)
+        dress(binding, look, adapter)
         binding.widgetPickerRecycler.layoutManager = LinearLayoutManager(activity)
         binding.widgetPickerRecycler.adapter = adapter
         binding.widgetPickerRecycler.itemAnimator = null
@@ -79,7 +79,6 @@ object WidgetPickerSheet {
         // expanded. The general picker is searchable and starts collapsed.
         val singleApp = filterPackage != null
         binding.widgetSearch.visibility = if (singleApp) View.GONE else View.VISIBLE
-        binding.widgetPickerTray.visibility = binding.widgetSearch.visibility
         binding.widgetSearch.doAfterTextChanged { adapter.filter(it?.toString().orEmpty()) }
         sayNoMatches(activity, binding, adapter)
         // Searching opens the sheet fully, above the keyboard.
@@ -104,7 +103,6 @@ object WidgetPickerSheet {
             if (groups.isEmpty()) {
                 binding.widgetPickerEmpty.visibility = View.VISIBLE
                 binding.widgetSearch.visibility = View.GONE
-                binding.widgetPickerTray.visibility = View.GONE
             }
             adapter.submit(groups, expandAll = singleApp)
         }
@@ -112,19 +110,16 @@ object WidgetPickerSheet {
         dialog.show()
     }
 
-    // Nebula: the settings pages' colours, and the tray of apps.
+    // Nebula: the settings pages' colours.
     private fun dress(
         binding: SheetWidgetPickerBinding,
         look: PickerLook,
-        adapter: WidgetPickerAdapter,
-        behavior: BottomSheetBehavior<*>
+        adapter: WidgetPickerAdapter
     ) {
         binding.widgetPickerTitle.setTextColor(look.ink)
         binding.widgetPickerEmpty.setTextColor(look.muted)
         look.search(binding.widgetSearch)
-        WidgetAppTray(binding.widgetPickerTray, adapter, binding.widgetSearch) {
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        }.wear(look)
+        adapter.look = look
     }
 
     // A search that found nothing says so, in the line an empty picker uses.

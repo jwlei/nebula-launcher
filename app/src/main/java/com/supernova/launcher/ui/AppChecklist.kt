@@ -18,7 +18,7 @@ import com.supernova.launcher.search.AppMatcher
 
 // Every app checklist (Select apps for home, dock and drawer folders, a
 // drawer group's apps and folders, Hidden apps, Badged apps). Nebula: a
-// sheet in the settings pages' colours, with a tray of what is picked over
+// full page in the settings pages' colours, with a tray of what is picked over
 // the search field and the rows, so a pick is in sight wherever the list is
 // and whatever it is cut down to. checked is indexed as apps is.
 class AppChecklist<T>(

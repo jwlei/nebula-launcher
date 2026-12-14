@@ -3,27 +3,23 @@ package com.supernova.launcher.ui
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.databinding.ItemIconTrayBinding
 
-// Nebula: the row of icons at the top of both pickers: the apps picked so
-// far, each with a cross (AppChecklist), or the apps that have widgets, the
-// chosen one tinted (WidgetAppTray).
+// Nebula: the row of icons at the top of an app list (AppChecklist): the
+// apps picked so far, each with a cross that takes it out.
 class IconTray @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : RecyclerView(context, attrs) {
 
     class Item(
         val label: String,
         val icon: () -> Drawable?,
-        val chosen: Boolean = false,
-        // What a screen reader says of one that a tap takes out; null: no cross.
-        val takeOut: String? = null
+        // What a screen reader says of it: a tap takes it out.
+        val takeOut: String
     )
 
     var look: PickerLook? = null
@@ -69,19 +65,14 @@ class IconTray @JvmOverloads constructor(context: Context, attrs: AttributeSet? 
             holder.views.trayIcon.setImageDrawable(item.icon())
             holder.views.trayLabel.text = item.label
             holder.views.trayLabel.setTextColor(colors.ink)
-            holder.views.trayCross.isVisible = item.takeOut != null
             holder.views.trayCross.background = colors.plate(colors.ink, CROSS_RADIUS_DP)
             holder.views.trayCross.imageTintList = ColorStateList.valueOf(colors.page)
-            holder.itemView.background =
-                colors.plate(if (item.chosen) colors.tinted else Color.TRANSPARENT, CHOSEN_RADIUS_DP)
-            holder.itemView.isSelected = item.chosen
-            holder.itemView.contentDescription = item.takeOut ?: item.label
+            holder.itemView.contentDescription = item.takeOut
         }
     }
 
     private companion object {
         const val SIDE_DP = 12
         const val CROSS_RADIUS_DP = 10
-        const val CHOSEN_RADIUS_DP = 16
     }
 }
