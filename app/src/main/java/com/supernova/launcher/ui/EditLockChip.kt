@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui
 
 import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
@@ -23,4 +25,15 @@ object EditLockChip {
     fun show(chip: View, locked: Boolean) {
         chip.isVisible = !locked
     }
+
+    // The row has a chip more than upstream's, New folder too: they share a
+    // narrow screen's width.
+    fun fit(chips: ViewGroup, screenWidth: Int) {
+        val margins = (chips.layoutParams as ViewGroup.MarginLayoutParams).let { it.leftMargin + it.rightMargin }
+        val room = screenWidth - margins - chips.paddingLeft - chips.paddingRight
+        val width = minOf(chips.context.dp(CHIP_DP), room / chips.childCount)
+        chips.children.forEach { it.layoutParams.width = width }
+    }
+
+    private const val CHIP_DP = 104
 }

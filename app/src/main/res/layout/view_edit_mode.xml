@@ -65,7 +65,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="@dimen/space_sm">
+            android:paddingVertical="@dimen/space_sm">
 
             <ImageView
                 android:layout_width="40dp"
@@ -84,6 +84,34 @@
                 android:textSize="@dimen/text_body" />
         </LinearLayout>
 
+        <!-- Nebula: New folder on this page (NewFolder). -->
+        <LinearLayout
+            android:id="@+id/editChipFolder"
+            android:layout_width="104dp"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/space_sm">
+
+            <ImageView
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@null"
+                android:padding="4dp"
+                android:src="@drawable/ic_menu_new_folder"
+                app:tint="@android:color/white" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:text="@string/new_folder_group"
+                android:gravity="center"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_body" />
+        </LinearLayout>
+
         <!-- Nebula: Lock layout (EditLockChip), while the layout is unlocked. -->
         <LinearLayout
             android:id="@+id/editChipLock"
@@ -92,7 +120,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="@dimen/space_sm">
+            android:paddingVertical="@dimen/space_sm">
 
             <ImageView
                 android:layout_width="40dp"
@@ -119,7 +147,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
             android:orientation="vertical"
-            android:padding="@dimen/space_sm">
+            android:paddingVertical="@dimen/space_sm">
 
             <ImageView
                 android:layout_width="40dp"

@@ -2390,6 +2390,9 @@ class DrawerController(
     private fun storedTab(tab: DrawerGroup): DrawerGroup =
         viewModel.drawerTabGroups().firstOrNull { it.id == tab.id } ?: tab
 
+    // Nebula: the group tab showing, null on the main list: where New folder goes.
+    val groupShown: DrawerGroup? get() = (selectedTab as? DrawerGroup)?.let(::storedTab)
+
     private fun submit(replace: Boolean = false) {
         val prefs = viewModel.state.value.prefs
         val tab = selectedTab
@@ -2442,13 +2445,14 @@ class DrawerController(
         }
         // On the main list a folder's apps leave the flat list and live inside
         // it, unless it keeps its apps in the main list too - also while a tab
-        // holds the folder. A tab lists exactly the apps it holds.
+        // holds the folder. Nebula: in a tab, the apps its folders show are in
+        // them, not beside them as well.
         val excluded = if (tab == null) {
             viewModel.drawerFolderGroups()
                 .filter { viewModel.leavesMainList(it) }
                 .flatMapTo(mutableSetOf()) { it.members } - peekedHiddenKeys()
         } else {
-            emptySet()
+            folders.flatMapTo(mutableSetOf()) { it.members.map(viewModel::hiddenKey) }
         }
         val apps = if (excluded.isEmpty()) {
             appsForTab(tab)

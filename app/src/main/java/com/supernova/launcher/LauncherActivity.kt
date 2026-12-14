@@ -534,6 +534,8 @@ class LauncherActivity :
     // item it would put back still has its page to go back to.
     private var undoSnackbar: Snackbar? = null
 
+    private val newFolder by lazy { com.supernova.launcher.ui.NewFolder(this, viewModel) }
+
     private val widgetStacks by lazy {
         com.supernova.launcher.ui.WidgetStackMenu(this, viewModel, widgets, binding.dockBar)
     }
@@ -3837,6 +3839,17 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: a new folder with the app, in the tab it was held in. Not from
+    // search or an open folder, nor for the apps no personal tab shows.
+    private fun addDrawerFolderRow(menu: SupernovaPopupMenu, app: LaunchableApp, inFolder: Boolean) {
+        val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
+        val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
+        if (!inList || elsewhere) return
+        menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+            newFolder.inDrawer(drawer.groupShown, app)
+        }
+    }
+
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
     // added by the drawer menu itself so it keeps its historical position.
     private fun addExtraRows(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
@@ -4034,6 +4047,7 @@ class LauncherActivity :
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
         }
         addDrawerGroupsRow(menu, extras, app)
+        addDrawerFolderRow(menu, app, inFolder = source != null)
         // A hidden app only gets here through search or Show hidden apps,
         // whatever the row setting.
         if (viewModel.isAppHidden(app)) {
@@ -4297,6 +4311,11 @@ class LauncherActivity :
                 ) {
                     menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
                         widgets.showPickerFor(item.packageName)
+                    }
+                }
+                if (item.itemType == ItemType.APP && !locked) {
+                    menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+                        newFolder.around(item)
                     }
                 }
                 if (!locked) addIconSizeRow(menu, item)
@@ -5357,6 +5376,7 @@ class LauncherActivity :
             }
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
         }
+        menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
         addLockedAppsRow(menu, anchor)
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         // Tracked as the item menus are, so back and home close it.
@@ -6092,6 +6112,7 @@ class LauncherActivity :
                 override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
                 override fun setDefaultPage(page: Int) = viewModel.setDefaultPage(page)
                 override fun openWallpapers() = showWallpaperSources()
+                override fun newFolder() = this@LauncherActivity.newFolder.onHome(currentPage())
                 override fun openSettings() {
                     startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java))
                 }

@@ -435,6 +435,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula: a folder in an icon's place, with it and these apps (NewFolders).
+    suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
+        mutate { NewFolders.around(it, itemId, id() to name, others.map { app -> app to id() }) }
+
     suspend fun renameFolder(folderId: String, name: String) {
         mutate { current ->
             current.copy(

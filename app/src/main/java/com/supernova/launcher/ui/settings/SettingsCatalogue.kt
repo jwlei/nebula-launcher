@@ -1306,9 +1306,7 @@ object SettingsCatalogue {
                     R.string.drawer_folders_first,
                     get = { it.drawerFoldersFirst },
                     set = { viewModel.set(Pref.drawerFoldersFirst, it) }
-                ).hiddenWhen {
-                    needsOn(R.string.smart_folders, !it.smartFolders && viewModel.drawerFolderGroups().isEmpty())
-                },
+                ),
                 // Last, as on the other pages: an accordion's rows run to the
                 // next header, and in the middle it held only these two.
                 SettingItem.Accordion(R.string.advanced),

@@ -37,6 +37,7 @@ class HomeEditController(
         fun defaultPage(): Int
         fun setDefaultPage(page: Int)
         fun openWallpapers()
+        fun newFolder()
         fun openSettings()
         fun pickWidget(info: AppWidgetProviderInfo)
         // A widget long-pressed in the sheet; true picks it up for a drag.
@@ -204,7 +205,7 @@ class HomeEditController(
             overlay = inflated
             listOf(
                 inflated.editHomeMarker, inflated.editRemovePage, inflated.editChipWallpapers,
-                inflated.editChipLock, inflated.editChipSettings
+                inflated.editChipFolder, inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
             inflated.editHomeMarker.onTapWhen(::isOpen) {
@@ -226,6 +227,7 @@ class HomeEditController(
                 exit()
                 host.openWallpapers()
             }
+            inflated.editChipFolder.onTapWhen(::isOpen) { leaveFor(host::newFolder) }
             inflated.editChipLock.onTapWhen(::isOpen) { EditLockChip.lock(it, viewModel) }
             inflated.editChipSettings.onTapWhen(::isOpen) {
                 exit()
@@ -247,6 +249,7 @@ class HomeEditController(
         fitSheetHeight()
         behavior.peekHeight = peek
         val chips = ov.editChips
+        EditLockChip.fit(chips, binding.root.width)
         (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(12)
         chips.requestLayout()
         chips.measure(

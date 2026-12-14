@@ -100,6 +100,9 @@ no tracking and no internet access.
 - **Search does more.** Type "timer 5 min", "alarm 7:30", "event Dentist"
   or a web address and it is one tap away, and so are the phone's own
   settings, such as Bluetooth. All of it on the phone, with no internet.
+- **New folder, anywhere.** From an app's menu or a tab's in the drawer, an
+  app's on the home screen, or the home screen's edit view. In the drawer it
+  comes first in its tab. Smart folders can stay off.
 - **Widget stacks.** Up to four widgets in one spot: hold a widget, tap
   Stack another widget, then swipe sideways between them.
 - **Your own font.** A .ttf or .otf file for the labels.

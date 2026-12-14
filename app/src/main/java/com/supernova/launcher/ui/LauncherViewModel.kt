@@ -977,6 +977,9 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
+    fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
+        persist { repository.addFolderAround(itemId, name, others) }
+
     fun renameFolder(folderId: String, name: String) = persist { repository.renameFolder(folderId, name) }
 
     fun sortFolder(folderId: String) = persist { repository.sortFolder(folderId) }
@@ -1743,8 +1746,17 @@ class LauncherViewModel(
         val clean = groupName(name)
         if (clean.isEmpty()) return null
         val group = DrawerGroup(clean, emptySet(), type = type, keepInMain = keepInMain, id = DrawerGroup.newId())
-        viewModelScope.launch { preferences.saveDrawerGroup(group) }
+        if (type == DrawerGroupType.FOLDER) {
+            addDrawerFolder(group, tab = null)
+        } else {
+            viewModelScope.launch { preferences.saveDrawerGroup(group) }
+        }
         return group
+    }
+
+    // Nebula: first among the folders, in the tab with that id (NewFolders).
+    fun addDrawerFolder(folder: DrawerGroup, tab: String?) = persist {
+        preferences.updateDrawerGroups { com.supernova.launcher.data.NewFolders.added(it, folder, tab) }
     }
 
     fun removeGroup(group: DrawerGroup) {
