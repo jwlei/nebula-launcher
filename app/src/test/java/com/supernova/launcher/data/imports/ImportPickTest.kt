@@ -1,0 +1,94 @@
+package com.supernova.launcher.data.imports
+
+import com.supernova.launcher.data.AppOverride
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.TabFolders
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+// Parts of another launcher's backup brought over on their own.
+class ImportPickTest {
+
+    private val phone = LayoutConverter.Phone(installed = { pkg, _ -> pkg != "com.gone" })
+
+    private fun key(pkg: String) = "0/$pkg/$pkg.Main"
+
+    private fun folder(id: Long, title: String, vararg apps: String) =
+        ForeignGroup(id, title, true, id.toInt(), apps = apps.map { ForeignApp(it, "$it.Main") })
+
+    private fun stored(name: String, type: DrawerGroupType, vararg members: String) =
+        DrawerGroup(name, members.toSet(), 0, type, id = "#$name")
+
+    private fun import(here: List<DrawerGroup>, groups: List<ForeignGroup>, vararg folders: Long): List<DrawerGroup> {
+        val base = LauncherPrefs(drawerGroups = here.map { it.encode() }.toSet())
+        val pick = ImportPick(home = false, tabs = false, names = false, folders = folders.toSet())
+        return DrawerImport.applied(base, groups, pick, phone).drawerGroups.mapNotNull(DrawerGroup::decode)
+    }
+
+    @Test
+    fun `only the picked folders come, into the tab of the same name`() {
+        val groups = listOf(
+            ForeignGroup(0, "Main", false, 0, apps = listOf(ForeignApp("com.x", "com.x.Main")), folders = listOf(1, 2)),
+            folder(1, "Media", "com.a", "com.gone"),
+            folder(2, "Other", "com.b")
+        )
+        val after = import(listOf(stored("Main", DrawerGroupType.TAB, key("com.mine"))), groups, 1)
+        val media = after.single { it.type == DrawerGroupType.FOLDER }
+        assertEquals("Media", media.name)
+        assertEquals(setOf(key("com.a")), media.members)
+        // The tab keeps its own apps and gets none of the backup's.
+        assertEquals(setOf(key("com.mine"), TabFolders.keyOf(media.id)), after.single { it.name == "Main" }.members)
+    }
+
+    @Test
+    fun `a folder already here gets the apps it lacks`() {
+        val here = listOf(stored("Emulator", DrawerGroupType.FOLDER, key("com.ps2")))
+        val after = import(here, listOf(folder(1, "emulator", "com.ps2", "com.psp")), 1)
+        assertEquals(setOf(key("com.ps2"), key("com.psp")), after.single().members)
+        assertEquals("#Emulator", after.single().id)
+    }
+
+    @Test
+    fun `a folder that only shares its name is left beside the new one`() {
+        val here = listOf(stored("Home", DrawerGroupType.FOLDER, key("com.bank")))
+        val after = import(here, listOf(folder(1, "Home", "com.lights")), 1)
+        assertEquals(setOf(setOf(key("com.bank")), setOf(key("com.lights"))), after.map { it.members }.toSet())
+    }
+
+    @Test
+    fun `nothing picked changes nothing`() {
+        val here = listOf(stored("Home", DrawerGroupType.FOLDER, key("com.bank")))
+        assertEquals(here, import(here, listOf(folder(1, "Media", "com.a"))))
+    }
+
+    @Test
+    fun `renamed apps are read by their flag, and a name given here stays`() {
+        fun app(pkg: String, label: String, flags: Long) = Row(
+            mapOf("packageName" to pkg, "activityName" to "$pkg.Main", "label" to label, "flags" to flags)
+        )
+        val apps = listOf(
+            app("com.ps2", "PS2", 5), app("com.plain", "Plain", 6), app("com.mail", "Mail", 7), app("com.gone", "X", 5)
+        )
+        val names = AppNames.keyed(AppNames.read(BackupContents(tables = mapOf("draweritem" to apps))), phone)
+        assertEquals(mapOf(key("com.ps2") to "PS2", key("com.mail") to "Mail"), names)
+        val here = mapOf(
+            key("com.ps2") to AppOverride(hideLabel = true), key("com.mail") to AppOverride(customLabel = "Post")
+        )
+        val after = AppNames.applied(here, names)
+        assertEquals(AppOverride(customLabel = "PS2", hideLabel = true), after[key("com.ps2")])
+        assertEquals("Post", after[key("com.mail")]?.customLabel)
+    }
+
+    @Test
+    fun `a folder with no app on this phone is not offered`() {
+        val groups = listOf(folder(1, "Gone", "com.gone"), folder(2, "Media", "com.a", "com.a", "com.gone"))
+        val layout = ForeignLayout(emptyList(), ForeignGrid(), groups = groups)
+        val offer = ImportOffer.of(layout, phone)
+        assertEquals(listOf("Media"), offer.folders.map { it.title })
+        assertEquals(1, offer.folders.single().apps)
+        assertTrue(!offer.home && offer.tabs == 0)
+    }
+}

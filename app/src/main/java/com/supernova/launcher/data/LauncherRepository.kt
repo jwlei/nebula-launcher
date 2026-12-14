@@ -1035,20 +1035,32 @@ class LauncherRepository(private val context: Context) {
         val droppedMissingApps: Int,
         val widgetsNeedingRebind: Int,
         // Another launcher's items Supernova has no place for.
-        val leftOut: Int = 0
+        val leftOut: Int = 0,
+        // Nebula: the parts of another launcher's backup besides its home
+        // screen, and whether that came too.
+        val home: Boolean = true,
+        val tabs: Int = 0,
+        val folders: Int = 0,
+        val names: Int = 0
     ) {
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
         // confirmed, the first says what it will restore.
         fun summary(res: Resources, preview: Boolean = false): String {
             val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
-            return listOf(
+            val counts = listOf(
                 total to restored,
                 R.plurals.backup_dropped_apps to droppedMissingApps,
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
-            ).filter { (text, count) -> text == total || count > 0 }
-                .joinToString(" ") { (text, count) -> res.getQuantityString(text, count, count) }
+            ).filter { (text, count) -> if (text == total) home else count > 0 }
+                .map { (text, count) -> res.getQuantityString(text, count, count) }
+            val parts = listOf(
+                R.string.import_count_tabs to tabs,
+                R.string.import_count_folders to folders,
+                R.string.import_count_names to names
+            ).filter { (_, count) -> count > 0 }.map { (text, count) -> res.getString(text, count) }
+            return (counts + parts).joinToString(" ")
         }
     }
 
@@ -1097,13 +1109,39 @@ class LauncherRepository(private val context: Context) {
     // and widgets where they were, the grids sized to hold them. Everything
     // else stays Supernova's: the other settings, per-app looks, feed cards.
     internal suspend fun importLayout(
-        layout: com.supernova.launcher.data.imports.ForeignLayout,
+        picked: com.supernova.launcher.data.imports.PickedLayout,
         currentPrefs: LauncherPrefs,
         phone: com.supernova.launcher.data.imports.LayoutConverter.Phone,
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean,
         preview: Boolean = false
     ): ImportResult {
-        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone)
+        val layout = picked.layout
+        val pick = picked.pick
+        val current = modelFlow.first()
+        val names = if (pick.names) {
+            com.supernova.launcher.data.imports.AppNames.keyed(layout.names, phone)
+        } else {
+            emptyMap()
+        }
+        val named = current.copy(
+            appOverrides = com.supernova.launcher.data.imports.AppNames.applied(current.appOverrides, names)
+        )
+        val brought = ImportResult(
+            0, 0, 0,
+            home = pick.home,
+            tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
+            folders = pick.folders.size,
+            names = names.keys.count { current.appOverrides[it]?.customLabel == null }
+        )
+        // Nebula: without its home screen, this one stays exactly as it is,
+        // so none of restore's clearing out either.
+        if (!pick.home) {
+            val prefs = com.supernova.launcher.data.imports.DrawerImport
+                .applied(currentPrefs, layout.groups, pick, phone)
+            if (!preview) applyRestore(named, prefs, snapshotFirst = true)
+            return brought
+        }
+        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone, pick)
         if (converted.items.isEmpty()) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
@@ -1111,15 +1149,18 @@ class LauncherRepository(private val context: Context) {
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = LauncherModes.switched(
-                modelFlow.first(), LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
+                named, LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
             ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),
             prefs = HomeScreens.withMode(converted.prefs, LauncherMode.GRID)
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
-        return restored.copy(
-            droppedMissingApps = restored.droppedMissingApps + converted.missing, leftOut = converted.skipped
+        return brought.copy(
+            restored = restored.restored,
+            droppedMissingApps = restored.droppedMissingApps + converted.missing,
+            widgetsNeedingRebind = restored.widgetsNeedingRebind,
+            leftOut = converted.skipped
         )
     }
 
