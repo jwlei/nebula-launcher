@@ -675,6 +675,9 @@ class SettingsActivity : AppCompatActivity() {
             importBackup = backup::pickImportFile,
             shareBackup = ::shareBackup,
             resetToDefaults = ::confirmResetToDefaults,
+            resetColors = ::confirmResetColors,
+            openPresets = ::showPresets,
+            editFavorites = { com.supernova.launcher.modes.FavoritesSheet(this, viewModel).show() },
             quickStart = {
                 // Re-run mode: the wizard skips its gate writes and just
                 // finishes back here.
@@ -1004,6 +1007,7 @@ class SettingsActivity : AppCompatActivity() {
     // and the page above each: where back goes from one opened from outside.
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
+        R.string.home_list to R.string.labs,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
@@ -2452,6 +2456,36 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.reset_hidden_labels)
             .setMessage(R.string.reset_hidden_labels_confirm)
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun showPresets() {
+        val prefs = viewModel.state.value.prefs
+        com.supernova.launcher.ui.settings.PresetSheet(this, prefs, AccentTheme.settingsColor(this, prefs)) { preset ->
+            lifecycleScope.launch {
+                val done = if (viewModel.applyPreset(preset)) {
+                    getString(R.string.preset_applied, getString(preset.label))
+                } else {
+                    getString(R.string.preset_failed)
+                }
+                Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
+            }
+        }.show()
+    }
+
+    // Nebula: the snapshot is the way back: Settings starts again for a new
+    // accent, which would take an Undo bar with it.
+    private fun confirmResetColors() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.reset_colors)
+            .setMessage(R.string.reset_colors_message)
+            .setPositiveButton(R.string.reset) { _, _ ->
+                lifecycleScope.launch {
+                    val done = if (viewModel.resetColors()) R.string.reset_colors_done else R.string.reset_colors_failed
+                    Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
+                }
+            }
             .setNegativeButton(R.string.cancel, null)
             .show()
     }

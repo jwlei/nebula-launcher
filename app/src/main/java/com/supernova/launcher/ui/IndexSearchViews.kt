@@ -20,6 +20,8 @@ import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.inMode
 
 // The pieces Search by index (IndexSearchPanel) is built from: rows of
 // letter tiles (their style, shape and size from the settings), and the header's text and buttons, in the drawer's
@@ -143,7 +145,7 @@ internal class IndexSearchViews(
                 // A colour someone picked stays as picked.
                 val picked = !MaterialOverrides.worn(
                     StyleConfig.decode(prefs.styleConfig), SurfaceId.INDEX_TILE
-                ).surface.isDefault
+                ).inMode(ThemedColors.isNight(context)).surface.isDefault
                 val fill = if (picked) {
                     plate.surface
                 } else {

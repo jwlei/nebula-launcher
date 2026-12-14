@@ -232,6 +232,7 @@ object Styles {
                 SurfaceId.INDEX to index,
                 // Nebula: a menu's plate, as Windows and menus are coloured.
                 SurfaceId.INDEX_TILE to plate(SurfaceId.INDEX_TILE, themeSurface, themeText, accent),
+                SurfaceId.LETTERS to plate(SurfaceId.LETTERS, themeSurface, themeText, accent),
                 SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
                 SurfaceId.DOCK to resolved(
                     SurfaceId.DOCK, (0xFF shl 24) or DOCK_BASE_RGB, onWallpaper, prefs.dockBgOpacity

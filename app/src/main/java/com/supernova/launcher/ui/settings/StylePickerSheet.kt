@@ -22,7 +22,10 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceAlpha
 import com.supernova.launcher.ui.theme.SurfaceShapes
+import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ToneRamp
+import com.supernova.launcher.ui.theme.editedIn
+import com.supernova.launcher.ui.theme.inMode
 
 // Per-surface style editor: Surface/Text/Accent color slots, each picked in
 // the colour picker (ColorPickerPanel), plus the surface's opacity. Nebula:
@@ -76,13 +79,18 @@ object StylePickerSheet {
         val density = context.resources.displayMetrics.density
 
         var config = StyleConfig.decode(prefs.styleConfig)
-        var style = group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
+        // Nebula: the colours are the mode's the sheet is open in (ModeColors).
+        val night = ThemedColors.isNight(context)
+        val openedWhole = group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
+        var style = openedWhole.inMode(night)
         var slot = Slot.SURFACE
 
         // The edited style put back: the surface's own, or the general one.
         // With Material You on, the colours picked go over it.
-        fun stored(into: StyleConfig): StyleConfig =
-            group?.let { into.withGeneral(it, style) } ?: MaterialOverrides.withEdited(into, surfaceId, style)
+        fun stored(into: StyleConfig): StyleConfig {
+            val whole = openedWhole.editedIn(night, style)
+            return group?.let { into.withGeneral(it, whole) } ?: MaterialOverrides.withEdited(into, surfaceId, whole)
+        }
 
         // A general style keeps its opacity in the style, as most surfaces do.
         val ownPref = group == null && SurfaceOpacity.handles(surfaceId)
@@ -100,7 +108,11 @@ object StylePickerSheet {
             else -> SurfaceOpacity.percent(context, prefs, surfaceId)
         }
 
-        binding.styleTitle.setText(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId))
+        binding.styleTitle.text = context.getString(
+            R.string.style_title_in_mode,
+            context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),
+            context.getString(if (night) R.string.theme_dark else R.string.theme_light)
+        )
 
         // Nebula (E3): what the sheet opened on, for Revert, which shows
         // once the colours or the opacity have moved from it.

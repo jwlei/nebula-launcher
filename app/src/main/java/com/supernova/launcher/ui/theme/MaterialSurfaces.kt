@@ -43,20 +43,20 @@ object MaterialSurfaces {
     // them.
     fun drawn(config: StyleConfig, prefs: LauncherPrefs, night: Boolean): Map<SurfaceId, SurfaceStyle> =
         SurfaceId.entries.associateWith { id ->
-            val style = MaterialOverrides.worn(config, id)
+            val style = MaterialOverrides.worn(config, id).inMode(night)
             // Search by index is no kind's own: it dresses as the drawer it
             // follows.
             val group = SurfaceGroup.of(id.follows ?: id)
             when {
-                id == SurfaceId.SETTINGS -> settingsStyle(config, prefs)
+                id == SurfaceId.SETTINGS -> settingsStyle(config, prefs, night)
                 !config.material || group == null -> style
                 else -> dress(style, group, night, style.alpha ?: pageAlpha(id, config, prefs))
             }
         }
 
     // The Settings style, none while Settings is in Material You.
-    fun settingsStyle(config: StyleConfig, prefs: LauncherPrefs): SurfaceStyle =
-        if (inSettings(prefs)) SurfaceStyle() else config.styleFor(SurfaceId.SETTINGS)
+    fun settingsStyle(config: StyleConfig, prefs: LauncherPrefs, night: Boolean): SurfaceStyle =
+        if (inSettings(prefs)) SurfaceStyle() else config.styleFor(SurfaceId.SETTINGS).inMode(night)
 
     // The opacity of a surface whose style sets none: its page's, and for
     // Search by index the drawer's as drawn.

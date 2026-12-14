@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -21,7 +22,7 @@ internal object SystemColour {
     fun isOffered(sdk: Int = Build.VERSION.SDK_INT): Boolean = sdk >= Build.VERSION_CODES.S
 
     fun isChosen(prefs: LauncherPrefs, offered: Boolean = isOffered()): Boolean =
-        offered && prefs.paletteSource == PaletteSourceMode.SYSTEM && MaterialSurfaces.on(prefs)
+        offered && prefs.paletteSource == PaletteSourceMode.SYSTEM && (MaterialSurfaces.on(prefs) || wearsPreset(prefs))
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.paletteSource, PaletteSourceMode.SYSTEM),
@@ -47,7 +48,11 @@ internal object SystemColour {
     // and writing it back would undo another change to it in the same edit.
     fun material(prefs: LauncherPrefs, on: Boolean): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig)
-        if (styles.material == on) return emptyList()
-        return listOf(PrefWrite(Pref.styleConfig, styles.copy(material = on).encode()))
+        // A preset says itself whether the palette is on its surfaces: the
+        // colour picked after it is its accent.
+        val next = if (wearsPreset(prefs)) ColorPresets.recolored(styles) else styles.copy(material = on)
+        return if (next == styles) emptyList() else listOf(PrefWrite(Pref.styleConfig, next.encode()))
     }
+
+    private fun wearsPreset(prefs: LauncherPrefs): Boolean = ColorPresets.of(prefs)?.look != null
 }

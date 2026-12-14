@@ -31,9 +31,10 @@ object MaterialOverrides {
         return config.with(id, tinted(style, config.styleFor(id))).copy(over = over)
     }
 
-    // Whether the surface wears a colour of its own over Material You.
-    fun has(config: StyleConfig, id: SurfaceId): Boolean =
-        applies(config, id) && !picked(config, id).isEmpty()
+    // Whether the surface wears a colour of its own over Material You, in
+    // this mode (ModeColors).
+    fun has(config: StyleConfig, id: SurfaceId, night: Boolean): Boolean =
+        applies(config, id) && !picked(config, id).inMode(night).isEmpty()
 
     // A folder icon's colour, as picked: over Material You while that is on.
     // Empty is none.
@@ -62,7 +63,8 @@ object MaterialOverrides {
     // style with the colours of another, and nothing else of it.
     private fun tinted(style: SurfaceStyle, colors: SurfaceStyle): SurfaceStyle = style.copy(
         surface = colors.surface, text = colors.text, accent = colors.accent,
-        textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor
+        textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor,
+        night = colors.night
     )
 
     private val BLANK = SurfaceStyle()

@@ -35,6 +35,10 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // own, so its owner hears of it here (the keyboard goes).
     internal var onDragStart: () -> Unit = {}
 
+    // The A-Z list's letters (LettersPiece), which have no list to
+    // move: the letter a finger reaches, and how far down it is.
+    internal var onLetter: ((String, Float) -> Unit)? = null
+
     // A duration under the launcher's animation settings; 0 and nothing
     // animates.
     internal var animationMs: (Long) -> Long = { it }
@@ -59,11 +63,21 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // with the list at its top.
     var cropped = false
 
+    // How far in from the edge the letters' centre line runs.
+    var edgeDp = EDGE_DP
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidate()
+        }
+
     private val density = resources.displayMetrics.density
     // The strip along the edge that takes a touch, and the letters' centre
     // line in from the edge.
-    private val stripWidth = STRIP_DP * density
-    private val edgeInset = EDGE_DP * density
+    private val stripWidth: Float get() = (edgeDp + STRIP_DP - EDGE_DP) * density
+    internal val strip: ClosedFloatingPointRange<Float>
+        get() = if (onLeft) 0f..stripWidth else (width - stripWidth)..width.toFloat()
+    private val edgeInset: Float get() = edgeDp * density
     // How far out over the list the letter under the finger rides.
     private val waveShift = WAVE_SHIFT_DP * density
     private val maxTextSize = TEXT_SP * resources.displayMetrics.scaledDensity
@@ -133,6 +147,15 @@ class AlphabetScrollerView @JvmOverloads constructor(
         invalidate()
     }
 
+    // The letter that stands out, for an owner with no list here (onLetter);
+    // null for none.
+    internal var marked: String?
+        get() = letters.getOrNull(current)
+        set(value) {
+            current = letters.indexOf(value)
+            invalidate()
+        }
+
     // The letter of the list's top row stands out.
     private fun followList() {
         val manager = list?.layoutManager as? LinearLayoutManager ?: return
@@ -145,7 +168,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
     }
 
     // The column: a share of the screen's height, centred on the track.
-    private val column: FloatArray
+    internal val column: FloatArray
         get() = AlphabetMath.column(
             paddingTop.toFloat(), (height - paddingBottom).toFloat(),
             resources.displayMetrics.heightPixels.toFloat(), look.heightFraction
@@ -203,8 +226,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
 
     // A touch off the column's strip goes through to the list.
     private fun startTouch(event: MotionEvent): Boolean {
-        val onStrip = if (onLeft) event.x <= stripWidth else event.x >= width - stripWidth
-        if (!onStrip || letters.isEmpty() || sectionList.isEmpty()) return false
+        if (event.x !in strip || letters.isEmpty() || sectionList.isEmpty()) return false
         touching = true
         // Neither the drawer sheet nor the tab swipe gets this drag.
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -224,6 +246,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         touched = index
         if (look.haptics) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
         val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return
+        onLetter?.invoke(section.label, y)
         list?.jumpToRowOf(section.position)
     }
 

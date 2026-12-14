@@ -128,6 +128,12 @@ object SettingsCatalogue {
         // exit-and-relaunch process restart.
         val shareBackup: () -> Unit = {},
         val resetToDefaults: () -> Unit = {},
+        // Nebula: every colour back to Nebula's own (ColorReset), asked first.
+        val resetColors: () -> Unit = {},
+        // Nebula: the A-Z list's favorites (FavoritesSheet).
+        val editFavorites: () -> Unit = {},
+        // Nebula: the presets' gallery (PresetSheet).
+        val openPresets: () -> Unit = {},
         val quickStart: () -> Unit = {},
         val restartLauncher: () -> Unit = {},
         // About > Crash log: share the crash handler's log, or clear it.
@@ -494,9 +500,14 @@ object SettingsCatalogue {
             )
         }
         val fitHint = IconFitHint(context)
+        val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
+            rows.color(title, current, default = default, onPick = onPick)
+        }
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(context, viewModel, actions),
+        // Nebula: the A-Z list, opened from Labs.
+        listPage.section(),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -1473,6 +1484,15 @@ object SettingsCatalogue {
                 SearchRows.drawerBar(viewModel),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
                 drawerBarPlacement(R.string.search_bar_placement).waitsOnDrawerField(),
+                // Nebula: Search by index's button beside the bar, in place
+                // of beside the tabs.
+                rows.choice(
+                    R.string.index_button_side, DrawerIndexButton.entries,
+                    { SearchBarPrefs.drawerBar(it).indexButton },
+                    { if (it == DrawerIndexButton.OFF) R.string.index_button_by_tabs else EnumLabels.of(it) }
+                ) { side -> rows.editDrawerBar { it.copy(indexButton = side) } }
+                    .blockedWhen { R.string.index_button_off.takeUnless { _ -> DrawerSearchRow.hasIndex(it) } }
+                    .waitsOnDrawerField(),
                 SearchRows.web(viewModel),
                 SettingItem.Toggle(
                     R.string.drawer_search_global,
@@ -1524,14 +1544,23 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
                 SearchRows.index(viewModel),
-                // The end of the drawer it is at, with the search bar if that
-                // is there too, and its side of the row.
-                drawerBarPlacement(R.string.index_row_placement).waitsOnIndex(),
+                // Its side of the tab bar, unless the search bar has it.
                 rows.choice(
                     R.string.index_button_side, INDEX_SIDES,
                     { it.drawerIndexButton.side },
-                    { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.drawerIndexButton, it) }.waitsOnIndex(),
+                    {
+                        if (it == DrawerIndexButton.START) {
+                            R.string.index_button_tabs_start
+                        } else {
+                            R.string.index_button_tabs_end
+                        }
+                    }
+                ) { viewModel.set(Pref.drawerIndexButton, it) }
+                    .blockedWhen {
+                        R.string.index_button_in_bar.takeIf { _ ->
+                            DrawerSearchRow.besideField(it) != DrawerIndexButton.OFF
+                        }
+                    }.waitsOnIndex(),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
@@ -2431,7 +2460,8 @@ object SettingsCatalogue {
         // Labs: switches for unusual setups and icon theme makers.
         SettingsSection(
             R.string.labs,
-            listOf(
+            listPage.labs() + listOf(
+                SettingItem.Header(R.string.labs_tools),
                 SettingItem.Toggle(
                     R.string.labs_show_component,
                     get = { it.labsShowComponent },
@@ -2526,11 +2556,17 @@ object SettingsCatalogue {
         return SettingsSection(
             R.string.style_tab,
             // A grouped page: the general samples on the wallpaper (a tap on
-            // one opens its kind's style), light or dark, the launcher's
+            // one opens its kind's style), the presets, light or dark, the launcher's
             // colours, which the cards under them start from, a card per
             // kind of surface, then the home screen and Settings.
             listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) +
-                mode + launcher + cards.general() + cards.others()
+                PresetRow.row(context, actions.openPresets) + mode + launcher + cards.general() + cards.others() +
+                SettingItem.Row(
+                    R.string.reset_colors,
+                    subtitle = { context.getString(R.string.reset_colors_summary) },
+                    onClick = actions.resetColors,
+                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, warn = true)
+                ).describedBy(R.string.reset_colors_summary).leadingCard()
         )
     }
 
@@ -2682,8 +2718,7 @@ private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch?, Int> =
     com.supernova.launcher.ui.DrawerPullSearch.INDEX to R.string.action_index_search
 )
 
-// Nebula: the Search by index button's sides (OFF is from before it moved
-// into the search row).
+// Nebula: the Search by index button's sides of the tab bar.
 private val INDEX_SIDES = listOf(DrawerIndexButton.START, DrawerIndexButton.END)
 
 // Nebula: the letter column's own rows, there only with that style.

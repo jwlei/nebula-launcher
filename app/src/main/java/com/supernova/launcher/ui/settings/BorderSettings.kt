@@ -14,6 +14,9 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.editedIn
+import com.supernova.launcher.ui.theme.inMode
 
 // Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
 // switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
@@ -133,11 +136,16 @@ object BorderSettings {
         row: ColorRow
     ): SettingItem {
         val (surface, group) = target
+        val night = ThemedColors.isNight(context)
         return row.build(
             R.string.surface_border_color,
-            { styleOf(it, surface, group).borderColor.orEmpty() },
+            { styleOf(it, surface, group).inMode(night).borderColor.orEmpty() },
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
-        ) { hex -> edit(viewModel, surface, group) { it.copy(borderColor = hex.ifEmpty { null }) } }
+        ) { hex ->
+            edit(viewModel, surface, group) {
+                it.editedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
+            }
+        }
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
             // A surface's own wins over Material You (MaterialOverrides).
             .blockedWhen { prefs ->

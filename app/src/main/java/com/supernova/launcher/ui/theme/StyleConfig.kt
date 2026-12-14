@@ -14,12 +14,14 @@ import kotlinx.serialization.json.Json
 // had its own and still does until it is styled.
 // follows: the surface this one is drawn as until it has a style of its own,
 // in place of a kind's general one (SurfaceGroup). INDEX is the drawer while
-// Search by index shows in it, INDEX_TILE its letter buttons.
+// Search by index shows in it, INDEX_TILE its letter buttons. LETTERS is the
+// A-Z list's column of letters and its search button.
 // blurInStyle: the blur is in SurfaceStyle.blur, the surface having no pref.
 enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = false) {
     DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS,
     INDEX(follows = DRAWER, blurInStyle = true),
-    INDEX_TILE(blurInStyle = true)
+    INDEX_TILE(blurInStyle = true),
+    LETTERS(blurInStyle = true)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
@@ -69,13 +71,15 @@ data class SurfaceStyle(
     // Nebula: a general style's blur, in tenths of a dp, null for the
     // surface's own (BackdropStrength). A surface keeps its blur in a pref,
     // but for those with SurfaceId.blurInStyle.
-    val blur: Int? = null
+    val blur: Int? = null,
+    // Nebula: the colours by night, null for the same as by day (ModeColors).
+    val night: ModeColors? = null
 ) {
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
             alpha == null && cornerRadii == null && minContrast == null &&
             borderWidth == null && borderColor == null && borderSides == null && borderType == null &&
-            textAlpha == null && accentAlpha == null && blur == null
+            textAlpha == null && accentAlpha == null && blur == null && night == null
 }
 
 // The whole per-surface style document, persisted as one JSON pref

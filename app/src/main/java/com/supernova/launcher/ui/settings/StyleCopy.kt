@@ -14,6 +14,8 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.inMode
 
 // Nebula: Copy from in the colour sheet: another surface's colours, opacity
 // and blur, as it is drawn now, put on the one being edited. A copy, not a
@@ -36,7 +38,8 @@ object StyleCopy {
 
     private val SOURCES = SurfaceGroup.entries.map { Source(it.sample, it) } + listOf(
         SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS,
-        SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX, SurfaceId.INDEX_TILE
+        SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX, SurfaceId.INDEX_TILE,
+        SurfaceId.LETTERS
     ).map { Source(it) }
 
     // Not the home screen, a tint over the wallpaper, nor Settings, which
@@ -61,8 +64,9 @@ object StyleCopy {
         val config = StyleConfig.decode(prefs.styleConfig)
             .let { if (source.group != null) it.withOwn(source.surface, false) else it }
         val shown = prefs.copy(styleConfig = config.encode())
+        val worn = MaterialOverrides.worn(config, source.surface).inMode(ThemedColors.isNight(context))
         return Look(
-            colors(MaterialOverrides.worn(config, source.surface), Styles.resolve(context, shown).of(source.surface)),
+            colors(worn, Styles.resolve(context, shown).of(source.surface)),
             SurfaceOpacity.percent(context, shown, source.surface),
             source.group?.let { BackdropStrength.of(shown, it) } ?: BackdropStrength.of(shown, source.surface)
         )

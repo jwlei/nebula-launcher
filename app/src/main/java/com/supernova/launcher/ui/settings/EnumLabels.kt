@@ -413,6 +413,7 @@ object EnumLabels {
         SurfaceId.CARDS -> R.string.style_cards
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
+        SurfaceId.LETTERS -> R.string.list_letters
     }
 
     @StringRes

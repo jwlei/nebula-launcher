@@ -1,6 +1,11 @@
 package com.supernova.launcher
 
 import android.annotation.SuppressLint
+import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.ui.theme.AccentTheme
 import android.app.WallpaperManager
 import android.appwidget.AppWidgetProviderInfo
@@ -155,7 +160,7 @@ class LauncherActivity :
     com.supernova.launcher.ui.VoiceSearch.Host {
 
     private lateinit var binding: ActivityLauncherBinding
-    private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
+    private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph, home = true) }
 
     override lateinit var workspaceAdapter: WorkspacePagerAdapter
     private lateinit var drawer: DrawerController
@@ -229,7 +234,7 @@ class LauncherActivity :
                 // Nebula: in the drawer, in place of its list.
                 override fun showIndexSearch() {
                     this@LauncherActivity.openDrawer()
-                    drawer.showIndexSearch()
+                    if (drawer.isVisible) drawer.showIndexSearch()
                 }
                 override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
                 override fun launchShortcut(packageName: String, shortcutId: String, userSerial: Long) =
@@ -343,6 +348,54 @@ class LauncherActivity :
                 }
             }
         )
+    }
+
+    // Nebula: the list, the index and what goes with them, in the launcher
+    // modes that have them.
+    private val homePieces by lazy {
+        com.supernova.launcher.modes.HomePieces(this, viewModel, itemIcons, homePiecesHost)
+    }
+
+    private val homePiecesHost = object : com.supernova.launcher.modes.HomePieces.Host {
+        override fun launch(app: LaunchableApp, from: View) = launchApp(app, from)
+        override fun holdApp(view: View, app: LaunchableApp) = longPressNewApp(view, app)
+        override fun openMenu(view: View, app: LaunchableApp) {
+            drag.activeItemPopup = showDrawerItemMenu(view, app).also { it.makeModal() }
+        }
+        override fun holdPiece(view: View, item: LauncherItem) = onWidgetLongPress(view, item)
+        override fun editFavorites() = showFavorites()
+        override fun openSearch() = search.open()
+        override fun openDrawer() = this@LauncherActivity.openDrawer()
+        override fun indexList(width: () -> Int) = drawer.IndexAppList(width)
+    }
+
+    private fun showFavorites() =
+        com.supernova.launcher.modes.FavoritesSheet(this, viewModel).show()
+
+    // A piece's rows in its menu, beside those every widget has.
+    private fun addPieceRows(menu: SupernovaPopupMenu, piece: HomePiece) {
+        if (piece == HomePiece.LIST) {
+            menu.addRow(getString(R.string.list_favorites_edit), R.drawable.ic_menu_edit) { showFavorites() }
+        }
+        val page = if (piece == HomePiece.INDEX) R.string.action_index_search else R.string.home_list
+        menu.addRow(getString(R.string.settings), R.drawable.ic_menu_settings) {
+            startActivity(
+                Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, page)
+            )
+        }
+    }
+
+    // The launcher mode last asked of the layout, until the layout has it.
+    private var modeAsked: LauncherMode? = null
+
+    // Nebula: a mode changed other than in its setting (a restored backup, a
+    // reset) has its layout brought in here. True while it is on its way.
+    private fun awaitsMode(state: LauncherUiState): Boolean {
+        val mode = HomeScreens.mode(state.prefs)
+        val waits = mode != LauncherModes.modeOf(state.model) && mode != modeAsked
+        if (waits) lifecycleScope.launch { viewModel.showMode() }
+        modeAsked = mode.takeIf { it != LauncherModes.modeOf(state.model) }
+        return waits
     }
 
     private val launchStartMs = SystemClock.elapsedRealtime()
@@ -809,7 +862,7 @@ class LauncherActivity :
                 // A query typed in the drawer goes first: the full list
                 // comes back, and the next Back closes the drawer.
                 ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.back()) drawer.hide()
-                else -> Unit
+                else -> homePieces.back()
             }
         }
 
@@ -967,6 +1020,7 @@ class LauncherActivity :
     // listener's "$userHash/$packageName" keys, which is also how withBadge
     // looks a count up.
     private fun applyBadgeChanges(changed: Set<String>) {
+        homePieces.refreshIcons()
         val prefs = viewModel.state.value.prefs
 
         fun carries(item: LauncherItem): Boolean {
@@ -1215,6 +1269,7 @@ class LauncherActivity :
         // the lifted icon comes back.
         launchPrelude.clear()
         if (::drag.isInitialized) drag.cancel()
+        homePieces.back(animate = false)
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
         runCatching { unregisterReceiver(dateChangeReceiver) }
@@ -1308,10 +1363,7 @@ class LauncherActivity :
                 // Takeover moment: cancel the views underneath so the pager
                 // and icons drop the gesture, then drive the pane instead.
                 FeedController.TouchResult.TAKE_OVER -> {
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    super.dispatchTouchEvent(cancel)
-                    cancel.recycle()
+                    cancelUnderneath(ev)
                     return true
                 }
                 FeedController.TouchResult.PASS -> Unit
@@ -1351,9 +1403,22 @@ class LauncherActivity :
             gestureDetector.moveSwipeDownAllowed = !inOneHandedZone(ev)
         }
         gestureDetector.onTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) claimForPieces(ev)
         if (gestureDetector.takeSwipedMidStream()) return takeStreamForSwipe(ev)
         return trackDockSwipe(ev) || super.dispatchTouchEvent(ev)
     }
+
+    private fun cancelUnderneath(ev: MotionEvent) {
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        super.dispatchTouchEvent(cancel)
+        cancel.recycle()
+    }
+
+    // Nebula: a press on a launcher mode's piece keeps the swipes it has a
+    // use for from the home gestures: a list its scrolling, as far as it goes.
+    private fun claimForPieces(ev: MotionEvent) =
+        homePieces.claims(ev.rawX, ev.rawY).let { gestureDetector.suppressSwipe(it.up, it.down, it.sideways) }
 
     // The drawer pull's stream, from the move that started it to the lift.
     private fun continueDrawerPull(ev: MotionEvent): Boolean {
@@ -1561,13 +1626,16 @@ class LauncherActivity :
         return ev.y >= binding.root.height - zone
     }
 
+    // A press in the system's own gesture strip (gesture navigation's home
+    // swipe) is the system's: the pull it started was cancelled a moment
+    // later, and the sheet closing again swallowed the Home press that
+    // followed. Nebula: nor on the A-Z list, which scrolls there.
+    private fun pullTakenAt(ev: MotionEvent): Boolean =
+        inGestureStrip(ev) || homePieces.replacesDrawer || homePieces.claims(ev.rawX, ev.rawY).up
+
     private fun drawerPullAllowed(ev: MotionEvent): Boolean {
         if (!::drawer.isInitialized || (drawer.isVisible && !drawer.isClosing)) return false
-        // A press in the system's own gesture strip (gesture navigation's
-        // home swipe) is the system's: the pull it started was cancelled a
-        // moment later, and the sheet closing again swallowed the Home press
-        // that followed.
-        if (inGestureStrip(ev)) return false
+        if (pullTakenAt(ev)) return false
         if (::feed.isInitialized && feed.isOpen) return false
         if (::search.isInitialized && search.isOpen) return false
         if (::editMode.isInitialized && editMode.isOpen) return false
@@ -1597,11 +1665,15 @@ class LauncherActivity :
         if (prefs.infiniteScroll && workspaceAdapter.realPageCount > 1) return false
         if (workspaceAdapter.realPage(binding.workspacePager.currentItem) != 0) return false
         if (drag.isArmed || drag.activeItemPopup != null) return false
-        if (desktopPreviews.isShowing) return false
+        if (homeCoveredAt(x, y)) return false
         if (::editMode.isInitialized && editMode.isOpen) return false
         val dockTop = if (binding.dockBar.visibility == View.VISIBLE) binding.dockBar.top else binding.root.height
         return y >= binding.workspacePager.top && y < dockTop && x >= 0f
     }
+
+    // Nebula: under the desktop previews, or a list's row that has a swipe.
+    private fun homeCoveredAt(x: Float, y: Float): Boolean =
+        desktopPreviews.isShowing || homePieces.claims(x, y).sideways
 
     private fun onDockTouchDown(ev: MotionEvent) {
         val prefs = viewModel.state.value.prefs
@@ -2197,6 +2269,7 @@ class LauncherActivity :
                     // The stateIn placeholder would paint an empty workspace
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
+                    if (awaitsMode(state)) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
                     if (AccentTheme.accentKey(state.prefs) != appliedAccent) {
@@ -2246,6 +2319,7 @@ class LauncherActivity :
                         runCatching { reportFullyDrawn() }
                     }
                     drawer.onState(state)
+                    homePieces.onState(state)
                     // Search lists what the apps, the hidden set, app edits
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an
@@ -2793,13 +2867,24 @@ class LauncherActivity :
         applyDockChrome(viewModel.state.value.prefs)
     }
 
+    // Nebula: a launcher mode has its own search, or room for a widget.
+    private fun barPlacementOf(
+        prefs: LauncherPrefs,
+        bar: com.supernova.launcher.ui.DesktopSearchBarConfig
+    ): SearchBarPlacement =
+        if (HomeScreens.mode(prefs) == LauncherMode.GRID) {
+            SearchBarPlacement.fromName(bar.placement)
+        } else {
+            SearchBarPlacement.NONE
+        }
+
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
             prefs.dockEnabled, prefs.dockBgStyle, prefs.dockBgOpacity, prefs.dockBgRadius,
             prefs.dockBgPill, prefs.dockMargin,
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
-            prefs.searchBarConfig, prefs.searchBarWidgetId,
+            prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             prefs.dockPaddingH, prefs.dockPaddingV,
             prefs.dockBgBehindNav, prefs.dockBgPadding,
             // What a landscape dock's width is worked out from.
@@ -2823,7 +2908,7 @@ class LauncherActivity :
         // when the dock is off. TOP is pinned under the status bar whatever
         // the dock does. WIDGET is a later phase and renders nothing.
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val slot = when (SearchBarPlacement.fromName(barConfig.placement)) {
+        val slot = when (barPlacementOf(prefs, barConfig)) {
             SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
             SearchBarPlacement.DOCK_ABOVE -> if (prefs.dockEnabled) BarSlot.ABOVE_DOCK else null
             SearchBarPlacement.DOCK_BELOW -> if (prefs.dockEnabled) BarSlot.BELOW_DOCK else null
@@ -3080,6 +3165,8 @@ class LauncherActivity :
     }
 
     private fun openDrawer(forSearch: Boolean = false) {
+        // Nebula: the A-Z list has every app itself.
+        if (!forSearch && homePieces.showAllApps()) return
         animateWallpaperZoom(1f)
         drawer.open(forSearch, instant = drawerOpensInstantly)
     }
@@ -3202,6 +3289,7 @@ class LauncherActivity :
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
+        if (homePieces.back(animate)) closed = true
         reopenDockIfAutoClosed()
         if (::feed.isInitialized && feed.isOpen) {
             feed.close()
@@ -3875,6 +3963,16 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: with the A-Z list, on or off its favorites.
+    private fun addFavoriteRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
+        if (homePieces.mode != LauncherMode.LIST || app.privateSpace) return
+        val favorite = com.supernova.launcher.modes.FavoriteStore.holds(viewModel, app)
+        menu.addRow(
+            getString(if (favorite) R.string.list_favorite_drop else R.string.list_favorite_add),
+            if (favorite) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_add
+        ) { com.supernova.launcher.modes.FavoriteStore.toggle(viewModel, app) }
+    }
+
     private fun showDrawerItemMenu(
         anchor: View,
         app: LaunchableApp,
@@ -3891,6 +3989,7 @@ class LauncherActivity :
         // drag/tap gestures, so they leave the menu. Extra rows stay opt-in.
         // Nothing of a private space app goes home (longPressNewApp).
         val homeClosed = desktopLocked || app.privateSpace
+        addFavoriteRow(menu, app)
         if (!homeClosed) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -4146,9 +4245,10 @@ class LauncherActivity :
                         removeItemWithUndo(item)
                     }
                 }
+                item.homePiece?.let { addPieceRows(menu, it) }
                 // The widget menu has the provider's App info, locked or not,
                 // as an app's menu does.
-                item.widgetProvider?.let(ComponentName::unflattenFromString)?.let { provider ->
+                widgetAppOf(item)?.let { provider ->
                     menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         // The provider names the package and, through the
                         // user, the profile its details open in.
@@ -4224,6 +4324,9 @@ class LauncherActivity :
         menu.show(anchor, menuTouchX)
         return menu
     }
+
+    private fun widgetAppOf(item: LauncherItem): ComponentName? =
+        item.widgetProvider?.takeIf { item.homePiece == null }?.let(ComponentName::unflattenFromString)
 
     // Large icon / Normal icon, for an icon or folder on the desktop: a large
     // one takes 2x2 cells and draws its icon twice the size. A grid too
@@ -5499,7 +5602,8 @@ class LauncherActivity :
 
     override fun viewForItem(item: LauncherItem): View {
         if (item.itemType == ItemType.WIDGET) {
-            return widgets.buildWidgetView(item).also { itemMoves.attachWidget(it, item.id) }
+            val view = homePieces.viewFor(item) ?: widgets.buildWidgetView(item)
+            return view.also { itemMoves.attachWidget(it, item.id) }
         }
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))

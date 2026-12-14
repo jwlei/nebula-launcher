@@ -89,24 +89,25 @@ enum class DrawerTabAlign {
     object Names : SettingEnumSerializer<DrawerTabAlign>("DrawerTabAlign", entries, START)
 }
 
-// Nebula: which side of the drawer's search row the Search by index button
-// sits on (it shows while drawerSearchShow has it). OFF is from before the
-// button moved there out of the tab bar, and reads as END.
+// Nebula: which side of the drawer's tab bar the Search by index button sits
+// on (it shows while drawerSearchShow has it); OFF, never set, reads as END.
+// In the search bar's config, the side of that, OFF for not beside it
+// (DrawerSearchRow).
 @kotlinx.serialization.Serializable(with = DrawerIndexButton.Names::class)
 enum class DrawerIndexButton {
     OFF,
     START,
     END;
 
-    // The side it takes in the row: OFF, from before, is the end.
+    // The side it takes beside the tabs.
     val side: DrawerIndexButton get() = if (this == START) START else END
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
 }
 
-// Nebula: what the drawer's search row holds: the search field, the
-// Search by index button, or both.
+// Nebula: which the drawer has: the search field, the Search by index
+// button, or both (DrawerSearchRow).
 @kotlinx.serialization.Serializable(with = DrawerSearchShow.Names::class)
 enum class DrawerSearchShow(val field: Boolean, val index: Boolean) {
     BAR(field = true, index = false),

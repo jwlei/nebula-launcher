@@ -27,8 +27,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // Nebula: the Theme page's preview. One rounded box, as wide as the cards
 // under it, filled with the wallpaper (WallpaperBox), and each kind's
 // general style on a sample standing on it, drawn as if its sample surface
-// followed it, placed as the launcher places them: a search bar across the
-// top, a window or menu over the middle and a panel along the foot. Each is
+// followed it, lying as they do in the launcher: the panel is the open
+// drawer, with a search bar across its top and a window or menu over it, so
+// a see-through one shows what it is really read on. Each is
 // named by its kind, its text in the style's text colour and a dot in its
 // accent, and a tap on one opens its kind's style (onSample).
 internal class ThemeSamples(
@@ -63,17 +64,20 @@ internal class ThemeSamples(
             marginStart = reach - stage.paddingStart
             marginEnd = reach - stage.paddingEnd
         }
+        // The panel first: the others lie on it.
+        addView(
+            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP, Gravity.BOTTOM),
+            FrameLayout.LayoutParams(MATCH, MATCH)
+        )
+        val inset = dp(INSET_DP)
         addView(
             sample(SurfaceGroup.BARS, BAR_RADIUS_DP),
-            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP)
+            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP).apply { setMargins(inset, inset, inset, 0) }
         )
         addView(
             sample(SurfaceGroup.WINDOWS, MENU_RADIUS_DP),
-            FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.CENTER)
-        )
-        addView(
-            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP),
-            FrameLayout.LayoutParams(MATCH, dp(PANEL_HEIGHT_DP), Gravity.BOTTOM)
+            FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+                .apply { topMargin = dp(MENU_TOP_DP) }
         )
     }
 
@@ -122,8 +126,7 @@ internal class ThemeSamples(
     }
 
     // vertical: where in the plate its name and dot sit.
-    private fun sample(group: SurfaceGroup, radiusDp: Int): View {
-        val vertical = Gravity.CENTER_VERTICAL
+    private fun sample(group: SurfaceGroup, radiusDp: Int, vertical: Int = Gravity.CENTER_VERTICAL): View {
         val label = TextView(context).apply {
             setText(EnumLabels.of(group))
             textSize = LABEL_SP
@@ -156,6 +159,8 @@ internal class ThemeSamples(
 
     private companion object {
         const val PAD_DP = 16
+        // The bar's, inside the panel.
+        const val INSET_DP = 12
         const val BOX_HEIGHT_DP = 248
         // As the cards' corners (SettingsGroupDecoration).
         const val BOX_RADIUS_DP = 20
@@ -165,8 +170,8 @@ internal class ThemeSamples(
         const val BAR_RADIUS_DP = 22
         const val MENU_HEIGHT_DP = 60
         const val MENU_WIDTH_DP = 210
+        const val MENU_TOP_DP = 84
         const val MENU_RADIUS_DP = 16
-        const val PANEL_HEIGHT_DP = 64
         const val PANEL_RADIUS_DP = 24
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255

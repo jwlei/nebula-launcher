@@ -47,6 +47,8 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.ColorPreset
+import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
 import com.supernova.launcher.ui.WindowBlur
@@ -384,7 +386,8 @@ class OnboardingActivity : AppCompatActivity() {
         val options = when (step) {
             STEP_LOOK -> OnboardingChoices.Look.offered(blurs).map { it.writes(base, profile, night) }
             STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
-            STEP_FINISH -> OnboardingChoices.Finish.offered(blurs).map { it.writes(base, night) }
+            STEP_PRESET -> ColorPreset.entries.map { ColorPresets.writes(base, it) }
+            STEP_FINISH -> PresetStep.finishes(base, blurs).map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
         prefetchJob = lifecycleScope.launch(Dispatchers.Default) {
@@ -465,6 +468,7 @@ class OnboardingActivity : AppCompatActivity() {
         options.removeAllViews()
         val content: View = when (step) {
             STEP_LOOK -> buildLooks()
+            STEP_PRESET -> buildPresets()
             STEP_COLOR -> buildColors()
             STEP_SHAPE -> buildShapes()
             STEP_FINISH -> buildFinishes()
@@ -539,6 +543,13 @@ class OnboardingActivity : AppCompatActivity() {
             choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default, finishes))
         }
         return tiles.grid(LOOK_COLUMNS, views + shuffle)
+    }
+
+    // Preset -------------------------------------------------------------
+
+    private fun buildPresets(): View {
+        setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
+        return PresetStep.build(this, tiles, prefs) { choose(ColorPresets.writes(prefs, it)) }
     }
 
     // Colour -------------------------------------------------------------
@@ -639,7 +650,7 @@ class OnboardingActivity : AppCompatActivity() {
         val shape = prefs.iconShape
         val accent = AccentTheme.color(this, prefs)
         val wallpaper = wallpaperColors ?: (Color.GRAY to Color.DKGRAY)
-        val views = OnboardingChoices.Finish.offered(blurs).map { finish ->
+        val views = PresetStep.finishes(prefs, blurs).map { finish ->
             val content = FinishSampleView.tileContent(FinishSampleView(this, finish, shape, wallpaper, accent))
             val isChosen = { prefs: LauncherPrefs -> OnboardingChoices.Finish.of(prefs) == finish }
             val label = "${getString(finish.labelRes)}. ${getString(finish.aboutRes)}"
@@ -799,18 +810,19 @@ class OnboardingActivity : AppCompatActivity() {
 
         private const val STEP_WELCOME = 0
         private const val STEP_LOOK = 1
-        private const val STEP_COLOR = 2
-        private const val STEP_SHAPE = 3
-        private const val STEP_FINISH = 4
-        private const val STEP_DENSITY = 5
-        private const val STEP_NAMES = 6
-        private const val STEP_DONE = 7
-        private const val CHOICE_STEPS = 6
+        private const val STEP_PRESET = 2
+        private const val STEP_COLOR = 3
+        private const val STEP_SHAPE = 4
+        private const val STEP_FINISH = 5
+        private const val STEP_DENSITY = 6
+        private const val STEP_NAMES = 7
+        private const val STEP_DONE = 8
+        private const val CHOICE_STEPS = 7
 
         // The steps that look closely at the icons in the dock.
         // Nebula: the names step too, over the page's last rows: with the
         // whole screen in view a lettering was too small to tell.
-        private val CLOSE_STEPS = setOf(STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
+        private val CLOSE_STEPS = setOf(STEP_PRESET, STEP_COLOR, STEP_SHAPE, STEP_FINISH, STEP_NAMES)
 
         private const val CAMERA_MS = 450L
         private const val PENDING_MS = 2000L

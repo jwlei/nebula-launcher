@@ -8,12 +8,15 @@ import kotlin.math.abs
 // brighter or darker than its surroundings and shorter than most of the bar
 // takes the colour beside it (an opening and a closing, as image editors call
 // them). A bar the phone paints solid hides the wallpaper, and takes the part
-// next to it, mirrored. Pure, on ARGB ints, for a plain unit test.
+// next to it, mirrored. A gesture handle is GestureHandle's. Pure, on ARGB ints, for a plain unit test.
 object BarFill {
 
-    data class Bars(val left: Int = 0, val top: Int = 0, val right: Int = 0, val bottom: Int = 0) {
+    // handle: the bottom one holds a gesture handle, not buttons.
+    data class Bars(
+        val left: Int = 0, val top: Int = 0, val right: Int = 0, val bottom: Int = 0, val handle: Boolean = false
+    ) {
         // The bars in a picture shrunk this many times, whole pixels.
-        fun shrunk(by: Int) = Bars(up(left, by), up(top, by), up(right, by), up(bottom, by))
+        fun shrunk(by: Int) = Bars(up(left, by), up(top, by), up(right, by), up(bottom, by), handle)
 
         private fun up(size: Int, by: Int) = (size + by - 1) / by
     }
@@ -34,10 +37,11 @@ object BarFill {
         if (bars.top + bars.bottom >= height || bars.left + bars.right >= width) return
         listOf(
             Strip(0, 1, width, width, bars.top, height - bars.bottom),
-            Strip((height - 1) * width, 1, -width, width, bars.bottom, height - bars.top),
+            Strip((height - 1) * width, 1, -width, width, if (bars.handle) 0 else bars.bottom, height - bars.top),
             Strip(0, width, 1, height, bars.left, width - bars.right),
             Strip(width - 1, width, -1, height, bars.right, width - bars.left)
         ).filter { it.thickness > 0 }.forEach { paint(pixels, it) }
+        if (bars.handle) GestureHandle.erase(pixels, width, bars.bottom)
     }
 
     private fun paint(pixels: IntArray, strip: Strip) {

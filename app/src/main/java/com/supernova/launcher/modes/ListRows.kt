@@ -1,0 +1,55 @@
+package com.supernova.launcher.modes
+
+import com.supernova.launcher.data.LabelOrder
+import com.supernova.launcher.data.LaunchableApp
+
+// One row of the A-Z list.
+sealed interface ListRow {
+    data class Fav(val app: LaunchableApp) : ListRow
+
+    // index: its place among the stored favorites.
+    data class Folder(val index: Int, val name: String, val apps: List<LaunchableApp>, val open: Boolean) : ListRow
+
+    // An app in the open folder.
+    data class Member(val app: LaunchableApp) : ListRow
+    data class Letter(val label: String) : ListRow
+    data class App(val app: LaunchableApp) : ListRow
+}
+
+// Which rows the list shows, apart from the views. letterOf: the letter a
+// name is under (LabelSections, which needs the phone's own alphabet data).
+class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
+
+    // By name whatever the drawer's order: the letters need it.
+    val apps: List<LaunchableApp> = LabelOrder.sorted(apps) { it.label }
+    private val byLetter: Map<String, List<LaunchableApp>> = this.apps.groupBy { letterOf(it.label) }
+
+    val letters: List<String> get() = byLetter.keys.toList()
+
+    // openFolder: the index of the favorite whose apps show under it.
+    fun home(list: HomeList, openFolder: Int?): List<ListRow> = buildList {
+        list.favorites.orEmpty().forEachIndexed { index, favorite ->
+            addAll(favoriteRows(index, favorite, open = index == openFolder))
+        }
+        if (list.allApps) byLetter.keys.forEach { addAll(letterRows(it, list.headers)) }
+    }
+
+    private fun favoriteRows(index: Int, favorite: Favorite, open: Boolean): List<ListRow> {
+        if (!favorite.isFolder) return AppKeys.resolve(listOf(favorite.app), apps).map(ListRow::Fav)
+        val held = AppKeys.resolve(favorite.apps, apps)
+        val folder = ListRow.Folder(index, favorite.folder, held, open)
+        return when {
+            held.isEmpty() -> emptyList()
+            open -> listOf(folder) + held.map(ListRow::Member)
+            else -> listOf(folder)
+        }
+    }
+
+    // One letter's apps alone, as a finger on the letters shows them.
+    fun letter(label: String): List<ListRow> = letterRows(label, header = true)
+
+    private fun letterRows(label: String, header: Boolean): List<ListRow> {
+        val held = byLetter[label] ?: return emptyList()
+        return listOfNotNull(ListRow.Letter(label).takeIf { header }) + held.map(ListRow::App)
+    }
+}

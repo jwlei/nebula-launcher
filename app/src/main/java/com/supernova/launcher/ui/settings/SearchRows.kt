@@ -24,8 +24,8 @@ object SearchRows {
     fun shown(get: (LauncherPrefs) -> Boolean, set: (Boolean) -> Unit) =
         SettingItem.Toggle(R.string.search_bar_shown, get = get, set = set)
 
-    // The drawer's search bar, and Search by index's button beside it or on
-    // its own: each its own switch (DrawerSearchRow).
+    // The drawer's search bar, and Search by index's button beside it or
+    // the tabs: each its own switch (DrawerSearchRow).
     fun drawerBar(viewModel: LauncherViewModel) = shown(DrawerSearchRow::hasField) { on ->
         viewModel.save(DrawerSearchRow.withField(viewModel.state.value.prefs, on))
     }

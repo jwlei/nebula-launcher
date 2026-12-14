@@ -3,7 +3,9 @@
 A customizable Android home screen. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova) by
 [tanujnotes](https://github.com/tanujnotes). It follows Supernova's updates
-and adds changes of its own.
+and adds changes of its own, with a focus on a better user experience: fewer
+steps to the app you want, settings that show what they do before you pick
+them, and a home screen that looks and works the way you like.
 
 Nebula is its own app (`com.jwlei.nebula`), so you can install it beside
 the official Supernova and both keep working. Like Supernova, it has no ads,
@@ -18,10 +20,15 @@ no tracking and no internet access.
   Search shortcut, and a "Nebula actions" picker makes home-screen shortcuts
   for each action. Opened from another app, the drawer actions come up
   straight in the drawer.
+- **Launcher modes (beta).** Other home screens to try, turned on in Settings,
+  Labs. *A–Z list* shows your favorites, then every app; slide down the letters
+  to see only that letter's apps. *Search by index* keeps the letter tiles on the
+  lower half of the home screen. Each mode has its own layout: move and resize
+  its pieces on the grid and add your own widgets around them. Your standard
+  home screen is kept for when you switch back.
 - **Search by index.** A tile for each first letter your apps start with,
   in the app drawer; on a gesture, the home button, a home-screen action
-  icon, a button in the drawer's search row (beside the bar or in its
-  place), pulling past the end of the drawer, or the long press on
+  icon, a button beside the drawer's tabs or its search bar, pulling past the end of the drawer, or the long press on
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
   columns and rows for a panel that keeps one height. The panel and its
   buttons can each have their own colors and blur.
@@ -38,6 +45,10 @@ no tracking and no internet access.
   live preview on your wallpaper; the Theme tab holds the palette, light or
   dark and the accent, and leads to each surface. Pin a page's preview to
   keep it in view while you scroll.
+- **Color presets.** Ten finished looks, from pure black and solid Material to
+  haze, glass and high contrast, each shown on a wallpaper before you
+  pick it. They are in the first run and under Theme, and everything they set
+  can be changed afterwards.
 - **General styles.** Panels (dock and drawer), windows and menus (folders,
   popup menu, feed cards, index buttons) and search bars each have a general style in
   Theme, previewed on your wallpaper with a panel under a search bar and a
@@ -89,7 +100,7 @@ no tracking and no internet access.
 - **Folder padding and margins**: the gap between icons, down to below 0,
   and how far the card's edge sits from them; and Nebula's own icon.
 
-See [CHANGELOG.md](CHANGELOG.md) for every release.
+See [CHANGELOG.md](CHANGELOG.md) for what each public release brings.
 
 Everything else comes from Supernova: see its
 [README](https://github.com/tanujnotes/Supernova#readme) for the features.

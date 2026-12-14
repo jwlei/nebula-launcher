@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemedColors
 
 // The rows for a surface's colours on its own page: (Nebula) whether it has
 // a style of its own or follows its kind's general one, and its Colors row.
@@ -34,7 +35,7 @@ object SurfaceRows {
                     context.getString(R.string.surface_own_needed, context.getString(ownTitle(surface)))
                 // The home screen's tint is no kind's, and keeps its colour.
                 MaterialSurfaces.on(prefs) && surface != SurfaceId.HOME ->
-                    context.getString(materialNote(prefs, surface))
+                    context.getString(materialNote(prefs, surface, ThemedColors.isNight(context)))
                 else -> null
             }
         }
@@ -42,8 +43,8 @@ object SurfaceRows {
 
     // Whose colours it has while Material You is on.
     @StringRes
-    private fun materialNote(prefs: LauncherPrefs, surface: SurfaceId): Int =
-        if (MaterialOverrides.has(StyleConfig.decode(prefs.styleConfig), surface)) {
+    private fun materialNote(prefs: LauncherPrefs, surface: SurfaceId, night: Boolean): Int =
+        if (MaterialOverrides.has(StyleConfig.decode(prefs.styleConfig), surface, night)) {
             R.string.material_colors_yours
         } else {
             R.string.material_colors_row

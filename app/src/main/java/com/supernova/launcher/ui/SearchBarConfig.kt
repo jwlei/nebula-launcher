@@ -121,7 +121,10 @@ data class DrawerSearchBarConfig(
     // Frost and Tint. It takes the place of the filled box and the outline.
     val glass: String = "OFF",
     val glassFrost: Int = 0,
-    val glassTint: String = ""
+    val glassTint: String = "",
+    // Nebula: the side of the field the Search by index button sits on
+    // (DrawerIndexButton), or OFF for beside the tabs (DrawerSearchRow).
+    val indexButton: DrawerIndexButton = DrawerIndexButton.OFF
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 

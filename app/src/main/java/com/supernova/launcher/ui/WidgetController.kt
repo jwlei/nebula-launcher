@@ -32,6 +32,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -787,7 +788,7 @@ class WidgetController(
     // refused bind stays refused.
     fun rebindRestoredWidgets(model: LauncherModel) {
         model.items
-            .filter { it.itemType == ItemType.WIDGET && it.appWidgetId == null }
+            .filter { it.itemType == ItemType.WIDGET && it.appWidgetId == null && it.homePiece == null }
             .forEach { item ->
                 rebindSilently(item.id, item.widgetProvider, item.userSerial) { viewModel.setWidgetId(item.id, it) }
             }

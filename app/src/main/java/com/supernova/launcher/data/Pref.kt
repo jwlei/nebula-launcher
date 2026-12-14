@@ -355,6 +355,8 @@ object Pref {
     val paletteSource = choice("palette_source", PaletteSourceMode.entries)
     val paletteSeed = text("palette_seed")
     val styleConfig = text("style_config")
+    // Nebula: modes/HomeScreens.
+    val homeScreens = text("home_screens")
     val widgetCornerRadius = int("widget_corner_radius", 0..WIDGET_RADIUS_MAX)
     val showScrims = bool("show_scrims")
     val wallpaperZoom = bool("wallpaper_zoom")

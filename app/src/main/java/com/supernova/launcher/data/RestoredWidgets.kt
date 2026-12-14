@@ -1,5 +1,8 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.homePiece
+
 // A backup's widget ids mean something only on the install that wrote it, and
 // then only while they are still bound: any other is cleared, so it can't show
 // someone else's widget. The provider stays, for WidgetController to bind a
@@ -8,7 +11,9 @@ internal object RestoredWidgets {
 
     // What the import's message counts: widgets and widget cards with no id.
     fun needingRebind(model: LauncherModel): Int =
-        model.items.count { it.itemType == ItemType.WIDGET && it.appWidgetId == null } +
+        LauncherModes.itemsOf(model).count {
+            it.itemType == ItemType.WIDGET && it.appWidgetId == null && it.homePiece == null
+        } +
             model.feedCards.count { it.widgetProvider != null && it.appWidgetId == null }
 
     // Android's own restore (WidgetHostRestore) re-bound every widget under a

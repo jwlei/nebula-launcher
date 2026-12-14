@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Theme page's presets (PresetSheet). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_md">
+
+        <include layout="@layout/sheet_handle" />
+
+        <TextView
+            style="@style/SheetTitle"
+            android:text="@string/presets" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_ml"
+            android:paddingBottom="@dimen/space_sm"
+            android:text="@string/presets_about"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary" />
+
+        <TextView
+            android:id="@+id/presetsBlurNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_ml"
+            android:paddingBottom="@dimen/space_sm"
+            android:text="@string/presets_blur_note"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_secondary" />
+
+        <LinearLayout
+            android:id="@+id/presetsGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_ms" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

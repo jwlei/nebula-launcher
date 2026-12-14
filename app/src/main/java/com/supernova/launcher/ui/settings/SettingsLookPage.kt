@@ -6,6 +6,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.inMode
 
 // Nebula: everything that colours Settings itself, on one page under its
 // preview, opened from the Theme page. Its colours are greyed while the
@@ -33,6 +35,7 @@ object SettingsLookPage {
         R.string.settings_look,
         subtitle = { prefs ->
             val own = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SETTINGS)
+                .inMode(ThemedColors.isNight(context))
             context.getString(
                 when {
                     MaterialSurfaces.inSettings(prefs) || own.isEmpty() -> SettingsColorsRow.label(prefs.settingsColors)

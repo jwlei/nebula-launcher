@@ -53,6 +53,10 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private lateinit var drawerButton: View
 
     val isShowing: Boolean get() = root?.visibility == View.VISIBLE
+    val isOnTiles: Boolean get() = shownKey == null
+
+    // What scrolls in it, once it has been built.
+    val scroller: View? get() = if (isShowing) scroll else null
 
     fun show() {
         groups = AppIndex.group(host.apps()) { it.label }

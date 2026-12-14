@@ -1,0 +1,126 @@
+package com.supernova.launcher.modes
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.runLogged
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+// Nebula: the launcher mode, and the settings of the A-Z list, as one JSON
+// pref (Pref.homeScreens): LauncherPrefs has no room for a field each. Where
+// a mode's pieces lie is in the layout (LauncherModes).
+@Serializable
+data class HomeScreens(
+    // Labs' switch for every mode but the grid: off, the grid shows,
+    // whatever mode was chosen.
+    val experimental: Boolean = false,
+    val mode: LauncherMode = LauncherMode.GRID,
+    val list: HomeList = HomeList()
+) {
+    fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
+
+    companion object {
+        private val EMPTY = HomeScreens()
+        private val json = Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
+
+        // The last one read: every state and every settings row asks.
+        @Volatile
+        private var last: Pair<String, HomeScreens> = "" to EMPTY
+
+        fun decode(raw: String): HomeScreens {
+            last.let { (key, screens) -> if (key == raw) return screens }
+            val screens = if (raw.isBlank()) {
+                EMPTY
+            } else {
+                runLogged("read home screen settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(EMPTY)
+            }
+            last = raw to screens
+            return screens
+        }
+
+        fun of(prefs: LauncherPrefs): HomeScreens = decode(prefs.homeScreens)
+
+        fun mode(prefs: LauncherPrefs): LauncherMode =
+            of(prefs).let { if (it.experimental) it.mode else LauncherMode.GRID }
+
+        fun withMode(prefs: LauncherPrefs, mode: LauncherMode): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).copy(mode = mode).encode())
+
+        // The settings as the home screen draws them: a mode's pieces stand
+        // in for the dock.
+        fun onHome(prefs: LauncherPrefs): LauncherPrefs =
+            if (mode(prefs) == LauncherMode.GRID) prefs else prefs.copy(dockEnabled = false)
+
+        fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
+
+        // prefs with the list changed: what a settings row writes and, while
+        // its bar is dragged, previews.
+        fun withList(prefs: LauncherPrefs, change: HomeList.() -> HomeList): LauncherPrefs {
+            val screens = of(prefs)
+            return prefs.copy(homeScreens = screens.copy(list = screens.list.change()).encode())
+        }
+    }
+}
+
+// The A-Z list. Sizes are in dp, text in sp, a
+// colour is "#AARRGGBB" or "" for the wallpaper's own.
+@Serializable
+data class HomeList(
+    // Null until the list is first turned on, which fills it (Favorites.seed).
+    val favorites: List<Favorite>? = null,
+    val align: ListAlign = ListAlign.START,
+    val marginSide: Int = 12,
+    // LabelFont name; "" for the labels' own.
+    val font: String = "",
+    val textShadow: Boolean = true,
+    val favoriteRows: AppRowLook = AppRowLook(iconSize = 44, textSize = 20, gap = 14),
+    // Every app under the favorites, as a scroll down.
+    val allApps: Boolean = true,
+    val appRows: AppRowLook = AppRowLook(),
+    // A letter over each one's apps.
+    val headers: Boolean = true,
+    val letters: LettersLook = LettersLook(),
+    val swipeRight: RowSwipe = RowSwipe.MENU,
+    val swipeLeft: RowSwipe = RowSwipe.NONE
+)
+
+enum class ListAlign { START, CENTER, END }
+
+// What swiping an app's row sideways does.
+enum class RowSwipe { NONE, MENU, FAVORITE, APP_INFO, HIDE }
+
+@Serializable
+data class AppRowLook(
+    val icons: Boolean = true,
+    val iconSize: Int = 40,
+    val names: Boolean = true,
+    val textSize: Int = 17,
+    val color: String = "",
+    // Between one row and the next.
+    val gap: Int = 10
+) {
+    // A row always shows something to tap.
+    val showsNames: Boolean get() = names || !icons
+}
+
+@Serializable
+data class LettersLook(
+    val color: String = "",
+    // A plate behind them, coloured as the LETTERS surface.
+    val plate: Boolean = false,
+    val autoHide: Boolean = false,
+    val haptic: Boolean = true,
+    val bubble: Boolean = false
+)
+
+// An app (its key, AppKeys), or a folder of them by its name.
+@Serializable
+data class Favorite(
+    val app: String = "",
+    val folder: String = "",
+    val apps: List<String> = emptyList()
+) {
+    val isFolder: Boolean get() = app.isEmpty()
+}

@@ -161,7 +161,19 @@ data class LauncherModel(
     val feedCards: List<com.supernova.launcher.feed.FeedCard> = emptyList(),
     // The feed's card order, built-in cards included (feed/FeedOrder.kt);
     // empty = the order it always had. Default-supplied, so no migration.
-    val feedOrder: List<String> = emptyList()
+    val feedOrder: List<String> = emptyList(),
+    // Nebula: the launcher mode the items and pages above are for (modes/
+    // LauncherModes), "" for the grid, and the other modes' by name.
+    val mode: String = "",
+    val layouts: Map<String, HomeLayout> = emptyMap()
+)
+
+// Nebula: one mode's home screen while another shows.
+@Serializable
+data class HomeLayout(
+    val items: List<LauncherItem> = emptyList(),
+    val pageCount: Int = 1,
+    val defaultPage: Int = 0
 )
 
 @Serializable
@@ -273,9 +285,9 @@ data class LauncherPrefs(
     // in their row (DrawerTabAlign names).
     val drawerTabContent: DrawerTabContent = DrawerTabContent.LABEL,
     val drawerTabAlign: DrawerTabAlign = DrawerTabAlign.START,
-    // Nebula: the side of the drawer's search row the Search by index
-    // button sits on (DrawerIndexButton names), and what the row holds
-    // (DrawerSearchShow names).
+    // Nebula: the side of the drawer's tab bar the Search by index button
+    // sits on (DrawerIndexButton names), and which of it and the search
+    // field there are (DrawerSearchShow names).
     val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     val drawerSearchShow: com.supernova.launcher.ui.DrawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BAR,
     // Nebula: Search by index's letter tiles (IndexSearchPanel): their style
@@ -504,6 +516,9 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
+    // Nebula: which home screen shows, and the A-Z list's settings, as one
+    // JSON (modes/HomeScreens): the fields here are at the JVM's limit.
+    val homeScreens: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
     val showScrims: Boolean = false,

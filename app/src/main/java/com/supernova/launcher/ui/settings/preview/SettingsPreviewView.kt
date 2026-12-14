@@ -110,6 +110,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the Theme page's general samples.
     private var themeSamples: ThemeSamples? = null
     private var indexPreview: IndexPreview? = null
+    private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
@@ -182,6 +183,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         dockBar = null
         themeSamples = null
         indexPreview = null
+        listPreview = null
         folderCard = null
         folderCardBg = null
         folderTitleView = null
@@ -216,6 +218,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
+            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel).also {
+                addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            }
             PreviewKind.THEME, PreviewKind.SETTINGS -> buildTheme(kind, viewModel)
         }
         stageBackdrop(kind, prefs)
@@ -232,7 +237,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
-            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW -> StageMap.CENTER
+            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW,
+            PreviewKind.LIST -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -317,7 +323,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
                 indexPreview?.show(prefs)
             }
-            PreviewKind.THEME, PreviewKind.SETTINGS -> {
+            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS -> {
+                listPreview?.show(prefs)
                 themeSamples?.tick(prefs)
                 settingsWindow?.refresh()
             }
@@ -768,8 +775,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun styleDrawerField(prefs: LauncherPrefs) {
         val surface = searchBarSurface ?: return
         val config = SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        // Without the field the index button keeps its side, as in the drawer.
-        drawerField?.visibility = if (prefs.drawerSearchShow.field) VISIBLE else INVISIBLE
         val density = resources.displayMetrics.density
         val max = com.supernova.launcher.ui.DrawerSearchBarConfig.MAX_RADIUS
         val glass = config.pane
@@ -1564,14 +1569,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         // and the tabs at whichever end they are set to, the sort button over
         // the list. One row of icons only: the top row stays out (it would be
         // a second row of the same icons).
-        val placement = com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(
-            SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        )
+        val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
         val searchRow = drawerSearchRow(prefs, searchTop, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
-        val tabs = drawerTabs(prefs, viewModel, resolved)
-        val tabsBottom = prefs.drawerTabBar == com.supernova.launcher.ui.DrawerTabBar.BOTTOM
+        val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
+        val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
         drawerTabsView = tabs
         drawerTabsBelow = tabsBottom
         val sortBar = drawerSortBar(prefs, resolved)
@@ -1660,14 +1663,30 @@ class SettingsPreviewView @JvmOverloads constructor(
             setPadding(side, if (top) side else gap, side, if (top) gap else side)
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
-        if (prefs.drawerSearchShow.index) {
-            val start = prefs.drawerIndexButton.side == com.supernova.launcher.ui.DrawerIndexButton.START
-            row.addView(
-                indexButton(text), if (start) 0 else 1,
-                LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
-            )
-        }
+        addIndexButton(row, com.supernova.launcher.ui.DrawerSearchRow.besideField(prefs), text)
         return row
+    }
+
+    // The tabs' row: the tabs, if any, and the Search by index button on its
+    // side of them; null with neither.
+    private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
+        val side = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
+        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return tabs
+        val row = LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(tabs ?: View(context), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        }
+        addIndexButton(row, side, text)
+        return row
+    }
+
+    // Into a row of one, before or after it.
+    private fun addIndexButton(row: LinearLayout, side: com.supernova.launcher.ui.DrawerIndexButton, text: Int) {
+        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return
+        row.addView(
+            indexButton(text), if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
+            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+        )
     }
 
     private fun indexButton(text: Int) = ImageView(context).apply {

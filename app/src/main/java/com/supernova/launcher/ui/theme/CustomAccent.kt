@@ -20,17 +20,20 @@ object CustomAccent {
 
     // The Settings style's Accent as an opaque colour, or null when unset.
     fun settingsAccent(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs).accent
+        val spec = settingsStyle(context, prefs).accent
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).accent or OPAQUE
     }
 
     // The Settings style's Text as an opaque colour, or null when unset (#281).
     fun settingsText(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs).text
+        val spec = settingsStyle(context, prefs).text
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).text or OPAQUE
     }
+
+    private fun settingsStyle(context: Context, prefs: LauncherPrefs): SurfaceStyle =
+        MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs, ThemedColors.isNight(context))
 
     // The settings pages' own text colours (settingsText, its muted
     // settingsTextSecondary, hairlines and washes) for a styled Text, else the

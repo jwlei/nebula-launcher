@@ -23,8 +23,8 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchBarView
-import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
@@ -152,7 +152,6 @@ class HomePreviewView @JvmOverloads constructor(
         val width = homeWidth - 2 * side
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-            val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha ?: prefs.dockBgOpacity
             val radius = when (prefs.dockBgStyle) {
                 DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
                 else -> 0f
@@ -160,8 +159,10 @@ class HomePreviewView @JvmOverloads constructor(
             val plate = View(context)
             plate.background = GradientDrawable().apply {
                 cornerRadius = radius
-                setColor(((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB))
+                // Its opacity in it: its style's, or the dock page's.
+                setColor(surface.surface)
             }
+            SurfaceBorder.apply(plate, surface.outline, resources.displayMetrics.density)
             addAt(plate, side.toFloat(), top.toFloat(), width.toFloat(), height.toFloat())
         }
         val count = prefs.dockCount.coerceAtLeast(1)
@@ -263,8 +264,5 @@ class HomePreviewView @JvmOverloads constructor(
         const val BAR_SIDE_DP = 16
         const val WIDGET_RADIUS_DP = 16
         const val PLACEHOLDER = 0x40FFFFFF
-        const val OPAQUE = 255f
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0xFFFFFF
     }
 }

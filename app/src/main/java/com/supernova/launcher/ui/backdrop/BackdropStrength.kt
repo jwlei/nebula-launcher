@@ -15,7 +15,7 @@ object BackdropStrength {
     // The surfaces that draw the picture, in the order Settings lists them.
     val surfaces = listOf(
         SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
-        SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE
+        SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE, SurfaceId.LETTERS
     )
 
     // What the surface is drawn with: the general style's blur while the
@@ -39,10 +39,15 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.cardsBgBlur
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.drawerSearchBarBgBlur
         SurfaceId.DRAWER -> prefs.drawerBgBlur
-        // Kept in its style; the drawer's until it is set.
-        SurfaceId.INDEX -> styled(prefs, surface) ?: of(prefs, SurfaceId.DRAWER)
+        else -> if (surface.blurInStyle) styled(prefs, surface) ?: unstyled(prefs, surface) else 0
+    }
+
+    // What a surface that keeps its blur in its style has until it is set.
+    private fun unstyled(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
+        SurfaceId.INDEX -> of(prefs, SurfaceId.DRAWER)
         // A menu's, as the rest of it is.
-        SurfaceId.INDEX_TILE -> styled(prefs, surface) ?: prefs.popupBgBlur
+        SurfaceId.INDEX_TILE -> prefs.popupBgBlur
+        SurfaceId.LETTERS -> prefs.searchBarBgBlur
         else -> 0
     }
 
@@ -94,7 +99,7 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
-        SurfaceId.INDEX, SurfaceId.INDEX_TILE -> StyleConfig.decode(prefs.styleConfig).let {
+        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS -> StyleConfig.decode(prefs.styleConfig).let {
             prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
         }
         else -> prefs

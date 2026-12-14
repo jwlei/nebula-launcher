@@ -143,7 +143,7 @@
             android:paddingBottom="@dimen/space_ms">
 
             <!-- Nebula's Search by index button, on either side of the field
-                 (drawerSearchShow, drawerIndexButton). -->
+                 or of the tabs below (DrawerSearchRow). -->
             <ImageView
                 android:id="@+id/drawerIndexButtonStart"
                 style="@style/DrawerIndexButton"
@@ -225,6 +225,11 @@
             android:orientation="horizontal"
             android:visibility="gone">
 
+        <ImageView
+            android:id="@+id/drawerTabsIndexStart"
+            style="@style/DrawerIndexButton"
+            android:contentDescription="@string/action_index_search" />
+
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
             android:layout_width="0dp"
@@ -243,6 +248,11 @@
             app:tabSelectedTextColor="@color/textPrimary"
             app:tabTextAppearance="@style/TextAppearance.Supernova.DrawerTab"
             app:tabTextColor="@color/textSecondary" />
+
+        <ImageView
+            android:id="@+id/drawerTabsIndexEnd"
+            style="@style/DrawerIndexButton"
+            android:contentDescription="@string/action_index_search" />
         </LinearLayout>
 
         <!-- The private space tab's controls; DrawerController shows it

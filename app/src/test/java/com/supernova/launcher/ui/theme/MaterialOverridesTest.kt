@@ -62,8 +62,8 @@ class MaterialOverridesTest {
         val config = pick(material, SurfaceId.DOCK) { it.copy(surface = red) }
         val back = pick(config, SurfaceId.DOCK) { it.copy(surface = ColorSpec()) }
 
-        assertTrue(MaterialOverrides.has(config, SurfaceId.DOCK))
-        assertFalse(MaterialOverrides.has(back, SurfaceId.DOCK))
+        assertTrue(MaterialOverrides.has(config, SurfaceId.DOCK, night = true))
+        assertFalse(MaterialOverrides.has(back, SurfaceId.DOCK, night = true))
         assertEquals(material, back)
     }
 
