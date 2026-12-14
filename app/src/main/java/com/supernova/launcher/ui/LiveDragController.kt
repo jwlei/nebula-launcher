@@ -812,7 +812,6 @@ class LiveDragController(
             host.activeResizeFrame?.visibility = View.INVISIBLE
         }
         showDropTargetBar()
-        startIconWiggle()
         watchDragPage(true)
         // A new item leaves what it was picked from for the home screen.
         if (dragFromDrawer) host.closeItemSources()
@@ -1264,7 +1263,6 @@ class LiveDragController(
         watchDragPage(false)
         hideDropTargetBar()
         dragGrid.hide(animate = true)
-        stopIconWiggle()
         val payload = activeDragPayload ?: return cancel()
         val prefs = viewModel.state.value.prefs
         val settleMs = Animations.duration(prefs, DRAG_SETTLE_MS)
@@ -1537,7 +1535,6 @@ class LiveDragController(
         watchDragPage(false)
         hideDropTargetBar()
         dragGrid.hide(animate = false)
-        stopIconWiggle()
         leaveDragTarget(dragTarget)
         dragTarget = DragTarget.None
         dragLayer.cancel()
@@ -1574,50 +1571,9 @@ class LiveDragController(
         }
     }
 
-    // Adaptive icon animations: the workspace rocks gently while a drag
-    // is live, so the grid reads as editable. Always, while the launcher's
-    // animations are on; there is no switch of its own. Each icon is offset a little so
-    // the page doesn't sway as one block.
-    private val wiggleAnimators = mutableListOf<android.animation.Animator>()
-
-    private fun startIconWiggle() {
-        val prefs = viewModel.state.value.prefs
-        if (!Animations.enabled(prefs)) return
-        stopIconWiggle()
-        val duration = Animations.duration(prefs, WIGGLE_MS)
-        if (duration == 0L) return
-        forEachWorkspaceIcon { index, view ->
-            val animator = android.animation.ObjectAnimator.ofFloat(
-                view, "rotation", -WIGGLE_DEGREES, WIGGLE_DEGREES
-            ).apply {
-                this.duration = duration
-                repeatCount = android.animation.ValueAnimator.INFINITE
-                repeatMode = android.animation.ValueAnimator.REVERSE
-                startDelay = (index % 3) * (duration / 3)
-            }
-            animator.start()
-            wiggleAnimators += animator
-        }
-    }
-
-    // A cancelled animator stays at its last frame, so every view it rocked
-    // is straightened here, not just those on the pages showing now: a
-    // widget's view is kept and reused across rebinds, and one off the
-    // showing pages when the drag ended kept its tilt until a restart (#316).
-    private fun stopIconWiggle() {
-        if (wiggleAnimators.isEmpty()) return
-        wiggleAnimators.forEach { animator ->
-            animator.cancel()
-            ((animator as? android.animation.ObjectAnimator)?.target as? View)?.rotation = 0f
-        }
-        wiggleAnimators.clear()
-        forEachWorkspaceIcon { _, view -> view.rotation = 0f }
-    }
-
     // Walks the pager's live pages; the dragged item is already alpha 0, and a
     // page recycled mid-drag simply never joins in. A widget resize frame is
-    // not an item and is left out, so it doesn't rock along with the items,
-    // out of step with its own widget.
+    // not an item and is left out.
     fun forEachWorkspaceIcon(action: (Int, View) -> Unit) {
         val pagerList = binding.workspacePager.getChildAt(0) as? ViewGroup ?: return
         var index = 0
@@ -1764,11 +1720,6 @@ class LiveDragController(
     }
 
     companion object {
-        // Drag wiggle: a couple of degrees is enough to read as motion without
-        // making the grid look broken.
-        private const val WIGGLE_DEGREES = 2.5f
-        private const val WIGGLE_MS = 140L
-
         // Drop-zone hover tint (accent-free so it reads on any wallpaper).
         private const val DROP_ZONE_HIGHLIGHT = 0x33FFFFFF
 
