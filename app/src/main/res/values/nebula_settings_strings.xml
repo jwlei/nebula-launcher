@@ -204,6 +204,9 @@
     <string name="index_fixed_size">Keep one size</string>
     <string name="index_fixed_size_summary">A letter\'s apps take the same room as the letters, so the title stays put. More than fit scroll.</string>
     <string name="index_fill">Apps start from</string>
+    <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
+    <string name="dock_pill_radius">Pill radius</string>
+    <string name="dock_pill_full">Full</string>
     <!-- Room in and around a surface. -->
     <string name="dock_padding_top">Top padding</string>
     <string name="dock_padding_bottom">Bottom padding</string>

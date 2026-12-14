@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -36,6 +37,11 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         ).waitsOnFloatingDock()
     )
 
+    // The pill's corners, in place of the Background radius while it is on.
+    fun dockPill(): SettingItem = row(
+        R.string.dock_pill_radius, 0..DockPill.FULL_DP, DockPill::ownRadiusDp, DockPill::withRadius
+    ) { dp -> if (dp == DockPill.FULL_DP) context.getString(R.string.dock_pill_full) else inDp(dp) }
+
     fun index(): List<SettingItem> = listOf(
         row(
             R.string.index_gap, 0..INDEX_GAP_MAX,
@@ -64,13 +70,16 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     private fun set(surface: SurfaceId, change: Spacing.(Int) -> Spacing): (LauncherPrefs, Int) -> LauncherPrefs =
         { prefs, dp -> SurfaceSpacing.with(prefs, surface) { it.change(dp) } }
 
+    private fun inDp(dp: Int): String = context.getString(R.string.padding_dp_value, dp)
+
     // with: prefs with the bar's value in them, for its preview and, written
     // back whole, the setting: one bar may move two values.
     private fun row(
         @StringRes title: Int,
         range: IntRange,
         get: (LauncherPrefs) -> Int,
-        with: (LauncherPrefs, Int) -> LauncherPrefs
+        with: (LauncherPrefs, Int) -> LauncherPrefs,
+        display: (Int) -> String = ::inDp
     ): SettingItem = SettingItem.Slider(
         title, min = range.first, max = range.last,
         get = get,
@@ -84,7 +93,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
                 )
             )
         },
-        display = { context.getString(R.string.padding_dp_value, it) },
+        display = display,
         preview = with
     )
 

@@ -805,6 +805,9 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
                 ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_pill, it.dockBgPill) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
+                SpacingRows(context, viewModel).dockPill()
+                    .hiddenWhen { dockBgHidden(it) ?: needsOn(R.string.dock_bg_pill, !it.dockBgPill) }
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,
                     get = { it.dockBgBehindNav },

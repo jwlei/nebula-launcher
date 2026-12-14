@@ -91,7 +91,7 @@ no tracking and no internet access.
 - **An alphabet list in the drawer.** The fast scroller as # and your
   language's letters, on either side: slide along them and they swell out in
   a wave, the letter the list is at lit up.
-- **Dock shape and borders.** A pill-shaped dock at a distance you set from
+- **Dock shape and borders.** A pill-shaped dock, as round as you set it, at a distance you set from
   the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
   folders, menus and feed cards, along some sides only on the dock, drawer
   and folders. Over blur, the border can be a fade instead: the surface

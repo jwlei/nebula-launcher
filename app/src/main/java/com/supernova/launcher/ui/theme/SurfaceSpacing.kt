@@ -19,7 +19,9 @@ data class Spacing(
     val fill: IndexFill? = null,
     // And whether its numbers share one button: no room, but the index's
     // own, and kept with the rest of it.
-    val numbersTogether: Boolean? = null
+    val numbersTogether: Boolean? = null,
+    // The dock's: the corners of its pill (DockPill), null for fully round.
+    val pillRadius: Int? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not
