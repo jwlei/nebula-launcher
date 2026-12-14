@@ -29,6 +29,7 @@ import com.supernova.launcher.data.PausedApps
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.databinding.ActivityLauncherBinding
+import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.abs
@@ -199,6 +200,14 @@ class DrawerController(
     private var tabsHiddenForSearch = false
     // searchBarConfig.drawer: field visibility and the global-on-tap reroute.
     private var searchFieldVisible = true
+
+    // Nebula: the Search by index buttons, one at each end of the search row
+    // and of the tabs' row: the one that shows, if any (DrawerSearchRow).
+    private val indexButtons = listOf(
+        binding.drawerIndexButtonStart, binding.drawerIndexButtonEnd,
+        binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd
+    )
+
     private var searchGlobalOnTap = false
     // BOTTOM placement: the IME would cover the field (the window never
     // resizes), so while it is up the sheet pads clear of it and the row
@@ -218,23 +227,86 @@ class DrawerController(
     // with the list. Typing leaves it for the results; Back goes from a
     // letter to the tiles (clearQuery), and the drawer closing ends it.
     private var indexShowing = false
+
+    // What the sheet is drawn as: Search by index may have a style of its
+    // own. It is told when that changes (the system bars' icons read it).
+    val surface: SurfaceId get() = if (indexShowing) SurfaceId.INDEX else SurfaceId.DRAWER
+    var onSurfaceChanged: (() -> Unit)? = null
+
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
-            override fun apps() = viewModel.visibleApps()
-            override fun appList(apps: List<LaunchableApp>) = indexAppList(apps)
+            override val hiddenShown get() = hiddenAppsShown
+            override fun toggleHidden() = toggleHiddenApps()
+            // Hidden ones too while the drawer shows them (appsForTab).
+            override fun apps() = if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
+            override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int) =
+                indexList.show(apps, update, room)
             override fun allApps() = showIndex(false)
             override fun close() = hide()
-            override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.DRAWER).text
+            override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.INDEX).text
             override fun bottomInset() = barInsets.bottom
         })
     }
 
     // A letter's apps in Search by index, in a list of the drawer's own: the
     // drawer's tiles or rows, icon size, labels and font, its columns, and
-    // its tap and long press (the app menu, a drag to the home screen).
-    private var indexList: RecyclerView? = null
-    private val indexAdapter by lazy { newCellAdapter() }
+    // its tap and long press (the app menu, a drag to the home screen). Or
+    // set out on its own (IndexApps), and only those cells are the drawer's.
+    // widthPx: the room it has outside the drawer (Nebula's IndexPiece).
+    inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
+        private var list: RecyclerView? = null
+        private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
+
+        // room: the height its rows share, when they are set on their own.
+        fun show(apps: List<LaunchableApp>, update: Boolean, room: Int): View {
+            val prefs = viewModel.state.value.prefs
+            val view = list ?: RecyclerView(context).apply {
+                itemAnimator = null
+                isNestedScrollingEnabled = false
+                overScrollMode = View.OVER_SCROLL_NEVER
+                this.adapter = this@IndexAppList.adapter
+            }.also { list = it }
+            val own = IndexApps.of(prefs)?.over(prefs)
+            if (own == null) {
+                showAsDrawer(view, apps, prefs, update)
+            } else {
+                IndexAppsLayout(view, adapter).show(
+                    viewModel.sortedApps(apps, own.drawerSort), own,
+                    width = widthPx?.invoke() ?: gridWidthPx(padded = false), height = room, update = update
+                )
+            }
+            return view
+        }
+
+        private fun showAsDrawer(view: RecyclerView, apps: List<LaunchableApp>, prefs: LauncherPrefs, update: Boolean) {
+            val main = binding.drawerRecycler
+            val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
+            if (currentStyle == DrawerStyle.PAGED_GRID) {
+                sizeIndexTiles(adapter, columns)
+                view.setPadding(sidePaddingPx(), 0, sidePaddingPx(), 0)
+            } else {
+                adapter.displayMode = this@DrawerController.adapter.displayMode
+                adapter.tileWidthPx = this@DrawerController.adapter.tileWidthPx
+                adapter.tileHeightPx = this@DrawerController.adapter.tileHeightPx
+                adapter.tileContentPx = this@DrawerController.adapter.tileContentPx
+                adapter.tileCompactPx = this@DrawerController.adapter.tileCompactPx
+                view.setPadding(main.paddingLeft, 0, main.paddingRight, 0)
+            }
+            widthPx?.let {
+                view.setPadding(0, 0, 0, 0)
+                adapter.tileWidthPx = it() / columns
+            }
+            lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
+            IndexAppsLayout(view, adapter).setColumns(columns)
+            adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = !update)
+        }
+
+        @android.annotation.SuppressLint("NotifyDataSetChanged")
+        fun redraw() = adapter.notifyDataSetChanged()
+    }
+
+    private val indexList = IndexAppList()
 
     // The paged grid's tiles as its pages have them, at their natural
     // height: a page's rows are cut to fill it, which a letter's few apps
@@ -247,46 +319,17 @@ class DrawerController(
         adapter.tileCompactPx = pageTileCompactPx
     }
 
-    private fun indexAppList(apps: List<LaunchableApp>): View {
-        val prefs = viewModel.state.value.prefs
-        val main = binding.drawerRecycler
-        val adapter = indexAdapter
-        val list = indexList ?: RecyclerView(context).apply {
-            itemAnimator = null
-            isNestedScrollingEnabled = false
-            overScrollMode = View.OVER_SCROLL_NEVER
-            this.adapter = adapter
-        }.also { indexList = it }
-        val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
-        if (currentStyle == DrawerStyle.PAGED_GRID) {
-            sizeIndexTiles(adapter, columns)
-            list.setPadding(sidePaddingPx(), 0, sidePaddingPx(), 0)
-        } else {
-            adapter.displayMode = this.adapter.displayMode
-            adapter.tileWidthPx = this.adapter.tileWidthPx
-            adapter.tileHeightPx = this.adapter.tileHeightPx
-            adapter.tileContentPx = this.adapter.tileContentPx
-            adapter.tileCompactPx = this.adapter.tileCompactPx
-            list.setPadding(main.paddingLeft, 0, main.paddingRight, 0)
-        }
-        lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
-        val manager = list.layoutManager as? GridLayoutManager
-        if (manager == null || manager.spanCount != columns) {
-            list.layoutManager = GridLayoutManager(context, columns).apply {
-                spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                    override fun getSpanSize(position: Int): Int = adapter.spanSizeAt(position, spanCount)
-                }
-            }
-        }
-        adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = true)
-        return list
-    }
-
     fun showIndexSearch() = showIndex(true)
 
     private fun showIndex(show: Boolean) {
         if (show == indexShowing) return
         indexShowing = show
+        val prefs = viewModel.state.value.prefs
+        if (StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.INDEX)) {
+            paintSheet(prefs)
+            paintSearchRow(prefs)
+            onSurfaceChanged?.invoke()
+        }
         showSearchResults(show)
         if (show) {
             binding.drawerSearchResults.visibility = View.GONE
@@ -1299,8 +1342,7 @@ class DrawerController(
                 false
             }
         }
-        binding.drawerIndexButtonStart.setOnClickListener { showIndexSearch() }
-        binding.drawerIndexButtonEnd.setOnClickListener { showIndexSearch() }
+        indexButtons.forEach { button -> button.setOnClickListener { showIndexSearch() } }
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 val direction = swipeDirection.takeIf { it != 0 }
@@ -2130,7 +2172,7 @@ class DrawerController(
             submit()
             // The app list is unchanged when only an override moved, so DiffUtil
             // won't rebind; force it so the re-rendered icons show immediately.
-            if (iconsChanged) adapter.notifyDataSetChanged()
+            if (iconsChanged) rebindRows()
             syncPages()
         } else {
             needsRefresh = true
@@ -2213,8 +2255,16 @@ class DrawerController(
         }
     }
 
-    fun notifyContentChanged() {
+    // The same apps, drawn anew (an icon, a badge, a paused app, the
+    // palette): the list's rows, and an open letter's in Search by index.
+    @android.annotation.SuppressLint("NotifyDataSetChanged")
+    private fun rebindRows() {
         adapter.notifyDataSetChanged()
+        if (indexShowing) indexList.redraw()
+    }
+
+    fun notifyContentChanged() {
+        rebindRows()
         syncPages()
         // The recents row's icons carry badges too, and its key can't see a
         // count move.
@@ -2350,6 +2400,9 @@ class DrawerController(
     private fun storedTab(tab: DrawerGroup): DrawerGroup =
         viewModel.drawerTabGroups().firstOrNull { it.id == tab.id } ?: tab
 
+    // Nebula: the group tab showing, null on the main list: where New folder goes.
+    val groupShown: DrawerGroup? get() = (selectedTab as? DrawerGroup)?.let(::storedTab)
+
     private fun submit(replace: Boolean = false) {
         val prefs = viewModel.state.value.prefs
         val tab = selectedTab
@@ -2369,6 +2422,7 @@ class DrawerController(
         updateWorkViews()
         syncPages()
         updateFrequentRow()
+        if (indexShowing) indexPanel.refresh()
     }
 
     private class TabContent(
@@ -2401,13 +2455,14 @@ class DrawerController(
         }
         // On the main list a folder's apps leave the flat list and live inside
         // it, unless it keeps its apps in the main list too - also while a tab
-        // holds the folder. A tab lists exactly the apps it holds.
+        // holds the folder. Nebula: in a tab, the apps its folders show are in
+        // them, not beside them as well.
         val excluded = if (tab == null) {
             viewModel.drawerFolderGroups()
                 .filter { viewModel.leavesMainList(it) }
                 .flatMapTo(mutableSetOf()) { it.members } - peekedHiddenKeys()
         } else {
-            emptySet()
+            folders.flatMapTo(mutableSetOf()) { it.members.map(viewModel::hiddenKey) }
         }
         val apps = if (excluded.isEmpty()) {
             appsForTab(tab)
@@ -2653,6 +2708,7 @@ class DrawerController(
         if (private) {
             add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
         }
+        pressTabs(viewModel.state.value.prefs)
     }
 
     private fun rebuildTabs(prefs: LauncherPrefs) {
@@ -2686,7 +2742,7 @@ class DrawerController(
         // show the All list, so the selection resets too.
         val nothingToTab = tabsOff || (groups.isEmpty() && !workTab)
         if (nothingToTab && !privateTab) {
-            binding.drawerTabsRow.visibility = View.GONE
+            showTabsRow(prefs)
             applyInsetPadding()
             shownTabIndex = -1
             if (selectedTab != null) {
@@ -2696,8 +2752,6 @@ class DrawerController(
             return
         }
 
-        binding.drawerTabsRow.visibility = View.VISIBLE
-        applyInsetPadding()
         // Added unselected: the one-argument addTab selects the first tab
         // it adds, and the listener then overwrote selectedTab mid-rebuild,
         // so every rebuild landed on the default tab.
@@ -2705,6 +2759,8 @@ class DrawerController(
             if (tabsOff) emptyList() else groups, prefs.drawerTabContent,
             all = !hideAll, work = workTab && !tabsOff, private = privateTab
         )
+        showTabsRow(prefs)
+        applyInsetPadding()
         // Held, a tab opens its menu. Every view, reused ones too: TabLayout
         // pools them, and a reused one keeps the listener of the tab it had.
         for (i in 0 until tabs.tabCount) {
@@ -2748,6 +2804,8 @@ class DrawerController(
             prefs.drawerBgOpacity,
             prefs.drawerFastScroller, prefs.drawerBgColor,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
+            // Nebula: set on its own, it changes nothing else here.
+            prefs.drawerBgBlur,
             prefs.searchBarConfig, prefs.drawerTabBar, prefs.drawerTabStyle, prefs.drawerTabAlign,
             prefs.drawerIndexButton, prefs.drawerSearchShow,
             prefs.drawerScrubberColor,
@@ -2772,28 +2830,19 @@ class DrawerController(
         val tabs = binding.drawerTabs
         // The tabs' row, with the Search by index button: what moves in the sheet.
         val tabBar = binding.drawerTabsRow
-        val wantBottom = prefs.drawerTabBar == DrawerTabBar.BOTTOM
+        val wantBottom = DrawerSearchRow.tabsAtBottom(prefs)
 
         val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        val barPlacement = DrawerBarPlacement.fromConfig(searchConfig)
-        // The row holds the field, the Search by index button, or both.
-        val show = prefs.drawerSearchShow
-        searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN && show.field
+        val barPlacement = DrawerSearchRow.fieldPlacement(prefs)
+        searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
         searchGlobalOnTap = searchConfig.globalOnTap
         // Hidden, the bar takes its whole row with it: the row's own padding
         // stayed behind as a strip the list couldn't use (#513).
         binding.drawerSearchRow.visibility =
-            if (barPlacement != DrawerBarPlacement.HIDDEN) View.VISIBLE else View.GONE
-        // Without the field the button keeps its side: the field holds its
-        // room, unseen.
-        binding.drawerSearchField.visibility = if (show.field) View.VISIBLE else View.INVISIBLE
-        val indexSide = prefs.drawerIndexButton.side
-        binding.drawerIndexButtonStart.visibility =
-            if (show.index && indexSide == DrawerIndexButton.START) View.VISIBLE else View.GONE
-        binding.drawerIndexButtonEnd.visibility =
-            if (show.index && indexSide == DrawerIndexButton.END) View.VISIBLE else View.GONE
+            if (searchFieldVisible) View.VISIBLE else View.GONE
+        placeIndexButtons(prefs)
 
         // Placement: physically move the whole search row like the tab bar
         // below; BOTTOM sits after everything else in the sheet.
@@ -2829,46 +2878,10 @@ class DrawerController(
             sheet.addView(tabBar, target)
         }
 
-        // Field styling (C7): filled pill vs outline, radius, start icon.
-        val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
-        val resolvedField = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
-        val density = context.resources.displayMetrics.density
-        searchPill.cornerRadius =
-            (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
-        val glass = searchConfig.pane
-        binding.drawerSearchField.background = if (glass == null) {
-            searchPill
-        } else {
-            GlassPillDrawable(glass, searchPill.cornerRadius)
-        }
-        if (searchConfig.filled) {
-            searchPill.setColor(resolvedField.surface)
-            searchPill.setStroke(0, android.graphics.Color.TRANSPARENT)
-        } else {
-            searchPill.setColor(android.graphics.Color.TRANSPARENT)
-            searchPill.setStroke(
-                (2 * density).toInt(),
-                (0x5A shl 24) or (resolvedField.text and 0xFFFFFF)
-            )
-        }
-        // The magnifier on the left is fixed, in the drawer's text colour.
-        binding.drawerSearchIcon.visibility = View.VISIBLE
-        binding.drawerSearchIcon.setImageResource(R.drawable.ic_search)
-        binding.drawerSearchIcon.imageTintList =
-            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolvedField.text))
-        // The field isn't on a Material card, so its text follows its own style.
-        binding.drawerSearch.setTextColor(resolvedField.text)
-        binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
-        binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
-        // The empty field's text can be turned off, as the home bar's; the
-        // field keeps its name for TalkBack either way.
-        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.drawer_search_hint) else null
-        binding.drawerSearch.contentDescription =
-            if (searchConfig.hint) null else context.getString(R.string.drawer_search_hint)
-        binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
-        binding.drawerSearch.highlightColor =
-            (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
+        paintSearchRow(prefs)
 
+        val resolvedForBar = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
+        val density = context.resources.displayMetrics.density
         // The group tabs follow the drawer palette too. The Tab type: a
         // short bar under the label (Classic) or a pill behind it (Bubble).
         tabs.setTabTextColors(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA), resolvedForBar.text)
@@ -2883,11 +2896,8 @@ class DrawerController(
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
-        // Nebula: the Search by index button beside the search field (its
-        // place is applyStyle's), in the colour of a tab not selected.
-        val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
-        binding.drawerIndexButtonStart.imageTintList = indexTint
-        binding.drawerIndexButtonEnd.imageTintList = indexTint
+        tabBar.centered = prefs.drawerTabAlign == DrawerTabAlign.CENTER
+        pressTabs(prefs)
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
         binding.drawerWorkPausedBody.setTextColor(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
@@ -2902,12 +2912,7 @@ class DrawerController(
         binding.drawerPrivateSettings.setTextColor(resolvedForBar.text)
         binding.drawerPrivateLock.setTextColor(resolvedForBar.text)
         if (prefs.drawerTabStyle == DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = TAB_BUBBLE_RADIUS_DP * density
-                setColor(android.graphics.Color.WHITE)
-            }
-            val inset = (TAB_BUBBLE_INSET_DP * density).toInt()
-            tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
+            tabs.setSelectedTabIndicator(TabPill.shape(density))
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
             tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
@@ -2920,32 +2925,6 @@ class DrawerController(
             tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
         }
 
-        // Header action buttons (C10): inside the field, at its right end,
-        // rebuilt on every style pass; previous ones are tagged for removal.
-        val field = binding.drawerSearchField
-        val actionTag = "drawer-action-button"
-        for (index in field.childCount - 1 downTo 0) {
-            if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
-        }
-        val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
-        // Buttons carry their own touch padding, so the field's end inset shrinks.
-        field.setPaddingRelative(
-            field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
-            field.paddingBottom
-        )
-        dateButton = null
-        actionButtons.forEach { button ->
-            lateinit var view: View
-            view = SearchBarButtons.view(context, button, resolvedField.text) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
-            }
-            view.tag = actionTag
-            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
-            val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
-            field.addView(view, LinearLayout.LayoutParams(width, size))
-            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
-        }
         // Focusability is the pre-IME interception point: a non-focusable
         // EditText delivers a plain click and never starts an input connection.
         binding.drawerSearch.isFocusable = !searchGlobalOnTap
@@ -3000,10 +2979,6 @@ class DrawerController(
         syncPages()
         adapter.notifyDataSetChanged()
 
-        // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
-        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
-        // style override exists.
         val resolvedDrawer = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         // Fast scrollbar: the thumb and its letter bubble follow the accent
         // (or a fixed color from the pref, "Scroll accent color"), the
@@ -3030,19 +3005,136 @@ class DrawerController(
             bubble = prefs.drawerAlphabetBubble
         )
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolvedDrawer.surface)
+        paintSheet(prefs)
+
+        updateFastScrollerVisibility()
+    }
+
+    // Nebula: a press on a tab, or the button beside them, fills its pill.
+    private fun pressTabs(prefs: LauncherPrefs) {
+        val color = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
+        val tabs = (0 until binding.drawerTabs.tabCount).mapNotNull { binding.drawerTabs.getTabAt(it)?.view }
+        (tabs + binding.drawerTabsIndexStart + binding.drawerTabsIndexEnd).forEach { TabPill.press(it, color) }
+    }
+
+    // The one that shows, and the row it may have to itself.
+    private fun placeIndexButtons(prefs: LauncherPrefs) {
+        val field = DrawerSearchRow.besideField(prefs)
+        val tabs = DrawerSearchRow.besideTabs(prefs)
+        val shown = listOf(
+            field == DrawerIndexButton.START, field == DrawerIndexButton.END,
+            tabs == DrawerIndexButton.START, tabs == DrawerIndexButton.END
+        )
+        indexButtons.zip(shown) { button, show -> button.visibility = if (show) View.VISIBLE else View.GONE }
+        showTabsRow(prefs)
+    }
+
+    // The tabs' row, while it has tabs or the Search by index button. Search
+    // keeps it away until it is done (showSearchResults).
+    private fun showTabsRow(prefs: LauncherPrefs) {
+        val filled = binding.drawerTabs.tabCount > 0 || DrawerSearchRow.besideTabs(prefs) != DrawerIndexButton.OFF
+        if (searchingExternally) tabsHiddenForSearch = filled
+        binding.drawerTabsRow.visibility = if (filled && !searchingExternally) View.VISIBLE else View.GONE
+    }
+
+    // Nebula: the sheet's background, border and blur, and the search row's
+    // colours, apart from applyStyle: they change with Search by index
+    // (surface) as well as with the prefs.
+    private fun paintSheet(prefs: LauncherPrefs) {
+        // Mutate the shape's color rather than replacing the background, so
+        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
+        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
+        // style override exists.
+        val resolved = Styles.resolve(context, prefs).of(surface)
+        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolved.surface)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            binding.drawerSheet, resolvedDrawer.outline, context.resources.displayMetrics.density
+            binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )
         // Elevation shadow under a translucent sheet reads as muddy.
         binding.drawerSheet.elevation =
-            if (resolvedDrawer.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
+            if (resolved.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
         wallpaperBlur.setStrength(
-            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
-            opaque = resolvedDrawer.surface ushr 24 == 0xFF
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
+            opaque = resolved.surface ushr 24 == 0xFF
         )
+    }
 
-        updateFastScrollerVisibility()
+    private fun paintSearchRow(prefs: LauncherPrefs) {
+        val searchConfig = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+        val styles = Styles.resolve(context, prefs)
+        // Field styling (C7): filled pill vs outline, radius, start icon.
+        val resolvedField = styles.fieldOn(surface)
+        val density = context.resources.displayMetrics.density
+        searchPill.cornerRadius =
+            (searchConfig.radius ?: DrawerSearchBarConfig.MAX_RADIUS).coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS) * density
+        val glass = searchConfig.pane
+        binding.drawerSearchField.background = if (glass == null) {
+            searchPill
+        } else {
+            GlassPillDrawable(glass, searchPill.cornerRadius)
+        }
+        if (searchConfig.filled) {
+            searchPill.setColor(resolvedField.surface)
+            searchPill.setStroke(0, android.graphics.Color.TRANSPARENT)
+        } else {
+            searchPill.setColor(android.graphics.Color.TRANSPARENT)
+            searchPill.setStroke(
+                (2 * density).toInt(),
+                (0x5A shl 24) or (resolvedField.text and 0xFFFFFF)
+            )
+        }
+        // The magnifier on the left is fixed, in the drawer's text colour.
+        binding.drawerSearchIcon.visibility = View.VISIBLE
+        binding.drawerSearchIcon.setImageResource(R.drawable.ic_search)
+        binding.drawerSearchIcon.imageTintList =
+            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolvedField.text))
+        // The field isn't on a Material card, so its text follows its own style.
+        binding.drawerSearch.setTextColor(resolvedField.text)
+        binding.drawerSearchGhost.setTextColor((0x80 shl 24) or (resolvedField.text and 0xFFFFFF))
+        binding.drawerSearchGhost.typeface = binding.drawerSearch.typeface
+        // The empty field's text can be turned off, as the home bar's; the
+        // field keeps its name for TalkBack either way.
+        binding.drawerSearch.hint = if (searchConfig.hint) context.getString(R.string.drawer_search_hint) else null
+        binding.drawerSearch.contentDescription =
+            if (searchConfig.hint) null else context.getString(R.string.drawer_search_hint)
+        binding.drawerSearch.setHintTextColor((0x8A shl 24) or (resolvedField.text and 0xFFFFFF))
+        binding.drawerSearch.highlightColor =
+            (0x40 shl 24) or (resolvedField.accent and 0xFFFFFF)
+        // Nebula: the Search by index button, in the colour of a tab not
+        // selected.
+        val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(styles.of(surface).text, TAB_TEXT_ALPHA))
+        indexButtons.forEach { it.imageTintList = indexTint }
+        paintFieldButtons(prefs, resolvedField.text)
+    }
+
+    private fun paintFieldButtons(prefs: LauncherPrefs, color: Int) {
+        val density = context.resources.displayMetrics.density
+        // Header action buttons (C10): inside the field, at its right end,
+        // rebuilt on every paint; previous ones are tagged for removal.
+        val field = binding.drawerSearchField
+        val actionTag = "drawer-action-button"
+        for (index in field.childCount - 1 downTo 0) {
+            if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
+        }
+        val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
+        // Buttons carry their own touch padding, so the field's end inset shrinks.
+        field.setPaddingRelative(
+            field.paddingStart, field.paddingTop,
+            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
+            field.paddingBottom
+        )
+        dateButton = null
+        actionButtons.forEach { button ->
+            lateinit var view: View
+            view = SearchBarButtons.view(context, button, color) {
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
+            }
+            view.tag = actionTag
+            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
+            val width = if (button == SearchBarChip.DATE) ViewGroup.LayoutParams.WRAP_CONTENT else size
+            field.addView(view, LinearLayout.LayoutParams(width, size))
+            if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
+        }
     }
 
     // A new layout manager starts at the list's top. A style pass comes with
@@ -3061,6 +3153,10 @@ class DrawerController(
     fun invalidateStyle() {
         appliedStyle = null
         applyStyle(viewModel.state.value.prefs)
+        if (indexShowing) {
+            indexPanel.refresh()
+            rebindRows()
+        }
     }
 
     // The fast scrollbar rides the list: none over search results, or over
@@ -3125,9 +3221,7 @@ class DrawerController(
     // Nebula: the letter column's room beside the list, while it shows at
     // rest; none when it hides until touched, or isn't there.
     private fun alphabetRoomPx(prefs: LauncherPrefs): Int {
-        val shown = prefs.drawerFastScroller && prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
-            !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
-        return if (shown) context.dp(ALPHABET_ROOM_DP) else 0
+        return context.dp(AlphabetLook.roomDp(prefs))
     }
 
     // Columns for the current window. Landscape has a grid of its own, as
@@ -3214,6 +3308,7 @@ class DrawerController(
         binding.drawerSheet.doOnLayout {
             appliedStyle = null
             applyStyle(viewModel.state.value.prefs)
+            if (indexShowing) indexPanel.refresh()
         }
     }
 
@@ -3581,13 +3676,8 @@ class DrawerController(
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         // The letter column's room beside the list, and a percent as a share.
-        const val ALPHABET_ROOM_DP = 26
         const val PERCENT = 100f
-        // The Bubble tab type's pill: fully round, 6dp inside the bar's
-        // height at top and bottom.
-        const val TAB_BUBBLE_RADIUS_DP = 100f
-        const val TAB_BUBBLE_INSET_DP = 6f
-        // An unselected tab's label, and the Bubble pill's fill.
+        // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3
         const val TAB_BUBBLE_ALPHA = 0x3D
 

@@ -72,7 +72,7 @@ enum class GestureAction {
     FLASHLIGHT, SCREENSHOT, POWER_MENU, OPEN_CAMERA, MEDIA_PLAY_PAUSE, MEDIA_NEXT, MEDIA_PREVIOUS, VOLUME_PANEL,
     SHOW_ALARMS,
 
-    // Nebula: the Locked apps card, past the phone's lock (ui/AppLock).
+    // Nebula: the Private apps card, past the phone's lock (ui/AppLock).
     LOCKED_APPS;
 
     // Actions that mean nothing without a target.

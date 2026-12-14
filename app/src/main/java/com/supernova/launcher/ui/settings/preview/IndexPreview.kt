@@ -1,0 +1,162 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.content.Context
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
+import com.supernova.launcher.data.AppIndex
+import com.supernova.launcher.data.IndexGrid
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.AppDrawerAdapter
+import com.supernova.launcher.ui.IndexApps
+import com.supernova.launcher.ui.IndexAppsLayout
+import com.supernova.launcher.ui.IndexSearchPanel
+import com.supernova.launcher.ui.IndexSearchViews
+import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
+
+// Nebula: the head of Search by index (IndexSearchPanel) for its settings
+// page, in the panel's own pieces: the title, and as many rows of the phone's
+// own letters as fit. One height at every size and column count, so dragging
+// a bar never moves the list under the finger.
+// While its apps' own layout is being set, a letter's apps instead (Page).
+// blurs: puts a tile's blur on it, as the preview draws one.
+class IndexPreview(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val textColor: Int,
+    private val page: Page,
+    private val blurs: (View) -> Unit
+) {
+
+    // Which of the two it shows: a letter's apps once a setting of theirs
+    // changes, the letters once any other does.
+    class Page {
+        private var last: LauncherPrefs? = null
+        var showsApps = false
+            private set
+
+        fun follow(prefs: LauncherPrefs) {
+            val before = last?.takeIf { it != prefs }
+            last = prefs
+            if (before != null) showsApps = IndexApps.of(prefs) != null && appsOf(before) != appsOf(prefs)
+        }
+
+        private fun appsOf(prefs: LauncherPrefs) = IndexApps.of(prefs) to prefs.labelConfig
+    }
+
+    private val apps = viewModel.visibleApps()
+
+    private val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
+    private val tiles = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        clipChildren = false
+    }
+
+    // The panel's own cells, which take no touch here.
+    private val adapter = AppDrawerAdapter(
+        viewModel.appCatalog(), decorateIcon = { icon, _ -> icon },
+        onClick = { _, _ -> }, onLongPress = { _, _ -> }, onWebSearch = {}
+    ).apply { surface = SurfaceId.INDEX }
+    private val list = object : RecyclerView(context) {
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean = false
+    }.also {
+        it.itemAnimator = null
+        it.adapter = adapter
+    }
+
+    val view: View = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        // A picture of the panel: nothing on it takes a tap or is read out.
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
+        val room = FrameLayout(context).apply { addView(tiles, FrameLayout.LayoutParams(MATCH, WRAP)) }
+        room.addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
+        addView(room, LinearLayout.LayoutParams(MATCH, context.dp(TILES_DP)))
+    }
+
+    fun show(prefs: LauncherPrefs) {
+        val room = SurfaceSpacing.index(prefs)
+        val edge = context.dp(room.side)
+        page.follow(prefs)
+        header.setPadding(edge, 0, edge, 0)
+        tiles.setPadding(edge, 0, edge, 0)
+        val views = IndexSearchViews(
+            context, textColor, LabelStyler.typeface(prefs, LabelContext.DRAWER), context.dp(room.gap)
+        )
+        val together = SurfaceSpacing.numbersTogether(prefs)
+        val groups = AppIndex.group(apps, numbersTogether = together) { it.label }
+        val letters = groups.map { it.first }
+        val width = context.resources.displayMetrics.widthPixels
+        val (grid, tile) = views.tileGrid(letters.size, width - edge * 2, prefs)
+        val look = IndexApps.of(prefs)?.over(prefs).takeIf { page.showsApps }
+        // The letter with the most apps, to fill the most columns.
+        val (letter, its) = groups.takeIf { look != null }?.maxByOrNull { it.second.size } ?: (null to emptyList())
+        tiles.visibility = if (letter == null) View.VISIBLE else View.GONE
+        list.visibility = if (letter == null) View.GONE else View.VISIBLE
+        showHeader(prefs, views, letter)
+        if (look != null && letter != null) {
+            // Rows share the panel's own height, more of it than shows here.
+            val height = if (room.fixedSize) IndexGrid.height(grid.rows, tile, context.dp(room.rowGap)) else 0
+            IndexAppsLayout(list, adapter).show(viewModel.sortedApps(its, look.drawerSort), look, width, height)
+        } else {
+            showTiles(prefs, views, letters, grid.columns, tile)
+        }
+    }
+
+    private fun showTiles(
+        prefs: LauncherPrefs,
+        views: IndexSearchViews,
+        letters: List<String>,
+        columns: Int,
+        side: Int
+    ) {
+        val gap = context.dp(SurfaceSpacing.index(prefs).rowGap)
+        val rows = ((context.dp(TILES_DP) + gap) / (side + gap)).coerceAtLeast(1)
+        val look = IndexSearchViews.TileLook.of(context, prefs).also { it.blurs = blurs }
+        val shown = letters.take(columns * rows).map { letter ->
+            views.letterTile(letter, side, look) {}
+        }
+        tiles.removeAllViews()
+        views.rows(shown, columns, side).forEachIndexed { i, row ->
+            tiles.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply { if (i > 0) topMargin = gap })
+        }
+    }
+
+    // letter: the one open, null on the letters.
+    private fun showHeader(prefs: LauncherPrefs, views: IndexSearchViews, letter: String?) {
+        val title = views.title(if (letter == null) IndexSearchViews.TITLE_SP else IndexSearchPanel.LETTER_SP)
+        when {
+            letter != null -> title.text = letter
+            prefs.indexTitle -> title.setText(R.string.action_index_search)
+        }
+        val hidden = views.hiddenButton(shown = false) {}
+        val back = views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) {}
+        val drawer = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {}
+        val size = context.dp(HEADER_DP)
+        header.removeAllViews()
+        header.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
+        listOfNotNull(
+            hidden.takeIf { SurfaceSpacing.findsHidden(prefs) }, back.takeIf { letter != null }, drawer
+        ).forEach { header.addView(it, LinearLayout.LayoutParams(size, size)) }
+    }
+
+    private companion object {
+        const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
+        const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
+
+        // As the panel's own.
+        const val HEADER_DP = 64
+
+        // Two rows of the default tiles, and the room under them.
+        const val TILES_DP = 160
+    }
+}

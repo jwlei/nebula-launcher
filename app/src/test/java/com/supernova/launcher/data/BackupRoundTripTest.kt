@@ -95,6 +95,7 @@ class BackupRoundTripTest {
         dockPaddingV = 4,
         drawerPaddingH = 16,
         drawerPaddingV = 10,
+        searchWeb = false,
         searchWebProvider = WebProvider.DUCKDUCKGO,
         searchContacts = true,
         searchShortcuts = false,

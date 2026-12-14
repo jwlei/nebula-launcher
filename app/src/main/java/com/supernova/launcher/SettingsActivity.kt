@@ -69,6 +69,8 @@ import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.LauncherStyleMenu
+import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.settings.SettingItem
@@ -85,6 +87,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 class SettingsActivity : AppCompatActivity() {
@@ -139,7 +142,7 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a row's or a page's reset to defaults (E2).
     private lateinit var resets: com.supernova.launcher.ui.settings.SettingsResets
 
-    // Nebula: the pinned preview folding away on a scroll down (U3).
+    // Nebula: the preview scrolling away with the rows (U3).
     private lateinit var previewTuck: com.supernova.launcher.ui.settings.PreviewTuck
     private lateinit var sections: List<SettingsSection>
     private lateinit var styleSection: SettingsSection
@@ -149,9 +152,15 @@ class SettingsActivity : AppCompatActivity() {
 
     private var currentTab = Tab.SETTINGS
 
-    // The surface page the Theme page opened, which back returns from to
-    // Theme; 0 for none.
-    private var themeReturnPage = 0
+    // Nebula: the pages Back returns through.
+    private val trail = com.supernova.launcher.ui.settings.PageTrail()
+
+    // The page showing, as the trail keeps it.
+    private val here: Int
+        get() = when (currentTab) {
+            Tab.STYLE -> R.string.style_tab
+            Tab.SETTINGS -> currentSection?.title ?: com.supernova.launcher.ui.settings.PageTrail.ROOT
+        }
 
     // null = the section list; non-null = inside that section.
     private var currentSection: SettingsSection? = null
@@ -187,9 +196,6 @@ class SettingsActivity : AppCompatActivity() {
     // Header search over the whole catalogue; the index resolves lazily on
     // first activation so plain settings visits never build it.
     private var searchActive = false
-    // The Style tab was opened from its row in the Settings list, so Back
-    // returns there rather than closing Settings.
-    private var styleFromList = false
     private val searchIndex by lazy { SettingsSearchIndex.build(this, viewModel) }
 
     private val requestHomeRoleLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -197,6 +203,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val ownFont =
+        com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
 
     // The Permissions page: a grant or refusal shows on the row at once. A
     // refusal that comes back at once came without a dialog: the system
@@ -352,14 +360,6 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-    // The group page (or null, the groups list) a drawer menu opened, while
-    // the activity came from one; unset for any other way in.
-    private var drawerLanding: String? = null
-    private var cameFromDrawer = false
-
-    private fun landedFromDrawer(): Boolean =
-        cameFromDrawer && onGroupsPage() && groupsPane?.editing == drawerLanding
-
     // Back with the keyboard up only takes the keyboard down; the next Back
     // leaves the page. The callback can sit above the keyboard's own: it is
     // re-registered whenever search turns it on, after the keyboard opened.
@@ -387,31 +387,37 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun navigateBack() {
-        val parent = currentSection?.title?.let(subPageParents::get)
+        val from = shownPage
+        leaveFor()
+        // Nebula: as the page was left; where that isn't known, on the row
+        // that led away from it, as each way back above has it.
+        if (shownPage != from) places.back(shownPage.toString())
+    }
+
+    // Nebula: where each page was scrolled to, for Back.
+    private val places by lazy {
+        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler, binding.settingsAppBar)
+    }
+    // Whether the list shows search results, not the page they cover.
+    private var listsResults = false
+
+    private fun leaveFor() {
         when {
             searchActive -> setSearchActive(false)
-            // Opened from a drawer tab's or folder's menu: back from the
-            // page it landed on goes back to the drawer (#247).
-            landedFromDrawer() -> finish()
-            // The Style tab opened from its row in the list: back to that
-            // row, as from any section.
-            styleFromList && currentTab == Tab.STYLE && currentSection == null -> {
-                selectTab(Tab.SETTINGS)
-                scrollRootTo(R.string.style_tab)
-            }
-            // A surface's page opened from the Theme page: back to Theme.
-            themeReturnPage != 0 && currentSection?.title == themeReturnPage -> selectTab(Tab.STYLE)
             // From a group's own page back to the groups.
             onGroupsPage() && groupsPane?.handleBack() == true -> Unit
-            // Back onto the row that opened the page, not the top.
-            parent != null -> navigateTo(parent, currentSection?.title ?: 0, flash = false)
-            else -> {
-                val left = currentSection?.title
-                currentSection = null
-                render()
-                // The root list comes back on the section just left.
-                left?.let(::scrollRootTo)
-            }
+            else -> trail.back()?.let(::returnTo) ?: finish()
+        }
+    }
+
+    // Back onto the row that opened the page, not the top.
+    private fun returnTo(page: Int) {
+        val left = here
+        if (page == com.supernova.launcher.ui.settings.PageTrail.ROOT) {
+            showPage(page, 0, flash = false)
+            scrollRootTo(left)
+        } else {
+            showPage(page, left, flash = false)
         }
     }
 
@@ -439,16 +445,29 @@ class SettingsActivity : AppCompatActivity() {
         return com.supernova.launcher.ui.WideScreen.gutterPx(this, available)
     }
 
+    // Nebula: the settings this page was made with, read before anything is
+    // drawn. The view model starts on defaults until the stored ones arrive.
+    private lateinit var openedPrefs: LauncherPrefs
+
+    private val pagePrefs: LauncherPrefs
+        get() = viewModel.state.value.let { if (it.loaded) it.prefs else openedPrefs }
+
+    override fun attachBaseContext(newBase: android.content.Context) {
+        openedPrefs = kotlinx.coroutines.runBlocking { newBase.appGraph.preferences.flow.first() }
+        super.attachBaseContext(newBase)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Nebula: light or dark as Settings theme says, set before the
-        // window is made so it opens in it.
-        appliedScheme = viewModel.state.value.prefs.settingsScheme
-        delegate.localNightMode = appliedScheme.nightMode
         super.onCreate(savedInstanceState)
+        // Nebula: it has a light look of its own; the phone's dark mode is
+        // not to darken that.
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            window.decorView.isForceDarkAllowed = false
+        }
         com.supernova.launcher.ui.DialogDims.drawDims(theme)
-        appliedAccent = AccentTheme.applySettingsAccent(this, viewModel.state.value.prefs)
-        appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, viewModel.state.value.prefs)
-        appliedColors = colorsKey(viewModel.state.value.prefs)
+        appliedAccent = AccentTheme.applySettingsAccent(this, openedPrefs)
+        appliedText = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, openedPrefs)
+        appliedColors = colorsKey(openedPrefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         // Edge-to-edge, like the launcher window: the toolbar takes the status
@@ -544,11 +563,14 @@ class SettingsActivity : AppCompatActivity() {
         })
         previews = PreviewController(viewModel)
         previews.onShown = ::showPreviewBlur
-        previewTuck = com.supernova.launcher.ui.settings.PreviewTuck(binding.previewFrame, binding.settingsRecycler) {
-            Animations.factor(viewModel.state.value.prefs)
+        previewTuck = com.supernova.launcher.ui.settings.PreviewTuck(binding.settingsAppBar, binding.previewFrame) {
+            Animations.enabled(viewModel.state.value.prefs)
         }
         previews.onTouched = { previewTuck.show() }
         binding.previewPin.setOnClickListener { setPreviewPinned(!previewTuck.pinned) }
+        previewTuck.onChanged = ::showPreviewButton
+        // Out as if pinned, until the page is left or its pin is tapped.
+        binding.previewShow.setOnClickListener { showPreviewPin(true) }
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
@@ -578,7 +600,11 @@ class SettingsActivity : AppCompatActivity() {
                     this, prefs.paletteSource, prefs.paletteSeed,
                     AccentTheme.color(this, prefs)
                 )
-                ColorSheet(this, palette, pick, prefs).show(onPick)
+                // Nebula: under the preview of the page its row is on.
+                val preview = visiblePreview(currentSection)?.let {
+                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel)
+                }
+                ColorSheet(this, palette, pick, prefs, preview).show(onPick)
             },
             pickSolidColor = ::showSolidColor,
             pickChoice = {
@@ -644,14 +670,21 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             editHomeButton = {
-                showActionPicker(getString(R.string.home_button_action), HomeButtonAction.choices, ::saveHomeButton)
+                val title = getString(R.string.home_button_action)
+                showActionPicker(title, HomeButtonAction.choices, viewModel::setHomeButton)
             },
+            pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
+            changeFontFile = { remove -> if (remove) ownFont.remove() else ownFont.pick() },
+            editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
             exportBackup = backup::pickExportFile,
             importBackup = backup::pickImportFile,
             shareBackup = ::shareBackup,
             resetToDefaults = ::confirmResetToDefaults,
+            resetColors = ::confirmResetColors,
+            openPresets = ::showPresets,
+            editFavorites = { com.supernova.launcher.modes.FavoritesSheet(this, viewModel).show() },
             quickStart = {
                 // Re-run mode: the wizard skips its gate writes and just
                 // finishes back here.
@@ -713,10 +746,10 @@ class SettingsActivity : AppCompatActivity() {
             showSurface = { page, row ->
                 // Lands on the surface's Colors row without flashing it.
                 navigateTo(page, row, flash = false)
-                themeReturnPage = page
             },
             captureWallpaper = { captureWallpaper() }
         )
+        styleMenu = LauncherStyleMenu(this, viewModel, actions)
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
@@ -733,13 +766,19 @@ class SettingsActivity : AppCompatActivity() {
             shownPage = currentTab to currentSection?.title
             // That scroll is a row position, so the accordions open then are
             // opened again before the first render lays the rows out.
-            state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openAccordions = it }
+            state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openFolds = it }
+            places.restore(state.getBundle(STATE_PLACES))
+            trail.restore(state.getIntArray(STATE_TRAIL))
         }
         // A fresh open brings back the sections left open last time (#254).
-        if (savedInstanceState == null) adapter.openAccordions = loadOpenAccordions()
+        if (savedInstanceState == null) {
+            adapter.openFolds = com.supernova.launcher.ui.settings.OpenFolds.load(this, UI_STATE_PREFS)
+        }
 
         binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
         binding.settingsRecycler.adapter = adapter
+        // The stock animator a list starts with gives way to animateRows' own.
+        binding.settingsRecycler.itemAnimator = null
         groupCards = com.supernova.launcher.ui.settings.SettingsGroupDecoration(this, adapter)
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
@@ -796,13 +835,13 @@ class SettingsActivity : AppCompatActivity() {
             binding.rootSearchInput.requestFocus()
             getSystemService(InputMethodManager::class.java)?.showSoftInput(binding.rootSearchInput, 0)
         }
-        binding.tabSettings.setOnClickListener { selectTab(Tab.SETTINGS) }
-        binding.tabStyle.setOnClickListener { selectTab(Tab.STYLE) }
+        binding.tabSettings.setOnClickListener { tapTab(Tab.SETTINGS) }
+        binding.tabStyle.setOnClickListener { tapTab(Tab.STYLE) }
         // Each pill clips its press ripple to its own rounded shape.
         binding.tabSettings.clipToOutline = true
         binding.tabStyle.clipToOutline = true
 
-        applySettingsSurface(viewModel.state.value.prefs)
+        applySettingsSurface(pagePrefs)
         render()
 
         // A recreate keeps the intent it was opened with, deep link and all,
@@ -830,34 +869,26 @@ class SettingsActivity : AppCompatActivity() {
                         // never leave the Cards row on the stale, empty one.
                         if (!searchActive) render()
                     }
-                    binding.settingsRecycler.followLauncherAnimations(state.prefs)
+                    animateRows(state.prefs)
                     adapter.updatePrefs(state.prefs)
                     groupsPane?.refresh()
                     bindPreviewPane(currentSection)
-                    applySettingsSurface(state.prefs)
+                    applySettingsSurface(pagePrefs)
+                    // Nebula: the defaults shown until the stored settings
+                    // arrive say nothing about the theme.
+                    if (!state.loaded) return@collect
                     // Night mode recreates activities on its own; an accent
                     // change has to ask, and only when it really changed.
                     ThemeEngine.applyMode(this@SettingsActivity, state.prefs)
-                    applyScheme(state.prefs)
                     recreateForAccent(state.prefs)
                 }
             }
         }
     }
 
-    // Nebula: the Settings theme as picked; AppCompat recreates the page.
-    private var appliedScheme = com.supernova.launcher.ui.theme.SettingsScheme.LAUNCHER
-
-    private fun applyScheme(prefs: LauncherPrefs) {
-        if (prefs.settingsScheme == appliedScheme) return
-        appliedScheme = prefs.settingsScheme
-        delegate.localNightMode = appliedScheme.nightMode
-    }
-
     private fun recreateForAccent(prefs: LauncherPrefs) {
         if (colorSheetOpen) return
-        val accent = com.supernova.launcher.ui.theme.CustomAccent.settingsAccent(this, prefs)
-            ?: AccentTheme.color(this, prefs)
+        val accent = AccentTheme.settingsColor(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText || colorsKey(prefs) != appliedColors) {
             appliedAccent = accent
@@ -871,7 +902,7 @@ class SettingsActivity : AppCompatActivity() {
     // they are laid on in onCreate, so a change recreates it.
     private var appliedColors = ""
 
-    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name + prefs.settingsColorsSeed
+    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name
 
     // The SETTINGS surface falls back to the settings page colour when
     // unstyled. The pages' cards stand out from it (SettingsColors.cardOn).
@@ -887,9 +918,11 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
             surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
         )
-        groupCards.trayFallbackColor = getColor(R.color.settingsPageDivider)
+        groupCards.tintFallbackColor = getColor(R.color.settingsTextSecondary)
         groupCards.accentColor = appliedAccent
-        adapter.trayColor = groupCards.trayColor(1)
+        // The text's colour, faint: it shows on any card and block.
+        groupCards.dividerColor =
+            androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.settingsText), DIVIDER_ALPHA)
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -951,48 +984,16 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
-        outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openAccordions)
+        outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
+        outState.putBundle(STATE_PLACES, places.save())
+        outState.putIntArray(STATE_TRAIL, trail.save())
     }
 
     override fun onStop() {
         super.onStop()
-        saveOpenAccordions()
+        // What is open stays so the next time Settings opens.
+        com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
-
-    // The open Advanced sections and nested switches, kept across launches.
-    // Stored by resource name: the ids can change from one build to the next.
-    private fun saveOpenAccordions() {
-        val pairs = adapter.openAccordions
-        val names = (0 until pairs.size / 2).mapNotNull { i ->
-            val page = if (pairs[2 * i] == 0) "" else resourceName(pairs[2 * i]) ?: return@mapNotNull null
-            val title = resourceName(pairs[2 * i + 1]) ?: return@mapNotNull null
-            "$page/$title"
-        }
-        runCatching {
-            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).edit {
-                putStringSet(KEY_OPEN_ACCORDIONS, names.toSet())
-            }
-        }
-    }
-
-    private fun loadOpenAccordions(): IntArray {
-        val names = runCatching {
-            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).getStringSet(KEY_OPEN_ACCORDIONS, null)
-        }.getOrNull().orEmpty()
-        return names.flatMap { entry ->
-            val page = entry.substringBefore('/')
-            val pageId = if (page.isEmpty()) 0 else stringId(page)
-            val titleId = stringId(entry.substringAfter('/'))
-            if (pageId == null || titleId == null) emptyList() else listOf(pageId, titleId)
-        }.toIntArray()
-    }
-
-    private fun resourceName(id: Int): String? = runCatching { resources.getResourceEntryName(id) }.getOrNull()
-
-    @android.annotation.SuppressLint("DiscouragedApi")
-    private fun stringId(name: String): Int? =
-        resources.getIdentifier(name, "string", resources.getResourcePackageName(R.string.advanced))
-            .takeIf { it != 0 }
 
     private fun requestFeedCalendarIfNeeded() {
         if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) !=
@@ -1011,13 +1012,14 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Pages opened from a row on another page rather than from the root,
-    // and the page that row is on: back returns there.
+    // and the page above each: where back goes from one opened from outside.
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
-        // Nebula: the popup menu's page (P2).
-        R.string.settings_section_popup to R.string.settings_section_icons
+        R.string.action_index_search to R.string.settings_section_drawer,
+        // Nebula: Settings' own look, opened from the Theme page.
+        R.string.settings_look to R.string.style_tab
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1045,13 +1047,21 @@ class SettingsActivity : AppCompatActivity() {
                 }
             },
             // Up to the page above, on the row, flashed as a search landing is.
-            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar) }
+            openTabBarSetting = { navigateTo(R.string.settings_section_drawer, R.string.drawer_tab_bar_shown) }
         ).also {
             groupsPane = it
             it.cardColor = groupCards.cardColor
         }
         pane.show(true, restoredGroup ?: pane.editing)
         restoredGroup = null
+    }
+
+    private fun showTitle(@androidx.annotation.StringRes section: Int) {
+        val page = com.supernova.launcher.ui.settings.PageTitle.of(section)
+        binding.settingsTitle.setText(page.title)
+        binding.settingsTitlePlace.isVisible = page.place != null
+        page.place?.let(binding.settingsTitlePlace::setText)
+        binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
     }
 
     // A group's own page goes by the group's name.
@@ -1087,22 +1097,33 @@ class SettingsActivity : AppCompatActivity() {
         binding.tabSettings.isSelected = currentTab == Tab.SETTINGS
         binding.tabStyle.isSelected = currentTab == Tab.STYLE
         val section = currentSection
-        backCallback.isEnabled = section != null || searchActive || (styleFromList && currentTab == Tab.STYLE)
+        backCallback.isEnabled = section != null || searchActive || !trail.isEmpty
 
         applyHeader(section)
         showGroupsPane(onGroupsPage())
+        // Nebula: rows submitted anew come in at once; only a fold or a
+        // change of the same page's rows slides (FoldAnimator).
+        showPageWhole()
 
         // Search mode replaces whatever list was showing with flat results;
         // the rows are plain Rows, so the ordinary adapter renders them. Each
         // new query starts its results from the top.
         if (searchActive) {
+            if (!listsResults) places.leave(shownPage.toString())
+            listsResults = true
             // Results span every section, so a section's pinned preview goes.
             bindPreviewPane(section)
             adapter.submit(searchResultItems(), viewModel.state.value.prefs)
             binding.settingsRecycler.scrollToPosition(0)
             return
         }
+        showPageRows(section)
+        // Out of search: the page as it was under the results.
+        if (listsResults) places.back(shownPage.toString())
+        listsResults = false
+    }
 
+    private fun showPageRows(section: SettingsSection?) {
         if (currentTab == Tab.STYLE) {
             // A section's pinned preview stays behind with it.
             bindPreviewPane(null)
@@ -1110,7 +1131,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
 
-        if (section != null) binding.settingsTitle.text = getString(section.title)
+        if (section != null) showTitle(section.title)
         applyGroupsTitle()
 
         val items = if (section == null) {
@@ -1127,6 +1148,9 @@ class SettingsActivity : AppCompatActivity() {
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 
+    // Nebula: Launcher style and the picked style's card, on the root list.
+    private lateinit var styleMenu: LauncherStyleMenu
+
     // The root list's rows, kept while the same sections show. The adapter
     // keys its stable ids by row object, so fresh rows on every render
     // (each resume, a screen off/on, the cards loading) faded the whole
@@ -1136,7 +1160,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun rootItems(): List<SettingItem> {
         val shown = sections.filter {
-            it.items.isNotEmpty() && it.title !in subPageParents
+            it.items.isNotEmpty() && it.title !in subPageParents && it.title !in LauncherStyleMenu.PAGES
         }
         val key = shown.map { it.title }
         rootList?.let { (titles, rows) -> if (titles == key) return rows }
@@ -1166,7 +1190,7 @@ class SettingsActivity : AppCompatActivity() {
         val groups = listOf(
             R.string.settings_group_screens to listOf(
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
-                R.string.settings_section_folders, R.string.settings_section_feed
+                R.string.settings_section_folders, R.string.group_popup, R.string.settings_section_feed
             ),
             R.string.settings_group_customize to listOf(
                 R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search
@@ -1189,6 +1213,9 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 )
             )
+            // Nebula: the home screen's style, then the card of the one picked.
+            add(styleMenu.picker())
+            addAll(styleMenu.card())
             groups.forEachIndexed { index, (label, titles) ->
                 val members = titles.mapNotNull { title -> shown.firstOrNull { it.title == title } } +
                     if (index == groups.lastIndex) unplaced else emptyList()
@@ -1203,9 +1230,8 @@ class SettingsActivity : AppCompatActivity() {
                             icon = R.drawable.ic_tab_style,
                             subtitle = { getString(R.string.section_style_subtitle) },
                             onClick = {
+                                trail.leave(here, R.string.style_tab)
                                 selectTab(Tab.STYLE)
-                                styleFromList = true
-                                render()
                             }
                         )
                     )
@@ -1213,7 +1239,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Language heads the App card (#462): a choice of its own,
                 // not a section; Android 12 and older only.
                 if (label == R.string.settings_group_app && AppLanguage.offered) add(languageLink())
-                members.forEach { add(sectionLink(it)) }
+                members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
             add(restartLink())
         }
@@ -1276,6 +1302,7 @@ class SettingsActivity : AppCompatActivity() {
             onClick = {
                 // The catalogue is rebuilt when the cards change; the kept
                 // row opens the section as it is now.
+                trail.leave(here, s.title)
                 currentSection = sections.firstOrNull { it.title == s.title } ?: s
                 render()
             }
@@ -1310,8 +1337,8 @@ class SettingsActivity : AppCompatActivity() {
         }
         val page = currentTab to section?.title
         if (page != shownPage) {
+            if (!listsResults) shownPage?.let { places.leave(it.toString()) }
             shownPage = page
-            previewTuck.reset()
             showPreviewPin(section?.title?.let(::isPreviewPinned) == true)
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
@@ -1334,6 +1361,15 @@ class SettingsActivity : AppCompatActivity() {
         showPreviewPin(pinned)
     }
 
+    // The toolbar's way back to a preview that has folded away.
+    private fun showPreviewButton() {
+        binding.previewShow.visibility = when {
+            !binding.previewFrame.isVisible -> View.GONE
+            previewTuck.tucked -> View.VISIBLE
+            else -> View.INVISIBLE
+        }
+    }
+
     private fun showPreviewPin(pinned: Boolean) {
         previewTuck.pinned = pinned
         binding.previewPin.setImageResource(if (pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)
@@ -1349,7 +1385,21 @@ class SettingsActivity : AppCompatActivity() {
         val list = binding.settingsRecycler
         if (list.itemAnimator == null) return
         list.itemAnimator = null
-        list.doOnNextLayout { list.followLauncherAnimations(viewModel.state.value.prefs) }
+        landingWhole = true
+        list.doOnNextLayout {
+            landingWhole = false
+            animateRows(viewModel.state.value.prefs)
+        }
+    }
+
+    // Nebula: rows submitted anew are still to be laid out.
+    private var landingWhole = false
+
+    // Nebula: the list's own animator, which opens a group in one motion.
+    private fun animateRows(prefs: LauncherPrefs) {
+        if (landingWhole) return
+        val list = binding.settingsRecycler
+        list.followLauncherAnimations(prefs) { com.supernova.launcher.ui.settings.FoldAnimator(list) }
     }
 
     // Leading icons for the root list.
@@ -1360,38 +1410,42 @@ class SettingsActivity : AppCompatActivity() {
     // Blur where the preview shows the drawer's surface on the wallpaper:
     // the drawer itself, and the search window that wears it.
     private fun showPreviewBlur(kind: PreviewKind, prefs: LauncherPrefs) {
+        val surface = com.supernova.launcher.ui.settings.PreviewFrame.drawerSurface(kind)
         previewBlur.setStrength(
-            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.DRAWER),
-            opaque = SurfaceOpacity.isOpaque(prefs, SurfaceId.DRAWER)
+            com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
+            opaque = SurfaceOpacity.isOpaque(prefs, surface)
         )
-        previewBlur.setProgress(if (kind == PreviewKind.DRAWER || kind == PreviewKind.SEARCH) 1f else 0f)
+        previewBlur.setProgress(if (kind in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER) 1f else 0f)
+    }
+
+    private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
+        val prefs = viewModel.state.value.prefs
+        return section?.items?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) } as? SettingItem.Preview
     }
 
     // Parks the section's first visible Preview in the pinned pane. Returns
     // whether the pane took it; false hides the pane (root, search, Style).
     private fun bindPreviewPane(section: SettingsSection?): Boolean {
         val prefs = viewModel.state.value.prefs
-        val preview = section?.items
-            ?.firstOrNull { it is SettingItem.Preview && it.visibleIf(prefs) }
-            as? SettingItem.Preview
+        val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
+            showPreviewButton()
             binding.previewPane.showsWallpaper = false
             previewBlur.setProgress(0f)
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
+        showPreviewButton()
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
-        binding.previewPane.showsWallpaper =
-            preview.kind == PreviewKind.HOME || preview.kind == PreviewKind.SEARCH_BAR ||
-            preview.kind == PreviewKind.DRAWER || preview.kind == PreviewKind.DOCK ||
-            preview.kind == PreviewKind.SEARCH || preview.kind == PreviewKind.FOLDER ||
-            preview.kind == PreviewKind.ICON_ROW
+        // Theme's samples stand in a box with a wallpaper of its own.
+        binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME && preview.kind != PreviewKind.SETTINGS
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {
                 paneView = it
+                it.pane = binding.previewPane
                 // As item_setting_preview.xml has it: a corner badge
                 // reaches above its icon's row (#250).
                 it.clipChildren = false
@@ -1434,9 +1488,11 @@ class SettingsActivity : AppCompatActivity() {
         val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
         val query = input.text?.toString().orEmpty()
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
-        val language = languageHit(query)
+        // Nebula: Launcher style is on the main list too.
+        val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
+        val onMainList = listOfNotNull(languageHit(query), style)
         // A query that finds nothing says so, rather than leave a blank list.
-        if (found.isEmpty() && language == null && query.isNotBlank()) {
+        if (found.isEmpty() && onMainList.isEmpty() && query.isNotBlank()) {
             return listOf(
                 SettingItem.Row(
                     0,
@@ -1446,7 +1502,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         }
-        return listOfNotNull(language) + found.map(::hitRow)
+        return onMainList + found.map(::hitRow)
     }
 
     // One hit as a row of the results. The entry's own name: a control found
@@ -1461,7 +1517,7 @@ class SettingsActivity : AppCompatActivity() {
             if (hidden == null) {
                 navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
             } else {
-                navigateTo(hidden.page.takeIf { it != 0 } ?: entry.sectionTitleRes, hidden.setting)
+                navigateTo(hidden.pageFrom(entry.sectionTitleRes), hidden.setting)
             }
         }
         // The page's own row does the work, with the hooks the index's copy
@@ -1535,7 +1591,7 @@ class SettingsActivity : AppCompatActivity() {
                 imm?.hideSoftInputFromWindow(binding.rootSearchInput.windowToken, 0)
             }
         } else {
-            binding.settingsTitle.visibility = if (active) View.GONE else View.VISIBLE
+            binding.settingsTitleBox.visibility = if (active) View.GONE else View.VISIBLE
             binding.settingsMoreButton.visibility = if (active) View.GONE else View.VISIBLE
             binding.settingsSearchInput.visibility = if (active) View.VISIBLE else View.GONE
             if (active) {
@@ -1562,22 +1618,19 @@ class SettingsActivity : AppCompatActivity() {
     // Deep link from the global search overlay: land on the section and flash
     // the matched row.
     private fun handleDeepLink(intent: Intent) {
-        if (intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false)) {
-            navigateTo(R.string.desktop_search_bar, 0)
-            return
-        }
         // A drawer tab's or folder's menu: the Drawer groups page, on that
         // group's own page when it gives one's id ("" is the list).
-        intent.getStringExtra(EXTRA_DRAWER_GROUP)?.let { group ->
-            navigateTo(R.string.drawer_groups, 0, flash = false)
-            groupsPane?.show(true, group.ifEmpty { null })
-            drawerLanding = group.ifEmpty { null }
-            cameFromDrawer = true
-            return
+        val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
+        val page = when {
+            intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false) -> R.string.desktop_search_bar
+            group != null -> R.string.drawer_groups
+            else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
         }
-        cameFromDrawer = false
-        val section = intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
-        if (section != 0) navigateTo(section, intent.getIntExtra(EXTRA_HIGHLIGHT_TITLE_RES, 0))
+        if (page == 0) return
+        navigateTo(page, intent.getIntExtra(EXTRA_HIGHLIGHT_TITLE_RES, 0), flash = group == null)
+        // Nebula: the pages above it are behind it, not what showed before.
+        trail.enter(page, subPageParents::get)
+        if (group != null) groupsPane?.show(true, group.ifEmpty { null })
     }
 
     // A row of the root list into view, a little below the top, unless it is
@@ -1590,9 +1643,14 @@ class SettingsActivity : AppCompatActivity() {
             ?.scrollToPositionWithOffset(position, dp(72))
     }
 
+    // The tabs are ways in, not steps: Back from Settings closes it, and
+    // from Theme goes to Settings, whatever was open before.
+    private fun tapTab(tab: Tab) {
+        if (tab == Tab.STYLE) trail.enter(R.string.style_tab, subPageParents::get) else trail.clear()
+        selectTab(tab)
+    }
+
     private fun selectTab(tab: Tab) {
-        styleFromList = false
-        themeReturnPage = 0
         if (tab == currentTab) return
         // A section's search lives in its toolbar, which the other tab
         // doesn't show, so it ends here. A query in the pill stays: both
@@ -1623,11 +1681,19 @@ class SettingsActivity : AppCompatActivity() {
         val list = binding.settingsRecycler
         if (list.hasPendingAdapterUpdates()) return false
         val row = list.findViewHolderForAdapterPosition(position)?.itemView
-        return row != null && row.top >= stickyLabels.coveredTo && row.bottom <= list.height
+        // Nebula: the list runs on under the screen's end while the preview
+        // over it is out.
+        val shownHeight = binding.settingsCoordinator.height - binding.settingsAppBar.bottom
+        return row != null && row.top >= stickyLabels.coveredTo && row.bottom <= shownHeight
     }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {
         setSearchActive(false)
+        trail.leave(here, sectionTitleRes)
+        showPage(sectionTitleRes, itemTitleRes, flash)
+    }
+
+    private fun showPage(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean) {
         if (flash) adapter.setHighlight(itemTitleRes)
         if (sectionTitleRes == styleSection.title) {
             currentSection = null
@@ -1650,13 +1716,14 @@ class SettingsActivity : AppCompatActivity() {
 
 
     private fun showPaletteSourcePicker() {
-        val modes = PaletteSourceMode.entries
-        val labels = modes.map { getString(EnumLabels.of(it)) }.toTypedArray()
-        val current = modes.indexOf(viewModel.state.value.prefs.paletteSource)
+        // Nebula: with Nebula's own colours, and the others on every surface.
+        val modes = PaletteRow.OPTIONS
+        val labels = modes.map { getString(PaletteRow.label(it)) }.toTypedArray()
+        val current = modes.indexOf(PaletteRow.current(viewModel.state.value.prefs))
 
         showChoice(R.string.color_palette, labels, current) { which ->
             val mode = modes[which]
-            viewModel.set(Pref.paletteSource, mode)
+            viewModel.setAll(PaletteRow.writes(viewModel.state.value.prefs, mode))
             if (mode == PaletteSourceMode.CUSTOM) promptPaletteSeed()
         }
     }
@@ -1777,21 +1844,16 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun saveHomeButton(binding: GestureBinding) {
-        viewModel.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
-        // Mirror the legacy pref so old builds and backups derive the same
-        // behavior, like badgeStyle keeps badgeCounts in sync.
-        viewModel.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
-    }
-
     // Icon shape: a sheet of every shape drawn as itself, so the choice is
     // made by looking at the shapes rather than by reading their names.
     private fun showIconShapePicker() {
         val prefs = viewModel.state.value.prefs
         val current = prefs.iconShape
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
-        val sheetBinding = SheetIconShapeBinding.inflate(layoutInflater)
-        val sheet = com.supernova.launcher.ui.Sheets.open(this)
+        val colors = com.supernova.launcher.ui.SettingsContext.of(this, prefs)
+        val inflater = android.view.LayoutInflater.from(colors)
+        val sheetBinding = SheetIconShapeBinding.inflate(inflater)
+        val sheet = com.supernova.launcher.ui.Sheets.open(colors)
         val accent = com.google.android.material.color.MaterialColors.getColor(
             sheetBinding.root, androidx.appcompat.R.attr.colorAccent
         )
@@ -1799,12 +1861,12 @@ class SettingsActivity : AppCompatActivity() {
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val corner = dp(SHAPE_TILE_CORNER_DP).toFloat()
         IconShape.entries.forEach { shape ->
-            val tile = ItemIconShapeBinding.inflate(layoutInflater, sheetBinding.shapeGrid, false)
+            val tile = ItemIconShapeBinding.inflate(inflater, sheetBinding.shapeGrid, false)
             val selected = shape == current
             tile.shapeLabel.setText(EnumLabels.of(shape))
-            tile.shapeLabel.setTextColor(getColor(if (selected) R.color.textPrimary else R.color.textSecondary))
+            tile.shapeLabel.setTextColor(colors.getColor(if (selected) R.color.textPrimary else R.color.textSecondary))
             if (selected) tile.shapeLabel.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            tile.shapeSwatch.set(shape, custom, if (selected) accent else getColor(R.color.textPrimary))
+            tile.shapeSwatch.set(shape, custom, if (selected) accent else colors.getColor(R.color.textPrimary))
             tile.shapeTile.background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = corner
                 if (selected) {
@@ -1813,7 +1875,7 @@ class SettingsActivity : AppCompatActivity() {
                     ))
                     setStroke(dp(2), accent)
                 } else {
-                    setColor(getColor(R.color.settingsPickerTile))
+                    setColor(colors.getColor(R.color.settingsPickerTile))
                 }
             }
             tile.root.contentDescription = getString(EnumLabels.of(shape))
@@ -2054,7 +2116,10 @@ class SettingsActivity : AppCompatActivity() {
         val dialogBinding = DialogFolderIconBinding.inflate(layoutInflater)
         val prefs = viewModel.state.value.prefs
         var shapeName = prefs.folderIconShape
-        var plateColor = prefs.folderPlateColor
+        // Nebula: with Material You on, the colour picked over it.
+        var plateColor = com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs)
+        fun colored(color: String) =
+            com.supernova.launcher.ui.theme.MaterialOverrides.withFolderIcon(prefs, color)
         dialogBinding.outlineCheck.isChecked = prefs.folderIconOutline
         dialogBinding.matchColorCheck.isChecked = prefs.folderMatchWindowColor
 
@@ -2084,7 +2149,10 @@ class SettingsActivity : AppCompatActivity() {
                     dp(FOLDER_PREVIEW_DP),
                     style = prefs.folderPreviewStyle,
                     plateColor = com.supernova.launcher.ui.FolderIconDrawable.plateColor(
-                        dialogBinding.matchColorCheck.isChecked, plateColor, resolved.surface
+                        com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(
+                            colored(plateColor).copy(folderMatchWindowColor = dialogBinding.matchColorCheck.isChecked)
+                        ),
+                        plateColor, resolved.surface
                     ),
                     shape = com.supernova.launcher.ui.FolderIconDrawable.plateShape(shapeName, prefs),
                     customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
@@ -2118,7 +2186,10 @@ class SettingsActivity : AppCompatActivity() {
                 AccentTheme.color(this, prefs)
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
-            ColorSheet(this, palette, pick, prefs).show { plateColor = it; refresh() }
+            val preview = com.supernova.launcher.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->
+                colored(color).copy(folderMatchWindowColor = false, folderIconShape = shapeName)
+            }
+            ColorSheet(this, palette, pick, prefs, preview).show { plateColor = it; refresh() }
         }
         listOf(
             dialogBinding.outlineRow to dialogBinding.outlineCheck,
@@ -2136,10 +2207,18 @@ class SettingsActivity : AppCompatActivity() {
                 viewModel.set(Pref.folderIconShape, shapeName)
                 viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
                 viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
-                viewModel.set(Pref.folderPlateColor, plateColor)
+                saveFolderIconColor(plateColor)
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+    }
+
+    // Nebula: kept as the folder icon's own colour, or over Material You.
+    private fun saveFolderIconColor(color: String) {
+        val picked = com.supernova.launcher.ui.theme.MaterialOverrides
+            .withFolderIcon(viewModel.state.value.prefs, color)
+        viewModel.set(Pref.folderPlateColor, picked.folderPlateColor)
+        viewModel.set(Pref.styleConfig, picked.styleConfig)
     }
 
     // A curated color by name, any other by hex, and the opacity when it
@@ -2392,6 +2471,36 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showPresets() {
+        val prefs = viewModel.state.value.prefs
+        com.supernova.launcher.ui.settings.PresetSheet(this, prefs) { preset ->
+            lifecycleScope.launch {
+                val done = if (viewModel.applyPreset(preset)) {
+                    getString(R.string.preset_applied, getString(preset.label))
+                } else {
+                    getString(R.string.preset_failed)
+                }
+                Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
+            }
+        }.show()
+    }
+
+    // Nebula: the snapshot is the way back: Settings starts again for a new
+    // accent, which would take an Undo bar with it.
+    private fun confirmResetColors() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.reset_colors)
+            .setMessage(R.string.reset_colors_message)
+            .setPositiveButton(R.string.reset) { _, _ ->
+                lifecycleScope.launch {
+                    val done = if (viewModel.resetColors()) R.string.reset_colors_done else R.string.reset_colors_failed
+                    Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
+                }
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun confirmResetToDefaults() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reset_to_default)
@@ -2514,28 +2623,24 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
+    private fun pickSheet(title: CharSequence, labels: List<CharSequence>) = com.supernova.launcher.ui.PickSheet(
+        com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs), title, labels
+    )
+
     // Multi-select over the whole chip set; the stored order follows the enum,
     // which is the order the row draws them in.
     private fun showSearchChipsEditor() {
         val all = com.supernova.launcher.search.SearchChip.entries
-        val labels = all.map { getString(EnumLabels.of(it)) }.toTypedArray()
         val selected = com.supernova.launcher.search.SearchChip
             .decode(viewModel.state.value.prefs.searchChips)
         val checked = BooleanArray(all.size) { all[it] in selected }
 
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.search_chips)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
-            .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(
-                    Pref.searchChips,
-                    com.supernova.launcher.search.SearchChip.encode(
-                        all.filterIndexed { index, _ -> checked[index] }
-                    )
-                )
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        pickSheet(getString(R.string.search_chips), all.map { getString(EnumLabels.of(it)) }).many(checked) { ticks ->
+            viewModel.set(
+                Pref.searchChips,
+                com.supernova.launcher.search.SearchChip.encode(all.filterIndexed { index, _ -> ticks[index] })
+            )
+        }
     }
 
     // The app pickers: search, ticked apps first, and nothing applied until
@@ -2548,7 +2653,8 @@ class SettingsActivity : AppCompatActivity() {
     ) {
         val states = apps.map(checked).toBooleanArray()
         val checklist = com.supernova.launcher.ui.AppChecklist(
-            this, apps, states.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
+            com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs),
+            apps, states.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label
         )
         checklist.show(title) { ticks ->
             val changes = apps.indices.filter { ticks[it] != states[it] }.associate { apps[it] to ticks[it] }
@@ -2595,32 +2701,15 @@ class SettingsActivity : AppCompatActivity() {
         if (anchor == null) {
             // The title earns its place only here: a menu hanging off a row
             // is already labelled by the row.
-            MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setSingleChoiceItems(
-                    labels.map { it.toString() }.toTypedArray(), selected
-                ) { dialog, which ->
-                    dialog.dismiss()
-                    onPick(which)
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            pickSheet(title ?: "", labels).one(selected, onPick = onPick)
             return
-        }
-        // An unstyled popup is the theme's surface, the cards' own colour;
-        // over the cards it takes the raised one, as dialogs and sheets do.
-        val popup = Styles.resolve(this, viewModel.state.value.prefs).of(SurfaceId.POPUP)
-        val surface = if (popup.surface == getColor(R.color.surface)) {
-            com.supernova.launcher.ui.theme.ResolvedSurface(
-                getColor(R.color.raised), popup.text, popup.accent, popup.cornerRadiiDp
-            )
-        } else {
-            popup
         }
         ChoiceMenu.show(
             anchor = anchor,
             touchX = inDialog?.second ?: menuTouchX,
-            surface = surface,
+            // Nebula: the pages' own colours. The popup menu's are picked to be
+            // read on the wallpaper: white text on thin white glass, say.
+            surface = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs).menu,
             labels = labels,
             selected = selected,
             speed = Animations.factor(viewModel.state.value.prefs),
@@ -2666,8 +2755,11 @@ class SettingsActivity : AppCompatActivity() {
             val labels = listOf(getString(R.string.icon_pack_system)) + packs.map { it.label }
             val current = packages.indexOf(viewModel.state.value.prefs.iconPack).coerceAtLeast(0)
 
-            val sheetBinding = SheetIconPackBinding.inflate(layoutInflater)
-            val sheet = com.supernova.launcher.ui.Sheets.open(this@SettingsActivity)
+            val colors = com.supernova.launcher.ui.SettingsContext.of(
+                this@SettingsActivity, viewModel.state.value.prefs
+            )
+            val sheetBinding = SheetIconPackBinding.inflate(android.view.LayoutInflater.from(colors))
+            val sheet = com.supernova.launcher.ui.Sheets.open(colors)
             val list = sheetBinding.packList
             list.layoutManager = LinearLayoutManager(this@SettingsActivity)
             list.addItemDecoration(PackDividers(getColor(R.color.settingsDivider)))
@@ -2716,7 +2808,7 @@ class SettingsActivity : AppCompatActivity() {
             androidx.recyclerview.widget.RecyclerView.ViewHolder(binding.root)
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): Holder =
-            Holder(ItemIconPackChoiceBinding.inflate(layoutInflater, parent, false))
+            Holder(ItemIconPackChoiceBinding.inflate(android.view.LayoutInflater.from(parent.context), parent, false))
 
         override fun getItemCount(): Int = packages.size
 
@@ -2857,6 +2949,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Nebula: the room under a page's title for where it belongs.
+        private const val TITLE_PLACE_DP = 24
+
         private const val DISABLED_ALPHA = 0.38f
         // The drawer grid preview at Auto: portrait rows and columns, and the
         // landscape box's short and long side.
@@ -2880,6 +2975,7 @@ class SettingsActivity : AppCompatActivity() {
             R.string.settings_section_search to (R.drawable.ic_settings_search to R.string.section_search_subtitle),
             R.string.settings_section_feed to (R.drawable.ic_settings_feed to R.string.section_feed_subtitle),
             R.string.settings_section_folders to (R.drawable.ic_settings_folders to R.string.section_folders_subtitle),
+            R.string.group_popup to (R.drawable.ic_settings_popup to R.string.section_popup_subtitle),
             R.string.settings_section_icons to (R.drawable.ic_settings_icons to R.string.section_icons_subtitle),
             R.string.gestures to (R.drawable.ic_settings_gestures to R.string.section_gestures_subtitle),
             R.string.settings_section_backup to (R.drawable.ic_settings_backup to R.string.section_backup_subtitle),
@@ -2912,10 +3008,12 @@ class SettingsActivity : AppCompatActivity() {
 
 
         private const val STATE_SECTION = "settings_section"
+        private const val DIVIDER_ALPHA = 0x1A
         private const val STATE_GROUP = "settings_group"
+        private const val STATE_PLACES = "settings_places"
+        private const val STATE_TRAIL = "settings_trail"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
-        private const val UI_STATE_PREFS = "settings_ui_state"
-        private const val KEY_OPEN_ACCORDIONS = "open_accordions"
+        private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
         private const val KEY_PINNED_PREVIEWS = "pinned_previews"
 
         // How many of a pack's drawables the icon pack picker samples per row.

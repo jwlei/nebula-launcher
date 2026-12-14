@@ -50,4 +50,13 @@ class AlphabetMathTest {
         assertEquals(AlphabetMath.wave(-1.5f), AlphabetMath.wave(1.5f), 0.001f)
         assertEquals(0f, AlphabetMath.wave(4f), 0.001f)
     }
+
+    @Test
+    fun aShortTrackShowsTheLettersThatFitAtTheirOwnSpacing() {
+        // 26 letters 20px apart, on a track with room for five of them.
+        assertEquals(5, AlphabetMath.fitting(track = 110f, column = 520f, count = 26))
+        assertEquals(26, AlphabetMath.fitting(track = 900f, column = 520f, count = 26))
+        assertEquals(1, AlphabetMath.fitting(track = 5f, column = 520f, count = 26))
+        assertEquals(0, AlphabetMath.fitting(track = 100f, column = 520f, count = 0))
+    }
 }

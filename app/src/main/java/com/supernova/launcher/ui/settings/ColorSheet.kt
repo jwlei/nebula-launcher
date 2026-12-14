@@ -32,15 +32,15 @@ class ColorPick(
 
 // One color and its opacity for a setting stored as an ARGB string
 // ("" = Default), in the colour picker (ColorPickerPanel). Every change goes
-// to onPick at once; the caller decides when it is saved. Nebula: it is
-// opened over a live preview (a settings page's, the folder icon editor's),
-// so it is a low sheet with no sample of its own and no dim, in the
-// settings pages' colour.
+// to onPick at once; the caller decides when it is saved. Nebula: the same
+// full page as a surface's colours (StylePickerSheet), its page's preview at
+// the top; for a page without one, the colour on the wallpaper.
 class ColorSheet(
     private val context: Context,
     private val palette: TonalPalette,
     private val setting: ColorPick,
-    private val prefs: LauncherPrefs
+    private val prefs: LauncherPrefs,
+    private val preview: PagePreview?
 ) : ColorPickerPanel.Listener {
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
     private val defaultColor = setting.defaultColor
@@ -60,17 +60,13 @@ class ColorSheet(
         isSelected = { spec -> rgb != null && specColor(spec) == rgb }
     }
 
-    init {
-        // A shorter square, leaving room above the sheet for the preview.
-        binding.colorPanel.findViewById<View>(R.id.colorPlane).layoutParams.height = context.dp(PLANE_DP)
-    }
-
     fun show(onPick: (String) -> Unit) {
         // Nebula (E3): every write goes through here, so Revert shows once
         // the value is no longer the one the sheet opened on.
         this.onPick = { value ->
             onPick(value)
-            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.GONE
+            preview?.picked(value)
+            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.INVISIBLE
         }
         openOn(setting.current)
         binding.styleRevert.setOnClickListener {
@@ -82,8 +78,9 @@ class ColorSheet(
         }
         binding.styleTitle.setText(setting.title)
         binding.styleDefault.setText(setting.defaultLabel)
-        listOf(binding.slotGroup, binding.stripSurface, binding.contrastRow)
+        listOf(binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow)
             .forEach { it.visibility = View.GONE }
+        if (preview == null) StyleStage(context, binding)
         // Default is the whole default, its opacity included (#298, #349).
         binding.styleDefault.setOnClickListener {
             rgb = null
@@ -97,7 +94,7 @@ class ColorSheet(
         panel.show(rgb ?: defaultColor, opacity)
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
-        Sheets.overPreview(dialog)
+        preview?.open(binding.stripSurface, dialog, setting.current)
         dialog.setOnDismissListener { panel.remember() }
         dialog.show()
     }
@@ -127,7 +124,7 @@ class ColorSheet(
         // Opacity alone still makes a colour of the default one.
         if (rgb == null) rgb = defaultColor or OPAQUE
         renderStrip()
-        if (!live) onPick(value())
+        onPick(value())
     }
 
     override fun onDone() = dialog.dismiss()
@@ -160,7 +157,6 @@ class ColorSheet(
         private const val MAX_ALPHA = 255
         private const val ALPHA_SHIFT = 24
         private const val STRIP_RADIUS_DP = 14
-        private const val PLANE_DP = 150
 
         fun percent(color: Int): Int = (color ushr ALPHA_SHIFT) * FULL / MAX_ALPHA
     }

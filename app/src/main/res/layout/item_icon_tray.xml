@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: one app in a picker's tray (ui/IconTray): its icon, the cross
+     that takes it out where there is one, and its name. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="76dp"
+    android:layout_height="wrap_content"
+    android:foreground="?attr/selectableItemBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/space_xs"
+    android:paddingVertical="6dp">
+
+    <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="56dp">
+
+        <ImageView
+            android:id="@+id/trayIcon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no" />
+
+        <ImageView
+            android:id="@+id/trayCross"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="top|end"
+            android:importantForAccessibility="no"
+            android:padding="@dimen/space_xs"
+            android:src="@drawable/ic_tray_take_out" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/trayLabel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:gravity="center_horizontal"
+        android:importantForAccessibility="no"
+        android:maxLines="1"
+        android:textSize="@dimen/text_caption" />
+</LinearLayout>

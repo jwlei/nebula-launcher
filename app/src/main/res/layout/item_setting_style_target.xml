@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A Style-tab target, in the Surfaces card: a 40dp tile previewing the
-     surface's resolved style (its background and shape, its text colour
-     on the palette, its accent on the dot), the name, a chevron. -->
+<!-- A Style-tab target: the colour icon, the name, a chevron. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -10,37 +8,25 @@
     android:gravity="center_vertical"
     android:minHeight="56dp"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/space_md"
-    android:paddingVertical="@dimen/space_sm">
+    android:paddingVertical="@dimen/space_sm"
+    android:paddingStart="@dimen/space_md"
+    android:paddingEnd="@dimen/space_xs">
 
-    <FrameLayout
-        android:id="@+id/styleStrip"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:foreground="@drawable/bg_settings_tile_outline">
-
-        <ImageView
-            android:id="@+id/styleStripIcon"
-            android:layout_width="20dp"
-            android:layout_height="20dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_tab_style" />
-
-        <View
-            android:id="@+id/styleStripAccent"
-            android:layout_width="7dp"
-            android:layout_height="7dp"
-            android:layout_gravity="bottom|end"
-            android:layout_margin="@dimen/space_xs" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/styleIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="20dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_tab_style"
+        app:tint="?attr/colorAccent" />
 
     <!-- The title, and under it what the surface is drawn with (its own
          style or its kind's general one) where the row says. -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/space_md"
         android:layout_weight="1"
         android:orientation="vertical">
 
@@ -63,10 +49,24 @@
 
     <ImageView
         android:id="@+id/styleTargetChevron"
-        android:layout_width="20dp"
+        android:layout_width="48dp"
         android:layout_height="20dp"
-        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginStart="@dimen/space_sm"
         android:importantForAccessibility="no"
+        android:paddingHorizontal="@dimen/space_md"
         android:src="@drawable/ic_settings_chevron"
+        app:tint="@color/settingsTextSecondary" />
+
+    <!-- Nebula: a kind's row folds the surfaces under it, as
+         item_setting_group_row.xml's rows do theirs. -->
+    <ImageView
+        android:id="@+id/styleTargetFold"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/a11y_expand"
+        android:padding="13dp"
+        android:src="@drawable/ic_chevron_down"
+        android:visibility="gone"
         app:tint="@color/settingsTextSecondary" />
 </LinearLayout>

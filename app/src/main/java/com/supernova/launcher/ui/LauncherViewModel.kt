@@ -49,8 +49,11 @@ import com.supernova.launcher.data.imports.BackupFiles
 import com.supernova.launcher.data.imports.LayoutConverter
 import com.supernova.launcher.data.imports.PickedBackup
 import com.supernova.launcher.gesture.Gesture
+import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.StyleGestures
 import com.supernova.launcher.onboarding.DefaultLayoutBuilder
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.runLogged
@@ -78,16 +81,19 @@ class LauncherViewModel(
     application: Application,
     private val repository: LauncherRepository,
     private val preferences: LauncherPreferences,
-    private val catalog: AppCatalog
+    private val catalog: AppCatalog,
+    // Nebula: the home screen's own, whose settings give way to the
+    // launcher mode's (HomeScreens.onHome). Settings shows them as set.
+    private val home: Boolean = false
 ) : AndroidViewModel(application) {
 
     // Each activity keeps its own view model, but all of them share the
     // app's one repository, preferences and catalog (and so its one icon
     // cache): see AppGraph.
-    class Factory(private val graph: AppGraph) : ViewModelProvider.Factory {
+    class Factory(private val graph: AppGraph, private val home: Boolean = false) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T =
-            LauncherViewModel(graph.application, graph.repository, graph.preferences, graph.catalog) as T
+            LauncherViewModel(graph.application, graph.repository, graph.preferences, graph.catalog, home) as T
     }
 
     private val appsFlow = MutableStateFlow(emptyList<LaunchableApp>())
@@ -124,7 +130,10 @@ class LauncherViewModel(
     // screen that took the default accent color from here drew itself, then
     // found the real one and started over - on every cold start, and every
     // time Settings opened.
-    private val placeholderState = LauncherUiState(prefs = preferences.latest ?: LauncherPrefs())
+    private val placeholderState = LauncherUiState(prefs = onScreen(preferences.latest ?: LauncherPrefs()))
+
+    private fun onScreen(prefs: LauncherPrefs): LauncherPrefs =
+        if (home) com.supernova.launcher.modes.HomeScreens.onHome(prefs) else prefs
 
     val state = combine(
         repository.modelFlow,
@@ -135,7 +144,7 @@ class LauncherViewModel(
     ) { model, prefs, (apps, privateSpace, pausedApps), page, generation ->
         LauncherUiState(
             model = model,
-            prefs = prefs,
+            prefs = onScreen(prefs),
             apps = apps,
             privateSpace = privateSpace,
             pausedApps = pausedApps,
@@ -968,6 +977,9 @@ class LauncherViewModel(
 
     fun removeItem(itemId: String) = persist { repository.removeItem(itemId) }
 
+    fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
+        persist { repository.addFolderAround(itemId, name, others) }
+
     fun renameFolder(folderId: String, name: String) = persist { repository.renameFolder(folderId, name) }
 
     fun sortFolder(folderId: String) = persist { repository.sortFolder(folderId) }
@@ -1006,9 +1018,12 @@ class LauncherViewModel(
     suspend fun persistedWidgetIds(): Set<Int>? {
         if (!repository.modelReadable()) return null
         val model = repository.modelFlow.first()
-        val searchBarWidget = preferences.snapshot().searchBarWidgetId
-        return (model.items.mapNotNull { it.appWidgetId } +
+        val prefs = preferences.snapshot()
+        val searchBarWidget = prefs.searchBarWidgetId
+        return (com.supernova.launcher.modes.LauncherModes.itemsOf(model)
+            .flatMap(com.supernova.launcher.data.WidgetStacks::ids) +
             model.feedCards.mapNotNull { it.appWidgetId } +
+            com.supernova.launcher.modes.FavoriteWidgets.ids(prefs) +
             listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
     }
 
@@ -1024,10 +1039,20 @@ class LauncherViewModel(
         if (moved != null && bound(moved, prefs.searchBarWidgetProvider)) {
             preferences.setSearchBarWidget(moved, prefs.searchBarWidgetProvider)
         }
+        val favorites = com.supernova.launcher.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).homeScreens
+        if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
         return true
     }
 
-    fun setWidgetId(itemId: String, appWidgetId: Int) = persist { repository.setWidgetId(itemId, appWidgetId) }
+    // The widget at that place in its item (WidgetStacks), bound again.
+    fun setWidgetId(itemId: String, index: Int, appWidgetId: Int) = editStack(itemId) { widgets ->
+        widgets.mapIndexed { at, widget -> if (at == index) widget.copy(appWidgetId = appWidgetId) else widget }
+    }
+
+    fun editStack(
+        itemId: String,
+        edit: (List<com.supernova.launcher.data.StackedWidget>) -> List<com.supernova.launcher.data.StackedWidget>
+    ) = persist { repository.editStack(itemId, edit) }
 
     fun resizeWidget(
         itemId: String,
@@ -1040,6 +1065,51 @@ class LauncherViewModel(
             if (repository.resizeWidget(itemId, rect, prefs.gridCols, prefs.gridRows)) onSaved() else onRefused()
         }
     }
+
+    // Nebula: the launcher mode set in Settings, and its home screen with
+    // it. The launcher calls showMode too, for a mode that changed another
+    // way (a restored backup, a reset).
+    fun setLauncherMode(experimental: Boolean, mode: com.supernova.launcher.modes.LauncherMode) = persist {
+        val screens = com.supernova.launcher.modes.HomeScreens.of(preferences.snapshot())
+        preferences.set(Pref.homeScreens, screens.copy(experimental = experimental, mode = mode).encode())
+        showMode()
+    }
+
+    suspend fun showMode() {
+        val prefs = preferences.snapshot()
+        val mode = com.supernova.launcher.modes.HomeScreens.mode(prefs)
+        repository.showMode(mode, pieceRoom(prefs))
+    }
+
+    fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
+
+    // The A-Z list's letters on the left or right: where they lie now, and
+    // where they first will on a list not shown yet.
+    fun setLettersSide(left: Boolean) = persist {
+        val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) {
+            copy(letters = letters.copy(onLeft = left))
+        }
+        preferences.set(Pref.homeScreens, prefs.homeScreens)
+        repository.setLettersSide(left, prefs.gridCols)
+    }
+
+    // Nebula: the A-Z list's own dock, filled the first time before it shows.
+    fun setListDock(on: Boolean) = persist {
+        if (on) repository.fillListDock()
+        val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) { copy(dock = on) }
+        preferences.set(Pref.homeScreens, prefs.homeScreens)
+    }
+
+    private fun pieceRoom(prefs: LauncherPrefs): com.supernova.launcher.modes.PieceRoom {
+        val list = com.supernova.launcher.modes.HomeScreens.list(prefs)
+        return com.supernova.launcher.modes.PieceRoom(
+            prefs.gridCols, prefs.gridRows, list.letters.onLeft, list.dock,
+            { java.util.UUID.randomUUID().toString() }, ::pieceName
+        )
+    }
+
+    private fun pieceName(piece: com.supernova.launcher.modes.HomePiece): String =
+        getApplication<Application>().getString(com.supernova.launcher.modes.HomePieceLabels.of(piece))
 
     fun setDesktopPadding(horizontal: Int, vertical: Int) = persist { preferences.setDesktopPadding(horizontal, vertical) }
 
@@ -1172,8 +1242,49 @@ class LauncherViewModel(
     suspend fun restoredDockPage(): Int = preferences.restoredDockPage()
 
     fun setGestureBinding(gesture: Gesture, binding: GestureBinding) {
-        viewModelScope.launch {
-            preferences.setGestureBinding(gesture.name, GestureDefaults.encode(gesture, binding))
+        // Nebula: the style's own while it has them.
+        editGestures({ prefs, mode ->
+            StyleGestures.with(prefs, mode, gesture, binding).takeIf { StyleGestures.of(prefs, mode).own }
+        }) { preferences.setGestureBinding(gesture.name, GestureDefaults.encode(gesture, binding)) }
+    }
+
+    // Nebula: the Gestures page sets the style on the home screen: the grid's
+    // in the settings it always had, another's among its own (StyleGestures).
+    fun setHomeButton(binding: GestureBinding) =
+        editGestures({ prefs, mode -> StyleGestures.withHome(prefs, mode, binding) }) {
+            preferences.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
+            // Mirror the legacy pref so old builds and backups derive the same
+            // behavior, like badgeStyle keeps badgeCounts in sync.
+            preferences.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
+        }
+
+    fun setHomeOnMainPage(on: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withHomeOnMain(prefs, mode, on) }) {
+            preferences.set(Pref.homeButtonOnMainPage, on)
+        }
+
+    fun setReturnToDefaultPage(on: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withReturnHome(prefs, mode, on) }) {
+            preferences.set(Pref.homeReturnToDefaultPage, on)
+        }
+
+    fun setOwnGestures(own: Boolean) =
+        editGestures({ prefs, mode -> StyleGestures.withOwn(prefs, mode, own) }) {}
+
+    // One at a time: each writes all the styles' gestures back, so two at
+    // once (a page's reset) would lose one. inStyle: null for a setting the
+    // style shares with the grid.
+    private val gestureEdits = kotlinx.coroutines.sync.Mutex()
+
+    private fun editGestures(
+        inStyle: (LauncherPrefs, LauncherMode) -> LauncherPrefs?,
+        onGrid: suspend () -> Unit
+    ) = persist {
+        gestureEdits.withLock {
+            val prefs = preferences.snapshot()
+            val mode = com.supernova.launcher.modes.HomeScreens.mode(prefs)
+            val changed = if (mode == LauncherMode.GRID) null else inStyle(prefs, mode)
+            if (changed == null) onGrid() else preferences.set(Pref.homeScreens, changed.homeScreens)
         }
     }
 
@@ -1382,7 +1493,10 @@ class LauncherViewModel(
     // labels, which left a renamed app filed under its old name - and out
     // of the A-Z rail's reach.
     private fun sortedApps(apps: List<LaunchableApp>): List<LaunchableApp> =
-        DrawerOrder.sorted(apps, state.value.prefs.drawerSort, usage())
+        sortedApps(apps, state.value.prefs.drawerSort)
+
+    fun sortedApps(apps: List<LaunchableApp>, sort: DrawerSort): List<LaunchableApp> =
+        DrawerOrder.sorted(apps, sort, usage())
 
     private fun usage(): AppUsage = AppUsage(launchCounts, recentLaunches, ::hiddenKey)
 
@@ -1635,8 +1749,17 @@ class LauncherViewModel(
         val clean = groupName(name)
         if (clean.isEmpty()) return null
         val group = DrawerGroup(clean, emptySet(), type = type, keepInMain = keepInMain, id = DrawerGroup.newId())
-        viewModelScope.launch { preferences.saveDrawerGroup(group) }
+        if (type == DrawerGroupType.FOLDER) {
+            addDrawerFolder(group, tab = null)
+        } else {
+            viewModelScope.launch { preferences.saveDrawerGroup(group) }
+        }
         return group
+    }
+
+    // Nebula: first among the folders, in the tab with that id (NewFolders).
+    fun addDrawerFolder(folder: DrawerGroup, tab: String?) = persist {
+        preferences.updateDrawerGroups { com.supernova.launcher.data.NewFolders.added(it, folder, tab) }
     }
 
     fun removeGroup(group: DrawerGroup) {
@@ -1810,6 +1933,23 @@ class LauncherViewModel(
                 searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
             )
         )
+    }
+
+    // Nebula: every colour back to Nebula's own. False, and nothing changed,
+    // when the snapshot to go back to couldn't be saved.
+    suspend fun resetColors(): Boolean {
+        if (!repository.writeAutoBackup()) return false
+        setAll(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
+        return true
+    }
+
+    // Nebula: a ready-made look. One of the user's own is saved first, as for
+    // resetColors; trying one preset after another saves none of them.
+    suspend fun applyPreset(preset: com.supernova.launcher.ui.theme.ColorPreset): Boolean {
+        val presets = com.supernova.launcher.ui.theme.ColorPresets
+        if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
+        setAll(presets.writes(state.value.prefs, preset))
+        return true
     }
 
     suspend fun exportBackup(): String = repository.exportBackup()

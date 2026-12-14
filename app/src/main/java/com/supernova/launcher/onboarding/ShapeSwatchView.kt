@@ -54,14 +54,14 @@ class ShapeSwatchView @JvmOverloads constructor(
         if (size <= 0f) return
         val drawn = if (more) IconShape.HEXAGON else shape
         if (path == null || pathSize != size) {
-            path = if (drawn == IconShape.SYSTEM) systemMask(size) else drawn.pathFor(size)
+            path = shapeMask(drawn, size)
             pathSize = size
         }
         val left = (width - size) / 2f
         val top = (height - size) / 2f
         canvas.save()
         canvas.translate(left, top)
-        path?.let { canvas.drawPath(it, paint) } ?: canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+        path?.let { canvas.drawPath(it, paint) }
         if (more) {
             val radius = size * DOT_RADIUS
             val gap = size * DOT_GAP
@@ -70,15 +70,20 @@ class ShapeSwatchView @JvmOverloads constructor(
         canvas.restore()
     }
 
-    // The mask this device gives adaptive icons, at this size.
-    private fun systemMask(size: Float): Path? = runCatching {
-        val drawable = AdaptiveIconDrawable(ColorDrawable(Color.BLACK), ColorDrawable(Color.BLACK))
-        drawable.setBounds(0, 0, size.toInt(), size.toInt())
-        Path(drawable.iconMask)
-    }.getOrNull()
-
     private companion object {
         const val DOT_RADIUS = 0.055f
         const val DOT_GAP = 0.16f
     }
 }
+
+// A shape's outline at this size, a circle for one with none of its own.
+internal fun shapeMask(shape: IconShape, size: Float): Path =
+    (if (shape == IconShape.SYSTEM) systemMask(size) else shape.pathFor(size))
+        ?: Path().apply { addCircle(size / 2f, size / 2f, size / 2f, Path.Direction.CW) }
+
+// The mask this device gives adaptive icons, at this size.
+private fun systemMask(size: Float): Path? = runCatching {
+    val drawable = AdaptiveIconDrawable(ColorDrawable(Color.BLACK), ColorDrawable(Color.BLACK))
+    drawable.setBounds(0, 0, size.toInt(), size.toInt())
+    Path(drawable.iconMask)
+}.getOrNull()

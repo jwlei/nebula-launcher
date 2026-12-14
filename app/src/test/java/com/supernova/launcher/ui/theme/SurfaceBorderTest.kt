@@ -30,9 +30,16 @@ class SurfaceBorderTest {
     }
 
     @Test
-    fun aWiderOneFromBeforeIsThick() {
+    fun aWiderOneFromBeforeIsExtraThick() {
         assertEquals(SurfaceBorder.MAX_DP, SurfaceBorder.widthDp(SurfaceId.DOCK, SurfaceStyle(borderWidth = 6)))
-        assertEquals(2, SurfaceBorder.MAX_DP)
+        assertEquals(3, SurfaceBorder.MAX_DP)
+    }
+
+    @Test
+    fun eachThicknessFadesWiderThanTheOneBefore() {
+        val fades = (0..SurfaceBorder.MAX_DP).map(SurfaceBorder::fadeDp)
+        assertEquals(0, fades.first())
+        assertTrue(fades.zipWithNext().all { (thinner, wider) -> thinner < wider })
     }
 
     @Test
@@ -79,5 +86,26 @@ class SurfaceBorderTest {
         assertTrue(!style.isEmpty())
         val config = StyleConfig.EMPTY.with(SurfaceId.DOCK, style)
         assertEquals(style, StyleConfig.decode(config.encode()).styleFor(SurfaceId.DOCK))
+    }
+
+    @Test
+    fun aFadeIsKeptWhereThereIsAnEdgeToFade() {
+        val style = SurfaceStyle(borderWidth = 1, borderType = "FADE")
+        assertTrue(SurfaceBorder.outline(SurfaceId.DOCK, style, text).fades)
+        assertTrue(SurfaceBorder.outline(SurfaceId.POPUP, style, text).fades)
+        // The drawer fills the screen: following a faded style, it has no border.
+        assertEquals(SurfaceBorder.Outline.NONE, SurfaceBorder.outline(SurfaceId.DRAWER, style, text))
+    }
+
+    @Test
+    fun aFadeNeedsTheBorderOn() {
+        assertTrue(!SurfaceBorder.fades(SurfaceId.DOCK, SurfaceStyle(borderType = "FADE")))
+        assertTrue(!SurfaceStyle(borderType = "FADE").isEmpty())
+    }
+
+    @Test
+    fun anUnknownTypeIsALine() {
+        assertEquals(BorderType.LINE, BorderType.of(null))
+        assertEquals(BorderType.LINE, BorderType.of("DOTTED"))
     }
 }

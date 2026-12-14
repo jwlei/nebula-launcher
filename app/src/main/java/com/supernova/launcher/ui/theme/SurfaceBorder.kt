@@ -3,6 +3,8 @@ package com.supernova.launcher.ui.theme
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.backdrop.EdgeFade
 
 // Nebula: an outline round a surface, set on its page: the dock, folders,
 // the popup menu, the app drawer and the feed's cards. The search bars have
@@ -13,23 +15,51 @@ import android.view.View
 // blur takes the shape and colour into a new drawable, not the stroke.
 object SurfaceBorder {
 
-    // A resolved outline: its width in dp (0 = none), colour and sides.
-    data class Outline(val widthDp: Int, val color: Int, val sides: BorderSides = BorderSides.ALL) {
+    // A resolved outline: its width in dp (0 = none), colour, sides and type.
+    data class Outline(
+        val widthDp: Int,
+        val color: Int,
+        val sides: BorderSides = BorderSides.ALL,
+        val type: BorderType = BorderType.LINE
+    ) {
+        // Fades the surface out in place of drawing a line round it.
+        val fades: Boolean get() = widthDp > 0 && type == BorderType.FADE
+
         companion object {
             val NONE = Outline(0, 0)
         }
     }
 
     // The surfaces that offer one.
-    val SURFACES = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS)
+    val SURFACES = setOf(
+        SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS, SurfaceId.INDEX,
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+    )
 
     // The ones whose border can run along some sides only: drawn as their
     // view's foreground (apply(view, ...)).
-    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER)
+    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER, SurfaceId.INDEX)
 
-    // Off, Thin and Thick. A wider one stored before is Thick.
+    // The ones that can fade into the wallpaper. Not the drawer, nor
+    // Search by index in it: it fills the screen, and its blur is the
+    // window's, the same all over.
+    val FADING = SURFACES - SurfaceId.DRAWER - SurfaceId.INDEX
+
+    // Off, Thin, Thick and Extra thick. A wider one stored before is the last.
     const val THIN_DP = 1
-    const val MAX_DP = 2
+    const val MAX_DP = 3
+
+    // How wide a fade is for each of them: it needs room to be soft.
+    private const val THIN_FADE_DP = 24
+    private const val THICK_FADE_DP = 44
+    private const val EXTRA_THICK_FADE_DP = 72
+
+    fun fadeDp(widthDp: Int): Int = when {
+        widthDp <= 0 -> 0
+        widthDp == THIN_DP -> THIN_FADE_DP
+        widthDp < MAX_DP -> THICK_FADE_DP
+        else -> EXTRA_THICK_FADE_DP
+    }
 
     fun sides(id: SurfaceId, style: SurfaceStyle): BorderSides =
         if (id in SIDED) BorderSides.of(style.borderSides) else BorderSides.ALL
@@ -50,14 +80,20 @@ object SurfaceBorder {
     // with others (the drawer's sheet), which would take the stroke too.
     // The outline a style draws round the surface, its text given.
     fun outline(id: SurfaceId, style: SurfaceStyle, text: Int): Outline =
-        Outline(widthDp(id, style), color(style, text), sides(id, style))
+        Outline(widthDp(id, style), color(style, text), sides(id, style), BorderType.of(style.borderType))
+            .let { if (it.fades && id !in FADING) Outline.NONE else it }
+
+    fun fades(id: SurfaceId, style: SurfaceStyle): Boolean = outline(id, style, 0).fades
 
     fun apply(background: Drawable?, resolved: ResolvedSurface, density: Float) =
         apply(background, resolved.outline, density)
 
     fun apply(background: Drawable?, outline: Outline, density: Float) {
         val shape = background?.mutate() as? GradientDrawable ?: return
-        val whole = outline.sides == BorderSides.ALL
+        val fades = outline.fadesOn(shape)
+        (shape as? BackdropDrawable)?.fade =
+            if (fades) EdgeFade(fadeDp(outline.widthDp) * density, outline.sides) else null
+        val whole = outline.sides == BorderSides.ALL && !fades
         shape.setStroke(if (whole) (outline.widthDp * density).toInt() else 0, outline.color)
     }
 
@@ -65,13 +101,17 @@ object SurfaceBorder {
     // some sides only (SIDED): those are drawn over it as its foreground.
     fun apply(view: View, outline: Outline, density: Float) {
         apply(view.background, outline, density)
-        val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL
+        val partial = outline.widthDp > 0 && outline.sides != BorderSides.ALL && !outline.fadesOn(view.background)
         view.foreground = if (partial) {
             SideOutlineDrawable({ view.background as? GradientDrawable }, outline, outline.widthDp * density)
         } else {
             null
         }
     }
+
+    // A plain background (Android 10 and older, a menu over Settings) can't
+    // fade: it takes the line.
+    private fun Outline.fadesOn(background: Drawable?): Boolean = fades && background is BackdropDrawable
 
     private const val ALPHA_SHIFT = 24
     private const val RGB = 0x00FFFFFF

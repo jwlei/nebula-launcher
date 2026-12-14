@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.view.View
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.GroupPick
@@ -35,23 +34,17 @@ class DrawerGroupsPick(
         }
     }
 
-    // The tick list, one row per drawer tab and folder. OK hands back the
-    // ticks; Cancel leaves everything as it was. No message under the
-    // title: an AlertDialog with one shows it instead of the list.
+    // The tick list, one row per drawer tab and folder. Save hands back the
+    // ticks; Cancel leaves everything as it was.
     private fun showTicks(onOk: (BooleanArray) -> Unit) {
         val labels = groups.map { group ->
             val type = context.getString(
                 if (group.type == DrawerGroupType.TAB) R.string.group_type_tab else R.string.folder
             )
             "${group.name} · $type"
-        }.toTypedArray()
-        val pending = ticks.copyOf()
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.drawer_groups)
-            .setMultiChoiceItems(labels, pending) { _, which, checked -> pending[which] = checked }
-            .setPositiveButton(android.R.string.ok) { _, _ -> onOk(pending) }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
+        val look = PickerLook.of(context, viewModel.state.value.prefs)
+        PickSheet(look, context.getString(R.string.drawer_groups), labels).many(ticks, onOk)
     }
 
     companion object {

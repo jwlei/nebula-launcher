@@ -220,7 +220,6 @@
     <string name="hide_label">Masquer le libellé</string>
     <string name="change_icon">Changer l’icône</string>
     <string name="select_apps">Sélectionner des applis</string>
-    <string name="checklist_hide_placed">Masquer les applis des autres groupes</string>
     <string name="drawer_tab_empty">Aucune appli dans cet onglet pour l’instant</string>
     <string name="sort">Trier</string>
     <string name="move_to_drawer">Déplacer vers le tiroir</string>
@@ -469,7 +468,7 @@
     <string name="folder_window_radius">Rayon des coins de la fenêtre</string>
     <string name="drawer_bar_filled">Fond plein</string>
     <string name="drawer_search_bar">Barre de recherche du tiroir</string>
-    <string name="drawer_scrubber_color">Couleur du défilement rapide</string>
+    <string name="drawer_scrubber_color">Couleur</string>
     <string name="drawer_isolate_tabs">Isoler les onglets</string>
     <string name="drawer_isolate_tabs_summary">Empêcher le changement d’onglet lors d’un balayage latéral</string>
     <string name="drawer_tabs_loop">Boucler les onglets</string>
@@ -634,7 +633,6 @@
     <string name="color_hex">Hex</string>
     <string name="color_recent">Récentes</string>
     <string name="dock_padding_h">Marge horizontale</string>
-    <string name="dock_padding_v">Marge verticale</string>
     <string name="drawer_padding_h">Marge horizontale</string>
     <string name="drawer_padding_v">Marge verticale</string>
     <string name="folder_margin_h">Marge sur les côtés</string>
@@ -675,9 +673,6 @@
     <string name="normalize_icon_size_summary">Réduire les grandes icônes pour suivre les recommandations Material</string>
     <string name="drawer_pull_to_search">Tirer pour rechercher</string>
     <string name="index_button_side">Position</string>
-    <string name="drawer_search_show">Afficher</string>
-    <string name="drawer_search_show_bar">Barre de recherche</string>
-    <string name="drawer_search_show_both">Barre de recherche et recherche par index</string>
     <string name="pull_search_type">Rechercher en tapant</string>
     <string name="folder_prioritize_first">Prioriser la première icône</string>
     <string name="folder_prioritize_first_summary">La première appli en grand dans l’icône du dossier, les autres en petit</string>
@@ -731,10 +726,9 @@
     <string name="dock_overlay_summary">Le dock se superpose à l’écran d’accueil au lieu d’être en dessous</string>
     <string name="dock_auto_close">Fermer automatiquement</string>
     <string name="dock_remember_position">Mémoriser la position</string>
-    <string name="settings_group_screens">Écrans</string>
+    <string name="settings_group_screens">Disposition</string>
     <string name="settings_group_customize">Personnalisation</string>
     <string name="style_group_theme">Toutes les surfaces</string>
-    <string name="style_group_surfaces">Écran d’accueil et Paramètres</string>
     <string name="general_panels">Panneaux</string>
     <string name="general_windows">Fenêtres et menus</string>
     <string name="general_bars">Barres de recherche</string>
@@ -826,13 +820,10 @@
     <string name="search_calculator">Calculatrice</string>
     <string name="search_hidden_apps">Inclure les applis masquées</string>
     <string name="search_hidden_apps_summary">Les applis masquées apparaîtront dans les résultats de recherche</string>
-    <string name="search_private_keyboard">Mode clavier privé</string>
-    <string name="search_private_keyboard_summary">Demande au clavier de ne pas apprendre de vos recherches</string>
     <string name="home_button_action">Action du bouton d’accueil</string>
     <string name="settings_search_hint">Rechercher dans les paramètres</string>
     <string name="desktop_search_bar">Barre de recherche de l’écran d’accueil</string>
     <string name="search_bar_placement">Emplacement</string>
-    <string name="search_bar_none">Aucune</string>
     <string name="search_bar_above_dock">Au-dessus du dock</string>
     <string name="search_bar_below_dock">Sous le dock</string>
     <string name="search_bar_persistent">Toujours afficher en bas</string>

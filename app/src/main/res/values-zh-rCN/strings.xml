@@ -202,7 +202,6 @@
     <string name="hide_label">隐藏名称</string>
     <string name="change_icon">更换图标</string>
     <string name="select_apps">选择应用</string>
-    <string name="checklist_hide_placed">隐藏已在其他分组中的应用</string>
     <string name="drawer_tab_empty">此标签页中还没有应用</string>
     <string name="sort">排序</string>
     <string name="move_to_drawer">移到抽屉</string>
@@ -445,7 +444,7 @@
     <string name="folder_window_radius">窗口圆角半径</string>
     <string name="drawer_bar_filled">填充背景</string>
     <string name="drawer_search_bar">抽屉搜索栏</string>
-    <string name="drawer_scrubber_color">快速滚动条颜色</string>
+    <string name="drawer_scrubber_color">颜色</string>
     <string name="drawer_isolate_tabs">隔离标签页</string>
     <string name="drawer_isolate_tabs_summary">左右滑动时不切换标签页</string>
     <string name="drawer_tabs_loop">循环切换标签页</string>
@@ -600,7 +599,6 @@
     <string name="color_hex">十六进制</string>
     <string name="color_recent">最近使用</string>
     <string name="dock_padding_h">水平边距</string>
-    <string name="dock_padding_v">垂直边距</string>
     <string name="drawer_padding_h">水平边距</string>
     <string name="drawer_padding_v">垂直边距</string>
     <string name="folder_margin_h">左右边距</string>
@@ -641,9 +639,6 @@
     <string name="normalize_icon_size_summary">缩小偏大的图标，使其符合 Material 规范</string>
     <string name="drawer_pull_to_search">在列表末尾上拉以搜索</string>
     <string name="index_button_side">位置</string>
-    <string name="drawer_search_show">显示</string>
-    <string name="drawer_search_show_bar">搜索栏</string>
-    <string name="drawer_search_show_both">搜索栏和索引搜索</string>
     <string name="pull_search_type">输入搜索</string>
     <string name="folder_prioritize_first">突出第一个图标</string>
     <string name="folder_prioritize_first_summary">在文件夹图标中，第一个应用显示得较大，其余较小</string>
@@ -697,10 +692,9 @@
     <string name="dock_overlay_summary">Dock 栏叠在主屏幕上，而不是排在主屏幕下方</string>
     <string name="dock_auto_close">自动关闭</string>
     <string name="dock_remember_position">记住位置</string>
-    <string name="settings_group_screens">界面</string>
+    <string name="settings_group_screens">布局</string>
     <string name="settings_group_customize">个性化</string>
     <string name="style_group_theme">所有界面元素</string>
-    <string name="style_group_surfaces">主屏幕和设置</string>
     <string name="general_panels">面板</string>
     <string name="general_windows">窗口和菜单</string>
     <string name="general_bars">搜索栏</string>
@@ -790,13 +784,10 @@
     <string name="search_calculator">计算器</string>
     <string name="search_hidden_apps">搜索隐藏的应用</string>
     <string name="search_hidden_apps_summary">隐藏的应用会出现在搜索结果中</string>
-    <string name="search_private_keyboard">隐私键盘模式</string>
-    <string name="search_private_keyboard_summary">请求键盘不要学习你的搜索内容</string>
     <string name="home_button_action">主屏幕按钮操作</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="desktop_search_bar">主屏幕搜索栏</string>
     <string name="search_bar_placement">位置</string>
-    <string name="search_bar_none">无</string>
     <string name="search_bar_above_dock">Dock 栏上方</string>
     <string name="search_bar_below_dock">Dock 栏下方</string>
     <string name="search_bar_persistent">始终显示在底部</string>

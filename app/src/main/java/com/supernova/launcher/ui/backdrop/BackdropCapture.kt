@@ -20,8 +20,8 @@ import com.supernova.launcher.SupernovaAccessibilityService
 // Nebula: takes the picture of the wallpaper that Backdrop blurs. A launcher
 // can't read the wallpaper, so the accessibility service screenshots the
 // screen with this activity's window hidden for those frames: the screen
-// blinks once. The status and navigation bars are in the screenshot; they
-// are painted over with the wallpaper next to them (BarFill).
+// blinks once. The status and navigation bars are in the screenshot; what
+// they draw is taken off the wallpaper again (BarFill).
 //
 // auto (the home screen): taken by itself when the picture is missing or
 // taken at another screen size, on a home screen with nothing open over it.
@@ -109,7 +109,11 @@ class BackdropCapture(
         val decor = activity.window.decorView
         val bars = decor.rootWindowInsets
             ?.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        val edges = BarFill.Bars(bars?.left ?: 0, bars?.top ?: 0, bars?.right ?: 0, bars?.bottom ?: 0)
+        // Buttons can be tapped; a gesture handle leaves nothing to tap.
+        val buttons = decor.rootWindowInsets?.getInsets(WindowInsets.Type.tappableElement())?.bottom ?: 0
+        val edges = BarFill.Bars(
+            bars?.left ?: 0, bars?.top ?: 0, bars?.right ?: 0, bars?.bottom ?: 0, handle = buttons == 0
+        )
         decor.postDelayed(restore, GIVE_UP_MS)
         // The hidden frame has to reach the screen before the screenshot:
         // once it is handed to the compositor, give it time to show. Taken

@@ -1,17 +1,19 @@
 package com.supernova.launcher.ui.backdrop
 
-import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Matrix
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
+import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
 import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.roundToInt
 
 // Nebula: a surface's shape and colour, as the GradientDrawable it replaces,
 // with its part of the blurred wallpaper (Backdrop) drawn under the colour,
@@ -23,7 +25,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // except the home screen's, whose clear colour is the blurred wallpaper
 // itself (clearToo). unblurred: the picture as taken, even at strength 0
 // (the Style sheet's stage, which shows the wallpaper a sample stands on).
-class BackdropDrawable(
+open class BackdropDrawable(
     private val surface: SurfaceId,
     private val clearToo: Boolean = false,
     private val unblurred: Boolean = false
@@ -32,6 +34,14 @@ class BackdropDrawable(
     // A strength (0-100) to draw at instead of the surface's pref: the
     // settings previews, which show a slider's value before it is saved.
     var strength: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+
+    // The border that fades the surface away (SurfaceBorder); null for none.
+    var fade: EdgeFade? = null
         set(value) {
             if (field == value) return
             field = value
@@ -47,9 +57,23 @@ class BackdropDrawable(
     var stage: View? = null
     var stageMap: StageMap = StageMap.CENTER
 
+    // What this stands on, when more than the wallpaper (BehindMenu): drawn
+    // in its place once its blur is made.
+    internal var scene: BlurLevels? = null
+        set(value) {
+            field = value
+            invalidateSelf()
+        }
+
+    private val blur: Int get() = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
+
+    // Whether it draws a blur now: one is set, and its colour lets it through.
+    val showsBlur: Boolean get() = drawsPicture(blur)
+
     private val paint = Paint(Paint.FILTER_BITMAP_FLAG)
     private val clip = Path()
-    private val area = RectF()
+    private val tint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val whole = RectF()
     private val screen = RectF()
     private val at = IntArray(2)
     private val corner = FloatArray(2)
@@ -61,46 +85,105 @@ class BackdropDrawable(
     override fun draw(canvas: Canvas) {
         val view = host ?: callback as? View
         if (view != null) Backdrop.track(view)
-        val blur = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
+        val blur = blur
+        whole.set(bounds)
+        val edges = fade
+        if (edges == null) {
+            shapeOf(0f)
+            drawPicture(canvas, view, blur)
+            super.draw(canvas)
+        } else {
+            drawFading(canvas, view, blur, edges)
+        }
+    }
+
+    // The blur alone, in this shape, for a subclass that draws its own.
+    protected fun drawBlur(canvas: Canvas, shape: Path) {
+        val view = host ?: callback as? View
+        if (view != null) Backdrop.track(view)
+        clip.set(shape)
+        drawPicture(canvas, view, blur)
+    }
+
+    // The surface under its fade, in two layers: a lighter blur that reaches
+    // nearer the edge, and over it the blur and the colour in full. Both
+    // start a little outside the surface where its parent lets it draw there
+    // (the dock's does), so the fade takes less from the surface itself.
+    private fun drawFading(canvas: Canvas, view: View?, blur: Int, edges: EdgeFade) {
+        val room = (view?.parent as? ViewGroup)?.clipChildren == false
+        if (room) edges.grow(whole)
+        val out = if (room) edges.outset else 0f
+        shapeOf(out)
+        val corner = cornerRadii?.max() ?: cornerRadius
+        val under = canvas.saveLayer(whole, null)
+        drawPicture(canvas, view, (blur * LIGHT_BLUR).roundToInt())
+        edges.light.erase(canvas, whole, corner)
+        canvas.restoreToCount(under)
+        val over = canvas.saveLayer(whole, null)
+        drawPicture(canvas, view, blur)
+        val fill = color?.defaultColor ?: 0
+        tint.color = fill
+        tint.alpha = (fill ushr ALPHA_SHIFT) * alpha / OPAQUE
+        canvas.drawPath(clip, tint)
+        edges.erase(canvas, whole, corner)
+        canvas.restoreToCount(over)
+    }
+
+    // clip, as the surface's shape over whole, its round corners grown by out.
+    private fun shapeOf(out: Float) {
+        val radii = cornerRadii ?: FloatArray(CORNERS) { cornerRadius }
+        clip.rewind()
+        clip.addRoundRect(whole, FloatArray(CORNERS) { if (radii[it] > 0f) radii[it] + out else 0f }, Path.Direction.CW)
+    }
+
+    // A faded edge casts no shadow: it would draw the edge again.
+    override fun getOutline(outline: Outline) {
+        super.getOutline(outline)
+        if (fade != null) outline.alpha = 0f
+    }
+
+    // The wallpaper's picture inside clip, blurred this much.
+    private fun drawPicture(canvas: Canvas, view: View?, blur: Int) {
         if (view != null && drawsPicture(blur) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val context = view.context
-            val image = Backdrop.image(context, blur)
+            val picture = scene?.picture(blur, context.resources.displayMetrics.density)
+                ?: Backdrop.picture(context, blur)
             when {
-                image != null -> drawBackdrop(canvas, view, image, Backdrop.screenWidth, Backdrop.screenHeight)
+                picture != null -> drawBackdrop(canvas, view, picture, Backdrop.screenWidth, Backdrop.screenHeight)
                 // A preview without a capture: the sample wallpaper.
                 stage != null && Backdrop.knownMissing -> {
                     val sample = SampleWallpaper.saved(context)
-                    drawBackdrop(
-                        canvas, view, SampleWallpaper.image(context, blur), sample.screenWidth, sample.screenHeight
-                    )
+                    val stand = SampleWallpaper.picture(context, blur, Backdrop.redraw)
+                    drawBackdrop(canvas, view, stand, sample.screenWidth, sample.screenHeight)
                 }
             }
         }
-        super.draw(canvas)
     }
 
-    private fun drawsPicture(blur: Int): Boolean = (blur > 0 || unblurred) && seeThrough()
-
-    private fun seeThrough(): Boolean {
+    private fun drawsPicture(blur: Int): Boolean {
         val alpha = (color?.defaultColor ?: 0) ushr ALPHA_SHIFT
-        return alpha < OPAQUE && (clearToo || alpha > 0)
+        val seeThrough = alpha < OPAQUE && (clearToo || alpha > 0)
+        return (blur > 0 || unblurred) && seeThrough
     }
 
     // The whole screen's image, drawn where the screen is from this view:
     // through the view's own transform to the screen (its place, and any
     // scale on the way, as a preview shrunk to fit has), turned round.
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun drawBackdrop(canvas: Canvas, view: View, image: Bitmap, screenWidth: Int, screenHeight: Int) {
+    private fun drawBackdrop(
+        canvas: Canvas, view: View, picture: BlurLevels.Picture, screenWidth: Int, screenHeight: Int
+    ) {
         place(view, screenWidth, screenHeight)
         if (!toScreen.invert(fromScreen)) return
         screen.set(0f, 0f, screenWidth.toFloat(), screenHeight.toFloat())
-        area.set(bounds)
-        clip.rewind()
-        clip.addRoundRect(area, cornerRadii ?: FloatArray(CORNERS) { cornerRadius }, Path.Direction.CW)
         paint.alpha = alpha
         canvas.withClip(clip) {
             concat(fromScreen)
-            drawBitmap(image, null, screen, paint)
+            drawBitmap(picture.under, null, screen, paint)
+            picture.over?.let {
+                paint.alpha = (alpha * picture.share).roundToInt()
+                drawBitmap(it, null, screen, paint)
+            }
         }
     }
 
@@ -154,6 +237,8 @@ class BackdropDrawable(
     companion object {
         private const val ALPHA_SHIFT = 24
         private const val OPAQUE = 0xFF
+        // The blur that leads into a fade, as a share of the surface's.
+        private const val LIGHT_BLUR = 0.35f
         // GradientDrawable's radii: x and y for each of the four corners.
         private const val CORNERS = 8
 

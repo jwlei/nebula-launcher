@@ -41,6 +41,8 @@ enum class SearchBarChip {
 data class DesktopSearchBarConfig(
     // SearchBarPlacement name; tolerated free-form, unknown decodes as NONE.
     val placement: String = "NONE",
+    // Nebula: where it stood before it was turned off (SearchBarSwitch).
+    val lastPlacement: String = "",
     // Pill corner radius in dp (0..28; 28 on the 56dp bar = full pill).
     val radius: Int = 28,
     // Background opacity 0..1.
@@ -102,6 +104,8 @@ data class DrawerSearchBarConfig(
     val globalOnTap: Boolean = false,
     // DrawerBarPlacement name; "" derives from enabled (TOP or HIDDEN).
     val placement: String = "",
+    // Nebula: as the home bar's.
+    val lastPlacement: String = "",
     // Box corner radius in dp; null keeps the stock outlined-box radius.
     // 28 on the 56dp field is a full pill, which is the default look.
     val radius: Int? = 28,
@@ -117,7 +121,10 @@ data class DrawerSearchBarConfig(
     // Frost and Tint. It takes the place of the filled box and the outline.
     val glass: String = "OFF",
     val glassFrost: Int = 0,
-    val glassTint: String = ""
+    val glassTint: String = "",
+    // Nebula: the side of the field the Search by index button sits on
+    // (DrawerIndexButton), or OFF for beside the tabs (DrawerSearchRow).
+    val indexButton: DrawerIndexButton = DrawerIndexButton.OFF
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 
@@ -144,13 +151,24 @@ enum class DrawerBarPlacement {
     }
 }
 
+// Nebula: what search offers besides what upstream's switches are for.
+@Serializable
+data class SearchFinds(
+    // QuickActionProvider.
+    val actions: Boolean = true,
+    // PhoneSettingsProvider.
+    val phoneSettings: Boolean = true
+)
+
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to
 // the defaults: no desktop bar, and a drawer field that is visible, locally
 // filtering, and drawn as a filled pill.
 @Serializable
 data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
-    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig()
+    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
+    // Nebula: here as LauncherPrefs takes no more fields.
+    val finds: SearchFinds = SearchFinds()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

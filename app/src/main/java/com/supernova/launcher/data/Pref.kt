@@ -343,10 +343,8 @@ object Pref {
     val folderBadges = bool("folder_badges")
     val themeMode = choice("theme_mode", ThemeMode.entries)
     // Nebula: Settings light or dark, apart from the launcher if wanted.
-    val settingsScheme = choice("settings_scheme", com.supernova.launcher.ui.theme.SettingsScheme.entries)
-    // Nebula: Settings' colours (SettingsColors) and Custom's colour.
+    // Nebula: Settings' colours (SettingsColors).
     val settingsColors = choice("settings_colors", com.supernova.launcher.ui.theme.SettingsColors.entries)
-    val settingsColorsSeed = text("settings_colors_seed")
     val themeScheduleStart = int("theme_schedule_start", 0..DAY_LAST_MINUTE)
     val themeScheduleEnd = int("theme_schedule_end", 0..DAY_LAST_MINUTE)
     val accentColor = choice("accent_color", AccentColor.entries)
@@ -357,6 +355,8 @@ object Pref {
     val paletteSource = choice("palette_source", PaletteSourceMode.entries)
     val paletteSeed = text("palette_seed")
     val styleConfig = text("style_config")
+    // Nebula: modes/HomeScreens.
+    val homeScreens = text("home_screens")
     val widgetCornerRadius = int("widget_corner_radius", 0..WIDGET_RADIUS_MAX)
     val showScrims = bool("show_scrims")
     val wallpaperZoom = bool("wallpaper_zoom")
@@ -373,6 +373,7 @@ object Pref {
     val dockRememberPosition = bool("dock_remember_position")
     val dockPaddingH = int("dock_padding_h")
     val dockPaddingV = int("dock_padding_v")
+    val searchWeb = bool("search_web")
     val searchWebProvider = choice("search_web_provider", WebProvider.entries)
     val searchWebCustomUrl = text("search_web_custom_url")
     val searchContacts = bool("search_contacts")

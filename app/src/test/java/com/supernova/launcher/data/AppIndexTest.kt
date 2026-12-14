@@ -18,6 +18,15 @@ class AppIndexTest {
     }
 
     @Test
+    fun `numbers together share # with the symbols, first, in the order they came`() {
+        val labels = listOf("#Hashtag", "1Password", "3DMark", "Alarm", "Maps")
+        assertEquals(
+            listOf("#" to listOf("#Hashtag", "1Password", "3DMark"), "A" to listOf("Alarm"), "M" to listOf("Maps")),
+            AppIndex.group(labels, english, numbersTogether = true) { it }
+        )
+    }
+
+    @Test
     fun `an entry keeps its apps in the order they came`() {
         val groups = AppIndex.group(listOf("Mail", "Maps", "Media"), english) { it }
         assertEquals(listOf("M" to listOf("Mail", "Maps", "Media")), groups)

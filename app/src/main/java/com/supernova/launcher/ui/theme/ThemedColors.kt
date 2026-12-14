@@ -49,6 +49,11 @@ object ThemedColors {
         return own.copy(surface = themed.surface, text = themed.text, accent = themed.accent)
     }
 
+    // Nebula: whether the context is the dark one.
+    fun isNight(context: Context): Boolean =
+        context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+
     // The context in the launcher's dark or light rather than its own, for
     // reading system colours outside an activity: from Android 17 some
     // palette colours differ between the two (#423).

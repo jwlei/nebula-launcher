@@ -34,6 +34,22 @@
             android:textColor="@color/textSecondary"
             android:textSize="@dimen/text_secondary" />
 
+        <!-- Another surface's colours, opacity and blur (StyleCopy), in the
+             Style sheet only. -->
+        <ImageButton
+            android:id="@+id/colorCopyFrom"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginEnd="@dimen/space_ms"
+            android:background="@drawable/bg_color_tool"
+            android:contentDescription="@string/style_copy"
+            android:padding="7dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_copy_from"
+            android:tooltipText="@string/style_copy"
+            android:visibility="gone"
+            app:tint="@color/textPrimary" />
+
         <ImageButton
             android:id="@+id/colorCustom"
             android:layout_width="32dp"
@@ -42,7 +58,7 @@
             android:contentDescription="@string/color_tab_picker"
             android:padding="7dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_color_brush"
+            android:src="@drawable/ic_tab_style"
             app:tint="@color/textPrimary" />
 
         <ImageButton

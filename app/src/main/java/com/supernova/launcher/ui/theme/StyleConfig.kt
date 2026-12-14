@@ -12,7 +12,20 @@ import kotlinx.serialization.json.Json
 // transparent unless one is picked. CARDS is the plate of every card (the
 // feed's, the drawer's and search's), which wore POPUP's colours before it
 // had its own and still does until it is styled.
-enum class SurfaceId { DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS }
+// follows: the surface this one is drawn as until it has a style of its own,
+// in place of a kind's general one (SurfaceGroup). INDEX is the drawer while
+// Search by index shows in it, INDEX_TILE its letter buttons. LETTERS is the
+// A-Z list's column of letters and its search button,
+// LIST_APPS the container its apps are in and LIST_PANEL what all of it stands on.
+// blurInStyle: the blur is in SurfaceStyle.blur, the surface having no pref.
+enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = false) {
+    DRAWER, DOCK, FOLDER, POPUP, SEARCH_BAR, DRAWER_SEARCH_BAR, SETTINGS, HOME, CARDS,
+    INDEX(follows = DRAWER, blurInStyle = true),
+    INDEX_TILE(blurInStyle = true),
+    LETTERS(blurInStyle = true),
+    LIST_PANEL(blurInStyle = true),
+    LIST_APPS(blurInStyle = true)
+}
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
 // ramps. SECONDARY is the themed icons' dark plate (ThemedColors); the Style
@@ -53,18 +66,23 @@ data class SurfaceStyle(
     // Nebula: which sides the dock's border runs along (BorderSides), null
     // for all of them.
     val borderSides: String? = null,
+    // Nebula: a line or a fade (BorderType), null for a line.
+    val borderType: String? = null,
     // Nebula: the text's and the accent's opacity (0 to 1), null for solid.
     val textAlpha: Float? = null,
     val accentAlpha: Float? = null,
     // Nebula: a general style's blur, in tenths of a dp, null for the
-    // surface's own (BackdropStrength). A surface keeps its blur in a pref.
-    val blur: Int? = null
+    // surface's own (BackdropStrength). A surface keeps its blur in a pref,
+    // but for those with SurfaceId.blurInStyle.
+    val blur: Int? = null,
+    // Nebula: the colours by night, null for the same as by day (ModeColors).
+    val night: ModeColors? = null
 ) {
     fun isEmpty(): Boolean =
         surface.isDefault && text.isDefault && accent.isDefault &&
             alpha == null && cornerRadii == null && minContrast == null &&
-            borderWidth == null && borderColor == null && borderSides == null &&
-            textAlpha == null && accentAlpha == null && blur == null
+            borderWidth == null && borderColor == null && borderSides == null && borderType == null &&
+            textAlpha == null && accentAlpha == null && blur == null && night == null
 }
 
 // The whole per-surface style document, persisted as one JSON pref
@@ -81,7 +99,23 @@ data class StyleConfig(
     val general: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
     // The surfaces drawn with a style of their own. Null is a config from
     // before the general styles: every surface with a style stored has one.
-    val own: Set<SurfaceId>? = null
+    val own: Set<SurfaceId>? = null,
+    // Nebula: Material You in place of the colours picked, here and in the
+    // surfaces' own styles (MaterialSurfaces), but for those in over. Kept here, not as a pref of its own, so all that
+    // redraws on a changed style config redraws on this too.
+    val material: Boolean = false,
+    // Nebula: the colours picked while that is on, which win over it
+    // (MaterialOverrides): a surface's, and a folder icon's ("#AARRGGBB").
+    val over: Map<SurfaceId, SurfaceStyle> = emptyMap(),
+    val folderIconOver: String? = null,
+    // Nebula: room in and around surfaces, where a pref doesn't hold it
+    // (SurfaceSpacing). Their shape, not their theme: set whichever style
+    // colours them.
+    val spacing: Map<SurfaceId, Spacing> = emptyMap(),
+    // Nebula: the preset picked last, by name, whatever was changed since:
+    // what Default goes back to (ThemeDefaults). Null for none, and from
+    // before it was kept.
+    val preset: String? = null
 ) {
 
     // The surface's own style, as its page edits it.
@@ -95,24 +129,46 @@ data class StyleConfig(
     fun withGeneral(group: SurfaceGroup, style: SurfaceStyle): StyleConfig =
         copy(general = if (style.isEmpty()) general - group else general + (group to style))
 
-    // A surface of no group (the home screen, Settings) is always its own.
-    fun isOwn(id: SurfaceId): Boolean = SurfaceGroup.of(id) == null || (own?.contains(id) ?: (id in surfaces))
+    // The style a surface is drawn with while it has none of its own: the
+    // surface it follows' or its kind's general one. Null for one that
+    // follows nothing.
+    private fun followed(id: SurfaceId): SurfaceStyle? =
+        id.follows?.let(::effective) ?: SurfaceGroup.of(id)?.let(::generalFor)
 
-    // Switching a surface to its own style starts it from the general one
-    // it was drawn with, when it has none kept, so nothing jumps.
+    // One that follows nothing (the home screen, Settings) is always its own.
+    fun isOwn(id: SurfaceId): Boolean = followed(id) == null || (own?.contains(id) ?: (id in surfaces))
+
+    // Switching a surface to its own style starts it from the one it was
+    // drawn with, when it has none kept, so nothing jumps.
     fun withOwn(id: SurfaceId, on: Boolean): StyleConfig {
-        val group = SurfaceGroup.of(id) ?: return this
-        val owned = SurfaceGroup.entries.flatMap { it.surfaces }.filter { isOwn(it) }.toSet()
-        val seeded = if (on && id !in surfaces) with(id, generalFor(group).copy(blur = null)) else this
-        return seeded.copy(own = if (on) owned + id else owned - id)
+        val before = followed(id) ?: return this
+        val owned = SurfaceId.entries.filter { followed(it) != null && isOwn(it) }.toSet()
+        val start = if (id.blurInStyle) before else before.copy(blur = null)
+        val starts = on && id !in surfaces
+        val seeded = if (starts) with(id, start) else this
+        // With the colours the followed surface has over Material You too.
+        val tint = id.follows?.takeIf { starts && id !in over && isOwn(it) }?.let(over::get)
+        return seeded.copy(
+            own = if (on) owned + id else owned - id,
+            over = if (tint == null) over else over + (id to tint)
+        )
     }
 
-    // The style a surface is drawn with: its own, or its group's general one.
+    // The style a surface is drawn with: its own, or the one it follows.
     fun effective(id: SurfaceId): SurfaceStyle =
-        if (isOwn(id)) styleFor(id) else generalFor(requireNotNull(SurfaceGroup.of(id)))
+        if (isOwn(id)) styleFor(id) else requireNotNull(followed(id))
+
+    // Everything but the blurs, for a preview that rebuilds for a new style
+    // and only redraws for a blur.
+    fun withoutBlurs(): StyleConfig {
+        val plain = surfaces.entries.fold(this) { config, (id, style) -> config.with(id, style.copy(blur = null)) }
+        return general.entries.fold(plain) { config, (group, style) ->
+            config.withGeneral(group, style.copy(blur = null))
+        }
+    }
 
     fun encode(): String =
-        if (surfaces.isEmpty() && general.isEmpty() && own == null) "" else json.encodeToString(serializer(), this)
+        if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
     companion object {
         private val json = Json {

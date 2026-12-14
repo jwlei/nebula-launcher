@@ -1,0 +1,148 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.GlassPrefs
+import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPreferences
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.onboarding.OnboardingChoices
+import com.supernova.launcher.onboarding.SystemColour
+import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.backdrop.BackdropStrength
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class ColorPresetsTest {
+
+    private fun LauncherPrefs.wearing(preset: ColorPreset) =
+        LauncherPreferences.applied(this, ColorPresets.writes(this, preset))
+
+    private fun LauncherPrefs.styles() = StyleConfig.decode(styleConfig)
+
+    // From every preset to every other: nothing of the last one is left.
+    @Test
+    fun whatIsPickedIsWhatShowsWhateverWasWornBefore() {
+        for (before in ColorPreset.entries) for (preset in ColorPreset.entries) {
+            val prefs = LauncherPrefs().wearing(before).wearing(preset)
+            assertEquals(preset, ColorPresets.of(prefs), "$before to $preset")
+            assertTrue(ColorPresets.isUntouched(prefs), "$before to $preset")
+            assertEquals(preset.look?.icons?.frost, GlassPrefs.icons(prefs)?.frost, "$before to $preset")
+        }
+    }
+
+    @Test
+    fun theDefaultIsNebulaAsInstalled() {
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
+        val back = LauncherPrefs().wearing(ColorPreset.SMOKED_GLASS).wearing(ColorPreset.DEFAULT)
+        assertEquals(StyleConfig.EMPTY, back.styles())
+        assertEquals(LauncherPrefs().copy(iconGlassFrost = 15, iconGlassTint = "#800C0E16"), back)
+    }
+
+    @Test
+    fun aChangedPresetIsTheUsersOwn() {
+        val haze = LauncherPrefs().wearing(ColorPreset.MATERIAL_HAZE)
+        val styles = haze.styles()
+        val edited = styles.generalFor(SurfaceGroup.PANELS).copy(alpha = 0.2f)
+        val changed = haze.copy(styleConfig = styles.withGeneral(SurfaceGroup.PANELS, edited).encode())
+
+        assertNull(ColorPresets.of(changed))
+        assertFalse(ColorPresets.isUntouched(changed))
+    }
+
+    @Test
+    fun aPresetShowsOnSurfacesThatHadTheirOwnStyle() {
+        val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"))
+        val own = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to red), own = setOf(SurfaceId.DOCK))
+        val prefs = LauncherPrefs(styleConfig = own.encode()).wearing(ColorPreset.DEEP_SPACE)
+
+        assertEquals("#F1ECFF", prefs.styles().effective(SurfaceId.DOCK).inMode(night = false).surface.fixed)
+        assertEquals("#0A081C", prefs.styles().effective(SurfaceId.DOCK).inMode(night = true).surface.fixed)
+        assertEquals(DockBgStyle.ROUNDED, prefs.dockBgStyle)
+    }
+
+    @Test
+    fun blurredMaterialIsAThirdBlurredAndHalfClear() {
+        val prefs = LauncherPrefs(folderGlass = IconGlass.CLEAR).wearing(ColorPreset.MATERIAL_HAZE)
+        for (id in SurfaceGroup.entries.flatMap { it.surfaces } - SurfaceId.INDEX_TILE) {
+            assertEquals(96, BackdropStrength.of(prefs, id), "$id")
+            assertTrue(requireNotNull(prefs.styles().effective(id).alpha) in 0.4f..0.6f, "$id")
+        }
+        assertNull(GlassPrefs.folder(prefs))
+    }
+
+    @Test
+    fun softBlurSoftensTheWallpaperInThePhonesColourAndGivesItBack() {
+        val soft = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR)
+        assertEquals(96, BackdropStrength.of(soft, SurfaceId.HOME))
+        assertEquals(PaletteSourceMode.SYSTEM, soft.paletteSource)
+        for (id in listOf(SurfaceId.DOCK, SurfaceId.SEARCH_BAR, SurfaceId.POPUP, SurfaceId.DRAWER)) {
+            assertEquals(PaletteRole.PRIMARY, soft.styles().effective(id).surface.role, "$id")
+        }
+        assertEquals(0, soft.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        // Nor does a surface overridden meanwhile leave it behind.
+        val over = soft.copy(styleConfig = soft.styles().withOwn(SurfaceId.DOCK, true).encode())
+        assertEquals(0, over.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        assertEquals(50, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+    }
+
+    // Tone 20 is at most #30 a channel as a grey; white reads 4.5:1 on it
+    // over a white wallpaper too.
+    @Test
+    fun softBlursWindowsReadOverAWhiteWallpaper() {
+        val styles = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR).styles()
+        for (id in listOf(SurfaceId.DRAWER, SurfaceId.POPUP)) {
+            val style = styles.effective(id)
+            assertEquals(20, style.surface.tone, "$id")
+            val plate = luminance(0x303030) { over(it, requireNotNull(style.alpha), 255) }
+            assertTrue(ratio(1.0, plate) >= 4.5, "$id: ${ratio(1.0, plate)}")
+        }
+    }
+
+    // The first run's colour step comes after its preset.
+    @Test
+    fun aColourPickedOverAPresetKeepsIt() {
+        for (preset in ColorPreset.entries - ColorPreset.DEFAULT) {
+            val worn = LauncherPrefs().wearing(preset)
+            val green = 0xFF2EAD5B.toInt()
+            val writes = OnboardingChoices.accentWrites(worn, AccentColor.GREEN, green)
+            val picked = LauncherPreferences.applied(worn, writes)
+            assertEquals(preset, ColorPresets.of(picked), "$preset")
+            assertTrue(picked.styles().generalFor(SurfaceGroup.WINDOWS).accent.isDefault, "$preset")
+
+            val system = LauncherPreferences.applied(worn, SystemColour.writes(worn))
+            assertEquals(preset, ColorPresets.of(system), "$preset")
+            assertTrue(SystemColour.isChosen(system, offered = true), "$preset")
+        }
+    }
+
+    // 4.5:1, over a white wallpaper and over a black one, wherever a page
+    // of names or a menu is read.
+    @Test
+    fun theDrawerAndMenusReadOnAnyWallpaper() {
+        val surfaces = listOf(SurfaceId.DRAWER, SurfaceId.POPUP)
+        for (preset in ColorPreset.entries) for (id in surfaces) for (night in listOf(false, true)) {
+            val style = LauncherPrefs().wearing(preset).styles().effective(id).inMode(night)
+            // The palette's tones are Material's, apart by design.
+            val plate = style.surface.fixed?.let(HexColor::parse) ?: continue
+            val ink = luminance(requireNotNull(style.text.fixed?.let(HexColor::parse))) { it }
+            val worst = listOf(0, 255).minOf { wallpaper ->
+                ratio(ink, luminance(plate) { over(it, style.alpha ?: 1f, wallpaper) })
+            }
+            assertTrue(worst >= 4.5, "$preset $id night=$night: $worst")
+        }
+    }
+
+    private fun over(channel: Int, alpha: Float, under: Int) = (channel * alpha + under * (1 - alpha)).toInt()
+
+    private fun luminance(color: Int, shown: (Int) -> Int): Double {
+        fun linear(shift: Int): Double {
+            val c = shown(color ushr shift and 0xFF) / 255.0
+            return if (c <= 0.04045) c / 12.92 else Math.pow((c + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(16) + 0.7152 * linear(8) + 0.0722 * linear(0)
+    }
+
+    private fun ratio(a: Double, b: Double) = (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+}

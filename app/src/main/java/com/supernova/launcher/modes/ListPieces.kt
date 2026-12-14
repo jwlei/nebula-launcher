@@ -1,0 +1,269 @@
+package com.supernova.launcher.modes
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Rect
+import android.view.Gravity
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearSmoothScroller
+import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.AlphabetLook
+import com.supernova.launcher.ui.AlphabetScrollerView
+import com.supernova.launcher.ui.FastScrollMath
+import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.abs
+
+// The A-Z list's pieces as drawn. They know nothing of the launcher round
+// them (ListScreen), so Settings' preview draws the same views.
+
+// The rows: the favorites, then every app, on their backgrounds.
+class ListPiece(context: Context) : HomePieceFrame(context) {
+
+    val recycler: RecyclerView = FadingList(context)
+
+    // A tap on no app.
+    var onEmptyTap: () -> Unit = {}
+
+    // How much of the list the favorites have to themselves until it is
+    // scrolled: all of it, and less in a preview, to show the apps too.
+    var favoritesShare: Float = 1f
+
+    val backgrounds = ListBackgrounds(this, recycler)
+    private var look: ListLook? = null
+    private var lower = 0
+    private var under = 0
+
+    // One column, or a letter's tiles in several with the rest across them.
+    private val lines = GridLayoutManager(context, 1).apply {
+        spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
+            override fun getSpanSize(position: Int): Int =
+                if ((recycler.adapter as? HomeListAdapter)?.isApp(position) == true) 1 else spanCount
+        }
+    }
+
+    init {
+        recycler.layoutManager = lines
+        recycler.clipToPadding = false
+        recycler.isVerticalFadingEdgeEnabled = true
+        recycler.setFadingEdgeLength(dp(FADE_DP))
+        recycler.overScrollMode = OVER_SCROLL_NEVER
+        // Rows change as a finger slides over the letters, many times a second.
+        recycler.itemAnimator = null
+        recycler.addOnItemTouchListener(EmptyTaps())
+        addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resized() }
+        }
+    }
+
+    private fun favoritesRoom(): Int = ((recycler.measuredHeight - recycler.paddingTop) * favoritesShare).toInt()
+
+    private inner class EmptyTaps : RecyclerView.SimpleOnItemTouchListener() {
+        private val taps = android.view.GestureDetector(
+            context,
+            object : android.view.GestureDetector.SimpleOnGestureListener() {
+                override fun onSingleTapUp(e: MotionEvent): Boolean {
+                    if (recycler.itemAt(e.x, e.y) == null) onEmptyTap()
+                    return false
+                }
+            }
+        ).apply { setIsLongpressEnabled(false) }
+
+        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+            taps.onTouchEvent(e)
+            return false
+        }
+    }
+
+    fun itemAt(x: Float, y: Float): View? = recycler.itemAt(x - recycler.left, y - recycler.top)
+
+    // The apps and widgets have a hold of their own.
+    override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null
+
+    fun wear(look: ListLook) {
+        this.look = look
+        lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
+        (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
+        backgrounds.wear(look)
+        rest(lower, under)
+    }
+
+    // The rows' room. lower: how far down a letter's few apps start, near
+    // the finger. under: what the last letter needs under it to reach the top.
+    fun rest(lower: Int, under: Int = 0) {
+        this.lower = lower
+        this.under = under
+        val side = dp(look?.list?.marginSide ?: return)
+        val top = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
+        recycler.setPadding(side, top + lower, side, maxOf(dp(LAST_ROW_DP), under))
+    }
+
+    // How far down a letter's rows start for their middle to be at y, with
+    // all of them in the piece where they fit.
+    fun lowered(count: Int, list: HomeList, y: Float): Int {
+        val rowsHeight = lineHeight(list) * ListRows.lines(count, lines.spanCount)
+        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
+        return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
+    }
+
+    // What is left of the piece under a letter of so many rows at its top.
+    fun under(count: Int, list: HomeList): Int {
+        val apps = lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
+        return recycler.height - recycler.paddingTop - dp(LETTER_DP) - apps
+    }
+
+    private fun lineHeight(list: HomeList): Int {
+        val apps = list.appsLook
+        val name = if (list.grid && apps.showsNames) {
+            (apps.textSize * LINE_HEIGHT).toInt() + AppRow.TILE_NAME_GAP_DP
+        } else {
+            0
+        }
+        return dp(maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap)
+    }
+
+    val firstShown: Int get() = lines.findFirstVisibleItemPosition()
+
+    fun scrollTo(position: Int, smooth: Boolean) {
+        if (!smooth) {
+            lines.scrollToPositionWithOffset(position, 0)
+            return
+        }
+        val scroller = object : LinearSmoothScroller(context) {
+            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+        }
+        scroller.targetPosition = position
+        // From far off it starts close by: at its steady pace, every app
+        // from Z back to the favorites took seconds.
+        val first = lines.findFirstVisibleItemPosition()
+        if (abs(first - position) > NEAR_ROWS) {
+            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, 0)
+        }
+        recycler.post { lines.startSmoothScroll(scroller) }
+    }
+
+    private companion object {
+        const val FADE_DP = 32
+        const val NEAR_ROWS = 12
+        const val LAST_ROW_DP = 40
+        // A letter over its apps (LetterRow).
+        const val LETTER_DP = 44
+        const val LINE_HEIGHT = 1.35f
+        const val CONTAINER_TOP_DP = 8
+    }
+}
+
+// The rows fade out at the list's own edges. A view fades inside its padding,
+// and rows scrolled into that were drawn in full past the fade.
+private class FadingList(context: Context) : RecyclerView(context) {
+    // Its rows scroll past its padding, and the piece round it lets what is in
+    // it draw outside: nothing else kept them from going on over the page.
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        clipBounds = Rect(0, 0, w, h)
+    }
+
+    override fun isPaddingOffsetRequired(): Boolean = true
+    override fun getLeftPaddingOffset(): Int = -paddingLeft
+    override fun getTopPaddingOffset(): Int = -paddingTop
+    override fun getRightPaddingOffset(): Int = paddingRight
+    override fun getBottomPaddingOffset(): Int = paddingBottom
+}
+
+// The app or favorite widget there, in the list's own coordinates.
+internal fun RecyclerView.itemAt(x: Float, y: Float): View? = when (val row = findChildViewUnder(x, y)) {
+    is AppRow -> row
+    is FavoritesSection -> row.itemAt(x - row.left, y - row.top)
+    else -> null
+}
+
+// The letters, down the middle of whatever room they are given.
+class LettersPiece(context: Context) : HomePieceFrame(context) {
+
+    val letters = AlphabetScrollerView(context)
+    private val plate = View(context)
+    private var look: LettersLook? = null
+
+    // Longer than elsewhere: a finger resting on a letter reads its apps.
+    override val holdMs: Long = HOLD_MS
+
+    init {
+        addView(plate, LayoutParams(dp(PLATE_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL))
+        addView(letters, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        letters.setPadding(0, dp(END_DP), 0, dp(END_DP))
+    }
+
+    fun wear(prefs: LauncherPrefs, look: ListLook, sections: List<String>) {
+        val column = look.list.letters
+        this.look = column
+        val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
+        val ink = LabelStyler.parseColor(column.color, if (column.plate) surface.text else look.ink)
+        letters.setColors(ink, surface.accent, surface.surface or OPAQUE)
+        letters.sections = { sections.mapIndexed { index, label -> FastScrollMath.Section(label, index) } }
+        plate.isVisible = column.plate && !column.autoHide && sections.isNotEmpty()
+        plate.wearSurface(surface, SurfaceId.LETTERS, PLATE_WIDTH_DP / 2f)
+        val inset = if (look.panel != null) dp(END_DP) else 0
+        plate.standIn(0, inset)
+        fit()
+        letters.refresh()
+    }
+
+    // The column fills the piece, and its wave swells toward the middle of
+    // the screen, whichever side the piece is on.
+    private fun fit() {
+        val column = look ?: return
+        val metrics = resources.displayMetrics
+        val within = (parent as? ViewGroup)?.width ?: 0
+        letters.onLeft = within > 0 && left + right < within
+        letters.edgeDp = width / 2f / metrics.density
+        letters.look = AlphabetLook(
+            (height - dp(END_DP) * 2).coerceAtLeast(1) / metrics.heightPixels.toFloat(),
+            column.autoHide, column.haptic, column.bubble
+        )
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (changed) post(::fit)
+    }
+
+    private companion object {
+        const val HOLD_MS = 900L
+        const val OPAQUE = 0xFF000000.toInt()
+        const val PLATE_WIDTH_DP = 28
+        const val END_DP = 8
+    }
+}
+
+// The round search button.
+class SearchPiece(context: Context) : HomePieceFrame(context) {
+
+    val button = ImageView(context)
+
+    init {
+        button.setImageResource(R.drawable.ic_search)
+        button.scaleType = ImageView.ScaleType.CENTER
+        button.contentDescription = context.getString(R.string.piece_search)
+        addView(button, LayoutParams(dp(BUTTON_DP), dp(BUTTON_DP), Gravity.CENTER))
+    }
+
+    fun wear(prefs: LauncherPrefs) {
+        val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
+        button.wearSurface(surface, SurfaceId.LETTERS, BUTTON_DP / 2f)
+        button.setColorFilter(surface.text)
+    }
+
+    private companion object {
+        const val BUTTON_DP = 48
+    }
+}

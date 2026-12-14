@@ -3,77 +3,62 @@
 A customizable Android home screen. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova) by
 [tanujnotes](https://github.com/tanujnotes). It follows Supernova's updates
-and adds changes of its own.
+and adds changes of its own, with a focus on a better user experience: fewer
+steps to the app you want, settings that show what they do before you pick
+them, and a home screen that looks and works the way you like.
 
 Nebula is its own app (`com.jwlei.nebula`), so you can install it beside
 the official Supernova and both keep working. Like Supernova, it has no ads,
 no tracking and no internet access.
 
-## What Nebula adds
+## What's different from Supernova
 
-- **Launcher actions for other apps.** Tasker, edge-gesture apps and Quick
-  Settings tile apps can open search, the drawer, the feed, notifications,
-  the default page or desktop previews through intent actions
-  (`com.jwlei.nebula.action.*`). A long press on the Nebula icon has a
-  Search shortcut, and a "Nebula actions" picker makes home-screen shortcuts
-  for each action. Opened from another app, the drawer actions come up
-  straight in the drawer.
-- **Search by index.** A tile for each first letter your apps start with,
-  in the app drawer; on a gesture, the home button, a home-screen action
-  icon, a button in the drawer's search row (beside the bar or in its
-  place), pulling past the end of the drawer, or the long press on
-  Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
-  columns and rows for a panel that keeps one height.
-- **Blur.** The blurred wallpaper behind the dock, folders, drawer, menus,
-  search bars and feed cards, each at its own strength up to 32dp, kept
-  up to date when the wallpaper changes (needs the accessibility service).
-- **Every surface's look in one place.** Colors, opacity, blur and
-  borders for each surface sit together on its own settings page, with a
-  live preview on your wallpaper; the Theme tab holds the palette, light or
-  dark and the accent, and leads to each surface. Pin a page's preview to
-  keep it in view while you scroll.
-- **General styles.** Panels (dock and drawer), windows and menus (folders,
-  popup menu, feed cards) and search bars each have a general style in
-  Theme, previewed on your wallpaper with a panel under a search bar and a
-  menu (tap one to edit it); a surface follows its kind's until you turn
-  on Override theme on its page.
-- **A new colour picker** for every colour, the accent included: it opens
-  on a palette of your wallpaper's and theme's colours, and the brush opens
-  any colour, on a saturation square with hue and opacity bars and a hex
-  field to copy and paste. It is a full page, with the surface you are
-  colouring as its sample. Every colour but the accent has an opacity, and
-  Revert takes a sheet back to the colour it opened on. The accent
-  can be any colour, or follow the system's.
-- **Settings you can undo.** Long-press a changed setting to put it back to
-  its default, or reset a whole page from its menu, with Undo; sliders mark
-  their default, and a settings search shows each value.
-- **Settings in light or dark on its own.** Settings theme, under Theme, keeps
-  Settings as the launcher is, follows the phone, or stays light or dark.
-- **Settings in Material You or any color.** Settings colors, under Theme,
-  keeps Nebula's own, follows Material You, or takes its tones from a color
-  you pick, with a preview of the Settings window in light and dark.
-- **Blur panel widget.** A blank panel of blurred wallpaper to set behind
-  other widgets, with its own tint, opacity, blur, corners and margins.
-- **An alphabet list in the drawer.** The fast scroller as # and your
-  language's letters, on either side: slide along them and they swell out in
-  a wave, the letter the list is at lit up.
-- **Dock shape and borders.** A pill-shaped dock at a distance you set from
-  the screen's edges, and borders Off, Thin or Thick on the dock, drawer,
-  folders, menus and feed cards, along some sides only on the dock, drawer
-  and folders.
-- **A dock of up to three rows**, the rows added above the one you have.
-- **More gesture actions**: flashlight, screenshot, power menu, camera,
-  alarms, media controls (play or pause, next, previous) and the volume
-  panel, also as home-screen action icons.
-- **Clock and Calendar widgets**: the time, date and next alarm; and
-  today's date over the coming week's events, each opening in its app.
-- **Locked apps.** Apps behind your fingerprint, face or PIN, kept apart
-  from the hidden ones: out of the drawer, search and folders, and shown
-  in their own card from the All tab's menu or a gesture.
-- **Folder padding and margins**: the gap between icons, down to below 0,
-  and how far the card's edge sits from them; and Nebula's own icon.
+### Highlights
 
-See [CHANGELOG.md](CHANGELOG.md) for every release.
+- **Improved, more consistent and user-friendly UI.** Settings are grouped
+  logically and share one look. Undo a change or reset a page at any time.
+- **Improved previews.** See changes live on your own wallpaper as you make
+  them, and pin the preview to keep it in view while you scroll.
+- **Improved onboarding.** Pick a finished look from real previews, and try
+  Nebula before making it your home screen.
+- **Color presets.** Eleven ready-made looks, from pure black to glass and
+  soft blur.
+- **Blur for every surface.** Dock, drawer, folders, menus, search bars and
+  feed, each with its own strength (needs the accessibility service).
+- **Material You compatible.** Use your phone's colors across the whole
+  launcher, or pick your own.
+- **Search by index.** Tap a letter to see only the apps that start with it,
+  in a layout of their own, and show your hidden apps with a button.
+- **Alphabet scroll bar.** Slide along the letters in the app drawer to jump
+  through your apps.
+- **New launcher styles (beta).** Use the alphabet list as your home screen,
+  similar to Niagara, or use Search by index. Turn them on in Settings, Labs.
+- **Improved search.** Also finds system settings, sets timers and alarms,
+  creates events and opens web addresses.
+- **Private apps.** Lock apps behind your fingerprint, face or PIN.
+- **Multi-row dock.** Up to three rows of apps.
+- **Made for either hand.** Put the alphabet list and the Search by index
+  button on the left or right.
+
+### Also new
+
+- **Widget stacks.** Swipe between up to four widgets in one spot.
+- **New widgets.** Clock, Calendar and a blurred background panel.
+- **Improved color picker.** Any color and opacity, previewed on what you're
+  coloring.
+- **More gestures.** Flashlight, screenshot, camera, media controls and volume.
+- **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
+
+### Small but useful
+
+- Use your own font for labels.
+- Turn off web results in search.
+- Create a folder straight from an app's menu.
+- Copy the look of one surface to another.
+- Open search, the drawer and more from apps such as Tasker, through intent
+  actions (`com.jwlei.nebula.action.*`).
+
+See [CHANGELOG.md](CHANGELOG.md) for what each public release brings.
 
 Everything else comes from Supernova: see its
 [README](https://github.com/tanujnotes/Supernova#readme) for the features.
@@ -81,6 +66,7 @@ Everything else comes from Supernova: see its
 ## Install
 
 Download the APK from [Releases](https://github.com/jwlei/nebula-launcher/releases).
+The ones marked Pre-release are test builds from the `dev` branch.
 
 Nebula starts empty. To bring your Supernova setup across, export a backup
 in Supernova (Settings > Backup) and import it in Nebula.

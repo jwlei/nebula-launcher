@@ -275,16 +275,12 @@ class HomeEditController(
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
 
-        // The sheet wears the drawer surface color, and the nav bar takes the
-        // same color so the sheet reads as running under it; the window's
-        // normal nav color comes back on exit. Opaque, whatever the drawer's
-        // transparency: the home screen showing through the list made it
-        // unreadable.
-        val surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
-            com.supernova.launcher.ui.theme.Styles.resolve(activity, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
-            OPAQUE
-        )
+        // The sheet wears the settings pages' color (Nebula: PickerLook), and
+        // the nav bar takes the same color so the sheet reads as running
+        // under it; the window's normal nav color comes back on exit.
+        val look = PickerLook.of(activity, prefs)
+        val surface = look.page
+        adapter.look = look
         (binding.editWidgetSheet.background?.mutate() as? android.graphics.drawable.GradientDrawable)
             ?.setColor(surface)
         // Contrast scrim control is Android 10+; Android 9 keeps its default.
@@ -298,7 +294,7 @@ class HomeEditController(
             .isAppearanceLightNavigationBars =
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
         val ink = WidgetPickerSheet.readableContext(activity, surface)
-        paintWidgetSheetInk(binding, adapter, ink)
+        paintWidgetSheetInk(binding, adapter, ink, look)
         lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
@@ -413,7 +409,6 @@ class HomeEditController(
         const val PEEK_FRACTION = 0.22f
         const val ZOOM_MS = 220L
         const val FADE_MS = 150L
-        const val OPAQUE = 0xFF
         const val LIGHT_SURFACE = 0.5
     }
 }
@@ -439,17 +434,16 @@ private fun View.onTapWhen(open: () -> Boolean, action: (View) -> Unit) = setOnC
 // The sheet's text and icons in the shade that reads on its color, as
 // the standalone picker's (#498). Rows made for another shade are made
 // again.
-private fun paintWidgetSheetInk(binding: ActivityLauncherBinding, adapter: WidgetPickerAdapter, ink: Context) {
-    val primary = ink.getColor(R.color.textPrimary)
-    val secondary = ink.getColor(R.color.textSecondary)
-    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(primary))
-    binding.editWidgetTitle.setTextColor(primary)
-    binding.editWidgetSearch.setTextColor(primary)
-    binding.editWidgetSearch.setHintTextColor(secondary)
-    androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(
-        binding.editWidgetSearch, ColorStateList.valueOf(secondary)
-    )
-    binding.editWidgetNoMatches.setTextColor(secondary)
+private fun paintWidgetSheetInk(
+    binding: ActivityLauncherBinding,
+    adapter: WidgetPickerAdapter,
+    ink: Context,
+    look: PickerLook
+) {
+    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(look.ink))
+    binding.editWidgetTitle.setTextColor(look.ink)
+    look.search(binding.editWidgetSearch)
+    binding.editWidgetNoMatches.setTextColor(look.muted)
     val uiMode = ink.resources.configuration.uiMode
     if (adapter.inflationContext?.resources?.configuration?.uiMode != uiMode) {
         adapter.inflationContext = ink

@@ -1,0 +1,23 @@
+package com.supernova.launcher.modes
+
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+
+// What a piece and a mode are called, in menus and in Settings.
+object HomePieceLabels {
+
+    @StringRes
+    fun of(piece: HomePiece): Int = when (piece) {
+        HomePiece.LIST -> R.string.home_list
+        HomePiece.LETTERS -> R.string.piece_letters
+        HomePiece.SEARCH -> R.string.piece_search
+        HomePiece.INDEX -> R.string.action_index_search
+    }
+
+    @StringRes
+    fun of(mode: LauncherMode): Int = when (mode) {
+        LauncherMode.GRID -> R.string.mode_grid
+        LauncherMode.LIST -> R.string.mode_list
+        LauncherMode.INDEX -> R.string.mode_index
+    }
+}

@@ -18,8 +18,9 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.databinding.ActivityWallpaperCropBinding
+import com.supernova.launcher.ui.PickSheet
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.WallpaperCrop
 import com.supernova.launcher.ui.dp
 import kotlinx.coroutines.Dispatchers
@@ -67,7 +68,7 @@ class WallpaperCropActivity : AppCompatActivity() {
             binding.scrim.updateLayoutParams { height = bars.bottom + dp(SCRIM_DP) }
             insets
         }
-        binding.setWallpaper.setOnClickListener { askWhere(uri) }
+        binding.setWallpaper.setOnClickListener { askWhere(uri, PickerLook.of(this, prefs)) }
         load(uri)
     }
 
@@ -98,18 +99,14 @@ class WallpaperCropActivity : AppCompatActivity() {
             decoder.setTargetSampleSize(WallpaperCrop.sampleSize(size.width, size.height, rows, longSide))
         }
 
-    private fun askWhere(uri: Uri) {
+    private fun askWhere(uri: Uri, look: PickerLook) {
         val targets = listOf(
             R.string.wallpaper_target_home to WallpaperManager.FLAG_SYSTEM,
             R.string.wallpaper_target_lock to WallpaperManager.FLAG_LOCK,
             R.string.wallpaper_target_both to (WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
         )
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.wallpaper_set)
-            .setItems(targets.map { getString(it.first) }.toTypedArray()) { _, which ->
-                setWallpaper(uri, targets[which].second)
-            }
-            .show()
+        PickSheet(look, getString(R.string.wallpaper_set), targets.map { getString(it.first) })
+            .one { which -> setWallpaper(uri, targets[which].second) }
     }
 
     private fun setWallpaper(uri: Uri, which: Int) {

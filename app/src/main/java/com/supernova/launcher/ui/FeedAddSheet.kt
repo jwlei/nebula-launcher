@@ -21,8 +21,9 @@ object FeedAddSheet {
         requestCalendar: () -> Unit,
         requestContacts: () -> Unit
     ) {
-        val binding = SheetFeedAddBinding.inflate(LayoutInflater.from(activity))
-        val dialog = Sheets.open(activity)
+        val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
+        val binding = SheetFeedAddBinding.inflate(LayoutInflater.from(colors))
+        val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
         if (onWidget == null) {
             binding.addWidget.visibility = android.view.View.GONE

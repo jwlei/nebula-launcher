@@ -42,15 +42,11 @@ object WidgetPickerSheet {
         // How the sheet draws its icons; the launcher's own customizations.
         icons: WidgetPickerIcons = WidgetPickerIcons()
     ) {
-        // Drawer surface on the sheet, and the dialog's nav bar painted to
-        // match so the sheet appears to run under it. Opaque, whatever the
-        // drawer's transparency: the home screen showing through made the
-        // list unreadable.
-        val surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
-            com.supernova.launcher.ui.theme.Styles.resolve(activity, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.DRAWER).surface,
-            OPAQUE
-        )
+        // The settings pages' colours on the sheet (Nebula: PickerLook), and
+        // the dialog's nav bar painted to match so the sheet appears to run
+        // under it.
+        val look = PickerLook.of(activity, prefs)
+        val surface = look.page
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
         val dialog = BottomSheetDialog(activity)
         OpenDialogs.track(dialog)
@@ -74,6 +70,7 @@ object WidgetPickerSheet {
                 onPickShortcut?.invoke(target)
             }
         )
+        dress(binding, look, adapter)
         binding.widgetPickerRecycler.layoutManager = LinearLayoutManager(activity)
         binding.widgetPickerRecycler.adapter = adapter
         binding.widgetPickerRecycler.itemAnimator = null
@@ -113,6 +110,18 @@ object WidgetPickerSheet {
         dialog.show()
     }
 
+    // Nebula: the settings pages' colours.
+    private fun dress(
+        binding: SheetWidgetPickerBinding,
+        look: PickerLook,
+        adapter: WidgetPickerAdapter
+    ) {
+        binding.widgetPickerTitle.setTextColor(look.ink)
+        binding.widgetPickerEmpty.setTextColor(look.muted)
+        look.search(binding.widgetSearch)
+        adapter.look = look
+    }
+
     // A search that found nothing says so, in the line an empty picker uses.
     private fun sayNoMatches(
         activity: AppCompatActivity,
@@ -129,8 +138,8 @@ object WidgetPickerSheet {
         }
     }
 
-    // The picker wears the drawer's color, but its text and icons are the
-    // theme's: a black drawer in light mode got dark grey text on black
+    // The picker wears a color of its own, but what its layouts read is the
+    // theme's: a black one in light mode got dark grey text on black
     // (#498). Views made from this context take them from the day or the
     // night resources, whichever reads on the sheet's own color - the
     // choice the drawer's own text makes. The theme is applied afresh (not
@@ -147,6 +156,4 @@ object WidgetPickerSheet {
         }
         return ContextThemeWrapper(context, R.style.Theme_Supernova).apply { applyOverrideConfiguration(config) }
     }
-
-    private const val OPAQUE = 0xFF
 }

@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.color.PickerRows
 import com.supernova.launcher.ui.settings.preview.SettingsWindowPreview
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -29,19 +30,22 @@ class StyleSheetBackdrop(
     private val binding: SheetStylePickerBinding,
     private val viewModel: LauncherViewModel,
     private val surface: SurfaceId,
-    // Nebula: a general style's blur (StyleConfig.general), which the sheet
-    // keeps with the rest of that style: where it starts, and where a
-    // change goes. Null for the surface's own, kept in its pref.
-    private val general: GeneralBlur? = null
+    // Nebula: a blur the sheet keeps with the rest of the style (a general
+    // style's, Search by index's): where it starts, and where a change
+    // goes. Null for one kept in the surface's pref.
+    private val styleBlur: StyleBlur? = null,
+    // It edits a kind's general style, on its sample surface.
+    private val general: Boolean = false
 ) {
 
-    class GeneralBlur(val start: Int, val save: (Int) -> Unit)
+    class StyleBlur(val start: Int, val save: (Int) -> Unit)
 
-
-    private val pref = BackdropStrength.pref(surface)?.takeIf { Backdrop.supported() }
+    private val pref = BackdropStrength.pref(surface)
+    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null)
     private var blur = stored()
+    private val openedBlur = blur
     // The Blur row, once placed under Opacity (placeBlur), and its bar.
-    private var blurRow: View? = null
+    private var blurRow: PickerRows.Seek? = null
 
     // The page's preview standing in for the sample (SheetPreview), and the
     // prefs it shows: the sheet's edit as it stands (StylePickerSheet).
@@ -55,10 +59,10 @@ class StyleSheetBackdrop(
     private lateinit var stage: StyleStage
     init {
         stage()
-        preview = SheetPreview.over(stage.view, surface, viewModel)
+        preview = SheetPreview.over(stage.view, surface, viewModel, general = general)
         // Nebula: Settings' own sheet shows a Settings window, not a strip
         // on the wallpaper it never stands on.
-        if (general == null && surface == SurfaceId.SETTINGS) {
+        if (!general && surface == SurfaceId.SETTINGS) {
             window = SettingsWindowPreview.over(stage.view) { livePrefs?.invoke() ?: viewModel.state.value.prefs }
         }
     }
@@ -66,15 +70,33 @@ class StyleSheetBackdrop(
     // The Blur row under anchor, the picker's Opacity: the picker is built
     // after this, so the sheet places it.
     fun placeBlur(anchor: View) {
-        if (pref == null || blurRow != null) return
+        if (!blurs || blurRow != null) return
         addBlurRow(anchor)
+        Backdrop.warm(context)
+    }
+
+    // Revert: the blur the sheet opened on. One kept in the style is
+    // stored with the rest of it, by the sheet.
+    fun revertBlur() {
+        blurRow?.show(BackdropSettings.percent(openedBlur))
+        show(openedBlur)
+        if (styleBlur == null) save()
+    }
+
+    // A blur copied from another surface, saved as the bar's own is; or with
+    // keep off only shown: what the surfaces have anyway.
+    fun takeBlur(strength: Int, keep: Boolean = true) {
+        if (!blurs) return
+        blurRow?.show(BackdropSettings.percent(strength))
+        show(strength)
+        if (keep) save()
     }
 
     // Blur is the background's, so it shows on the Background slot only.
     var blurShown: Boolean = true
         set(shown) {
             field = shown
-            blurRow?.visibility = if (shown) View.VISIBLE else View.GONE
+            blurRow?.view?.visibility = if (shown) View.VISIBLE else View.GONE
         }
 
     // The sheet as the settings pages are: their colour, solid.
@@ -103,13 +125,13 @@ class StyleSheetBackdrop(
     // Blur, under Opacity and in its look (PickerRows): its name and value
     // over the bar between minus and plus.
     private fun addBlurRow(anchor: View) {
-        val range = com.supernova.launcher.ui.settings.color.PickerRows.Range(
-            R.string.backdrop_style, com.supernova.launcher.data.Pref.BG_BLUR_MAX / STEP, blur / STEP
+        val range = PickerRows.Range(
+            R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur)
         )
-        val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(
-            context, range, label = { BackdropSettings.label(context, it * STEP) }
-        ) { progress, live ->
-            show(progress * STEP)
+        val row = PickerRows.seek(
+            context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
+        ) { percent, live ->
+            show(BackdropSettings.strength(percent))
             if (!live) save()
         }
         val parent = anchor.parent as ViewGroup
@@ -117,7 +139,7 @@ class StyleSheetBackdrop(
             row.view, parent.indexOfChild(anchor) + 1,
             LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(SPACE_MS_DP) }
         )
-        blurRow = row.view
+        blurRow = row
         show(blur)
     }
 
@@ -125,21 +147,20 @@ class StyleSheetBackdrop(
         blur = strength
         (binding.stripSurface.background as? BackdropDrawable)?.strength = strength
         // The page's preview, from the sheet's edit with this blur.
-        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.with(it, surface, strength)) }
+        livePrefs?.invoke()?.let { preview?.show(BackdropStrength.shown(it, surface, strength)) }
     }
 
-    // The general style's, or the surface's own.
-    private fun stored(): Int = general?.start ?: BackdropStrength.own(viewModel.state.value.prefs, surface)
+    // The style's, or the surface's own.
+    private fun stored(): Int = styleBlur?.start ?: BackdropStrength.own(viewModel.state.value.prefs, surface)
 
     private fun save() {
-        val spec = pref ?: return
-        val toGeneral = general ?: return run { if (stored() != blur) viewModel.set(spec, blur) }
-        toGeneral.save(blur)
+        when {
+            styleBlur != null -> styleBlur.save(blur)
+            pref != null && stored() != blur -> viewModel.set(pref, blur)
+        }
     }
 
     private companion object {
-        // One percent, as the label reads it.
-        const val STEP = BackdropSettings.PERCENT_STEP
         const val SPACE_MS_DP = 12
         const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT

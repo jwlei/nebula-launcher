@@ -13,6 +13,16 @@
     android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_xs">
 
+    <ImageView
+        android:id="@+id/settingIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="20dp"
+        android:importantForAccessibility="no"
+        android:visibility="gone"
+        app:tint="?attr/colorAccent" />
+
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -38,8 +48,8 @@
             android:visibility="gone" />
     </LinearLayout>
 
-    <!-- A switch with rows nested under it: the Label group's chevron and
-         divider, set by the adapter (#227). -->
+    <!-- A switch with rows nested under it: the Label group's chevron,
+         set by the adapter (#227). -->
     <ImageView
         android:id="@+id/settingChevron"
         android:layout_width="22dp"
@@ -50,13 +60,6 @@
         android:src="@drawable/ic_chevron_down"
         android:visibility="gone"
         app:tint="@color/settingsTextSecondary" />
-
-    <View
-        android:id="@+id/settingDivider"
-        android:layout_width="1dp"
-        android:layout_height="32dp"
-        android:background="@color/settingsPageDivider"
-        android:visibility="gone" />
 
     <!-- The id stays so the adapter's CompoundButton handling is untouched. -->
     <androidx.appcompat.widget.SwitchCompat

@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the A-Z list's favorites (FavoritesSheet). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="@dimen/space_md">
+
+    <include layout="@layout/sheet_handle" />
+
+    <TextView
+        style="@style/SheetTitle"
+        android:text="@string/list_favorites" />
+
+    <TextView
+        android:id="@+id/favoritesEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:paddingBottom="@dimen/space_sm"
+        android:text="@string/list_favorites_empty"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/favoritesList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/favoritesPick"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:text="@string/list_favorites_pick"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/favoritesFolder"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:text="@string/list_folder_new"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_body" />
+
+    <TextView
+        android:id="@+id/favoritesWidget"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="?attr/selectableItemBackground"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:text="@string/list_widget_add"
+        android:textColor="@color/textPrimary"
+        android:textSize="@dimen/text_body" />
+</LinearLayout>

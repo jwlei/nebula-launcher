@@ -31,7 +31,6 @@ import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.ReshapeLegacy
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
-import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeMode
 
@@ -151,6 +150,8 @@ object EnumLabels {
         PopupExtraRow.RELAUNCH -> R.string.popup_row_relaunch
         PopupExtraRow.SAVE_APK -> R.string.popup_row_save_apk
         PopupExtraRow.DRAWER_GROUPS -> R.string.drawer_groups
+        PopupExtraRow.SHORTCUTS -> R.string.popup_row_shortcuts
+        PopupExtraRow.LOCK -> R.string.lock_app
     }
 
     @StringRes
@@ -310,17 +311,16 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(fill: com.supernova.launcher.ui.IndexFill): Int = when (fill) {
+        com.supernova.launcher.ui.IndexFill.TOP -> R.string.tab_bar_top
+        com.supernova.launcher.ui.IndexFill.CENTER -> R.string.tab_align_center
+        com.supernova.launcher.ui.IndexFill.BOTTOM -> R.string.tab_bar_bottom
+    }
+
     fun of(shape: com.supernova.launcher.ui.IndexTileShape): Int = when (shape) {
         com.supernova.launcher.ui.IndexTileShape.ROUNDED -> R.string.index_tile_rounded
         com.supernova.launcher.ui.IndexTileShape.CIRCLE -> R.string.index_tile_circle
         com.supernova.launcher.ui.IndexTileShape.SQUARE -> R.string.index_tile_square
-    }
-
-    @StringRes
-    fun of(show: com.supernova.launcher.ui.DrawerSearchShow): Int = when (show) {
-        com.supernova.launcher.ui.DrawerSearchShow.BAR -> R.string.drawer_search_show_bar
-        com.supernova.launcher.ui.DrawerSearchShow.INDEX -> R.string.action_index_search
-        com.supernova.launcher.ui.DrawerSearchShow.BOTH -> R.string.drawer_search_show_both
     }
 
     @StringRes
@@ -409,13 +409,6 @@ object EnumLabels {
     }
 
     @StringRes
-    fun of(mode: PaletteSourceMode): Int = when (mode) {
-        PaletteSourceMode.SYSTEM -> R.string.palette_system
-        PaletteSourceMode.WALLPAPER -> R.string.palette_wallpaper
-        PaletteSourceMode.CUSTOM -> R.string.palette_custom
-    }
-
-    @StringRes
     fun of(surface: SurfaceId): Int = when (surface) {
         SurfaceId.DRAWER -> R.string.settings_section_drawer
         SurfaceId.DOCK -> R.string.settings_section_dock
@@ -426,6 +419,16 @@ object EnumLabels {
         SurfaceId.SETTINGS -> R.string.settings
         SurfaceId.HOME -> R.string.settings_section_home
         SurfaceId.CARDS -> R.string.style_cards
+        SurfaceId.INDEX -> R.string.action_index_search
+        SurfaceId.INDEX_TILE -> R.string.index_tiles
+        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
+    }
+
+    // The A-Z list's own surfaces.
+    private fun ofList(surface: SurfaceId): Int = when (surface) {
+        SurfaceId.LIST_PANEL -> R.string.list_panel
+        SurfaceId.LIST_APPS -> R.string.list_container
+        else -> R.string.list_letters
     }
 
     @StringRes
@@ -450,7 +453,7 @@ object EnumLabels {
 
     @StringRes
     fun of(placement: SearchBarPlacement): Int = when (placement) {
-        SearchBarPlacement.NONE -> R.string.search_bar_none
+        SearchBarPlacement.NONE -> R.string.mode_off
         SearchBarPlacement.DOCK_ABOVE -> R.string.search_bar_above_dock
         SearchBarPlacement.DOCK_BELOW -> R.string.search_bar_below_dock
         SearchBarPlacement.PERSISTENT -> R.string.search_bar_persistent
@@ -464,5 +467,6 @@ object EnumLabels {
         LabelFont.CONDENSED -> R.string.font_condensed
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace
+        LabelFont.OWN -> R.string.font_own
     }
 }

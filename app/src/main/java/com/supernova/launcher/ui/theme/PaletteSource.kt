@@ -97,12 +97,16 @@ object PaletteFactory {
     )
 
     @RequiresApi(Build.VERSION_CODES.S)
-    private fun fromSystem(context: Context): TonalPalette = TonalPalette(
-        primary = IntArray(accentShadeIds.size) { context.getColor(accentShadeIds[it]) },
-        secondary = secondaryShadeIds().map(context::getColor).toIntArray(),
-        neutral = IntArray(neutralShadeIds.size) { context.getColor(neutralShadeIds[it]) },
-        neutralVariant = IntArray(neutralVariantShadeIds.size) { context.getColor(neutralVariantShadeIds[it]) }
-    )
+    private fun fromSystem(context: Context): TonalPalette {
+        // Nebula: some phones leave a step at its stock colour (RampMend).
+        fun ramp(ids: IntArray) = RampMend.mended(IntArray(ids.size) { context.getColor(ids[it]) })
+        return TonalPalette(
+            primary = ramp(accentShadeIds),
+            secondary = ramp(secondaryShadeIds()),
+            neutral = ramp(neutralShadeIds),
+            neutralVariant = ramp(neutralVariantShadeIds)
+        )
+    }
 
     fun fromSeed(seed: Int): TonalPalette = TonalPalette(
         primary = ToneRamp.ramp(seed, 1f),

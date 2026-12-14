@@ -229,7 +229,6 @@
     <string name="hide_label">Скрыть подпись</string>
     <string name="change_icon">Сменить иконку</string>
     <string name="select_apps">Выбрать приложения</string>
-    <string name="checklist_hide_placed">Скрыть приложения из других групп</string>
     <string name="drawer_tab_empty">На этой вкладке пока нет приложений</string>
     <string name="sort">Сортировать</string>
     <string name="move_to_drawer">Переместить в меню приложений</string>
@@ -481,7 +480,7 @@
     <string name="folder_window_radius">Радиус углов окна</string>
     <string name="drawer_bar_filled">Фон с заливкой</string>
     <string name="drawer_search_bar">Строка поиска в меню приложений</string>
-    <string name="drawer_scrubber_color">Цвет быстрой прокрутки</string>
+    <string name="drawer_scrubber_color">Цвет</string>
     <string name="drawer_isolate_tabs">Изолировать вкладки</string>
     <string name="drawer_isolate_tabs_summary">Свайп вбок не переключает вкладки</string>
     <string name="drawer_tabs_loop">Вкладки по кругу</string>
@@ -651,7 +650,6 @@
     <string name="color_hex">HEX</string>
     <string name="color_recent">Недавние</string>
     <string name="dock_padding_h">Отступы по горизонтали</string>
-    <string name="dock_padding_v">Отступы по вертикали</string>
     <string name="drawer_padding_h">Отступы по горизонтали</string>
     <string name="drawer_padding_v">Отступы по вертикали</string>
     <string name="folder_margin_h">Отступ по бокам</string>
@@ -692,9 +690,6 @@
     <string name="normalize_icon_size_summary">Уменьшать крупные иконки по рекомендациям Material</string>
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
     <string name="index_button_side">Расположение</string>
-    <string name="drawer_search_show">Показывать</string>
-    <string name="drawer_search_show_bar">Строка поиска</string>
-    <string name="drawer_search_show_both">Строка поиска и поиск по алфавиту</string>
     <string name="pull_search_type">Поиск вводом текста</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
     <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>
@@ -748,10 +743,9 @@
     <string name="dock_overlay_summary">Док-панель лежит поверх главного экрана, а не ниже него</string>
     <string name="dock_auto_close">Закрывать автоматически</string>
     <string name="dock_remember_position">Запоминать позицию</string>
-    <string name="settings_group_screens">Экраны</string>
+    <string name="settings_group_screens">Компоновка</string>
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Все поверхности</string>
-    <string name="style_group_surfaces">Главный экран и Настройки</string>
     <string name="general_panels">Панели</string>
     <string name="general_windows">Окна и меню</string>
     <string name="general_bars">Строки поиска</string>
@@ -844,13 +838,10 @@
     <string name="search_calculator">Калькулятор</string>
     <string name="search_hidden_apps">Поиск скрытых приложений</string>
     <string name="search_hidden_apps_summary">Скрытые приложения появятся в результатах поиска</string>
-    <string name="search_private_keyboard">Приватный режим клавиатуры</string>
-    <string name="search_private_keyboard_summary">Просит клавиатуру не обучаться на ваших поисковых запросах</string>
     <string name="home_button_action">Действие кнопки «Главный экран»</string>
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="desktop_search_bar">Строка поиска на главном экране</string>
     <string name="search_bar_placement">Расположение</string>
-    <string name="search_bar_none">Нет</string>
     <string name="search_bar_above_dock">Над док-панелью</string>
     <string name="search_bar_below_dock">Под док-панелью</string>
     <string name="search_bar_persistent">Всегда внизу</string>

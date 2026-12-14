@@ -11,7 +11,6 @@
     <string name="folder_glass_blur_title">Glass blur</string>
 
     <!-- The popup menu's own page, a sub-page of Icons & labels. -->
-    <string name="settings_section_popup">Popup menu</string>
     <string name="section_popup_subtitle">Look, items and grouping</string>
     <string name="group_popup_menu">Menu</string>
 
@@ -40,11 +39,6 @@
     <!-- The dark mode schedule, as one sheet. -->
     <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
     <string name="border_thickness">Thickness</string>
-    <string name="settings_scheme">Settings theme</string>
-    <string name="settings_scheme_launcher">Same as the launcher</string>
-    <string name="settings_colors">Settings colors</string>
-    <string name="settings_colors_material">Material You</string>
-    <string name="settings_colors_follow">Follow Material You</string>
     <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
@@ -56,4 +50,236 @@
     <!-- The pin on a page's preview, which keeps it out while the list scrolls. -->
     <string name="preview_pin">Keep the preview in view</string>
     <string name="preview_unpin">Let the preview fold away on scroll</string>
+    <!-- The toolbar button that brings a folded preview back. -->
+    <string name="preview_show">Show the preview</string>
+    <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
+    <string name="palette_one_color">One color</string>
+    <string name="material_surfaces">Material You</string>
+    <!-- Under a surface's Colors row, in its color sheet and under a border's color while a Color palette is on. -->
+    <string name="material_colors_row">Colors from the color palette, until you pick one here</string>
+    <string name="material_colors_yours">Your colors, over the color palette</string>
+    <string name="material_sheet_note">The color palette sets the colors; opacity and blur are yours to set here. To pick a color for one of these surfaces, open its page and turn on Override theme.</string>
+    <string name="material_sheet_pick">A color you pick here is used instead of the color palette\'s. Default goes back to it.</string>
+    <string name="material_sets_color">The color palette sets this</string>
+    <!-- The Color palette that leaves Nebula's colors, and those picked, as they are. -->
+    <!-- Settings' own look, a page opened from the Theme page. -->
+    <string name="settings_look">Settings look</string>
+    <!-- %1$s: light or dark, as Same as the launcher. -->
+    <string name="settings_own_colors">Background, text and accent</string>
+    <!-- Search and both search bars' pages: web results in search at all. -->
+    <string name="search_web">Web search</string>
+    <string name="search_keyboard_learns">Keyboard learns from searches</string>
+    <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
+    <!-- First on each search bar's page: the bar on or off. -->
+    <string name="search_bar_shown">Enable search bar</string>
+    <!-- Search by index's page: first its switch, then where its button is. -->
+    <string name="index_shown">Enable Search by index</string>
+    <string name="index_shown_summary">Its button in the app drawer. Off, a gesture or Pull to search set to it still opens it.</string>
+    <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
+    <string name="launcher_styles">Launcher styles</string>
+    <string name="launcher_styles_use">Launcher styles (beta)</string>
+    <string name="launcher_styles_summary">Adds Launcher style to the main menu, under Default launcher, with other home screens to try. Your own is kept for when you switch back.</string>
+    <string name="launcher_style">Launcher style</string>
+    <string name="style_gestures_own">Separate gestures for this style</string>
+    <string name="style_gestures_own_summary">When off, changes to the gestures below apply to every style</string>
+    <string name="list_home_favorites_only">Only on your favorites</string>
+    <string name="list_return_favorites">Return to your favorites</string>
+    <string name="list_return_favorites_summary">Home from an app or after the screen turns off goes to your favorites</string>
+    <string name="mode_grid">Grid</string>
+    <string name="mode_list">List</string>
+    <string name="mode_index">Index</string>
+    <string name="mode_index_settings">Customize Index</string>
+    <string name="mode_index_settings_summary">Letter buttons, colors and layout</string>
+    <string name="mode_pieces">On the home screen</string>
+    <string name="mode_restore">Put back removed pieces</string>
+    <string name="mode_restore_summary">The list, letters, search button or index, if you took one off</string>
+    <string name="piece_letters">Letters</string>
+    <string name="piece_search">Search</string>
+    <string name="labs_tools">Other experiments</string>
+    <string name="home_list">List</string>
+    <string name="home_list_settings">Customize List</string>
+    <string name="home_list_settings_summary">Favorites, apps, letters, dock and backgrounds</string>
+    <string name="list_margin_side">Side margin</string>
+    <string name="list_font_labels">Same as labels</string>
+    <string name="list_dp">%1$d dp</string>
+    <string name="list_color">Color</string>
+    <string name="list_favorites">Favorites</string>
+    <string name="list_favorites_edit">Edit favorites</string>
+    <string name="list_favorites_empty">No favorites yet. Pick apps or widgets here, or hold an app in the list.</string>
+    <string name="list_favorites_pick">Select apps</string>
+    <string name="list_favorite_add">Add to favorites</string>
+    <string name="list_favorite_drop">Remove from favorites</string>
+    <string name="list_favorite_remove">Remove %1$s</string>
+    <string name="list_favorite_move">Drag to move</string>
+    <string name="list_favorite_gone">Not installed or hidden</string>
+    <string name="list_folder">Folder</string>
+    <string name="list_folder_new">New folder</string>
+    <string name="list_icons">Icons</string>
+    <string name="list_names">Labels</string>
+    <string name="list_name_size">Label size</string>
+    <string name="list_row_gap">Space between apps</string>
+    <string name="list_all_apps">All apps</string>
+    <string name="list_all_apps_under">Show under the favorites</string>
+    <string name="list_all_apps_summary">Scroll down for every app. When off, the letters still show them and the app drawer opens as before.</string>
+    <string name="list_headers">Letter above each group</string>
+    <string name="list_panel">Whole list background</string>
+    <string name="list_panel_show">Background behind the whole list</string>
+    <string name="list_panel_nav">Extend behind the navigation bar</string>
+    <string name="list_dock">Dock</string>
+    <string name="list_dock_summary">Starts with the apps in your dock. Changes to one don\'t change the other.</string>
+    <string name="list_favorites_layout">Favorites layout</string>
+    <string name="list_grow">Favorites start from</string>
+    <string name="list_widget_add">Add a widget</string>
+    <string name="list_widget_where">Widgets are added on the home screen: hold an empty spot in the list, then Edit favorites</string>
+    <string name="list_panel_own">Override theme for the whole list</string>
+    <string name="list_panel_colors">Whole list colors</string>
+    <string name="list_container">App container</string>
+    <string name="list_container_show">Background behind the apps</string>
+    <string name="list_container_own">Override theme for the app container</string>
+    <string name="list_container_colors">App container colors</string>
+    <string name="list_letters_own">Override theme for the letters</string>
+    <string name="list_apps_layout">Apps under each letter</string>
+    <string name="list_letters_side">Side of the screen</string>
+    <string name="list_letters">Letters and search button</string>
+    <string name="list_letter_scroll">Scrolling between letters</string>
+    <string name="list_letter_scroll_snap">Snap to one letter at a time</string>
+    <string name="list_letter_scroll_smooth">Smooth, through all of them</string>
+    <string name="list_letters_hide">Hide letters until touched</string>
+    <string name="list_letters_bubble">Show the letter beside your finger</string>
+    <string name="list_letters_haptic">Vibrate at each letter</string>
+    <string name="list_letters_plate">Background behind the letters</string>
+    <string name="list_letters_colors">Background colors</string>
+    <string name="list_swipes">Swipe an app</string>
+    <string name="list_swipe_right">Swipe right</string>
+    <string name="list_swipe_left">Swipe left</string>
+    <string name="list_swipe_none">Nothing</string>
+    <string name="list_swipe_menu">Shortcuts and menu</string>
+    <string name="list_swipe_favorite">Add to or remove from favorites</string>
+    <string name="list_swipe_info">App info</string>
+    <string name="list_swipe_hide">Hide the app</string>
+    <plurals name="list_favorites_count">
+        <item quantity="one">%1$d favorite</item>
+        <item quantity="other">%1$d favorites</item>
+    </plurals>
+    <!-- Presets: ready-made looks, on the Theme page and in the first run. -->
+    <string name="presets">Presets</string>
+    <string name="presets_summary">Ready-made looks to start from</string>
+    <string name="preset_custom">Custom</string>
+    <string name="presets_about">Each one is a starting point: change any color, opacity, blur or border afterwards on the Theme page. Yours is saved to Automatic backups before a preset replaces it.</string>
+    <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
+    <string name="preset_applied">%1$s is on. Change any part of it here.</string>
+    <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
+    <string name="preset_pure_black">Pure black</string>
+    <string name="preset_black_graphite">Black and graphite</string>
+    <string name="preset_material_solid">Material solid</string>
+    <string name="preset_material_tonal">Material tonal</string>
+    <string name="preset_deep_space">Nebula deep space</string>
+    <string name="preset_material_haze">Material haze</string>
+    <string name="preset_clear_glass">Clear glass</string>
+    <string name="preset_smoked_glass">Smoked glass</string>
+    <string name="preset_white_frost">White frost</string>
+    <string name="preset_soft_blur">Soft blur</string>
+    <string name="preset_high_contrast">High contrast</string>
+    <string name="onboarding_preset_title">Pick a theme</string>
+    <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
+    <!-- Last on the Theme page: every color back to Nebula's own. -->
+    <string name="reset_colors">Reset all colors</string>
+    <string name="reset_colors_summary">Opacity, blur and every Override theme too. Shapes stay</string>
+    <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. General borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <string name="reset_colors_done">Colors reset</string>
+    <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
+    <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
+    <string name="index_button_by_tabs">By the tab bar</string>
+    <string name="index_button_tabs_start">Left of the tab bar</string>
+    <string name="index_button_tabs_end">Right of the tab bar</string>
+    <string name="index_button_in_bar">Beside the search bar, set in Drawer search bar</string>
+    <string name="index_button_off">Turn on Search by index first</string>
+    <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
+    <string name="index_tiles">Letter buttons</string>
+    <string name="index_tile_colors">Button colors</string>
+    <string name="index_numbers_together">Numbers under one #</string>
+    <string name="index_numbers_together_summary">One button for every app that starts with a number or a symbol</string>
+    <string name="index_gap">Space between buttons</string>
+    <!-- Search by index, once a letter is tapped: its apps in as much room as the letters take, and where in that room they start (Top, Center, Bottom). -->
+    <string name="index_fixed_size">Keep one size</string>
+    <string name="index_fixed_size_summary">A letter\'s apps take the same room as the letters, so the title stays put. More than fit scroll.</string>
+    <string name="index_fill">Apps start from</string>
+    <!-- Search by index: how a letter's apps are set out, with the app drawer's own options once they don't follow it. -->
+    <string name="index_apps">A letter\'s apps</string>
+    <string name="index_apps_match">Same layout as the app drawer</string>
+    <string name="index_apps_style">Show apps as</string>
+    <string name="index_apps_columns">App columns</string>
+    <string name="index_apps_rows">App rows</string>
+    <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
+    <string name="index_find_hidden">Find hidden apps</string>
+    <string name="index_find_hidden_summary">Adds a button at the top right that shows them under their letters until you close it</string>
+    <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
+    <string name="dock_pill_radius">Pill radius</string>
+    <string name="dock_pill_full">Full</string>
+    <!-- Room in and around a surface. -->
+    <string name="dock_padding_top">Top padding</string>
+    <string name="dock_padding_bottom">Bottom padding</string>
+    <string name="margin_side">Side margin</string>
+    <string name="margin_bottom">Bottom margin</string>
+    <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
+    <string name="surface_own_needed">Turn on %1$s to change these</string>
+    <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
+    <string name="style_copy">Copy from</string>
+    <string name="style_copy_about">Takes the colors, opacity and blur. The border stays as it is.</string>
+    <!-- %1$s: a kind of surface on the Theme page, as Panels. -->
+    <string name="style_copy_general">Theme: %1$s</string>
+    <!-- The color sheet's title: the surface and the mode its colors are for, as Dock · Dark. -->
+    <string name="style_title_in_mode" translatable="false">%1$s · %2$s</string>
+    <!-- First on Search by index's page: a style of its own, not the app drawer's. -->
+    <string name="surface_own_drawer">Override App drawer</string>
+    <string name="surface_own_drawer_on">Set here, overriding App drawer</string>
+    <!-- A border's type: a line, or the blur fading into the wallpaper. -->
+    <string name="border_type">Type</string>
+    <string name="border_type_line">Line</string>
+    <string name="border_type_fade">Faded blur</string>
+    <!-- Theme page: a surface with its own style, not its kind's. -->
+    <string name="theme_own_style">Own style</string>
+    <!-- Switches for parts that were turned off with None or Hidden. -->
+    <string name="drawer_tab_bar_shown">Tab bar</string>
+    <string name="page_indicator_look">Page indicator style</string>
+
+    <!-- Search: what a query asks to have done (search/QuickActions). The words
+         are separated by commas; translate them to what people would type. -->
+    <string name="quick_words_timer">timer, set timer, set a timer, timer for, set a timer for, countdown</string>
+    <string name="quick_words_alarm">alarm, set alarm, set an alarm, alarm at, set an alarm for, wake me at</string>
+    <string name="quick_words_event">event, new event, add event, appointment</string>
+    <string name="quick_words_hours">h, hr, hrs, hour, hours</string>
+    <string name="quick_words_minutes">m, min, mins, minute, minutes</string>
+    <string name="quick_words_seconds">s, sec, secs, second, seconds</string>
+    <string name="quick_timer">Set a timer for %1$s</string>
+    <string name="quick_alarm">Set an alarm for %1$s</string>
+    <string name="quick_event">Create event: %1$s</string>
+    <string name="quick_site">Open %1$s</string>
+    <string name="search_quick_actions">Quick actions</string>
+    <string name="search_quick_actions_summary">Type \"timer 5 min\", \"alarm 7:30\", \"event Dentist\" or a web address</string>
+    <string name="search_phone_settings">Phone settings</string>
+    <string name="search_phone_settings_summary">Find pages of Android\'s settings, such as Bluetooth</string>
+
+    <!-- A font file of one's own for labels (ui/OwnFont). -->
+    <string name="font_own">Your font file</string>
+    <string name="font_file">Font file</string>
+    <string name="font_file_summary">Add a .ttf or .otf file, then pick it under Font</string>
+    <string name="font_file_replace">Pick another file</string>
+    <string name="font_file_remove">Remove</string>
+    <string name="font_file_unusable">That file can\'t be used as a font</string>
+
+    <!-- A widget stack: several widgets in one spot (ui/WidgetStackMenu). -->
+    <string name="stack_add">Stack another widget</string>
+    <string name="stack_remove_one">Take this one out</string>
+    <string name="stack_remove">Remove stack</string>
+
+    <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
+    <string name="checklist_ungrouped">Not in other groups</string>
+    <string name="tray_empty">Tap apps below to pick them</string>
+    <string name="tray_take_out">Take out %1$s</string>
+    <!-- Save, and how many are picked. -->
+    <string name="tray_save">%1$s (%2$d)</string>
+
+    <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
+    <string name="popup_row_shortcuts">App shortcuts</string>
 </resources>

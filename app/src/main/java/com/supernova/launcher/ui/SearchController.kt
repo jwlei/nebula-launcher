@@ -23,6 +23,8 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
+import com.supernova.launcher.search.PhoneSettingsProvider
+import com.supernova.launcher.search.QuickActionProvider
 import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
@@ -113,6 +115,16 @@ class SearchController(
             onDismissed()
         }
 
+        // Nebula: search stays open, and says so, when nothing opened.
+        fun open(action: SearchResult.Action) {
+            val context = binding.root.context
+            if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
+                dismiss()
+            } else {
+                Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
@@ -122,6 +134,7 @@ class SearchController(
                 viewModel.state.value.pausedApps
             }.also { created ->
                 cards?.let(created::setCardBinder)
+                created.onAction = ::open
                 results.adapter = created
                 results.itemAnimator = null
                 results.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(results.context)
@@ -175,7 +188,7 @@ class SearchController(
     private fun rememberQuery(query: String) {
         val trimmed = query.trim()
         val prefs = viewModel.state.value.prefs
-        if (trimmed.isEmpty() || prefs.searchPrivateKeyboard || !prefs.searchHistory) return
+        if (trimmed.isEmpty() || !RecentSearches.kept(prefs)) return
         viewModel.recordSearch(trimmed)
         recentQueries = (listOf(trimmed) + recentQueries.filterNot { it.equals(trimmed, ignoreCase = true) })
             .take(com.supernova.launcher.data.LauncherPreferences.MAX_RECENT_SEARCHES)
@@ -397,9 +410,11 @@ class SearchController(
         val context = binding.root.context
         val immediate = listOf(
             MathSearchProvider(),
+            QuickActionProvider(context),
             appProvider,
             com.supernova.launcher.search.FolderSearchProvider(folderHits, folderIcon),
             com.supernova.launcher.search.PrivateSpaceSearchProvider(privateSpaceLabel, privateSpaceIcon),
+            com.supernova.launcher.search.LockedAppsSearchProvider.of(context, viewModel),
             com.supernova.launcher.search.CardSearchProvider { viewModel.feedCards() },
             WebSearchProvider(
                 provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
@@ -420,6 +435,7 @@ class SearchController(
                     viewModel.state.value.model.items.mapNotNullTo(HashSet(), ShortcutSearchProvider::homeKey)
                 }
             ),
+            PhoneSettingsProvider(context),
             ContactSearchProvider(context.applicationContext) {
                 viewModel.state.value.prefs.searchContactCards
             }
@@ -436,10 +452,13 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         return when (id) {
             MathSearchProvider.ID -> prefs.searchCalculator
+            QuickActionProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
+            PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.phoneSettings
             ShortcutSearchProvider.ID -> prefs.searchShortcuts
             com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
             com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
             ContactSearchProvider.ID -> prefs.searchContacts
+            WebSearchProvider.ID -> prefs.searchWeb
             else -> true
         }
     }
@@ -553,6 +572,7 @@ class SearchController(
                 onOpenFolder(first)
                 surface.dismiss()
             }
+            is SearchResult.Action -> surface.open(first)
             is SearchResult.Shortcut -> {
                 onLaunchShortcut(null, first)
                 surface.afterLaunch()
@@ -562,7 +582,9 @@ class SearchController(
                 surface.dismiss()
             }
             else -> {
-                val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
+                val prefs = viewModel.state.value.prefs
+                if (!prefs.searchWeb) return
+                val engine = com.supernova.launcher.search.WebEngine.of(prefs)
                 if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
             }
         }
@@ -634,7 +656,7 @@ class SearchController(
         // Each list has its own switch (#368, #509); the store keeps the
         // queries, so turning Recent searches back on brings them back.
         val frequent = if (prefs.searchRecentApps) viewModel.recentApps(gridColumns()) else emptyList()
-        val queries = if (prefs.searchHistory) recentQueries else emptyList()
+        val queries = if (RecentSearches.kept(prefs)) recentQueries else emptyList()
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {

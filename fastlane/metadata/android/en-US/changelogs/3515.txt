@@ -1,0 +1,4 @@
+- Padding and margins for the dock, the search bar and Search by index
+- Copy one surface's look to another
+
+Smaller improvements and fixes.

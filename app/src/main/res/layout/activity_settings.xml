@@ -13,6 +13,123 @@
     android:focusableInTouchMode="true"
     android:orientation="vertical">
 
+    <!-- A section's toolbar: a 56dp row right under the status bar,
+         with its buttons 4dp in from the sides. Nebula: over the app
+         bar, not in it, so the preview there can scroll away under it. -->
+    <LinearLayout
+        android:id="@+id/settingsToolbar"
+        android:theme="@style/ThemeOverlay.Supernova.SettingsPage"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_xs">
+
+        <ImageButton
+            android:id="@+id/backButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back"
+            app:tint="@color/settingsText" />
+
+        <!-- Nebula: the title, and under it where the page belongs when
+             the title alone doesn't say (PageTitle). It shrinks to fit: its
+             height is fixed, or it could not grow back for a shorter one. -->
+        <FrameLayout
+            android:id="@+id/settingsTitleBox"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_marginEnd="@dimen/space_sm"
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/settingsTitle"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:autoSizeMaxTextSize="@dimen/text_headline"
+                android:autoSizeMinTextSize="@dimen/text_caption"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:ellipsize="end"
+                android:gravity="center_vertical|start"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="@string/settings_title"
+                android:textColor="@color/settingsText"
+                android:textSize="@dimen/text_headline"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/settingsTitlePlace"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:layout_marginBottom="@dimen/space_sm"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/settingsTextSecondary"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- Section search: swapped in for the title while active. The
+             row's full height, so a tap anywhere on it brings the
+             keyboard back after a scroll took it down. -->
+        <EditText
+            android:id="@+id/settingsSearchInput"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical|start"
+            android:layout_marginStart="@dimen/space_sm"
+            android:layout_weight="1"
+            android:background="@android:color/transparent"
+            android:hint="@string/settings_search_hint"
+            android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1"
+            android:textColor="@color/settingsText"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
+
+        <!-- Nebula: the page's preview, folded away by a scroll
+             (PreviewTuck), back out and kept there. Invisible while
+             it shows, so the title keeps its size. -->
+        <ImageButton
+            android:id="@+id/previewShow"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/preview_show"
+            android:src="@drawable/ic_preview_show"
+            android:tooltipText="@string/preview_show"
+            android:visibility="gone"
+            app:tint="@color/settingsText" />
+
+        <ImageButton
+            android:id="@+id/settingsSearchButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings_search_hint"
+            android:src="@drawable/ic_search"
+            app:tint="@color/settingsText" />
+
+        <!-- Nebula: the page's More menu (Reset this page). -->
+        <ImageButton
+            android:id="@+id/settingsMoreButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/settings_more"
+            android:src="@drawable/ic_settings_more"
+            app:tint="@color/settingsText" />
+    </LinearLayout>
+
     <!-- The id is what saves the app bar's collapse across a recreate: the
          layout keeps its children's behavior state only when it has one. -->
     <androidx.coordinatorlayout.widget.CoordinatorLayout
@@ -23,7 +140,7 @@
 
         <!-- The app bar. On the root and Style lists a large title scrolls
              away with the list and the search pill stays pinned at the top;
-             section screens pin their toolbar and preview instead. A child
+             a section's preview scrolls away too, unless pinned (PreviewTuck). A child
              only scrolls if every visible child above it does, so the title
              comes first. -->
         <com.google.android.material.appbar.AppBarLayout
@@ -56,91 +173,14 @@
                 android:visibility="gone"
                 app:layout_scrollFlags="scroll" />
 
-            <!-- A section's toolbar: a 56dp row right under the status bar,
-                 with its buttons 4dp in from the sides. -->
-            <LinearLayout
-                android:id="@+id/settingsToolbar"
-                android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/space_xs">
-
-                <ImageButton
-                    android:id="@+id/backButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/back"
-                    android:src="@drawable/ic_back"
-                    app:tint="@color/settingsText" />
-
-                <TextView
-                    android:id="@+id/settingsTitle"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:layout_marginEnd="@dimen/space_sm"
-                    android:ellipsize="end"
-                    android:layout_weight="1"
-                    android:maxLines="1"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="@dimen/text_title"
-                    android:autoSizeMaxTextSize="@dimen/text_headline"
-                    android:autoSizeStepGranularity="1sp"
-                    android:text="@string/settings_title"
-                    android:textColor="@color/settingsText"
-                    android:textSize="@dimen/text_headline"
-                    android:textStyle="bold" />
-
-                <!-- Section search: swapped in for the title while active. The
-                     row's full height, so a tap anywhere on it brings the
-                     keyboard back after a scroll took it down. -->
-                <EditText
-                    android:id="@+id/settingsSearchInput"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical|start"
-                    android:layout_marginStart="@dimen/space_sm"
-                    android:layout_weight="1"
-                    android:background="@android:color/transparent"
-                    android:hint="@string/settings_search_hint"
-                    android:imeOptions="actionSearch|flagNoExtractUi|flagNoFullscreen"
-                    android:importantForAutofill="no"
-                    android:inputType="text"
-                    android:maxLines="1"
-                    android:textColor="@color/settingsText"
-                    android:textSize="@dimen/text_body"
-                    android:visibility="gone" />
-
-                <ImageButton
-                    android:id="@+id/settingsSearchButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/settings_search_hint"
-                    android:src="@drawable/ic_search"
-                    app:tint="@color/settingsText" />
-
-                <!-- Nebula: the page's More menu (Reset this page). -->
-                <ImageButton
-                    android:id="@+id/settingsMoreButton"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/settings_more"
-                    android:src="@drawable/ic_settings_more"
-                    app:tint="@color/settingsText" />
-            </LinearLayout>
-
             <!-- Pinned preview: section screens park their live
-                 preview here so it stays put while the list scrolls, on a
-                 card of its own 8dp under the toolbar, in the cards'
+                 preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
                  gutter. The frame's padding, not margins, holds it there
                  (margins of a hidden child count toward the bar's scroll
                  range). -->
             <FrameLayout
                 android:id="@+id/previewFrame"
+                app:layout_scrollFlags="scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/settings_gutter"

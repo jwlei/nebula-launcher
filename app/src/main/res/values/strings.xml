@@ -233,7 +233,6 @@
     <string name="hide_label">Hide label</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>
-    <string name="checklist_hide_placed">Hide apps in other groups</string>
     <string name="drawer_tab_empty">No apps in this tab yet</string>
     <string name="sort">Sort</string>
     <string name="move_to_drawer">Move to drawer</string>
@@ -401,7 +400,7 @@
     <string name="settings_section_drawer">App drawer</string>
     <string name="settings_section_folders">Folders</string>
     <string name="settings_section_icons">Icons &amp; labels</string>
-    <string name="theme_mode">Theme</string>
+    <string name="theme_mode">Light/dark mode</string>
     <string name="theme_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
@@ -423,6 +422,7 @@
     <string name="accent_follow_system">Follow system colour</string>
     <string name="border_thin">Thin</string>
     <string name="border_thick">Thick</string>
+    <string name="border_extra_thick">Extra thick</string>
     <string name="border_sides">Border sides</string>
     <string name="border_sides_all">All sides</string>
     <string name="border_sides_top">Top only</string>
@@ -430,7 +430,6 @@
     <string name="border_sides_top_bottom">Top and bottom</string>
     <string name="border_sides_left_right">Left and right</string>
     <string name="dock_bg_pill">Pill shape</string>
-    <string name="dock_margin">Distance from edges</string>
     <string name="blur_panel_title">Blur panel</string>
     <string name="blur_panel_description">A blank panel of blurred wallpaper to set behind other widgets</string>
     <string name="blur_panel_corners">Corners</string>
@@ -465,7 +464,6 @@
     <string name="action_default_page">Go to home page</string>
     <string name="action_open_search">Open search</string>
     <string name="action_index_search">Search by index</string>
-    <string name="index_search_title">Search apps by index</string>
     <string name="index_search_back">Back to the letters</string>
     <string name="index_show_title">Show title</string>
     <string name="index_tile_style">Button style</string>
@@ -556,15 +554,15 @@
     <string name="folder_window_radius">Window corner radius</string>
     <string name="drawer_bar_filled">Filled background</string>
     <string name="drawer_search_bar">Drawer search bar</string>
-    <string name="drawer_scrubber_color">Fast scroller color</string>
-    <string name="drawer_scroll_style">Fast scroller style</string>
+    <string name="drawer_scrubber_color">Color</string>
+    <string name="drawer_scroll_style">Style</string>
     <string name="scroll_style_bar">Scrollbar</string>
     <string name="scroll_style_alphabet">Alphabet list</string>
-    <string name="drawer_scroll_side">Fast scroller side</string>
+    <string name="drawer_scroll_side">Placement</string>
     <string name="side_right">Right</string>
     <string name="side_left">Left</string>
     <string name="drawer_alphabet_color">Letter color</string>
-    <string name="drawer_alphabet_height">Alphabet list height</string>
+    <string name="drawer_alphabet_height">Height</string>
     <string name="drawer_alphabet_auto_hide">Hide letters until scrolling</string>
     <string name="drawer_alphabet_haptic">Vibrate on each letter</string>
     <string name="drawer_alphabet_bubble">Letter in a circle beside the finger</string>
@@ -583,12 +581,9 @@
     <string name="drawer_tab_align">Tab alignment</string>
     <string name="tab_align_start">Left</string>
     <string name="tab_align_center">Center</string>
-    <string name="index_button_start">Left of the search bar</string>
-    <string name="index_button_end">Right of the search bar</string>
-    <string name="index_button_side">Button side</string>
-    <string name="drawer_search_show">Show</string>
-    <string name="drawer_search_show_bar">Search bar</string>
-    <string name="drawer_search_show_both">Search bar and Search by index</string>
+    <string name="index_button_start">Left</string>
+    <string name="index_button_end">Right</string>
+    <string name="index_button_side">Index button placement</string>
     <string name="pull_search_type">Search by typing</string>
     <string name="group_keep_in_main">Keep apps in main app tab</string>
     <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>
@@ -769,7 +764,6 @@
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>
-    <string name="dock_padding_v">Vertical padding</string>
     <string name="drawer_padding_h">Horizontal padding</string>
     <string name="drawer_padding_v">Vertical padding</string>
     <!-- How far the open folder card's edge sits from its content. -->
@@ -890,18 +884,17 @@
     <string name="dock_auto_close">Automatically close</string>
     <string name="dock_remember_position">Remember position</string>
     <!-- Group labels on the grouped settings pages (the root list and Style). -->
-    <string name="settings_group_screens">Screens</string>
+    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Customize</string>
     <string name="settings_group_app" translatable="false">Nebula</string>
-    <string name="style_group_theme">All surfaces</string>
-    <string name="style_group_surfaces">Home screen and Settings</string>
+    <string name="style_group_theme">Launcher colors</string>
     <!-- Nebula: the general styles on the Theme page, one per kind of surface, which
          each surface follows until it has a style of its own. -->
     <string name="general_panels">Panels</string>
     <string name="general_windows">Windows and menus</string>
     <string name="general_bars">Search bars</string>
     <string name="general_panels_members">Dock and app drawer</string>
-    <string name="general_windows_members">Folders, popup menu and feed cards</string>
+    <string name="general_windows_members">Folders, popup menu, feed cards and index buttons</string>
     <string name="general_bars_members">Home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
@@ -915,7 +908,7 @@
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
     <string name="palette_custom">Custom</string>
-    <string name="palette_seed_title">Custom palette color</string>
+    <string name="palette_seed_title">Palette color</string>
     <string name="style_popup">Popup menu</string>
     <string name="style_cards">Cards</string>
     <string name="style_bar_glass_note">Glass takes the place of the surface color. It\'s set on the bar\'s own page.</string>
@@ -998,13 +991,10 @@
     <string name="search_calculator">Calculator</string>
     <string name="search_hidden_apps">Search hidden apps</string>
     <string name="search_hidden_apps_summary">Hidden apps will appear in search results</string>
-    <string name="search_private_keyboard">Private keyboard mode</string>
-    <string name="search_private_keyboard_summary">Asks the keyboard not to learn from your searches</string>
     <string name="home_button_action">Home button action</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="desktop_search_bar">Desktop search bar</string>
     <string name="search_bar_placement">Placement</string>
-    <string name="search_bar_none">None</string>
     <string name="search_bar_above_dock">Above dock</string>
     <string name="search_bar_below_dock">Below dock</string>
     <string name="search_bar_persistent">Always show at bottom</string>
@@ -1018,7 +1008,6 @@
     <string name="drawer_bar_hint_text">Show “Search” text</string>
     <string name="search_window_hint_text">Show “Search” text</string>
     <string name="search_recent_searches">Recent searches</string>
-    <string name="search_recent_searches_summary">Kept only while Private keyboard is off</string>
     <string name="search_recent_apps">Recent apps</string>
     <string name="search_bar_chips">Buttons</string>
     <string name="search_bar_chip_voice">Voice search</string>
@@ -1091,14 +1080,16 @@
     <string name="action_open_feed">Feed page</string>
     <string name="action_voice_search">Voice search</string>
     <string name="action_private_space">Private space</string>
-    <!-- Nebula: locked apps, behind the phone's lock (AppLock). -->
-    <string name="locked_apps">Locked apps</string>
-    <string name="locked_apps_prompt">Unlock to see your locked apps</string>
-    <string name="locked_apps_no_screen_lock">Set a screen lock in Android\'s settings to use locked apps</string>
-    <string name="locked_apps_remove">Remove from locked apps</string>
-    <string name="lock_app">Lock app</string>
-    <string name="app_locked">%1$s is in Locked apps: open them from the All tab\'s menu</string>
-    <string name="action_locked_apps">Locked apps</string>
+    <!-- Nebula: Private apps, behind the phone's lock (AppLock, lockedApps in code). -->
+    <string name="locked_apps">Private apps</string>
+    <string name="locked_apps_prompt">Unlock to see your private apps</string>
+    <string name="locked_apps_no_screen_lock">Set a screen lock in Android\'s settings to use private apps</string>
+    <string name="locked_apps_remove">Remove from private apps</string>
+    <string name="lock_app">Make private</string>
+    <string name="app_locked">%1$s is now in Private apps</string>
+    <string name="locked_apps_open">Open</string>
+    <string name="locked_apps_summary">Kept out of the drawer and search, behind your phone\'s lock. To open them, search for Private apps or hold a drawer tab.</string>
+    <string name="action_locked_apps">Private apps</string>
     <!-- Nebula: the Clock and Calendar widgets. -->
     <string name="widget_clock_title">Clock</string>
     <string name="widget_clock_description">The time, the date and your next alarm</string>
@@ -1287,17 +1278,26 @@
     <string name="onboarding_look_glass">Glass</string>
     <string name="onboarding_look_quiet">Quiet</string>
     <string name="onboarding_look_bold">Bold</string>
+    <string name="onboarding_look_blur">Blur</string>
     <!-- Button: makes up a random look. -->
     <string name="onboarding_shuffle">Shuffle a look nobody else has</string>
+    <!-- The same button's name, one short word under its picture. -->
+    <string name="onboarding_shuffle_short">Shuffle</string>
     <string name="onboarding_color_title">Choose your color</string>
     <string name="onboarding_color_summary">It tints search, menus and tinted icons.</string>
     <string name="onboarding_shape_title">Shape your icons</string>
-    <string name="onboarding_finish_title">Pick a finish</string>
-    <string name="onboarding_finish_summary">Glass lets your wallpaper show through.</string>
+    <string name="onboarding_finish_title">Pick a material</string>
+    <string name="onboarding_finish_summary">What your icons and search bar are made of.</string>
     <!-- How icons are finished: their own colors, or tinted in one. -->
     <string name="onboarding_finish_original">Original</string>
     <string name="onboarding_finish_tinted">Tinted</string>
     <string name="onboarding_finish_glass">Glass</string>
+    <string name="onboarding_finish_blurred">Blurred</string>
+    <!-- What each of them does, a few words under its name. -->
+    <string name="onboarding_finish_original_about">As each app made it</string>
+    <string name="onboarding_finish_tinted_about">All in your color</string>
+    <string name="onboarding_finish_glass_about">Clear, wallpaper shows through</string>
+    <string name="onboarding_finish_blurred_about">Frosted, with a blurred app drawer and folders</string>
     <string name="onboarding_density_title">How much fits on a page?</string>
     <string name="onboarding_density_summary">Fewer, bigger icons or more, smaller ones.</string>
     <!-- How many icons fit on a page, fewest first. -->
@@ -1319,6 +1319,9 @@
     <string name="onboarding_done_title">That\'s your home.</string>
     <string name="onboarding_done_later">Change any of it later in Settings, under Quick start.</string>
     <string name="onboarding_set_home">Set as my home screen</string>
+    <!-- Keep the u tags: they underline it as a link. Opens the launcher
+         without making it the phone's home screen. -->
+    <string name="onboarding_try_first"><u>Try it without setting it as home</u></string>
     <string name="onboarding_done_rerun">Done</string>
     <!-- One choice in a step's list, as a screen reader reads it. -->
     <string name="onboarding_selected">%1$s, selected</string>

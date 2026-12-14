@@ -19,7 +19,9 @@ enum class LabelFont {
     DEFAULT,
     CONDENSED,
     SERIF,
-    MONOSPACE;
+    MONOSPACE,
+    // Nebula: the user's own file (OwnFont).
+    OWN;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<LabelFont>("LabelFont", entries, DEFAULT)
@@ -36,14 +38,11 @@ object LabelStyler {
     // Typeface.create walks font families; resolve each font exactly once.
     private val typefaces = EnumMap<LabelFont, Typeface>(LabelFont::class.java)
 
-    private fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) {
-        when (font) {
-            LabelFont.DEFAULT -> Typeface.SANS_SERIF
-            LabelFont.CONDENSED -> Typeface.create("sans-serif-condensed", Typeface.NORMAL)
-            LabelFont.SERIF -> Typeface.SERIF
-            LabelFont.MONOSPACE -> Typeface.MONOSPACE
-        }
-    }
+    // Nebula: LabelTypefaces, past a phone that swaps them; the first run's
+    // samples are drawn in them too.
+    internal fun typefaceFor(font: LabelFont): Typeface =
+        // Kept by OwnFont, which knows when its file changes.
+        if (font == LabelFont.OWN) LabelTypefaces.of(font) else typefaces.getOrPut(font) { LabelTypefaces.of(font) }
 
     // The font a surface's labels are in (its own, else the desktop's).
     fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =
@@ -70,6 +69,7 @@ object LabelStyler {
         val surface = when (context) {
             LabelContext.DRAWER -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
+            LabelContext.INDEX -> SurfaceId.INDEX
             LabelContext.DOCK ->
                 SurfaceId.DOCK.takeIf { prefs.dockBgStyle != DockBgStyle.NONE }
             LabelContext.DESKTOP -> null
@@ -124,6 +124,7 @@ object LabelStyler {
     fun evenRows(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
         LabelContext.DRAWER -> prefs.drawerEvenRows || prefs.labelEvenRows
         LabelContext.FOLDER -> prefs.folderEvenRows || prefs.labelEvenRows
+        LabelContext.INDEX -> IndexApps.stored(prefs).evenRows
         else -> false
     }
 

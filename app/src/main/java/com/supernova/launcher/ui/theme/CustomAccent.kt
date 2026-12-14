@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.theme
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
@@ -20,17 +19,20 @@ object CustomAccent {
 
     // The Settings style's Accent as an opaque colour, or null when unset.
     fun settingsAccent(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SETTINGS).accent
+        val spec = settingsStyle(context, prefs).accent
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).accent or OPAQUE
     }
 
     // The Settings style's Text as an opaque colour, or null when unset (#281).
     fun settingsText(context: Context, prefs: LauncherPrefs): Int? {
-        val spec = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.SETTINGS).text
+        val spec = settingsStyle(context, prefs).text
         if (spec.isDefault) return null
         return Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).text or OPAQUE
     }
+
+    private fun settingsStyle(context: Context, prefs: LauncherPrefs): SurfaceStyle =
+        MaterialSurfaces.settingsStyle(StyleConfig.decode(prefs.styleConfig), prefs, ThemedColors.isNight(context))
 
     // The settings pages' own text colours (settingsText, its muted
     // settingsTextSecondary, hairlines and washes) for a styled Text, else the
@@ -50,19 +52,19 @@ object CustomAccent {
         )
     }
 
-    // Rewrites the given colours in this activity's resources (Android 11+,
+    // Rewrites the given colours in this context's own resources (Android 11+,
     // through Material's resources-loader override); false where that isn't
     // possible.
     @android.annotation.SuppressLint("RestrictedApi")
-    fun override(activity: Activity, colors: Map<Int, Int>): Boolean {
+    fun override(context: Context, colors: Map<Int, Int>): Boolean {
         val override = ColorResourcesOverride.getInstance() ?: return false
-        return runCatching { override.applyIfPossible(activity, colors) }.getOrDefault(false)
+        return runCatching { override.applyIfPossible(context, colors) }.getOrDefault(false)
     }
 
     // The Custom overlay's colours for an accent; where they can't be
     // applied, the nearest curated accent stands in.
-    fun accentColors(activity: Activity, accent: Int): Map<Int, Int> {
-        val night = activity.resources.configuration.uiMode and
+    fun accentColors(context: Context, accent: Int): Map<Int, Int> {
+        val night = context.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         // On dark raised surfaces the curated accents' text tints sit 40%
         // toward white (accentBlue #2E89FF -> #82B8FF); same here. On light

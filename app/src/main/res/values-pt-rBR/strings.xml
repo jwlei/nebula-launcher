@@ -220,7 +220,6 @@
     <string name="hide_label">Ocultar rótulo</string>
     <string name="change_icon">Mudar ícone</string>
     <string name="select_apps">Selecionar apps</string>
-    <string name="checklist_hide_placed">Ocultar apps que estão em outros grupos</string>
     <string name="drawer_tab_empty">Ainda não há apps nesta aba</string>
     <string name="sort">Ordenar</string>
     <string name="move_to_drawer">Mover para a gaveta</string>
@@ -469,7 +468,7 @@
     <string name="folder_window_radius">Raio dos cantos da janela</string>
     <string name="drawer_bar_filled">Fundo preenchido</string>
     <string name="drawer_search_bar">Barra de pesquisa da gaveta</string>
-    <string name="drawer_scrubber_color">Cor da barra de rolagem rápida</string>
+    <string name="drawer_scrubber_color">Cor</string>
     <string name="drawer_isolate_tabs">Isolar abas</string>
     <string name="drawer_isolate_tabs_summary">Não muda de aba ao deslizar para os lados</string>
     <string name="drawer_tabs_loop">Abas em loop</string>
@@ -634,7 +633,6 @@
     <string name="color_hex">Hex</string>
     <string name="color_recent">Recentes</string>
     <string name="dock_padding_h">Margem horizontal</string>
-    <string name="dock_padding_v">Margem vertical</string>
     <string name="drawer_padding_h">Margem horizontal</string>
     <string name="drawer_padding_v">Margem vertical</string>
     <string name="folder_margin_h">Margem nas laterais</string>
@@ -675,9 +673,6 @@
     <string name="normalize_icon_size_summary">Reduz ícones grandes para seguir as diretrizes do Material Design</string>
     <string name="drawer_pull_to_search">Puxar para pesquisar</string>
     <string name="index_button_side">Posição</string>
-    <string name="drawer_search_show">Mostrar</string>
-    <string name="drawer_search_show_bar">Barra de pesquisa</string>
-    <string name="drawer_search_show_both">Barra de pesquisa e pesquisa por índice</string>
     <string name="pull_search_type">Pesquisar digitando</string>
     <string name="folder_prioritize_first">Destacar o primeiro ícone</string>
     <string name="folder_prioritize_first_summary">No ícone da pasta, o primeiro app fica grande, e os outros, pequenos</string>
@@ -731,10 +726,9 @@
     <string name="dock_overlay_summary">O dock fica sobre a tela inicial, e não abaixo dela</string>
     <string name="dock_auto_close">Fechar automaticamente</string>
     <string name="dock_remember_position">Lembrar posição</string>
-    <string name="settings_group_screens">Telas</string>
+    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Personalização</string>
     <string name="style_group_theme">Todas as superfícies</string>
-    <string name="style_group_surfaces">Tela inicial e Configurações</string>
     <string name="general_panels">Painéis</string>
     <string name="general_windows">Janelas e menus</string>
     <string name="general_bars">Barras de pesquisa</string>
@@ -826,13 +820,10 @@
     <string name="search_calculator">Calculadora</string>
     <string name="search_hidden_apps">Pesquisar apps ocultos</string>
     <string name="search_hidden_apps_summary">Os apps ocultos aparecem nos resultados da pesquisa</string>
-    <string name="search_private_keyboard">Modo privado do teclado</string>
-    <string name="search_private_keyboard_summary">Pede ao teclado que não aprenda com suas pesquisas</string>
     <string name="home_button_action">Ação do botão Início</string>
     <string name="settings_search_hint">Pesquisar nas configurações</string>
     <string name="desktop_search_bar">Barra de pesquisa da tela inicial</string>
     <string name="search_bar_placement">Posição</string>
-    <string name="search_bar_none">Nenhuma</string>
     <string name="search_bar_above_dock">Acima do dock</string>
     <string name="search_bar_below_dock">Abaixo do dock</string>
     <string name="search_bar_persistent">Sempre visível embaixo</string>

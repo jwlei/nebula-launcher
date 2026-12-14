@@ -1,3 +1,1 @@
-Opacity for every style colour.
-
-- The Style sheet's Text and Accent colours have an opacity, as the surface and the border colours do
+Smaller improvements and fixes.

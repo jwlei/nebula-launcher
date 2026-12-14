@@ -60,6 +60,12 @@ internal object AlphabetMath {
         return floatArrayOf(top, top + height)
     }
 
+    // How many of `count` letters fit on a track shorter than the column, at
+    // the spacing the whole column has: a settings preview, one row of icons
+    // high, shows the column's head rather than all of it shrunk.
+    fun fitting(track: Float, column: Float, count: Int): Int =
+        if (count <= 0 || column <= 0f) 0 else (track * count / column).toInt().coerceIn(1, count)
+
     // How far (0 to 1) a letter `distance` letters from the finger rides
     // out of the column: all the way under it, easing off either side.
     fun wave(distance: Float): Float {

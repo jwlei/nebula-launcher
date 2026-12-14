@@ -117,6 +117,13 @@
         <item name="android:visibility">gone</item>
     </style>
 
+    <!-- Beside the drawer's tabs: the room a tab has at its sides, so it
+         stands as far from the last one as they do from each other. -->
+    <style name="DrawerIndexButton.Tabs">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
 
     <style name="ThemeOverlay.Supernova.Blue" parent="">
         <item name="colorPrimary">@color/accentBlue</item>

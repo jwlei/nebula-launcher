@@ -6,8 +6,8 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.supernova.launcher.ui.DrawerIndexButton
 import com.supernova.launcher.ui.DrawerSearchShow
 
-// Nebula: the Search by index button moved from the tab bar's row into the
-// drawer's search row, which now says whether it shows (drawerSearchShow).
+// Nebula: whether the Search by index button shows moved out of its side
+// (drawerIndexButton) into drawerSearchShow.
 // A store that had the button on keeps it, beside the field.
 object IndexButtonMove : DataMigration<Preferences> {
 

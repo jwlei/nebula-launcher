@@ -76,6 +76,12 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "MMMMd")
             views.setCharSequence(R.id.widgetCalendarDate, "setFormat12Hour", pattern)
             views.setCharSequence(R.id.widgetCalendarDate, "setFormat24Hour", pattern)
+            WidgetTheme.applyPanel(context, views, R.id.widgetCalendarRoot)
+            val text = WidgetTheme.onPanel(context)
+            views.setTextColor(R.id.widgetCalendarWeekday, text.secondary)
+            views.setTextColor(R.id.widgetCalendarDate, text.main)
+            views.setTextColor(R.id.widgetCalendarEmpty, text.secondary)
+            views.setTextColor(R.id.widgetCalendarPermission, text.main)
             val header = WidgetIntents.calendarToday(context, REQUEST_HEADER)
             views.setOnClickPendingIntent(R.id.widgetCalendarHeader, header)
 

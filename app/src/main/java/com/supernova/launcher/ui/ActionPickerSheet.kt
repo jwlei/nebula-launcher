@@ -22,7 +22,6 @@ import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
@@ -210,11 +209,12 @@ class ActionPickerSheet private constructor(
         }
         // Last, as in the add sheet's launcher group: any app's exported
         // activity, picked from the same Activities list.
-        val activities = (context as? ComponentActivity)?.let { host ->
+        val activities = (OpenDialogs.ownerOf(context) as? ComponentActivity)?.let { host ->
             val tile = AppCompatResources.getDrawable(context, ActionIcons.of(GestureAction.LAUNCH_INTENT))
                 ?.let { viewModel.appCatalog().renderActionTile(it) }
             Row(tile, context.getString(R.string.add_category_activities)) {
-                ActivitiesPickerSheet.show(host, WidgetPickerIcons.of(viewModel.appCatalog())) { pick ->
+                val icons = WidgetPickerIcons.of(viewModel.appCatalog())
+                ActivitiesPickerSheet.show(host, viewModel.state.value.prefs, icons) { pick ->
                     val intent = Intent().setComponent(pick.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     picked(ActionPick.Activity(intent.toUri(Intent.URI_INTENT_SCHEME), pick.label))
                 }
@@ -236,9 +236,8 @@ class ActionPickerSheet private constructor(
             return
         }
         val names = shortcuts.map { (it.shortLabel ?: it.longLabel ?: it.id).toString() }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(app.label)
-            .setItems((listOf(app.label) + names).toTypedArray()) { _, which ->
+        PickSheet(PickerLook.of(context, viewModel.state.value.prefs), app.label, listOf(app.label) + names)
+            .one { which ->
                 if (which == 0) {
                     picked(ActionPick.App(app))
                 } else {
@@ -246,8 +245,6 @@ class ActionPickerSheet private constructor(
                     picked(ActionPick.Shortcut(app, shortcuts[which - 1].id, label))
                 }
             }
-            .setNegativeButton(R.string.cancel, null)
-            .showTracked()
     }
 
     private fun shortcutRows(): List<Row> {
@@ -267,8 +264,10 @@ class ActionPickerSheet private constructor(
             }
     }
 
-    private fun pickPage(onPage: (Int, String) -> Unit) =
-        PagePicker.show(context, viewModel.state.value.model.pageCount, onPage)
+    private fun pickPage(onPage: (Int, String) -> Unit) {
+        val look = PickerLook.of(context, viewModel.state.value.prefs)
+        PagePicker.show(look, viewModel.state.value.model.pageCount, onPage)
+    }
 
     private class RowAdapter(private val textColor: Int) : RecyclerView.Adapter<RowAdapter.Holder>() {
 
@@ -349,7 +348,7 @@ class ActionPickerSheet private constructor(
             title: CharSequence,
             actions: List<GestureAction>,
             onPick: (ActionPick) -> Unit
-        ) = ActionPickerSheet(context, viewModel, actions, appsOnly = false, onPick).show(title)
+        ) = ActionPickerSheet(dressed(context, viewModel), viewModel, actions, appsOnly = false, onPick).show(title)
 
         // Apps alone, with icons: tapping one offers it or one of its own
         // shortcuts, as the gesture picker's Apps tab does.
@@ -358,6 +357,10 @@ class ActionPickerSheet private constructor(
             viewModel: LauncherViewModel,
             title: CharSequence,
             onPick: (ActionPick) -> Unit
-        ) = ActionPickerSheet(context, viewModel, emptyList(), appsOnly = true, onPick).show(title)
+        ) = ActionPickerSheet(dressed(context, viewModel), viewModel, emptyList(), appsOnly = true, onPick).show(title)
+
+        // Nebula: in the settings colours.
+        private fun dressed(context: Context, viewModel: LauncherViewModel) =
+            SettingsContext.of(context, viewModel.state.value.prefs)
     }
 }

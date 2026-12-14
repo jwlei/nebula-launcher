@@ -1,0 +1,88 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.modes.HomeList
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.backdrop.BackdropStrength
+
+// Nebula: Reset all colors on the Theme page: every colour, opacity and
+// blur set anywhere back to Nebula's own, and every surface that overrides
+// the theme back to following it, its own border with it. Glass, the general
+// styles' borders, corners and light or dark stay. A new setting of those
+// kinds goes in here too (ColorResetTest).
+object ColorReset {
+
+    private val plain = LauncherPrefs()
+
+    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
+        PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
+        PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig)).encode()),
+        PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { withoutColors() }.homeScreens),
+        PrefWrite(Pref.paletteSource, plain.paletteSource),
+        PrefWrite(Pref.paletteSeed, plain.paletteSeed),
+        PrefWrite(Pref.accentColor, plain.accentColor),
+        PrefWrite(Pref.accentCustom, plain.accentCustom),
+        PrefWrite(Pref.settingsColors, plain.settingsColors),
+        PrefWrite(Pref.drawerBgColor, plain.drawerBgColor),
+        PrefWrite(Pref.folderBgColor, plain.folderBgColor),
+        PrefWrite(Pref.folderPlateColor, plain.folderPlateColor),
+        PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
+        PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
+        PrefWrite(Pref.labelColor, plain.labelColor),
+        PrefWrite(Pref.badgeColor, plain.badgeColor),
+        PrefWrite(Pref.badgeTextColor, plain.badgeTextColor),
+        PrefWrite(Pref.pageIndicatorColor, plain.pageIndicatorColor),
+        PrefWrite(Pref.drawerScrubberColor, plain.drawerScrubberColor),
+        PrefWrite(Pref.drawerAlphabetColor, plain.drawerAlphabetColor),
+        PrefWrite(Pref.feedShadeColor, plain.feedShadeColor),
+        PrefWrite(Pref.dockBgOpacity, plain.dockBgOpacity),
+        PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity),
+        PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),
+        PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
+    ) + SurfaceId.entries.mapNotNull { surface ->
+        BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
+    }
+
+    // The A-Z list's names and letters, in the labels' colour again.
+    private fun HomeList.withoutColors(): HomeList = copy(
+        favoriteTiles = favoriteTiles.copy(color = ""), favoriteRows = favoriteRows.copy(color = ""),
+        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""), letters = letters.copy(color = "")
+    )
+
+    private fun withoutTheme(bars: SearchBarConfig) = bars.copy(
+        desktop = bars.desktop.copy(glassTint = "", alpha = SearchBarConfig.DEFAULT.desktop.alpha),
+        drawer = bars.drawer.copy(glassTint = "")
+    )
+}
+
+// The styles with no colour, opacity or blur set, in either mode, no
+// palette over them, and no surface with a style of its own. What one had is
+// not kept for when it is switched on again, but for the folder's corners,
+// which are set on its page whichever style it has.
+fun StyleConfig.withoutColors(): StyleConfig {
+    val kept = surfaces.mapValues { (id, style) ->
+        if (ThemeDefaults.isThemed(id)) SurfaceStyle(cornerRadii = style.cornerRadii) else style
+    }.withoutColors()
+    return copy(
+        surfaces = kept,
+        general = general.withoutColors(),
+        // Null would make one of each surface with anything stored.
+        own = if (kept.isEmpty()) null else emptySet(),
+        material = false,
+        over = emptyMap(),
+        folderIconOver = null,
+        preset = null
+    )
+}
+
+private fun <K> Map<K, SurfaceStyle>.withoutColors(): Map<K, SurfaceStyle> =
+    mapValues { (_, style) ->
+        style.copy(
+            alpha = null, blur = null,
+            surface = ColorSpec(), text = ColorSpec(), accent = ColorSpec(),
+            textAlpha = null, accentAlpha = null, borderColor = null, minContrast = null, night = null
+        )
+    }.filterValues { !it.isEmpty() }

@@ -111,11 +111,14 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
 
+                override fun onAnimationStart(animation: Animator) = FullRate.begin(card)
+
                 override fun onAnimationCancel(animation: Animator) {
                     cancelled = true
                 }
 
                 override fun onAnimationEnd(animation: Animator) {
+                    FullRate.end(card)
                     if (running === animation) running = null
                     if (!cancelled) onEnd()
                 }

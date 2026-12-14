@@ -57,8 +57,9 @@ object CustomCardEditorSheet {
         // null puts it at the screen's bottom.
         undoAnchor: View? = null
     ) {
-        val binding = SheetCardEditorBinding.inflate(LayoutInflater.from(activity))
-        val dialog = Sheets.open(activity)
+        val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
+        val binding = SheetCardEditorBinding.inflate(LayoutInflater.from(colors))
+        val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
         // A stray drag or tap outside never throws the edits away; Back and
         // Cancel do, on purpose.
@@ -233,7 +234,7 @@ object CustomCardEditorSheet {
                     labelForTarget(viewModel, item.target)
                         ?: com.supernova.launcher.data.LaunchTarget.split(item.target).first
                 }
-                flow.addView(itemChip(activity, iconForTarget(viewModel, item.target), label,
+                flow.addView(itemChip(flow.context, iconForTarget(viewModel, item.target), label,
                     onTap = { anchor -> move(index, anchor) },
                     onRemove = {
                         items.removeAt(index)
@@ -242,7 +243,7 @@ object CustomCardEditorSheet {
                 ))
             }
             if (items.size < CardItems.MAX) {
-                flow.addView(addChip(activity) { add() })
+                flow.addView(addChip(flow.context) { add() })
             }
             binding.cardItemsCount.text = activity.getString(R.string.card_items_count, items.size, CardItems.MAX)
             onChanged()

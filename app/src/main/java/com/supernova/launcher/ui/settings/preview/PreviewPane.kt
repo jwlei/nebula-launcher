@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.PorterDuff
+import android.graphics.drawable.Drawable
 import android.util.AttributeSet
 import android.widget.FrameLayout
 
@@ -26,8 +27,29 @@ class PreviewPane @JvmOverloads constructor(
             invalidate()
         }
 
+    // Nebula: the wallpaper's picture a preview stands on (SettingsPreviewView
+    // .pane), over the whole card. On the preview alone, which the card is
+    // taller than, the window's own wallpaper showed above and below it.
+    var picture: Drawable? = null
+        set(value) {
+            if (field === value) return
+            field?.callback = null
+            field = value
+            value?.callback = this
+            value?.setBounds(0, 0, width, height)
+            invalidate()
+        }
+
+    override fun verifyDrawable(who: Drawable): Boolean = who === picture || super.verifyDrawable(who)
+
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        picture?.setBounds(0, 0, w, h)
+    }
+
     override fun dispatchDraw(canvas: Canvas) {
         if (showsWallpaper) canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+        picture?.draw(canvas)
         super.dispatchDraw(canvas)
     }
 }

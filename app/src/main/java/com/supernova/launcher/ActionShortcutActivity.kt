@@ -7,10 +7,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.gesture.ExternalActions
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.ui.ActionIcons
+import com.supernova.launcher.ui.PickSheet
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.settings.EnumLabels
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -27,19 +28,17 @@ class ActionShortcutActivity : AppCompatActivity() {
             finish()
             return
         }
-        // The dialog's colours resolve through the accent overlay; without
-        // it MaterialAlertDialogBuilder finds no theme colours (as in
+        // The sheet's colours resolve through the accent overlay (as in
         // PinRequestActivity).
-        AccentTheme.apply(this, runBlocking { appGraph.preferences.flow.first() })
+        val prefs = runBlocking { appGraph.preferences.flow.first() }
+        AccentTheme.apply(this, prefs)
         val choices = ExternalActions.offered
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.action_shortcuts_label)
-            .setItems(choices.map { getString(EnumLabels.of(it)) }.toTypedArray()) { _, which ->
+        val labels = choices.map { getString(EnumLabels.of(it)) }
+        PickSheet(PickerLook.of(this, prefs), getString(R.string.action_shortcuts_label), labels)
+            .one(onCancel = ::finish) { which ->
                 setResult(RESULT_OK, shortcutResult(choices[which]))
                 finish()
             }
-            .setOnCancelListener { finish() }
-            .show()
     }
 
     // Both forms in one: the pinned-shortcut request a launcher on Android 8+

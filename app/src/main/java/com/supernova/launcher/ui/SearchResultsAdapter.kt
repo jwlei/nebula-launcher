@@ -164,6 +164,7 @@ class SearchResultsAdapter(
         is Row.Result -> when (val result = row.result) {
             is SearchResult.Calculation -> "calc"
             is SearchResult.Card -> "card/${result.card.id}"
+            is SearchResult.Action -> "action/${result.id}"
             is SearchResult.Folder -> "folder/${result.itemId}/${result.groupId}"
             is SearchResult.Shortcut -> "shortcut/${result.userSerial}/${result.packageName}/${result.shortcutId}"
             is SearchResult.Contact -> "contact/${result.contactId}"
@@ -182,6 +183,9 @@ class SearchResultsAdapter(
         cardTextColor = cardText
     }
 
+    // Nebula: a quick action or a page of the phone's settings, tapped.
+    var onAction: (SearchResult.Action) -> Unit = {}
+
     // False for the app drawer's list: a query matching nothing there goes
     // straight to "Search with".
     var showNoMatches = true
@@ -197,6 +201,8 @@ class SearchResultsAdapter(
         this.prefs = prefs
         rows.clear()
         results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }
+        val (asked, pages) = results.filterIsInstance<SearchResult.Action>().partition { it.quick }
+        asked.mapTo(rows) { Row.Result(it) }
         if (topHit != null) rows.add(Row.Top(topHit))
         val apps = results.filterIsInstance<SearchResult.App>()
             .filter { it.app != topHit?.app }
@@ -204,13 +210,15 @@ class SearchResultsAdapter(
         if (apps.isNotEmpty()) rows.add(Row.AppGrid(apps))
         results.filterIsInstance<SearchResult.Card>().mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Folder>().mapTo(rows) { Row.Result(it) }
+        pages.mapTo(rows) { Row.Result(it) }
         // The card already lists the top hit's shortcuts.
         results.filterIsInstance<SearchResult.Shortcut>()
             .filter { topHit == null || it.packageName != topHit.app.packageName }
             .mapTo(rows) { Row.Result(it) }
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
-        if (rows.isEmpty() && showNoMatches) rows.add(Row.Header(R.string.search_no_matches))
+        // Nebula: with web search off, in the drawer too: nothing else would show.
+        if (rows.isEmpty() && (showNoMatches || !prefs.searchWeb)) rows.add(Row.Header(R.string.search_no_matches))
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
         // Only Google has a mark among them, so another engine keeps its row.
@@ -322,6 +330,7 @@ class SearchResultsAdapter(
                 is SearchResult.Shortcut -> (holder as RowHolder).bindShortcut(result)
                 is SearchResult.Contact -> (holder as RowHolder).bindContact(result)
                 is SearchResult.Folder -> (holder as RowHolder).bindFolder(result)
+                is SearchResult.Action -> (holder as RowHolder).bindAction(result)
                 is SearchResult.Card -> (holder as CardHolder).bind(result)
                 is SearchResult.Web -> (holder as RowHolder).bindWeb(result)
                 is SearchResult.App, is SearchResult.ProviderChips -> Unit
@@ -609,6 +618,20 @@ class SearchResultsAdapter(
             }
         }
 
+        fun bindAction(action: SearchResult.Action) {
+            reset()
+            binding.resultIcon.setImageResource(action.icon)
+            tintIcon()
+            binding.resultLabel.text = action.label
+            binding.resultApp.text = action.detail
+            binding.resultApp.setTextColor(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(textColor, APP_NAME_ALPHA)
+            )
+            binding.resultApp.visibility = if (action.detail != null) View.VISIBLE else View.GONE
+            binding.root.contentDescription = listOfNotNull(action.label, action.detail).joinToString(", ")
+            binding.root.setOnClickListener { onAction(action) }
+        }
+
         fun bindContact(contact: SearchResult.Contact) {
             reset()
             binding.resultIcon.setImageDrawable(contact.photo)
@@ -675,7 +698,7 @@ class SearchResultsAdapter(
                 tintIcon()
             }
             binding.resultLabel.text = folder.label
-            binding.root.contentDescription = if (folder.privateSpace) {
+            binding.root.contentDescription = if (folder.opensCard) {
                 folder.label
             } else {
                 binding.root.context.getString(R.string.folder_desc, folder.label)

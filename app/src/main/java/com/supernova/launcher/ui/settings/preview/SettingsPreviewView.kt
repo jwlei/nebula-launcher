@@ -63,12 +63,31 @@ class SettingsPreviewView @JvmOverloads constructor(
     // preview that draws the picture at its own place, or none.
     private var stageMap: StageMap? = null
 
+    // Nebula: the card this preview is pinned in, which then carries the
+    // wallpaper's picture, edge to edge, and is what stands for the screen;
+    // null while the preview is on its own (a colour sheet's).
+    var pane: PreviewPane? = null
+    private val screen: View get() = pane ?: this
+    private var wallpaper: Drawable? = null
+        set(value) {
+            field = value
+            pane?.let { it.picture = value } ?: run { background = value }
+        }
+
+    // Nebula: whether the dock comes with a plate that names the style's text
+    // and accent in their colours (a general style's sheet): the dock itself
+    // has no accent, and text only with its labels on.
+    var showsInks = false
+
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
     // the card's (SettingsActivity sizes the card around them).
     val fillsPane: Boolean
-        get() = kind == PreviewKind.DRAWER || kind == PreviewKind.DRAWER_SEARCH_BAR || kind == PreviewKind.DOCK ||
-            (kind == PreviewKind.SEARCH && searchFillsScreen)
+        get() = kind == PreviewKind.DRAWER || kind == PreviewKind.INDEX || kind == PreviewKind.DOCK ||
+            (kind == PreviewKind.SEARCH && searchFillsScreen) || homeScrims
+
+    // Nebula: the Home strip's shades lie along the card's edges.
+    private var homeScrims = false
 
     // The full-screen search window, which paints the whole card rather
     // than sitting in it with a band of the card above and below (#334).
@@ -90,6 +109,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var dockBar: View? = null
     // Nebula: the Theme page's general samples.
     private var themeSamples: ThemeSamples? = null
+    private var indexPreview: IndexPreview? = null
+    // What it shows, kept as a changed setting builds it anew.
+    private val indexPage = IndexPreview.Page()
+    private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
@@ -140,6 +163,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var surfaceRgb = 0
     private var styleAlpha: Float? = null
 
+    // Nebula: the Settings look page's window.
+    private var settingsWindow: SettingsWindowPreview? = null
+
     // Nebula: the Theme preview's tap on a sample, set by its row.
     var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
 
@@ -148,6 +174,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         removeAllViews()
         // The pinned card reuses this view across pages.
         background = null
+        wallpaper = null
+        homeScrims = false
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -156,6 +184,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         surfaceBg = null
         dockBar = null
         themeSamples = null
+        indexPreview = null
+        listPreview = null
         folderCard = null
         folderCardBg = null
         folderTitleView = null
@@ -189,9 +219,11 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DRAWER -> buildDrawer(prefs, viewModel)
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
-            PreviewKind.DRAWER_SEARCH_BAR -> buildDrawerField(prefs)
-            PreviewKind.THEME -> ThemeSamples(context, this, onSample).also { themeSamples = it }
-                .let { samples -> samples.build().let { addView(it, it.layoutParams) } }
+            PreviewKind.INDEX -> buildIndex(prefs, viewModel)
+            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel).also {
+                addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            }
+            PreviewKind.THEME, PreviewKind.SETTINGS -> buildTheme(kind, viewModel)
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -207,7 +239,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
-            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW -> StageMap.CENTER
+            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW,
+            PreviewKind.LIST -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -224,18 +257,31 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The Home preview's own background already draws the picture, and
         // the Theme preview's box its own.
         if (kind != PreviewKind.HOME && kind != PreviewKind.THEME) {
-            background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+            wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
                 SurfaceId.HOME, clearToo = true, unblurred = true
             ).apply {
                 setColor(android.graphics.Color.TRANSPARENT)
                 strength = 0
-                stage = this@SettingsPreviewView
+                stage = screen
                 stageMap = map
             }
         }
         blurs.forEach { (drawable, _) ->
-            drawable.stage = this
+            drawable.stage = screen
             drawable.stageMap = map
+        }
+    }
+
+    // Nebula: the Theme page's samples, or the Settings look page's window.
+    private fun buildTheme(kind: PreviewKind, viewModel: LauncherViewModel) {
+        settingsWindow = null
+        if (kind == PreviewKind.THEME) {
+            val samples = ThemeSamples(context, this, onSample).also { themeSamples = it }
+            samples.build().let { addView(it, it.layoutParams) }
+        } else {
+            val window = SettingsWindowPreview(context).also { settingsWindow = it }
+            window.prefs = { viewModel.state.value.prefs }
+            addView(window)
         }
     }
 
@@ -249,7 +295,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.HOME -> {
                 // Its background's opacity, as the slider moves.
                 com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-                    background, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
+                    wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
                 )
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 fitHomeIcons(prefs)
@@ -266,9 +312,24 @@ class SettingsPreviewView @JvmOverloads constructor(
                         com.supernova.launcher.ui.SearchBarPlacement.NONE
                     ) INVISIBLE else VISIBLE
                 searchBar?.apply(config, surface)
+                val inset = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs))
+                (searchBar?.layoutParams as? LayoutParams)?.let { room ->
+                    room.leftMargin = inset
+                    room.rightMargin = inset
+                    searchBar?.layoutParams = room
+                }
             }
-            PreviewKind.DRAWER_SEARCH_BAR -> styleDrawerField(prefs)
-            PreviewKind.THEME -> themeSamples?.tick(prefs)
+            PreviewKind.INDEX -> {
+                tickDrawerSurface(prefs, SurfaceId.INDEX)
+                // Its tiles are made anew, and their blurs with them.
+                blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
+                indexPreview?.show(prefs)
+            }
+            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS -> {
+                listPreview?.show(prefs)
+                themeSamples?.tick(prefs)
+                settingsWindow?.refresh()
+            }
             null -> Unit
         }
         tickBlurs(prefs)
@@ -285,11 +346,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         blurs.forEach { (drawable, surface) ->
             drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface)
         }
+        stageMap?.let { listPreview?.standOn(screen, it) }
         (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.let { bar ->
             bar.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
             // The bar may have taken a new background this tick.
             stageMap?.let {
-                bar.stage = this
+                bar.stage = screen
                 bar.stageMap = it
             }
         }
@@ -411,6 +473,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
         }
         dockBar?.let { bar ->
+            padDock(bar, prefs)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
@@ -525,13 +588,20 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchRows["shortcut"]?.visibility = if (prefs.searchShortcuts) VISIBLE else GONE
         searchRows["folder"]?.visibility = if (prefs.searchFolders) VISIBLE else GONE
         searchRows["card"]?.visibility = if (prefs.searchCards) VISIBLE else GONE
+        // Nebula: web search can be off.
+        searchRows["web"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
+        searchRows["marks"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
         styleLabels(prefs, visible = true)
     }
 
+    // The drawer's, or Search by index's in it.
+    private fun tickDrawerSurface(prefs: LauncherPrefs, surface: SurfaceId = SurfaceId.DRAWER) {
+        val alpha = storedAlpha(prefs, surface) ?: storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity
+        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(surfaceBg, withAlpha(alpha))
+    }
+
     private fun tickDrawer(prefs: LauncherPrefs) {
-        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-            surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity)
-        )
+        tickDrawerSurface(prefs)
         val scale = if (prefs.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
         } else {
@@ -549,9 +619,10 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // An alpha the Style sheet stored for the surface, read from the prefs
     // being drawn: the opacity bar's frames clear it (SurfaceOpacity.preview),
-    // so one captured at bind would hold the bar still.
+    // so one captured at bind would hold the bar still. The style it is
+    // drawn with, its kind's general one included, as the resolver reads it.
     private fun storedAlpha(prefs: LauncherPrefs, id: SurfaceId): Float? =
-        StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha
+        StyleConfig.decode(prefs.styleConfig).effective(id).alpha
 
     private fun withAlpha(alpha: Float): Int =
         ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24) or surfaceRgb
@@ -657,31 +728,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(
             bar,
             LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP)).apply {
-                val inset = dp(SEARCH_BAR_INSET_DP)
                 val pad = dp(SEARCH_BAR_PAD_DP)
-                setMargins(inset, pad, inset, pad)
-            }
-        )
-    }
-
-    // The drawer's search field as the drawer draws it (DrawerController's
-    // field styling), on a strip of the drawer's surface.
-    private fun buildDrawerField(prefs: LauncherPrefs) {
-        val surface = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR)
-        setBackgroundColor(surface.surface)
-        addView(
-            newDrawerField(prefs, surface),
-            LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP), Gravity.CENTER_VERTICAL).apply {
-                val inset = dp(SEARCH_BAR_INSET_DP)
-                val pad = dp(SEARCH_BAR_PAD_DP)
-                setMargins(inset, pad, inset, pad)
+                setMargins(0, pad, 0, pad)
             }
         )
     }
 
     // The field itself: start icon, hint and the drawer's action buttons,
-    // styled by styleDrawerField. The Drawer search bar page and the App
-    // drawer's sheet both show it.
+    // styled by styleDrawerField.
     private fun newDrawerField(
         prefs: LauncherPrefs,
         surface: com.supernova.launcher.ui.theme.ResolvedSurface
@@ -724,11 +778,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun styleDrawerField(prefs: LauncherPrefs) {
         val surface = searchBarSurface ?: return
         val config = SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        // Hidden leaves the strip empty, as the drawer has no field then.
-        drawerField?.visibility =
-            if (com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(config) ==
-                com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN
-            ) INVISIBLE else VISIBLE
         val density = resources.displayMetrics.density
         val max = com.supernova.launcher.ui.DrawerSearchBarConfig.MAX_RADIUS
         val glass = config.pane
@@ -752,7 +801,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         // Unblurred: at no blur it is the wallpaper's picture as taken.
-        background = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+        wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
             SurfaceId.HOME, clearToo = true, unblurred = true
         ).apply {
             setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
@@ -771,6 +820,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The edge scrims under everything else, as the home screen has
         // them, at the strip's ends.
         if (prefs.showScrims) {
+            homeScrims = true
             addView(View(context).apply { setBackgroundResource(R.drawable.scrim_top) },
                 LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_SCRIM_DP), Gravity.TOP))
             addView(View(context).apply { setBackgroundResource(R.drawable.scrim_bottom) },
@@ -879,11 +929,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             clipChildren = false
         }
-        val bgPadV = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
-        val density = resources.displayMetrics.density
-        val padH = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, density)
-        val padV = com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingV, bgPadV, density)
-        bar.setPadding(padH, padV, padH, padV + if (behindNav) nav else 0)
+        padDock(bar, prefs)
         dockBar = bar
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
@@ -907,7 +953,54 @@ class SettingsPreviewView @JvmOverloads constructor(
             bar.addView(column, slotParams())
         }
         val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
-        addDockContent(bar, side = margin, bottom = dockBottom(behindNav, fullBleed, nav, dp(prefs.dockMargin)))
+        addDockContent(
+            bar, side = margin, bottom = dockBottom(
+                behindNav, fullBleed, nav, dp(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomMargin(prefs))
+            ),
+            inks = if (showsInks) inkPlate(prefs, resolved) else null
+        )
+    }
+
+    private fun padDock(bar: View, prefs: LauncherPrefs) {
+        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
+        val density = resources.displayMetrics.density
+        fun pad(value: Int, own: Int) = com.supernova.launcher.ui.DockPill.paddingPx(value, own, density)
+        val side = pad(prefs.dockPaddingH, 0)
+        val bottom = pad(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), room)
+        val nav = if (bg && prefs.dockBgBehindNav) navBarInset() else 0
+        bar.setPadding(side, pad(prefs.dockPaddingV, room), side, bottom + nav)
+    }
+
+    // Nebula: a panel of the dock's own look that says Text and Accent, each
+    // in its colour (showsInks).
+    private fun inkPlate(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
+        fun word(title: Int, color: Int) = TextView(context).apply {
+            setText(title)
+            textSize = INK_SP
+            setTextColor(color)
+        }
+        val colour = withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
+        val plate = FrameLayout(context).apply {
+            val pad = dp(INK_PAD_DP)
+            setPadding(pad, pad, pad, pad)
+            background = blurred(
+                com.supernova.launcher.ui.theme.SurfaceShapes.background(
+                    colour, null, dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+                ),
+                SurfaceId.DOCK
+            )
+            addView(
+                word(R.string.style_slot_text, resolved.text),
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.START)
+            )
+            addView(
+                word(R.string.style_slot_accent, resolved.accent),
+                LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.END)
+            )
+        }
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(plate, resolved.outline, resources.displayMetrics.density)
+        return plate
     }
 
     // The dock's distance from the preview's bottom edge.
@@ -955,11 +1048,12 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
-    private fun addDockContent(bar: View, side: Int, bottom: Int) {
+    private fun addDockContent(bar: View, side: Int, bottom: Int, inks: View? = null) {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             clipChildren = false
         }
+        inks?.let { content.addView(it, matchWidth().apply { setMargins(side, dp(DOCK_WALLPAPER_ABOVE_DP), side, 0) }) }
         content.addView(bar, matchWidth().apply {
             topMargin = dp(DOCK_WALLPAPER_ABOVE_DP)
             leftMargin = side
@@ -1042,7 +1136,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 icons, dp(64),
                 style = prefs.folderPreviewStyle,
                 plateColor = FolderIconDrawable.plateColor(
-                    prefs.folderMatchWindowColor, prefs.folderPlateColor, resolved.surface
+                    com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
+                    com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), resolved.surface
                 ),
                 shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
                 customSpec = com.supernova.launcher.data.CustomShapeSpec.decode(prefs.iconShapeCustom),
@@ -1218,17 +1313,18 @@ class SettingsPreviewView @JvmOverloads constructor(
             searchRows["card"] = row
             panel.addView(row)
         }
-        panel.addView(
-            searchResultRow(
-                resolved, R.drawable.ic_search,
-                context.getString(
-                    R.string.search_web_for,
-                    com.supernova.launcher.search.WebEngine.of(prefs).name,
-                    SEARCH_DEMO_QUERY
-                )
+        searchRows["web"] = searchResultRow(
+            resolved, R.drawable.ic_search,
+            context.getString(
+                R.string.search_web_for,
+                com.supernova.launcher.search.WebEngine.of(prefs).name,
+                SEARCH_DEMO_QUERY
             )
-        )
-        searchMarks(prefs, resolved)?.let { panel.addView(it, matchWidth()) }
+        ).also { panel.addView(it) }
+        searchMarks(prefs, resolved)?.let {
+            searchRows["marks"] = it
+            panel.addView(it, matchWidth())
+        }
 
         addSearchStage(panel, windowMode)
     }
@@ -1420,6 +1516,23 @@ class SettingsPreviewView @JvmOverloads constructor(
     // then one row of the grid (or a few of the list) inside the drawer's
     // padding, at its column count. It shows on the real wallpaper, so the
     // background opacity reads as it will.
+    // Nebula: Search by index on its surface, at the screen's width shrunk
+    // into the card, as the drawer is.
+    private fun buildIndex(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
+        val resolved = Styles.resolve(context, prefs).of(SurfaceId.INDEX)
+        surfaceRgb = resolved.surface and 0xFFFFFF
+        background = surfaceDrawable(resolved, 0f)
+        val preview = IndexPreview(context, viewModel, resolved.text, indexPage) { tile ->
+            tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
+        }
+        indexPreview = preview
+        addView(
+            FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
+                .apply { addView(preview.view) },
+            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
+        )
+    }
+
     private fun buildDrawer(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
         surfaceRgb = resolved.surface and 0xFFFFFF
@@ -1459,14 +1572,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         // and the tabs at whichever end they are set to, the sort button over
         // the list. One row of icons only: the top row stays out (it would be
         // a second row of the same icons).
-        val placement = com.supernova.launcher.ui.DrawerBarPlacement.fromConfig(
-            SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        )
+        val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
-        val searchRow = drawerSearchRow(prefs, searchTop)
+        val searchRow = drawerSearchRow(prefs, searchTop, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
-        val tabs = drawerTabs(prefs, viewModel, resolved)
-        val tabsBottom = prefs.drawerTabBar == com.supernova.launcher.ui.DrawerTabBar.BOTTOM
+        val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
+        val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
         drawerTabsView = tabs
         drawerTabsBelow = tabsBottom
         val sortBar = drawerSortBar(prefs, resolved)
@@ -1513,6 +1624,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (prefs.drawerScrollStyle == com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET) {
             val column = com.supernova.launcher.ui.AlphabetScrollerView(context).apply {
                 onLeft = left
+                cropped = true
                 val pad = dp(FAST_SCROLL_PAD_DP)
                 setPadding(0, pad, 0, pad)
                 val alphabet = com.supernova.launcher.ui.LabelSections.alphabet()
@@ -1542,22 +1654,58 @@ class SettingsPreviewView @JvmOverloads constructor(
         ).apply { layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge) }
     }
 
-    // The drawer's search row (activity_launcher.xml's drawerSearchRow),
-    // styled as the Drawer search bar page sets it.
-    private fun drawerSearchRow(prefs: LauncherPrefs, top: Boolean): View {
-        val row = FrameLayout(context).apply {
-            val side = dp(DRAWER_ROW_SIDE_DP)
-            if (top) {
-                setPadding(side, dp(DRAWER_ROW_SIDE_DP), side, dp(DRAWER_ROW_GAP_DP))
-            } else {
-                setPadding(side, dp(DRAWER_ROW_GAP_DP), side, dp(DRAWER_ROW_SIDE_DP))
-            }
+    // The drawer's search row (activity_launcher.xml's drawerSearchRow): the
+    // field, styled as the Drawer search bar page sets it, and Nebula's
+    // Search by index button on its side of it.
+    private fun drawerSearchRow(prefs: LauncherPrefs, top: Boolean, text: Int): View {
+        val side = dp(DRAWER_ROW_SIDE_DP)
+        val gap = dp(DRAWER_ROW_GAP_DP)
+        val field = newDrawerField(prefs, Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR))
+        val row = LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(side, if (top) side else gap, side, if (top) gap else side)
+            addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
-        row.addView(
-            newDrawerField(prefs, Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR)),
-            LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP))
-        )
+        addIndexButton(row, com.supernova.launcher.ui.DrawerSearchRow.besideField(prefs), text)
         return row
+    }
+
+    // The tabs' row: the tabs, if any, and the Search by index button on its
+    // side of them; null with neither.
+    private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
+        val side = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
+        if (tabs == null && side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return null
+        val row = com.supernova.launcher.ui.DrawerTabsRow(context)
+        row.centered = prefs.drawerTabAlign == com.supernova.launcher.ui.DrawerTabAlign.CENTER
+        row.addView(tabs ?: FrameLayout(context), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        if (side != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
+            val place = if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1
+            row.addView(
+                indexButton(text, TABS_INDEX_PADDING_DP), place,
+                LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP))
+            )
+        }
+        return row
+    }
+
+    // Into a row of one, before or after it.
+    private fun addIndexButton(row: LinearLayout, side: com.supernova.launcher.ui.DrawerIndexButton, text: Int) {
+        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return
+        row.addView(
+            indexButton(text, INDEX_BUTTON_PADDING_DP),
+            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
+            LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
+        )
+    }
+
+    private fun indexButton(text: Int, paddingDp: Int) = ImageView(context).apply {
+        setImageResource(R.drawable.glyph_index_search)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        val pad = dp(paddingDp)
+        setPadding(pad, pad, pad, pad)
+        imageTintList = android.content.res.ColorStateList.valueOf(
+            androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
+        )
     }
 
     // The group tabs as DrawerController styles them, or none while the bar
@@ -1591,35 +1739,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val selected = entries.indexOfFirst { it.first != null && it.first == prefs.drawerDefaultTab }.coerceAtLeast(0)
         tabs.getTabAt(selected)?.select()
-        return withIndexButton(tabs, prefs.drawerIndexButton, resolved)
-    }
-
-    // Nebula: the tabs in a row with the Search by index button on its side,
-    // as activity_launcher.xml's drawerTabsRow; the tabs alone with it off.
-    private fun withIndexButton(
-        tabs: View,
-        side: com.supernova.launcher.ui.DrawerIndexButton,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
-    ): View {
-        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return tabs
-        val button = ImageView(context).apply {
-            setImageResource(R.drawable.glyph_index_search)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            val pad = dp(INDEX_BUTTON_PADDING_DP)
-            setPadding(pad, pad, pad, pad)
-            imageTintList = android.content.res.ColorStateList.valueOf(
-                androidx.core.graphics.ColorUtils.setAlphaComponent(resolved.text, TAB_TEXT_ALPHA)
-            )
-        }
-        val buttonParams = LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
-        val tabParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) addView(button, buttonParams)
-            addView(tabs, tabParams)
-            if (side == com.supernova.launcher.ui.DrawerIndexButton.END) addView(button, buttonParams)
-        }
+        return tabs
     }
 
     // The bar's colours, alignment and selected-tab mark, as
@@ -1641,12 +1761,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = dp(TAB_BUBBLE_RADIUS_DP).toFloat()
-                setColor(android.graphics.Color.WHITE)
-            }
-            val inset = dp(TAB_BUBBLE_INSET_DP)
-            tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
+            tabs.setSelectedTabIndicator(com.supernova.launcher.ui.TabPill.shape(resources.displayMetrics.density))
             tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
             tabs.setSelectedTabIndicatorColor(
@@ -1696,7 +1811,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabs = drawerTabsView
         val top = if (tabs != null && !drawerTabsBelow) 0 else end
         val bottom = if (tabs != null && drawerTabsBelow) 0 else end
-        drawerItems?.setPadding(side, top, side, bottom + dp(DRAWER_ROW_GAP_DP))
+        // Beside the letter column, as in the drawer.
+        val letters = dp(com.supernova.launcher.ui.AlphabetLook.roomDp(prefs))
+        val left = prefs.drawerScrollSide == com.supernova.launcher.ui.DrawerScrollSide.LEFT
+        drawerItems?.setPadding(
+            side + if (left) letters else 0, top, side + if (left) 0 else letters, bottom + dp(DRAWER_ROW_GAP_DP)
+        )
         (tabs?.layoutParams as? MarginLayoutParams)?.let { lp ->
             lp.topMargin = if (drawerTabsBelow) 0 else end
             lp.bottomMargin = if (drawerTabsBelow) end else 0
@@ -1964,14 +2084,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
         const val TAB_TEXT_ALPHA = 0xB3
-        const val TAB_BUBBLE_RADIUS_DP = 100
-        const val TAB_BUBBLE_INSET_DP = 6
         const val TAB_BUBBLE_ALPHA = 0x3D
         const val DRAWER_SORT_BUTTON_DP = 48
 
-        // The Search by index button beside the tabs (style DrawerIndexButton).
+        // The Search by index button beside the search bar, and beside the
+        // tabs (styles DrawerIndexButton and DrawerIndexButton.Tabs).
         const val INDEX_BUTTON_DP = 48
         const val INDEX_BUTTON_PADDING_DP = 14
+        const val TABS_INDEX_WIDTH_DP = 44
+        const val TABS_INDEX_PADDING_DP = 12
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
         const val FAST_SCROLL_PAD_DP = 12
@@ -2001,6 +2122,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // The Home strip's height and the range of
         // desktop columns it mirrors, one icon per column.
         const val HOME_HEIGHT_DP = 144
+        const val INK_SP = 16f
+        const val INK_PAD_DP = 16
         const val DOCK_WALLPAPER_ABOVE_DP = 12
         const val OPAQUE = 255
         const val MAX_PILL_RADIUS_DP = com.supernova.launcher.ui.DesktopSearchBarConfig.MAX_RADIUS

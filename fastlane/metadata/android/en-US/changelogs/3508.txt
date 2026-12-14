@@ -1,4 +1,1 @@
-Settings in Material You or any color.
-
-- Settings colors under Theme: Nebula's own, Material You, or tones from any color you pick
-- The Settings style and Settings colors sheets show a Settings window as it would look, in light or dark with a tap
+- Settings in Material You or your own colors

@@ -26,9 +26,23 @@ class ResolvedSurface(
     val styledAlpha: Float? = null
 )
 
-class ResolvedStyles(private val surfaces: Map<SurfaceId, ResolvedSurface>) {
+class ResolvedStyles(
+    private val surfaces: Map<SurfaceId, ResolvedSurface>,
+    // Nebula: the widgets' colours while Material You is on, else null.
+    val widget: MaterialSurfaces.WidgetColors? = null,
+    private val indexField: ResolvedSurface = surfaces.getValue(SurfaceId.DRAWER_SEARCH_BAR)
+) {
     fun of(id: SurfaceId): ResolvedSurface = surfaces.getValue(id)
+
+    // Nebula: the drawer's search field on what it stands on, the drawer or
+    // Search by index (INDEX): unstyled, it is a tint of that one's text.
+    fun fieldOn(id: SurfaceId): ResolvedSurface =
+        if (id == SurfaceId.INDEX) indexField else of(SurfaceId.DRAWER_SEARCH_BAR)
 }
+
+// The drawer's opacity as drawn: its style's, or its page's.
+private fun drawerAlpha(styles: Map<SurfaceId, SurfaceStyle>, prefs: LauncherPrefs): Float =
+    styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
 
 // Memoized (config, palette, night) -> ints resolution. Everything renders
 // from plain ints through the existing guarded chrome paths, so resolution
@@ -48,8 +62,7 @@ object Styles {
         val source: String,
         val seed: String,
         val night: Boolean,
-        val ownNight: Boolean,
-        // Nebula: Settings colors and Custom's colour (SettingsColors).
+        // Nebula: Settings colors (SettingsColors).
         val settingsColors: String,
         val accent: String,
         val drawerBgColor: String,
@@ -64,7 +77,18 @@ object Styles {
         // the new one is in place, and what was resolved then from the old
         // one outlived it.
         val systemColors: List<Int>
-    )
+    ) {
+        companion object {
+            fun of(context: Context, prefs: LauncherPrefs, night: Boolean) =
+                Key(
+                    prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
+                    prefs.settingsColors.name,
+                    AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
+                    prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
+                    SystemColors.sample(context)
+                )
+        }
+    }
 
     private var cachedKey: Key? = null
     private var cachedStyles: ResolvedStyles? = null
@@ -72,6 +96,7 @@ object Styles {
     private var cachedPalette: TonalPalette? = null
 
     const val DOCK_BASE_RGB = 0x1A2230
+    private const val DOCK_BASE = (0xFF shl 24) or DOCK_BASE_RGB
     private const val DRAWER_FIELD_ALPHA = 0x24
     // Below this opacity (above 70% transparency) the drawer's labels and
     // text default to the wallpaper's light ones.
@@ -110,25 +135,16 @@ object Styles {
     private const val MAX_ALPHA = 255f
 
     @Synchronized
-    fun resolve(settingsContext: Context, prefs: LauncherPrefs): ResolvedStyles {
-        // Nebula: the launcher's surfaces in its mode, Settings' in its own
-        // (SettingsScheme); the same context unless Settings has its own.
-        val context = SettingsScheme.launcherContext(settingsContext, prefs)
-        val night = SettingsScheme.isNight(context)
-        val key = Key(
-            prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
-            SettingsScheme.isNight(settingsContext), prefs.settingsColors.name + prefs.settingsColorsSeed,
-            AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
-            prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
-            SystemColors.sample(context)
-        )
+    fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
+        val night = ThemedColors.isNight(context)
+        val key = Key.of(context, prefs, night)
         cachedStyles?.let { if (key == cachedKey) return it }
 
         val palette = paletteFor(context, prefs, key)
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
         val config = StyleConfig.decode(prefs.styleConfig)
-        val styles = withThemedBars(SurfaceId.entries.associateWith(config::effective), prefs, night)
+        val styles = withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night)
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -167,9 +183,7 @@ object Styles {
                 // an older Style tab stored for another surface goes unread.
                 // It is the folder's shape, not its theme: kept in its own
                 // style whether that or the general one colours it.
-                cornerRadiiDp = config.styleFor(id).cornerRadii?.takeIf { id == SurfaceId.FOLDER }?.let { radii ->
-                    FloatArray(4) { radii.getOrElse(it) { 0f } }
-                },
+                cornerRadiiDp = folderRadii(config).takeIf { id == SurfaceId.FOLDER },
                 textPicked = styledText != null,
                 outline = SurfaceBorder.outline(id, style, text),
                 styledAlpha = style.alpha
@@ -186,27 +200,46 @@ object Styles {
         val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, themeSurface)
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
-        val drawer = resolved(
-            SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity,
-            textFor = { base, alpha -> drawerText(base, alpha, onWallpaper) }
+        val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
+        val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, textFor = readable)
+
+        // Nebula: the drawer's, but for what its own style sets.
+        val index = if (config.isOwn(SurfaceId.INDEX)) {
+            resolved(
+                SurfaceId.INDEX, drawer.surface, drawer.text, drawerAlpha(styles, prefs), drawer.accent,
+                plateText(styles.getValue(SurfaceId.INDEX), onWallpaper)
+            )
+        } else {
+            drawer
+        }
+
+        // Unstyled, the drawer's field is a tint of the text around it.
+        fun field(on: ResolvedSurface) = resolved(
+            SurfaceId.DRAWER_SEARCH_BAR, (DRAWER_FIELD_ALPHA shl 24) or (on.text and 0x00FFFFFF),
+            on.text, null, on.accent
         )
 
         val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null)
-        val cardsText = cardText(styles.getValue(SurfaceId.CARDS), onWallpaper)
-        val cards = resolved(SurfaceId.CARDS, popup.surface, popup.text, null, popup.accent, cardsText)
+        // Nebula: cards and buttons, their text readable on whatever they take.
+        fun plate(id: SurfaceId, surface: Int, text: Int, tint: Int) =
+            resolved(id, surface, text, null, tint, plateText(styles.getValue(id), onWallpaper))
+        val cards = plate(SurfaceId.CARDS, popup.surface, popup.text, popup.accent)
 
         val resolvedStyles = ResolvedStyles(
             mapOf(
                 SurfaceId.DRAWER to drawer,
-                // Unstyled, the drawer's field is a tint of the drawer's text.
-                SurfaceId.DRAWER_SEARCH_BAR to resolved(
-                    SurfaceId.DRAWER_SEARCH_BAR,
-                    (DRAWER_FIELD_ALPHA shl 24) or (drawer.text and 0x00FFFFFF),
-                    drawer.text, null, drawer.accent
+                SurfaceId.INDEX to index,
+                // Nebula: a menu's plate, as Windows and menus are coloured.
+                SurfaceId.INDEX_TILE to plate(SurfaceId.INDEX_TILE, themeSurface, themeText, accent),
+                SurfaceId.LETTERS to plate(SurfaceId.LETTERS, themeSurface, themeText, accent),
+                SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
+                // As the dock, until a style says otherwise.
+                SurfaceId.LIST_PANEL to resolved(
+                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity,
+                    textFor = readable
                 ),
-                SurfaceId.DOCK to resolved(
-                    SurfaceId.DOCK, (0xFF shl 24) or DOCK_BASE_RGB, onWallpaper, prefs.dockBgOpacity
-                ),
+                SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
+                SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
@@ -215,13 +248,13 @@ object Styles {
                 ),
                 // Nebula: the Settings colors' own page and text, worked out
                 // here so a context without their override agrees.
-                SurfaceId.SETTINGS to SettingsColors.scheme(settingsContext, prefs).let { own ->
+                SurfaceId.SETTINGS to SettingsColors.scheme(context, prefs).let { own ->
                     resolved(SurfaceId.SETTINGS, own.page, own.ink, null)
                 },
-                SurfaceId.HOME to resolved(
-                    SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null
-                )
-            )
+                SurfaceId.HOME to resolved(SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null)
+            ),
+            widget = MaterialSurfaces.widgetFor(config, palette, night),
+            indexField = field(index)
         )
         cachedKey = key
         cachedStyles = resolvedStyles
@@ -247,10 +280,11 @@ object Styles {
             }
     }
 
-    // Cards wear the popup's colours until styled themselves. Once their
-    // color or opacity is set, the text follows the plate (dark on a light
-    // one), and the wallpaper's once the plate barely covers it.
-    private fun cardText(style: SurfaceStyle, onWallpaper: Int): ((Int, Float) -> Int)? =
+    // Cards wear the popup's colours until styled themselves, and Search by
+    // index the drawer's. Once their color or opacity is set, the text
+    // follows the plate (dark on a light one), and the wallpaper's once the
+    // plate barely covers it.
+    private fun plateText(style: SurfaceStyle, onWallpaper: Int): ((Int, Float) -> Int)? =
         if (style.surface.isDefault && style.alpha == null) {
             null
         } else {
@@ -294,3 +328,11 @@ object Styles {
         return palette
     }
 }
+
+// Nebula: the folder window's own corners, in the order the drawable takes.
+private fun folderRadii(config: StyleConfig): FloatArray? =
+    config.styleFor(SurfaceId.FOLDER).cornerRadii?.let { radii ->
+        FloatArray(FOLDER_CORNERS) { radii.getOrElse(it) { 0f } }
+    }
+
+private const val FOLDER_CORNERS = 4

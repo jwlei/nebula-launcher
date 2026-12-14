@@ -65,6 +65,20 @@ class RowResetTest {
         assertEquals(before, store.value)
     }
 
+    // As a surface's own rows, whose default is the theme's.
+    @Test
+    fun aRowWithADefaultOfItsOwnGoesBackToThat() = runTest {
+        val row = slider()
+        val plain = requireNotNull(row.reset)
+        row.resettable(RowReset(plain.differs, { _, fresh -> fresh.copy(dockCount = 6) }, plain.apply))
+        store.value = LauncherPrefs().copy(dockCount = 6)
+        assertEquals(emptyList(), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
+
+        store.value = LauncherPrefs().copy(dockCount = 8)
+        assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
+        assertEquals(6, store.value.dockCount)
+    }
+
     @Test
     fun eachWriteStartsFromTheLastOnesResult() = runTest {
         // Two rows editing one stored value from the prefs as they are, as

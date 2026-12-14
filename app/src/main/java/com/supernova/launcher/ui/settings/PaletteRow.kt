@@ -1,0 +1,51 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.MaterialSurfaces
+import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.StyleConfig
+
+// Nebula: the Theme page's Color palette, the one choice of what colours the
+// launcher: Default, Nebula's own colours (null), or the tones of the phone's palette
+// (System), the wallpaper's or a picked colour on every surface
+// (MaterialSurfaces). With Default, the palette stored last stays what
+// themed icons and the colour picker's tones are drawn from.
+object PaletteRow {
+
+    val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
+
+    fun row(context: Context, viewModel: LauncherViewModel, onClick: () -> Unit): SettingItem = SettingItem.Row(
+        R.string.color_palette,
+        subtitle = { context.getString(label(current(it))) },
+        onClick = onClick,
+        look = SettingItem.RowLook(R.drawable.ic_tab_style)
+    ).resettable(
+        RowReset({ a, b -> current(a) != current(b) }) { target ->
+            viewModel.setAll(writes(viewModel.state.value.prefs, current(target)))
+        }
+    ).searchableBy(R.string.material_surfaces)
+
+    fun current(prefs: LauncherPrefs): PaletteSourceMode? = prefs.paletteSource.takeIf { MaterialSurfaces.on(prefs) }
+
+    @StringRes
+    fun label(choice: PaletteSourceMode?): Int = when (choice) {
+        null -> R.string.option_default
+        PaletteSourceMode.SYSTEM -> R.string.palette_system
+        PaletteSourceMode.WALLPAPER -> R.string.palette_wallpaper
+        PaletteSourceMode.CUSTOM -> R.string.palette_one_color
+    }
+
+    fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
+        val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
+        return listOfNotNull(
+            PrefWrite(Pref.styleConfig, styles.encode()),
+            choice?.let { PrefWrite(Pref.paletteSource, it) }
+        )
+    }
+}

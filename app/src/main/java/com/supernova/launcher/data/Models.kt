@@ -79,6 +79,8 @@ data class LauncherItem(
     // Widgets only, per-widget padding: this widget's inset in dp
     // inside its cells. Null follows the Widget padding setting.
     val widgetPadding: Int? = null,
+    // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
+    val stacked: List<StackedWidget> = emptyList(),
     // Widgets only: cellX/cellY/spanX/spanY count half cells, for a widget
     // placed or sized with subgrid positioning on. WorkspaceGeometry.itemRect
     // reads it; nothing else should use those four fields raw.
@@ -161,7 +163,19 @@ data class LauncherModel(
     val feedCards: List<com.supernova.launcher.feed.FeedCard> = emptyList(),
     // The feed's card order, built-in cards included (feed/FeedOrder.kt);
     // empty = the order it always had. Default-supplied, so no migration.
-    val feedOrder: List<String> = emptyList()
+    val feedOrder: List<String> = emptyList(),
+    // Nebula: the launcher mode the items and pages above are for (modes/
+    // LauncherModes), "" for the grid, and the other modes' by name.
+    val mode: String = "",
+    val layouts: Map<String, HomeLayout> = emptyMap()
+)
+
+// Nebula: one mode's home screen while another shows.
+@Serializable
+data class HomeLayout(
+    val items: List<LauncherItem> = emptyList(),
+    val pageCount: Int = 1,
+    val defaultPage: Int = 0
 )
 
 @Serializable
@@ -273,9 +287,9 @@ data class LauncherPrefs(
     // in their row (DrawerTabAlign names).
     val drawerTabContent: DrawerTabContent = DrawerTabContent.LABEL,
     val drawerTabAlign: DrawerTabAlign = DrawerTabAlign.START,
-    // Nebula: the side of the drawer's search row the Search by index
-    // button sits on (DrawerIndexButton names), and what the row holds
-    // (DrawerSearchShow names).
+    // Nebula: the side of the drawer's tab bar the Search by index button
+    // sits on (DrawerIndexButton names), and which of it and the search
+    // field there are (DrawerSearchShow names).
     val drawerIndexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     val drawerSearchShow: com.supernova.launcher.ui.DrawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BAR,
     // Nebula: Search by index's letter tiles (IndexSearchPanel): their style
@@ -486,13 +500,9 @@ data class LauncherPrefs(
     // Badge folder icons with the summed unread count of their members.
     val folderBadges: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    // Nebula: Settings light or dark (SettingsScheme); as the launcher by default.
-    val settingsScheme: com.supernova.launcher.ui.theme.SettingsScheme =
-        com.supernova.launcher.ui.theme.SettingsScheme.LAUNCHER,
-    // Nebula: Settings' colours, Nebula's own by default, and Custom's colour.
+    // Nebula: Settings' colours, Nebula's own by default.
     val settingsColors: com.supernova.launcher.ui.theme.SettingsColors =
         com.supernova.launcher.ui.theme.SettingsColors.DEFAULT,
-    val settingsColorsSeed: String = "",
     // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
     // past midnight (defaults: 19:00-07:00).
     val themeScheduleStart: Int = 1140,
@@ -508,6 +518,9 @@ data class LauncherPrefs(
     val paletteSource: PaletteSourceMode = PaletteSourceMode.SYSTEM,
     val paletteSeed: String = "",
     val styleConfig: String = "",
+    // Nebula: which home screen shows, and the A-Z list's settings, as one
+    // JSON (modes/HomeScreens): the fields here are at the JVM's limit.
+    val homeScreens: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
     val showScrims: Boolean = false,
@@ -538,6 +551,9 @@ data class LauncherPrefs(
     // Extra padding inside the dock bar, in dp per axis.
     val dockPaddingH: Int = 0,
     val dockPaddingV: Int = 0,
+    // Nebula: off, search finds only what is on the phone: no web engine,
+    // no "Search with" row, and Enter never leaves for the web.
+    val searchWeb: Boolean = true,
     // Global search: web engine (WebProvider name) and per-provider toggles.
     val searchWebProvider: WebProvider = WebProvider.GOOGLE,
     // The search URL for the Custom engine, %s where the query goes.

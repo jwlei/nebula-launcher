@@ -5,6 +5,11 @@ import android.content.res.Resources
 import android.util.AtomicFile
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.PieceRoom
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.util.UUID
@@ -130,7 +135,9 @@ class LauncherRepository(private val context: Context) {
     // checked and placed under the lock: every open screen's view model
     // hears the same install, and only the first to get here adds it.
     suspend fun autoAddApp(app: LaunchableApp, cols: Int, rows: Int) {
-        mutateFitted(cols, rows) { current -> AutoAdd.place(current, app, id(), cols, rows) }
+        mutateFitted(cols, rows) { current ->
+            LauncherModes.onGrid(current) { AutoAdd.place(it, app, id(), cols, rows) }
+        }
     }
 
     suspend fun addShortcutToWorkspace(
@@ -427,6 +434,10 @@ class LauncherRepository(private val context: Context) {
             FolderChecklist.applied(current, folderId, added.map { app -> app to id() }, removedIds)
         }
     }
+
+    // Nebula: a folder in an icon's place, with it and these apps (NewFolders).
+    suspend fun addFolderAround(itemId: String, name: String, others: List<LaunchableApp>) =
+        mutate { NewFolders.around(it, itemId, id() to name, others.map { app -> app to id() }) }
 
     suspend fun renameFolder(folderId: String, name: String) {
         mutate { current ->
@@ -746,6 +757,23 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula: the home screen of another launcher mode (LauncherModes).
+    suspend fun showMode(mode: LauncherMode, room: PieceRoom) {
+        mutate { current -> LauncherModes.switched(current, mode, room) }
+    }
+
+    suspend fun restorePieces(room: PieceRoom) {
+        mutate { current -> LauncherModes.withPieces(current, room) }
+    }
+
+    suspend fun fillListDock() {
+        mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
+    }
+
+    suspend fun setLettersSide(left: Boolean, cols: Int) {
+        mutate { current -> LauncherModes.withLettersOn(current, left, cols) }
+    }
+
     suspend fun setDefaultPage(page: Int) {
         mutate { current -> current.copy(defaultPage = page.coerceIn(0, current.pageCount - 1)) }
     }
@@ -758,7 +786,11 @@ class LauncherRepository(private val context: Context) {
     }
 
     suspend fun removeItemsForPackage(packageName: String, userSerial: Long) {
-        mutate { current -> PackageRemoval.applied(current, packageName, userSerial, ownUserSerial) }
+        mutate { current ->
+            LauncherModes.onEvery(current) {
+                PackageRemoval.applied(it, packageName, userSerial, ownUserSerial)
+            }
+        }
     }
 
     suspend fun setAppOverride(key: String, transform: (AppOverride) -> AppOverride) {
@@ -893,22 +925,18 @@ class LauncherRepository(private val context: Context) {
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
     ): Boolean {
         if (!modelReadable()) return false
-        mutate { current -> RestoredWidgets.withRemappedIds(current, oldToNew, widgetBound) }
+        mutate { current ->
+            LauncherModes.onEvery(current) { RestoredWidgets.withRemappedIds(it, oldToNew, widgetBound) }
+        }
         return true
     }
 
     // Sets a bound widget as a card's featured content. The old host id (if
     // any) is freed by the caller before this runs.
-    // A widget restored without a live id has one again.
-    suspend fun setWidgetId(itemId: String, appWidgetId: Int) {
-        mutate { current ->
-            current.copy(
-                items = current.items.map {
-                    if (it.id == itemId && it.itemType == ItemType.WIDGET) it.copy(appWidgetId = appWidgetId) else it
-                }
-            )
-        }
-    }
+    // Nebula: a widget item's widgets, one or a stack: one added, taken out,
+    // or, restored without a live id, bound again.
+    suspend fun editStack(itemId: String, edit: (List<StackedWidget>) -> List<StackedWidget>) =
+        mutate { WidgetStacks.edited(it, itemId, edit) }
 
     // A widget bound to a card. Add card's Widget saves nothing until the
     // widget is bound, so a card that doesn't exist yet is made here, at the
@@ -1039,8 +1067,8 @@ class LauncherRepository(private val context: Context) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
         val current = if (payload.version < BlurTenths.BACKUP_VERSION) {
-            // From before blur in tenths, and before the index button moved
-            // into the search row (IndexButtonMove).
+            // From before blur in tenths, and before the index button's
+            // switch was drawerSearchShow (IndexButtonMove).
             val prefs = BlurTenths.fromPercent(payload.prefs).let {
                 if (it.drawerIndexButton != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
                     it.copy(drawerSearchShow = com.supernova.launcher.ui.DrawerSearchShow.BOTH)
@@ -1082,10 +1110,12 @@ class LauncherRepository(private val context: Context) {
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
-            model = modelFlow.first().copy(
+            model = LauncherModes.switched(
+                modelFlow.first(), LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
+            ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),
-            prefs = converted.prefs
+            prefs = HomeScreens.withMode(converted.prefs, LauncherMode.GRID)
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
         return restored.copy(
@@ -1103,23 +1133,25 @@ class LauncherRepository(private val context: Context) {
         val migrated = ModelMigrations.migrate(payload.model)
 
         // Apps that vanished since the backup would render as dead icons.
-        val missing = migrated.items.filter { item ->
+        val missing = LauncherModes.itemsOf(migrated).filter { item ->
             (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) &&
                 item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
         }.map { it.id }.toSet()
 
-        val kept = migrated.items.filterNot { it.id in missing }
         // A folder left empty goes, and one that held only that folder too.
         // Another launcher's folder of only folders or widgets arrives empty.
-        val validated = RestoredWidgets.withStaleCleared(
-            migrated.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
-            widgetBound
-        )
+        val validated = LauncherModes.onEvery(migrated) { layout ->
+            val kept = layout.items.filterNot { it.id in missing }
+            RestoredWidgets.withStaleCleared(
+                layout.copy(items = NestedFolders.withEmptyFoldersRemoved(kept)),
+                widgetBound
+            )
+        }
         val restoredPrefs = if (widgetBound(payload.prefs.searchBarWidgetId, payload.prefs.searchBarWidgetProvider)) {
             payload.prefs
         } else {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
-        }
+        }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
 
         if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
 
@@ -1140,7 +1172,7 @@ class LauncherRepository(private val context: Context) {
                 prefs.remove(StoreKeys.retiredFolderSortAz)
             }
         }
-        ShortcutPins.repin(context, model.items)
+        ShortcutPins.repin(context, LauncherModes.itemsOf(model))
     }
 
     // The fresh-install layout (see DefaultLayoutBuilder), written only into a

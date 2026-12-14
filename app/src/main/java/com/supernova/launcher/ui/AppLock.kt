@@ -14,9 +14,9 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 
-// Nebula: locked apps (pref lockedApps), a section of their own apart from
-// the hidden ones. They stay out of the drawer, search, folders and the
-// pickers like hidden apps, and only show in the Locked apps card
+// Nebula: locked apps (pref lockedApps), which the user knows as Private
+// apps: a section of their own apart from the hidden ones. They stay out of the drawer, search, folders and the
+// pickers like hidden apps, and only show in the Private apps card
 // (LockedAppsCard) once the phone's own lock (a fingerprint, face, PIN,
 // pattern or password) is passed. An unlock holds for a short while, so the
 // card's app opens without a second prompt, and ends when the home screen

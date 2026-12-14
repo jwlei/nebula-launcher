@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A Row in its card: an optional icon tile, the title, the current value
+<!-- A Row in its card: an optional icon, the title, the current value
      on the right, and a chevron centred in the 48dp control slot that ends
      4dp in from the card. On a tiled page (root and Style) a row with no
-     icon starts its text where the tiled rows' text starts (72dp), as an
+     icon starts its text where the other rows' text starts (64dp), as an
      option of the row above; on a section page every row starts 16dp in. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -16,21 +16,14 @@
     android:paddingStart="@dimen/space_md"
     android:paddingEnd="@dimen/space_xs">
 
-    <FrameLayout
-        android:id="@+id/groupRowTile"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
-        android:layout_marginEnd="@dimen/space_md"
-        android:background="@drawable/bg_settings_tile">
-
-        <ImageView
-            android:id="@+id/groupRowIcon"
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:layout_gravity="center"
-            android:importantForAccessibility="no"
-            app:tint="?attr/colorAccent" />
-    </FrameLayout>
+    <ImageView
+        android:id="@+id/groupRowIcon"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="@dimen/space_xs"
+        android:layout_marginEnd="20dp"
+        android:importantForAccessibility="no"
+        app:tint="?attr/colorAccent" />
 
     <LinearLayout
         android:layout_width="0dp"
@@ -91,12 +84,6 @@
     <!-- Nebula: a row with rows nested under it (Border's sides and
          colour) folds them away: the row's tap stays its own, this one
          opens or closes them. -->
-    <View
-        android:id="@+id/groupRowDivider"
-        android:layout_width="1dp"
-        android:layout_height="32dp"
-        android:background="@color/settingsPageDivider"
-        android:visibility="gone" />
     <ImageView
         android:id="@+id/groupRowFold"
         android:layout_width="48dp"

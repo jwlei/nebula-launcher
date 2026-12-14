@@ -41,7 +41,11 @@ enum class PopupExtraRow {
     SAVE_APK,
 
     // The drawer menu's tick list of drawer tabs and folders (#533).
-    DRAWER_GROUPS;
+    DRAWER_GROUPS,
+
+    // Nebula: the app's own shortcuts, and Make private (LaterPopupRows).
+    SHORTCUTS,
+    LOCK;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -58,29 +62,32 @@ object PopupRows {
 
     // HIDE only makes sense in the drawer (the workspace has Remove).
     val homeChoices = listOf(
-        PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
+        PopupExtraRow.SHORTCUTS, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
         PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK
     )
     // UNINSTALL is drawer-only too: the workspace menu removes the item, it
     // never uninstalls the app.
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL) + homeChoices + PopupExtraRow.DRAWER_GROUPS
+    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK, PopupExtraRow.UNINSTALL) +
+        homeChoices + PopupExtraRow.DRAWER_GROUPS
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
-    // the workspace menu had no extras.
-    val homeDefaults: Set<PopupExtraRow> = emptySet()
+    // the workspace menu had no extras but the app's shortcuts.
+    val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS)
     // Uninstall was an unconditional row before it became configurable, so it
     // has to be in the defaults for the menu to look unchanged.
-    val drawerDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL)
+    val drawerDefaults: Set<PopupExtraRow> =
+        setOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK)
 
-    fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> = when {
-        stored.isEmpty() -> defaults
-        stored.equals(NONE_TOKEN, ignoreCase = true) -> emptySet()
-        else -> stored.split(',').mapNotNull(PopupExtraRow::fromName).toSet()
+    fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> {
+        if (stored.isEmpty()) return defaults
+        val tokens = stored.split(',').map { it.trim().uppercase() }
+        return LaterPopupRows.read(tokens, tokens.mapNotNull(PopupExtraRow::fromName).toSet())
     }
 
-    fun encode(rows: Set<PopupExtraRow>): String =
-        if (rows.isEmpty()) NONE_TOKEN
-        else PopupExtraRow.entries.filter { it in rows }.joinToString(",") { it.name }
+    fun encode(rows: Set<PopupExtraRow>): String {
+        val named = PopupExtraRow.entries.filter { it in rows }.map { it.name }.ifEmpty { listOf(NONE_TOKEN) }
+        return (named + LaterPopupRows.offTokens(rows)).joinToString(",")
+    }
 }
 
 // The launcher's own item context menu: a PopupWindow styled by the resolved
@@ -142,7 +149,7 @@ class SupernovaPopupMenu(
     var previewBlurs: ((com.supernova.launcher.ui.backdrop.BackdropDrawable) -> Unit)? = null
         set(value) {
             field = value
-            if (value != null && style != PopupMenuStyle.PILLS) blurBehind(scroller)
+            if (value != null) bubble?.let(::blurBehind)
         }
 
     private val surfaceColor = surface.surface
@@ -165,36 +172,18 @@ class SupernovaPopupMenu(
             PopupMenuStyle.PILLS -> setPadding(0, context.dp(2), 0, context.dp(2))
             PopupMenuStyle.BLOCK, PopupMenuStyle.ANDROID12 -> {
                 setPadding(0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8), 0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8))
-                background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                    surface.surface,
-                    null,
-                    context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
-                )
-                clipToOutline = true
-                blurBehind(this)
-                com.supernova.launcher.ui.theme.SurfaceBorder.apply(background, outline, density)
             }
         }
     }
 
     // Menus stay short (<= ~12 rows) but notifications + shortcuts can push a
     // small screen past its height; the scroll container caps it.
-    // BLOCK and ANDROID12 are one slab, so the lift belongs on the scroller
-    // and the shadow follows the slab's rounded outline. PILLS has no slab -
+    // BLOCK and ANDROID12 are one slab, so the lift belongs on the slab
+    // (bubble) and the shadow follows its rounded outline. PILLS has no slab -
     // each row is its own floating pill - so those rows carry their own lift
     // instead, and a shadow here would draw a rectangle behind the gaps.
     private val scroller = ScrollView(context).apply {
         isVerticalScrollBarEnabled = false
-        if (style != PopupMenuStyle.PILLS) {
-            // Taken off content first: clearing a view's background clears
-            // the drawable's callback, and the blur (BackdropDrawable) finds
-            // the view it draws on through it, so it must end on this one.
-            val slab = content.background
-            content.background = null
-            background = slab
-            clipToOutline = true
-            elevation = ELEVATION_DP * density
-        }
         addView(
             content,
             LinearLayout.LayoutParams(
@@ -202,6 +191,12 @@ class SupernovaPopupMenu(
                 LinearLayout.LayoutParams.WRAP_CONTENT
             )
         )
+    }
+
+    // Nebula: the slab round the rows, with its arrow to the menu's anchor.
+    private val bubble: MenuBubble? = if (style == PopupMenuStyle.PILLS) null else {
+        val corner = context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
+        MenuBubble(scroller, surface, corner).apply { elevation = ELEVATION_DP * this@SupernovaPopupMenu.density }
     }
 
     // A transparent gutter for the shadow to fall into. The popup window is
@@ -213,7 +208,7 @@ class SupernovaPopupMenu(
         clipChildren = false
         setPadding(context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP), context.dp(SHADOW_PAD_DP))
         addView(
-            scroller,
+            bubble ?: scroller,
             android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT
@@ -605,6 +600,7 @@ class SupernovaPopupMenu(
         val window = anchor.rootView
         val pad = context.dp(SHADOW_PAD_DP)
         val root = popup.contentView
+        val arrow = bubble?.makeRoom() ?: 0
         root.measure(
             View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(window.height, View.MeasureSpec.AT_MOST)
@@ -612,7 +608,7 @@ class SupernovaPopupMenu(
         // The measurement includes the shadow gutter; the menu people see is
         // what sits inside it.
         val cardWidth = root.measuredWidth - pad * 2
-        val cardHeight = root.measuredHeight - pad * 2
+        val measuredHeight = root.measuredHeight - pad * 2
 
         val location = IntArray(2)
         anchor.getLocationInWindow(location)
@@ -621,13 +617,13 @@ class SupernovaPopupMenu(
         // the menu, and the offsets handed to the window are the menu's minus
         // the gutter. The gutter is allowed off-screen (isClippingEnabled),
         // which is what lets the menu land exactly where it was asked to.
-        popup.width = cardWidth + pad * 2
-        popup.height = cardHeight + pad * 2
-
         val edge = context.dp(8)
         val originX = touchX ?: (location[0] + anchor.width / 2f)
-        val cardLeft = (touchX?.toInt() ?: location[0])
-            .coerceIn(edge, maxOf(edge, window.width - cardWidth - edge))
+        val room = edge..maxOf(edge, window.width - cardWidth - edge)
+        // Nebula: moved over as far as the arrow needs to reach its target.
+        val target = MenuArrow.target(location[0], anchor.width, cardWidth, touchX)
+        val inset = bubble?.inset
+        val cardLeft = MenuArrow.left(touchX?.toInt() ?: location[0], target, inset, room)
         val gap = context.dp(2)
         // The window runs under the navigation bar, whose buttons draw over
         // anything there: a menu reaching into it (one off the drawer's
@@ -635,7 +631,14 @@ class SupernovaPopupMenu(
         val navBar = androidx.core.view.ViewCompat.getRootWindowInsets(anchor)
             ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
         val spaceBelow = window.height - navBar - (location[1] + anchor.height)
-        val above = spaceBelow < cardHeight + gap
+        val above = spaceBelow < measuredHeight + gap
+        // Too tall for either side, it lies over the anchor: no arrow.
+        val covers = above && location[1] - measuredHeight - gap < edge
+        val tip = inset?.takeUnless { covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
+        val cardHeight = if (tip != null) measuredHeight else measuredHeight - arrow
+        bubble?.point(up = !above, tip)
+        popup.width = cardWidth + pad * 2
+        popup.height = cardHeight + pad * 2
         val cardTop = (if (above) location[1] - cardHeight - gap else location[1] + anchor.height + gap)
             .coerceAtLeast(edge)
         // The application window's token, never the anchor's own: a folder
@@ -644,10 +647,13 @@ class SupernovaPopupMenu(
         // long-press). The card fills the window, so its coordinates are the
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
-        // Out of the touch, or the anchor's middle, along the edge it faces.
+        // Nebula: before the menu is up, so the picture is without it.
+        com.supernova.launcher.ui.backdrop.BehindMenu.blurInto(slabs(), anchor, context as? android.app.Activity)
+        // Out of the arrow, or else the touch or the anchor's middle, along
+        // the edge it faces.
         MenuMotion.show(
             popup,
-            pivotX = pad + (originX - cardLeft).coerceIn(0f, cardWidth.toFloat()),
+            pivotX = pad + (tip ?: (originX - cardLeft).coerceIn(0f, cardWidth.toFloat())),
             pivotY = pad + if (above) cardHeight.toFloat() else 0f,
             speed = speed
         ) {
@@ -656,6 +662,11 @@ class SupernovaPopupMenu(
         placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
         return this
     }
+
+    // Nebula: what the menu draws its blur with: the one slab, or each pill.
+    private fun slabs(): List<com.supernova.launcher.ui.backdrop.BackdropDrawable> =
+        (bubble?.let { sequenceOf<View>(it) } ?: content.children)
+            .mapNotNull { it.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable }.toList()
 
     fun dismiss() = popup.dismiss()
 

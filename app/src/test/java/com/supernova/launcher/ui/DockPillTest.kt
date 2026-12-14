@@ -24,6 +24,19 @@ class DockPillTest {
     }
 
     @Test
+    fun aPillTakesARadiusOfItsOwnAndLeavesTheOther() {
+        val pill = LauncherPrefs(dockBgPill = true, dockBgRadius = 14)
+        assertEquals(DockPill.FULL_DP, DockPill.ownRadiusDp(pill))
+
+        val set = DockPill.withRadius(pill, 30)
+        assertEquals(30, DockPill.radiusDp(set))
+        assertEquals(14, DockPill.radiusDp(set.copy(dockBgPill = false)))
+
+        // The bar's end is fully round again, with nothing kept.
+        assertEquals(pill, DockPill.withRadius(set, DockPill.FULL_DP))
+    }
+
+    @Test
     fun thePillOutreachesAnyRadiusSetting() {
         val pill = DockPill.radiusDp(LauncherPrefs(dockBgPill = true, dockBgRadius = 24))
         assertTrue(pill > 24)

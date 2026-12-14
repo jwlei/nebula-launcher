@@ -1,18 +1,15 @@
 package com.supernova.launcher.ui.settings
 
-import android.graphics.Color
-import android.graphics.Outline
 import android.view.View
-import android.view.ViewGroup
-import android.view.ViewOutlineProvider
-import android.widget.FrameLayout
-import android.widget.LinearLayout
+import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerSearchShow
+import com.supernova.launcher.ui.IndexTileStyle
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.backdrop.BackdropDrawable
-import com.supernova.launcher.ui.backdrop.BackdropStrength
-import com.supernova.launcher.ui.dp
-import com.supernova.launcher.ui.settings.preview.SettingsPreviewView
+import com.supernova.launcher.ui.place
+import com.supernova.launcher.ui.withShown
+import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: a colour sheet's view of the surface on its page's preview, in
@@ -23,37 +20,24 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // edit: a new style rebuilds it, once a frame however fast a drag sends
 // them; the rest (opacity, blur) only re-tints it.
 class SheetPreview private constructor(
-    private val view: SettingsPreviewView,
-    private val kind: PreviewKind,
-    private val viewModel: LauncherViewModel,
-    private var boundStyle: String,
-    // The wallpaper behind a preview that draws none of its own (the
-    // drawer's, which blurs all of it); null for the others.
-    private val behind: BackdropDrawable?
+    private val frame: PreviewFrame,
+    private val surface: SurfaceId,
+    private var boundStyle: StyleConfig,
+    // A kind's general style, on its sample surface (shownFor).
+    private val general: Boolean
 ) {
-    private var latest: LauncherPrefs? = null
-    private val rebind = Runnable {
-        latest?.let { prefs ->
-            boundStyle = prefs.styleConfig
-            view.bind(kind, prefs, viewModel)
-        }
-    }
-
-    fun show(prefs: LauncherPrefs) {
-        latest = prefs
-        behind?.strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
-        if (prefs.styleConfig == boundStyle) {
-            view.tick(prefs)
+    fun show(edit: LauncherPrefs) {
+        val prefs = shownFor(edit, surface, general)
+        val style = styleOf(prefs)
+        if (style == boundStyle) {
+            frame.tick(prefs)
         } else {
-            view.removeCallbacks(rebind)
-            view.postOnAnimation(rebind)
+            boundStyle = style
+            frame.rebuild(prefs)
         }
     }
 
     companion object {
-        private const val RADIUS_DP = 20
-        private const val TOP_DP = 12
-
         // The surfaces whose page preview stands in for the sample.
         private val KINDS = mapOf(
             SurfaceId.HOME to PreviewKind.HOME,
@@ -63,7 +47,13 @@ class SheetPreview private constructor(
             // The Popup menu page's: the icons, one with its menu open.
             SurfaceId.POPUP to PreviewKind.ICON_ROW,
             SurfaceId.SEARCH_BAR to PreviewKind.SEARCH_BAR,
-            SurfaceId.DRAWER_SEARCH_BAR to PreviewKind.DRAWER_SEARCH_BAR
+            // On the drawer it is in.
+            SurfaceId.DRAWER_SEARCH_BAR to PreviewKind.DRAWER,
+            SurfaceId.INDEX to PreviewKind.INDEX,
+            SurfaceId.INDEX_TILE to PreviewKind.INDEX,
+            SurfaceId.LETTERS to PreviewKind.LIST,
+            SurfaceId.LIST_PANEL to PreviewKind.LIST,
+            SurfaceId.LIST_APPS to PreviewKind.LIST
         )
 
         // The preview put where stage is, which it hides; null for a
@@ -72,42 +62,42 @@ class SheetPreview private constructor(
             stage: View,
             surface: SurfaceId,
             viewModel: LauncherViewModel,
-            prefs: LauncherPrefs = viewModel.state.value.prefs
+            general: Boolean = false
         ): SheetPreview? {
             val kind = KINDS[surface] ?: return null
-            val context = stage.context
-            val view = SettingsPreviewView(context)
-            view.clipChildren = false
-            view.bind(kind, prefs, viewModel)
-            val radius = context.dp(RADIUS_DP).toFloat()
-            // The preview's frame: its rounded corners, and the wallpaper
-            // where the preview has none.
-            val frame = FrameLayout(context)
-            frame.addView(view)
-            val behind = if (kind == PreviewKind.DRAWER) wallpaper(frame, prefs) else null
-            frame.background = behind
-            frame.outlineProvider = object : ViewOutlineProvider() {
-                override fun getOutline(v: View, outline: Outline) =
-                    outline.setRoundRect(0, 0, v.width, v.height, radius)
-            }
-            frame.clipToOutline = true
-            val parent = stage.parent as ViewGroup
-            parent.addView(
-                frame, parent.indexOfChild(stage),
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { topMargin = context.dp(TOP_DP) }
-            )
-            stage.visibility = View.GONE
-            return SheetPreview(view, kind, viewModel, prefs.styleConfig, behind)
+            val prefs = shownFor(viewModel.state.value.prefs, surface, general)
+            val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general)
+            return SheetPreview(frame, surface, styleOf(prefs), general)
         }
 
-        private fun wallpaper(frame: View, prefs: LauncherPrefs) =
-            BackdropDrawable(SurfaceId.DRAWER, clearToo = true, unblurred = true).apply {
-                setColor(Color.TRANSPARENT)
-                strength = BackdropStrength.of(prefs, SurfaceId.DRAWER)
-                stage = frame
-                stageMap = BackdropDrawable.StageMap.CENTER
+        // What the preview is rebuilt for. A general style's blur isn't: it
+        // only re-tints, as a surface's own does.
+        private fun styleOf(prefs: LauncherPrefs): StyleConfig =
+            StyleConfig.decode(prefs.styleConfig).withoutBlurs()
+
+        // The prefs the preview is drawn with: a surface that draws nothing
+        // as it is set up gets a plain look, or the colours and the opacity
+        // picked for it would have nothing to show on. The dock without its
+        // background, for either style; the home search bar hidden, glass or
+        // only an outline, for the general one, which other bars follow too; the
+        // drawer's bar off, or Search by index alone in its row; its buttons
+        // without a fill.
+        internal fun shownFor(prefs: LauncherPrefs, surface: SurfaceId, general: Boolean): LauncherPrefs = when {
+            surface == SurfaceId.DOCK && prefs.dockBgStyle == DockBgStyle.NONE ->
+                prefs.copy(dockBgStyle = DockBgStyle.ROUNDED)
+            surface == SurfaceId.SEARCH_BAR && general -> SearchBarPrefs.withDesktopBar(prefs) { bar ->
+                bar.copy(
+                    placement = bar.place.name,
+                    glass = IconGlass.OFF.name,
+                    wireframe = false
+                )
             }
+            surface == SurfaceId.DRAWER_SEARCH_BAR ->
+                SearchBarPrefs.withDrawerBar(prefs) { it.withShown(true) }.let {
+                    if (it.drawerSearchShow.field) it else it.copy(drawerSearchShow = DrawerSearchShow.BAR)
+                }
+            surface == SurfaceId.INDEX_TILE -> prefs.copy(indexTileStyle = IndexTileStyle.FILLED)
+            else -> prefs
+        }
     }
 }

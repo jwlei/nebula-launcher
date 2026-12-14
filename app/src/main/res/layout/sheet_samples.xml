@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: a gallery of samples to pick a look by (ui/settings/SampleSheet):
+     the Theme page's presets, the colour sheet's Copy from. Its colours are
+     the settings pages' (ui/PickerLook). -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/space_md">
+
+        <include layout="@layout/sheet_handle" />
+
+        <TextView
+            android:id="@+id/samplesTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityHeading="true"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingVertical="@dimen/space_sm"
+            android:textSize="@dimen/text_headline"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/samplesAbout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_sm"
+            android:textSize="@dimen/text_secondary" />
+
+        <TextView
+            android:id="@+id/samplesBlurNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_sm"
+            android:text="@string/presets_blur_note"
+            android:textSize="@dimen/text_secondary" />
+
+        <LinearLayout
+            android:id="@+id/samplesGrid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/settings_gutter"
+            android:orientation="vertical"
+            android:padding="@dimen/space_sm" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

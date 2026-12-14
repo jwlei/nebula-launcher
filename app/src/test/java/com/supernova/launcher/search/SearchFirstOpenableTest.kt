@@ -21,6 +21,20 @@ class SearchFirstOpenableTest {
         assertEquals(contact, SearchResult.firstOpenable(listOf(contact, web)))
     }
 
+    // Nebula: one the query names is above the apps; one it may not mean, and
+    // a page of the phone's settings, don't take Enter from what was found.
+    @Test
+    fun anActionOpensOnEnterWhereItsRowIs() {
+        fun action(quick: Boolean, onEnter: Boolean = true) =
+            SearchResult.Action("id", "Do it", 0, android.content.Intent(), quick = quick, onEnter = onEnter)
+        val named = action(quick = true)
+        val page = action(quick = false)
+        assertEquals(named, SearchResult.firstOpenable(listOf(named, app)))
+        assertEquals(app, SearchResult.firstOpenable(listOf(action(quick = true, onEnter = false), app, page)))
+        assertEquals(page, SearchResult.firstOpenable(listOf(page, shortcut, web)))
+        assertNull(SearchResult.firstOpenable(listOf(action(quick = true, onEnter = false), web)))
+    }
+
     @Test
     fun onlyWebLeavesNothingToOpen() {
         assertNull(SearchResult.firstOpenable(listOf(web, SearchResult.Calculation("1+1", "2"))))

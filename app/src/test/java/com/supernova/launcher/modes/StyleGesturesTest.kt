@@ -1,0 +1,81 @@
+package com.supernova.launcher.modes
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.gesture.Gesture
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.gesture.GestureDefaults
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class StyleGesturesTest {
+
+    private val search = GestureBinding(GestureAction.OPEN_SEARCH)
+    private val lock = GestureBinding(GestureAction.LOCK_SCREEN)
+
+    private fun prefs(mode: LauncherMode) = LauncherPrefs(
+        gestureBindings = setOf("SWIPE_UP:OPEN_SETTINGS"),
+        homeScreens = HomeScreens(experimental = true, mode = mode).encode()
+    )
+
+    private fun swipeUp(prefs: LauncherPrefs) =
+        GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings).getValue(Gesture.SWIPE_UP).action
+
+    private fun home(prefs: LauncherPrefs) =
+        GestureDefaults.decodeBinding(HomeScreens.onHome(prefs).homeButtonAction).action
+
+    @Test
+    fun aStyleUsesTheGesturesPageUntilItHasItsOwn() {
+        val shared = prefs(LauncherMode.LIST)
+        assertEquals(GestureAction.OPEN_SETTINGS, swipeUp(shared))
+
+        // Its own start as those, and each changes alone.
+        val own = StyleGestures.withOwn(shared, LauncherMode.LIST, true)
+        assertEquals(GestureAction.OPEN_SETTINGS, swipeUp(own))
+        val changed = StyleGestures.with(own, LauncherMode.LIST, Gesture.SWIPE_UP, search)
+        assertEquals(GestureAction.OPEN_SEARCH, swipeUp(changed))
+        assertEquals(shared.gestureBindings, changed.gestureBindings)
+
+        // Off and on again, what was set is still there.
+        val off = StyleGestures.withOwn(changed, LauncherMode.LIST, false)
+        assertEquals(GestureAction.OPEN_SETTINGS, swipeUp(off))
+        assertEquals(GestureAction.OPEN_SEARCH, swipeUp(StyleGestures.withOwn(off, LauncherMode.LIST, true)))
+    }
+
+    @Test
+    fun oneStylesGesturesAreNotAnothers() {
+        val list = StyleGestures.withOwn(prefs(LauncherMode.LIST), LauncherMode.LIST, true)
+            .let { StyleGestures.with(it, LauncherMode.LIST, Gesture.SWIPE_UP, search) }
+        assertEquals(GestureAction.OPEN_SETTINGS, swipeUp(HomeScreens.withMode(list, LauncherMode.INDEX)))
+        assertEquals(GestureAction.OPEN_SETTINGS, swipeUp(HomeScreens.withMode(list, LauncherMode.GRID)))
+    }
+
+    // The drawer is the list itself there, so Home would leave the favorites.
+    @Test
+    fun homeStaysOnTheFavoritesUntilItIsGivenSomething() {
+        val list = prefs(LauncherMode.LIST).copy(homeButtonOnMainPage = false)
+        assertEquals(GestureAction.NONE, home(list))
+        assertTrue(HomeScreens.onHome(list).homeButtonOnMainPage)
+        assertEquals(GestureAction.OPEN_DRAWER, home(prefs(LauncherMode.INDEX)))
+        assertEquals(GestureAction.OPEN_DRAWER, home(prefs(LauncherMode.GRID)))
+
+        val set = StyleGestures.withHome(list, LauncherMode.LIST, lock)
+        assertEquals(GestureAction.LOCK_SCREEN, home(set))
+        assertEquals(list.homeButtonAction, set.homeButtonAction)
+    }
+
+    @Test
+    fun whereHomeRunsAndReturnsIsTheStylesOwn() {
+        val list = prefs(LauncherMode.LIST)
+            .let { StyleGestures.withHomeOnMain(it, LauncherMode.LIST, false) }
+            .let { StyleGestures.withReturnHome(it, LauncherMode.LIST, false) }
+        assertFalse(HomeScreens.onHome(list).homeButtonOnMainPage)
+        assertFalse(HomeScreens.onHome(list).homeReturnToDefaultPage)
+
+        val grid = HomeScreens.onHome(HomeScreens.withMode(list, LauncherMode.GRID))
+        assertTrue(grid.homeButtonOnMainPage)
+        assertTrue(grid.homeReturnToDefaultPage)
+    }
+}

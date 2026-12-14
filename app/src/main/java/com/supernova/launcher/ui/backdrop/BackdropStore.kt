@@ -7,9 +7,9 @@ import android.graphics.BitmapFactory
 import androidx.core.content.edit
 import androidx.core.graphics.scale
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.backdrop.BlurLadder.BlurSize
 import java.io.File
 import java.util.concurrent.Executors
-import kotlin.math.roundToInt
 
 // Nebula: the wallpaper's picture on disk, so a restart needn't take it
 // again (and blink): the small capture as a PNG in the app's own files, and
@@ -20,7 +20,9 @@ object BackdropStore {
         val image: Bitmap,
         val screenWidth: Int,
         val screenHeight: Int,
-        val wallpaperId: Int = NO_ID
+        val wallpaperId: Int = NO_ID,
+        // How its bars were painted over (BAR_FILL), 0 before that was kept.
+        val barFill: Int = BAR_FILL
     )
 
     // v2: pictures from before held the launcher and the bars now and then,
@@ -31,14 +33,12 @@ object BackdropStore {
     private const val KEY_WIDTH = "width"
     private const val KEY_HEIGHT = "height"
     private const val KEY_WALLPAPER = "wallpaper"
+    private const val KEY_BAR_FILL = "bar_fill"
+
+    // Raised when BarFill paints differently: a picture from before is used
+    // until the home screen has taken a new one (BackdropAge.due).
+    const val BAR_FILL = 3
     private const val QUALITY = 100
-    private const val MAX_BLUR_SCALE = 4
-    // The blur's radius, in the shrunk image's pixels, a shrink aims for:
-    // smaller, and a stretched pixel shows as a block.
-    private const val PIXELS_PER_STEP = 3f
-    private const val MAX_RADIUS_DP = com.supernova.launcher.data.Pref.BG_BLUR_MAX_DP
-    // Strengths are tenths of a percent (BlurTenths).
-    private const val FULL = com.supernova.launcher.data.Pref.BG_BLUR_MAX
 
     const val NO_ID = -1
 
@@ -59,28 +59,9 @@ object BackdropStore {
         return image?.let {
             Saved(
                 it, store.getInt(KEY_WIDTH, 0), store.getInt(KEY_HEIGHT, 0),
-                store.getInt(KEY_WALLPAPER, NO_ID)
+                store.getInt(KEY_WALLPAPER, NO_ID), store.getInt(KEY_BAR_FILL, 0)
             )
         }
-    }
-
-    // The blur a strength (0 to Pref.BG_BLUR_MAX) asks for: how far the
-    // capture is shrunk, and the radius in the shrunk image's pixels. Many
-    // strengths come out the same, and share one blurred picture (Backdrop's
-    // cache is keyed by this, so a slider's sweep blurs a few dozen times,
-    // not once per step).
-    data class BlurSize(val shrink: Int, val radius: Int) {
-        // The radius in the capture's pixels, to find the nearest one kept.
-        val reach: Int get() = shrink * radius
-    }
-
-    // Shrunk further first for a wide blur, which needs no detail and costs
-    // less small; a light blur keeps the capture's size, or its pixels would
-    // show as blocks. Full strength is a blur MAX_RADIUS_DP wide.
-    fun size(strength: Int, density: Float): BlurSize {
-        val radiusPx = density * MAX_RADIUS_DP * strength.coerceIn(0, FULL) / FULL / Backdrop.CAPTURE_SCALE
-        val shrink = blurScale(radiusPx)
-        return BlurSize(shrink, (radiusPx / shrink).roundToInt().coerceAtLeast(1))
     }
 
     // The blurs the surfaces are set to in prefs, for the worker to make
@@ -88,7 +69,7 @@ object BackdropStore {
     fun sizes(prefs: com.supernova.launcher.data.LauncherPrefs, density: Float): Set<BlurSize> =
         BackdropStrength.surfaces.map { BackdropStrength.of(prefs, it) }
             .filter { it > 0 }
-            .mapTo(mutableSetOf()) { size(it, density) }
+            .flatMapTo(mutableSetOf()) { BlurLadder.of(it, density) }
 
     // On the worker: source blurred to each of sizes.
     fun blurAll(source: Bitmap, sizes: Set<BlurSize>): Map<BlurSize, Bitmap> =
@@ -105,20 +86,14 @@ object BackdropStore {
         return Bitmap.createBitmap(BoxBlur.blur(pixels, width, size.radius), width, height, Bitmap.Config.ARGB_8888)
     }
 
-    // How much to shrink the capture for a blur radiusPx wide (in the
-    // capture's pixels): 1 for a light one, up to MAX_BLUR_SCALE.
-    fun blurScale(radiusPx: Float): Int = (radiusPx / PIXELS_PER_STEP).toInt().coerceIn(1, MAX_BLUR_SCALE)
-
-    // A screenshot, out of graphics memory, its bars painted over with the wallpaper next to them, and
-    // halved down to 1/CAPTURE_SCALE: halving step by step keeps it smooth.
+    // A screenshot, out of graphics memory, halved down to 1/CAPTURE_SCALE
+    // (halving step by step keeps it smooth) and what its bars draw on the
+    // wallpaper taken off.
     fun shrink(shot: Bitmap, bars: BarFill.Bars, wallpaperId: Int): Saved {
         val soft = shot.copy(Bitmap.Config.ARGB_8888, true)
         shot.recycle()
         val width = soft.width
         val height = soft.height
-        val pixels = IntArray(width * height).also { soft.getPixels(it, 0, width, 0, 0, width, height) }
-        BarFill.fill(pixels, width, bars)
-        soft.setPixels(pixels, 0, width, 0, 0, width, height)
         var small = soft
         var scale = 1
         while (scale < Backdrop.CAPTURE_SCALE) {
@@ -127,7 +102,12 @@ object BackdropStore {
             small = half
             scale *= 2
         }
-        return Saved(small, width, height, wallpaperId)
+        val pixels = IntArray(small.width * small.height)
+        small.getPixels(pixels, 0, small.width, 0, 0, small.width, small.height)
+        BarFill.fill(pixels, small.width, bars.shrunk(Backdrop.CAPTURE_SCALE))
+        val bare = Bitmap.createBitmap(pixels, small.width, small.height, Bitmap.Config.ARGB_8888)
+        small.recycle()
+        return Saved(bare, width, height, wallpaperId)
     }
 
     fun write(context: Context, saved: Saved) {
@@ -135,6 +115,7 @@ object BackdropStore {
             putInt(KEY_WIDTH, saved.screenWidth)
             putInt(KEY_HEIGHT, saved.screenHeight)
             putInt(KEY_WALLPAPER, saved.wallpaperId)
+            putInt(KEY_BAR_FILL, saved.barFill)
         }
         val file = File(context.filesDir, FILE)
         worker.execute {

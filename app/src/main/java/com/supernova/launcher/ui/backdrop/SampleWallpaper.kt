@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.backdrop
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -16,18 +15,22 @@ import kotlin.math.roundToInt
 internal object SampleWallpaper {
 
     private var saved: BackdropStore.Saved? = null
-    private val blurred = mutableMapOf<BackdropStore.BlurSize, Bitmap>()
+    private var levels: BlurLevels? = null
 
     // The sample as a capture, read once.
     fun saved(context: Context): BackdropStore.Saved = saved ?: read(context).also { saved = it }
 
-    // The sample blurred at strength, as taken at 0. Blurred here on the
-    // main thread: it is small, and each blur is kept.
-    fun image(context: Context, strength: Int): Bitmap {
+    // The sample blurred at strength, as a capture is: as it is until its
+    // first blur is made, which onReady hears of.
+    fun picture(context: Context, strength: Int, onReady: () -> Unit): BlurLevels.Picture {
         val source = saved(context).image
-        if (strength == 0) return source
-        val size = BackdropStore.size(strength, context.resources.displayMetrics.density)
-        return blurred.getOrPut(size) { BackdropStore.blurred(source, size) }
+        val density = context.resources.displayMetrics.density
+        // Only previews draw the sample, and a blur slider is a tap away.
+        val made = levels ?: BlurLevels(source, onReady).also {
+            it.warm(density)
+            levels = it
+        }
+        return made.picture(strength, density) ?: BlurLevels.Picture(source)
     }
 
     private fun read(context: Context): BackdropStore.Saved {

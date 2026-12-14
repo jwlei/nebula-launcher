@@ -1,83 +1,44 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import android.os.Build
+import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.settings.color.Preset
-import com.supernova.launcher.ui.settings.color.Presets
 import com.supernova.launcher.ui.theme.AccentColor
-import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.SettingsColors
 
-// Nebula: Theme's Settings colors row, built as the Accent row is: Default
-// as a swatch, a switch to follow Material You, and any colour behind the
-// brush, whose tones the pages take (SettingsColors).
+// Nebula: the Settings look page's Color palette, the Theme page's
+// (PaletteRow) for Settings itself: Default, with the colours picked under
+// it, or System over them.
 object SettingsColorsRow {
 
-    fun row(context: Context, viewModel: LauncherViewModel, pickSolidColor: (SolidColorPick) -> Unit) =
-        SettingItem.Row(
-            R.string.settings_colors,
-            subtitle = { prefs -> subtitle(context, prefs) },
-            onClick = { pickSolidColor(pick(context, viewModel)) },
-            look = SettingItem.RowLook(R.drawable.ic_style_theme, swatch = { swatch(context, it) }),
-            // The colours are rewritten through a resources override, which
-            // Android has from 11 on.
-            visibleIf = { Build.VERSION.SDK_INT >= Build.VERSION_CODES.R }
-        )
+    private val OPTIONS = SettingsColors.entries
 
-    private fun subtitle(context: Context, prefs: LauncherPrefs): String = when (prefs.settingsColors) {
-        SettingsColors.DEFAULT -> context.getString(R.string.color_default)
-        SettingsColors.SYSTEM -> context.getString(R.string.settings_colors_material)
-        SettingsColors.CUSTOM -> HexColor.parse(prefs.settingsColorsSeed)
-            ?.let { HexColor.format(it, withAlpha = false) } ?: context.getString(R.string.color_default)
-    }
-
-    // What was picked: the colour, Material You's accent, or Default's page.
-    private fun swatch(context: Context, prefs: LauncherPrefs): Int = when (prefs.settingsColors) {
-        SettingsColors.DEFAULT -> SettingsColors.base(context).page
-        SettingsColors.SYSTEM -> context.getColor(AccentColor.SYSTEM.colorRes)
-        SettingsColors.CUSTOM -> HexColor.parse(prefs.settingsColorsSeed) ?: SettingsColors.base(context).page
-    }
-
-    private fun pick(context: Context, viewModel: LauncherViewModel): SolidColorPick {
-        val prefs = viewModel.state.value.prefs
-        fun write(colors: SettingsColors, seed: String = prefs.settingsColorsSeed) = viewModel.setAll(
-            listOf(PrefWrite(Pref.settingsColors, colors), PrefWrite(Pref.settingsColorsSeed, seed))
-        )
-        val presets = Presets(
-            R.string.settings_colors,
-            listOf(Preset(DEFAULT_KEY, context.getString(R.string.color_default), SettingsColors.base(context).page)),
-            isSelected = { viewModel.state.value.prefs.settingsColors == SettingsColors.DEFAULT }
-        )
-        return SolidColorPick(
-            R.string.settings_colors, swatch(context, prefs), presets,
-            onPreset = { write(SettingsColors.DEFAULT) },
-            follow = FollowOption(
-                R.string.settings_colors_follow,
-                context.getColor(AccentColor.SYSTEM.colorRes),
-                prefs.settingsColors == SettingsColors.SYSTEM
-            ) { write(SettingsColors.SYSTEM) }.takeIf { AccentColor.SYSTEM in AccentColor.offered() },
-            onColor = { write(SettingsColors.CUSTOM, HexColor.format(it, withAlpha = false)) }
-        ).apply {
-            revert = { write(prefs.settingsColors, prefs.settingsColorsSeed) }
-            windowPrefs = { shown -> prefsFor(viewModel.state.value.prefs, shown) }
+    // Where the phone has a palette to give (Android 12).
+    fun row(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): SettingItem = SettingItem.Row(
+        R.string.color_palette,
+        subtitle = { context.getString(label(it.settingsColors)) },
+        onClick = {
+            pick(
+                Choice(
+                    R.string.color_palette, OPTIONS.map { context.getString(label(it)) },
+                    OPTIONS.indexOf(viewModel.state.value.prefs.settingsColors),
+                    { viewModel.set(Pref.settingsColors, OPTIONS[it]) }
+                )
+            )
+        },
+        visibleIf = { AccentColor.SYSTEM in AccentColor.offered() }
+    ).resettable(
+        RowReset({ a: LauncherPrefs, b: LauncherPrefs -> a.settingsColors != b.settingsColors }) {
+            viewModel.set(Pref.settingsColors, it.settingsColors)
         }
-    }
+    ).searchableBy(R.string.material_surfaces)
 
-    // The prefs what the sheet shows would give, for its Settings window.
-    private fun prefsFor(now: LauncherPrefs, shown: SolidColorPick.Shown?): LauncherPrefs = when {
-        shown == null -> now
-        shown.preset != null -> now.copy(settingsColors = SettingsColors.DEFAULT)
-        shown.following -> now.copy(settingsColors = SettingsColors.SYSTEM)
-        else -> now.copy(
-            settingsColors = SettingsColors.CUSTOM,
-            settingsColorsSeed = HexColor.format(shown.color, withAlpha = false)
-        )
+    @StringRes
+    fun label(colors: SettingsColors): Int = when (colors) {
+        SettingsColors.DEFAULT -> R.string.option_default
+        SettingsColors.SYSTEM -> R.string.palette_system
     }
-
-    private const val DEFAULT_KEY = "DEFAULT"
 }

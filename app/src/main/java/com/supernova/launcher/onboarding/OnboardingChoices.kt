@@ -5,6 +5,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconShape
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
@@ -39,10 +40,28 @@ internal object OnboardingChoices {
     // switches on the Glass background setting with its Frost and Tint as
     // they were (on a fresh install, clear and in each app's colours);
     // Settings changes them after.
-    enum class Finish(val labelRes: Int, val themed: Boolean, val glass: Boolean) {
-        ORIGINAL(R.string.onboarding_finish_original, themed = false, glass = false),
-        TINTED(R.string.onboarding_finish_tinted, themed = true, glass = false),
-        GLASS(R.string.onboarding_finish_glass, themed = false, glass = true);
+    // Nebula: aboutRes says what it does, under its name. Blurred is glass
+    // frosted, with blur behind what opens (BlurredFinish).
+    enum class Finish(val labelRes: Int, val aboutRes: Int, val themed: Boolean, val glass: Boolean) {
+        ORIGINAL(
+            R.string.onboarding_finish_original, R.string.onboarding_finish_original_about,
+            themed = false, glass = false
+        ),
+        TINTED(
+            R.string.onboarding_finish_tinted, R.string.onboarding_finish_tinted_about,
+            themed = true, glass = false
+        ),
+        GLASS(
+            R.string.onboarding_finish_glass, R.string.onboarding_finish_glass_about,
+            themed = false, glass = true
+        ),
+        BLURRED(
+            R.string.onboarding_finish_blurred, R.string.onboarding_finish_blurred_about,
+            themed = false, glass = true
+        );
+
+        private fun pane(stored: PaneGlass.Stored): PaneGlass.Stored =
+            PaneGlass.edit(stored, on = glass, frost = BlurredFinish.frost(stored, on = this == BLURRED))
 
         // The icons, and both search bars - the home screen's and the
         // drawer's - in the same finish: glass or not, or tinted from the
@@ -51,10 +70,10 @@ internal object OnboardingChoices {
         fun writes(prefs: LauncherPrefs, night: Boolean): List<PrefWrite<*>> {
             val bars = SearchBarConfig.decode(prefs.searchBarConfig)
             val glassed = bars.copy(
-                desktop = bars.desktop.withGlass(PaneGlass.edit(bars.desktop.glassStored, on = glass)),
-                drawer = bars.drawer.withGlass(PaneGlass.edit(bars.drawer.glassStored, on = glass))
+                desktop = bars.desktop.withGlass(pane(bars.desktop.glassStored)),
+                drawer = bars.drawer.withGlass(pane(bars.drawer.glassStored))
             )
-            val icons = PaneGlass.edit(GlassPrefs.iconStored(prefs), on = glass)
+            val icons = pane(GlassPrefs.iconStored(prefs))
             var styles = StyleConfig.decode(prefs.styleConfig)
             for (bar in BAR_SURFACES) {
                 styles = when {
@@ -69,12 +88,18 @@ internal object OnboardingChoices {
                 PrefWrite(Pref.themedIcons, themed),
                 PrefWrite(Pref.searchBarConfig, glassed.encode()),
                 PrefWrite(Pref.styleConfig, styles.encode())
-            ) + GlassPrefs.iconWrites(icons)
+            ) + GlassPrefs.iconWrites(icons) + BlurredFinish.writes(prefs, on = this == BLURRED)
         }
 
         companion object {
-            fun of(prefs: LauncherPrefs): Finish? =
+            fun of(prefs: LauncherPrefs): Finish? = if (BlurredFinish.isOn(prefs) && !prefs.themedIcons) {
+                BLURRED
+            } else {
                 entries.firstOrNull { it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.themedIcons }
+            }
+
+            // Nebula: Blurred only where the phone blurs behind a window.
+            fun offered(blurs: Boolean): List<Finish> = entries.filter { blurs || it != BLURRED }
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
         }
@@ -167,6 +192,11 @@ internal object OnboardingChoices {
         BOLD(
             R.string.onboarding_look_bold, IconShape.TEARDROP, Finish.GLASS, Density.ROOMY,
             Names.SERIF
+        ),
+        // Nebula.
+        BLUR(
+            R.string.onboarding_look_blur, IconShape.SQUIRCLE, Finish.BLURRED, Density.BALANCED,
+            Names.STANDARD
         );
 
         fun writes(prefs: LauncherPrefs, profile: DeviceProfile, night: Boolean): List<PrefWrite<*>> =
@@ -179,26 +209,33 @@ internal object OnboardingChoices {
         companion object {
             fun of(prefs: LauncherPrefs, profile: DeviceProfile): Look? =
                 entries.firstOrNull { it.matches(prefs, profile) }
+
+            fun offered(blurs: Boolean): List<Look> = entries.filter { it.finish in Finish.offered(blurs) }
         }
     }
 
     // A look nobody picked: any shape but the system's, and any of each
     // other step's choices, colour included.
+    @Suppress("LongParameterList")
     fun shuffleWrites(
         prefs: LauncherPrefs,
         profile: DeviceProfile,
         night: Boolean,
         accents: Map<AccentColor, Int>,
-        random: Random
+        random: Random,
+        finishes: List<Finish> = Finish.entries
     ): List<PrefWrite<*>> {
         val accent = AccentColor.curated.random(random)
-        return compose(
+        val look = compose(
             prefs, profile, night,
             SHAPES.drop(1).random(random),
-            Finish.entries.random(random),
+            finishes.random(random),
             Density.entries.random(random),
             Names.entries.random(random)
-        ) + accentWrites(accent, accents.getValue(accent))
+        )
+        // The finish and the colour both write the style config: the colour
+        // goes on top of what the finish left there.
+        return look + accentWrites(LauncherPreferences.applied(prefs, look), accent, accents.getValue(accent))
     }
 
     @Suppress("LongParameterList")
@@ -214,25 +251,34 @@ internal object OnboardingChoices {
 
     // A colour: the accent, and the palette the launcher's surfaces and
     // tinted icons are drawn from, seeded with it.
-    fun accentWrites(accent: AccentColor, color: Int): List<PrefWrite<*>> = listOf(
+    fun accentWrites(prefs: LauncherPrefs, accent: AccentColor, color: Int): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.accentColor, accent),
         PrefWrite(Pref.paletteSource, PaletteSourceMode.CUSTOM),
         PrefWrite(Pref.paletteSeed, hex(color))
-    )
+    ) + SystemColour.material(prefs, on = false)
 
     // Where the first run starts: the wallpaper's colours and Roomy.
-    fun start(wallpaperColor: Int?, accents: Map<AccentColor, Int>, profile: DeviceProfile): List<PrefWrite<*>> =
-        wallpaperWrites(wallpaperColor, accents) + Density.ROOMY.writes(profile)
+    fun start(
+        prefs: LauncherPrefs,
+        wallpaperColor: Int?,
+        accents: Map<AccentColor, Int>,
+        profile: DeviceProfile
+    ): List<PrefWrite<*>> = wallpaperWrites(prefs, wallpaperColor, accents) + Density.ROOMY.writes(profile)
 
     // The wallpaper's colours for the palette, and the accent closest to
     // them for the controls.
-    fun wallpaperWrites(wallpaperColor: Int?, accents: Map<AccentColor, Int>): List<PrefWrite<*>> = listOf(
+    fun wallpaperWrites(
+        prefs: LauncherPrefs,
+        wallpaperColor: Int?,
+        accents: Map<AccentColor, Int>
+    ): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
         PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE)
-    )
+    ) + SystemColour.material(prefs, on = false)
 
     // The colour step's pick: an accent when the palette is seeded with one
-    // of them, else null, the wallpaper (the system palette follows it too).
+    // of them, else null, the wallpaper (the system palette follows it too;
+    // Nebula: or the system's own colours, SystemColour).
     fun colourOf(prefs: LauncherPrefs, accents: Map<AccentColor, Int>): AccentColor? {
         if (prefs.paletteSource != PaletteSourceMode.CUSTOM) return null
         return accents.entries.firstOrNull { hex(it.value).equals(prefs.paletteSeed, ignoreCase = true) }?.key

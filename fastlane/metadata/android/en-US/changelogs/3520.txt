@@ -1,0 +1,3 @@
+- Search by index can be turned on or off by itself
+
+Smaller improvements and fixes.

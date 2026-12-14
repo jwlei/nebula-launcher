@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Nebula: Locked apps and Lock app in the drawer's menus (ui/AppLock). -->
+<!-- Nebula: Private apps and Make private in the drawer's menus (ui/AppLock). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

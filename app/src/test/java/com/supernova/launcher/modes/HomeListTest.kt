@@ -1,0 +1,189 @@
+package com.supernova.launcher.modes
+
+import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherModel
+import com.supernova.launcher.data.LauncherPrefs
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class HomeListTest {
+
+    private fun app(name: String, activity: String = "Main") = LaunchableApp("com.$name", activity, name)
+    private fun key(name: String) = "0/com.$name/Main"
+
+    private val apps = listOf(app("Maps"), app("Camera"), app("Mail"), app("Clock"))
+    private val rows = ListRows(apps) { it.take(1) }
+
+    private fun favorites(vararg items: ListRow) = listOf<ListRow>(ListRow.Favorites(items.toList()))
+
+    // Smooth scrolling between letters: the mark follows the rows passing by.
+    @Test
+    fun everyLetterIsOneScrollAndEachRowKnowsItsLetter() {
+        val all = rows.allLetters
+        assertEquals(rows.letters.flatMap(rows::letter), all)
+        assertEquals("C", ListRows.letterAt(all, 0))
+        val second = all.indexOf(ListRow.Letter("M"))
+        assertEquals("C", ListRows.letterAt(all, second - 1))
+        assertEquals("M", ListRows.letterAt(all, second))
+        assertEquals("M", ListRows.letterAt(all, all.lastIndex))
+    }
+
+    @Test
+    fun theGridIsTheDefaultAndStoresNothing() {
+        assertEquals(LauncherMode.GRID, HomeScreens.mode(LauncherPrefs()))
+        assertEquals("", HomeScreens().encode())
+    }
+
+    @Test
+    fun whatIsStoredReadsBack() {
+        val screens = HomeScreens(
+            experimental = true, mode = LauncherMode.LIST, list =
+            HomeList(
+                favorites = listOf(Favorite(app = key("Maps")), Favorite(folder = "Work", apps = listOf(key("Mail")))),
+                letters = LettersLook(plate = true), swipeLeft = RowSwipe.HIDE
+            )
+        )
+        assertEquals(screens, HomeScreens.decode(screens.encode()))
+    }
+
+    // A backup from a later version, with a swipe this one doesn't know.
+    @Test
+    fun anUnknownValueFallsBackWithoutLosingTheRest() {
+        val read = HomeScreens.decode("""{"mode":"LIST","list":{"swipeRight":"JUMP","marginSide":40}}""")
+        assertEquals(LauncherMode.LIST, read.mode)
+        assertEquals(HomeList(marginSide = 40), read.list)
+    }
+
+    // Labs' switch off brings the grid back and forgets no choice.
+    @Test
+    fun aModeShowsOnlyWhileTheExperimentIsOn() {
+        fun prefs(on: Boolean) =
+            LauncherPrefs(homeScreens = HomeScreens(experimental = on, mode = LauncherMode.INDEX).encode())
+        assertEquals(LauncherMode.INDEX, HomeScreens.mode(prefs(on = true)))
+        assertEquals(LauncherMode.GRID, HomeScreens.mode(prefs(on = false)))
+        assertEquals(LauncherMode.INDEX, HomeScreens.of(prefs(on = false)).mode)
+        assertFalse(HomeScreens.onHome(prefs(on = true)).dockEnabled)
+        assertTrue(HomeScreens.onHome(prefs(on = false)).dockEnabled)
+    }
+
+    // The list has a dock when it is given one, whatever the grid has.
+    @Test
+    fun theListsDockIsItsOwnSwitch() {
+        fun home(dock: Boolean) = HomeScreens.onHome(
+            LauncherPrefs(
+                dockEnabled = !dock,
+                homeScreens = HomeScreens(true, LauncherMode.LIST, HomeList(dock = dock)).encode()
+            )
+        )
+        assertTrue(home(dock = true).dockEnabled)
+        assertFalse(home(dock = false).dockEnabled)
+    }
+
+    @Test
+    fun everyAppFollowsTheFavoritesUnderItsLetter() {
+        val list = HomeList(favorites = listOf(Favorite(app = key("Maps"))))
+        val expected = listOf(
+            ListRow.Favorites(listOf(ListRow.Fav(app("Maps")))),
+            ListRow.Letter("C"), ListRow.App(app("Camera")), ListRow.App(app("Clock")),
+            ListRow.Letter("M"), ListRow.App(app("Mail")), ListRow.App(app("Maps"))
+        )
+        assertEquals(expected, rows.home(list, openFolder = null))
+        assertEquals(listOf("C", "M"), rows.letters)
+    }
+
+    @Test
+    fun eachPieceCanGo() {
+        val bare = HomeList(headers = false)
+        assertTrue(rows.home(bare, null).all { it is ListRow.App })
+        assertEquals(emptyList(), rows.home(HomeList(allApps = false), null))
+    }
+
+    @Test
+    fun aLetterShowsOnlyItsApps() {
+        val expected = listOf(ListRow.Letter("M"), ListRow.App(app("Mail")), ListRow.App(app("Maps")))
+        assertEquals(expected, rows.letter("M"))
+        assertEquals(emptyList(), rows.letter("Z"))
+    }
+
+    @Test
+    fun aSwipeGoesToTheLetterBesideAndStopsAtTheEnds() {
+        assertEquals("M", rows.beside("C", next = true))
+        assertEquals("C", rows.beside("M", next = false))
+        assertEquals(null, rows.beside("M", next = true))
+        assertEquals(null, rows.beside("C", next = false))
+    }
+
+    @Test
+    fun aLettersTilesShareLinesUnderIt() {
+        assertEquals(listOf(0, 1, 2, 2, 3), listOf(0, 1, 2, 5, 6).map { ListRows.lines(it, columns = 4) })
+        assertEquals(3, ListRows.lines(3, columns = 1))
+    }
+
+    @Test
+    fun anOpenFolderShowsItsAppsUnderIt() {
+        val folder = Favorite(folder = "Both", apps = listOf(key("Mail"), key("Gone"), key("Maps")))
+        val list = HomeList(
+            favorites = listOf(folder), allApps = false
+        )
+        val held = listOf(app("Mail"), app("Maps"))
+        assertEquals(favorites(ListRow.Folder(0, "Both", held, open = false)), rows.home(list, null))
+        assertEquals(
+            favorites(ListRow.Folder(0, "Both", held, open = true), ListRow.Member(held[0]), ListRow.Member(held[1])),
+            rows.home(list, openFolder = 0)
+        )
+    }
+
+    @Test
+    fun anAppWhoseActivityWasRenamedIsStillFound() {
+        assertEquals(listOf(apps[0]), AppKeys.resolve(listOf("0/com.Maps/OldMain"), apps))
+        assertEquals(emptyList(), AppKeys.resolve(listOf("10/com.Maps/Main"), apps))
+    }
+
+    @Test
+    fun theFirstFavoritesAreTheDockThenTheDefaultPage() {
+        fun item(name: String, container: ContainerType, rank: Int = 0, page: Int = 0, folder: String? = null) =
+            LauncherItem(
+                id = name, itemType = ItemType.APP, container = container, page = page, rank = rank,
+                packageName = "com.$name", className = "Main", folderId = folder
+            )
+        val model = LauncherModel(
+            items = listOf(
+                item("Clock", ContainerType.WORKSPACE, page = 1), item("Elsewhere", ContainerType.WORKSPACE),
+                item("Maps", ContainerType.DOCK, rank = 1), item("Mail", ContainerType.DOCK),
+                LauncherItem("f", ItemType.FOLDER, ContainerType.DOCK, rank = 2, label = "Photos"),
+                item("Camera", ContainerType.FOLDER, folder = "f")
+            ),
+            pageCount = 2, defaultPage = 1
+        )
+        val expected = listOf(
+            Favorite(app = key("Mail")), Favorite(app = key("Maps")),
+            Favorite(folder = "Photos", apps = listOf(key("Camera"))), Favorite(app = key("Clock"))
+        )
+        assertEquals(expected, Favorites.seed(model))
+    }
+
+    @Test
+    fun pickingAppsKeepsTheOrderAndWhatWasNotOffered() {
+        val hidden = Favorite(app = key("Hidden"))
+        val folder = Favorite(folder = "F", apps = listOf(key("Mail")))
+        val before = listOf(Favorite(app = key("Maps")), hidden, folder, Favorite(app = key("Clock")))
+        val after = Favorites.picked(before, apps.map(AppKeys::of), listOf(key("Camera"), key("Clock")))
+        assertEquals(listOf(hidden, folder, Favorite(app = key("Clock")), Favorite(app = key("Camera"))), after)
+    }
+
+    @Test
+    fun favoritesAreEditedInPlace() {
+        val two = Favorites.toggled(Favorites.toggled(emptyList(), "a"), "b")
+        assertEquals(listOf("b", "a"), Favorites.moved(two, 0, 1).map { it.app })
+        assertEquals(two, Favorites.moved(two, 0, 5))
+        assertEquals(listOf("b"), Favorites.toggled(two, "a").map { it.app })
+        val folder = Favorites.withFolder(two, null, "F", listOf("c"))
+        assertEquals("G", Favorites.withFolder(folder, 2, "G", listOf("c")).last().folder)
+        assertEquals(two, Favorites.withFolder(folder, 2, "F", emptyList()))
+    }
+}

@@ -25,6 +25,11 @@ val nebulaRevision = Properties().apply {
     rootProject.file("nebula/release.properties").inputStream().use(::load)
 }.getProperty("revision").toInt()
 
+// Nebula: -PnebulaChannel=dev marks a test build from the dev branch in its
+// version name (v0.3.5-nebula.10-dev). Without it, as F-Droid builds, the
+// build is a public release.
+val nebulaDev = providers.gradleProperty("nebulaChannel").orNull == "dev"
+
 android {
     namespace = "com.supernova.launcher"
     compileSdk = 37
@@ -42,7 +47,8 @@ android {
         // Nebula's own release number on it, so a second Nebula release on
         // one upstream version still updates the first (NEBULA.md).
         versionCode = versionCode!! * 100 + nebulaRevision
-        versionNameSuffix = "-nebula" + if (nebulaRevision > 0) ".$nebulaRevision" else ""
+        versionNameSuffix = "-nebula" + (if (nebulaRevision > 0) ".$nebulaRevision" else "") +
+            if (nebulaDev) "-dev" else ""
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
         testInstrumentationRunner = "com.supernova.launcher.LauncherTestRunner"

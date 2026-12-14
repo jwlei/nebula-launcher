@@ -23,8 +23,8 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.SearchBarView
-import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlin.math.roundToInt
 
@@ -44,6 +44,11 @@ class HomePreviewView @JvmOverloads constructor(
     var homeHeight = 0
     var topInset = 0
     var bottomInset = 0
+
+    // Nebula: where the page ends and the dock or the search bar starts, as
+    // last bound; 0 before.
+    var pageBottom = 0
+        private set
 
     init {
         // Icons' shadows fall outside them (ShadowedIconDrawable), below
@@ -65,6 +70,7 @@ class HomePreviewView @JvmOverloads constructor(
         removeAllViews()
         if (homeWidth <= 0 || homeHeight <= 0) return
         val chrome = chromeFor(prefs)
+        pageBottom = chrome.top
         // A bar pinned at the top pushes the grid down under it.
         val gridTop = (chrome.gridTop ?: topInset) + dp(GRID_TOP_DP)
         val gridBottom = chrome.top - dp(GRID_GAP_DP)
@@ -146,7 +152,6 @@ class HomePreviewView @JvmOverloads constructor(
         val width = homeWidth - 2 * side
         if (prefs.dockBgStyle != DockBgStyle.NONE) {
             val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-            val alpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha ?: prefs.dockBgOpacity
             val radius = when (prefs.dockBgStyle) {
                 DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
                 else -> 0f
@@ -154,8 +159,10 @@ class HomePreviewView @JvmOverloads constructor(
             val plate = View(context)
             plate.background = GradientDrawable().apply {
                 cornerRadius = radius
-                setColor(((alpha.coerceIn(0f, 1f) * OPAQUE).roundToInt() shl ALPHA_SHIFT) or (surface.surface and RGB))
+                // Its opacity in it: its style's, or the dock page's.
+                setColor(surface.surface)
             }
+            SurfaceBorder.apply(plate, surface.outline, resources.displayMetrics.density)
             addAt(plate, side.toFloat(), top.toFloat(), width.toFloat(), height.toFloat())
         }
         val count = prefs.dockCount.coerceAtLeast(1)
@@ -257,8 +264,5 @@ class HomePreviewView @JvmOverloads constructor(
         const val BAR_SIDE_DP = 16
         const val WIDGET_RADIUS_DP = 16
         const val PLACEHOLDER = 0x40FFFFFF
-        const val OPAQUE = 255f
-        const val ALPHA_SHIFT = 24
-        const val RGB = 0xFFFFFF
     }
 }
