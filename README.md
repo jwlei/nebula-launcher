@@ -8,9 +8,9 @@
 A customizable Android home screen. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova) by
 [tanujnotes](https://github.com/tanujnotes). It follows Supernova's updates
-and adds changes of its own, with a focus on a better user experience: fewer
-steps to the app you want, settings that show what they do before you pick
-them, and a home screen that looks and works the way you like.
+and adds changes of its own, with a focus on a better user experience: extensive 
+previews that show your changes, expanded functionality and customization
+and a home screen that looks and works the way you like.
 
 Nebula is its own app (`com.jwlei.nebula`), so you can install it beside
 the official Supernova and both keep working. Like Supernova, it has no ads,
