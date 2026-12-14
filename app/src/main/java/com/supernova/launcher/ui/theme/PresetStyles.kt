@@ -25,7 +25,8 @@ internal object PresetStyles {
             own = if (apart) setOf(SurfaceId.DRAWER) else emptySet(),
             material = look.material,
             over = emptyMap(),
-            folderIconOver = null
+            folderIconOver = null,
+            preset = preset.name
         )
     }
 
@@ -63,7 +64,7 @@ internal object PresetStyles {
         }
         return config.copy(
             surfaces = kept.toMap(), general = emptyMap(), own = null,
-            material = false, over = emptyMap(), folderIconOver = null
+            material = false, over = emptyMap(), folderIconOver = null, preset = null
         )
     }
 

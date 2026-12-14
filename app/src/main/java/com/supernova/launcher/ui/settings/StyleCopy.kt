@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -25,13 +24,16 @@ object StyleCopy {
 
     // What is copied: the colours in a style's own terms, the opacity and
     // the blur apart, as each surface keeps those in its own place.
-    class Look(private val colors: SurfaceStyle, val opacity: Int, val blur: Int) {
+    // drawn: its colours as they come out now.
+    class Look(private val colors: SurfaceStyle, val opacity: Int, val blur: Int, val drawn: ResolvedSurface) {
         // Onto another style: its border, corners and the like stay.
         fun onto(style: SurfaceStyle): SurfaceStyle = style.copy(
             surface = colors.surface, text = colors.text, accent = colors.accent,
             textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, minContrast = colors.minContrast
         )
     }
+
+    class Offer(val names: List<String>, val look: Look)
 
     // A surface, or with group its kind's general style.
     private class Source(val surface: SurfaceId, val group: SurfaceGroup? = null)
@@ -46,29 +48,36 @@ object StyleCopy {
     // is solid.
     fun offeredFor(surface: SurfaceId): Boolean = surface != SurfaceId.HOME && surface != SurfaceId.SETTINGS
 
-    // Asks what to copy from, the one being edited left out.
-    fun pick(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?, onPick: (Look) -> Unit) {
-        val sources = SOURCES.filterNot { it.group == group && (group != null || it.surface == surface) }
-        val names = sources.map { source ->
-            source.group?.let { context.getString(R.string.style_copy_general, context.getString(EnumLabels.of(it))) }
-                ?: context.getString(EnumLabels.of(source.surface))
+    // What there is to copy for a surface, or a kind, the one being edited
+    // left out. Those drawn alike are one, with all their names: a surface
+    // that follows the theme looks as the theme does.
+    fun offers(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): List<Offer> =
+        SOURCES.filterNot { it.group == group && (group != null || it.surface == surface) }
+            .map { Offer(listOf(name(context, it)), look(context, prefs, it)) }
+            .let(::merged)
+
+    internal fun merged(offers: List<Offer>): List<Offer> = offers
+        .groupBy { offer ->
+            val drawn = offer.look.drawn
+            listOf(drawn.surface and RGB, drawn.text, drawn.accent, offer.look.opacity, offer.look.blur)
         }
-        MaterialAlertDialogBuilder(context)
-            .setTitle(R.string.style_copy)
-            .setItems(names.toTypedArray()) { _, which -> onPick(look(context, prefs, sources[which])) }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-    }
+        .map { (_, alike) -> Offer(alike.flatMap(Offer::names), alike.first().look) }
+
+    private fun name(context: Context, source: Source): String =
+        source.group?.let { context.getString(R.string.style_copy_general, context.getString(EnumLabels.of(it))) }
+            ?: context.getString(EnumLabels.of(source.surface))
 
     private fun look(context: Context, prefs: LauncherPrefs, source: Source): Look {
         val config = StyleConfig.decode(prefs.styleConfig)
             .let { if (source.group != null) it.withOwn(source.surface, false) else it }
         val shown = prefs.copy(styleConfig = config.encode())
         val worn = MaterialOverrides.worn(config, source.surface).inMode(ThemedColors.isNight(context))
+        val drawn = Styles.resolve(context, shown).of(source.surface)
         return Look(
-            colors(worn, Styles.resolve(context, shown).of(source.surface)),
+            colors(worn, drawn),
             SurfaceOpacity.percent(context, shown, source.surface),
-            source.group?.let { BackdropStrength.of(shown, it) } ?: BackdropStrength.of(shown, source.surface)
+            source.group?.let { BackdropStrength.of(shown, it) } ?: BackdropStrength.of(shown, source.surface),
+            drawn
         )
     }
 
@@ -86,4 +95,6 @@ object StyleCopy {
 
     private fun ColorSpec.or(color: Int): ColorSpec =
         if (isDefault) ColorSpec(fixed = HexColor.format(color, withAlpha = false)) else this
+
+    private const val RGB = 0x00FFFFFF
 }

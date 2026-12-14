@@ -58,7 +58,8 @@ fun StyleConfig.withoutColors(): StyleConfig = copy(
     own = own ?: surfaces.keys.takeIf { it.isNotEmpty() },
     material = false,
     over = emptyMap(),
-    folderIconOver = null
+    folderIconOver = null,
+    preset = null
 )
 
 private fun <K> Map<K, SurfaceStyle>.withoutColors(): Map<K, SurfaceStyle> =

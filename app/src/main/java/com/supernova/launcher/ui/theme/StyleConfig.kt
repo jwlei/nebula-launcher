@@ -111,7 +111,11 @@ data class StyleConfig(
     // Nebula: room in and around surfaces, where a pref doesn't hold it
     // (SurfaceSpacing). Their shape, not their theme: set whichever style
     // colours them.
-    val spacing: Map<SurfaceId, Spacing> = emptyMap()
+    val spacing: Map<SurfaceId, Spacing> = emptyMap(),
+    // Nebula: the preset picked last, by name, whatever was changed since:
+    // what Default goes back to (ThemeDefaults). Null for none, and from
+    // before it was kept.
+    val preset: String? = null
 ) {
 
     // The surface's own style, as its page edits it.

@@ -357,14 +357,10 @@ object StylePickerSheet {
         }
         // Default puts back what the slot's page shows besides the colour:
         // the opacity on Surface (#298), the minimum contrast on Text (#349).
-        // Nebula: on one surface, all as the theme has it (ThemeDefaults),
-        // the blur with them; a general style has none over it to go back to.
+        // Nebula: all as the preset has it (ThemeDefaults), the blur too.
         binding.styleDefault.setOnClickListener {
-            val theme = if (group == null) {
-                ThemeDefaults.style(config, surfaceId).inMode(night)
-            } else {
-                com.supernova.launcher.ui.theme.SurfaceStyle()
-            }
+            val whole = group?.let { ThemeDefaults.general(config, it) } ?: ThemeDefaults.style(config, surfaceId)
+            val theme = whole.inMode(night)
             if (slot == Slot.TEXT) style = style.copy(minContrast = theme.minContrast, textAlpha = theme.textAlpha)
             if (slot == Slot.ACCENT) style = style.copy(accentAlpha = theme.accentAlpha)
             if (slot == Slot.SURFACE) {
@@ -375,8 +371,12 @@ object StylePickerSheet {
                 } else if (hasOpacity) {
                     opacity = theme.alpha?.let { (it * FULL_OPACITY).roundToInt() } ?: opacity
                 }
-                if (group == null && !glass) {
-                    backdrop.takeBlur(ThemeDefaults.blur(viewModel.state.value.prefs, surfaceId))
+                if (group != null && theme.blur == null) {
+                    // Each surface's own again.
+                    style = style.copy(blur = null)
+                    backdrop.takeBlur(BackdropStrength.of(candidatePrefs(), group), keep = false)
+                } else if (!glass) {
+                    backdrop.takeBlur(theme.blur.takeIf { group != null } ?: ThemeDefaults.blur(config, surfaceId))
                 }
             }
             val spec = when (slot) {
@@ -404,7 +404,7 @@ object StylePickerSheet {
         val copies = StyleCopy.offeredFor(surfaceId) && !(group != null && config.material)
         copyFrom.visibility = if (copies) android.view.View.VISIBLE else android.view.View.GONE
         copyFrom.setOnClickListener {
-            StyleCopy.pick(context, viewModel.state.value.prefs, surfaceId, group) { look ->
+            StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group).show { look ->
                 binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity && !ownPref }

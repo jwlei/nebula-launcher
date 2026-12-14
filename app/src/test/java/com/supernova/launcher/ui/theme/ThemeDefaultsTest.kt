@@ -9,7 +9,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-// Default on a surface with Override theme on is how the theme draws it.
+// Default is the preset's look, or Nebula's own with none set.
 class ThemeDefaultsTest {
 
     private val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"), alpha = 0.1f, borderWidth = 3)
@@ -33,19 +33,43 @@ class ThemeDefaultsTest {
             val changed = worn.overridden(id)
             val expected = MaterialOverrides.worn(worn.styles(), id)
             assertEquals(expected, ThemeDefaults.style(changed.styles(), id), "$preset $id")
-            assertEquals(BackdropStrength.of(worn, id), ThemeDefaults.blur(changed, id), "$preset $id")
+            assertEquals(BackdropStrength.of(worn, id), ThemeDefaults.blur(changed.styles(), id), "$preset $id")
         }
     }
 
-    // A preset changed on the Theme page is the theme as it now is.
+    // Changed on the Theme page, it is still the preset to go back to.
     @Test
-    fun aThemeOfOnesOwnIsTheDefaultToo() {
+    fun aChangedPresetIsStillTheDefault() {
         val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, blur = 40)
-        val config = wearing(ColorPreset.DEEP_SPACE).styles().withGeneral(SurfaceGroup.PANELS, blue)
-        val changed = LauncherPrefs(styleConfig = config.encode()).overridden(SurfaceId.DOCK)
+        val worn = wearing(ColorPreset.DEEP_SPACE).styles()
+        val config = SurfaceGroup.entries.fold(worn) { styles, group -> styles.withGeneral(group, blue) }
+        val changed = LauncherPrefs(styleConfig = config.encode()).overridden(SurfaceId.DOCK).styles()
 
-        assertEquals(blue, ThemeDefaults.style(changed.styles(), SurfaceId.DOCK))
-        assertEquals(40, ThemeDefaults.blur(changed, SurfaceId.DOCK))
+        assertEquals(worn.effective(SurfaceId.DOCK).surface, ThemeDefaults.style(changed, SurfaceId.DOCK).surface)
+        val bars = ThemeDefaults.general(changed, SurfaceGroup.BARS)
+        assertEquals(worn.generalFor(SurfaceGroup.BARS).surface, bars.surface)
+        assertEquals(0, ThemeDefaults.blur(changed, SurfaceId.DOCK))
+    }
+
+    @Test
+    fun withNoPresetItIsNebulasOwn() {
+        val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, blur = 40)
+        val config = StyleConfig.EMPTY.withGeneral(SurfaceGroup.PANELS, blue).withOwn(SurfaceId.DOCK, true)
+
+        assertEquals(SurfaceStyle(), ThemeDefaults.style(config, SurfaceId.DOCK))
+        assertEquals(SurfaceStyle(), ThemeDefaults.general(config, SurfaceGroup.PANELS))
+        assertEquals(LauncherPrefs().dockBgBlur, ThemeDefaults.blur(config, SurfaceId.DOCK))
+    }
+
+    // One picked before its name was kept is told by its styles.
+    @Test
+    fun aPresetFromBeforeIsStillKnown() {
+        for (preset in ColorPreset.entries - ColorPreset.DEFAULT) {
+            val old = wearing(preset).styles().copy(preset = null)
+            assertEquals(preset, ActingPreset.of(old.withOwn(SurfaceId.DOCK, true)))
+            assertEquals(preset, ColorPresets.of(old))
+            assertTrue(ColorPresets.isUntouched(LauncherPrefs(styleConfig = old.encode())))
+        }
     }
 
     @Test
@@ -59,10 +83,10 @@ class ThemeDefaultsTest {
 
     @Test
     fun theHomeScreenHasItsPresetsBlurAndNoTint() {
-        val soft = wearing(ColorPreset.SOFT_BLUR).overridden(SurfaceId.HOME)
+        val soft = wearing(ColorPreset.SOFT_BLUR).overridden(SurfaceId.HOME).styles()
         assertEquals(96, ThemeDefaults.blur(soft, SurfaceId.HOME))
-        assertEquals(SurfaceStyle(), ThemeDefaults.style(soft.styles(), SurfaceId.HOME))
-        assertEquals(0, ThemeDefaults.blur(LauncherPrefs().overridden(SurfaceId.HOME), SurfaceId.HOME))
+        assertEquals(SurfaceStyle(), ThemeDefaults.style(soft, SurfaceId.HOME))
+        assertEquals(0, ThemeDefaults.blur(StyleConfig.EMPTY, SurfaceId.HOME))
     }
 
     // A reset of the drawer's page leaves it as solid as its preset has it.
@@ -86,7 +110,7 @@ class ThemeDefaultsTest {
     @Test
     fun aRowsDefaultReadsTheThemesBorder() {
         val changed = wearing(ColorPreset.HIGH_CONTRAST).overridden(SurfaceId.DOCK)
-        val target = ThemeDefaults.onto(LauncherPrefs(), changed, SurfaceId.DOCK)
+        val target = ThemeDefaults.onto(changed, LauncherPrefs())
         assertEquals(2, target.styles().effective(SurfaceId.DOCK).borderWidth)
     }
 }

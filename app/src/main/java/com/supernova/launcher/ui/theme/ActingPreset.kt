@@ -1,21 +1,19 @@
 package com.supernova.launcher.ui.theme
 
-// Nebula: the preset the theme still is, whatever single surfaces were given
-// over it (Override theme): its general styles stand. ColorPresets.of says
-// whether all of it does. None for Nebula's own look, and once the Theme
-// page changed a general style.
+// Nebula: the preset the theme was set from, whatever was changed of it
+// since (ColorPresets.of says whether it is still worn as it was). None for
+// Nebula's own look.
 object ActingPreset {
 
-    fun of(config: StyleConfig): ColorPreset? = ColorPreset.entries.firstOrNull { worn(config, it) != null }
+    fun of(config: StyleConfig): ColorPreset? =
+        if (config.preset == null) fromBefore(config) else ColorPreset.entries.find { it.name == config.preset }
 
-    // That preset as it was put on: no surface given anything over it.
-    fun styles(config: StyleConfig): StyleConfig? = ColorPreset.entries.firstNotNullOfOrNull { worn(config, it) }
-
-    // With the accent it brought, or without, where another was picked.
-    private fun worn(config: StyleConfig, preset: ColorPreset): StyleConfig? {
-        if (preset.look == null) return null
+    // One picked before its name was kept (StyleConfig.preset): told by its
+    // general styles, while they stand.
+    private fun fromBefore(config: StyleConfig): ColorPreset? = ColorPreset.entries.firstOrNull { preset ->
+        if (preset.look == null) return@firstOrNull false
         val styled = PresetStyles.styled(config, preset)
-        return listOf(styled, ColorPresets.recolored(styled))
-            .firstOrNull { it.general == config.general && it.material == config.material }
+        listOf(styled, ColorPresets.recolored(styled))
+            .any { it.general == config.general && it.material == config.material }
     }
 }

@@ -25,10 +25,19 @@ class StyleCopyTest {
         assertEquals(tone, StyleCopy.colors(SurfaceStyle(surface = tone), drawn).surface)
     }
 
+    // A surface that follows the theme isn't offered twice.
+    @Test
+    fun looksThatAreDrawnAlikeAreOneOffer() {
+        fun offer(name: String, opacity: Int) =
+            StyleCopy.Offer(listOf(name), StyleCopy.Look(SurfaceStyle(), opacity, 0, drawn))
+        val merged = StyleCopy.merged(listOf(offer("Theme", 50), offer("Dock", 50), offer("Folder", 90)))
+        assertEquals(listOf(listOf("Theme", "Dock"), listOf("Folder")), merged.map { it.names })
+    }
+
     @Test
     fun theBorderStaysTheSurfacesOwn() {
         val mine = SurfaceStyle(borderWidth = 2, borderType = "FADE")
-        val copied = StyleCopy.Look(StyleCopy.colors(SurfaceStyle(borderWidth = 1), drawn), 50, 0).onto(mine)
+        val copied = StyleCopy.Look(StyleCopy.colors(SurfaceStyle(borderWidth = 1), drawn), 50, 0, drawn).onto(mine)
         assertEquals(2, copied.borderWidth)
         assertEquals("FADE", copied.borderType)
         assertEquals("#112233", copied.surface.fixed)

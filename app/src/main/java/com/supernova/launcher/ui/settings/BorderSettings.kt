@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
@@ -56,7 +57,7 @@ object BorderSettings {
         // Its thickness goes with it: a reset, or its undo, isn't just Thin.
         fun width(prefs: LauncherPrefs) = styleOf(prefs, surface, group).borderWidth?.takeIf { it > 0 }
         resettable(
-            RowReset({ a, b -> width(a) != width(b) }) { then ->
+            RowReset({ a, b -> width(a) != width(b) }, ThemeDefaults::onto) { then ->
                 edit(viewModel, surface, group) { it.copy(borderWidth = width(then)) }
             }
         )
@@ -145,7 +146,7 @@ object BorderSettings {
     ): SettingItem {
         val (surface, group) = target
         val night = ThemedColors.isNight(context)
-        return row.build(
+        val built = row.build(
             R.string.surface_border_color,
             { styleOf(it, surface, group).inMode(night).borderColor.orEmpty() },
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
@@ -154,6 +155,8 @@ object BorderSettings {
                 it.editedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
             }
         }
+        built.reset?.let { built.resettable(RowReset(it.differs, ThemeDefaults::onto, it.apply)) }
+        return built
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
             // A surface's own wins over Material You (MaterialOverrides).
             .blockedWhen { prefs ->

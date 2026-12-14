@@ -2470,7 +2470,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showPresets() {
         val prefs = viewModel.state.value.prefs
-        com.supernova.launcher.ui.settings.PresetSheet(this, prefs, AccentTheme.settingsColor(this, prefs)) { preset ->
+        com.supernova.launcher.ui.settings.PresetSheet(this, prefs) { preset ->
             lifecycleScope.launch {
                 val done = if (viewModel.applyPreset(preset)) {
                     getString(R.string.preset_applied, getString(preset.label))

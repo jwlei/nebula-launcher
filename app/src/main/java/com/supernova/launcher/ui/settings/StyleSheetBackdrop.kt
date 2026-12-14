@@ -83,12 +83,13 @@ class StyleSheetBackdrop(
         if (styleBlur == null) save()
     }
 
-    // A blur copied from another surface, saved as the bar's own is.
-    fun takeBlur(strength: Int) {
+    // A blur copied from another surface, saved as the bar's own is; or with
+    // keep off only shown: what the surfaces have anyway.
+    fun takeBlur(strength: Int, keep: Boolean = true) {
         if (!blurs) return
         blurRow?.show(BackdropSettings.percent(strength))
         show(strength)
-        save()
+        if (keep) save()
     }
 
     // Blur is the background's, so it shows on the Background slot only.

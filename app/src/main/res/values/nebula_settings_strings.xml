@@ -211,6 +211,7 @@
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
     <string name="style_copy">Copy from</string>
+    <string name="style_copy_about">Takes the colors, opacity and blur. The border stays as it is.</string>
     <!-- %1$s: a kind of surface on the Theme page, as Panels. -->
     <string name="style_copy_general">Theme: %1$s</string>
     <!-- The color sheet's title: the surface and the mode its colors are for, as Dock · Dark. -->

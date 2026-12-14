@@ -73,11 +73,7 @@ object SurfaceRows {
             subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
         ).apply {
             reset?.let { whole ->
-                val default = { now: LauncherPrefs, fresh: LauncherPrefs ->
-                    val own = ThemeDefaults.isOwn(StyleConfig.decode(now.styleConfig), surface)
-                    fresh.copy(styleConfig = StyleConfig.EMPTY.withOwn(surface, own).encode())
-                }
-                resettable(RowReset(whole.differs, default, whole.apply))
+                resettable(RowReset(whole.differs, ThemeDefaults::onto, whole.apply))
             }
         }
     }
@@ -116,7 +112,7 @@ fun SettingItem.ownOnly(surface: SurfaceId): SettingItem = apply {
         resettable(
             RowReset(
                 differs = { now, then -> SurfaceRows.isOwn(now, surface) && whole.differs(now, then) },
-                default = { now, fresh -> ThemeDefaults.onto(fresh, now, surface) },
+                default = ThemeDefaults::onto,
                 apply = whole.apply
             )
         )

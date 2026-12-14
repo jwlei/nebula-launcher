@@ -49,12 +49,13 @@ object ColorPresets {
     fun of(prefs: LauncherPrefs): ColorPreset? = of(StyleConfig.decode(prefs.styleConfig))
 
     fun of(config: StyleConfig): ColorPreset? {
-        val worn = config.withoutAccents()
+        val worn = config.withoutAccents().copy(preset = null)
         return ColorPreset.entries.firstOrNull { preset ->
             if (preset.look == null) {
                 PresetStyles.isPlain(config)
             } else {
-                PresetStyles.styled(config, preset).withoutAccents() == worn
+                val styled = PresetStyles.styled(config, preset)
+                styled.withoutAccents().copy(preset = null) == worn
             }
         }
     }
@@ -62,7 +63,8 @@ object ColorPresets {
     // A preset to the letter, its accent too: nothing to lose by another.
     fun isUntouched(prefs: LauncherPrefs): Boolean {
         val config = StyleConfig.decode(prefs.styleConfig)
-        return of(config)?.let { it.look == null || PresetStyles.styled(config, it) == config } ?: false
+        val worn = of(config) ?: return false
+        return worn.look == null || PresetStyles.styled(config, worn) == config.copy(preset = worn.name)
     }
 
     // The config once the launcher's accent or palette is picked over a
