@@ -211,8 +211,12 @@
     <string name="index_apps_columns">App columns</string>
     <string name="index_apps_rows">App rows</string>
     <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
-    <string name="index_find_hidden">Find hidden apps</string>
-    <string name="index_find_hidden_summary">Adds a button at the top right that shows them under their letters until you close it</string>
+    <string name="index_always_hidden">Show hidden</string>
+    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps here. Hint: when off, long press the app drawer button to show them, and private apps once you unlock.</string>
+    <!-- Said when that button is held: what shows now, or that it went away again. -->
+    <string name="index_reveal_hidden">Showing hidden apps</string>
+    <string name="index_reveal_locked">Showing private apps</string>
+    <string name="index_reveal_away">Only the usual apps</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <string name="dock_pill_radius">Pill radius</string>
     <string name="dock_pill_full">Full</string>

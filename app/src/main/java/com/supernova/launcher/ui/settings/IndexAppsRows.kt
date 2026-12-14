@@ -23,11 +23,11 @@ class IndexAppsRows(
 
     private val items = IndexAppItems(context, viewModel, pickChoice)
 
-    fun findHidden(): SettingItem = SettingItem.Toggle(
-        R.string.index_find_hidden,
-        subtitle = R.string.index_find_hidden_summary,
-        get = SurfaceSpacing::findsHidden,
-        set = { on -> viewModel.editIndexRoom { it.copy(findHidden = on) } }
+    fun alwaysHidden(): SettingItem = SettingItem.Toggle(
+        R.string.index_always_hidden,
+        subtitle = R.string.index_always_hidden_summary,
+        get = SurfaceSpacing::alwaysFindsHidden,
+        set = { on -> viewModel.editIndexRoom { it.copy(alwaysHidden = on) } }
     )
 
     // labels: the rows that customize the labels, as every page has them.

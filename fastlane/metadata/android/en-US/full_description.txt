@@ -1,4 +1,17 @@
-<p>Supernova is a home screen you can shape to fit the way you use your phone. It works fully offline: no account, no tracking, no ads and no internet permission.</p>
+<p>Nebula is a home screen you can shape to fit the way you use your phone. It works fully offline: no account, no tracking, no ads and no internet permission.</p>
+
+<p>Nebula is a fork of Supernova by tanujnotes. It takes in that project's updates and adds its own, and it installs beside the original.</p>
+
+<p><b>What Nebula adds</b></p>
+<ul>
+<li>Search by index: tap a letter to see only the apps that start with it</li>
+<li>Alphabet scroll bar in the app drawer</li>
+<li>Private apps behind your fingerprint, face or PIN</li>
+<li>Blur for the dock, drawer, folders, menus and search bars</li>
+<li>Color presets and Material You colors across the whole launcher</li>
+<li>Widget stacks and a dock with up to three rows</li>
+<li>Settings with live previews on your own wallpaper</li>
+</ul>
 
 <p><b>Home screen and dock</b></p>
 <ul>

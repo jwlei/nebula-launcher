@@ -1638,7 +1638,7 @@ object SettingsCatalogue {
                     get = { SurfaceSpacing.numbersTogether(it) },
                     set = { on -> viewModel.editIndexRoom { it.copy(numbersTogether = on) } }
                 ),
-                indexApps.findHidden(),
+                indexApps.alwaysHidden(),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.index_tile_size,

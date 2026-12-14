@@ -1,14 +1,10 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 // A letter's apps in Search by index, set out as the drawer's or on their own.
 class IndexAppsTest {
@@ -83,12 +79,5 @@ class IndexAppsTest {
         // Landscape keeps a cell its size.
         assertEquals(8, IndexApps.columns(set = 4, width = 2160, minCell = 216, portraitWidth = 1080))
         assertEquals(12, IndexApps.columns(set = 8, width = 2160, minCell = 216, portraitWidth = 1080))
-    }
-
-    @Test
-    fun hiddenAppsAreNotFoundUntilAskedFor() {
-        assertFalse(SurfaceSpacing.findsHidden(LauncherPrefs()))
-        val asked = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(findHidden = true) }
-        assertTrue(SurfaceSpacing.findsHidden(asked))
     }
 }

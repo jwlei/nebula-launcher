@@ -14,6 +14,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.IndexAppsLayout
+import com.supernova.launcher.ui.IndexReveal
 import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.IndexSearchViews
 import com.supernova.launcher.ui.LabelContext
@@ -53,7 +54,7 @@ class IndexPreview(
         private fun appsOf(prefs: LauncherPrefs) = IndexApps.of(prefs) to prefs.labelConfig
     }
 
-    private val apps = viewModel.visibleApps()
+    private val apps by lazy { IndexReveal().apps(viewModel) }
 
     private val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
     private val tiles = LinearLayout(context).apply {
@@ -138,15 +139,13 @@ class IndexPreview(
             letter != null -> title.text = letter
             prefs.indexTitle -> title.setText(R.string.action_index_search)
         }
-        val hidden = views.hiddenButton(shown = false) {}
         val back = views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) {}
         val drawer = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {}
         val size = context.dp(HEADER_DP)
         header.removeAllViews()
         header.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
-        listOfNotNull(
-            hidden.takeIf { SurfaceSpacing.findsHidden(prefs) }, back.takeIf { letter != null }, drawer
-        ).forEach { header.addView(it, LinearLayout.LayoutParams(size, size)) }
+        listOfNotNull(back.takeIf { letter != null }, drawer)
+            .forEach { header.addView(it, LinearLayout.LayoutParams(size, size)) }
     }
 
     private companion object {

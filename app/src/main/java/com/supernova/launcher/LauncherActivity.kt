@@ -3972,16 +3972,25 @@ class LauncherActivity :
     // menu opens if the Close folder when launching setting is on, as after
     // the card's own launches.
     // Nebula: into the locked apps (AppLock), out of the drawer; offered to
-    // an app that isn't hidden, while the menu is set to have the row.
+    // an app that isn't hidden, while the menu is set to have the row. One
+    // that is locked (Search by index shows them) can be taken out instead.
     private fun addLockAppRow(
         menu: SupernovaPopupMenu,
         extras: Set<PopupExtraRow>,
         app: LaunchableApp,
         source: android.widget.PopupWindow?
     ) {
+        val key = viewModel.hiddenKey(app)
+        if (com.supernova.launcher.ui.AppLock.isLocked(viewModel.state.value.prefs, key)) {
+            menu.addRow(getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
+                com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
+                source?.dismiss()
+            }
+            return
+        }
         if (PopupExtraRow.LOCK !in extras || viewModel.isAppHidden(app)) return
         menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock) {
-            com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(viewModel.hiddenKey(app)), locked = true)
+            com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
             source?.dismiss()
             Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
                 .setAction(R.string.locked_apps_open) { openLockedApps(null) }

@@ -238,8 +238,7 @@ class DrawerController(
             override fun prefs() = viewModel.state.value.prefs
             override val hiddenShown get() = hiddenAppsShown
             override fun toggleHidden() = toggleHiddenApps()
-            // Hidden ones too while the drawer shows them (appsForTab).
-            override fun apps() = if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
+            override fun apps(reveal: IndexReveal) = reveal.apps(viewModel)
             override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int) =
                 indexList.show(apps, update, room)
             override fun allApps() = showIndex(false)

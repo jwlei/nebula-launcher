@@ -28,6 +28,22 @@ class NebulaBrandingTest {
         assertTrue("Run nebula/rebrand-strings.ps1: $left", left.isEmpty())
     }
 
+    // What F-Droid shows: its own name, and short descriptions as it asks for.
+    @Test
+    fun `the store listing is Nebula's`() {
+        val word = Regex("""(?<!\w)Supernova(?!\w| by tanujnotes)""")
+        val languages = File(src, "../../fastlane/metadata/android").listFiles { f -> f.isDirectory }.orEmpty()
+        assertTrue("No listing found", languages.isNotEmpty())
+        val left = languages
+            .flatMap { dir -> listOf("title", "short_description", "full_description").map { File(dir, "$it.txt") } }
+            .filter { it.isFile && word.containsMatchIn(it.readText()) }
+        assertTrue("Run nebula/rebrand-strings.ps1: $left", left.isEmpty())
+        languages.map { File(it, "short_description.txt") }.filter { it.isFile }.forEach { file ->
+            val text = file.readText().trim()
+            assertTrue("$file: up to 80 characters, no full stop", text.length <= 80 && text.last() !in ".\u3002")
+        }
+    }
+
     @Test
     fun `static shortcuts open Nebula, not Supernova`() {
         assertEquals(listOf("com.jwlei.nebula"), targetPackages("main"))
