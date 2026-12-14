@@ -14,8 +14,11 @@ import kotlinx.coroutines.withTimeoutOrNull
 // the row reads differently in two snapshots; apply writes the row's value
 // as it reads in the given snapshot. With the defaults as that snapshot it
 // resets the row; with the prefs from before a reset it undoes one.
+// default is that first snapshot for this row: a fresh install's, but for a
+// row of a surface's own style, whose default is the theme's (ThemeDefaults).
 class RowReset(
     val differs: (LauncherPrefs, LauncherPrefs) -> Boolean,
+    val default: (now: LauncherPrefs, fresh: LauncherPrefs) -> LauncherPrefs = { _, fresh -> fresh },
     val apply: (LauncherPrefs) -> Unit
 ) {
     companion object {
@@ -30,6 +33,22 @@ class RowReset(
         // order. A row no setting can bring back (visibleIf) is left alone.
         fun pending(rows: List<SettingItem>, now: LauncherPrefs, target: LauncherPrefs): List<SettingItem> =
             rows.filter { row -> row.visibleIf(now) && row.reset?.differs?.invoke(now, target) == true }
+
+        // The rows that aren't at their own default.
+        fun changed(rows: List<SettingItem>, now: LauncherPrefs, fresh: LauncherPrefs): List<SettingItem> =
+            rows.filter { pending(listOf(it), now, defaultOf(it, now, fresh)).isNotEmpty() }
+
+        fun defaultOf(row: SettingItem, now: LauncherPrefs, fresh: LauncherPrefs): LauncherPrefs =
+            row.reset?.default?.invoke(now, fresh) ?: fresh
+
+        // Each row to its own default, read as it comes to it: a page's
+        // first row may put the surface back on the theme.
+        suspend fun toDefaults(
+            rows: List<SettingItem>,
+            fresh: LauncherPrefs,
+            prefs: () -> LauncherPrefs,
+            updates: Flow<LauncherPrefs>
+        ): Int = rows.sumOf { run(listOf(it), defaultOf(it, prefs(), fresh), prefs, updates) }
 
         // The row's value in snapshot, as the row would show it: its menu's
         // "Reset to default: 5".

@@ -671,7 +671,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item.waitingOn(prefs))
             longPress.bind(binding.root, item, prefs)
-            val default = longPress.defaults()?.let(item.get)
+            val default = longPress.defaults()?.let { item.get(RowReset.defaultOf(item, prefs, it)) }
             fun showTick(value: Int) {
                 tick.show(default?.let { DefaultTick.fractionOf(it, value, item.min, max) })
             }

@@ -7,6 +7,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceStyle
 import kotlin.math.roundToInt
 
 // Every surface's background opacity, one value per surface whether a page's
@@ -31,6 +32,11 @@ object SurfaceOpacity {
     // sheet stored before, else the pref.
     fun effective(prefs: LauncherPrefs, id: SurfaceId): Int =
         ((StyleConfig.decode(prefs.styleConfig).effective(id).alpha ?: pref(prefs, id)) * PERCENT).roundToInt()
+
+    // Nebula: Default for a surface kept outside the style: the theme's
+    // (ThemeDefaults), else what a fresh install has.
+    fun default(theme: SurfaceStyle, id: SurfaceId): Int =
+        theme.alpha?.let { (it * PERCENT).roundToInt() } ?: effective(LauncherPrefs(), id)
 
     // What is drawn, for any surface: a style's surface without an alpha
     // of its own draws its default colour's (the home screen clear, the

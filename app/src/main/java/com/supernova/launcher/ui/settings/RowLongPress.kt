@@ -13,7 +13,7 @@ class RowLongPress(
 ) {
     fun bind(view: View, item: SettingItem, prefs: LauncherPrefs) {
         val target = defaults()
-        val differs = target != null && RowReset.pending(listOf(item), prefs, target).isNotEmpty()
+        val differs = target != null && RowReset.changed(listOf(item), prefs, target).isNotEmpty()
         if (!differs) {
             view.setOnLongClickListener(null)
             view.isLongClickable = false

@@ -22,10 +22,12 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceAlpha
 import com.supernova.launcher.ui.theme.SurfaceShapes
+import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ToneRamp
 import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import kotlin.math.roundToInt
 
 // Per-surface style editor: Surface/Text/Accent color slots, each picked in
 // the colour picker (ColorPickerPanel), plus the surface's opacity. Nebula:
@@ -355,17 +357,34 @@ object StylePickerSheet {
         }
         // Default puts back what the slot's page shows besides the colour:
         // the opacity on Surface (#298), the minimum contrast on Text (#349).
+        // Nebula: on one surface, all as the theme has it (ThemeDefaults),
+        // the blur with them; a general style has none over it to go back to.
         binding.styleDefault.setOnClickListener {
-            if (slot == Slot.TEXT) style = style.copy(minContrast = null, textAlpha = null)
-            if (slot == Slot.ACCENT) style = style.copy(accentAlpha = null)
+            val theme = if (group == null) {
+                ThemeDefaults.style(config, surfaceId).inMode(night)
+            } else {
+                com.supernova.launcher.ui.theme.SurfaceStyle()
+            }
+            if (slot == Slot.TEXT) style = style.copy(minContrast = theme.minContrast, textAlpha = theme.textAlpha)
+            if (slot == Slot.ACCENT) style = style.copy(accentAlpha = theme.accentAlpha)
             if (slot == Slot.SURFACE) {
-                style = style.copy(alpha = null)
+                style = style.copy(alpha = theme.alpha.takeUnless { ownPref })
                 if (ownPref) {
-                    opacity = SurfaceOpacity.effective(com.supernova.launcher.data.LauncherPrefs(), surfaceId)
+                    opacity = SurfaceOpacity.default(theme, surfaceId)
                     SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
+                } else if (hasOpacity) {
+                    opacity = theme.alpha?.let { (it * FULL_OPACITY).roundToInt() } ?: opacity
+                }
+                if (group == null && !glass) {
+                    backdrop.takeBlur(ThemeDefaults.blur(viewModel.state.value.prefs, surfaceId))
                 }
             }
-            onPick(ColorSpec(), live = false)
+            val spec = when (slot) {
+                Slot.SURFACE -> theme.surface
+                Slot.TEXT -> theme.text
+                Slot.ACCENT -> theme.accent
+            }
+            onPick(spec, live = false)
             renderContrast()
             showPanel()
         }

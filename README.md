@@ -59,7 +59,7 @@ no tracking and no internet access.
   popup menu, feed cards, index buttons) and search bars each have a general style in
   Theme, previewed on your wallpaper with a panel under a search bar and a
   menu (tap one to edit it); a surface follows its kind's until you turn
-  on Override theme on its page.
+  on Override theme on its page, where Default is what your preset gives it.
 - **A new colour picker** for every colour, the accent included: it opens
   on a palette of your wallpaper's and theme's colours, and the palette button opens
   any colour, on a saturation square with hue and opacity bars and a hex

@@ -5,12 +5,15 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 
 // The rows for a surface's colours on its own page: (Nebula) whether it has
@@ -66,11 +69,29 @@ object SurfaceRows {
         return SettingItem.Toggle(
             ownTitle(surface),
             get = { isOwn(it, surface) },
-            set = { on ->
-                val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-                viewModel.set(Pref.styleConfig, config.withOwn(surface, on).encode())
-            },
+            set = { on -> viewModel.setAll(switched(viewModel.state.value.prefs, surface, on)) },
             subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
+        ).apply {
+            reset?.let { whole ->
+                val default = { now: LauncherPrefs, fresh: LauncherPrefs ->
+                    val own = ThemeDefaults.isOwn(StyleConfig.decode(now.styleConfig), surface)
+                    fresh.copy(styleConfig = StyleConfig.EMPTY.withOwn(surface, own).encode())
+                }
+                resettable(RowReset(whole.differs, default, whole.apply))
+            }
+        }
+    }
+
+    // Switched on for the first time, a surface starts as it was drawn: in
+    // the style it followed (StyleConfig.withOwn) and, where its blur is a
+    // pref of its own, with that style's blur.
+    fun switched(prefs: LauncherPrefs, surface: SurfaceId, on: Boolean): List<PrefWrite<*>> {
+        val config = StyleConfig.decode(prefs.styleConfig)
+        val starts = on && !config.isOwn(surface) && surface !in config.surfaces
+        val blur = BackdropStrength.pref(surface)?.takeIf { starts }
+        return listOfNotNull(
+            PrefWrite(Pref.styleConfig, config.withOwn(surface, on).encode()),
+            blur?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
         )
     }
 
@@ -92,6 +113,12 @@ object SurfaceRows {
 fun SettingItem.ownOnly(surface: SurfaceId): SettingItem = apply {
     waitsOn(SurfaceRows.ownTitle(surface)) { !SurfaceRows.isOwn(it, surface) }
     reset?.let { whole ->
-        resettable(RowReset({ now, then -> SurfaceRows.isOwn(now, surface) && whole.differs(now, then) }, whole.apply))
+        resettable(
+            RowReset(
+                differs = { now, then -> SurfaceRows.isOwn(now, surface) && whole.differs(now, then) },
+                default = { now, fresh -> ThemeDefaults.onto(fresh, now, surface) },
+                apply = whole.apply
+            )
+        )
     }
 }

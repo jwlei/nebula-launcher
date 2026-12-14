@@ -1,0 +1,92 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPreferences
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.settings.SurfaceRows
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+// Default on a surface with Override theme on is how the theme draws it.
+class ThemeDefaultsTest {
+
+    private val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"), alpha = 0.1f, borderWidth = 3)
+    private val themed = SurfaceGroup.entries.flatMap { it.surfaces }
+
+    private fun wearing(preset: ColorPreset) =
+        LauncherPreferences.applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), preset))
+
+    private fun LauncherPrefs.styles() = StyleConfig.decode(styleConfig)
+
+    // The surface overridden: its own style, opacity, border and blur.
+    private fun LauncherPrefs.overridden(id: SurfaceId): LauncherPrefs {
+        val config = MaterialOverrides.withEdited(styles().withOwn(id, true), id, red)
+        return BackdropStrength.with(copy(styleConfig = config.encode()), id, 300)
+    }
+
+    @Test
+    fun itIsThePresetsWhateverTheSurfaceWasGiven() {
+        for (preset in ColorPreset.entries) for (id in themed) {
+            val worn = wearing(preset)
+            val changed = worn.overridden(id)
+            val expected = MaterialOverrides.worn(worn.styles(), id)
+            assertEquals(expected, ThemeDefaults.style(changed.styles(), id), "$preset $id")
+            assertEquals(BackdropStrength.of(worn, id), ThemeDefaults.blur(changed, id), "$preset $id")
+        }
+    }
+
+    // A preset changed on the Theme page is the theme as it now is.
+    @Test
+    fun aThemeOfOnesOwnIsTheDefaultToo() {
+        val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, blur = 40)
+        val config = wearing(ColorPreset.DEEP_SPACE).styles().withGeneral(SurfaceGroup.PANELS, blue)
+        val changed = LauncherPrefs(styleConfig = config.encode()).overridden(SurfaceId.DOCK)
+
+        assertEquals(blue, ThemeDefaults.style(changed.styles(), SurfaceId.DOCK))
+        assertEquals(40, ThemeDefaults.blur(changed, SurfaceId.DOCK))
+    }
+
+    @Test
+    fun anAccentPickedOverAPresetIsNotUndone() {
+        val recolored = ColorPresets.recolored(wearing(ColorPreset.HIGH_CONTRAST).styles())
+        val drawer = ThemeDefaults.style(recolored.with(SurfaceId.DRAWER, red), SurfaceId.DRAWER)
+
+        assertEquals(recolored.styleFor(SurfaceId.DRAWER), drawer)
+        assertTrue(drawer.accent.isDefault)
+    }
+
+    @Test
+    fun theHomeScreenHasItsPresetsBlurAndNoTint() {
+        val soft = wearing(ColorPreset.SOFT_BLUR).overridden(SurfaceId.HOME)
+        assertEquals(96, ThemeDefaults.blur(soft, SurfaceId.HOME))
+        assertEquals(SurfaceStyle(), ThemeDefaults.style(soft.styles(), SurfaceId.HOME))
+        assertEquals(0, ThemeDefaults.blur(LauncherPrefs().overridden(SurfaceId.HOME), SurfaceId.HOME))
+    }
+
+    // A reset of the drawer's page leaves it as solid as its preset has it.
+    @Test
+    fun aPresetsOwnDrawerStaysItsOwn() {
+        val glass = wearing(ColorPreset.CLEAR_GLASS).styles()
+        assertTrue(ThemeDefaults.isOwn(glass.withOwn(SurfaceId.DRAWER, false), SurfaceId.DRAWER))
+        assertFalse(ThemeDefaults.isOwn(glass.withOwn(SurfaceId.DOCK, true), SurfaceId.DOCK))
+    }
+
+    @Test
+    fun overridingTheThemeStartsFromWhatIsDrawn() {
+        for (preset in ColorPreset.entries) for (id in themed) {
+            val worn = wearing(preset)
+            val on = LauncherPreferences.applied(worn, SurfaceRows.switched(worn, id, true))
+            assertEquals(worn.styles().effective(id).copy(blur = null), on.styles().effective(id).copy(blur = null))
+            assertEquals(BackdropStrength.of(worn, id), BackdropStrength.of(on, id), "$preset $id")
+        }
+    }
+
+    @Test
+    fun aRowsDefaultReadsTheThemesBorder() {
+        val changed = wearing(ColorPreset.HIGH_CONTRAST).overridden(SurfaceId.DOCK)
+        val target = ThemeDefaults.onto(LauncherPrefs(), changed, SurfaceId.DOCK)
+        assertEquals(2, target.styles().effective(SurfaceId.DOCK).borderWidth)
+    }
+}

@@ -52,7 +52,15 @@ object BorderSettings {
         R.string.surface_border,
         get = { (styleOf(it, surface, group).borderWidth ?: 0) > 0 },
         set = { on -> edit(viewModel, surface, group) { it.copy(borderWidth = SurfaceBorder.THIN_DP.takeIf { on }) } }
-    )
+    ).apply {
+        // Its thickness goes with it: a reset, or its undo, isn't just Thin.
+        fun width(prefs: LauncherPrefs) = styleOf(prefs, surface, group).borderWidth?.takeIf { it > 0 }
+        resettable(
+            RowReset({ a, b -> width(a) != width(b) }) { then ->
+                edit(viewModel, surface, group) { it.copy(borderWidth = width(then)) }
+            }
+        )
+    }
 
     // How thick the border is, while there is one.
     fun thickness(
