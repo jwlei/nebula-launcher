@@ -1493,7 +1493,10 @@ class LauncherViewModel(
     // labels, which left a renamed app filed under its old name - and out
     // of the A-Z rail's reach.
     private fun sortedApps(apps: List<LaunchableApp>): List<LaunchableApp> =
-        DrawerOrder.sorted(apps, state.value.prefs.drawerSort, usage())
+        sortedApps(apps, state.value.prefs.drawerSort)
+
+    fun sortedApps(apps: List<LaunchableApp>, sort: DrawerSort): List<LaunchableApp> =
+        DrawerOrder.sorted(apps, sort, usage())
 
     private fun usage(): AppUsage = AppUsage(launchCounts, recentLaunches, ::hiddenKey)
 

@@ -9,6 +9,7 @@ import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: Search by index as a piece of the home screen: the drawer's own
 // panel (IndexSearchPanel), with its settings, on a plate of its own.
@@ -19,12 +20,18 @@ class IndexPiece(
     private val host: HomePieces.Host
 ) : HomePieceFrame(context) {
 
+    // Until Back, Home or the launcher left for an app.
+    private var showsHidden = false
     private val apps = host.indexList(::getWidth)
     private val panel = IndexSearchPanel(this, object : IndexSearchPanel.Host {
         override fun prefs() = viewModel.state.value.prefs
-        override fun apps() = viewModel.visibleApps()
-        override fun appList(apps: List<LaunchableApp>, update: Boolean): View =
-            this@IndexPiece.apps.show(apps, update)
+        override val hiddenShown get() = showsHidden && SurfaceSpacing.findsHidden(prefs())
+        override fun toggleHidden() {
+            showsHidden = !hiddenShown
+        }
+        override fun apps() = if (hiddenShown) viewModel.appsForPicking() else viewModel.visibleApps()
+        override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int): View =
+            this@IndexPiece.apps.show(apps, update, room)
         override fun allApps() = host.openDrawer()
         // The panel stays up: a press beside it goes back to the letters.
         override fun close() {
@@ -41,7 +48,20 @@ class IndexPiece(
 
     fun redrawIcons() = apps.redraw()
 
-    fun back(): Boolean = panel.back()
+    // From a letter to the tiles, then the hidden apps away.
+    fun back(): Boolean = panel.back() || hideHidden()
+
+    private fun hideHidden(): Boolean {
+        if (!showsHidden) return false
+        showsHidden = false
+        panel.refresh()
+        return true
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility != VISIBLE) hideHidden()
+    }
 
     fun canScroll(direction: Int): Boolean = panel.scroller?.canScrollVertically(direction) == true
 

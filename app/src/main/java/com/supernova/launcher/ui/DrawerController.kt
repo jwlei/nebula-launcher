@@ -236,9 +236,12 @@ class DrawerController(
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
+            override val hiddenShown get() = hiddenAppsShown
+            override fun toggleHidden() = toggleHiddenApps()
             // Hidden ones too while the drawer shows them (appsForTab).
             override fun apps() = if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
-            override fun appList(apps: List<LaunchableApp>, update: Boolean) = indexList.show(apps, update)
+            override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int) =
+                indexList.show(apps, update, room)
             override fun allApps() = showIndex(false)
             override fun close() = hide()
             override fun textColor() = Styles.resolve(context, prefs()).of(SurfaceId.INDEX).text
@@ -248,21 +251,36 @@ class DrawerController(
 
     // A letter's apps in Search by index, in a list of the drawer's own: the
     // drawer's tiles or rows, icon size, labels and font, its columns, and
-    // its tap and long press (the app menu, a drag to the home screen).
+    // its tap and long press (the app menu, a drag to the home screen). Or
+    // set out on its own (IndexApps), and only those cells are the drawer's.
     // widthPx: the room it has outside the drawer (Nebula's IndexPiece).
     inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
         private var list: RecyclerView? = null
         private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
 
-        fun show(apps: List<LaunchableApp>, update: Boolean): View {
+        // room: the height its rows share, when they are set on their own.
+        fun show(apps: List<LaunchableApp>, update: Boolean, room: Int): View {
             val prefs = viewModel.state.value.prefs
-            val main = binding.drawerRecycler
             val view = list ?: RecyclerView(context).apply {
                 itemAnimator = null
                 isNestedScrollingEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 this.adapter = this@IndexAppList.adapter
             }.also { list = it }
+            val own = IndexApps.of(prefs)?.over(prefs)
+            if (own == null) {
+                showAsDrawer(view, apps, prefs, update)
+            } else {
+                IndexAppsLayout(view, adapter).show(
+                    viewModel.sortedApps(apps, own.drawerSort), own,
+                    width = widthPx?.invoke() ?: gridWidthPx(padded = false), height = room, update = update
+                )
+            }
+            return view
+        }
+
+        private fun showAsDrawer(view: RecyclerView, apps: List<LaunchableApp>, prefs: LauncherPrefs, update: Boolean) {
+            val main = binding.drawerRecycler
             val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
             if (currentStyle == DrawerStyle.PAGED_GRID) {
                 sizeIndexTiles(adapter, columns)
@@ -280,16 +298,8 @@ class DrawerController(
                 adapter.tileWidthPx = it() / columns
             }
             lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
-            val manager = view.layoutManager as? GridLayoutManager
-            if (manager == null || manager.spanCount != columns) {
-                view.layoutManager = GridLayoutManager(context, columns).apply {
-                    spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
-                        override fun getSpanSize(position: Int): Int = adapter.spanSizeAt(position, spanCount)
-                    }
-                }
-            }
+            IndexAppsLayout(view, adapter).setColumns(columns)
             adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = !update)
-            return view
         }
 
         @android.annotation.SuppressLint("NotifyDataSetChanged")

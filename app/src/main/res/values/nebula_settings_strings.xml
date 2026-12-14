@@ -204,6 +204,15 @@
     <string name="index_fixed_size">Keep one size</string>
     <string name="index_fixed_size_summary">A letter\'s apps take the same room as the letters, so the title stays put. More than fit scroll.</string>
     <string name="index_fill">Apps start from</string>
+    <!-- Search by index: how a letter's apps are set out, with the app drawer's own options once they don't follow it. -->
+    <string name="index_apps">A letter\'s apps</string>
+    <string name="index_apps_match">Same layout as the app drawer</string>
+    <string name="index_apps_style">Show apps as</string>
+    <string name="index_apps_columns">App columns</string>
+    <string name="index_apps_rows">App rows</string>
+    <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
+    <string name="index_find_hidden">Find hidden apps</string>
+    <string name="index_find_hidden_summary">Adds a button at the top right that shows them under their letters until you close it</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <string name="dock_pill_radius">Pill radius</string>
     <string name="dock_pill_full">Full</string>

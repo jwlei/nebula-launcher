@@ -25,11 +25,14 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     interface Host {
         fun prefs(): LauncherPrefs
-        // The drawer's apps, in its order.
+        // The drawer's apps, in its order, with the hidden ones while they show.
         fun apps(): List<LaunchableApp>
+        val hiddenShown: Boolean
+        fun toggleHidden()
         // A list of the drawer's own showing apps, set out as the drawer is;
         // update: the letter it shows again, whose rows that stay keep still.
-        fun appList(apps: List<LaunchableApp>, update: Boolean = false): View
+        // room: the height the panel holds for them, 0 for as much as they take.
+        fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int): View
         // The drawer's full list, leaving the index.
         fun allApps()
         // Closes the drawer, index and all: a tap off the panel.
@@ -47,6 +50,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private val lettersHeight: Int
         get() = views.tileGrid(groups.size, look.width, host.prefs())
             .let { (grid, side) -> IndexGrid.height(grid.rows, side, look.room.rowGap) }
+    // The height a letter's apps have while the panel keeps one size.
+    private val appsRoom: Int
+        get() = if (look.room.fill == null) 0 else minOf(lettersHeight, scroll.maxHeight)
     private lateinit var views: IndexSearchViews
     private lateinit var panel: LinearLayout
     private lateinit var header: LinearLayout
@@ -56,6 +62,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     // one view, moved between them as the header is rebuilt, and made anew
     // with the colours on each show.
     private lateinit var drawerButton: View
+    // Shows the hidden apps, and hides them again; null without any, or
+    // with its setting off.
+    private var hiddenButton: View? = null
 
     val isShowing: Boolean get() = root?.visibility == View.VISIBLE
     val isOnTiles: Boolean get() = shownKey == null
@@ -83,6 +92,10 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val tiles: IndexSearchViews.TileLook,
         // The tiles' size, columns and rows, and whether the title shows.
         val grid: List<Any>,
+        // A letter's apps set out on their own, and their labels.
+        val apps: Pair<IndexApps, String>?,
+        // Whether the hidden apps show, null without a button for it.
+        val hidden: Boolean?,
         val room: Room,
         val bottomInset: Int,
         // The room for the tiles: the panel's, less its sides.
@@ -101,6 +114,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                     host.textColor(), LabelStyler.typeface(prefs, LabelContext.DRAWER),
                     IndexSearchViews.TileLook.of(context, prefs),
                     listOf(prefs.indexTileSize, prefs.indexColumns, prefs.indexRows, prefs.indexTitle),
+                    IndexApps.of(prefs)?.to(prefs.labelConfig),
+                    host.hiddenShown.takeIf { SurfaceSpacing.findsHidden(prefs) && prefs.hiddenApps.isNotEmpty() },
                     room, host.bottomInset(), width - room.side * 2
                 )
             }
@@ -114,6 +129,12 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         views = IndexSearchViews(context, look.text, look.font, look.room.gap)
         drawerButton = views.button(R.drawable.ic_settings_drawer, context.getString(R.string.action_open_drawer)) {
             host.allApps()
+        }
+        hiddenButton = look.hidden?.let { shown ->
+            views.hiddenButton(shown) {
+                host.toggleHidden()
+                refresh()
+            }
         }
         // The sides pad the header and the tiles; a letter's list pads
         // itself as the drawer's does.
@@ -140,7 +161,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val key = shownKey
         when (IndexRefresh.of(key, before, groups.map { it.first }, restyled)) {
             IndexRefresh.ROWS -> {
-                host.appList(groups.first { it.first == key }.second, update = true)
+                host.appList(groups.first { it.first == key }.second, update = true, room = appsRoom)
                 // Another letter may have come or gone.
                 scroll.hold(look.room.fill, lettersHeight)
             }
@@ -228,7 +249,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() },
             drawerButton
         )
-        val list = host.appList(apps)
+        val list = host.appList(apps, update = false, room = appsRoom)
         (list.parent as? ViewGroup)?.removeView(list)
         body.setPadding(0, 0, 0, 0)
         // In the letters' own room, so the header stays where it was.
@@ -240,7 +261,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         header.removeAllViews()
         header.addView(title, LinearLayout.LayoutParams(0, WRAP, 1f))
         val side = context.dp(HEADER_DP)
-        buttons.forEach { header.addView(it, LinearLayout.LayoutParams(side, side)) }
+        (listOfNotNull(hiddenButton) + buttons).forEach { header.addView(it, LinearLayout.LayoutParams(side, side)) }
     }
 
     private fun fill(rows: List<View>) {
@@ -259,11 +280,12 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         }
     }
 
-    private companion object {
-        const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
-        const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
-        const val HEADER_DP = 64
+    companion object {
+        // An open letter in the header.
         const val LETTER_SP = 34f
-        const val SWAP_MS = 120L
+        private const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
+        private const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
+        private const val HEADER_DP = 64
+        private const val SWAP_MS = 120L
     }
 }

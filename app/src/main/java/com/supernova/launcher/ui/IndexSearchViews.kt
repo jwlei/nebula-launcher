@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.supernova.launcher.R
 import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
@@ -133,6 +134,13 @@ internal class IndexSearchViews(
         scaleType = ImageView.ScaleType.CENTER
         setOnClickListener { onTap() }
     }
+
+    // Shows the hidden apps, or hides them again while they show.
+    fun hiddenButton(shown: Boolean, onTap: () -> Unit): ImageView = button(
+        if (shown) R.drawable.ic_menu_hide else R.drawable.ic_menu_show,
+        context.getString(if (shown) R.string.hide_hidden_apps else R.string.show_hidden_apps),
+        onTap
+    )
 
     // How the letter tiles look, as Settings sets them. blur: how much, so
     // that a look with another is another; blurs: puts it on a tile.

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.IndexFill
 import kotlinx.serialization.Serializable
 
@@ -20,6 +21,10 @@ data class Spacing(
     // And whether its numbers share one button: no room, but the index's
     // own, and kept with the rest of it.
     val numbersTogether: Boolean? = null,
+    // How its apps are set out, once not as the drawer's (IndexApps), and
+    // whether its header has the button that shows the hidden ones.
+    val apps: IndexApps? = null,
+    val findHidden: Boolean? = null,
     // The dock's: the corners of its pill (DockPill), null for fully round.
     val pillRadius: Int? = null
 )
@@ -88,6 +93,9 @@ object SurfaceSpacing {
 
     // Search by index: one # for every number, in place of a button each.
     fun numbersTogether(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).numbersTogether ?: false
+
+    // Search by index: a button for the hidden apps.
+    fun findsHidden(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).findHidden ?: false
 
     // The home screen's search bar: its sides.
     fun barSide(prefs: LauncherPrefs): Int =

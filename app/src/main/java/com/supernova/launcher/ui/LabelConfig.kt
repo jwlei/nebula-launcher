@@ -6,7 +6,8 @@ import kotlinx.serialization.json.Json
 
 // Which surface a label is being drawn on. DESKTOP is the base the global
 // label prefs describe; the other contexts can override it per field.
-enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER }
+// Nebula: INDEX, a letter's apps in Search by index (IndexApps).
+enum class LabelContext { DESKTOP, DOCK, DRAWER, FOLDER, INDEX }
 
 // One context's overrides. Every null field inherits the desktop value, so an
 // all-null override renders exactly like before this pref existed.
@@ -35,7 +36,8 @@ data class LabelOverride(
 data class LabelConfig(
     val dock: LabelOverride = LabelOverride(),
     val drawer: LabelOverride = LabelOverride(),
-    val folder: LabelOverride = LabelOverride()
+    val folder: LabelOverride = LabelOverride(),
+    val index: LabelOverride = LabelOverride()
 ) {
 
     // The override labels draw with: an empty one while switched off.
@@ -47,6 +49,7 @@ data class LabelConfig(
         LabelContext.DOCK -> dock
         LabelContext.DRAWER -> drawer
         LabelContext.FOLDER -> folder
+        LabelContext.INDEX -> index
     }
 
     fun with(context: LabelContext, override: LabelOverride): LabelConfig = when (context) {
@@ -54,10 +57,11 @@ data class LabelConfig(
         LabelContext.DOCK -> copy(dock = override)
         LabelContext.DRAWER -> copy(drawer = override)
         LabelContext.FOLDER -> copy(folder = override)
+        LabelContext.INDEX -> copy(index = override)
     }
 
     fun encode(): String =
-        if (dock.isEmpty() && drawer.isEmpty() && folder.isEmpty()) {
+        if (listOf(dock, drawer, folder, index).all(LabelOverride::isEmpty)) {
             ""
         } else {
             json.encodeToString(serializer(), this)

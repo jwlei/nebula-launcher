@@ -110,6 +110,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the Theme page's general samples.
     private var themeSamples: ThemeSamples? = null
     private var indexPreview: IndexPreview? = null
+    // What it shows, kept as a changed setting builds it anew.
+    private val indexPage = IndexPreview.Page()
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
@@ -1520,7 +1522,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.INDEX)
         surfaceRgb = resolved.surface and 0xFFFFFF
         background = surfaceDrawable(resolved, 0f)
-        val preview = IndexPreview(context, viewModel, resolved.text) { tile ->
+        val preview = IndexPreview(context, viewModel, resolved.text, indexPage) { tile ->
             tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
         }
         indexPreview = preview

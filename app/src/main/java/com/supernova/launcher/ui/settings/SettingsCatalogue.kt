@@ -519,6 +519,7 @@ object SettingsCatalogue {
         val fitHint = IconFitHint(context)
         val stylePage = LauncherStylePage(context, viewModel)
         val restoreList = stylePage.restore(LauncherMode.LIST)
+        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice)
         val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
@@ -1637,6 +1638,7 @@ object SettingsCatalogue {
                     get = { SurfaceSpacing.numbersTogether(it) },
                     set = { on -> viewModel.editIndexRoom { it.copy(numbersTogether = on) } }
                 ),
+                indexApps.findHidden(),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.index_tile_size,
@@ -1664,7 +1666,10 @@ object SettingsCatalogue {
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
-                ),
+                )
+            ) + SpacingRows(context, viewModel).index() + listOf(
+                // A letter's apps: their room, then how they are set out.
+                SettingItem.Header(R.string.index_apps),
                 SettingItem.Toggle(
                     R.string.index_fixed_size,
                     subtitle = R.string.index_fixed_size_summary,
@@ -1676,8 +1681,9 @@ object SettingsCatalogue {
                     { SurfaceSpacing.index(it).fill }, { EnumLabels.of(it) }
                 ) { fill -> viewModel.editIndexRoom { it.copy(fill = fill) } }
                     .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize }
-            ) + SpacingRows(context, viewModel).index() +
-                SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
+            ) + indexApps.rows(
+                labelOverrideItems(context, viewModel, actions, LabelContext.INDEX, indexApps::labelsHidden)
+            ) + SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on

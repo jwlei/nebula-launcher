@@ -69,6 +69,7 @@ object LabelStyler {
         val surface = when (context) {
             LabelContext.DRAWER -> SurfaceId.DRAWER
             LabelContext.FOLDER -> SurfaceId.FOLDER
+            LabelContext.INDEX -> SurfaceId.INDEX
             LabelContext.DOCK ->
                 SurfaceId.DOCK.takeIf { prefs.dockBgStyle != DockBgStyle.NONE }
             LabelContext.DESKTOP -> null
@@ -123,6 +124,7 @@ object LabelStyler {
     fun evenRows(context: LabelContext, prefs: LauncherPrefs): Boolean = when (context) {
         LabelContext.DRAWER -> prefs.drawerEvenRows || prefs.labelEvenRows
         LabelContext.FOLDER -> prefs.folderEvenRows || prefs.labelEvenRows
+        LabelContext.INDEX -> IndexApps.stored(prefs).evenRows
         else -> false
     }
 
