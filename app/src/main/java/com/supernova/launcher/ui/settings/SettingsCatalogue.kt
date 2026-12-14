@@ -2424,7 +2424,7 @@ object SettingsCatalogue {
                     // The newest one's date, as the list names them.
                     subtitle = { _ ->
                         viewModel.autoBackups().firstOrNull()
-                            ?.name?.removePrefix("layout-")?.removeSuffix(".json")?.toLongOrNull()
+                            ?.let { com.supernova.launcher.data.AutoBackupName.time(it.name) }
                             ?.let {
                                 context.getString(
                                     R.string.auto_backups_latest,

@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.IndexReveal
 import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -29,6 +30,8 @@ class IndexPiece(
         override fun toggleHidden() {
             showsHidden = !showsHidden
         }
+        override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) =
+            this@IndexPiece.apps.showMenu(anchor, rows)
         override fun apps(reveal: IndexReveal) = reveal.apps(viewModel)
         override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int): View =
             this@IndexPiece.apps.show(apps, update, room)
@@ -49,18 +52,18 @@ class IndexPiece(
     fun redrawIcons() = apps.redraw()
 
     // From a letter to the tiles, then the hidden and private apps away.
-    fun back(): Boolean = panel.back() || panel.hold.putAway()
+    fun back(): Boolean = panel.back() || panel.menu.putAway()
 
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
-        if (visibility != VISIBLE) panel.hold.putAway()
+        if (visibility != VISIBLE) panel.menu.putAway()
     }
 
     fun canScroll(direction: Int): Boolean = panel.scroller?.canScrollVertically(direction) == true
 
     // An open letter's apps have a hold of their own, as has the drawer's
     // button; the letters don't.
-    override fun holdsAt(x: Float, y: Float): Boolean = panel.isOnTiles && !panel.hold.takes(this, x, y)
+    override fun holdsAt(x: Float, y: Float): Boolean = panel.isOnTiles && !panel.menu.takes(this, x, y)
 
     // The tiles are sized by the width.
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

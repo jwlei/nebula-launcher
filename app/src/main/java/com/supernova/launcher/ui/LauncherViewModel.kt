@@ -1992,31 +1992,50 @@ class LauncherViewModel(
         BackupFiles.read(getApplication(), uri)
     }
 
-    internal suspend fun importPicked(picked: PickedBackup, preview: Boolean = false): LauncherRepository.ImportResult =
-        withContext(Dispatchers.IO) { importPickedNow(picked, preview) }
+    // Nebula: what another launcher's backup has that this phone can use.
+    internal suspend fun importOffer(picked: PickedBackup.Other) = withContext(Dispatchers.IO) {
+        com.supernova.launcher.data.imports.ImportOffer.of(picked.layout, importPhone())
+    }
 
-    private suspend fun importPickedNow(picked: PickedBackup, preview: Boolean): LauncherRepository.ImportResult =
+    // [pick] is what to take of another launcher's backup; Supernova's own
+    // comes whole.
+    internal suspend fun importPicked(
+        picked: PickedBackup,
+        pick: com.supernova.launcher.data.imports.ImportPick?,
+        preview: Boolean = false
+    ): LauncherRepository.ImportResult = withContext(Dispatchers.IO) { importPickedNow(picked, pick, preview) }
+
+    private suspend fun importPickedNow(
+        picked: PickedBackup,
+        pick: com.supernova.launcher.data.imports.ImportPick?,
+        preview: Boolean
+    ): LauncherRepository.ImportResult =
         when (picked) {
             is PickedBackup.Own -> repository.importBackup(
                 picked.json, ::isInstalled, widgetBoundCheck(), preview = preview
             )
             is PickedBackup.Other -> repository.importLayout(
-                com.supernova.launcher.data.imports.PhonePalette.applied(getApplication(), picked.layout),
-                preferences.snapshot(),
-                LayoutConverter.Phone(
-                    activityFor = catalog::launchActivity,
-                    encodeIcon = { bytes ->
-                        android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-                            ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
-                    },
-                    widgetName = ::widgetName,
-                    installed = ::isInstalled,
-                    groupNames = importGroupNames()
+                com.supernova.launcher.data.imports.PickedLayout(
+                    com.supernova.launcher.data.imports.PhonePalette.applied(getApplication(), picked.layout),
+                    checkNotNull(pick) { "nothing picked to import" }
                 ),
+                preferences.snapshot(),
+                importPhone(),
                 widgetBoundCheck(),
                 preview = preview
             )
         }
+
+    private fun importPhone() = LayoutConverter.Phone(
+        activityFor = catalog::launchActivity,
+        encodeIcon = { bytes ->
+            android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
+        },
+        widgetName = ::widgetName,
+        installed = ::isInstalled,
+        groupNames = importGroupNames()
+    )
 
     private fun importGroupNames(): com.supernova.launcher.data.imports.GroupNames {
         val app = getApplication<Application>()

@@ -101,5 +101,7 @@ internal data class ForeignLayout(
     // table of them.
     val groups: List<ForeignGroup>? = null,
     // How folder icons look; null where the backup doesn't say.
-    val folderLook: ForeignFolderLook? = null
+    val folderLook: ForeignFolderLook? = null,
+    // Nebula: the names apps were given there.
+    val names: Map<ForeignApp, String> = emptyMap()
 )

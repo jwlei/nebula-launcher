@@ -8,6 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.data.imports.ImportPick
 import com.supernova.launcher.data.imports.PickedBackup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -83,56 +84,73 @@ class BackupTransfer(
     // The file is read before anything changes, so an unreadable one fails
     // here; a readable one is confirmed, since it replaces the layout (and,
     // for Supernova's own, every setting).
-    private fun import(uri: Uri) = preview {
-        viewModel().readBackupFile(uri) to displayName(uri)
+    private fun import(uri: Uri) = read {
+        viewModel().readBackupFile(uri) to activity.displayName(uri)
     }
 
-    fun pickAutomaticBackup(file: File, name: String) = preview {
+    fun pickAutomaticBackup(file: File, name: String) = read {
         PickedBackup.Own(file.readText()) to name
     }
 
-    private fun preview(read: suspend () -> Pair<PickedBackup, String?>) {
+    // Nebula: another launcher's backup asks what to bring over first.
+    private fun read(read: suspend () -> Pair<PickedBackup, String?>) = reading(
+        {
+            val (picked, name) = read()
+            Triple(picked, name, (picked as? PickedBackup.Other)?.let { viewModel().importOffer(it) })
+        }
+    ) { (picked, name, offer) ->
+        if (offer == null) {
+            preview(picked, name, null)
+        } else {
+            ImportChecklist(activity, offer).show { pick -> preview(picked, name, pick) }
+        }
+    }
+
+    private fun preview(picked: PickedBackup, name: String?, pick: ImportPick?) = reading(
+        { viewModel().importPicked(picked, pick, preview = true).summary(activity.resources, preview = true) }
+    ) { summary ->
+        val effect = activity.getString(
+            when {
+                pick == null -> R.string.import_confirm_own
+                pick.home -> R.string.import_confirm_other
+                else -> R.string.import_confirm_parts
+            }
+        )
+        val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
+            .setMessage(message)
+            .setPositiveButton(if (pick?.home == false) R.string.import_parts else R.string.restore) { _, _ ->
+                restore(picked, pick)
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    // Reads off the main thread, then goes on with it while the screen is
+    // still there; a failure says why.
+    private fun <T : Any> reading(read: suspend () -> T, then: (T) -> Unit) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
             val preview = withContext(Dispatchers.IO) {
-                com.supernova.launcher.runLogged("preview backup") {
-                    val (picked, name) = read()
-                    val result = viewModel().importPicked(picked, preview = true)
-                    Triple(picked, name, result.summary(app.resources, preview = true))
-                }
+                com.supernova.launcher.runLogged("preview backup") { read() }
             }
             preview.onFailure {
                 Toast.makeText(
                     app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
                 ).show()
             }
-            val (picked, name, summary) = preview.getOrNull() ?: return@launch
-            if (activity.isFinishing || activity.isDestroyed) return@launch
-            val effect = activity.getString(
-                if (picked is PickedBackup.Own) R.string.import_confirm_own else R.string.import_confirm_other
-            )
-            val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
-            MaterialAlertDialogBuilder(activity)
-                .setTitle(R.string.restore_backup_q)
-                .setMessage(message)
-                .setPositiveButton(R.string.restore) { _, _ -> restore(picked) }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            val result = preview.getOrNull() ?: return@launch
+            if (!activity.isFinishing && !activity.isDestroyed) then(result)
         }
     }
 
-    private fun displayName(uri: Uri): String? = runCatching {
-        activity.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
-        }
-    }.getOrNull()?.takeIf { it.isNotBlank() }
-
-    private fun restore(picked: PickedBackup) {
+    private fun restore(picked: PickedBackup, pick: ImportPick?) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
             val outcome = withContext(NonCancellable) {
                 runCatching {
-                    viewModel().importPicked(picked)
+                    viewModel().importPicked(picked, pick)
                 }
             }
             outcome.onSuccess { result ->
@@ -146,3 +164,9 @@ class BackupTransfer(
         }
     }
 }
+
+private fun ComponentActivity.displayName(uri: Uri): String? = runCatching {
+    contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+        if (c.moveToFirst()) c.getString(0) else null
+    }
+}.getOrNull()?.takeIf { it.isNotBlank() }

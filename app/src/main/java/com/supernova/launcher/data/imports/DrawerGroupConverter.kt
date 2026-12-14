@@ -81,7 +81,7 @@ internal object DrawerGroupConverter {
         groups.withIndex().sortedWith(compareBy({ it.value.order }, { it.index })).map { it.value }
 
     // An app's member key, "serial/package/class", for an app on this phone.
-    private fun key(app: ForeignApp, phone: LayoutConverter.Phone): String? {
+    fun key(app: ForeignApp, phone: LayoutConverter.Phone): String? {
         val cls = app.takeIf { phone.installed(it.packageName, it.userSerial) }
             ?.let { phone.activityFor(it.packageName, it.className, it.userSerial) }
         val key = cls?.let { "${app.userSerial}/${app.packageName}/$it" }

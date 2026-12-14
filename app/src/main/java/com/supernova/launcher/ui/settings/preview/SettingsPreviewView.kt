@@ -111,7 +111,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var themeSamples: ThemeSamples? = null
     private var indexPreview: IndexPreview? = null
     // What it shows, kept as a changed setting builds it anew.
-    private val indexPage = IndexPreview.Page()
+    private val indexPage = IndexPreviewPage()
+    private var indexChips: IndexPreviewChips? = null
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
@@ -185,6 +186,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         dockBar = null
         themeSamples = null
         indexPreview = null
+        indexChips = null
         listPreview = null
         folderCard = null
         folderCardBg = null
@@ -323,6 +325,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 tickDrawerSurface(prefs, SurfaceId.INDEX)
                 // Its tiles are made anew, and their blurs with them.
                 blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
+                indexPage.follow(prefs)
+                indexChips?.show(indexPage.showsApps)
                 indexPreview?.show(prefs)
             }
             PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS -> {
@@ -1526,11 +1530,18 @@ class SettingsPreviewView @JvmOverloads constructor(
             tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
         }
         indexPreview = preview
-        addView(
+        val chips = IndexPreviewChips(context, resolved.text) { apps ->
+            indexPage.pick(apps)
+            indexPage.last?.let(::tick)
+        }
+        indexChips = chips
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(chips)
+        column.addView(
             FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
-                .apply { addView(preview.view) },
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
+                .apply { addView(preview.view) }
         )
+        addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
 
     private fun buildDrawer(prefs: LauncherPrefs, viewModel: LauncherViewModel) {

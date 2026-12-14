@@ -1,7 +1,0 @@
-- Search by index: tap a letter to see its apps
-- Blur behind the dock, folders, drawer, menus and search bar
-- An alphabet list to scroll the app drawer by
-- One Theme page, with a new color picker and any accent color
-- Installs beside Supernova, whose backup it can import
-
-Smaller improvements and fixes.

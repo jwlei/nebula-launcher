@@ -73,7 +73,7 @@ class ReleaseNotesTest {
     @Test
     fun theVersionComesFromTheVersionName() {
         assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9"))
-        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9-dev"))
+        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9-dev.2"))
         assertEquals("0.3.3", ReleaseNotes.version("0.3.3"))
     }
 

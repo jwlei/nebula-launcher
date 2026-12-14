@@ -233,11 +233,15 @@ class DrawerController(
     val surface: SurfaceId get() = if (indexShowing) SurfaceId.INDEX else SurfaceId.DRAWER
     var onSurfaceChanged: (() -> Unit)? = null
 
+    // The app drawer button of Search by index held: a menu of these rows.
+    var onIndexMenu: ((View, (SupernovaPopupMenu) -> Unit) -> Unit)? = null
+
     private val indexPanel by lazy {
         IndexSearchPanel(binding.drawerListContainer, object : IndexSearchPanel.Host {
             override fun prefs() = viewModel.state.value.prefs
             override val hiddenShown get() = hiddenAppsShown
             override fun toggleHidden() = toggleHiddenApps()
+            override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) = indexList.showMenu(anchor, rows)
             override fun apps(reveal: IndexReveal) = reveal.apps(viewModel)
             override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int) =
                 indexList.show(apps, update, room)
@@ -299,6 +303,11 @@ class DrawerController(
             lastDisplay?.let { adapter.setDisplay(it.first, it.second, it.third) }
             IndexAppsLayout(view, adapter).setColumns(columns)
             adapter.submit(apps, foldersFirst = prefs.drawerFoldersFirst, order = listOrder(prefs), replace = !update)
+        }
+
+        // For the panel it is in, in the drawer or on the home screen.
+        fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) {
+            onIndexMenu?.invoke(anchor, rows)
         }
 
         @android.annotation.SuppressLint("NotifyDataSetChanged")

@@ -59,6 +59,15 @@ data class IndexApps(
         // Null while a letter's apps are set out as the drawer's.
         fun of(prefs: LauncherPrefs): IndexApps? = stored(prefs).takeIf { it.own }
 
+        // The prefs a letter's apps are drawn with, for a preview: their own
+        // layout, or the drawer's with its labels.
+        fun look(prefs: LauncherPrefs): LauncherPrefs {
+            of(prefs)?.let { return it.over(prefs) }
+            val labels = LabelConfig.decode(prefs.labelConfig)
+            val drawers = labels.with(LabelContext.INDEX, labels.stored(LabelContext.DRAWER))
+            return fromDrawer(prefs).over(prefs.copy(labelConfig = drawers.encode()))
+        }
+
         fun with(prefs: LauncherPrefs, change: IndexApps.() -> IndexApps): LauncherPrefs =
             SurfaceSpacing.with(prefs, SurfaceId.INDEX) { it.copy(apps = stored(prefs).change()) }
 

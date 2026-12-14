@@ -71,6 +71,17 @@ class IndexAppsTest {
         assertEquals(1.3f to 0.8f, prefs.drawerIconScale to drawn.drawerIconScale)
     }
 
+    // Also with a layout and labels of their own kept from before.
+    @Test
+    fun followingThemTheyAreDrawnAsTheDrawersAre() {
+        val kept = IndexApps.with(IndexApps.withOwn(drawer, true)) { copy(columns = 3, iconSize = 80) }
+        val labels = LabelConfig.decode(kept.labelConfig).with(LabelContext.INDEX, LabelOverride(size = 11))
+        val look = IndexApps.look(IndexApps.withOwn(kept.copy(labelConfig = labels.encode()), false))
+
+        assertEquals(6 to 1.3f, look.drawerColumns to look.drawerIconScale)
+        assertEquals(15, LabelConfig.decode(look.labelConfig).of(LabelContext.DRAWER).size)
+    }
+
     @Test
     fun columnsAreCountedAsTheDrawersAre() {
         assertEquals(5, IndexApps.columns(set = 0, width = 1080, minCell = 216))

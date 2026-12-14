@@ -48,8 +48,16 @@ internal object LayoutConverter {
         val newId: () -> String = { UUID.randomUUID().toString() }
     )
 
-    fun convert(layout: ForeignLayout, base: LauncherPrefs, phone: Phone = Phone()): Result =
-        Placement(DrawerFolderItems.expanded(layout), base, ItemMaker(phone)).result()
+    // [pick] is which of the drawer's tabs and folders come too; null, all.
+    fun convert(
+        layout: ForeignLayout,
+        base: LauncherPrefs,
+        phone: Phone = Phone(),
+        pick: ImportPick? = null
+    ): Result =
+        Placement(
+            DrawerFolderItems.expanded(layout), DrawerImport.applied(base, layout.groups, pick, phone), ItemMaker(phone)
+        ).result()
 
     // Where everything goes.
     private class Placement(val layout: ForeignLayout, val base: LauncherPrefs, val maker: ItemMaker) {
@@ -97,12 +105,9 @@ internal object LayoutConverter {
             }
         }
 
-        // A backup with the drawer's tabs and folders has them as that
-        // launcher sorted them: Smart Folders go off, so no folder made here
-        // sorts the same apps a second time.
+        // The drawer's tabs and folders are in the base already (DrawerImport).
         private fun prefs(dockPages: Int): LauncherPrefs {
             val grid = layout.grid
-            val groups = layout.groups
             val looked = layout.folderLook?.appliedTo(base) ?: base
             return looked.copy(
                 gridCols = cols,
@@ -115,10 +120,7 @@ internal object LayoutConverter {
                 drawerRows = count(grid.drawerRows, Pref.drawerRows, base.drawerRows),
                 drawerColumnsLand = count(grid.drawerColsLand, Pref.drawerColumnsLand, base.drawerColumnsLand),
                 drawerRowsLand = count(grid.drawerRowsLand, Pref.drawerRowsLand, base.drawerRowsLand),
-                folderColumns = grid.folderCols?.let { Pref.folderColumns.clamped(max(1, it)) } ?: base.folderColumns,
-                smartFolders = base.smartFolders && groups == null,
-                drawerGroups = groups?.let { DrawerGroupConverter.merged(it, base.drawerGroups, maker.phone) }
-                    ?: base.drawerGroups
+                folderColumns = grid.folderCols?.let { Pref.folderColumns.clamped(max(1, it)) } ?: base.folderColumns
             )
         }
 

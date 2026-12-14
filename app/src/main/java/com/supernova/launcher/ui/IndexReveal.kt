@@ -6,19 +6,11 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the apps Search by index (IndexSearchPanel) lists beyond the ones
 // that always show: the hidden ones, and the Private apps (AppLock), here
-// "locked", once the phone's lock is passed. A hold of its app drawer button
-// shows them, and puts them away again.
+// "locked", once the phone's lock is passed. The menu of its app drawer
+// button (IndexMenu) shows them, and puts them away again.
 data class IndexReveal(val hidden: Boolean = false, val locked: Boolean = false) {
 
     val any: Boolean get() = hidden || locked
-
-    // What shows after a hold, with this showing now: everything there is to
-    // show, or nothing once any of it does.
-    fun afterHold(prefs: LauncherPrefs): IndexReveal {
-        val can = holdable(prefs)
-        val showing = (hidden && can.hidden) || (locked && can.locked)
-        return if (showing) IndexReveal() else can
-    }
 
     fun apps(viewModel: LauncherViewModel): List<LaunchableApp> {
         val prefs = viewModel.state.value.prefs
@@ -32,9 +24,9 @@ data class IndexReveal(val hidden: Boolean = false, val locked: Boolean = false)
     }
 
     companion object {
-        // What a hold has to show. Never the private apps without one: a list
-        // that always named them would give away what the lock keeps.
-        fun holdable(prefs: LauncherPrefs) = IndexReveal(
+        // What the menu has a row for. The private apps always need it: a list
+        // that named them unasked would give away what the lock keeps.
+        fun offered(prefs: LauncherPrefs) = IndexReveal(
             hidden = prefs.hiddenApps.isNotEmpty() && !SurfaceSpacing.alwaysFindsHidden(prefs),
             locked = prefs.lockedApps.isNotEmpty()
         )

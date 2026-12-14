@@ -2272,7 +2272,7 @@ class SettingsActivity : AppCompatActivity() {
             return
         }
         val labels = backups.map { file ->
-            val stamp = file.name.removePrefix("layout-").removeSuffix(".json").substringBefore('-').toLongOrNull()
+            val stamp = com.supernova.launcher.data.AutoBackupName.time(file.name)
             if (stamp != null) AppFormat.dateTime(this, stamp) else file.name
         }.toTypedArray()
 
