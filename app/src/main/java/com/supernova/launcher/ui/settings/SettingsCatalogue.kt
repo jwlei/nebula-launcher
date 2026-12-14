@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import androidx.core.graphics.toColorInt
+import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.theme.AccentTheme
 import android.content.Context
 import com.supernova.launcher.R
@@ -503,14 +504,15 @@ object SettingsCatalogue {
             )
         }
         val fitHint = IconFitHint(context)
-        val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
+        val stylePage = LauncherStylePage(context, viewModel, actions)
+        val restoreList = stylePage.restore(LauncherMode.LIST)
+        val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
-        val stylePage = LauncherStylePage(context, viewModel, actions)
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(context, viewModel, actions),
-        // Nebula: the launcher styles, and the A-Z list's page, opened from there.
+        // Nebula: the launcher styles' own pages, opened from the main list.
         stylePage.section(),
         listPage.section(),
         SettingsSection(
@@ -1636,7 +1638,8 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
                 )
-            ) + SpacingRows(context, viewModel).index()
+            ) + SpacingRows(context, viewModel).index() +
+                SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on

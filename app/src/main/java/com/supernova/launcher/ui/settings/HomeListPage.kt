@@ -15,12 +15,13 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the A-Z list's page, a group per piece of it. Opened from Launcher
-// style (LauncherStylePage).
+// Nebula: the List style's page, a group per piece of it. Opened from its
+// card on the main list (LauncherStyleMenu).
 class HomeListPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val actions: SettingsCatalogue.Actions,
+    private val restore: SettingItem,
     colorRow: BorderSettings.ColorRow
 ) {
 
@@ -30,7 +31,8 @@ class HomeListPage(
         R.string.home_list,
         listOf(
             SettingItem.Preview(PreviewKind.LIST)
-        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes()
+        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes() +
+            SettingItem.Header(R.string.mode_pieces) + restore
     )
 
     private fun layout(): List<SettingItem> = listOf(

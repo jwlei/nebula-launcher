@@ -69,6 +69,7 @@ import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.LauncherStyleMenu
 import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
@@ -743,6 +744,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             captureWallpaper = { captureWallpaper() }
         )
+        styleMenu = LauncherStyleMenu(this, viewModel, actions)
         sections = SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = actions)
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
@@ -1008,7 +1010,6 @@ class SettingsActivity : AppCompatActivity() {
     // and the page above each: where back goes from one opened from outside.
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
-        R.string.home_list to R.string.launcher_style,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
@@ -1142,6 +1143,9 @@ class SettingsActivity : AppCompatActivity() {
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
 
+    // Nebula: Launcher style and the picked style's card, on the root list.
+    private lateinit var styleMenu: LauncherStyleMenu
+
     // The root list's rows, kept while the same sections show. The adapter
     // keys its stable ids by row object, so fresh rows on every render
     // (each resume, a screen off/on, the cards loading) faded the whole
@@ -1150,10 +1154,8 @@ class SettingsActivity : AppCompatActivity() {
     private var rootList: Pair<List<Int>, List<SettingItem>>? = null
 
     private fun rootItems(): List<SettingItem> {
-        // Nebula: on the menu once Labs has the launcher styles on.
-        val styles = com.supernova.launcher.modes.HomeScreens.of(viewModel.state.value.prefs).experimental
         val shown = sections.filter {
-            it.items.isNotEmpty() && it.title !in subPageParents && (it.title != R.string.launcher_style || styles)
+            it.items.isNotEmpty() && it.title !in subPageParents && it.title !in LauncherStyleMenu.PAGES
         }
         val key = shown.map { it.title }
         rootList?.let { (titles, rows) -> if (titles == key) return rows }
@@ -1182,7 +1184,6 @@ class SettingsActivity : AppCompatActivity() {
     private fun buildRootItems(shown: List<SettingsSection>): List<SettingItem> {
         val groups = listOf(
             R.string.settings_group_screens to listOf(
-                R.string.launcher_style,
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
                 R.string.settings_section_folders, R.string.group_popup, R.string.settings_section_feed
             ),
@@ -1207,6 +1208,9 @@ class SettingsActivity : AppCompatActivity() {
                     }
                 )
             )
+            // Nebula: the home screen's style, then the card of the one picked.
+            add(styleMenu.picker())
+            addAll(styleMenu.card())
             groups.forEachIndexed { index, (label, titles) ->
                 val members = titles.mapNotNull { title -> shown.firstOrNull { it.title == title } } +
                     if (index == groups.lastIndex) unplaced else emptyList()
@@ -1230,7 +1234,7 @@ class SettingsActivity : AppCompatActivity() {
                 // Language heads the App card (#462): a choice of its own,
                 // not a section; Android 12 and older only.
                 if (label == R.string.settings_group_app && AppLanguage.offered) add(languageLink())
-                members.forEach { add(sectionLink(it)) }
+                members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
             add(restartLink())
         }
@@ -1479,9 +1483,11 @@ class SettingsActivity : AppCompatActivity() {
         val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
         val query = input.text?.toString().orEmpty()
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
-        val language = languageHit(query)
+        // Nebula: Launcher style is on the main list too.
+        val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
+        val onMainList = listOfNotNull(languageHit(query), style)
         // A query that finds nothing says so, rather than leave a blank list.
-        if (found.isEmpty() && language == null && query.isNotBlank()) {
+        if (found.isEmpty() && onMainList.isEmpty() && query.isNotBlank()) {
             return listOf(
                 SettingItem.Row(
                     0,
@@ -1491,7 +1497,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             )
         }
-        return listOfNotNull(language) + found.map(::hitRow)
+        return onMainList + found.map(::hitRow)
     }
 
     // One hit as a row of the results. The entry's own name: a control found
@@ -1506,7 +1512,7 @@ class SettingsActivity : AppCompatActivity() {
             if (hidden == null) {
                 navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
             } else {
-                navigateTo(hidden.page.takeIf { it != 0 } ?: entry.sectionTitleRes, hidden.setting)
+                navigateTo(hidden.pageFrom(entry.sectionTitleRes), hidden.setting)
             }
         }
         // The page's own row does the work, with the hooks the index's copy
@@ -2979,7 +2985,6 @@ class SettingsActivity : AppCompatActivity() {
 
         // Each root section's icon and the blurb under its title.
         private val ROOT_SECTIONS: Map<Int, Pair<Int, Int>> = mapOf(
-            R.string.launcher_style to (R.drawable.ic_settings_style to R.string.section_launcher_style_subtitle),
             R.string.settings_section_home to (R.drawable.ic_settings_home to R.string.section_home_subtitle),
             R.string.settings_section_dock to (R.drawable.ic_settings_dock to R.string.section_dock_subtitle),
             R.string.settings_section_drawer to (R.drawable.ic_settings_drawer to R.string.section_drawer_subtitle),

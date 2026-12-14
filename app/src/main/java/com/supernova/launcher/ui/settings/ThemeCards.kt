@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
-import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -91,10 +90,7 @@ class ThemeCards(
 
     // One of the A-Z list's, listed while that is the home screen.
     private fun listLink(@StringRes title: Int, surface: SurfaceId, @StringRes row: Int): SettingItem =
-        link(title, surface, page = R.string.home_list, row = row).hiddenWhen { prefs ->
-            SettingItem.HiddenBy(R.string.launcher_mode, SettingItem.HiddenBy.Needs.OTHER, R.string.launcher_style)
-                .takeIf { HomeScreens.mode(prefs) != LauncherMode.LIST }
-        }
+        link(title, surface, page = R.string.home_list, row = row).shownFor(LauncherMode.LIST)
 
     // The surface's colours at a glance, whether they are its own, and a tap
     // that opens its page on its Colors row, or on Own style while it

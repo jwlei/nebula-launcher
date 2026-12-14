@@ -81,6 +81,19 @@ sealed class SettingItem {
     // page when that is not the row's own (0).
     class HiddenBy(@StringRes val setting: Int, val needs: Needs, @StringRes val page: Int = 0) {
         enum class Needs { ON, OFF, OTHER }
+
+        // Nebula: the page to open for it, from a row on the page named own.
+        @StringRes
+        fun pageFrom(@StringRes own: Int): Int = when (page) {
+            0 -> own
+            MAIN_LIST -> PageTrail.ROOT
+            else -> page
+        }
+
+        companion object {
+            // Nebula: a setting on the main list itself (Launcher style).
+            const val MAIN_LIST = -1
+        }
     }
 
     // More words the settings search finds the row by, space-separated in
@@ -214,7 +227,9 @@ sealed class SettingItem {
         @DrawableRes val icon: Int,
         val subtitle: (LauncherPrefs) -> CharSequence? = { null },
         val onClick: () -> Unit,
-        override val visibleIf: (LauncherPrefs) -> Boolean = { true }
+        override val visibleIf: (LauncherPrefs) -> Boolean = { true },
+        // Nebula: the glyph at the row's end, as RowLook's.
+        @DrawableRes val end: Int = com.supernova.launcher.R.drawable.ic_settings_chevron
     ) : SettingItem()
 
     // A group's label, over the card of rows after it. Ends any accordion

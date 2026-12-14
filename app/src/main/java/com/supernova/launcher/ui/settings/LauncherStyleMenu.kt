@@ -1,0 +1,109 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.modes.HomePieceLabels
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.SettingItem.HiddenBy
+
+// The row only while one of these styles is on the home screen. Otherwise
+// search leads to what brings it back: the menu that picks the style, or
+// Labs while that is off.
+internal fun SettingItem.shownFor(vararg modes: LauncherMode): SettingItem =
+    hiddenWhen { prefs -> styleMissing(prefs, modes.toSet()) }
+
+internal fun styleMissing(prefs: LauncherPrefs, modes: Set<LauncherMode>): HiddenBy? = when {
+    HomeScreens.mode(prefs) in modes -> null
+    HomeScreens.of(prefs).experimental ->
+        HiddenBy(R.string.launcher_style, HiddenBy.Needs.OTHER, HiddenBy.MAIN_LIST)
+    else -> HiddenBy(R.string.launcher_styles_use, HiddenBy.Needs.ON, R.string.labs)
+}
+
+// Nebula: Launcher style on Settings' main list: the menu that picks the home
+// screen, under Default launcher, and the card of the one picked. The rows
+// follow the style on their own, so the list is built once for all of them.
+class LauncherStyleMenu(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val actions: SettingsCatalogue.Actions
+) {
+
+    fun picker(): SettingItem = SettingItem.SectionLink(
+        R.string.launcher_style,
+        icon = R.drawable.ic_settings_style,
+        subtitle = ::styleName,
+        onClick = ::pick,
+        visibleIf = { HomeScreens.of(it).experimental },
+        end = R.drawable.ic_chevron_down
+    )
+
+    fun card(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.mode_list),
+        link(
+            R.string.home_list_settings, R.drawable.ic_settings_style,
+            R.string.home_list_settings_summary, page = R.string.home_list
+        ).shownFor(LauncherMode.LIST),
+        gestures().shownFor(LauncherMode.LIST),
+        SettingItem.Header(R.string.mode_index),
+        link(
+            R.string.mode_index_settings, R.drawable.ic_settings_search,
+            R.string.mode_index_settings_summary, page = R.string.action_index_search
+        ).shownFor(LauncherMode.INDEX),
+        gestures().shownFor(LauncherMode.INDEX)
+    )
+
+    // The main list's link to a page every style shares, but for the Dock's:
+    // only while the style's home screen has a dock.
+    fun fitted(link: SettingItem.SectionLink): SettingItem =
+        if (link.title == R.string.settings_section_dock) {
+            link.hiddenWhen { prefs ->
+                styleMissing(prefs, setOf(LauncherMode.GRID)).takeUnless { HomeScreens.onHome(prefs).dockEnabled }
+            }
+        } else {
+            link
+        }
+
+    // The menu is on no page the search index reads, so it is matched here.
+    // The styles' names find it too.
+    fun searchHit(query: String, open: () -> Unit): SettingItem.Row? {
+        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        val title = context.getString(R.string.launcher_style)
+        val names = (listOf(title) + styleNames()).joinToString(" ").lowercase()
+        val offered = HomeScreens.of(viewModel.state.value.prefs).experimental
+        if (!offered || words.isEmpty() || !words.all(names::contains)) return null
+        return SettingItem.Row(R.string.launcher_style, subtitle = ::styleName, onClick = open, titleText = title)
+    }
+
+    private fun pick() {
+        val current = LauncherMode.entries.indexOf(HomeScreens.of(viewModel.state.value.prefs).mode)
+        actions.pickChoice(
+            Choice(
+                R.string.launcher_style, styleNames(), current,
+                { viewModel.setLauncherMode(true, LauncherMode.entries[it]) }
+            )
+        )
+    }
+
+    private fun styleName(prefs: LauncherPrefs): String =
+        context.getString(HomePieceLabels.of(HomeScreens.of(prefs).mode))
+
+    private fun styleNames(): List<String> = LauncherMode.entries.map { context.getString(HomePieceLabels.of(it)) }
+
+    private fun gestures(): SettingItem = link(
+        R.string.style_home_gestures, R.drawable.ic_settings_gestures,
+        R.string.style_home_gestures_summary, page = R.string.style_home_gestures
+    )
+
+    private fun link(title: Int, icon: Int, summary: Int, page: Int): SettingItem = SettingItem.SectionLink(
+        title, icon, subtitle = { context.getString(summary) }, onClick = { actions.openSection(page) }
+    )
+
+    companion object {
+        // The styles' own pages: opened from their card, not listed as the
+        // other sections are.
+        val PAGES = setOf(R.string.home_list, R.string.style_home_gestures)
+    }
+}

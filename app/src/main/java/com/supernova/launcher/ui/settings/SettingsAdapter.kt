@@ -886,6 +886,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             } else {
                 binding.sectionIcon.setImageDrawable(null)
             }
+            binding.sectionEnd.setImageResource(item.end)
             val subtitle = item.subtitle(prefs)
             binding.sectionSubtitle.text = subtitle
             binding.sectionSubtitle.visibility = if (subtitle.isNullOrEmpty()) View.GONE else View.VISIBLE
