@@ -211,8 +211,8 @@
     <string name="index_apps_columns">App columns</string>
     <string name="index_apps_rows">App rows</string>
     <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
-    <string name="index_always_hidden">Always find hidden apps</string>
-    <string name="index_always_hidden_summary">When off, hold the app drawer button in Search by index to show them. Holding it shows private apps too, once you unlock.</string>
+    <string name="index_always_hidden">Show hidden</string>
+    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps here. Hint: when off, long press the app drawer button to show them, and private apps once you unlock.</string>
     <!-- Said when that button is held: what shows now, or that it went away again. -->
     <string name="index_reveal_hidden">Showing hidden apps</string>
     <string name="index_reveal_locked">Showing private apps</string>
