@@ -5,7 +5,7 @@ import java.text.Normalizer
 import java.util.Locale
 
 // Search by index (Nebula): the apps under the first character of their
-// name. A digit is its own entry, as is each letter of the alphabet in
+// name. A digit is its own entry, or all of them go under #, as is each letter of the alphabet in
 // use; anything else (a symbol, an emoji) goes under #. A letter with an
 // accent joins its plain letter only where the language treats them as
 // one: É under E in English, but Å, Æ and Ø their own in Norwegian, after
@@ -15,16 +15,24 @@ object AppIndex {
     const val OTHER = "#"
 
     // The entries in order: digits, then letters as the language sorts
-    // them, then #. Each entry's apps keep the order they came in.
+    // them, then #. numbersTogether: the digits under # too, which then
+    // comes first, where they were. Each entry's apps keep the order they
+    // came in.
     fun <T> group(
         items: List<T>,
         locale: Locale = Locale.getDefault(),
+        numbersTogether: Boolean = false,
         label: (T) -> String
     ): List<Pair<String, List<T>>> {
         val primary = primaryCollator(locale)
         val byKey = LinkedHashMap<String, MutableList<T>>()
-        items.forEach { byKey.getOrPut(keyOf(label(it), locale, primary)) { mutableListOf() } += it }
-        val order = compareBy<String> { rank(it) }.then { a, b -> primary.compare(a, b) }
+        items.forEach { item ->
+            val key = keyOf(label(item), locale, primary)
+            byKey.getOrPut(if (numbersTogether && isDigit(key)) OTHER else key) { mutableListOf() } += item
+        }
+        val otherRank = if (numbersTogether) RANK_DIGIT else RANK_OTHER
+        val order = compareBy<String> { if (it == OTHER) otherRank else rank(it) }
+            .then { a, b -> primary.compare(a, b) }
         return byKey.keys.sortedWith(order).map { it to byKey.getValue(it) }
     }
 
@@ -56,11 +64,9 @@ object AppIndex {
     private fun primaryCollator(locale: Locale): Collator =
         Collator.getInstance(locale).apply { strength = Collator.PRIMARY }
 
-    private fun rank(key: String): Int = when {
-        key == OTHER -> RANK_OTHER
-        key.first().isDigit() -> RANK_DIGIT
-        else -> RANK_LETTER
-    }
+    private fun isDigit(key: String): Boolean = key.first().isDigit()
+
+    private fun rank(key: String): Int = if (isDigit(key)) RANK_DIGIT else RANK_LETTER
 
     private const val LAST_DIGIT = 9
     private val DIGITS = 0..LAST_DIGIT

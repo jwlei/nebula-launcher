@@ -29,7 +29,7 @@ no tracking and no internet access.
   lower half of the home screen. Each style has its own layout: move and resize
   its pieces on the grid and add your own widgets around them. *Grid* is your standard
   home screen, kept for when you switch back.
-- **Search by index.** A tile for each first letter your apps start with,
+- **Search by index.** A tile for each first letter your apps start with (and each number, or one # for them all),
   in the app drawer; on a gesture, the home button, a home-screen action
   icon, a button beside the drawer's tabs or its search bar, pulling past the end of the drawer, or the long press on
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed

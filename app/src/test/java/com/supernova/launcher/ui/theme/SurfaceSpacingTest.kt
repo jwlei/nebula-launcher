@@ -50,6 +50,13 @@ class SurfaceSpacingTest {
     }
 
     @Test
+    fun theIndexHasAButtonForEachNumberUntilTheyAreSetTogether() {
+        assertEquals(false, SurfaceSpacing.numbersTogether(LauncherPrefs()))
+        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(numbersTogether = true) }
+        assertEquals(true, SurfaceSpacing.numbersTogether(set))
+    }
+
+    @Test
     fun spacingIsNoPartOfASurfacesStyle() {
         val prefs = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.DOCK) { it.copy(marginBottom = 5) }
         val config = StyleConfig.decode(prefs.styleConfig)

@@ -42,6 +42,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private var root: FrameLayout? = null
     private var groups: List<Pair<String, List<LaunchableApp>>> = emptyList()
     private var shownKey: String? = null
+    private val grouped: List<Pair<String, List<LaunchableApp>>>
+        get() = AppIndex.group(host.apps(), numbersTogether = SurfaceSpacing.numbersTogether(host.prefs())) { it.label }
     private val lettersHeight: Int
         get() = views.tileGrid(groups.size, look.width, host.prefs())
             .let { (grid, side) -> IndexGrid.height(grid.rows, side, look.room.rowGap) }
@@ -62,7 +64,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     val scroller: View? get() = if (isShowing) scroll else null
 
     fun show() {
-        groups = AppIndex.group(host.apps()) { it.label }
+        groups = grouped
         val shown = root ?: build().also { root = it }
         wear(Look.of(host, container))
         shown.visibility = View.VISIBLE
@@ -134,7 +136,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val restyled = now != look
         if (restyled) wear(now)
         val before = groups.map { it.first }
-        groups = AppIndex.group(host.apps()) { it.label }
+        groups = grouped
         val key = shownKey
         when (IndexRefresh.of(key, before, groups.map { it.first }, restyled)) {
             IndexRefresh.ROWS -> {

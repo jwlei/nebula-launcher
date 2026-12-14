@@ -28,7 +28,7 @@ class IndexPreview(
     private val blurs: (View) -> Unit
 ) {
 
-    private val letters = AppIndex.group(viewModel.visibleApps()) { it.label }.map { it.first }
+    private val apps = viewModel.visibleApps()
 
     private val header = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
     private val tiles = LinearLayout(context).apply {
@@ -53,6 +53,8 @@ class IndexPreview(
             context, textColor, LabelStyler.typeface(prefs, LabelContext.DRAWER), context.dp(room.gap)
         )
         showHeader(prefs, views)
+        val together = SurfaceSpacing.numbersTogether(prefs)
+        val letters = AppIndex.group(apps, numbersTogether = together) { it.label }.map { it.first }
         val columns = IndexGrid.shape(letters.size, prefs.indexColumns, prefs.indexRows).columns
         val cell = views.cellSize(context.resources.displayMetrics.widthPixels - edge * 2, columns)
         val side = cell * prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX) / IndexGrid.SIZE_MAX

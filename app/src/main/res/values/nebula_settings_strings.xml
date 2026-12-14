@@ -197,6 +197,8 @@
     <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>
+    <string name="index_numbers_together">Numbers under one #</string>
+    <string name="index_numbers_together_summary">One button for every app that starts with a number or a symbol</string>
     <string name="index_gap">Space between buttons</string>
     <!-- Search by index, once a letter is tapped: its apps in as much room as the letters take, and where in that room they start (Top, Center, Bottom). -->
     <string name="index_fixed_size">Keep one size</string>

@@ -16,7 +16,10 @@ data class Spacing(
     // Search by index's: whether a letter's apps get the letters' own room,
     // and where in it they start.
     val fixedSize: Boolean? = null,
-    val fill: IndexFill? = null
+    val fill: IndexFill? = null,
+    // And whether its numbers share one button: no room, but the index's
+    // own, and kept with the rest of it.
+    val numbersTogether: Boolean? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not
@@ -80,6 +83,9 @@ object SurfaceSpacing {
             set.fixedSize ?: true, set.fill ?: IndexFill.TOP
         )
     }
+
+    // Search by index: one # for every number, in place of a button each.
+    fun numbersTogether(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).numbersTogether ?: false
 
     // The home screen's search bar: its sides.
     fun barSide(prefs: LauncherPrefs): Int =

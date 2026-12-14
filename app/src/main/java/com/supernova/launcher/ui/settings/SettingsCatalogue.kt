@@ -1628,6 +1628,12 @@ object SettingsCatalogue {
                     get = { it.indexTileShadow },
                     set = { viewModel.set(Pref.indexTileShadow, it) }
                 ),
+                SettingItem.Toggle(
+                    R.string.index_numbers_together,
+                    subtitle = R.string.index_numbers_together_summary,
+                    get = { SurfaceSpacing.numbersTogether(it) },
+                    set = { on -> viewModel.editIndexRoom { it.copy(numbersTogether = on) } }
+                ),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.index_tile_size,
