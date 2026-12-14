@@ -676,7 +676,7 @@ class SearchResultsAdapter(
                 tintIcon()
             }
             binding.resultLabel.text = folder.label
-            binding.root.contentDescription = if (folder.privateSpace) {
+            binding.root.contentDescription = if (folder.opensCard) {
                 folder.label
             } else {
                 binding.root.context.getString(R.string.folder_desc, folder.label)

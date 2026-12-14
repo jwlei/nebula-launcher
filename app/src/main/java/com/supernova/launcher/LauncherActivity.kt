@@ -271,12 +271,12 @@ class LauncherActivity :
         return true
     }
 
-    // Nebula: the Locked apps card (ui/AppLock), the private space's kind.
+    // Nebula: the Private apps card (ui/AppLock), the private space's kind.
     private val lockedAppsCard by lazy {
         com.supernova.launcher.ui.LockedAppsCard(this, viewModel, folderPopup, privateSpaceCard.host)
     }
 
-    // Nebula: the Locked apps action and the drawer's Locked apps row.
+    // Nebula: the Private apps action, menu rows and search row.
     fun openLockedApps(anchor: View?) = lockedAppsCard.open(anchor)
 
     // The Private space action's card (#75), a folder card of the space's
@@ -1901,6 +1901,10 @@ class LauncherActivity :
         androidx.appcompat.content.res.AppCompatResources.getDrawable(this, R.drawable.ic_action_private_space)
             ?.let { viewModel.appCatalog().renderActionTile(it) }
 
+    // The search row of the private space, or of Nebula's Private apps.
+    private fun openSearchCard(row: com.supernova.launcher.search.SearchResult.Folder) =
+        if (row.lockedApps) openLockedApps(null) else privateSpaceCard.open(null)
+
     private fun setupSearch() {
         search = SearchController(
             binding = binding,
@@ -1943,8 +1947,8 @@ class LauncherActivity :
                 }
             },
             onOpenFolder = { folder ->
-                if (folder.privateSpace) {
-                    privateSpaceCard.open(null)
+                if (folder.opensCard) {
+                    openSearchCard(folder)
                 } else if (folder.itemId != null) {
                     viewModel.state.value.model.items.firstOrNull { it.id == folder.itemId }
                         ?.let { showFolderPopup(binding.workspacePager, it) }
@@ -3699,6 +3703,7 @@ class LauncherActivity :
                 if (!text.isNullOrBlank()) drawer.pasteIntoSearch(text)
             }
         }
+        addLockedAppsRow(menu, anchor)
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
             startActivity(
                 Intent(this, SettingsActivity::class.java)
@@ -3960,6 +3965,7 @@ class LauncherActivity :
             com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(viewModel.hiddenKey(app)), locked = true)
             source?.dismiss()
             Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
+                .setAction(R.string.locked_apps_open) { openLockedApps(null) }
                 .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
                 .show()
         }
@@ -5334,8 +5340,6 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
-            // Nebula: the locked apps, past the phone's lock (AppLock).
-            menu.addRow(getString(R.string.locked_apps), R.drawable.ic_menu_lock) { openLockedApps(anchor) }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))
@@ -5344,12 +5348,18 @@ class LauncherActivity :
             }
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
         }
+        addLockedAppsRow(menu, anchor)
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         // Tracked as the item menus are, so back and home close it.
         drag.activeItemPopup = menu
         menu.show(anchor)
         return menu
     }
+
+    // Nebula: the Private apps (AppLock), in every tab's menu and the drawer
+    // search bar's: the All tab can be off, and the whole tab bar too.
+    private fun addLockedAppsRow(menu: SupernovaPopupMenu, anchor: View) =
+        menu.addRow(getString(R.string.locked_apps), R.drawable.ic_menu_lock) { openLockedApps(anchor) }
 
     // Settings > Drawer groups, on the group's own page (by its id), or the list.
     private fun openDrawerGroupSettings(group: String?) {

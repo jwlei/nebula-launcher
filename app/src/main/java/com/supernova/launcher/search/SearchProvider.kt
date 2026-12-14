@@ -46,8 +46,13 @@ sealed class SearchResult {
         val groupId: String?,
         val label: String,
         val icon: android.graphics.drawable.Drawable?,
-        val privateSpace: Boolean = false
-    ) : SearchResult()
+        val privateSpace: Boolean = false,
+        // Nebula: the same for the Private apps (LockedAppsSearchProvider).
+        val lockedApps: Boolean = false
+    ) : SearchResult() {
+        // Opens a card behind a lock of its own, rather than a folder.
+        val opensCard: Boolean get() = privateSpace || lockedApps
+    }
 
     // A custom card matched by name; rendered as the full card.
     data class Card(val card: com.supernova.launcher.feed.FeedCard) : SearchResult()

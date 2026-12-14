@@ -97,9 +97,10 @@ no tracking and no internet access.
   panel, also as home-screen action icons.
 - **Clock and Calendar widgets**: the time, date and next alarm; and
   today's date over the coming week's events, each opening in its app.
-- **Locked apps.** Apps behind your fingerprint, face or PIN, kept apart
+- **Private apps.** Apps behind your fingerprint, face or PIN, kept apart
   from the hidden ones: out of the drawer, search and folders, and shown
-  in their own card from the All tab's menu or a gesture.
+  in their own card: hold any drawer tab or the drawer's search bar,
+  search for "Private apps", or set a gesture.
 - **Folder padding and margins**: the gap between icons, down to below 0,
   and how far the card's edge sits from them; and Nebula's own icon.
 

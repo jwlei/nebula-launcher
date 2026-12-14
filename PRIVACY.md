@@ -28,7 +28,7 @@ most are off until you turn the feature on.
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
 | Post notifications | The "Test notification badge" row in Settings, and the notice that offers to update the blur after you change your wallpaper | Only when you tap that row, or once blur is on and Android asks you to allow notifications |
 | Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Nebula is your home app | Granted at install |
-| Fingerprint or face (`USE_BIOMETRIC`) | Opening Locked apps through Android's own unlock prompt. Nebula never sees your fingerprint, face or PIN, only whether the check passed | Only when you open Locked apps |
+| Fingerprint or face (`USE_BIOMETRIC`) | Opening Private apps, or the list that picks them, through Android's own unlock prompt. Nebula never sees your fingerprint, face or PIN, only whether the check passed | Only when you open Private apps or change which they are |
 | Clipboard | Copying a colour's hex code from the colour picker, and pasting one into it | Only when you tap Copy or Paste |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 

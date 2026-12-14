@@ -108,6 +108,8 @@ object SettingsCatalogue {
         val pickAction: (Int, List<GestureAction>, (GestureBinding) -> Unit) -> Unit = { _, _, _ -> },
         val pickLockMethod: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
+        // Nebula: the Private apps (ui/AppLock), past the phone's lock.
+        val editLockedApps: () -> Unit = {},
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
@@ -1252,6 +1254,11 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editHiddenApps
+                ),
+                SettingItem.Row(
+                    R.string.locked_apps,
+                    subtitle = { _ -> context.getString(R.string.locked_apps_summary) },
+                    onClick = actions.editLockedApps
                 ),
                 // A page of its own (ui/settings/groups); the row counts
                 // what it holds.

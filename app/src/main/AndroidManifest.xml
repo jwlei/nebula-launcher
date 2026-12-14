@@ -37,7 +37,7 @@
          settings rows, in-card grant buttons) - never at startup.
          READ_CALENDAR backs the upcoming-events card. -->
     <uses-permission android:name="android.permission.READ_CALENDAR" />
-    <!-- Nebula: the fingerprint or face check that opens Locked apps (ui/AppLock). -->
+    <!-- Nebula: the fingerprint or face check that opens Private apps (ui/AppLock). -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <queries>
@@ -295,7 +295,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Nebula: Android 9's PIN check for Locked apps (ui/AppLock). -->
+        <!-- Nebula: Android 9's PIN check for Private apps (ui/AppLock). -->
         <activity
             android:name="com.supernova.launcher.ui.ConfirmCredentialActivity"
             android:excludeFromRecents="true"

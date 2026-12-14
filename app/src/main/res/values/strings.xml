@@ -1081,14 +1081,16 @@
     <string name="action_open_feed">Feed page</string>
     <string name="action_voice_search">Voice search</string>
     <string name="action_private_space">Private space</string>
-    <!-- Nebula: locked apps, behind the phone's lock (AppLock). -->
-    <string name="locked_apps">Locked apps</string>
-    <string name="locked_apps_prompt">Unlock to see your locked apps</string>
-    <string name="locked_apps_no_screen_lock">Set a screen lock in Android\'s settings to use locked apps</string>
-    <string name="locked_apps_remove">Remove from locked apps</string>
-    <string name="lock_app">Lock app</string>
-    <string name="app_locked">%1$s is in Locked apps: open them from the All tab\'s menu</string>
-    <string name="action_locked_apps">Locked apps</string>
+    <!-- Nebula: Private apps, behind the phone's lock (AppLock, lockedApps in code). -->
+    <string name="locked_apps">Private apps</string>
+    <string name="locked_apps_prompt">Unlock to see your private apps</string>
+    <string name="locked_apps_no_screen_lock">Set a screen lock in Android\'s settings to use private apps</string>
+    <string name="locked_apps_remove">Remove from private apps</string>
+    <string name="lock_app">Make private</string>
+    <string name="app_locked">%1$s is now in Private apps</string>
+    <string name="locked_apps_open">Open</string>
+    <string name="locked_apps_summary">Kept out of the drawer and search, behind your phone\'s lock. To open them, search for Private apps or hold a drawer tab.</string>
+    <string name="action_locked_apps">Private apps</string>
     <!-- Nebula: the Clock and Calendar widgets. -->
     <string name="widget_clock_title">Clock</string>
     <string name="widget_clock_description">The time, the date and your next alarm</string>

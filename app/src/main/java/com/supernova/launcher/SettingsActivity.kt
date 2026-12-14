@@ -674,6 +674,7 @@ class SettingsActivity : AppCompatActivity() {
             pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
+            editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
             exportBackup = backup::pickExportFile,
             importBackup = backup::pickImportFile,
             shareBackup = ::shareBackup,

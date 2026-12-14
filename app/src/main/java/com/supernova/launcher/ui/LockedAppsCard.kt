@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-// Nebula: the Locked apps section (AppLock): the locked apps in a folder
+// Nebula: the Private apps section (AppLock): the locked apps in a folder
 // card over the home screen or drawer, as the private space's are, opened
 // only past the phone's lock. Its title row's Edit picks which apps are
 // locked; an app held in it can be taken out. With none locked yet, the
@@ -47,20 +47,7 @@ class LockedAppsCard(
         }
     }
 
-    // Every app but the private space's, the locked ones ticked.
-    fun pick() {
-        val apps = viewModel.appsForPicking() + lockedApps().values
-        val unique = apps.distinctBy(viewModel::hiddenKey)
-            .sortedWith(com.supernova.launcher.data.LabelOrder.by<LaunchableApp> { it.label })
-        val locked = viewModel.state.value.prefs.lockedApps
-        val checked = unique.map { viewModel.hiddenKey(it) in locked }.toBooleanArray()
-        AppChecklist(activity, unique, checked.copyOf(), viewModel.appCatalog()::iconFor, LaunchableApp::label)
-            .show(activity.getString(R.string.locked_apps)) { ticks ->
-                val keys = unique.map(viewModel::hiddenKey)
-                AppLock.setLocked(viewModel, keys.filterIndexed { i, _ -> ticks[i] }.toSet(), locked = true)
-                AppLock.setLocked(viewModel, keys.filterIndexed { i, _ -> !ticks[i] }.toSet(), locked = false)
-            }
-    }
+    private fun pick() = LockedAppsPicker.show(activity, viewModel)
 
     private fun show(anchor: View) {
         host.closeOtherCards()
