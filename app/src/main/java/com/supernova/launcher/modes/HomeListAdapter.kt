@@ -32,6 +32,8 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     // restyled: every row is drawn again; otherwise only those that changed.
     @SuppressLint("NotifyDataSetChanged")
     fun show(rows: List<ListRow>, look: ListLook, restyled: Boolean) {
+        // The same rows, scrolled to another letter.
+        if (!restyled && rows === this.rows) return
         val before = this.rows
         this.rows = rows
         this.look = look

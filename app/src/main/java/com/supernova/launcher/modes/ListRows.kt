@@ -68,12 +68,19 @@ class ListRows(apps: List<LaunchableApp>, letterOf: (String) -> String) {
     // One letter's apps alone, as a finger on the letters shows them.
     fun letter(label: String): List<ListRow> = letterRows(label, header = true)
 
+    // Every letter's, one after the other, to scroll through from any of them.
+    val allLetters: List<ListRow> by lazy { letters.flatMap(::letter) }
+
     private fun letterRows(label: String, header: Boolean): List<ListRow> {
         val held = byLetter[label] ?: return emptyList()
         return listOfNotNull(ListRow.Letter(label).takeIf { header }) + held.map(ListRow::App)
     }
 
     companion object {
+        // The letter the row at position is under, null over the first.
+        fun letterAt(rows: List<ListRow>, position: Int): String? =
+            rows.take(position + 1).lastOrNull { it is ListRow.Letter }?.let { (it as ListRow.Letter).label }
+
         // How many lines a letter's rows (letter()) take: its own, then its
         // apps, so many to a line.
         fun lines(count: Int, columns: Int): Int =

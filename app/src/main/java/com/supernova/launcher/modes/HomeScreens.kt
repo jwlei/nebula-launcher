@@ -104,6 +104,8 @@ data class HomeList(
     val tiles: AppRowLook = AppRowLook(iconSize = 48, textSize = 12, gap = 16),
     // A letter over each one's apps.
     val headers: Boolean = true,
+    // How one letter's apps lead on to the next one's.
+    val letterScroll: LetterScroll = LetterScroll.SNAP,
     val letters: LettersLook = LettersLook(),
     val swipeRight: RowSwipe = RowSwipe.MENU,
     val swipeLeft: RowSwipe = RowSwipe.NONE
@@ -113,6 +115,10 @@ data class HomeList(
 }
 
 enum class ListGrow { TOP, CENTER, BOTTOM }
+
+// SNAP: one letter at a time, a swipe past its end turning to the next.
+// SMOOTH: one long scroll through all of them.
+enum class LetterScroll { SNAP, SMOOTH }
 
 // What swiping an app's row sideways does.
 enum class RowSwipe { NONE, MENU, FAVORITE, APP_INFO, HIDE }

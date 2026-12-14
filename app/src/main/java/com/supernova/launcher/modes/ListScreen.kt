@@ -2,8 +2,8 @@ package com.supernova.launcher.modes
 
 import android.content.Context
 import android.graphics.drawable.Drawable
-import android.view.HapticFeedbackConstants
 import android.view.View
+import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.Animations
@@ -65,12 +65,24 @@ class ListScreen(
         ListTouches(list, viewModel, host)
 
     private val settings: HomeList get() = HomeScreens.list(viewModel.state.value.prefs)
+    private val smooth: Boolean get() = settings.letterScroll == LetterScroll.SMOOTH
     private val animates: Boolean get() = Animations.enabled(viewModel.state.value.prefs)
 
     init {
         list.recycler.adapter = adapter
         list.backgrounds.spreadBehind(listOf(letters, search))
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction))
+        list.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                // 0 for a jump to a letter, which is marked already.
+                if (dy == 0 || letter == null || !smooth) return
+                val label = ListRows.letterAt(adapter.rows, list.firstShown)
+                if (label == null || label == letter) return
+                letter = label
+                letters.letters.marked = label
+                touches.tick()
+            }
+        })
         list.onEmptyTap = { if (letter != null) showHome() }
         letters.letters.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
         letters.letters.onLetter = { label, y ->
@@ -100,7 +112,10 @@ class ListScreen(
         letters.wear(state.prefs, now, rows.letters)
         search.wear(state.prefs)
         // Its last app was uninstalled, or hidden.
-        if (letter !in rows.letters) letter = null
+        if (letter != null && letter !in rows.letters) {
+            letter = null
+            list.rest(0)
+        }
         redraw(restyled)
     }
 
@@ -109,7 +124,7 @@ class ListScreen(
 
     private fun redraw(restyled: Boolean = false) {
         val look = look ?: return
-        val shown = letter?.let(rows::letter) ?: rows.home(look.list, openFolder)
+        val shown = letter?.let { if (smooth) rows.allLetters else rows.letter(it) } ?: rows.home(look.list, openFolder)
         adapter.show(shown, look, restyled)
         letters.letters.marked = letter
     }
@@ -120,17 +135,25 @@ class ListScreen(
         openFolder = null
         redraw()
         list.recycler.stopScroll()
-        list.rest(list.lowered(adapter.itemCount, settings, finger))
-        list.recycler.scrollToPosition(0)
+        if (smooth) {
+            list.rest(0, under = list.under(rows.letter(rows.letters.last()).size, settings))
+            list.scrollTo(adapter.rows.indexOf(ListRow.Letter(label)), smooth = false)
+        } else {
+            list.rest(list.lowered(adapter.itemCount, settings, finger))
+            list.recycler.scrollToPosition(0)
+        }
     }
 
     // A swipe up or down with one letter's apps there: the next letter's, or
     // the one's before, and at either end nothing. False with no letter open.
     fun turnLetter(next: Boolean): Boolean {
-        val from = letter.takeIf { onLetter } ?: return false
-        rows.beside(from, next)?.let { to ->
+        val to = letter.takeIf { onLetter }?.let { rows.beside(it, next) } ?: return onLetter
+        if (smooth && animates) {
+            // Marked as it gets there.
+            list.scrollTo(adapter.rows.indexOf(ListRow.Letter(to)), smooth = true)
+        } else {
             show(to)
-            if (settings.letters.haptic) list.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            touches.tick()
             if (animates) comeIn(if (next) 1 else -1)
         }
         return true

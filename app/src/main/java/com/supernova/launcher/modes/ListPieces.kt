@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -40,6 +41,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     val backgrounds = ListBackgrounds(this, recycler)
     private var look: ListLook? = null
     private var lower = 0
+    private var under = 0
 
     // One column, or a letter's tiles in several with the rest across them.
     private val lines = GridLayoutManager(context, 1).apply {
@@ -93,32 +95,44 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
         (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
         backgrounds.wear(look)
-        rest(lower)
+        rest(lower, under)
     }
 
     // The rows' room. lower: how far down a letter's few apps start, near
-    // the finger.
-    fun rest(lower: Int) {
+    // the finger. under: what the last letter needs under it to reach the top.
+    fun rest(lower: Int, under: Int = 0) {
         this.lower = lower
+        this.under = under
         val side = dp(look?.list?.marginSide ?: return)
         val top = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
-        recycler.setPadding(side, top + lower, side, dp(LAST_ROW_DP))
+        recycler.setPadding(side, top + lower, side, maxOf(dp(LAST_ROW_DP), under))
     }
 
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
     fun lowered(count: Int, list: HomeList, y: Float): Int {
+        val rowsHeight = lineHeight(list) * ListRows.lines(count, lines.spanCount)
+        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
+        return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
+    }
+
+    // What is left of the piece under a letter of so many rows at its top.
+    fun under(count: Int, list: HomeList): Int {
+        val apps = lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
+        return recycler.height - recycler.paddingTop - dp(LETTER_DP) - apps
+    }
+
+    private fun lineHeight(list: HomeList): Int {
         val apps = list.appsLook
         val name = if (list.grid && apps.showsNames) {
             (apps.textSize * LINE_HEIGHT).toInt() + AppRow.TILE_NAME_GAP_DP
         } else {
             0
         }
-        val line = maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap
-        val rowsHeight = dp(line) * ListRows.lines(count, lines.spanCount)
-        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
-        return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
+        return dp(maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap)
     }
+
+    val firstShown: Int get() = lines.findFirstVisibleItemPosition()
 
     fun scrollTo(position: Int, smooth: Boolean) {
         if (!smooth) {
@@ -142,6 +156,8 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val FADE_DP = 32
         const val NEAR_ROWS = 12
         const val LAST_ROW_DP = 40
+        // A letter over its apps (LetterRow).
+        const val LETTER_DP = 44
         const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
     }
@@ -150,6 +166,13 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
 // The rows fade out at the list's own edges. A view fades inside its padding,
 // and rows scrolled into that were drawn in full past the fade.
 private class FadingList(context: Context) : RecyclerView(context) {
+    // Its rows scroll past its padding, and the piece round it lets what is in
+    // it draw outside: nothing else kept them from going on over the page.
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        super.onSizeChanged(w, h, oldw, oldh)
+        clipBounds = Rect(0, 0, w, h)
+    }
+
     override fun isPaddingOffsetRequired(): Boolean = true
     override fun getLeftPaddingOffset(): Int = -paddingLeft
     override fun getTopPaddingOffset(): Int = -paddingTop

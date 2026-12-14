@@ -1,5 +1,6 @@
 package com.supernova.launcher.modes
 
+import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.ui.LauncherViewModel
@@ -21,6 +22,11 @@ class ListTouches(
         down = view.recycler.canScrollVertically(-1),
         sideways = view.itemAt(x, y) is AppRow && (list.swipeLeft != RowSwipe.NONE || list.swipeRight != RowSwipe.NONE)
     )
+
+    // Another letter reached.
+    fun tick() {
+        if (list.letters.haptic) view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+    }
 
     fun tap(from: View, row: ListRow) {
         row.app?.let { host.launch(it, from) }

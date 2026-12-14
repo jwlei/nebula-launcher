@@ -21,6 +21,18 @@ class HomeListTest {
 
     private fun favorites(vararg items: ListRow) = listOf<ListRow>(ListRow.Favorites(items.toList()))
 
+    // Smooth scrolling between letters: the mark follows the rows passing by.
+    @Test
+    fun everyLetterIsOneScrollAndEachRowKnowsItsLetter() {
+        val all = rows.allLetters
+        assertEquals(rows.letters.flatMap(rows::letter), all)
+        assertEquals("C", ListRows.letterAt(all, 0))
+        val second = all.indexOf(ListRow.Letter("M"))
+        assertEquals("C", ListRows.letterAt(all, second - 1))
+        assertEquals("M", ListRows.letterAt(all, second))
+        assertEquals("M", ListRows.letterAt(all, all.lastIndex))
+    }
+
     @Test
     fun theGridIsTheDefaultAndStoresNothing() {
         assertEquals(LauncherMode.GRID, HomeScreens.mode(LauncherPrefs()))

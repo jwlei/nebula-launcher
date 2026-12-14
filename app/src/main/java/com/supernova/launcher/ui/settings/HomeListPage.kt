@@ -8,6 +8,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.AppRowLook
 import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LetterScroll
 import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
@@ -114,6 +115,9 @@ class HomeListPage(
                 R.string.list_letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
                 onPick = viewModel::setLettersSide
             ),
+            items.choice(
+                R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
+            ) { items.edit { copy(letterScroll = it) } },
             items.color(R.string.list_color, { it.letters.color }) { v -> with { copy(color = v) } },
             items.toggle(R.string.list_letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
             items.toggle(R.string.list_letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
@@ -164,6 +168,11 @@ private fun label(grow: ListGrow): Int = when (grow) {
     ListGrow.TOP -> R.string.tab_bar_top
     ListGrow.CENTER -> R.string.tab_align_center
     ListGrow.BOTTOM -> R.string.tab_bar_bottom
+}
+
+private fun label(scroll: LetterScroll): Int = when (scroll) {
+    LetterScroll.SNAP -> R.string.list_letter_scroll_snap
+    LetterScroll.SMOOTH -> R.string.list_letter_scroll_smooth
 }
 
 private fun label(swipe: RowSwipe): Int = when (swipe) {
