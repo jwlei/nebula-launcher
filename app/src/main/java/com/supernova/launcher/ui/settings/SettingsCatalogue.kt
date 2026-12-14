@@ -1383,6 +1383,8 @@ object SettingsCatalogue {
                     get = { it.searchCalculator },
                     set = { viewModel.set(Pref.searchCalculator, it) }
                 ),
+                SearchFindsRows.quickActions(viewModel),
+                SearchFindsRows.phoneSettings(viewModel),
                 SettingItem.Toggle(
                     R.string.search_hidden_apps,
                     get = { it.searchHiddenApps },

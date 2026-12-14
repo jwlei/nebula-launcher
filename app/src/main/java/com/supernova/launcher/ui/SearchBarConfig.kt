@@ -151,13 +151,24 @@ enum class DrawerBarPlacement {
     }
 }
 
+// Nebula: what search offers besides what upstream's switches are for.
+@Serializable
+data class SearchFinds(
+    // QuickActionProvider.
+    val actions: Boolean = true,
+    // PhoneSettingsProvider.
+    val phoneSettings: Boolean = true
+)
+
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to
 // the defaults: no desktop bar, and a drawer field that is visible, locally
 // filtering, and drawn as a filled pill.
 @Serializable
 data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
-    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig()
+    val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
+    // Nebula: here as LauncherPrefs takes no more fields.
+    val finds: SearchFinds = SearchFinds()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

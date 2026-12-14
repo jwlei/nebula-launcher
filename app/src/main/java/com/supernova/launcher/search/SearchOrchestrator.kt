@@ -77,13 +77,15 @@ class SearchOrchestrator(
     // Stable sort groups results into display sections regardless of which
     // tier produced them, keeping each provider's own ordering within a group.
     private fun sectioned(results: List<SearchResult>): List<SearchResult> =
-        results.sortedBy(::sectionRank)
+        // Nebula: what the query asks for is over what it finds.
+        results.sortedBy { if (it is SearchResult.Action && it.quick) 0 else sectionRank(it) }
 
     private fun sectionRank(result: SearchResult): Int = when (result) {
         is SearchResult.Calculation -> 0
         is SearchResult.App -> 1
         is SearchResult.Card -> 2
         is SearchResult.Folder -> 3
+        is SearchResult.Action -> 3
         is SearchResult.Shortcut -> 4
         is SearchResult.Contact -> 5
         is SearchResult.Web -> 6

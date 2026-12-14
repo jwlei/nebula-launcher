@@ -54,6 +54,20 @@ sealed class SearchResult {
         val opensCard: Boolean get() = privateSpace || lockedApps
     }
 
+    // Nebula: something to open by its intent: what the query asks to have
+    // done (QuickActionProvider), or a page of the phone's settings.
+    data class Action(
+        val id: String,
+        val label: String,
+        val icon: Int,
+        val intent: android.content.Intent,
+        // Under the label.
+        val detail: String? = null,
+        // Above everything found, rather than among it.
+        val quick: Boolean = false,
+        val onEnter: Boolean = true
+    ) : SearchResult()
+
     // A custom card matched by name; rendered as the full card.
     data class Card(val card: com.supernova.launcher.feed.FeedCard) : SearchResult()
 
@@ -65,8 +79,10 @@ sealed class SearchResult {
         // opens, in the list's own order. A calculation only copies, and a
         // card's actions are its own.
         fun firstOpenable(results: List<SearchResult>): SearchResult? =
-            results.firstOrNull { it is App }
+            results.firstOrNull { it is Action && it.quick && it.onEnter }
+                ?: results.firstOrNull { it is App }
                 ?: results.firstOrNull { it is Folder }
+                ?: results.firstOrNull { it is Action && !it.quick }
                 ?: results.firstOrNull { it is Shortcut }
                 ?: results.firstOrNull { it is Contact }
     }

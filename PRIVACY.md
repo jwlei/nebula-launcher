@@ -29,6 +29,7 @@ most are off until you turn the feature on.
 | Post notifications | The "Test notification badge" row in Settings, and the notice that offers to update the blur after you change your wallpaper | Only when you tap that row, or once blur is on and Android asks you to allow notifications |
 | Private space apps (`ACCESS_HIDDEN_PROFILES`) | Showing Android 15+ private space apps while Nebula is your home app | Granted at install |
 | Fingerprint or face (`USE_BIOMETRIC`) | Opening Private apps, or the list that picks them, through Android's own unlock prompt. Nebula never sees your fingerprint, face or PIN, only whether the check passed | Only when you open Private apps or change which they are |
+| Set alarms (`SET_ALARM`) | Handing a timer or alarm you type in search to your clock app | Granted at install; used only when you tap that result or press Enter on it |
 | Clipboard | Copying a colour's hex code from the colour picker, and pasting one into it | Only when you tap Copy or Paste |
 | Set wallpaper, close apps, request uninstall | Setting a wallpaper you picked, the optional Close app row, and uninstalling an app you chose | Granted at install; used only when you take that action |
 
@@ -62,6 +63,9 @@ Only when you do it yourself:
 - **Web search.** Tapping a web search result opens your browser with your
   query on the search engine you picked. From then on that search engine's
   and that browser's privacy policies apply.
+- **Search actions.** Tapping a web address you typed, or pressing Enter on
+  it, opens it in your browser. A timer, alarm or event goes to your clock
+  or calendar app, with what you typed for it.
 - **Sharing.** Export backup and Share crash log hand a file to the app you
   choose. The crash log holds the error, the app version and the device
   model, and is sent only if you share it.

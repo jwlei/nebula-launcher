@@ -23,6 +23,8 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
+import com.supernova.launcher.search.PhoneSettingsProvider
+import com.supernova.launcher.search.QuickActionProvider
 import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.ShortcutSearchProvider
@@ -113,6 +115,16 @@ class SearchController(
             onDismissed()
         }
 
+        // Nebula: search stays open, and says so, when nothing opened.
+        fun open(action: SearchResult.Action) {
+            val context = binding.root.context
+            if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
+                dismiss()
+            } else {
+                Toast.makeText(context, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            }
+        }
+
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
@@ -122,6 +134,7 @@ class SearchController(
                 viewModel.state.value.pausedApps
             }.also { created ->
                 cards?.let(created::setCardBinder)
+                created.onAction = ::open
                 results.adapter = created
                 results.itemAnimator = null
                 results.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(results.context)
@@ -397,6 +410,7 @@ class SearchController(
         val context = binding.root.context
         val immediate = listOf(
             MathSearchProvider(),
+            QuickActionProvider(context),
             appProvider,
             com.supernova.launcher.search.FolderSearchProvider(folderHits, folderIcon),
             com.supernova.launcher.search.PrivateSpaceSearchProvider(privateSpaceLabel, privateSpaceIcon),
@@ -421,6 +435,7 @@ class SearchController(
                     viewModel.state.value.model.items.mapNotNullTo(HashSet(), ShortcutSearchProvider::homeKey)
                 }
             ),
+            PhoneSettingsProvider(context),
             ContactSearchProvider(context.applicationContext) {
                 viewModel.state.value.prefs.searchContactCards
             }
@@ -437,6 +452,8 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         return when (id) {
             MathSearchProvider.ID -> prefs.searchCalculator
+            QuickActionProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
+            PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.phoneSettings
             ShortcutSearchProvider.ID -> prefs.searchShortcuts
             com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
             com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
@@ -555,6 +572,7 @@ class SearchController(
                 onOpenFolder(first)
                 surface.dismiss()
             }
+            is SearchResult.Action -> surface.open(first)
             is SearchResult.Shortcut -> {
                 onLaunchShortcut(null, first)
                 surface.afterLaunch()

@@ -97,6 +97,9 @@ no tracking and no internet access.
   panel, also as home-screen action icons.
 - **Clock and Calendar widgets**: the time, date and next alarm; and
   today's date over the coming week's events, each opening in its app.
+- **Search does more.** Type "timer 5 min", "alarm 7:30", "event Dentist"
+  or a web address and it is one tap away, and so are the phone's own
+  settings, such as Bluetooth. All of it on the phone, with no internet.
 - **Private apps.** Apps behind your fingerprint, face or PIN, kept apart
   from the hidden ones: out of the drawer, search and folders, and shown
   in their own card: hold any drawer tab or the drawer's search bar,

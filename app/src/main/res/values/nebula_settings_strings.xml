@@ -222,4 +222,21 @@
     <!-- Switches for parts that were turned off with None or Hidden. -->
     <string name="drawer_tab_bar_shown">Tab bar</string>
     <string name="page_indicator_look">Page indicator style</string>
+
+    <!-- Search: what a query asks to have done (search/QuickActions). The words
+         are separated by commas; translate them to what people would type. -->
+    <string name="quick_words_timer">timer, set timer, set a timer, timer for, set a timer for, countdown</string>
+    <string name="quick_words_alarm">alarm, set alarm, set an alarm, alarm at, set an alarm for, wake me at</string>
+    <string name="quick_words_event">event, new event, add event, appointment</string>
+    <string name="quick_words_hours">h, hr, hrs, hour, hours</string>
+    <string name="quick_words_minutes">m, min, mins, minute, minutes</string>
+    <string name="quick_words_seconds">s, sec, secs, second, seconds</string>
+    <string name="quick_timer">Set a timer for %1$s</string>
+    <string name="quick_alarm">Set an alarm for %1$s</string>
+    <string name="quick_event">Create event: %1$s</string>
+    <string name="quick_site">Open %1$s</string>
+    <string name="search_quick_actions">Quick actions</string>
+    <string name="search_quick_actions_summary">Type \"timer 5 min\", \"alarm 7:30\", \"event Dentist\" or a web address</string>
+    <string name="search_phone_settings">Phone settings</string>
+    <string name="search_phone_settings_summary">Find pages of Android\'s settings, such as Bluetooth</string>
 </resources>
