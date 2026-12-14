@@ -1017,7 +1017,8 @@ class LauncherViewModel(
         val model = repository.modelFlow.first()
         val prefs = preferences.snapshot()
         val searchBarWidget = prefs.searchBarWidgetId
-        return (com.supernova.launcher.modes.LauncherModes.itemsOf(model).mapNotNull { it.appWidgetId } +
+        return (com.supernova.launcher.modes.LauncherModes.itemsOf(model)
+            .flatMap(com.supernova.launcher.data.WidgetStacks::ids) +
             model.feedCards.mapNotNull { it.appWidgetId } +
             com.supernova.launcher.modes.FavoriteWidgets.ids(prefs) +
             listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
@@ -1040,7 +1041,15 @@ class LauncherViewModel(
         return true
     }
 
-    fun setWidgetId(itemId: String, appWidgetId: Int) = persist { repository.setWidgetId(itemId, appWidgetId) }
+    // The widget at that place in its item (WidgetStacks), bound again.
+    fun setWidgetId(itemId: String, index: Int, appWidgetId: Int) = editStack(itemId) { widgets ->
+        widgets.mapIndexed { at, widget -> if (at == index) widget.copy(appWidgetId = appWidgetId) else widget }
+    }
+
+    fun editStack(
+        itemId: String,
+        edit: (List<com.supernova.launcher.data.StackedWidget>) -> List<com.supernova.launcher.data.StackedWidget>
+    ) = persist { repository.editStack(itemId, edit) }
 
     fun resizeWidget(
         itemId: String,

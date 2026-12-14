@@ -929,16 +929,10 @@ class LauncherRepository(private val context: Context) {
 
     // Sets a bound widget as a card's featured content. The old host id (if
     // any) is freed by the caller before this runs.
-    // A widget restored without a live id has one again.
-    suspend fun setWidgetId(itemId: String, appWidgetId: Int) {
-        mutate { current ->
-            current.copy(
-                items = current.items.map {
-                    if (it.id == itemId && it.itemType == ItemType.WIDGET) it.copy(appWidgetId = appWidgetId) else it
-                }
-            )
-        }
-    }
+    // Nebula: a widget item's widgets, one or a stack: one added, taken out,
+    // or, restored without a live id, bound again.
+    suspend fun editStack(itemId: String, edit: (List<StackedWidget>) -> List<StackedWidget>) =
+        mutate { WidgetStacks.edited(it, itemId, edit) }
 
     // A widget bound to a card. Add card's Widget saves nothing until the
     // widget is bound, so a card that doesn't exist yet is made here, at the

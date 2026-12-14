@@ -1,0 +1,66 @@
+package com.supernova.launcher.data
+
+import com.supernova.launcher.modes.HomePiece
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertSame
+
+class WidgetStacksTest {
+
+    private val clock = StackedWidget(1, "a/.Clock", "Clock")
+    private val notes = StackedWidget(2, "b/.Notes", "Notes", userSerial = 10L)
+    private val item = LauncherItem(
+        id = "w", itemType = ItemType.WIDGET, cellX = 1, spanX = 3,
+        appWidgetId = 1, widgetProvider = "a/.Clock", label = "Clock"
+    )
+    private val stack = item.copy(stacked = listOf(notes))
+    private fun model(vararg items: LauncherItem) = LauncherModel(items = items.toList())
+
+    @Test
+    fun aWidgetAloneIsAStackOfOneAndAPieceIsNone() {
+        assertEquals(listOf(clock), WidgetStacks.of(item))
+        assertEquals(listOf(clock, notes), WidgetStacks.of(stack))
+        assertEquals(emptyList(), WidgetStacks.of(item.copy(widgetProvider = HomePiece.LIST.provider)))
+        assertEquals(emptyList(), WidgetStacks.of(item.copy(itemType = ItemType.APP)))
+    }
+
+    @Test
+    fun everyIdIsKeptTrackOf() {
+        assertEquals(listOf(1, 2), WidgetStacks.ids(stack))
+        assertEquals(listOf(2), WidgetStacks.ids(stack.copy(appWidgetId = null)))
+    }
+
+    @Test
+    fun addingStopsAtTheMost() {
+        val full = (1..6).fold(model(item)) { model, id ->
+            WidgetStacks.edited(model, "w") { it + StackedWidget(id + 10, "c/.W") }
+        }
+        assertEquals(listOf(1, 11, 12, 13), WidgetStacks.ids(full.items.single()))
+    }
+
+    @Test
+    fun theNextTakesTheFirstsPlaceWhereItWas() {
+        val left = WidgetStacks.edited(model(stack), "w") { it - clock }.items.single()
+        assertEquals(listOf(notes), WidgetStacks.of(left))
+        assertEquals(stack.cellX to stack.spanX, left.cellX to left.spanX)
+        assertEquals(left, WidgetStacks.only(stack, 1))
+    }
+
+    @Test
+    fun anUninstalledAppTakesOnlyItsOwnWidgets() {
+        val both = model(stack, item.copy(id = "alone"))
+        val left = PackageRemoval.applied(both, "a", 0L, 0L)
+        assertEquals(listOf("w"), left.items.map { it.id })
+        assertEquals(listOf(notes), WidgetStacks.of(left.items.single()))
+        assertSame(both, PackageRemoval.applied(both, "other", 0L, 0L))
+    }
+
+    @Test
+    fun aRestoreFollowsOrClearsEveryOneOfThem() {
+        val moved = RestoredWidgets.withRemappedIds(model(stack), mapOf(1 to 10, 2 to 20)) { _, _ -> true }
+        assertEquals(listOf(10, 20), WidgetStacks.ids(moved.items.single()))
+        val cleared = RestoredWidgets.withStaleCleared(model(stack)) { id, _ -> id == 1 }
+        assertEquals(listOf(clock, notes.copy(appWidgetId = null)), WidgetStacks.of(cleared.items.single()))
+        assertEquals(1, RestoredWidgets.needingRebind(cleared))
+    }
+}

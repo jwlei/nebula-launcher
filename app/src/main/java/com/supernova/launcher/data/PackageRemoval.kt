@@ -6,11 +6,12 @@ package com.supernova.launcher.data
 // here - an update or an app out of reach for a while never does.
 internal object PackageRemoval {
     fun applied(
-        current: LauncherModel,
+        original: LauncherModel,
         packageName: String,
         userSerial: Long,
         ownUserSerial: Long
     ): LauncherModel {
+        val current = if (userSerial == ownUserSerial) WidgetStacks.withoutPackage(original, packageName) else original
         val removed = current.items.filter { item ->
             when (item.itemType) {
                 ItemType.APP,

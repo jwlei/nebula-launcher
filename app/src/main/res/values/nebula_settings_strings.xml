@@ -247,4 +247,9 @@
     <string name="font_file_replace">Pick another file</string>
     <string name="font_file_remove">Remove</string>
     <string name="font_file_unusable">That file can\'t be used as a font</string>
+
+    <!-- A widget stack: several widgets in one spot (ui/WidgetStackMenu). -->
+    <string name="stack_add">Stack another widget</string>
+    <string name="stack_remove_one">Take this one out</string>
+    <string name="stack_remove">Remove stack</string>
 </resources>

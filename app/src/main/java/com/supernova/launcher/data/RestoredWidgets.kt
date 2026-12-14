@@ -1,7 +1,6 @@
 package com.supernova.launcher.data
 
 import com.supernova.launcher.modes.LauncherModes
-import com.supernova.launcher.modes.homePiece
 
 // A backup's widget ids mean something only on the install that wrote it, and
 // then only while they are still bound: any other is cleared, so it can't show
@@ -11,9 +10,7 @@ internal object RestoredWidgets {
 
     // What the import's message counts: widgets and widget cards with no id.
     fun needingRebind(model: LauncherModel): Int =
-        LauncherModes.itemsOf(model).count {
-            it.itemType == ItemType.WIDGET && it.appWidgetId == null && it.homePiece == null
-        } +
+        LauncherModes.itemsOf(model).sumOf { item -> WidgetStacks.of(item).count { it.appWidgetId == null } } +
             model.feedCards.count { it.widgetProvider != null && it.appWidgetId == null }
 
     // Android's own restore (WidgetHostRestore) re-bound every widget under a
@@ -34,11 +31,9 @@ internal object RestoredWidgets {
         }
         return model.copy(
             items = model.items.map { item ->
-                if (item.itemType != ItemType.WIDGET) {
-                    item
-                } else {
-                    item.copy(appWidgetId = remap(item.appWidgetId, item.widgetProvider))
-                }
+                WidgetStacks.with(
+                    item, WidgetStacks.of(item).map { it.copy(appWidgetId = remap(it.appWidgetId, it.provider)) }
+                )
             },
             feedCards = model.feedCards.map { card ->
                 card.copy(appWidgetId = remap(card.appWidgetId, card.widgetProvider))
@@ -51,12 +46,11 @@ internal object RestoredWidgets {
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
     ): LauncherModel = model.copy(
         items = model.items.map { item ->
-            val id = item.appWidgetId
-            if (item.itemType == ItemType.WIDGET && id != null && !widgetBound(id, item.widgetProvider)) {
-                item.copy(appWidgetId = null)
-            } else {
-                item
+            val widgets = WidgetStacks.of(item).map {
+                val id = it.appWidgetId
+                if (id != null && !widgetBound(id, it.provider)) it.copy(appWidgetId = null) else it
             }
+            WidgetStacks.with(item, widgets)
         },
         feedCards = model.feedCards.map { card ->
             val id = card.appWidgetId

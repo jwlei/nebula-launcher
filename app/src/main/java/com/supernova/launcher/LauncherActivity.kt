@@ -533,6 +533,10 @@ class LauncherActivity :
     // A removal's Undo is waiting: empty pages stay until it goes, so the
     // item it would put back still has its page to go back to.
     private var undoSnackbar: Snackbar? = null
+
+    private val widgetStacks by lazy {
+        com.supernova.launcher.ui.WidgetStackMenu(this, viewModel, widgets, binding.dockBar)
+    }
     // Transient dock hide from the TOGGLE_DOCK action; mirrors dockAutoClosed
     // (visibility only, reserved margins stay), never persisted.
     private var dockToggledOff = false
@@ -1420,7 +1424,9 @@ class LauncherActivity :
     // Nebula: a press on a launcher mode's piece keeps the swipes it has a
     // use for from the home gestures: a list its scrolling, as far as it goes.
     private fun claimForPieces(ev: MotionEvent) =
-        homePieces.claims(ev.rawX, ev.rawY).let { gestureDetector.suppressSwipe(it.up, it.down, it.sideways) }
+        homePieces.claims(ev.rawX, ev.rawY).let {
+            gestureDetector.suppressSwipe(it.up, it.down, it.sideways || widgets.stackAt(ev.rawX, ev.rawY))
+        }
 
     // The drawer pull's stream, from the move that started it to the lift.
     private fun continueDrawerPull(ev: MotionEvent): Boolean {
@@ -1673,9 +1679,9 @@ class LauncherActivity :
         return y >= binding.workspacePager.top && y < dockTop && x >= 0f
     }
 
-    // Nebula: under the desktop previews, or a list's row that has a swipe.
+    // Nebula: under the desktop previews, a list's row that has a swipe, or a widget stack.
     private fun homeCoveredAt(x: Float, y: Float): Boolean =
-        desktopPreviews.isShowing || homePieces.claims(x, y).sideways
+        desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y)
 
     private fun onDockTouchDown(ev: MotionEvent) {
         val prefs = viewModel.state.value.prefs
@@ -4235,6 +4241,7 @@ class LauncherActivity :
                     menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
                         widgets.showPaddingDialog(item, anchor)
                     }
+                    widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
                     // items: which of them draws on top and takes the touch.
                     // Each row is offered only when it would change something.
@@ -4249,29 +4256,31 @@ class LauncherActivity :
                             viewModel.restackItem(item.id, toFront = false)
                         }
                     }
-                    menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                    menu.addRow(widgetStacks.removeLabel(item), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
                         removeItemWithUndo(item)
                     }
                 }
                 item.homePiece?.let { addPieceRows(menu, it) }
                 // The widget menu has the provider's App info, locked or not,
                 // as an app's menu does.
-                widgetAppOf(item)?.let { provider ->
+                // Nebula: the one a stack shows.
+                val shown = com.supernova.launcher.data.WidgetStacks.only(item, widgets.shownIn(item))
+                widgetAppOf(shown)?.let { provider ->
                     menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         // The provider names the package and, through the
                         // user, the profile its details open in.
-                        viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, item.userSerial)
+                        viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, shown.userSerial)
                     }
                 }
                 // The widget's own settings screen, for widgets that offer it
                 // after they are placed.
-                if (widgets.isReconfigurable(item.appWidgetId)) {
+                if (widgets.isReconfigurable(shown.appWidgetId)) {
                     menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
-                        widgets.openWidgetSettings(item.appWidgetId)
+                        widgets.openWidgetSettings(shown.appWidgetId)
                     }
                 }
-                val widgetLabel = item.appWidgetId?.let(widgets::label)
-                addExportPngRow(menu, anchor, widgetLabel ?: item.label)
+                val widgetLabel = shown.appWidgetId?.let(widgets::label)
+                addExportPngRow(menu, anchor, widgetLabel ?: shown.label)
             }
             ItemType.APP,
             ItemType.SHORTCUT -> {

@@ -32,6 +32,11 @@ internal data class PendingWidget(
             is WidgetController.Target.Restored -> {
                 putString(KIND, KIND_RESTORED)
                 putString(REF, target.itemId)
+                putInt(INDEX, target.index)
+            }
+            is WidgetController.Target.Stack -> {
+                putString(KIND, KIND_STACK)
+                putString(REF, target.itemId)
             }
             is WidgetController.Target.Favorite -> {
                 putString(KIND, KIND_FAVORITE)
@@ -47,6 +52,7 @@ internal data class PendingWidget(
         private const val KIND = "kind"
         private const val CELL = "cell"
         private const val REF = "ref"
+        private const val INDEX = "index"
         private const val MOVE_IDS = "move_ids"
         private const val MOVE_X = "move_x"
         private const val MOVE_Y = "move_y"
@@ -54,6 +60,7 @@ internal data class PendingWidget(
         private const val KIND_WORKSPACE = "workspace"
         private const val KIND_CARD = "card"
         private const val KIND_RESTORED = "restored"
+        private const val KIND_STACK = "stack"
         private const val KIND_FAVORITE = "favorite"
         private const val KIND_SEARCH_BAR = "search_bar"
 
@@ -72,7 +79,8 @@ internal data class PendingWidget(
         private fun targetFrom(state: Bundle): WidgetController.Target? = when (state.getString(KIND)) {
             KIND_WORKSPACE -> workspaceFrom(state)
             KIND_CARD -> state.getString(REF)?.let(WidgetController.Target::Card)
-            KIND_RESTORED -> state.getString(REF)?.let(WidgetController.Target::Restored)
+            KIND_RESTORED -> state.getString(REF)?.let { WidgetController.Target.Restored(it, state.getInt(INDEX)) }
+            KIND_STACK -> state.getString(REF)?.let(WidgetController.Target::Stack)
             KIND_FAVORITE -> WidgetController.Target.Favorite(state.getInt(REF))
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar
             else -> null
