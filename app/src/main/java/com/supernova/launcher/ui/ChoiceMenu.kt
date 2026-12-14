@@ -23,7 +23,8 @@ import com.supernova.launcher.ui.theme.ResolvedSurface
 // Deliberately not SupernovaPopupMenu: that one is built non-focusable and
 // non-touch-modal so a long-press drag can keep streaming through it, which is
 // exactly wrong for a settings menu, and its rows are icon-led. The look is
-// kept in step by resolving the same POPUP surface.
+// kept in step by resolving the same POPUP surface, but over Settings, whose
+// own colours it takes (PickerLook.menu).
 object ChoiceMenu {
 
     // The menu on screen, if any. A feed card opens its menu the moment it

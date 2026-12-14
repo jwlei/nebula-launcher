@@ -1643,9 +1643,10 @@ class SettingsActivity : AppCompatActivity() {
             ?.scrollToPositionWithOffset(position, dp(72))
     }
 
-    // The tabs are ways in, not steps: Back from either closes Settings.
+    // The tabs are ways in, not steps: Back from Settings closes it, and
+    // from Theme goes to Settings, whatever was open before.
     private fun tapTab(tab: Tab) {
-        trail.clear()
+        if (tab == Tab.STYLE) trail.enter(R.string.style_tab, subPageParents::get) else trail.clear()
         selectTab(tab)
     }
 
@@ -2703,20 +2704,12 @@ class SettingsActivity : AppCompatActivity() {
             pickSheet(title ?: "", labels).one(selected, onPick = onPick)
             return
         }
-        // An unstyled popup is the theme's surface, the cards' own colour;
-        // over the cards it takes the raised one, as dialogs and sheets do.
-        val popup = Styles.resolve(this, viewModel.state.value.prefs).of(SurfaceId.POPUP)
-        val surface = if (popup.surface == getColor(R.color.surface)) {
-            com.supernova.launcher.ui.theme.ResolvedSurface(
-                getColor(R.color.raised), popup.text, popup.accent, popup.cornerRadiiDp
-            )
-        } else {
-            popup
-        }
         ChoiceMenu.show(
             anchor = anchor,
             touchX = inDialog?.second ?: menuTouchX,
-            surface = surface,
+            // Nebula: the pages' own colours. The popup menu's are picked to be
+            // read on the wallpaper: white text on thin white glass, say.
+            surface = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs).menu,
             labels = labels,
             selected = selected,
             speed = Animations.factor(viewModel.state.value.prefs),

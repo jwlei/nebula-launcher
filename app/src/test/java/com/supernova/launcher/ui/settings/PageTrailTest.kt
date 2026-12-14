@@ -36,6 +36,16 @@ class PageTrailTest {
         assertNull(trail.back())
     }
 
+    // The Theme tab: Back goes to Settings, not out, nor to the page before.
+    @Test
+    fun aPageWithNoneAboveItReturnsToTheMainList() {
+        trail.leave(PageTrail.ROOT, SEARCH)
+        trail.enter(HOME) { null }
+
+        assertEquals(PageTrail.ROOT, trail.back())
+        assertNull(trail.back())
+    }
+
     @Test
     fun aRowOfTheSamePageIsNoStep() {
         trail.leave(SEARCH, SEARCH)

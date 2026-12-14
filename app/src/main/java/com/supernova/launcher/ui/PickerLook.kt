@@ -18,6 +18,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.settings.SettingsBlocks
 import com.supernova.launcher.ui.settings.preview.SettingsWindowPreview
+import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.ThemedColors
 
@@ -36,6 +37,10 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
     val onAccent =
         if (ColorUtils.calculateContrast(Color.WHITE, accent) >= MIN_CONTRAST) Color.WHITE else Styles.DARK_TEXT
     private val divider = settings.divider
+
+    // A menu over the pages, a touch lighter than the cards it opens on.
+    val menu: ResolvedSurface
+        get() = ResolvedSurface(ColorUtils.blendARGB(card, Color.WHITE, MENU_LIFT), ink, accent, cornerRadiiDp = null)
 
     fun plate(color: Int, radiusDp: Int) = GradientDrawable().apply {
         setColor(color)
@@ -85,6 +90,7 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
 
         private const val OPAQUE = 0xFF shl 24
         private const val MIN_CONTRAST = 3.0
+        private const val MENU_LIFT = 0.06f
         private const val CARD_RADIUS_DP = 20
         private const val DIVIDER_SIDE_DP = 20
         private const val SEARCH_RADIUS_DP = 26
