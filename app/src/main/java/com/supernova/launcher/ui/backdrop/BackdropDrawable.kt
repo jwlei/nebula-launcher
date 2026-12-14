@@ -114,7 +114,7 @@ open class BackdropDrawable(
         if (room) edges.grow(whole)
         val out = if (room) edges.outset else 0f
         shapeOf(out)
-        val corner = (cornerRadii?.max() ?: cornerRadius) + out
+        val corner = cornerRadii?.max() ?: cornerRadius
         val under = canvas.saveLayer(whole, null)
         drawPicture(canvas, view, (blur * LIGHT_BLUR).roundToInt())
         edges.light.erase(canvas, whole, corner)

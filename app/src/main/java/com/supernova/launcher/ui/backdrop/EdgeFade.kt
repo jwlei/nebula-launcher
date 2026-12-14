@@ -46,7 +46,8 @@ data class EdgeFade(
     private var builtCorner = -1f
     private var bands: List<Band> = emptyList()
 
-    // corner: the radius of the surface's corners, which the fade follows.
+    // corner: the radius set for the surface, which what the fade leaves
+    // whole has (round).
     fun erase(canvas: Canvas, area: RectF, corner: Float) {
         if (area.isEmpty) return
         if (area != builtFor || corner != builtCorner) {
@@ -64,11 +65,7 @@ data class EdgeFade(
     // is a quarter of a ring; along some sides only, each runs its length.
     private fun build(area: RectF, corner: Float): List<Band> {
         val shortest = minOf(area.width(), area.height())
-        val round = if (sides == BorderSides.ALL) {
-            corner.coerceIn(share * reach(widthPx, shortest, opposite = true), shortest / 2)
-        } else {
-            0f
-        }
+        val round = if (sides == BorderSides.ALL) round(corner, widthPx, shortest) else 0f
         val reach = share * when (sides) {
             BorderSides.ALL -> reach(widthPx, shortest, opposite = true)
             BorderSides.LEFT_RIGHT -> reach(widthPx, area.width(), opposite = true)
@@ -123,6 +120,12 @@ data class EdgeFade(
         // opposite: another comes to meet it from the other side.
         fun reach(widthPx: Float, across: Float, opposite: Boolean): Float =
             widthPx.coerceIn(0f, across * if (opposite) MOST_EACH else MOST_ALONE)
+
+        // The radius of the fade's outer edge, on a surface this many pixels
+        // at its shortest: its inner edge, where nothing is rubbed out, is
+        // that much less the fade, and so has the corner that was set.
+        fun round(corner: Float, widthPx: Float, shortest: Float): Float =
+            (corner + reach(widthPx, shortest, opposite = true)).coerceAtMost(shortest / 2)
 
         // How much is rubbed out, `along` the way in from the edge (0 to 1):
         // all of it, easing to nothing at both ends so neither shows.
