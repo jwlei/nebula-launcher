@@ -52,7 +52,7 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 
 Your layout, settings, icons, folders, drawer groups, Blur panel widget
 settings, recent colours from the colour picker, the wallpaper picture for
-blur, automatic backups and a crash log are kept in Nebula's private app
+blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
 deletes them.
 

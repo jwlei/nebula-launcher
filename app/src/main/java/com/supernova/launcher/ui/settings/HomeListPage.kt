@@ -13,6 +13,7 @@ import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -40,7 +41,7 @@ class HomeListPage(
         SettingItem.Header(R.string.group_layout),
         items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) },
         items.choice(
-            R.string.label_font, listOf<LabelFont?>(null) + LabelFont.entries,
+            R.string.label_font, listOf<LabelFont?>(null) + OwnFont.offered(),
             { prefs -> of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName) },
             { font -> font?.let { EnumLabels.of(it) } ?: R.string.list_font_labels }
         ) { items.edit { copy(font = it?.name.orEmpty()) } },

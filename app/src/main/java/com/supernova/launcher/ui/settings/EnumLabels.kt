@@ -459,5 +459,6 @@ object EnumLabels {
         LabelFont.CONDENSED -> R.string.font_condensed
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace
+        LabelFont.OWN -> R.string.font_own
     }
 }

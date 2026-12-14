@@ -19,7 +19,9 @@ enum class LabelFont {
     DEFAULT,
     CONDENSED,
     SERIF,
-    MONOSPACE;
+    MONOSPACE,
+    // Nebula: the user's own file (OwnFont).
+    OWN;
 
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<LabelFont>("LabelFont", entries, DEFAULT)
@@ -38,7 +40,9 @@ object LabelStyler {
 
     // Nebula: LabelTypefaces, past a phone that swaps them; the first run's
     // samples are drawn in them too.
-    internal fun typefaceFor(font: LabelFont): Typeface = typefaces.getOrPut(font) { LabelTypefaces.of(font) }
+    internal fun typefaceFor(font: LabelFont): Typeface =
+        // Kept by OwnFont, which knows when its file changes.
+        if (font == LabelFont.OWN) LabelTypefaces.of(font) else typefaces.getOrPut(font) { LabelTypefaces.of(font) }
 
     // The font a surface's labels are in (its own, else the desktop's).
     fun typeface(prefs: LauncherPrefs, context: LabelContext): Typeface =

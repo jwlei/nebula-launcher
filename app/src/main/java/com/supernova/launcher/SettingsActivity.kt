@@ -203,6 +203,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val ownFont =
+        com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
 
     // The Permissions page: a grant or refusal shows on the row at once. A
     // refusal that comes back at once came without a dialog: the system
@@ -674,6 +676,7 @@ class SettingsActivity : AppCompatActivity() {
             pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
             pickLockMethod = ::showLockMethodPicker,
             editHiddenApps = ::showHiddenAppsPicker,
+            changeFontFile = { remove -> if (remove) ownFont.remove() else ownFont.pick() },
             editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
             exportBackup = backup::pickExportFile,
             importBackup = backup::pickImportFile,

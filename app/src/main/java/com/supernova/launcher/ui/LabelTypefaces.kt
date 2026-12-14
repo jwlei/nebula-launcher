@@ -28,6 +28,7 @@ object LabelTypefaces {
         LabelFont.CONDENSED -> drawn(CONDENSED)
         LabelFont.SERIF -> drawn(SERIF)
         LabelFont.MONOSPACE -> drawn(MONOSPACE)
+        LabelFont.OWN -> OwnFont.typeface() ?: Typeface.SANS_SERIF
     }
 
     private fun drawn(source: Source): Typeface {

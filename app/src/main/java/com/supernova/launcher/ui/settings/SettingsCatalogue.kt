@@ -48,6 +48,7 @@ import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelOverride
@@ -110,6 +111,8 @@ object SettingsCatalogue {
         val editHiddenApps: () -> Unit = {},
         // Nebula: the Private apps (ui/AppLock), past the phone's lock.
         val editLockedApps: () -> Unit = {},
+        // Nebula: the labels' own font file (OwnFontPicker): picked, or removed.
+        val changeFontFile: (remove: Boolean) -> Unit = {},
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
@@ -300,7 +303,7 @@ object SettingsCatalogue {
         ).foundByOldName(chip)
 
         fun fontPick(current: LabelFont, onPick: (LabelFont) -> Unit) = pick(
-            R.string.label_font, LabelFont.entries, LabelFont.entries.indexOf(current),
+            R.string.label_font, OwnFont.offered(), OwnFont.offered().indexOf(current),
             { context.getString(EnumLabels.of(it)) }, onPick
         )
     }
@@ -573,6 +576,7 @@ object SettingsCatalogue {
                         R.string.label_shadow, R.string.label_single_line
                     )
                 ),
+                OwnFontPicker.row(context, actions),
                 SettingItem.Row(
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
