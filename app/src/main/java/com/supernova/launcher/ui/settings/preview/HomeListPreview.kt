@@ -7,6 +7,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.view.Gravity
+import androidx.core.view.descendants
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.modes.AppKeys
@@ -22,6 +23,7 @@ import com.supernova.launcher.modes.SearchPiece
 import com.supernova.launcher.modes.WidgetStandIn
 import com.supernova.launcher.ui.LabelSections
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.dp
 
 // Nebula: the A-Z list's own pieces with the phone's own apps, side by side
@@ -67,6 +69,17 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         placeLetters(look.list.letters.onLeft)
         letters.wear(prefs, look, rows.letters)
         search.wear(prefs)
+    }
+
+    // Its backgrounds' blur is of the picture the preview stands on, which
+    // scrolls away with it. Left to find the real wallpaper, they each drew the
+    // part behind their place on the screen, and slid over the picture. Each
+    // time: show() gives them new ones.
+    fun standOn(stage: View, map: BackdropDrawable.StageMap) = screen.descendants.forEach {
+        (it.background as? BackdropDrawable)?.let { blur ->
+            blur.stage = stage
+            blur.stageMap = map
+        }
     }
 
     private fun placeLetters(onLeft: Boolean) {

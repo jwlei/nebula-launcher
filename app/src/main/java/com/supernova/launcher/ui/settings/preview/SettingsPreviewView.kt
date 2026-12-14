@@ -344,6 +344,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         blurs.forEach { (drawable, surface) ->
             drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface)
         }
+        stageMap?.let { listPreview?.standOn(screen, it) }
         (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.let { bar ->
             bar.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, SurfaceId.SEARCH_BAR)
             // The bar may have taken a new background this tick.
