@@ -70,7 +70,7 @@ internal class PresetSampleView(
     override fun onDraw(canvas: Canvas) {
         round(whole, RADIUS)
         canvas.withClip(shape) {
-            drawWallpaper(this, 0)
+            drawWallpaper(this, BackdropStrength.of(worn, SurfaceId.HOME))
             draw(this, panel)
             draw(this, bar)
             icons.draw(this, panel.area, ::dp) { left, y, length -> line(this, left, y, length, panel.resolved.text) }

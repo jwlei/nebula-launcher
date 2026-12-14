@@ -48,8 +48,8 @@ no tracking and no internet access.
   live preview on your wallpaper; the Theme tab holds the palette, light or
   dark and the accent, and leads to each surface. Pin a page's preview to
   keep it in view while you scroll.
-- **Color presets.** Ten finished looks, from pure black and solid Material to
-  haze, glass and high contrast, each shown on a wallpaper before you
+- **Color presets.** Eleven finished looks, from pure black and solid Material to
+  haze, glass, a softly blurred wallpaper and high contrast, each shown on a wallpaper before you
   pick it. They are in the first run and under Theme, and everything they set
   can be changed afterwards.
 - **Pickers that match Settings.** Choosing apps for a folder or a tab, and

@@ -32,7 +32,8 @@ object ColorPresets {
             // The folder window's glass would stand in for the windows' colour.
             PrefWrite(Pref.folderGlass, IconGlass.OFF),
             PrefWrite(Pref.drawerBgBlur, look?.blur ?: plain.drawerBgBlur),
-            PrefWrite(Pref.dockBgStyle, dockBackground(prefs, preset))
+            PrefWrite(Pref.dockBgStyle, dockBackground(prefs, preset)),
+            PrefWrite(Pref.homeBgBlur, homeBlur(prefs, preset))
         ) + GlassPrefs.iconWrites(
             look?.icons?.let { PaneGlass.Stored(IconGlass.CLEAR, it.frost, it.tint) }
                 ?: off(GlassPrefs.iconStored(prefs))
@@ -89,6 +90,18 @@ object ColorPresets {
             preset.look != null -> prefs.dockBgStyle.takeIf { it != DockBgStyle.NONE } ?: DockBgStyle.ROUNDED
             current?.look != null && prefs.dockBgStyle == DockBgStyle.ROUNDED -> plain.dockBgStyle
             else -> prefs.dockBgStyle
+        }
+    }
+
+    // A preset that softens the wallpaper sets the home screen's blur; the
+    // next one takes off what it gave, not a blur set by hand.
+    private fun homeBlur(prefs: LauncherPrefs, preset: ColorPreset): Int {
+        val wanted = preset.homeBlur
+        val given = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.homeBlur ?: 0
+        return when {
+            wanted > 0 -> wanted
+            given > 0 && prefs.homeBgBlur == given -> plain.homeBgBlur
+            else -> prefs.homeBgBlur
         }
     }
 

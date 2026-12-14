@@ -6,7 +6,12 @@ import com.supernova.launcher.R
 // Nebula: the ready-made looks, offered on the Theme page and in the first
 // run. This file is only what each one looks like; how it is stored, taken
 // off and told from the user's own choices is ColorPresets'.
-enum class ColorPreset(@StringRes val label: Int, internal val look: Look?) {
+enum class ColorPreset(
+    @StringRes val label: Int,
+    internal val look: Look?,
+    // The home screen's own blur, in tenths of a dp.
+    internal val homeBlur: Int = 0
+) {
     // Nebula as installed.
     DEFAULT(R.string.option_default, null),
     PURE_BLACK(
@@ -73,6 +78,23 @@ enum class ColorPreset(@StringRes val label: Int, internal val look: Look?) {
             opacity = Opacity(dock = 0.45f, window = 0.78f, bar = 0.55f, drawer = 0.78f),
             blur = 240, icons = Glass(frost = 75)
         )
+    ),
+    // The wallpaper itself softened, and light tints of the phone's colour on
+    // it. Windows and the drawer are read, so they take a dark tone of it.
+    SOFT_BLUR(
+        R.string.preset_soft_blur,
+        Look(
+            day = Mode(
+                panel = ColorSpec(PaletteRole.PRIMARY, tone = 70),
+                window = ColorSpec(PaletteRole.PRIMARY, tone = 20),
+                bar = ColorSpec(PaletteRole.PRIMARY, tone = 70),
+                ink = ColorSpec(fixed = "#FFFFFF"),
+                accent = ColorSpec(PaletteRole.PRIMARY, tone = 90)
+            ),
+            opacity = Opacity(dock = 0.38f, window = 0.7f, bar = 0.38f, drawer = 0.7f),
+            blur = 96
+        ),
+        homeBlur = 96
     ),
     // A bar has no border to stand out with, so its plate is a step off.
     HIGH_CONTRAST(

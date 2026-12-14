@@ -72,6 +72,34 @@ class ColorPresetsTest {
         assertNull(GlassPrefs.folder(prefs))
     }
 
+    @Test
+    fun softBlurSoftensTheWallpaperInThePhonesColourAndGivesItBack() {
+        val soft = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR)
+        assertEquals(96, BackdropStrength.of(soft, SurfaceId.HOME))
+        assertEquals(PaletteSourceMode.SYSTEM, soft.paletteSource)
+        for (id in listOf(SurfaceId.DOCK, SurfaceId.SEARCH_BAR, SurfaceId.POPUP, SurfaceId.DRAWER)) {
+            assertEquals(PaletteRole.PRIMARY, soft.styles().effective(id).surface.role, "$id")
+        }
+        assertEquals(0, soft.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        // Nor does a surface overridden meanwhile leave it behind.
+        val over = soft.copy(styleConfig = soft.styles().withOwn(SurfaceId.DOCK, true).encode())
+        assertEquals(0, over.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        assertEquals(50, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+    }
+
+    // Tone 20 is at most #30 a channel as a grey; white reads 4.5:1 on it
+    // over a white wallpaper too.
+    @Test
+    fun softBlursWindowsReadOverAWhiteWallpaper() {
+        val styles = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR).styles()
+        for (id in listOf(SurfaceId.DRAWER, SurfaceId.POPUP)) {
+            val style = styles.effective(id)
+            assertEquals(20, style.surface.tone, "$id")
+            val plate = luminance(0x303030) { over(it, requireNotNull(style.alpha), 255) }
+            assertTrue(ratio(1.0, plate) >= 4.5, "$id: ${ratio(1.0, plate)}")
+        }
+    }
+
     // The first run's colour step comes after its preset.
     @Test
     fun aColourPickedOverAPresetKeepsIt() {

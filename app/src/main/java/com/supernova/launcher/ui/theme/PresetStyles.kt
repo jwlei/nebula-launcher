@@ -8,9 +8,12 @@ internal object PresetStyles {
     fun styled(config: StyleConfig, preset: ColorPreset): StyleConfig {
         val look = preset.look ?: return bare(config)
         val panel = style(look, look.opacity.dock) { it.panel }
-        // What is read on a dock this thin is read on the wallpaper.
-        val dock = if (look.opacity.dock < INK_MIN_ALPHA) panel.withoutInk() else panel
-        val drawer = panel.copy(alpha = look.opacity.drawer, blur = null, borderWidth = null).withoutLine()
+        // What is read on a dock this thin is read on the wallpaper, and the
+        // drawer, a page of names, takes the windows' colour over its tint.
+        val thin = look.opacity.dock < INK_MIN_ALPHA
+        val dock = if (thin) panel.withoutInk() else panel
+        val page = if (thin) style(look, look.opacity.drawer) { it.window } else panel
+        val drawer = page.copy(alpha = look.opacity.drawer, blur = null, borderWidth = null).withoutLine()
         val apart = look.line > 0 || look.opacity.drawer != look.opacity.dock
         return config.copy(
             surfaces = if (apart) config.surfaces + (SurfaceId.DRAWER to drawer) else config.surfaces,

@@ -178,6 +178,7 @@
     <string name="preset_clear_glass">Clear glass</string>
     <string name="preset_smoked_glass">Smoked glass</string>
     <string name="preset_white_frost">White frost</string>
+    <string name="preset_soft_blur">Soft blur</string>
     <string name="preset_high_contrast">High contrast</string>
     <string name="onboarding_preset_title">Pick a theme</string>
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
@@ -253,7 +254,6 @@
     <string name="stack_remove_one">Take this one out</string>
     <string name="stack_remove">Remove stack</string>
 
-    <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
     <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
     <string name="checklist_ungrouped">Not in other groups</string>
     <string name="tray_empty">Tap apps below to pick them</string>
@@ -261,5 +261,6 @@
     <!-- Save, and how many are picked. -->
     <string name="tray_save">%1$s (%2$d)</string>
 
+    <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
     <string name="popup_row_shortcuts">App shortcuts</string>
 </resources>
