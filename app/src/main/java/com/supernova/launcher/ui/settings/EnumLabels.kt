@@ -311,6 +311,12 @@ object EnumLabels {
     }
 
     @StringRes
+    fun of(fill: com.supernova.launcher.ui.IndexFill): Int = when (fill) {
+        com.supernova.launcher.ui.IndexFill.TOP -> R.string.tab_bar_top
+        com.supernova.launcher.ui.IndexFill.CENTER -> R.string.tab_align_center
+        com.supernova.launcher.ui.IndexFill.BOTTOM -> R.string.tab_bar_bottom
+    }
+
     fun of(shape: com.supernova.launcher.ui.IndexTileShape): Int = when (shape) {
         com.supernova.launcher.ui.IndexTileShape.ROUNDED -> R.string.index_tile_rounded
         com.supernova.launcher.ui.IndexTileShape.CIRCLE -> R.string.index_tile_circle

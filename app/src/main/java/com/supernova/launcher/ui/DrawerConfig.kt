@@ -130,6 +130,18 @@ enum class IndexTileStyle {
     object Names : SettingEnumSerializer<IndexTileStyle>("IndexTileStyle", entries, FILLED)
 }
 
+// Nebula: where a letter's apps start in Search by index's panel, when that
+// keeps its size and they don't fill it.
+@kotlinx.serialization.Serializable(with = IndexFill.Names::class)
+enum class IndexFill {
+    TOP,
+    CENTER,
+    BOTTOM;
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<IndexFill>("IndexFill", entries, TOP)
+}
+
 // Nebula: the letter tiles' outline.
 @kotlinx.serialization.Serializable(with = IndexTileShape.Names::class)
 enum class IndexTileShape {

@@ -198,6 +198,10 @@
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>
     <string name="index_gap">Space between buttons</string>
+    <!-- Search by index, once a letter is tapped: its apps in as much room as the letters take, and where in that room they start (Top, Center, Bottom). -->
+    <string name="index_fixed_size">Keep one size</string>
+    <string name="index_fixed_size_summary">A letter\'s apps take the same room as the letters, so the title stays put. More than fit scroll.</string>
+    <string name="index_fill">Apps start from</string>
     <!-- Room in and around a surface. -->
     <string name="dock_padding_top">Top padding</string>
     <string name="dock_padding_bottom">Bottom padding</string>

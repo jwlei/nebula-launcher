@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.IndexFill
 import kotlinx.serialization.Serializable
 
 // Nebula: room in and around a surface, in dp (StyleConfig.spacing): what the
@@ -11,7 +12,11 @@ data class Spacing(
     val paddingBottom: Int? = null,
     val marginBottom: Int? = null,
     val marginSide: Int? = null,
-    val gap: Int? = null
+    val gap: Int? = null,
+    // Search by index's: whether a letter's apps get the letters' own room,
+    // and where in it they start.
+    val fixedSize: Boolean? = null,
+    val fill: IndexFill? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not
@@ -55,15 +60,24 @@ object SurfaceSpacing {
         return with(prefs, SurfaceId.DOCK) { it.copy(marginBottom = bottom) }.copy(dockMargin = dp)
     }
 
-    // Search by index: its sides, the room under it, and between its letters.
-    class Index(val side: Int, val foot: Int, val gap: Int, val rowGap: Int)
+    // Search by index: its sides, the room under it, and between its letters;
+    // and whether a letter's apps keep the panel's size, and where they start.
+    class Index(
+        val side: Int,
+        val foot: Int,
+        val gap: Int,
+        val rowGap: Int,
+        val fixedSize: Boolean,
+        val fill: IndexFill
+    )
 
     fun index(prefs: LauncherPrefs): Index {
         val set = of(prefs, SurfaceId.INDEX)
         fun dp(value: Int?, default: Int) = (value ?: default).coerceIn(0, MARGIN_MAX)
         return Index(
             dp(set.marginSide, INDEX_SIDE), dp(set.marginBottom, INDEX_FOOT),
-            dp(set.gap, INDEX_GAP), dp(set.gap, INDEX_ROW_GAP)
+            dp(set.gap, INDEX_GAP), dp(set.gap, INDEX_ROW_GAP),
+            set.fixedSize ?: true, set.fill ?: IndexFill.TOP
         )
     }
 

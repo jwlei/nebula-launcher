@@ -31,6 +31,12 @@ class IndexGridTest {
     }
 
     @Test
+    fun `the rows' height has a gap between them, not after`() {
+        assertEquals(60 * 5 + 16 * 4, IndexGrid.height(rows = 5, side = 60, gap = 16))
+        assertEquals(0, IndexGrid.height(rows = 0, side = 60, gap = 16))
+    }
+
+    @Test
     fun `no letters still gives a grid`() {
         assertEquals(Shape(1, 3), IndexGrid.shape(letters = 0, columns = 0, rows = 3))
         assertEquals(Shape(5, 0), IndexGrid.shape(letters = 0, columns = 0, rows = 0))

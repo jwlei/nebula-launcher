@@ -33,7 +33,8 @@ no tracking and no internet access.
   in the app drawer; on a gesture, the home button, a home-screen action
   icon, a button beside the drawer's tabs or its search bar, pulling past the end of the drawer, or the long press on
   Nebula's icon. Set its buttons' style, shape, shadow and size, and fixed
-  columns and rows for a panel that keeps one height. The panel and its
+  columns and rows for a panel that keeps one height; a letter's apps keep it too, from the
+  top, the center or the bottom, and scroll when they don't fit. The panel and its
   buttons can each have their own colors and blur.
 - **Room where you want it.** The dock's padding over and under its icons
   and its side and bottom margins are set apart, and Search by index and

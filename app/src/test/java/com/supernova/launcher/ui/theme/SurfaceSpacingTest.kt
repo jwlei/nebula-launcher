@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.IndexFill
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -34,6 +35,18 @@ class SurfaceSpacingTest {
         val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(gap = 4) }
         val after = SurfaceSpacing.index(set)
         assertEquals(listOf(24, 16, 4, 4), listOf(after.side, after.foot, after.gap, after.rowGap))
+    }
+
+    @Test
+    fun theIndexKeepsOneSizeFilledFromTheTop() {
+        val before = SurfaceSpacing.index(LauncherPrefs())
+        assertEquals(true to IndexFill.TOP, before.fixedSize to before.fill)
+
+        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) {
+            it.copy(fixedSize = false, fill = IndexFill.CENTER)
+        }
+        val after = SurfaceSpacing.index(set)
+        assertEquals(false to IndexFill.CENTER, after.fixedSize to after.fill)
     }
 
     @Test

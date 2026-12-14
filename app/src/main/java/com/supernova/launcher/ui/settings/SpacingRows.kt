@@ -93,3 +93,7 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         const val INDEX_GAP_MAX = 48
     }
 }
+
+// Nebula: how Search by index's panel uses its room (SurfaceSpacing).
+fun LauncherViewModel.editIndexRoom(change: (Spacing) -> Spacing) =
+    set(Pref.styleConfig, SurfaceSpacing.with(state.value.prefs, SurfaceId.INDEX, change).styleConfig)

@@ -26,5 +26,8 @@ object IndexGrid {
         return Shape(cols, maxOf(rows, ceilDiv(letters, cols)))
     }
 
+    // What the rows take, gap apart.
+    fun height(rows: Int, side: Int, gap: Int): Int = (rows * (side + gap) - gap).coerceAtLeast(0)
+
     private fun ceilDiv(a: Int, b: Int) = (a + b - 1) / b
 }

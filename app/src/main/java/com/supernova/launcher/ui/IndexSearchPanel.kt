@@ -42,6 +42,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private var root: FrameLayout? = null
     private var groups: List<Pair<String, List<LaunchableApp>>> = emptyList()
     private var shownKey: String? = null
+    private val lettersHeight: Int
+        get() = views.tileGrid(groups.size, look.width, host.prefs())
+            .let { (grid, side) -> IndexGrid.height(grid.rows, side, look.room.rowGap) }
     private lateinit var views: IndexSearchViews
     private lateinit var panel: LinearLayout
     private lateinit var header: LinearLayout
@@ -67,8 +70,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         showTiles()
     }
 
-    // Its spacing as set (SurfaceSpacing), in px.
-    private data class Room(val side: Int, val foot: Int, val gap: Int, val rowGap: Int)
+    // Its spacing as set (SurfaceSpacing), in px, and where a letter's apps
+    // start in a panel that keeps its size; null for one that fits them.
+    private data class Room(val side: Int, val foot: Int, val gap: Int, val rowGap: Int, val fill: IndexFill?)
 
     // Everything the panel draws itself with, apart from the apps.
     private data class Look(
@@ -88,7 +92,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
                 val width = container.width.takeIf { it > 0 } ?: context.resources.displayMetrics.widthPixels
                 val set = SurfaceSpacing.index(prefs)
                 val room = Room(
-                    context.dp(set.side), context.dp(set.foot), context.dp(set.gap), context.dp(set.rowGap)
+                    context.dp(set.side), context.dp(set.foot), context.dp(set.gap), context.dp(set.rowGap),
+                    set.fill.takeIf { set.fixedSize }
                 )
                 Look(
                     host.textColor(), LabelStyler.typeface(prefs, LabelContext.DRAWER),
@@ -132,7 +137,11 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         groups = AppIndex.group(host.apps()) { it.label }
         val key = shownKey
         when (IndexRefresh.of(key, before, groups.map { it.first }, restyled)) {
-            IndexRefresh.ROWS -> host.appList(groups.first { it.first == key }.second, update = true)
+            IndexRefresh.ROWS -> {
+                host.appList(groups.first { it.first == key }.second, update = true)
+                // Another letter may have come or gone.
+                scroll.hold(look.room.fill, lettersHeight)
+            }
             IndexRefresh.LETTER -> key?.let(::showLetter)
             IndexRefresh.TILES -> showTiles()
             IndexRefresh.NONE -> Unit
@@ -192,9 +201,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
             View(context)
         }
         setHeader(title, drawerButton)
-        val grid = IndexGrid.shape(groups.size, prefs.indexColumns, prefs.indexRows)
-        val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
-        val side = views.cellSize(look.width, grid.columns) * size / IndexGrid.SIZE_MAX
+        val (grid, side) = views.tileGrid(groups.size, look.width, prefs)
+        scroll.hold(null, 0)
         val tiles = groups.map { (key, _) -> views.letterTile(key, side, look.tiles) { showLetter(key) } }
         body.setPadding(look.room.side, 0, look.room.side, 0)
         val rows = views.rows(tiles, grid.columns, side)
@@ -221,6 +229,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val list = host.appList(apps)
         (list.parent as? ViewGroup)?.removeView(list)
         body.setPadding(0, 0, 0, 0)
+        // In the letters' own room, so the header stays where it was.
+        scroll.hold(look.room.fill, lettersHeight)
         fill(listOf(list))
     }
 

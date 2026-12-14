@@ -12,6 +12,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -55,6 +56,13 @@ internal class IndexSearchViews(
 
     // Square cells: width, less the gaps, shared by the columns.
     fun cellSize(width: Int, columns: Int): Int = (width - gap * (columns - 1)) / columns
+
+    // The grid for so many letters in width, and the side of a tile in it.
+    fun tileGrid(letters: Int, width: Int, prefs: LauncherPrefs): Pair<IndexGrid.Shape, Int> {
+        val grid = IndexGrid.shape(letters, prefs.indexColumns, prefs.indexRows)
+        val size = prefs.indexTileSize.coerceIn(IndexGrid.SIZE_MIN, IndexGrid.SIZE_MAX)
+        return grid to cellSize(width, grid.columns) * size / IndexGrid.SIZE_MAX
+    }
 
     // A letter's tile, side px square, centred in its cell: on a plate of its
     // own colour (FILLED), in an outline of the panel's text colour
@@ -159,12 +167,36 @@ internal class IndexSearchViews(
         }
     }
 
-    // A scroll view no taller than the room the panel has.
+    // A scroll view no taller than the room the panel has: as tall as what
+    // is in it, or held to a height.
     class CappedScroll(context: Context) : ScrollView(context) {
         var maxHeight = Int.MAX_VALUE
+        private var fixedHeight: Int? = null
+
+        init {
+            isFillViewport = true
+        }
+
+        // Always this tall: less than that in it starts where fill says,
+        // more scrolls. Null fill: as tall as what is in it.
+        fun hold(fill: IndexFill?, height: Int) {
+            fixedHeight = height.takeIf { fill != null }
+            (getChildAt(0) as LinearLayout).gravity = when (fill) {
+                IndexFill.CENTER -> Gravity.CENTER_VERTICAL
+                IndexFill.BOTTOM -> Gravity.BOTTOM
+                IndexFill.TOP, null -> Gravity.TOP
+            }
+            requestLayout()
+        }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-            super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST))
+            val height = fixedHeight?.coerceAtMost(maxHeight)
+            val spec = if (height == null) {
+                MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
+            } else {
+                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY)
+            }
+            super.onMeasure(widthMeasureSpec, spec)
         }
     }
 

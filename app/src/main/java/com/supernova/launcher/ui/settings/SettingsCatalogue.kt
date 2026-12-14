@@ -69,6 +69,7 @@ import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.ui.theme.ThemeMode
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.settings.groups.GroupListBuilder
@@ -1654,7 +1655,18 @@ object SettingsCatalogue {
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
-                )
+                ),
+                SettingItem.Toggle(
+                    R.string.index_fixed_size,
+                    subtitle = R.string.index_fixed_size_summary,
+                    get = { SurfaceSpacing.index(it).fixedSize },
+                    set = { on -> viewModel.editIndexRoom { it.copy(fixedSize = on) } }
+                ),
+                rows.choice(
+                    R.string.index_fill, com.supernova.launcher.ui.IndexFill.entries,
+                    { SurfaceSpacing.index(it).fill }, { EnumLabels.of(it) }
+                ) { fill -> viewModel.editIndexRoom { it.copy(fill = fill) } }
+                    .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize }
             ) + SpacingRows(context, viewModel).index() +
                 SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
         ),
