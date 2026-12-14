@@ -75,13 +75,14 @@ object OpenDialogs {
 
     // Dismisses every one opened from this activity; whether any was up.
     fun dismissAll(owner: Activity): Boolean {
-        val open = tracked.filter { it.isShowing && it.context.owningActivity() === owner }
+        val open = tracked.filter { it.isShowing && ownerOf(it.context) === owner }
         open.forEach { it.dismiss() }
         return open.isNotEmpty()
     }
 
-    private fun Context.owningActivity(): Activity? {
-        var context: Context? = this
+    // Nebula: not private, for a sheet opened with a SettingsContext.
+    fun ownerOf(from: Context): Activity? {
+        var context: Context? = from
         while (context is ContextWrapper) {
             if (context is Activity) return context
             context = context.baseContext

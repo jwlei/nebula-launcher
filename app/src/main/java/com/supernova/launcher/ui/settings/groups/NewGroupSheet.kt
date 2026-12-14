@@ -10,6 +10,7 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.databinding.SheetNewGroupBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 
 // New tab / New folder, from the Drawer groups page: a name, tab or folder
@@ -20,8 +21,9 @@ import com.supernova.launcher.ui.Sheets
 object NewGroupSheet {
 
     fun show(context: Context, viewModel: LauncherViewModel, type: DrawerGroupType, onCreated: (DrawerGroup) -> Unit) {
-        val binding = SheetNewGroupBinding.inflate(LayoutInflater.from(context))
-        val dialog = Sheets.open(context)
+        val colors = SettingsContext.of(context, viewModel.state.value.prefs)
+        val binding = SheetNewGroupBinding.inflate(LayoutInflater.from(colors))
+        val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
 
         fun picked(): DrawerGroupType {

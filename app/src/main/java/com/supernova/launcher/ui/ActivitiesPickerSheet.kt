@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.ActivityApp
 import com.supernova.launcher.data.ActivityCatalog
 import com.supernova.launcher.data.ActivityChoice
@@ -42,11 +43,12 @@ data class ActivityPick(val component: ComponentName, val label: String)
 // search field above narrows the list as the widget sheet's does.
 class ActivitiesPickerSheet private constructor(
     private val activity: ComponentActivity,
+    prefs: LauncherPrefs,
     private val icons: WidgetPickerIcons,
     private val onPick: (ActivityPick) -> Unit
 ) {
 
-    private val sheet = Sheets.open(activity)
+    private val sheet = Sheets.open(SettingsContext.of(activity, prefs))
     private val binding = SheetActivitiesPickerBinding.inflate(LayoutInflater.from(sheet.context))
     private val adapter = RowAdapter()
     private val pm = activity.packageManager
@@ -297,7 +299,11 @@ class ActivitiesPickerSheet private constructor(
         }
         private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
 
-        fun show(activity: ComponentActivity, icons: WidgetPickerIcons, onPick: (ActivityPick) -> Unit) =
-            ActivitiesPickerSheet(activity, icons, onPick).show()
+        fun show(
+            activity: ComponentActivity,
+            prefs: LauncherPrefs,
+            icons: WidgetPickerIcons,
+            onPick: (ActivityPick) -> Unit
+        ) = ActivitiesPickerSheet(activity, prefs, icons, onPick).show()
     }
 }

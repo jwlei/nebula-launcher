@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.app.Activity
 import android.graphics.Outline
 import android.util.TypedValue
+import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
@@ -12,6 +13,7 @@ import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
@@ -58,8 +60,9 @@ object MotionChoiceSheet {
 
     fun show(activity: Activity, viewModel: LauncherViewModel, choice: Choice) {
         val preview = choice.preview ?: return
-        val binding = SheetMotionChoiceBinding.inflate(activity.layoutInflater)
-        val sheet = Sheets.open(activity)
+        val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
+        val binding = SheetMotionChoiceBinding.inflate(LayoutInflater.from(colors))
+        val sheet = Sheets.open(colors)
         val density = activity.resources.displayMetrics.density
         binding.motionTitle.setText(choice.title)
 
@@ -80,10 +83,10 @@ object MotionChoiceSheet {
 
         val group = binding.motionOptions
         choice.labels.forEachIndexed { index, label ->
-            val row = MaterialRadioButton(activity).apply {
+            val row = MaterialRadioButton(colors).apply {
                 id = View.generateViewId()
                 text = label
-                setTextColor(activity.getColor(R.color.textPrimary))
+                setTextColor(colors.getColor(R.color.textPrimary))
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.resources.getDimension(R.dimen.text_body))
                 minHeight = (ROW_HEIGHT_DP * density).toInt()
                 isChecked = index == choice.selected

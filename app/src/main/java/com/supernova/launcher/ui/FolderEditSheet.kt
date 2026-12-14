@@ -37,8 +37,9 @@ object FolderEditSheet {
         // async model write.
         onEditSwipe: (down: Boolean, onPicked: (String?) -> Unit) -> Unit
     ) {
-        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(context))
-        val dialog = Sheets.open(context)
+        val colors = SettingsContext.of(context, viewModel.state.value.prefs)
+        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
+        val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
 
         val originalName = folder.label
@@ -124,8 +125,9 @@ object FolderEditSheet {
         group: DrawerGroup,
         pickPhoto: PhotoPicker
     ) {
-        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(context))
-        val dialog = Sheets.open(context)
+        val colors = SettingsContext.of(context, viewModel.state.value.prefs)
+        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
+        val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
 
         val icon = IconChoice(group.iconPack, group.iconName, group.iconBase64, group.iconRaw)

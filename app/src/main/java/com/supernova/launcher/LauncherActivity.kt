@@ -5788,10 +5788,10 @@ class LauncherActivity :
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.
     private fun showWallpaperSources() {
-        val sources = arrayOf(getString(R.string.wallpaper_apps), getString(R.string.wallpaper_from_files))
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.home_action_wallpaper)
-            .setItems(sources) { _, which ->
+        val sources = listOf(getString(R.string.wallpaper_apps), getString(R.string.wallpaper_from_files))
+        val look = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs)
+        com.supernova.launcher.ui.PickSheet(look, getString(R.string.home_action_wallpaper), sources)
+            .one { which ->
                 if (which == 0) {
                     runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
                 } else {
@@ -5799,7 +5799,6 @@ class LauncherActivity :
                         .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
                 }
             }
-            .showTracked()
     }
 
     // The picked image opens in Supernova's own crop screen, which asks

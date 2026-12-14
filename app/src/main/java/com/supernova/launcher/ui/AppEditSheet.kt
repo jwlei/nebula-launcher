@@ -4,7 +4,6 @@ import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppIconSource
 import com.supernova.launcher.data.AppOverride
@@ -62,8 +61,9 @@ object AppEditSheet {
         placed: com.supernova.launcher.data.LauncherItem? = null
     ) {
         if (app == null && shortcut == null) return
-        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(context))
-        val dialog = com.supernova.launcher.ui.Sheets.open(context)
+        val colors = SettingsContext.of(context, viewModel.state.value.prefs)
+        val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
+        val dialog = com.supernova.launcher.ui.Sheets.open(colors)
         dialog.setContentView(binding.root)
 
         val rawLabel = shortcut?.label ?: app?.let(viewModel::rawLabelOf).orEmpty()
@@ -301,11 +301,9 @@ object IconPickerSheet {
                     add(pack.label to { scope.showGrid(context, viewModel, pack.packageName, leaders, onPick) })
                 }
             }
-            MaterialAlertDialogBuilder(context)
-                .setTitle(R.string.change_icon)
-                .setItems(entries.map { it.first }.toTypedArray()) { _, which -> entries[which].second() }
-                .setNegativeButton(R.string.cancel, null)
-                .showTracked()
+            val look = PickerLook.of(context, viewModel.state.value.prefs)
+            PickSheet(look, context.getString(R.string.change_icon), entries.map { it.first })
+                .one { which -> entries[which].second() }
         }
     }
 
@@ -418,8 +416,9 @@ object IconPickerSheet {
         grid: IconGrid,
         onPick: (String?, String?) -> Unit
     ) {
-        val binding = SheetIconPickerBinding.inflate(LayoutInflater.from(context))
-        val dialog = com.supernova.launcher.ui.Sheets.open(context)
+        val colors = SettingsContext.of(context, viewModel.state.value.prefs)
+        val binding = SheetIconPickerBinding.inflate(LayoutInflater.from(colors))
+        val dialog = com.supernova.launcher.ui.Sheets.open(colors)
         dialog.setContentView(binding.root)
         val adapter = IconChoiceAdapter(viewModel, grid) { name ->
             onPick(grid.packPackage, name)

@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.Toast
@@ -16,6 +17,7 @@ import com.supernova.launcher.databinding.SheetFavoritesBinding
 import com.supernova.launcher.ui.AppChecklist
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.PickerLook
+import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 
 // Nebula: the A-Z list's favorites: dragged into order, taken off,
@@ -36,14 +38,15 @@ class FavoritesSheet(
     private lateinit var binding: SheetFavoritesBinding
 
     fun show() {
-        binding = SheetFavoritesBinding.inflate(activity.layoutInflater)
+        val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
+        binding = SheetFavoritesBinding.inflate(LayoutInflater.from(colors))
         binding.favoritesList.layoutManager = LinearLayoutManager(activity)
         binding.favoritesList.adapter = adapter
         reorder.attachToRecyclerView(binding.favoritesList)
         binding.favoritesPick.setOnClickListener { pickApps() }
         binding.favoritesFolder.setOnClickListener { editFolder(null) }
         showEmpty()
-        val sheet = Sheets.open(activity)
+        val sheet = Sheets.open(colors)
         binding.favoritesWidget.setOnClickListener {
             if (addWidget == null) {
                 Toast.makeText(activity, R.string.list_widget_where, Toast.LENGTH_LONG).show()
@@ -115,7 +118,7 @@ class FavoritesSheet(
         override fun getItemCount(): Int = favorites.size
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
-            Holder(ItemFavoriteBinding.inflate(activity.layoutInflater, parent, false))
+            Holder(ItemFavoriteBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
         @SuppressLint("ClickableViewAccessibility") // The handle only starts the drag.
         override fun onBindViewHolder(holder: Holder, position: Int) {
@@ -143,7 +146,7 @@ class FavoritesSheet(
 
         private fun bindNamed(holder: Holder, icon: Int, name: String, onTap: (Int) -> Unit) {
             holder.row.favoriteIcon.setImageResource(icon)
-            holder.row.favoriteIcon.setColorFilter(activity.getColor(R.color.textSecondary))
+            holder.row.favoriteIcon.setColorFilter(holder.row.root.context.getColor(R.color.textSecondary))
             holder.row.favoriteName.text = name
             holder.row.root.setOnClickListener { onTap(holder.bindingAdapterPosition) }
         }

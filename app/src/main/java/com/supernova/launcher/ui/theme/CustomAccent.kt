@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.theme
 
-import android.app.Activity
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Color
@@ -53,19 +52,19 @@ object CustomAccent {
         )
     }
 
-    // Rewrites the given colours in this activity's resources (Android 11+,
+    // Rewrites the given colours in this context's own resources (Android 11+,
     // through Material's resources-loader override); false where that isn't
     // possible.
     @android.annotation.SuppressLint("RestrictedApi")
-    fun override(activity: Activity, colors: Map<Int, Int>): Boolean {
+    fun override(context: Context, colors: Map<Int, Int>): Boolean {
         val override = ColorResourcesOverride.getInstance() ?: return false
-        return runCatching { override.applyIfPossible(activity, colors) }.getOrDefault(false)
+        return runCatching { override.applyIfPossible(context, colors) }.getOrDefault(false)
     }
 
     // The Custom overlay's colours for an accent; where they can't be
     // applied, the nearest curated accent stands in.
-    fun accentColors(activity: Activity, accent: Int): Map<Int, Int> {
-        val night = activity.resources.configuration.uiMode and
+    fun accentColors(context: Context, accent: Int): Map<Int, Int> {
+        val night = context.resources.configuration.uiMode and
             Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         // On dark raised surfaces the curated accents' text tints sit 40%
         // toward white (accentBlue #2E89FF -> #82B8FF); same here. On light

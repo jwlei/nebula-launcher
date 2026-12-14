@@ -76,7 +76,8 @@ class ShortcutPlacer(
     // is named after it.
     private fun pickAction(action: GestureAction, cell: DropCell?) {
         if (action == GestureAction.JUMP_TO_PAGE) {
-            PagePicker.show(activity, viewModel().state.value.model.pageCount) { index, label ->
+            val look = PickerLook.of(activity, viewModel().state.value.prefs)
+            PagePicker.show(look, viewModel().state.value.model.pageCount) { index, label ->
                 addIntentItem(ActionShortcut.encode(action, index.toString()), label, iconBase64 = null, cell)
             }
         } else {
@@ -105,7 +106,9 @@ class ShortcutPlacer(
     // Any exported activity of any installed app as an icon: the launch
     // intent is stored as an intentUri and the icon is snapshotted.
     private fun showActivitiesPicker(cell: DropCell?) {
-        ActivitiesPickerSheet.show(activity, WidgetPickerIcons.of(viewModel().appCatalog())) { pick ->
+        ActivitiesPickerSheet.show(
+            activity, viewModel().state.value.prefs, WidgetPickerIcons.of(viewModel().appCatalog())
+        ) { pick ->
             val intent = Intent()
                 .setComponent(pick.component)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

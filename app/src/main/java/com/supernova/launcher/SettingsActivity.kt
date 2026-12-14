@@ -1849,8 +1849,10 @@ class SettingsActivity : AppCompatActivity() {
         val prefs = viewModel.state.value.prefs
         val current = prefs.iconShape
         val custom = CustomShapeSpec.decode(prefs.iconShapeCustom)
-        val sheetBinding = SheetIconShapeBinding.inflate(layoutInflater)
-        val sheet = com.supernova.launcher.ui.Sheets.open(this)
+        val colors = com.supernova.launcher.ui.SettingsContext.of(this, prefs)
+        val inflater = android.view.LayoutInflater.from(colors)
+        val sheetBinding = SheetIconShapeBinding.inflate(inflater)
+        val sheet = com.supernova.launcher.ui.Sheets.open(colors)
         val accent = com.google.android.material.color.MaterialColors.getColor(
             sheetBinding.root, androidx.appcompat.R.attr.colorAccent
         )
@@ -1858,12 +1860,12 @@ class SettingsActivity : AppCompatActivity() {
             android.content.res.Configuration.UI_MODE_NIGHT_YES
         val corner = dp(SHAPE_TILE_CORNER_DP).toFloat()
         IconShape.entries.forEach { shape ->
-            val tile = ItemIconShapeBinding.inflate(layoutInflater, sheetBinding.shapeGrid, false)
+            val tile = ItemIconShapeBinding.inflate(inflater, sheetBinding.shapeGrid, false)
             val selected = shape == current
             tile.shapeLabel.setText(EnumLabels.of(shape))
-            tile.shapeLabel.setTextColor(getColor(if (selected) R.color.textPrimary else R.color.textSecondary))
+            tile.shapeLabel.setTextColor(colors.getColor(if (selected) R.color.textPrimary else R.color.textSecondary))
             if (selected) tile.shapeLabel.typeface = android.graphics.Typeface.DEFAULT_BOLD
-            tile.shapeSwatch.set(shape, custom, if (selected) accent else getColor(R.color.textPrimary))
+            tile.shapeSwatch.set(shape, custom, if (selected) accent else colors.getColor(R.color.textPrimary))
             tile.shapeTile.background = android.graphics.drawable.GradientDrawable().apply {
                 cornerRadius = corner
                 if (selected) {
@@ -1872,7 +1874,7 @@ class SettingsActivity : AppCompatActivity() {
                     ))
                     setStroke(dp(2), accent)
                 } else {
-                    setColor(getColor(R.color.settingsPickerTile))
+                    setColor(colors.getColor(R.color.settingsPickerTile))
                 }
             }
             tile.root.contentDescription = getString(EnumLabels.of(shape))
@@ -2620,28 +2622,24 @@ class SettingsActivity : AppCompatActivity() {
         )
     }
 
+    private fun pickSheet(title: CharSequence, labels: List<CharSequence>) = com.supernova.launcher.ui.PickSheet(
+        com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs), title, labels
+    )
+
     // Multi-select over the whole chip set; the stored order follows the enum,
     // which is the order the row draws them in.
     private fun showSearchChipsEditor() {
         val all = com.supernova.launcher.search.SearchChip.entries
-        val labels = all.map { getString(EnumLabels.of(it)) }.toTypedArray()
         val selected = com.supernova.launcher.search.SearchChip
             .decode(viewModel.state.value.prefs.searchChips)
         val checked = BooleanArray(all.size) { all[it] in selected }
 
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.search_chips)
-            .setMultiChoiceItems(labels, checked) { _, which, isChecked -> checked[which] = isChecked }
-            .setPositiveButton(R.string.ok) { _, _ ->
-                viewModel.set(
-                    Pref.searchChips,
-                    com.supernova.launcher.search.SearchChip.encode(
-                        all.filterIndexed { index, _ -> checked[index] }
-                    )
-                )
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
+        pickSheet(getString(R.string.search_chips), all.map { getString(EnumLabels.of(it)) }).many(checked) { ticks ->
+            viewModel.set(
+                Pref.searchChips,
+                com.supernova.launcher.search.SearchChip.encode(all.filterIndexed { index, _ -> ticks[index] })
+            )
+        }
     }
 
     // The app pickers: search, ticked apps first, and nothing applied until
@@ -2702,16 +2700,7 @@ class SettingsActivity : AppCompatActivity() {
         if (anchor == null) {
             // The title earns its place only here: a menu hanging off a row
             // is already labelled by the row.
-            MaterialAlertDialogBuilder(this)
-                .setTitle(title)
-                .setSingleChoiceItems(
-                    labels.map { it.toString() }.toTypedArray(), selected
-                ) { dialog, which ->
-                    dialog.dismiss()
-                    onPick(which)
-                }
-                .setNegativeButton(R.string.cancel, null)
-                .show()
+            pickSheet(title ?: "", labels).one(selected, onPick = onPick)
             return
         }
         // An unstyled popup is the theme's surface, the cards' own colour;
@@ -2773,8 +2762,11 @@ class SettingsActivity : AppCompatActivity() {
             val labels = listOf(getString(R.string.icon_pack_system)) + packs.map { it.label }
             val current = packages.indexOf(viewModel.state.value.prefs.iconPack).coerceAtLeast(0)
 
-            val sheetBinding = SheetIconPackBinding.inflate(layoutInflater)
-            val sheet = com.supernova.launcher.ui.Sheets.open(this@SettingsActivity)
+            val colors = com.supernova.launcher.ui.SettingsContext.of(
+                this@SettingsActivity, viewModel.state.value.prefs
+            )
+            val sheetBinding = SheetIconPackBinding.inflate(android.view.LayoutInflater.from(colors))
+            val sheet = com.supernova.launcher.ui.Sheets.open(colors)
             val list = sheetBinding.packList
             list.layoutManager = LinearLayoutManager(this@SettingsActivity)
             list.addItemDecoration(PackDividers(getColor(R.color.settingsDivider)))
@@ -2823,7 +2815,7 @@ class SettingsActivity : AppCompatActivity() {
             androidx.recyclerview.widget.RecyclerView.ViewHolder(binding.root)
 
         override fun onCreateViewHolder(parent: android.view.ViewGroup, viewType: Int): Holder =
-            Holder(ItemIconPackChoiceBinding.inflate(layoutInflater, parent, false))
+            Holder(ItemIconPackChoiceBinding.inflate(android.view.LayoutInflater.from(parent.context), parent, false))
 
         override fun getItemCount(): Int = packages.size
 
