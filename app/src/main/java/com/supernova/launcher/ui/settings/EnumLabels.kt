@@ -150,6 +150,8 @@ object EnumLabels {
         PopupExtraRow.RELAUNCH -> R.string.popup_row_relaunch
         PopupExtraRow.SAVE_APK -> R.string.popup_row_save_apk
         PopupExtraRow.DRAWER_GROUPS -> R.string.drawer_groups
+        PopupExtraRow.SHORTCUTS -> R.string.popup_row_shortcuts
+        PopupExtraRow.LOCK -> R.string.lock_app
     }
 
     @StringRes

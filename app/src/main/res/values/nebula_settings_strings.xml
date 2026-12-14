@@ -252,4 +252,7 @@
     <string name="stack_add">Stack another widget</string>
     <string name="stack_remove_one">Take this one out</string>
     <string name="stack_remove">Remove stack</string>
+
+    <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
+    <string name="popup_row_shortcuts">App shortcuts</string>
 </resources>

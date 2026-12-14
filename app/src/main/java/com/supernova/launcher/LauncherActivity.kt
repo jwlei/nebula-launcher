@@ -3971,15 +3971,15 @@ class LauncherActivity :
     // after Hide, which takes the app out of it, and after a shortcut the
     // menu opens if the Close folder when launching setting is on, as after
     // the card's own launches.
-    // Nebula: into the locked apps (AppLock), out of the drawer; offered
-    // where Hide is, to an app that isn't hidden.
+    // Nebula: into the locked apps (AppLock), out of the drawer; offered to
+    // an app that isn't hidden, while the menu is set to have the row.
     private fun addLockAppRow(
         menu: SupernovaPopupMenu,
         extras: Set<PopupExtraRow>,
         app: LaunchableApp,
         source: android.widget.PopupWindow?
     ) {
-        if (PopupExtraRow.HIDE !in extras || viewModel.isAppHidden(app)) return
+        if (PopupExtraRow.LOCK !in extras || viewModel.isAppHidden(app)) return
         menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock) {
             com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(viewModel.hiddenKey(app)), locked = true)
             source?.dismiss()
@@ -3989,6 +3989,18 @@ class LauncherActivity :
                 .show()
         }
     }
+
+    // Nebula: the extra rows a home, dock or folder item's menu is set to have.
+    private fun homeExtras(): Set<PopupExtraRow> =
+        PopupRows.decode(viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults)
+
+    // Nebula: the app's shortcuts a menu lists, none while they are set off.
+    private fun menuShortcuts(extras: Set<PopupExtraRow>, packageName: String, userSerial: Long) =
+        if (PopupExtraRow.SHORTCUTS in extras) {
+            viewModel.appCatalog().appShortcuts(packageName, userSerial).take(MENU_SHORTCUTS)
+        } else {
+            emptyList()
+        }
 
     // Nebula: with the A-Z list, on or off its favorites.
     private fun addFavoriteRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
@@ -4076,7 +4088,7 @@ class LauncherActivity :
         // to be put on the home screen); held, it drags out onto the home
         // screen unless that takes nothing new. The card or search window it
         // came from closes as after any launch from them.
-        viewModel.appCatalog().appShortcuts(app.packageName, app.userSerial).take(4).forEach { shortcut ->
+        menuShortcuts(extras, app.packageName, app.userSerial).forEach { shortcut ->
             menu.addShortcut(
                 shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                 menuShortcutIcon(shortcut),
@@ -4330,18 +4342,12 @@ class LauncherActivity :
                     showItemEditSheet(item, allowSwipe = !locked)
                 }
                 item.toLaunchableApp()?.let { app ->
-                    addExtraRows(
-                        menu,
-                        PopupRows.decode(
-                            viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults
-                        ),
-                        app
-                    )
+                    addExtraRows(menu, homeExtras(), app)
                 }
                 addExportPngRow(menu, anchor, item.label)
                 // Workspace semantics: tapping a shortcut launches it.
                 item.packageName?.let { pkg ->
-                    viewModel.appCatalog().appShortcuts(pkg, item.userSerial).take(4).forEach { shortcut ->
+                    menuShortcuts(homeExtras(), pkg, item.userSerial).forEach { shortcut ->
                         menu.addShortcut(
                             shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id,
                             menuShortcutIcon(shortcut, item.appEdit),
@@ -4873,15 +4879,11 @@ class LauncherActivity :
         }
         if (!locked) addMoveToHomeRow(menu, folder, member, applied)
         member.toLaunchableApp()?.let { app ->
-            addExtraRows(
-                menu,
-                PopupRows.decode(viewModel.state.value.prefs.popupItemsHome, PopupRows.homeDefaults),
-                app
-            )
+            addExtraRows(menu, homeExtras(), app)
         }
         addExportPngRow(menu, memberView, member.label)
         member.packageName?.let { pkg ->
-            viewModel.appCatalog().appShortcuts(pkg, member.userSerial).take(4).forEach { shortcut ->
+            menuShortcuts(homeExtras(), pkg, member.userSerial).forEach { shortcut ->
                 // Held, a row drags out onto the home screen or the dock, as
                 // from a home icon's menu; the card closes as the drag starts.
                 menu.addShortcut(
@@ -6300,6 +6302,7 @@ class LauncherActivity :
         // window (16dp); below the drop targets (20dp).
         private const val OVER_OVERLAYS_ELEVATION_DP = 18f
         // Above the Desktop previews scrim (24dp).
+        private const val MENU_SHORTCUTS = 4
         private const val OVER_PREVIEWS_ELEVATION_DP = 26f
         // How close to rest a settling page lets a press through as a press.
         private const val SETTLE_TAP_THROUGH_DP = 48

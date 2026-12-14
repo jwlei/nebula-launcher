@@ -41,7 +41,11 @@ enum class PopupExtraRow {
     SAVE_APK,
 
     // The drawer menu's tick list of drawer tabs and folders (#533).
-    DRAWER_GROUPS;
+    DRAWER_GROUPS,
+
+    // Nebula: the app's own shortcuts, and Make private (LaterPopupRows).
+    SHORTCUTS,
+    LOCK;
 
     companion object {
         fun fromName(name: String): PopupExtraRow? =
@@ -58,29 +62,32 @@ object PopupRows {
 
     // HIDE only makes sense in the drawer (the workspace has Remove).
     val homeChoices = listOf(
-        PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
+        PopupExtraRow.SHORTCUTS, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
         PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK
     )
     // UNINSTALL is drawer-only too: the workspace menu removes the item, it
     // never uninstalls the app.
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL) + homeChoices + PopupExtraRow.DRAWER_GROUPS
+    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK, PopupExtraRow.UNINSTALL) +
+        homeChoices + PopupExtraRow.DRAWER_GROUPS
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
-    // the workspace menu had no extras.
-    val homeDefaults: Set<PopupExtraRow> = emptySet()
+    // the workspace menu had no extras but the app's shortcuts.
+    val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS)
     // Uninstall was an unconditional row before it became configurable, so it
     // has to be in the defaults for the menu to look unchanged.
-    val drawerDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL)
+    val drawerDefaults: Set<PopupExtraRow> =
+        setOf(PopupExtraRow.HIDE, PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.LOCK)
 
-    fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> = when {
-        stored.isEmpty() -> defaults
-        stored.equals(NONE_TOKEN, ignoreCase = true) -> emptySet()
-        else -> stored.split(',').mapNotNull(PopupExtraRow::fromName).toSet()
+    fun decode(stored: String, defaults: Set<PopupExtraRow>): Set<PopupExtraRow> {
+        if (stored.isEmpty()) return defaults
+        val tokens = stored.split(',').map { it.trim().uppercase() }
+        return LaterPopupRows.read(tokens, tokens.mapNotNull(PopupExtraRow::fromName).toSet())
     }
 
-    fun encode(rows: Set<PopupExtraRow>): String =
-        if (rows.isEmpty()) NONE_TOKEN
-        else PopupExtraRow.entries.filter { it in rows }.joinToString(",") { it.name }
+    fun encode(rows: Set<PopupExtraRow>): String {
+        val named = PopupExtraRow.entries.filter { it in rows }.map { it.name }.ifEmpty { listOf(NONE_TOKEN) }
+        return (named + LaterPopupRows.offTokens(rows)).joinToString(",")
+    }
 }
 
 // The launcher's own item context menu: a PopupWindow styled by the resolved
