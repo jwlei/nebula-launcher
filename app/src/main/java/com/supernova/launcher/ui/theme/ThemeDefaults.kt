@@ -48,5 +48,6 @@ object ThemeDefaults {
     private fun hasAccent(style: SurfaceStyle): Boolean =
         !style.accent.isDefault || style.night?.accent?.isDefault == false
 
-    private fun isThemed(id: SurfaceId): Boolean = SurfaceGroup.of(id.follows ?: id) != null
+    // Whether a theme colours it: not the home screen's tint, nor Settings.
+    fun isThemed(id: SurfaceId): Boolean = SurfaceGroup.of(id.follows ?: id) != null
 }

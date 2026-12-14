@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.SearchBarConfig
 import kotlin.test.Test
@@ -9,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
-// Reset all colors clears every colour, opacity and blur, and only those.
+// Reset all colors clears every colour, opacity and blur, and every override.
 class ColorResetTest {
 
     private val red = ColorSpec(fixed = "#FF800000")
@@ -31,20 +32,25 @@ class ColorResetTest {
     }
 
     @Test
-    fun bordersAndCornersStay() {
-        val shape = SurfaceStyle(cornerRadii = listOf(8f, 8f, 0f, 0f), borderWidth = 2)
+    fun overridesGoWithTheirBordersAndGeneralBordersAndCornersStay() {
+        val corners = SurfaceStyle(cornerRadii = listOf(8f, 8f, 0f, 0f))
+        val shape = corners.copy(borderWidth = 2)
         val picked = shape.copy(alpha = 0.5f, blur = 120, surface = red, borderColor = "#FF00FF00", night = night)
         val config = StyleConfig(
-            surfaces = mapOf(SurfaceId.DOCK to picked), general = mapOf(SurfaceGroup.WINDOWS to picked),
-            own = setOf(SurfaceId.DOCK)
+            surfaces = mapOf(SurfaceId.FOLDER to picked, SurfaceId.DOCK to SurfaceStyle(surface = red)),
+            general = mapOf(SurfaceGroup.WINDOWS to picked),
+            own = setOf(SurfaceId.FOLDER, SurfaceId.DOCK)
         )
 
         assertEquals(
             config.copy(
-                surfaces = mapOf(SurfaceId.DOCK to shape), general = mapOf(SurfaceGroup.WINDOWS to shape)
+                surfaces = mapOf(SurfaceId.FOLDER to corners), general = mapOf(SurfaceGroup.WINDOWS to shape),
+                own = emptySet()
             ),
             cleared(config)
         )
+        // Its corners alone don't make the folder one with its own style.
+        assertFalse(cleared(config).isOwn(SurfaceId.FOLDER))
     }
 
     // Only what the reset is for: the bar keeps its shape and its glass.
@@ -65,16 +71,30 @@ class ColorResetTest {
             own = setOf(SurfaceId.DOCK), material = true, over = over, folderIconOver = "#FF800000"
         )
 
-        assertEquals(StyleConfig(own = setOf(SurfaceId.DOCK)), cleared(config))
+        assertEquals(StyleConfig.EMPTY, cleared(config))
     }
 
     @Test
-    fun aSurfaceFromBeforeTheGeneralStylesKeepsItsOwn() {
+    fun aSurfaceFromBeforeTheGeneralStylesFollowsThemToo() {
         val old = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to SurfaceStyle(surface = red)))
 
-        assertTrue(cleared(old).isOwn(SurfaceId.DOCK))
-        assertFalse(cleared(old).isOwn(SurfaceId.DRAWER))
+        assertTrue(old.isOwn(SurfaceId.DOCK))
+        assertFalse(cleared(old).isOwn(SurfaceId.DOCK))
         assertEquals(StyleConfig.EMPTY, cleared(StyleConfig.EMPTY))
+    }
+
+    @Test
+    fun theListsNamesAndLettersTakeTheLabelsColour() {
+        val colored = HomeScreens.withList(LauncherPrefs()) {
+            copy(
+                columns = 5, appRows = appRows.copy(color = "#FF800000", gap = 20),
+                letters = letters.copy(color = "#FF800000")
+            )
+        }
+        val after = ColorReset.writes(colored).single { it.spec == Pref.homeScreens }.value as String
+
+        val plain = HomeScreens.withList(LauncherPrefs()) { copy(columns = 5, appRows = appRows.copy(gap = 20)) }
+        assertEquals(plain.homeScreens, after)
     }
 
     @Test

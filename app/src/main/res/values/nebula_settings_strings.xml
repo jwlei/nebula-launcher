@@ -184,8 +184,8 @@
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
-    <string name="reset_colors_summary">Opacity and blur too. Borders and shapes stay</string>
-    <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too. Borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <string name="reset_colors_summary">Opacity, blur and every Override theme too. Shapes stay</string>
+    <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. General borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
