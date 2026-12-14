@@ -95,14 +95,24 @@ enum class SettingsColors {
             else -> ColorUtils.blendARGB(surface, android.graphics.Color.WHITE, CARD_LIFT_DARK)
         }
 
-        // The settings colour resources the scheme rewrites.
+        // Dialogs, over the cards: a touch lighter than a dark card, a light
+        // one's own colour (as raised is in colors.xml).
+        fun raisedOn(card: Int): Int =
+            if (ColorUtils.calculateLuminance(card or OPAQUE) > HALF) {
+                card
+            } else {
+                ColorUtils.blendARGB(card, android.graphics.Color.WHITE, CARD_LIFT_DARK)
+            }
+
+        // The settings colour resources the scheme rewrites, and the dialogs'.
         fun resources(scheme: Scheme): Map<Int, Int> = mapOf(
             R.color.settingsPage to scheme.page,
             R.color.settingsCard to scheme.card,
             R.color.settingsNav to scheme.card,
             R.color.settingsInk to scheme.ink,
             R.color.settingsInkSecondary to scheme.inkSecondary,
-            R.color.settingsDivider to scheme.divider
+            R.color.settingsDivider to scheme.divider,
+            R.color.raised to raisedOn(scheme.card)
         )
     }
 }

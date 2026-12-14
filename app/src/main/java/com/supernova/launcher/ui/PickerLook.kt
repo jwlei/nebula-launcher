@@ -13,7 +13,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.widget.TextViewCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.google.android.material.shape.MaterialShapeDrawable
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.settings.SettingsBlocks
@@ -77,10 +76,12 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
         field.setPaddingRelative(start, 0, end, 0)
     }
 
-    // After setContentView, which builds the sheet's plate.
+    // After setContentView, which builds the sheet's frame. A tint, since
+    // Material gives the frame its plate only in the first layout: there is
+    // none to colour yet, and the tint is put on it when it comes.
     fun sheet(dialog: BottomSheetDialog) {
-        val plate = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
-        (plate?.background as? MaterialShapeDrawable)?.fillColor = ColorStateList.valueOf(page)
+        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
+            ?.backgroundTintList = ColorStateList.valueOf(page)
         dialog.window?.navigationBarColor = page
     }
 

@@ -95,7 +95,8 @@ object Styles {
     private var cachedPaletteKey: Key? = null
     private var cachedPalette: TonalPalette? = null
 
-    const val DOCK_BASE_RGB = 0x1A2230
+    // Nebula: the dark palette's card (settingsBaseCard), not upstream's navy.
+    const val DOCK_BASE_RGB = 0x1C1D22
     private const val DOCK_BASE = (0xFF shl 24) or DOCK_BASE_RGB
     private const val DRAWER_FIELD_ALPHA = 0x24
     // Below this opacity (above 70% transparency) the drawer's labels and

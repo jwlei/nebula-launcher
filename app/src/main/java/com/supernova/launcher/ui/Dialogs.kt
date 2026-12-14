@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.appcompat.app.AlertDialog
@@ -52,8 +53,11 @@ object Sheets {
             back.setOnClickListener { dialog.dismiss() }
         }
         sheet.layoutParams = sheet.layoutParams.apply { height = ViewGroup.LayoutParams.MATCH_PARENT }
-        (sheet.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let {
-            it.shapeAppearanceModel = it.shapeAppearanceModel.withCornerSize(0f)
+        // Material gives the sheet its plate in the first layout, not before.
+        sheet.doOnLayout {
+            (it.background as? com.google.android.material.shape.MaterialShapeDrawable)?.let { plate ->
+                plate.shapeAppearanceModel = plate.shapeAppearanceModel.withCornerSize(0f)
+            }
         }
     }
 }
