@@ -216,25 +216,23 @@
         </LinearLayout>
 
         <!-- The tab bar's row. The row is what DrawerController moves,
-             spaces and hides; the tabs fill it. -->
-        <LinearLayout
+             spaces and hides; it places the tabs, then the button beside
+             them. -->
+        <com.supernova.launcher.ui.DrawerTabsRow
             android:id="@+id/drawerTabsRow"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
             android:visibility="gone">
 
         <ImageView
             android:id="@+id/drawerTabsIndexStart"
-            style="@style/DrawerIndexButton"
+            style="@style/DrawerIndexButton.Tabs"
             android:contentDescription="@string/action_index_search" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/drawerTabs"
-            android:layout_width="0dp"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
             android:background="@android:color/transparent"
             app:tabGravity="start"
             app:tabIndicator="@drawable/tab_indicator_drawer"
@@ -251,9 +249,9 @@
 
         <ImageView
             android:id="@+id/drawerTabsIndexEnd"
-            style="@style/DrawerIndexButton"
+            style="@style/DrawerIndexButton.Tabs"
             android:contentDescription="@string/action_index_search" />
-        </LinearLayout>
+        </com.supernova.launcher.ui.DrawerTabsRow>
 
         <!-- The private space tab's controls; DrawerController shows it
              while that tab is selected. -->

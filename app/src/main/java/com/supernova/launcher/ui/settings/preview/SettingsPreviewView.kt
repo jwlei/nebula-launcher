@@ -1672,12 +1672,17 @@ class SettingsPreviewView @JvmOverloads constructor(
     // side of them; null with neither.
     private fun drawerTabsRow(prefs: LauncherPrefs, tabs: View?, text: Int): View? {
         val side = com.supernova.launcher.ui.DrawerSearchRow.besideTabs(prefs)
-        if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return tabs
-        val row = LinearLayout(context).apply {
-            gravity = Gravity.CENTER_VERTICAL
-            addView(tabs ?: View(context), LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f))
+        if (tabs == null && side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return null
+        val row = com.supernova.launcher.ui.DrawerTabsRow(context)
+        row.centered = prefs.drawerTabAlign == com.supernova.launcher.ui.DrawerTabAlign.CENTER
+        row.addView(tabs ?: FrameLayout(context), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        if (side != com.supernova.launcher.ui.DrawerIndexButton.OFF) {
+            val place = if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1
+            row.addView(
+                indexButton(text, TABS_INDEX_PADDING_DP), place,
+                LayoutParams(dp(TABS_INDEX_WIDTH_DP), dp(INDEX_BUTTON_DP))
+            )
         }
-        addIndexButton(row, side, text)
         return row
     }
 
@@ -1685,15 +1690,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun addIndexButton(row: LinearLayout, side: com.supernova.launcher.ui.DrawerIndexButton, text: Int) {
         if (side == com.supernova.launcher.ui.DrawerIndexButton.OFF) return
         row.addView(
-            indexButton(text), if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
+            indexButton(text, INDEX_BUTTON_PADDING_DP),
+            if (side == com.supernova.launcher.ui.DrawerIndexButton.START) 0 else 1,
             LinearLayout.LayoutParams(dp(INDEX_BUTTON_DP), dp(INDEX_BUTTON_DP))
         )
     }
 
-    private fun indexButton(text: Int) = ImageView(context).apply {
+    private fun indexButton(text: Int, paddingDp: Int) = ImageView(context).apply {
         setImageResource(R.drawable.glyph_index_search)
         scaleType = ImageView.ScaleType.FIT_CENTER
-        val pad = dp(INDEX_BUTTON_PADDING_DP)
+        val pad = dp(paddingDp)
         setPadding(pad, pad, pad, pad)
         imageTintList = android.content.res.ColorStateList.valueOf(
             androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
@@ -1753,12 +1759,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             com.supernova.launcher.ui.DrawerTabAlign.CENTER -> com.google.android.material.tabs.TabLayout.GRAVITY_CENTER
         }
         if (prefs.drawerTabStyle == com.supernova.launcher.ui.DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = dp(TAB_BUBBLE_RADIUS_DP).toFloat()
-                setColor(android.graphics.Color.WHITE)
-            }
-            val inset = dp(TAB_BUBBLE_INSET_DP)
-            tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
+            tabs.setSelectedTabIndicator(com.supernova.launcher.ui.TabPill.shape(resources.displayMetrics.density))
             tabs.setSelectedTabIndicatorGravity(com.google.android.material.tabs.TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
             tabs.setSelectedTabIndicatorColor(
@@ -2081,14 +2082,15 @@ class SettingsPreviewView @JvmOverloads constructor(
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
         const val TAB_TEXT_ALPHA = 0xB3
-        const val TAB_BUBBLE_RADIUS_DP = 100
-        const val TAB_BUBBLE_INSET_DP = 6
         const val TAB_BUBBLE_ALPHA = 0x3D
         const val DRAWER_SORT_BUTTON_DP = 48
 
-        // The Search by index button beside the tabs (style DrawerIndexButton).
+        // The Search by index button beside the search bar, and beside the
+        // tabs (styles DrawerIndexButton and DrawerIndexButton.Tabs).
         const val INDEX_BUTTON_DP = 48
         const val INDEX_BUTTON_PADDING_DP = 14
+        const val TABS_INDEX_WIDTH_DP = 44
+        const val TABS_INDEX_PADDING_DP = 12
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
         const val FAST_SCROLL_PAD_DP = 12

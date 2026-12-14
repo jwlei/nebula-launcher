@@ -2694,6 +2694,7 @@ class DrawerController(
         if (private) {
             add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
         }
+        pressTabs(viewModel.state.value.prefs)
     }
 
     private fun rebuildTabs(prefs: LauncherPrefs) {
@@ -2881,6 +2882,8 @@ class DrawerController(
             DrawerTabAlign.START -> TabLayout.GRAVITY_START
             DrawerTabAlign.CENTER -> TabLayout.GRAVITY_CENTER
         }
+        tabBar.centered = prefs.drawerTabAlign == DrawerTabAlign.CENTER
+        pressTabs(prefs)
         // The paused Work tab's card and the pause button, on the drawer's colours.
         binding.drawerWorkPausedTitle.setTextColor(resolvedForBar.text)
         binding.drawerWorkPausedBody.setTextColor(withAlpha(resolvedForBar.text, TAB_TEXT_ALPHA))
@@ -2895,12 +2898,7 @@ class DrawerController(
         binding.drawerPrivateSettings.setTextColor(resolvedForBar.text)
         binding.drawerPrivateLock.setTextColor(resolvedForBar.text)
         if (prefs.drawerTabStyle == DrawerTabStyle.BUBBLE) {
-            val pill = GradientDrawable().apply {
-                cornerRadius = TAB_BUBBLE_RADIUS_DP * density
-                setColor(android.graphics.Color.WHITE)
-            }
-            val inset = (TAB_BUBBLE_INSET_DP * density).toInt()
-            tabs.setSelectedTabIndicator(android.graphics.drawable.InsetDrawable(pill, 0, inset, 0, inset))
+            tabs.setSelectedTabIndicator(TabPill.shape(density))
             tabs.setSelectedTabIndicatorGravity(TabLayout.INDICATOR_GRAVITY_STRETCH)
             tabs.isTabIndicatorFullWidth = true
             tabIndicatorColor = withAlpha(resolvedForBar.accent, TAB_BUBBLE_ALPHA)
@@ -2996,6 +2994,13 @@ class DrawerController(
         paintSheet(prefs)
 
         updateFastScrollerVisibility()
+    }
+
+    // Nebula: a press on a tab, or the button beside them, fills its pill.
+    private fun pressTabs(prefs: LauncherPrefs) {
+        val color = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).text
+        val tabs = (0 until binding.drawerTabs.tabCount).mapNotNull { binding.drawerTabs.getTabAt(it)?.view }
+        (tabs + binding.drawerTabsIndexStart + binding.drawerTabsIndexEnd).forEach { TabPill.press(it, color) }
     }
 
     // The one that shows, and the row it may have to itself.
@@ -3658,11 +3663,7 @@ class DrawerController(
         const val FAST_SCROLLER_FADE_MS = 150L
         // The letter column's room beside the list, and a percent as a share.
         const val PERCENT = 100f
-        // The Bubble tab type's pill: fully round, 6dp inside the bar's
-        // height at top and bottom.
-        const val TAB_BUBBLE_RADIUS_DP = 100f
-        const val TAB_BUBBLE_INSET_DP = 6f
-        // An unselected tab's label, and the Bubble pill's fill.
+        // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3
         const val TAB_BUBBLE_ALPHA = 0x3D
 
