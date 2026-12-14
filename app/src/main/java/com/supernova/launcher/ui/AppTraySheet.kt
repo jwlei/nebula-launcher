@@ -6,10 +6,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.updatePadding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.databinding.SheetAppTrayBinding
 
@@ -23,7 +20,7 @@ object AppTraySheet {
         look.sheet(dialog)
         Sheets.fullPage(dialog)
         fillBars(dialog, look)
-        fit(dialog, views)
+        fit(dialog)
         dialog.show()
     }
 
@@ -51,18 +48,11 @@ object AppTraySheet {
         }
     }
 
-    // Above the keyboard.
-    private fun fit(dialog: BottomSheetDialog, views: SheetAppTrayBinding) {
+    // Above the keyboard: the sheet's own frame takes its height off the page.
+    // No padding for it as well, or the list and Save have no room left.
+    private fun fit(dialog: BottomSheetDialog) {
         dialog.setCanceledOnTouchOutside(false)
         dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        // Where the window isn't resized for the keyboard, it is left room;
-        // the sheet itself already clears the navigation bar.
-        ViewCompat.setOnApplyWindowInsetsListener(views.root) { root, insets ->
-            val bar = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            val keyboard = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            root.updatePadding(bottom = (keyboard - bar).coerceAtLeast(0))
-            insets
-        }
     }
 
     private fun paint(views: SheetAppTrayBinding, look: PickerLook) {
