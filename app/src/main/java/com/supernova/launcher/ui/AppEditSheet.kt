@@ -51,8 +51,8 @@ object AppEditSheet {
         // `onEditSwipe` opens the host picker, calling back with the chosen
         // label (null = cleared) so the row can refresh without racing the
         // async model write.
-        swipeLabels: ((down: Boolean) -> String?)? = null,
-        onEditSwipe: ((down: Boolean, onPicked: (String?) -> Unit) -> Unit)? = null,
+        swipeLabels: ((com.supernova.launcher.data.IconGesture) -> String?)? = null,
+        onEditSwipe: ((com.supernova.launcher.data.IconGesture, onPicked: (String?) -> Unit) -> Unit)? = null,
         shortcut: ShortcutEdit? = null,
         // Opened from the drawer: the sheet also lists the drawer tabs and
         // folders to put the app in.
@@ -90,27 +90,7 @@ object AppEditSheet {
         draft.bind()
         bindIconRow(scope, viewModel, draft, pickPhoto, app)
 
-        if (swipeLabels != null && onEditSwipe != null) {
-            // Track the labels locally: the picker commits asynchronously, so
-            // re-reading model state right after a pick would still be stale;
-            // the picker hands back the chosen label directly instead.
-            var upLabel = swipeLabels(false)
-            var downLabel = swipeLabels(true)
-            fun render() {
-                val none = context.getString(R.string.swipe_none)
-                binding.swipeUpValue.text = upLabel ?: none
-                binding.swipeDownValue.text = downLabel ?: none
-            }
-            binding.swipeUpRow.visibility = android.view.View.VISIBLE
-            binding.swipeDownRow.visibility = android.view.View.VISIBLE
-            render()
-            binding.swipeUpRow.setOnClickListener {
-                onEditSwipe(false) { picked -> upLabel = picked; render() }
-            }
-            binding.swipeDownRow.setOnClickListener {
-                onEditSwipe(true) { picked -> downLabel = picked; render() }
-            }
-        }
+        if (swipeLabels != null && onEditSwipe != null) GestureRows(binding, swipeLabels, onEditSwipe).show(true)
 
         if (shortcut != null) {
             binding.resetButton.setOnClickListener { draft.reset(AppOverride()) }

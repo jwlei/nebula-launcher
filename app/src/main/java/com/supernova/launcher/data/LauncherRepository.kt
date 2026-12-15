@@ -654,16 +654,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    suspend fun setSwipeAction(itemId: String, component: String?, label: String?, down: Boolean = false) {
+    suspend fun setSwipeAction(itemId: String, gesture: IconGesture, component: String?, label: String?) {
         mutate { current ->
             current.copy(
-                items = current.items.map {
-                    when {
-                        it.id != itemId -> it
-                        down -> it.copy(swipeActionDown = component, swipeLabelDown = label)
-                        else -> it.copy(swipeAction = component, swipeLabel = label)
-                    }
-                }
+                items = current.items.map { if (it.id == itemId) it.withGesture(gesture, component, label) else it }
             )
         }
     }

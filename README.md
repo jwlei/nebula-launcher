@@ -75,6 +75,8 @@ every preset, layout and icon pack.
   scale.
 - **Improved color picker.** Any color and opacity, or one of the gradients
   made from your wallpaper's colors, previewed on what you're coloring.
+- **Icon gestures.** Swipe left, swipe right or double tap an icon for an
+  action of its own, beside swipe up and down.
 - **More gestures.** Flashlight, screenshot, camera, media controls and volume.
 - **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
 

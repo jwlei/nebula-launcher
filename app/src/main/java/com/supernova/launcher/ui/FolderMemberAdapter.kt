@@ -10,6 +10,7 @@ import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.boundGestures
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
@@ -184,8 +185,7 @@ class FolderMemberAdapter(
         // The same mark a home icon with a swipe shows, in the folder's
         // label color.
         private fun swipeMark(item: LauncherItem): Drawable? {
-            val swipes = item.swipeAction != null || item.swipeActionDown != null ||
-                (item.itemType == ItemType.FOLDER && item.swipeToOpen)
+            val swipes = item.boundGestures.isNotEmpty()
             if (!swipes || attachSwipe == null || labelPrefs?.iconSwipeIndicator == false) return null
             return SwipeIndicatorDrawable(binding.root.resources.displayMetrics.density, binding.label.currentTextColor)
         }

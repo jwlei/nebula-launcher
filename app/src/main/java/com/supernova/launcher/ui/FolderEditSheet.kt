@@ -7,9 +7,11 @@ import android.widget.Toast
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GalleryIconCodec
+import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.gestureLabel
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -35,7 +37,7 @@ object FolderEditSheet {
         // Opens the host's swipe action picker, calling back with the chosen
         // label (null = cleared) so the row can refresh without racing the
         // async model write.
-        onEditSwipe: (down: Boolean, onPicked: (String?) -> Unit) -> Unit
+        onEditSwipe: (com.supernova.launcher.data.IconGesture, onPicked: (String?) -> Unit) -> Unit
     ) {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
@@ -59,36 +61,23 @@ object FolderEditSheet {
         // Read live, so a re-open shows what a just-committed pick left.
         fun live(): LauncherItem? = viewModel.state.value.model.items.firstOrNull { it.id == folder.id }
         var swipeToOpen = live()?.swipeToOpen ?: folder.swipeToOpen
-        var upLabel = live()?.swipeLabel
-        var downLabel = live()?.swipeLabelDown
-        fun renderSwipes() {
-            val none = context.getString(R.string.swipe_none)
-            // While the switch is on the swipe up is the folder's own; the
-            // action it held is kept and comes back when the switch goes off.
-            binding.swipeUpValue.text = if (swipeToOpen) context.getString(R.string.open_folder) else upLabel ?: none
-            binding.swipeUpRow.isEnabled = !swipeToOpen
-            binding.swipeUpRow.alpha = if (swipeToOpen) DISABLED_ALPHA else 1f
-            binding.swipeDownValue.text = downLabel ?: none
+        val gestures = GestureRows(binding, { live()?.gestureLabel(it) }, onEditSwipe)
+        // While the switch is on the swipe up is the folder's own; the
+        // action it held is kept and comes back when the switch goes off.
+        gestures.override = { gesture ->
+            context.getString(R.string.open_folder).takeIf { swipeToOpen && gesture == IconGesture.UP }
         }
         // A locked desktop keeps the name and icon editable but hides the
         // swipe rows, as an app's Edit does.
-        val swipeRows = if (viewModel.state.value.prefs.desktopLocked) View.GONE else View.VISIBLE
-        binding.swipeToOpenRow.visibility = if (isFolder) swipeRows else View.GONE
-        binding.swipeUpRow.visibility = swipeRows
-        binding.swipeDownRow.visibility = swipeRows
+        val locked = viewModel.state.value.prefs.desktopLocked
+        binding.swipeToOpenRow.visibility = if (isFolder && !locked) View.VISIBLE else View.GONE
         binding.swipeToOpenSwitch.isChecked = swipeToOpen
-        renderSwipes()
+        gestures.show(!locked)
         binding.swipeToOpenRow.setOnClickListener { binding.swipeToOpenSwitch.toggle() }
         binding.swipeToOpenSwitch.setOnCheckedChangeListener { _, checked ->
             swipeToOpen = checked
             viewModel.setFolderSwipeToOpen(folder.id, checked)
-            renderSwipes()
-        }
-        binding.swipeUpRow.setOnClickListener {
-            onEditSwipe(false) { picked -> upLabel = picked; renderSwipes() }
-        }
-        binding.swipeDownRow.setOnClickListener {
-            onEditSwipe(true) { picked -> downLabel = picked; renderSwipes() }
+            gestures.render()
         }
 
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
@@ -252,6 +241,4 @@ object FolderEditSheet {
                 }
             }
     }
-
-    private const val DISABLED_ALPHA = 0.5f
 }

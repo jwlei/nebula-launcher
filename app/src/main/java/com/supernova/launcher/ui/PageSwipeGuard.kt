@@ -39,6 +39,10 @@ class PageSwipeGuard(private val pager: ViewPager2) {
     var pageTookStream = false
         private set
 
+    // Nebula: whether the icon pressed has a swipe that way (dx < 0: left),
+    // which the pager is kept out of until the lift, as from a steep start.
+    var iconClaims: (dx: Float) -> Boolean = { false }
+
     fun onTouch(ev: MotionEvent) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
@@ -60,7 +64,7 @@ class PageSwipeGuard(private val pager: ViewPager2) {
                 val vertical = isVerticalSwipe(ev.x - downX, ev.y - downY, slop)
                 if (vertical != null) {
                     decided = true
-                    hold(vertical)
+                    hold(vertical || iconClaims(ev.x - downX))
                 }
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {

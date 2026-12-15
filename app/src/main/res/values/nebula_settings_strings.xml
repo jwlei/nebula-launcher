@@ -358,4 +358,8 @@
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
+    <!-- An icon's swipe left, swipe right and double tap (IconGesture). -->
+    <string name="set_swipe_left_action">Set swipe left action</string>
+    <string name="set_swipe_right_action">Set swipe right action</string>
+    <string name="set_double_tap_action">Set double tap action</string>
 </resources>

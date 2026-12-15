@@ -72,6 +72,13 @@ data class LauncherItem(
     // Swipe-down twin of swipeAction/swipeLabel; same encoding.
     val swipeActionDown: String? = null,
     val swipeLabelDown: String? = null,
+    // Nebula: swipe left, swipe right and double tap, the same way (IconGesture).
+    val swipeActionLeft: String? = null,
+    val swipeLabelLeft: String? = null,
+    val swipeActionRight: String? = null,
+    val swipeLabelRight: String? = null,
+    val doubleTapAction: String? = null,
+    val doubleTapLabel: String? = null,
     // Folders only, "Swipe to open folder": a tap launches the first
     // app in the folder and a swipe up opens it. A swipe-up action the folder
     // holds is kept, unused, until this goes off again.

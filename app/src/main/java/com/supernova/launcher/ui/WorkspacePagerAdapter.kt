@@ -11,6 +11,7 @@ import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.isBlurPanel
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LARGE_ICON_SPAN
@@ -361,7 +362,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
-                    "${it.swipeAction},${it.swipeActionDown},${it.swipeToOpen},${it.widgetPadding}," +
+                    "${it.gestureKey},${it.widgetPadding}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId},${it.stacked},${it.stackStyle},${it.widgetScale}" +
                     // Pausing an app greys its icon.

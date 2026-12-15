@@ -1853,7 +1853,12 @@ class LauncherViewModel(
     suspend fun availableIconPacks(): List<IconPack> =
         withContext(Dispatchers.Default) { catalog.availableIconPacks() }
 
-    fun setSwipeAction(itemId: String, component: String?, label: String?, down: Boolean = false) = persist { repository.setSwipeAction(itemId, component, label, down) }
+    fun setSwipeAction(
+        itemId: String,
+        gesture: com.supernova.launcher.data.IconGesture,
+        component: String?,
+        label: String?
+    ) = persist { repository.setSwipeAction(itemId, gesture, component, label) }
 
     fun addPage() = persist { repository.addPage() }
 
