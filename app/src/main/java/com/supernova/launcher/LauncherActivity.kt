@@ -4297,12 +4297,24 @@ class LauncherActivity :
                 addExportPngRow(menu, anchor, item.label)
             }
             ItemType.WIDGET -> {
+                // Nebula: the Clock showing (a stack's, too) has a style of its own.
+                // The one a stack shows.
+                val shown = com.supernova.launcher.data.WidgetStacks.only(item, widgets.shownIn(item))
+                val shownId = shown.appWidgetId
+                if (shownId != null && shown.widgetProvider == com.supernova.launcher.widget.ClockWidgetProvider.component(this)) {
+                    menu.addRow(getString(R.string.clock_style), R.drawable.ic_menu_edit) {
+                        com.supernova.launcher.ui.ClockStyleDialog(this, widgets).show(shownId, anchor)
+                    }
+                }
                 if (!locked) {
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
                     }
                     menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
                         widgets.showPaddingDialog(item, anchor)
+                    }
+                    menu.addRow(getString(R.string.widget_scale), R.drawable.ic_menu_scale) {
+                        widgets.showScaleDialog(item, anchor)
                     }
                     widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
@@ -4326,8 +4338,7 @@ class LauncherActivity :
                 item.homePiece?.let { addPieceRows(menu, it) }
                 // The widget menu has the provider's App info, locked or not,
                 // as an app's menu does.
-                // Nebula: the one a stack shows.
-                val shown = com.supernova.launcher.data.WidgetStacks.only(item, widgets.shownIn(item))
+                // Nebula: the one a stack shows (shown, above).
                 widgetAppOf(shown)?.let { provider ->
                     menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         // The provider names the package and, through the

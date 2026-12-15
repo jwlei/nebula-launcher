@@ -81,6 +81,14 @@ data class LauncherItem(
     val widgetPadding: Int? = null,
     // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
     val stacked: List<StackedWidget> = emptyList(),
+    // Nebula: a Widget stack placed as one (from the picker), or one whose
+    // look was set: a stack even with a single widget. Null: one made with
+    // Stack another widget, drawn with StackStyle's defaults.
+    val stackStyle: StackStyle? = null,
+    // Nebula, widgets only: the content's zoom in percent (WidgetScale). The
+    // widget lays itself out in its box divided by this, then is drawn
+    // enlarged to fill it. Null: 100.
+    val widgetScale: Int? = null,
     // Widgets only: cellX/cellY/spanX/spanY count half cells, for a widget
     // placed or sized with subgrid positioning on. WorkspaceGeometry.itemRect
     // reads it; nothing else should use those four fields raw.

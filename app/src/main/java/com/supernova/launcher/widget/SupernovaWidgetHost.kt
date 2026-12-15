@@ -20,6 +20,7 @@ import android.widget.TextView
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // Host returning our own host-view subclass so every created widget gets the
 // corner clip and the long-press interception.
@@ -78,6 +79,8 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
 //    (the children receive a cancel), mirroring Launcher3's helper.
 // 3. Reporting when the hosted content is driving the gesture, so the home
 //    swipe gestures can stay off a widget the user is scrolling.
+// Each job above is a framework override or two.
+@Suppress("TooManyFunctions")
 class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     init {
@@ -101,6 +104,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             override fun onChildViewAdded(parent: View?, child: View?) {
                 post {
                     WidgetMarquees.select(this@SupernovaWidgetHostView, marqueeHolders, restart = false)
+                    decorateClock()
                 }
             }
 
@@ -127,6 +131,43 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             marqueeHolders.add(focused)
         }
         super.requestChildFocus(child, focused)
+    }
+
+    // 6. Nebula: the content's zoom (LauncherItem.widgetScale). The content is
+    //    laid out in this view's box divided by it and drawn enlarged by it
+    //    from the top left, so it fills the box; touches are mapped back by
+    //    the framework, as for any scaled child. The widget is told the
+    //    smaller box (WidgetSizing.laidOutSize).
+    var contentScale: Float = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (contentScale == 1f) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        setMeasuredDimension(width, height)
+        val inner = MeasureSpec.makeMeasureSpec((width / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        val innerHeight = MeasureSpec.makeMeasureSpec((height / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        for (index in 0 until childCount) getChildAt(index).measure(inner, innerHeight)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        for (index in 0 until childCount) {
+            getChildAt(index).apply {
+                pivotX = 0f
+                pivotY = 0f
+                scaleX = contentScale
+                scaleY = contentScale
+            }
+        }
     }
 
     var cornerRadiusPx: Float = 0f
@@ -193,6 +234,20 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     override fun setClipToOutline(clip: Boolean) {
         if (pinned && !clip) return
         super.setClipToOutline(clip)
+    }
+
+    // 7. Nebula: a Clock widget's style beyond its own views (ClockDecor),
+    //    put on whenever content lands: a new layout (the child added above)
+    //    or an update applied to the views it has, which may finish after
+    //    this call returns; ClockDecor's settings outlast an update either way.
+    override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
+        super.updateAppWidget(remoteViews)
+        post { decorateClock() }
+    }
+
+    private fun decorateClock() {
+        if (!ClockDecor.isClock(context, appWidgetInfo)) return
+        getChildAt(0)?.let { ClockDecor.decorate(it, appWidgetId) }
     }
 
     override fun setAppWidget(appWidgetId: Int, info: AppWidgetProviderInfo?) {

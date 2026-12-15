@@ -306,6 +306,20 @@
             android:taskAffinity="${applicationId}.applock"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- Nebula: the Widget stack in the widget picker: picked, Nebula asks
+             for its first widget and places a stack of it. -->
+        <receiver
+            android:name="com.supernova.launcher.widget.WidgetStackProvider"
+            android:exported="false"
+            android:label="@string/widget_stack_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_stack_info" />
+        </receiver>
+
         <!-- Nebula: the Clock widget: time, date and the next alarm. -->
         <receiver
             android:name="com.supernova.launcher.widget.ClockWidgetProvider"

@@ -282,6 +282,52 @@
     <string name="stack_add">Stack another widget</string>
     <string name="stack_remove_one">Take this one out</string>
     <string name="stack_remove">Remove stack</string>
+    <string name="widget_stack_title">Widget stack</string>
+    <string name="widget_stack_description">Several widgets in one spot, swiped between</string>
+    <string name="widget_stack_elsewhere">Widget stacks work in Nebula</string>
+    <string name="widget_stack_pick_first">Pick the stack\'s first widget</string>
+    <string name="stack_settings">Stack settings</string>
+    <string name="stack_swipe">Swipe</string>
+    <string name="stack_swipe_sideways">Sideways</string>
+    <string name="stack_swipe_up_down">Up and down</string>
+    <string name="stack_indicator">Dots</string>
+    <string name="stack_indicator_foot">Below</string>
+    <string name="stack_indicator_top">Above</string>
+    <string name="stack_indicator_none">None</string>
+    <string name="stack_background">Background</string>
+    <string name="stack_padding">Padding</string>
+    <string name="stack_auto_turn">Turn by itself</string>
+    <string name="stack_auto_turn_off">Off</string>
+    <string name="stack_auto_turn_s">Every %1$d s</string>
+
+    <!-- Any widget's zoom (WidgetScale), in its hold menu. -->
+    <string name="widget_scale">Scale</string>
+
+    <!-- The Clock widget's style (ui/ClockStyleDialog), in its hold menu. -->
+    <string name="clock_style">Clock style</string>
+    <string name="clock_date">Date</string>
+    <string name="clock_date_below">Below</string>
+    <string name="clock_date_above">Above</string>
+    <string name="clock_date_hidden">Hidden</string>
+    <string name="clock_align">Align</string>
+    <string name="clock_align_start">Left</string>
+    <string name="clock_align_center">Center</string>
+    <string name="clock_align_end">Right</string>
+    <string name="clock_font">Font</string>
+    <string name="clock_font_regular">Regular</string>
+    <string name="clock_font_light">Light</string>
+    <string name="clock_font_thin">Thin</string>
+    <string name="clock_font_medium">Medium</string>
+    <string name="clock_font_black">Heavy</string>
+    <string name="clock_font_condensed">Condensed</string>
+    <string name="clock_font_serif">Serif</string>
+    <string name="clock_font_mono">Monospace</string>
+    <string name="clock_size">Size</string>
+    <string name="clock_opacity">Opacity</string>
+    <string name="clock_tight">Tight digits</string>
+    <string name="clock_gradient">Gradient from the wallpaper</string>
+    <string name="clock_shadow">Shadow</string>
+    <string name="clock_alarm">Next alarm</string>
 
     <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
     <string name="checklist_ungrouped">Not in other groups</string>

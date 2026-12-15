@@ -817,6 +817,12 @@ class LauncherViewModel(
     // Null goes back to following the setting.
     fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }
 
+    // Nebula: null goes back to 100 %.
+    fun setWidgetScale(itemId: String, percent: Int?) = persist { repository.setWidgetScale(itemId, percent) }
+
+    fun setStackStyle(itemId: String, style: com.supernova.launcher.data.StackStyle) =
+        persist { repository.setStackStyle(itemId, style) }
+
     fun addAppToWorkspace(
         app: LaunchableApp,
         page: Int,
@@ -997,13 +1003,14 @@ class LauncherViewModel(
         spanX: Int,
         spanY: Int,
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
-        userSerial: Long = 0L
+        userSerial: Long = 0L,
+        stackStyle: com.supernova.launcher.data.StackStyle? = null
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addWidget(
                 page, cellX, cellY, prefs.gridCols, prefs.gridRows, appWidgetId, provider, label, spanX, spanY,
-                displace, userSerial
+                displace, userSerial, stackStyle
             )
         }
     }

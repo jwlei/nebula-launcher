@@ -66,8 +66,11 @@ every preset, layout and icon pack.
 
 ### Also new
 
-- **Widget stacks.** Swipe between up to four widgets in one spot.
-- **New widgets.** Clock, Calendar and a blurred background panel.
+- **Widget stacks.** Swipe between up to four widgets in one spot, with
+  their own direction, dots, background and turning by itself.
+- **New widgets.** Clock, Calendar and a blurred background panel. The
+  Clock's font, size, alignment, opacity and gradient are yours to set.
+- **Widget scale.** Zoom any widget's content up or down.
 - **Improved color picker.** Any color and opacity, previewed on what you're
   coloring.
 - **More gestures.** Flashlight, screenshot, camera, media controls and volume.

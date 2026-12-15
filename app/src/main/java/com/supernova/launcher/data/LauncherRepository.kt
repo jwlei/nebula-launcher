@@ -532,7 +532,9 @@ class LauncherRepository(private val context: Context) {
         // displacement, and dropped wholesale if the layout moved on.
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
         // The provider's profile, so a restore finds a work widget again.
-        userSerial: Long = 0L
+        userSerial: Long = 0L,
+        // Nebula: placed as a Widget stack, with this first widget in it.
+        stackStyle: StackStyle? = null
     ) {
         val widget = LauncherItem(
             id = id(),
@@ -546,7 +548,8 @@ class LauncherRepository(private val context: Context) {
             appWidgetId = appWidgetId,
             widgetProvider = provider,
             label = label,
-            userSerial = userSerial
+            userSerial = userSerial,
+            stackStyle = stackStyle
         )
         mutateFitted(cols, rows) { original ->
             val current = applyDisplacement(original, displace, null, cols, rows) ?: original
@@ -598,15 +601,22 @@ class LauncherRepository(private val context: Context) {
         return saved
     }
 
-    suspend fun setWidgetPadding(itemId: String, paddingDp: Int?) {
+    suspend fun setWidgetPadding(itemId: String, paddingDp: Int?) =
+        editWidget(itemId) { it.copy(widgetPadding = paddingDp?.coerceIn(0, MAX_WIDGET_PADDING_DP)) }
+
+    // Nebula: the widget's content zoom (WidgetScale); null is 100 %.
+    suspend fun setWidgetScale(itemId: String, percent: Int?) =
+        editWidget(itemId) { it.copy(widgetScale = WidgetScale.stored(percent)) }
+
+    // Nebula: a stack's look and layout.
+    suspend fun setStackStyle(itemId: String, style: StackStyle) =
+        editWidget(itemId) { it.copy(stackStyle = style.bounded()) }
+
+    private suspend fun editWidget(itemId: String, edit: (LauncherItem) -> LauncherItem) {
         mutate { current ->
             current.copy(
                 items = current.items.map {
-                    if (it.id == itemId && it.itemType == ItemType.WIDGET) {
-                        it.copy(widgetPadding = paddingDp?.coerceIn(0, MAX_WIDGET_PADDING_DP))
-                    } else {
-                        it
-                    }
+                    if (it.id == itemId && it.itemType == ItemType.WIDGET) edit(it) else it
                 }
             )
         }

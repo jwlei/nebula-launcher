@@ -24,11 +24,16 @@ class WidgetStackMenu(
         if (size > 1) {
             menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove) { removeShown(item) }
         }
+        if (WidgetStacks.isStack(item)) {
+            menu.addRow(activity.getString(R.string.stack_settings), R.drawable.ic_menu_settings) {
+                StackSettingsDialog(activity, viewModel, widgets).show(item)
+            }
+        }
     }
 
     // What the menu's Remove takes: the whole stack, and it says so.
     fun removeLabel(item: LauncherItem): String =
-        activity.getString(if (item.stacked.isEmpty()) R.string.remove else R.string.stack_remove)
+        activity.getString(if (WidgetStacks.isStack(item)) R.string.stack_remove else R.string.remove)
 
     // Its host id is kept while the Undo bar shows, as a removed widget's is.
     private fun removeShown(item: LauncherItem) {

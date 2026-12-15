@@ -24,6 +24,7 @@ internal data class PendingWidget(
                 putIntArray(MOVE_X, target.displace.map { it.dCellX }.toIntArray())
                 putIntArray(MOVE_Y, target.displace.map { it.dCellY }.toIntArray())
                 putBooleanArray(MOVE_SNAP, target.displace.map { it.snapToCell }.toBooleanArray())
+                putBoolean(AS_STACK, target.asStack)
             }
             is WidgetController.Target.Card -> {
                 putString(KIND, KIND_CARD)
@@ -57,6 +58,7 @@ internal data class PendingWidget(
         private const val MOVE_X = "move_x"
         private const val MOVE_Y = "move_y"
         private const val MOVE_SNAP = "move_snap"
+        private const val AS_STACK = "as_stack"
         private const val KIND_WORKSPACE = "workspace"
         private const val KIND_CARD = "card"
         private const val KIND_RESTORED = "restored"
@@ -96,7 +98,7 @@ internal data class PendingWidget(
             val moves = ids.indices.filter { it < dx.size && it < dy.size }.map { i ->
                 WorkspaceGeometry.ReorderMove(ids[i], dx[i], dy[i], snap.getOrElse(i) { false })
             }
-            return WidgetController.Target.Workspace(page, cellX, cellY, moves)
+            return WidgetController.Target.Workspace(page, cellX, cellY, moves, state.getBoolean(AS_STACK))
         }
 
         // page, cellX, cellY

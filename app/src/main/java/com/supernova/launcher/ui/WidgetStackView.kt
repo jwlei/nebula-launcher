@@ -8,6 +8,8 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.RectF
+import com.supernova.launcher.data.StackStyle
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -15,6 +17,7 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import androidx.core.graphics.withClip
 import androidx.core.view.isInvisible
 import kotlin.math.abs
 import kotlin.math.sign
@@ -31,8 +34,11 @@ internal object StackSwipe {
 }
 
 // Nebula: the widgets of a stack (WidgetStacks), one showing, the others a
-// sideways swipe away. The swipe is the stack's from its start: it loops, so
-// there is no end at which the page would turn.
+// swipe away, sideways or up and down as its StackStyle says. The swipe is
+// the stack's from its start: it loops, so there is no end at which the page
+// would turn. Everything is drawn inside its own box.
+// A view's touch, drawing and window overrides make up most of its functions.
+@Suppress("TooManyFunctions")
 @SuppressLint("ViewConstructor")
 class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : FrameLayout(context) {
 
@@ -47,6 +53,31 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private var downX = 0f
     private var downY = 0f
     private var offset = 0f
+    private var style = StackStyle()
+    private val panelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val panelRect = RectF()
+    private var panelRadius = 0f
+    private val vertical get() = style.vertical
+
+    // Turned on by itself while in view, never under a finger.
+    private val autoTurn = Runnable { turnByItself() }
+
+    init {
+        setWillNotDraw(false)
+    }
+
+    // Its look and layout. panelColor: the widgets' panel colour, drawn at
+    // the style's alpha; cornerPx: the widgets' corner radius.
+    fun apply(next: StackStyle, panelColor: Int, cornerPx: Float) {
+        style = next
+        val inset = (next.paddingDp * resources.displayMetrics.density).toInt()
+        setPadding(inset, inset, inset, inset)
+        panelPaint.color = panelColor
+        panelPaint.alpha = next.backgroundAlpha * ALPHA_MAX / StackStyle.MAX_ALPHA
+        panelRadius = cornerPx
+        place(0f)
+        scheduleAutoTurn()
+    }
 
     // Whose the stream is has been settled; swiping: the stack's.
     private var decided = false
@@ -84,6 +115,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     }
 
     private fun onDown(ev: MotionEvent) {
+        removeCallbacks(autoTurn)
         settling?.end()
         downX = ev.x
         downY = ev.y
@@ -99,12 +131,13 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private fun decide(ev: MotionEvent) {
         val vertical = PageSwipeGuard.isVerticalSwipe(ev.x - downX, ev.y - downY, slop) ?: return
         decided = true
-        if (vertical) {
+        if (vertical != this.vertical) {
             parent?.requestDisallowInterceptTouchEvent(false)
         } else {
             swiping = true
             // From here, so the widget doesn't jump by the slop.
             downX = ev.x
+            downY = ev.y
         }
     }
 
@@ -112,22 +145,53 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         velocity.addMovement(ev)
         if (swiping) {
+            val span = span().toFloat()
             when (ev.actionMasked) {
-                MotionEvent.ACTION_MOVE -> place((ev.x - downX).coerceIn(-width.toFloat(), width.toFloat()))
+                MotionEvent.ACTION_MOVE -> {
+                    val travel = if (vertical) ev.y - downY else ev.x - downX
+                    place(travel.coerceIn(-span, span))
+                }
                 MotionEvent.ACTION_UP -> {
                     velocity.computeCurrentVelocity(MS_PER_S)
-                    finish(turn = offset != 0f && StackSwipe.turns(offset, velocity.xVelocity, width, fling))
+                    val speed = if (vertical) velocity.yVelocity else velocity.xVelocity
+                    finish(turn = offset != 0f && StackSwipe.turns(offset, speed, span.toInt(), fling))
                 }
                 MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> finish(turn = false)
             }
         }
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            scheduleAutoTurn()
+        }
         return true
+    }
+
+    // The distance a page travels: the box inside the padding, along the swipe.
+    private fun span(): Int =
+        if (vertical) height - paddingTop - paddingBottom else width - paddingLeft - paddingRight
+
+    private fun scheduleAutoTurn() {
+        removeCallbacks(autoTurn)
+        if (style.autoTurnSeconds > 0 && pages.size > 1 && isAttachedToWindow) {
+            postDelayed(autoTurn, style.autoTurnSeconds * MS_PER_S.toLong())
+        }
+    }
+
+    // As a swipe that brings the next one, if nobody is touching it and it
+    // is on screen; then the next turn is planned.
+    private val idle: Boolean get() = !swiping && settling == null
+
+    private fun turnByItself() {
+        if (idle && isShown && pages.size > 1) {
+            offset = -1f
+            finish(turn = true)
+        }
+        scheduleAutoTurn()
     }
 
     private fun finish(turn: Boolean) {
         swiping = false
         val next = if (turn) StackSwipe.neighbour(shown, pages.size, offset) else shown
-        settling = ValueAnimator.ofFloat(offset, if (turn) sign(offset) * width else 0f).apply {
+        settling = ValueAnimator.ofFloat(offset, if (turn) sign(offset) * span() else 0f).apply {
             duration = SETTLE_MS
             interpolator = DecelerateInterpolator()
             addUpdateListener { place(it.animatedValue as Float) }
@@ -148,27 +212,53 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private fun place(dx: Float) {
         offset = dx
         val beside = if (dx == 0f) shown else StackSwipe.neighbour(shown, pages.size, dx)
+        val span = span()
         pages.forEachIndexed { index, view ->
             view.isInvisible = index != shown && index != beside
-            view.translationX = if (index == shown) dx else dx - sign(dx) * width
+            val at = if (index == shown) dx else dx - sign(dx) * span
+            view.translationX = if (vertical) 0f else at
+            view.translationY = if (vertical) at else 0f
         }
         invalidate()
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        scheduleAutoTurn()
+    }
+
     override fun onDetachedFromWindow() {
+        removeCallbacks(autoTurn)
         settling?.end()
         super.onDetachedFromWindow()
     }
 
+    override fun onDraw(canvas: Canvas) {
+        if (panelPaint.alpha == 0) return
+        panelRect.set(0f, 0f, width.toFloat(), height.toFloat())
+        canvas.drawRoundRect(panelRect, panelRadius, panelRadius, panelPaint)
+    }
+
+    // Confined to its own box: the page sliding out and the one sliding in
+    // are cut at the edges of the room inside its padding, since the page it
+    // sits on lets its children draw past theirs (a widget's shadow, an
+    // icon's lift). The dots are drawn over that, in the stack's own box.
     override fun dispatchDraw(canvas: Canvas) {
-        super.dispatchDraw(canvas)
-        dots.draw(canvas, pages.size, shown)
+        canvas.withClip(paddingLeft, paddingTop, width - paddingRight, height - paddingBottom) {
+            super.dispatchDraw(canvas)
+        }
+        when (style.indicator) {
+            StackStyle.Indicator.DOTS -> dots.draw(canvas, pages.size, shown, top = false)
+            StackStyle.Indicator.DOTS_TOP -> dots.draw(canvas, pages.size, shown, top = true)
+            StackStyle.Indicator.NONE -> Unit
+        }
     }
 
     private companion object {
         const val SETTLE_MS = 220L
         const val MS_PER_S = 1000
         const val FLING_TIMES = 4
+        const val ALPHA_MAX = 255
     }
 }
 
@@ -177,10 +267,11 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 private class StackDots(private val view: View) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
-    fun draw(canvas: Canvas, count: Int, shown: Int) {
+    fun draw(canvas: Canvas, count: Int, shown: Int, top: Boolean) {
+        if (count < 2) return
         val density = view.resources.displayMetrics.density
         val step = STEP_DP * density
-        val y = view.height - FOOT_DP * density
+        val y = if (top) FOOT_DP * density else view.height - FOOT_DP * density
         val left = (view.width - step * (count - 1)) / 2f
         repeat(count) { index ->
             val x = left + step * index
