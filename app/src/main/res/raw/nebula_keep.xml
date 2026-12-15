@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Supernova's icons that Nebula no longer shows (it wears ic_nebula*,
-     NEBULA.md): kept, and kept out of lint's unused-resource errors, rather
+     docs/MAINTAINING.md): kept, and kept out of lint's unused-resource errors, rather
      than deleted, so upstream changes to them still merge without conflict. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
     tools:keep="@string/accessibility_needed_message,@string/accessibility_description,@mipmap/ic_launcher,@drawable/ic_launcher_spark,@drawable/ic_launcher_spark_mono,@mipmap/ic_launcher_settings,@drawable/ic_launcher_gear,@drawable/ic_onboarding_logo" />

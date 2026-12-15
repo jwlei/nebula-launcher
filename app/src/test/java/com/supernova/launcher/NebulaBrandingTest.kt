@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Nebula's identity on top of upstream Supernova (NEBULA.md). An upstream
+// Nebula's identity on top of upstream Supernova (docs/MAINTAINING.md). An upstream
 // merge can bring "Supernova" back in new or changed text, or a static
 // shortcut pointing at the official app: this fails until
 // nebula/rebrand-strings.ps1 has been run or the shortcut fixed.
