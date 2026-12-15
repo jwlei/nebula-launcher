@@ -35,7 +35,7 @@ internal class PaletteSwatches(
     private val onPick: (ColorSpec, Int) -> Unit,
     private val onPreset: (Preset) -> Unit
 ) {
-    private class Swatch(
+    class Swatch(
         val color: Int,
         val name: String,
         val selected: () -> Boolean,
@@ -49,8 +49,21 @@ internal class PaletteSwatches(
     var isSelected: (ColorSpec) -> Boolean = { false }
 
     // Nebula: the wallpaper gradients offered, a row under the wallpaper's
-    // colours (a surface's fill, not its text).
+    // colours (a surface's fill, not its text), drawn at gradientLight; with
+    // one picked, a Brightness bar under them, which onGradientLight hears
+    // (live while it moves).
     var offersGradient = false
+    private val gradientRow = GradientRow(context)
+    var gradientLight: Int
+        get() = gradientRow.light
+        set(value) {
+            gradientRow.light = value
+        }
+    var onGradientLight: (spec: ColorSpec, live: Boolean) -> Unit
+        get() = gradientRow.onLight
+        set(value) {
+            gradientRow.onLight = value
+        }
 
     private val wallpaper: List<Int> by lazy { wallpaperColors() }
 
@@ -62,7 +75,10 @@ internal class PaletteSwatches(
     private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
         presets?.let { set -> Section(set.title, set.items.map(::preset)) },
         Section(R.string.color_wallpaper, wallpaper.map(::fixed)),
-        Section(R.string.color_wallpaper_gradients, gradients()),
+        Section(
+            R.string.color_wallpaper_gradients,
+            if (offersGradient) gradientRow.swatches(isSelected, onPick) else emptyList()
+        ),
         Section(R.string.color_theme_palette, ROLES.flatMap { (role, label) -> tones(role, label) }),
         Section(R.string.style_fixed_colors, FIXED.map { fixed(HexColor.parse(it) ?: Color.BLACK) }),
         Section(R.string.color_recent, recent.map(::fixed))
@@ -85,16 +101,6 @@ internal class PaletteSwatches(
         return Swatch(color or OPAQUE, hex, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
     }
 
-    // Each of the wallpaper's gradients, picked by its place among them.
-    private fun gradients(): List<Swatch> {
-        if (!offersGradient) return emptyList()
-        return WallpaperGradient.all(context).mapIndexed { index, ends ->
-            val spec = ColorSpec(gradient = true, gradientIndex = index)
-            val name = context.getString(R.string.color_wallpaper_gradient, index + 1)
-            Swatch(ends[0], name, { isSelected(spec) }, { onPick(spec, ends[0]) }, ends)
-        }
-    }
-
     private fun preset(item: Preset): Swatch =
         Swatch(item.color or OPAQUE, item.name, { presets?.isSelected?.invoke(item.key) == true }, { onPreset(item) })
 
@@ -114,6 +120,14 @@ internal class PaletteSwatches(
             listOf(section.swatches)
         }
         rows.forEach { addRow(it) }
+        if (section.title == R.string.color_wallpaper_gradients) {
+            gradientRow.brightness(isSelected)?.let { row ->
+                val place = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+                page.addView(row, place.apply { topMargin = context.dp(LABEL_TOP_DP) })
+            }
+        }
     }
 
     private fun addRow(swatches: List<Swatch>) {

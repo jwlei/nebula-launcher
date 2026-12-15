@@ -10,6 +10,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.GradientPick
+import com.supernova.launcher.ui.theme.WallpaperGradient
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
 import kotlin.math.roundToInt
@@ -80,7 +82,16 @@ class ColorPickerPanel(
             binding.colorPalettePage.isVisible = !value
         }
 
-    // Nebula: the wallpaper gradient among the swatches (a surface's fill).
+    // Nebula: the picked gradient's brightness, its bar's start (set before
+    // show). A move is a colour picked: the gradient at that brightness,
+    // the swatches drawn again at it once the bar is let go.
+    var gradientLight: Int
+        get() = swatches.gradientLight
+        set(value) {
+            swatches.gradientLight = value
+        }
+
+    // Nebula: the wallpaper gradients among the swatches (a surface's fill).
     // Set before show, or the swatches are drawn again.
     var offersGradient: Boolean
         get() = swatches.offersGradient
@@ -100,6 +111,10 @@ class ColorPickerPanel(
     private val rgb: Int get() = Color.HSVToColor(hsv)
 
     init {
+        swatches.onGradientLight = { spec, live ->
+            val first = WallpaperGradient.ends(context, GradientPick(spec.gradientIndex, spec.gradientLight))[0]
+            if (live) listener.onColor(spec, live = true) else pick(first) { listener.onColor(spec, live = false) }
+        }
         binding.colorSample.background = sample
         binding.colorCustom.setOnClickListener { showTab(palette = binding.colorPickerPage.isVisible) }
         binding.colorDone.setOnClickListener { listener.onDone() }

@@ -762,6 +762,7 @@
     <string name="color_wallpaper">Wallpaper colors</string>
     <string name="color_wallpaper_gradients">Wallpaper gradients</string>
     <string name="color_wallpaper_gradient">Wallpaper gradient %1$d</string>
+    <string name="color_gradient_brightness">Brightness</string>
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>

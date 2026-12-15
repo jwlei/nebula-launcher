@@ -28,9 +28,14 @@ data class BlurPanelConfig(
     val contentColor: String? = null,
     val contentBlur: Int = 0,
     val gradient: Boolean = false,
-    // Which of the wallpaper gradients (WallpaperGradient.all).
-    val gradientIndex: Int = 0
+    // Which of the wallpaper gradients, and how bright (GradientPick).
+    val gradientIndex: Int = 0,
+    val gradientLight: Int = com.supernova.launcher.ui.theme.WallpaperGradient.LIGHT_DEFAULT
 ) {
+    // Its background's gradient, if it is one.
+    fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
+        if (gradient) com.supernova.launcher.ui.theme.GradientPick(gradientIndex, gradientLight) else null
+
     companion object {
         const val DEFAULT_COLOR = "#1FFFFFFF"
         const val DEFAULT_BLUR = 60

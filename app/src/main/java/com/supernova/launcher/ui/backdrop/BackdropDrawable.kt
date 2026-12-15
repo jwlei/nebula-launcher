@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
+import com.supernova.launcher.ui.theme.GradientPick
 import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.WallpaperGradient
@@ -71,10 +72,10 @@ open class BackdropDrawable(
 
     private val blur: Int get() = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
 
-    // Nebula: which wallpaper gradient fills it (WallpaperGradient), by its
-    // place, or null for none: the surface's style says (SurfaceGradients),
-    // unless the drawable's owner does (a Blur panel's own look).
-    var gradient: (() -> Int?)? = null
+    // Nebula: which wallpaper gradient fills it (WallpaperGradient), or null
+    // for none: the surface's style says (SurfaceGradients), unless the
+    // drawable's owner does (a Blur panel's own look).
+    var gradient: (() -> GradientPick?)? = null
 
     // The colour last set, which a gradient fill keeps for its alpha.
     private var fillArgb = 0
@@ -88,8 +89,8 @@ open class BackdropDrawable(
         val ends = if (own == null) {
             SurfaceGradients.ends(surface, argb)
         } else {
-            own()?.let { index ->
-                WallpaperGradient.known(index, argb) ?: view?.let { WallpaperGradient.ends(it.context, index, argb) }
+            own()?.let { pick ->
+                WallpaperGradient.known(pick, argb) ?: view?.let { WallpaperGradient.ends(it.context, pick, argb) }
             }
         }
         if (ends != null) {

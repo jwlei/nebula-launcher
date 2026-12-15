@@ -221,6 +221,7 @@ object StylePickerSheet {
             // the surface can be the wallpaper gradient.
             panel.opacityShown = slot != Slot.SURFACE || hasOpacity
             panel.offersGradient = slot == Slot.SURFACE
+            panel.gradientLight = activeSpec().gradientLight
             val shownOpacity = when (slot) {
                 Slot.SURFACE -> opacity
                 Slot.TEXT -> SurfaceAlpha.percent(style.textAlpha)

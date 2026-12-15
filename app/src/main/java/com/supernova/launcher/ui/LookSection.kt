@@ -89,6 +89,7 @@ class LookSection(
     // gradient is the background's alone.
     private fun showTarget() {
         picker.offersGradient = !onContent
+        picker.gradientLight = look.gradientLight
         val color = targetColor()
         picker.show(color, (Color.alpha(color) * PERCENT / OPAQUE.toFloat()).roundToInt())
         setBlur(if (onContent) look.contentBlur else look.blur)
@@ -116,7 +117,12 @@ class LookSection(
         when {
             spec.gradient -> {
                 val color = HexColor.format(withAlpha(alpha, targetColor()))
-                change(look.copy(gradient = true, gradientIndex = spec.gradientIndex, color = color))
+                change(
+                    look.copy(
+                        gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
+                        color = color
+                    )
+                )
             }
             rgb != null -> change(withTargetColor(withAlpha(alpha, rgb)))
         }

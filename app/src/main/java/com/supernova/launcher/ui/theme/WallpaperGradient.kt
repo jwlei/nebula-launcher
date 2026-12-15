@@ -13,38 +13,51 @@ object WallpaperGradient {
 
     val ORIENTATION = GradientDrawable.Orientation.BL_TR
 
+    // The middle lightness the brightness slider sets, in percent, and its
+    // ends; the two ends of a gradient lie SPREAD either side of it.
+    const val LIGHT_DEFAULT = 50
+    const val LIGHT_MIN = 20
+    const val LIGHT_MAX = 80
+
     @Volatile
-    private var cached: List<IntArray>? = null
+    private var cached: List<Pair<Int, Int>>? = null
 
     fun clear() {
         cached = null
     }
 
-    // Every gradient, its two ends solid; at least one.
-    fun all(context: Context): List<IntArray> = cached ?: read(context).also { cached = it }
+    // How many there are: at least one.
+    fun count(context: Context): Int = pairs(context).size
 
-    // One of them, by its place in all (the first for a place past the end:
-    // a wallpaper with fewer colours than the one it was picked on).
-    fun ends(context: Context, index: Int = 0): IntArray = pick(all(context), index)
+    // One, by its place (the first for a place past the end: a wallpaper
+    // with fewer colours than the one it was picked on), its two ends solid,
+    // at a brightness.
+    fun ends(context: Context, pick: GradientPick): IntArray = WallpaperGradients.ends(pairs(context), pick)
 
     // At the alpha of argb's (a surface's opacity).
-    fun ends(context: Context, index: Int, argb: Int): IntArray = withAlpha(ends(context, index), argb)
+    fun ends(context: Context, pick: GradientPick, argb: Int): IntArray = withAlpha(ends(context, pick), argb)
 
-    // As ends, once they have been read; null before.
-    fun known(index: Int, argb: Int): IntArray? = cached?.let { withAlpha(pick(it, index), argb) }
+    // As ends, once the wallpaper has been read; null before.
+    fun known(pick: GradientPick, argb: Int): IntArray? =
+        cached?.let { withAlpha(WallpaperGradients.ends(it, pick), argb) }
 
-    private fun pick(all: List<IntArray>, index: Int): IntArray = all.getOrElse(index) { all.first() }
+    // The wallpaper read, for known.
+    fun read(context: Context) {
+        pairs(context)
+    }
+
+    private fun pairs(context: Context): List<Pair<Int, Int>> = cached ?: readPairs(context).also { cached = it }
 
     private fun withAlpha(ends: IntArray, argb: Int): IntArray =
         ends.map { (argb and ALPHA) or (it and RGB) }.toIntArray()
 
-    private fun read(context: Context): List<IntArray> {
+    private fun readPairs(context: Context): List<Pair<Int, Int>> {
         val colors = runCatching {
             WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         }.getOrNull()
         val found = listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
             .map { it.toArgb() or ALPHA }
-        return WallpaperGradients.from(found.ifEmpty { listOf(FALLBACK) })
+        return WallpaperGradients.pairs(found.ifEmpty { listOf(FALLBACK) })
     }
 
     private const val ALPHA = 0xFF000000.toInt()
@@ -52,17 +65,29 @@ object WallpaperGradient {
     private const val FALLBACK = 0xFF5B6B8C.toInt()
 }
 
+// Nebula: which wallpaper gradient, and how bright (its middle lightness in
+// percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX).
+data class GradientPick(val index: Int, val light: Int = WallpaperGradient.LIGHT_DEFAULT)
+
 // Nebula: the gradients made of a wallpaper's colours (main first), apart
 // from Android for the tests: each pair, then the main colour alone, dark to
 // light; each end vivid, the first darker and the second lighter.
 object WallpaperGradients {
 
-    fun from(colors: List<Int>): List<IntArray> {
-        val pairs = colors.indices.flatMap { a -> (a + 1 until colors.size).map { b -> colors[a] to colors[b] } }
-        return (pairs + (colors.first() to colors.first())).map { (start, end) ->
-            intArrayOf(vivid(start, DARK), vivid(end, LIGHT))
-        }
+    // Each pair of the colours, then the main one alone (dark to light).
+    fun pairs(colors: List<Int>): List<Pair<Int, Int>> =
+        colors.indices.flatMap { a -> (a + 1 until colors.size).map { b -> colors[a] to colors[b] } } +
+            (colors.first() to colors.first())
+
+    // A pair's two ends, vivid, SPREAD darker and lighter than the pick's
+    // brightness.
+    fun ends(pairs: List<Pair<Int, Int>>, pick: GradientPick): IntArray {
+        val (start, end) = pairs.getOrElse(pick.index) { pairs.first() }
+        val middle = pick.light.coerceIn(WallpaperGradient.LIGHT_MIN, WallpaperGradient.LIGHT_MAX) / PERCENT
+        return intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
     }
+
+    fun from(colors: List<Int>): List<IntArray> = pairs(colors).indices.map { ends(pairs(colors), GradientPick(it)) }
 
     // A colour at the given lightness, its saturation raised to read; a
     // grey stays grey. In plain arithmetic (HSL), so it runs in the tests.
@@ -110,8 +135,8 @@ object WallpaperGradients {
     private const val OPAQUE = 0xFF000000.toInt()
     private const val GREY = 0.06f
     private const val MIN_SATURATION = 0.6f
-    const val DARK = 0.32f
-    const val LIGHT = 0.68f
+    private const val PERCENT = 100f
+    private const val SPREAD = 0.18f
 }
 
 // Nebula: which surfaces are filled with a wallpaper gradient, and which one,
@@ -120,23 +145,19 @@ object WallpaperGradients {
 object SurfaceGradients {
 
     @Volatile
-    private var on: Map<SurfaceId, Int> = emptyMap()
-    private var readFrom: String? = null
-    private var read: StyleConfig = StyleConfig.EMPTY
+    private var on: Map<SurfaceId, GradientPick> = emptyMap()
 
-    // A stored style config, decoded, and its gradient surfaces noted; the
-    // wallpaper's gradients read for them too (WallpaperGradient.known).
-    @Synchronized
+    // The stored config decoded, and the wallpaper read for known.
     fun follow(context: Context, storedConfig: String): StyleConfig {
-        WallpaperGradient.all(context)
-        if (storedConfig != readFrom) {
-            read = StyleConfig.decode(storedConfig)
-            on = SurfaceId.entries.mapNotNull { id ->
-                read.effective(id).surface.takeIf { it.gradient }?.let { id to it.gradientIndex }
-            }.toMap()
-            readFrom = storedConfig
-        }
-        return read
+        WallpaperGradient.read(context)
+        return StyleConfig.decode(storedConfig)
+    }
+
+    // The styles as drawn (each surface's own, in the mode showing), noted
+    // for the drawables, and handed on.
+    fun noted(styles: Map<SurfaceId, SurfaceStyle>): Map<SurfaceId, SurfaceStyle> {
+        on = styles.mapNotNull { (id, style) -> style.surface.gradientPick()?.let { id to it } }.toMap()
+        return styles
     }
 
     fun has(surface: SurfaceId): Boolean = surface in on
@@ -158,3 +179,6 @@ object SurfaceGradients {
         }
     }
 }
+
+// Nebula: a colour's gradient, if it is one.
+fun ColorSpec.gradientPick(): GradientPick? = if (gradient) GradientPick(gradientIndex, gradientLight) else null

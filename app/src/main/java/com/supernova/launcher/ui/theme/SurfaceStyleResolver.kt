@@ -146,10 +146,10 @@ object Styles {
         val palette = paletteFor(context, prefs, key)
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
-        // Nebula: read through SurfaceGradients, which notes the surfaces
-        // whose colour is the wallpaper gradient, for their drawables.
+        // Nebula: through SurfaceGradients, which notes the surfaces whose
+        // colour is a wallpaper gradient, in the mode showing, for their drawables.
         val config = SurfaceGradients.follow(context, prefs.styleConfig)
-        val styles = withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night)
+        val styles = SurfaceGradients.noted(withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night))
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -314,7 +314,7 @@ object Styles {
 
     // The wallpaper gradient stands as its first end where one colour is wanted.
     private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
-        spec.gradient -> WallpaperGradient.known(spec.gradientIndex, OPAQUE_BLACK)?.first()
+        spec.gradient -> spec.gradientPick()?.let { WallpaperGradient.known(it, OPAQUE_BLACK)?.first() }
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
         else -> null

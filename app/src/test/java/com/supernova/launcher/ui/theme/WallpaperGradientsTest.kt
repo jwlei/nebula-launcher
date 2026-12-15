@@ -25,11 +25,27 @@ class WallpaperGradientsTest {
 
     @Test
     fun aGreyStaysGrey() {
-        val grey = WallpaperGradients.vivid(0xFF808080.toInt(), WallpaperGradients.LIGHT)
+        val grey = WallpaperGradients.vivid(0xFF808080.toInt(), 0.7f)
         val r = grey shr 16 and 0xFF
         val g = grey shr 8 and 0xFF
         val b = grey and 0xFF
         assertTrue(r == g && g == b)
+    }
+
+    @Test
+    fun aBrighterPickHasLighterEnds() {
+        val pairs = WallpaperGradients.pairs(listOf(blue, orange))
+        val dim = WallpaperGradients.ends(pairs, GradientPick(0, light = 30))
+        val bright = WallpaperGradients.ends(pairs, GradientPick(0, light = 70))
+        assertTrue(lightness(dim[0]) < lightness(bright[0]))
+        assertTrue(lightness(dim[1]) < lightness(bright[1]))
+    }
+
+    @Test
+    fun aPlacePastTheEndIsTheFirst() {
+        val pairs = WallpaperGradients.pairs(listOf(blue))
+        val past = WallpaperGradients.ends(pairs, GradientPick(5))
+        assertTrue(past.contentEquals(WallpaperGradients.ends(pairs, GradientPick(0))))
     }
 
     // The mean of the channels: enough to tell the darker end.
