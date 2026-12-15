@@ -999,17 +999,14 @@ class DrawerController(
         binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
-        binding.drawerRecycler.setPadding(
-            sidePad + roomLeft,
-            topPad + listTopInset,
-            sidePad + roomRight,
-            context.dp(18) + listInset + bottomPad
-        )
+        // A dock over the list's foot adds its room there (DrawerDockRow.space).
+        val listEnd = context.dp(18) + listInset + bottomPad + dockRow.space
+        binding.drawerRecycler.setPadding(sidePad + roomLeft, topPad + listTopInset, sidePad + roomRight, listEnd)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, listEnd)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -1115,6 +1112,13 @@ class DrawerController(
     // Unlocked from the section: the list goes down to the space's apps
     // once they arrive.
     private var revealPrivateSection = false
+
+    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
+    // brings that up to date brings the dock too.
+    private val dockRow = DrawerDockRow(context).apply {
+        // The list pads its end for a dock over it, and stops when none.
+        onSpaceChanged = { view.post { applyInsetPadding() } }
+    }
 
     init {
         binding.drawerSearchField.background = searchPill
@@ -2518,9 +2522,6 @@ class DrawerController(
     private var lastIconGeneration = -1
     private var lastPaused = PausedApps()
 
-    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
-    // brings that up to date brings the dock too.
-    private val dockRow = DrawerDockRow(context)
 
     // Its entries' key for the tab showing (DrawerDock.scopeOf).
     val dockTab: String? get() = dockKey(selectedTab)
@@ -2606,8 +2607,6 @@ class DrawerController(
         val own = dock.entriesFor(dockTab)
         if (next == null || offset == 0f || !slides) {
             dockRow.settle()
-            // Back on a tab with no dock of its own: its panel goes again.
-            if (own.isEmpty()) dockRow.hide()
             return
         }
         val tab = dockKey(binding.drawerTabs.getTabAt(next)?.tag)
@@ -2620,8 +2619,15 @@ class DrawerController(
             placeDock(prefs)
             dockRow.show(prefs, dock, emptyList(), dockCells(prefs, dock), EMPTY_DOCK)
         }
-        val side = if (offset < 0) 1 else -1
-        dockRow.follow(offset, side, "$tab|${keys.joinToString()}") { dockEntries(keys, columnCount(prefs)) }
+        val pageWidth = binding.drawerListContainer.width
+        val passing = when {
+            own.isEmpty() -> DrawerDockRow.Passing.FROM_EMPTY
+            keys.isEmpty() -> DrawerDockRow.Passing.TO_EMPTY
+            else -> DrawerDockRow.Passing.DOCK_TO_DOCK
+        }
+        dockRow.follow(offset, pageWidth, passing, "$tab|${keys.joinToString()}") {
+            dockEntries(keys, columnCount(prefs))
+        }
     }
 
     // A tab picked: a dock kept per tab slides its row in with the list.

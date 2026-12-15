@@ -15,26 +15,33 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
-// over its tab bar, its cells lined up with the drawer's columns as the top
-// row's are (FrequentAppsRowView.bindLabeled). Coloured as the DRAWER_DOCK
-// surface, the drawer's until it has its own; shaped and spaced by the
-// dock's own options. With a dock per tab, a tab swipe carries its row with
-// the finger and brings the next tab's in beside it (follow), as the list
-// does; a tab picked slides its row in (slideIn). DrawerController places
-// it, gives it its entries and hides it.
+// over the foot of its list, its cells lined up with the drawer's columns as
+// the top row's are (FrequentAppsRowView.bindLabeled). It lies over the
+// list's lowest row rather than below the list, so the list keeps one
+// height on every tab, dock or none, and scrolls under it; the list pads
+// its end by space while a dock shows, so its last row comes to rest clear.
+// Coloured as the DRAWER_DOCK surface, the drawer's until it has its own;
+// shaped and spaced by the dock's own options.
+//
+// With a dock per tab, a tab swipe (follow) between two docks keeps the
+// panel still and carries the rows; to or from a tab with none, the whole
+// panel goes or comes with its tab, so a tab without a dock never shows an
+// empty panel or another tab's icons. A tab picked slides its row in
+// (slideIn). DrawerController places it, gives it its entries and hides it.
 class DrawerDockRow(private val context: Context) {
     private val row = FrequentAppsRowView(context)
 
     // The next tab's, beside it while a swipe moves it.
     private val peek = FrequentAppsRowView(context).apply { visibility = View.GONE }
 
-    val view: FrameLayout = FrameLayout(context).apply {
+    val view: FrameLayout = Overlay(context).apply {
         visibility = View.GONE
         clipChildren = false
         clipToPadding = false
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP)
         addView(row, FrameLayout.LayoutParams(MATCH, WRAP))
         addView(peek, FrameLayout.LayoutParams(MATCH, WRAP))
+        addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> notifySpace() }
     }
 
     // The drawer's columns and its cells' look; sidePx its side padding,
@@ -49,17 +56,42 @@ class DrawerDockRow(private val context: Context) {
             shownDock?.let(::place)
         }
 
+    // The room the list leaves at its end for the tab's own dock: the panel
+    // and a margin over and under it. 0 with none, also while a swipe
+    // brings one in over a tab without.
+    val space: Int
+        get() {
+            val dock = shownDock?.takeIf { view.isVisible && ownShown } ?: return 0
+            return if (view.measuredHeight == 0) 0 else view.measuredHeight + 2 * context.dp(dock.marginVDp)
+        }
+
+    // Told when space changes, so the list pads its end to match.
+    var onSpaceChanged: (() -> Unit)? = null
+    private var lastSpace = 0
+
     private var shownDock: DrawerDock? = null
     private var shownCells: Cells? = null
     private var textColor = 0
+
+    // Whether the row holds the tab's own dock, not the empty stand-in a
+    // swipe from a tab without one puts up.
+    private var ownShown = false
+
+    // A hide asked for mid-swipe: done once the swipe settles.
+    private var hideOnSettle = false
 
     // What it showed last: a bind with the same is skipped.
     private var shownKey: String? = null
     private var peekKey: String? = null
 
     fun hide() {
-        if (peek.isVisible) return
+        if (peek.isVisible) {
+            hideOnSettle = true
+            return
+        }
         view.visibility = View.GONE
+        ownShown = false
+        notifySpace()
     }
 
     fun show(
@@ -69,6 +101,8 @@ class DrawerDockRow(private val context: Context) {
         cells: Cells,
         key: String
     ) {
+        hideOnSettle = false
+        ownShown = entries.isNotEmpty()
         view.visibility = View.VISIBLE
         shownDock = dock
         shownCells = cells
@@ -93,38 +127,72 @@ class DrawerDockRow(private val context: Context) {
         row.bindLabeled(entries, resolved.text, cells.columns, sidePaddingDp = 0, look = cells.look)
     }
 
-    // A swipe at offset (px, the list's), the next tab's entries coming in
-    // from side (1 from the right). Bound once per tab.
-    fun follow(offset: Float, side: Int, key: String, entries: () -> List<FrequentAppsRowView.Entry>) {
+    // Which of the two tabs a swipe passes between have a dock.
+    enum class Passing {
+        DOCK_TO_DOCK,
+
+        // This tab has none: the panel was put up empty (show) to bring the
+        // next tab's in.
+        FROM_EMPTY,
+
+        // The next tab has none.
+        TO_EMPTY
+    }
+
+    // A swipe at offset (px, the list's, whose pages are pageWidth apart),
+    // the next tab coming in from the other side: from the right for a
+    // swipe left. The next tab's entries are bound once per tab.
+    fun follow(
+        offset: Float,
+        pageWidth: Int,
+        passing: Passing,
+        key: String,
+        entries: () -> List<FrequentAppsRowView.Entry>
+    ) {
         val cells = shownCells ?: return
+        val side = if (offset < 0) 1 else -1
+        view.visibility = View.VISIBLE
+        if (passing == Passing.TO_EMPTY) {
+            // The panel goes with its tab; nothing comes in.
+            peek.visibility = View.GONE
+            peekKey = null
+            row.translationX = 0f
+            view.translationX = offset
+            return
+        }
         if (key != peekKey) {
             peekKey = key
             peek.bindLabeled(entries(), textColor, cells.columns, sidePaddingDp = 0, look = cells.look)
         }
-        view.visibility = View.VISIBLE
-        view.clipChildren = true
         peek.visibility = View.VISIBLE
-        row.translationX = offset
-        peek.translationX = offset + side * width()
-    }
-
-    // Its width; before its first layout (just put up for a swipe) the
-    // sheet's less its margins, so the next tab's row starts beside it.
-    private fun width(): Int {
-        if (view.width > 0) return view.width
-        val parentWidth = (view.parent as? View)?.width ?: 0
-        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
-        return parentWidth - (lp?.leftMargin ?: 0) - (lp?.rightMargin ?: 0)
+        if (passing == Passing.FROM_EMPTY) {
+            // The panel comes in with its tab, the next tab's row in it.
+            row.translationX = 0f
+            peek.translationX = 0f
+            view.translationX = offset + side * pageWidth
+        } else {
+            // Dock to dock: the panel stays, the rows pass through it.
+            view.clipChildren = true
+            view.translationX = 0f
+            row.translationX = offset
+            peek.translationX = offset + side * view.width
+        }
     }
 
     // In place again: the swipe landed or went back.
     fun settle() {
-        if (!peek.isVisible && row.translationX == 0f) return
+        val moved = peek.isVisible || row.translationX != 0f || view.translationX != 0f
+        if (!moved && !hideOnSettle) return
+        view.translationX = 0f
         row.translationX = 0f
         peek.visibility = View.GONE
         peek.translationX = 0f
         peekKey = null
         view.clipChildren = false
+        if (hideOnSettle || !ownShown) {
+            hideOnSettle = false
+            hide()
+        }
     }
 
     // A tab picked: its row slides in from that side and fades up, with
@@ -137,17 +205,38 @@ class DrawerDockRow(private val context: Context) {
         row.animate().setDuration(durationMs).setInterpolator(Motion.OUT).translationX(0f).alpha(1f).start()
     }
 
+    private fun notifySpace() {
+        val now = space
+        if (now == lastSpace) return
+        lastSpace = now
+        onSpaceChanged?.invoke()
+    }
+
     // Round it the dock's margins, the drawer's side padding added, so its
-    // cells stay over the columns; inside it the dock's padding.
+    // cells stay over the columns, and its foot the dock's margin above the
+    // list's (Overlay sets its top); inside it the dock's padding.
     private fun place(dock: DrawerDock) {
         val side = (shownCells?.sidePx ?: 0) + context.dp(dock.marginHDp)
-        val vertical = context.dp(dock.marginVDp)
+        val bottom = context.dp(dock.marginVDp) + footInset
         val pad = context.dp(dock.paddingDp)
         view.setPadding(0, pad, 0, pad)
         val lp = view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
-        if (lp.leftMargin == side && lp.topMargin == vertical && lp.bottomMargin == vertical + footInset) return
-        lp.setMargins(side, vertical, side, vertical + footInset)
+        if (lp.leftMargin == side && lp.rightMargin == side && lp.bottomMargin == bottom) return
+        lp.leftMargin = side
+        lp.rightMargin = side
+        lp.bottomMargin = bottom
         view.layoutParams = lp
+    }
+
+    // A panel that takes no room in the sheet's column: measured, it pulls
+    // its top up by its own height and foot margin, so the sheet lays it
+    // over the end of the list above it (drawn after it, so on top) and
+    // the list keeps its height.
+    private class Overlay(context: Context) : FrameLayout(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            (layoutParams as? ViewGroup.MarginLayoutParams)?.let { it.topMargin = -(measuredHeight + it.bottomMargin) }
+        }
     }
 
     private companion object {
