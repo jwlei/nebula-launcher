@@ -5,10 +5,10 @@ import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.setPadding
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.supernova.launcher.databinding.ItemSettingSliderBinding
 
 // A stepped slider: its title, range, step and how a value reads.
@@ -52,8 +52,10 @@ class DialogRows(private val activity: AppCompatActivity) {
         column.addView(group)
     }
 
+    // SwitchCompat, as the rest of the app: the launcher's theme is Material
+    // Components, and Material 3's MaterialSwitch throws on being built in it.
     fun addSwitch(title: Int, current: Boolean, onChange: (Boolean) -> Unit) {
-        column.addView(MaterialSwitch(activity).apply {
+        column.addView(SwitchCompat(activity).apply {
             setText(title)
             isChecked = current
             setOnCheckedChangeListener { _, checked -> onChange(checked) }
@@ -101,7 +103,7 @@ class DialogRows(private val activity: AppCompatActivity) {
     private fun addHeading(title: Int) {
         column.addView(TextView(activity).apply {
             setText(title)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_TitleSmall)
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Subtitle2)
             setPadding(0, activity.dp(GAP_DP), 0, 0)
         })
     }
