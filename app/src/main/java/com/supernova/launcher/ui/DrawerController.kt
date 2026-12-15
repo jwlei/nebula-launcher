@@ -959,6 +959,19 @@ class DrawerController(
 
     private var appliedListOnTop = false
 
+    // The list draws nothing under a dock over its foot (DrawerDockRow
+    // .cover): its rows end at the one above. It keeps its height, so a tab
+    // with no dock and one with a dock line up; only the cut moves.
+    private fun clipListAtDock() {
+        val list = binding.drawerRecycler
+        val cover = dockRow.cover
+        list.clipBounds = if (cover == 0 || list.height == 0) {
+            null
+        } else {
+            android.graphics.Rect(0, 0, list.width, (list.height - cover).coerceAtLeast(0))
+        }
+    }
+
     private fun applyInsetPadding() {
         val rowBelowList = searchAtBottom && !searchRowLifted
         val keyboardInset = if (rowBelowList) keyboardHeight else 0
@@ -1002,6 +1015,7 @@ class DrawerController(
         // A dock over the list's foot adds its room there (DrawerDockRow.space).
         val listEnd = context.dp(18) + listInset + bottomPad + dockRow.space
         binding.drawerRecycler.setPadding(sidePad + roomLeft, topPad + listTopInset, sidePad + roomRight, listEnd)
+        clipListAtDock()
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
@@ -1123,6 +1137,8 @@ class DrawerController(
     init {
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
+        // Its cut follows its size.
+        binding.drawerRecycler.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> clipListAtDock() }
         // Park once laid out: the first layout measures the sheet (column
         // counts read its width), then it waits expanded-and-GONE for the
         // first open or pull.

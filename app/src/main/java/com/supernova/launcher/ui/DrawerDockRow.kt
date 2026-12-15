@@ -65,6 +65,12 @@ class DrawerDockRow(private val context: Context) {
             return if (view.measuredHeight == 0) 0 else view.measuredHeight + 2 * context.dp(dock.marginVDp)
         }
 
+    // How far up from the list's foot the dock reaches, its margin over it
+    // included: the list draws no rows below that, so they stop at the row
+    // above the dock rather than passing under it. 0 with none.
+    val cover: Int
+        get() = space.let { if (it == 0) 0 else it + footInset }
+
     // Told when space changes, so the list pads its end to match.
     var onSpaceChanged: (() -> Unit)? = null
     private var lastSpace = 0
