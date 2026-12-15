@@ -9,6 +9,8 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.WallpaperGradient
 
 // Nebula: what a Clock widget's style asks of Nebula's host view
 // (SupernovaWidgetHostView) beyond the widget's own views: the font, the
@@ -17,8 +19,10 @@ import com.supernova.launcher.R
 object ClockDecor {
 
     private const val TIGHT_SPACING = -0.04f
-    private const val TIME_SHADOW = 6f
-    private const val DATE_SHADOW = 4f
+    // The shadow's blur and drop, as shares of the text's size.
+    private const val SHADOW_RADIUS = 0.08f
+    private const val SHADOW_DROP = 0.03f
+    private const val SHADOW = 0x99000000.toInt()
     private const val GRADIENT_LIGHTNESS = 0.72f
     private const val GRADIENT_MIN_SATURATION = 0.45f
     private const val OPAQUE = 0xFF000000.toInt()
@@ -48,16 +52,28 @@ object ClockDecor {
         time.typeface = face
         time.letterSpacing = if (style.tight) TIGHT_SPACING else 0f
         dates.forEach { it.typeface = face }
-        val shadow = if (style.shadow) content.context.getColor(R.color.widgetTextShadow) else 0
-        fun TextView.shade(radius: Float) = setShadowLayer(if (style.shadow) radius else 0f, 0f, 1f, shadow)
-        time.shade(TIME_SHADOW)
-        dates.forEach { it.shade(DATE_SHADOW) }
-        content.findViewById<TextView>(R.id.widgetClockAlarm)?.shade(DATE_SHADOW)
-        // The gradient on every line of the clock: the time, the date and
-        // the next alarm, each across its own width.
-        val end = if (style.gradient) gradientEnd(content.context) else null
-        (listOf(time) + dates + listOfNotNull(content.findViewById<TextView>(R.id.widgetClockAlarm)))
-            .forEach { Gradient.on(it, end) }
+        val lines = listOf(time) + dates + listOfNotNull(content.findViewById<TextView>(R.id.widgetClockAlarm))
+        // The look's content colour is the text's (WidgetLooks), at the
+        // style's opacity; else the widget's own colour stays.
+        val look = BlurPanels.takeIf { it.has(content.context, widgetId) }?.of(content.context, widgetId)
+        val chosen = look?.contentColor?.let(HexColor::parse)?.takeIf { it ushr ALPHA_SHIFT > 0 }
+        if (chosen != null) lines.forEach { it.setTextColor(withOpacity(chosen, style.opacity)) }
+        // The shadow, as large as the text it is under, to show on any size.
+        lines.forEach { line ->
+            val size = line.textSize
+            if (style.shadow) {
+                line.setShadowLayer(size * SHADOW_RADIUS, 0f, size * SHADOW_DROP, SHADOW)
+            } else {
+                line.setShadowLayer(0f, 0f, 0f, 0)
+            }
+        }
+        // The gradient on every line of the clock, each across its own
+        // width: the wallpaper gradient picked as its colour, or with the
+        // style's Gradient, from its colour to the wallpaper's.
+        val pick = look?.contentGradient
+        val ends = pick?.let { WallpaperGradient.ends(content.context, it) }
+        val end = if (pick == null && style.gradient) gradientEnd(content.context) else null
+        lines.forEach { Gradient.on(it, ends, end) }
     }
 
     // The far end of the gradient: the wallpaper's own colour, made light
@@ -73,12 +89,12 @@ object ClockDecor {
         return ColorUtils.HSLToColor(hsl)
     }
 
-    // The time's text painted from its own colour at the lower left to end
-    // at the upper right, laid again whenever the text's box changes. The
-    // paint's alpha (the text colour's) keeps the style's opacity.
+    // The text painted from the lower left to the upper right: between ends,
+    // or from its own colour to end; laid again whenever the text's box
+    // changes. The paint's alpha (the text colour's) keeps the opacity.
     private object Gradient {
-        fun on(view: TextView, end: Int?) {
-            view.setTag(R.id.tag_clock_gradient, end)
+        fun on(view: TextView, ends: IntArray?, end: Int?) {
+            view.setTag(R.id.tag_clock_gradient, ends ?: end?.let { intArrayOf(view.currentTextColor, it) })
             if (view.getTag(R.id.tag_clock_gradient_listener) == null) {
                 view.setTag(R.id.tag_clock_gradient_listener, true)
                 view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> paint(v as TextView) }
@@ -87,8 +103,8 @@ object ClockDecor {
         }
 
         private fun paint(view: TextView) {
-            val end = view.getTag(R.id.tag_clock_gradient) as? Int
-            if (end == null || view.width == 0) {
+            val ends = view.getTag(R.id.tag_clock_gradient) as? IntArray
+            if (ends == null || view.width == 0) {
                 if (view.paint.shader != null) {
                     view.paint.shader = null
                     view.invalidate()
@@ -97,7 +113,7 @@ object ClockDecor {
             }
             view.paint.shader = LinearGradient(
                 0f, view.height.toFloat(), view.width.toFloat(), 0f,
-                view.currentTextColor or OPAQUE, end or OPAQUE, Shader.TileMode.CLAMP
+                ends[0] or OPAQUE, ends[1] or OPAQUE, Shader.TileMode.CLAMP
             )
             view.invalidate()
         }

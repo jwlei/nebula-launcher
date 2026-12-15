@@ -27,7 +27,12 @@ object WidgetLooks {
         val density = context.resources.displayMetrics.density
         val padding = if (panel || look == null) 0 else (look.paddingDp * density).toInt()
         host.setPadding(padding, padding, padding, padding)
-        host.contentTint = look?.contentColor?.let(HexColor::parse)?.takeIf { Color.alpha(it) > 0 }
+        // A Clock takes the content's colour as its text's (ClockDecor), on
+        // a fresh update, which sets its own colours first (a look taken off
+        // gives them back); anything else wears it as a tint.
+        val clock = ClockDecor.isClock(context, host.appWidgetInfo)
+        host.contentTint = look?.contentColor?.let(HexColor::parse)?.takeIf { Color.alpha(it) > 0 && !clock }
+        if (clock) ClockWidgetProvider.update(context, id)
         host.contentBlurPx = (look?.contentBlur ?: 0) * BlurPanelConfig.CONTENT_BLUR_MAX_DP * density /
             BlurPanelConfig.BLUR_MAX
         host.lookCornerPx = look?.takeUnless { panel }?.let { it.cornerDp * density }

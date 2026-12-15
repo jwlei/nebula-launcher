@@ -6,9 +6,13 @@ import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.settings.BackdropSettings
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.GradientPick
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
+import com.supernova.launcher.ui.theme.WallpaperGradient
+import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 import kotlin.math.roundToInt
@@ -23,20 +27,27 @@ import kotlin.math.roundToInt
 @Suppress("TooManyFunctions")
 class LookSection(
     private val activity: AppCompatActivity,
-    private val widgetId: Int,
-    private val panel: Boolean,
+    widget: LookWidget,
     private val palette: TonalPalette,
-    // The corners a widget's new look starts with: every widget's.
-    plainCornerDp: Int,
     // The picker's Done: Save, and close.
     private val onDone: () -> Unit
 ) : StyleSection, ColorPickerPanel.Listener {
+
+    private val widgetId = widget.id
+    private val panel = widget.panel
+    private val textGradients = widget.clock
+    private val plainCornerDp = widget.cornerDp
 
     private val hadLook = panel || BlurPanels.has(activity, widgetId)
     private val original = if (hadLook) BlurPanels.of(activity, widgetId) else BlurPanelConfig.plain(plainCornerDp)
     private var look = original
     private var onContent = false
     private var changed = false
+
+    init {
+        // Every blur made ahead, for the Blur bar to walk without waiting.
+        Backdrop.warm(activity)
+    }
     private lateinit var picker: ColorPickerPanel
     private lateinit var setBlur: (Int) -> Unit
 
@@ -57,7 +68,7 @@ class LookSection(
         val holder = FrameLayout(activity)
         rows.addView(holder)
         picker = ColorPickerPanel(activity, holder, palette, this)
-        picker.isSelected = { it.gradient && !onContent && look.gradient && it.gradientIndex == look.gradientIndex }
+        picker.isSelected = { spec -> spec.gradient && targetPick()?.index == spec.gradientIndex }
         setBlur = rows.addSlider(
             SliderSpec(R.string.widget_look_blur, 0..BlurPanelConfig.BLUR_MAX, 1) {
                 BackdropSettings.label(activity, BlurPanelConfig.strength(it))
@@ -85,12 +96,13 @@ class LookSection(
     private fun dpSpec(title: Int, max: Int) =
         SliderSpec(title, 0..max, 1) { activity.getString(R.string.blur_panel_dp, it) }
 
-    // The picker and the blur row show the picked target's; the wallpaper
-    // gradient is the background's alone.
+    // The picker and the blur row show the picked target's. The wallpaper
+    // gradients are the background's, and a Clock's text's.
     private fun showTarget() {
-        picker.offersGradient = !onContent
-        picker.gradientLight = look.gradientLight
-        picker.gradientFlip = look.gradientFlip
+        picker.offersGradient = !onContent || textGradients
+        val pick = targetPick()
+        picker.gradientLight = pick?.light ?: WallpaperGradient.LIGHT_DEFAULT
+        picker.gradientFlip = pick?.flip ?: false
         val color = targetColor()
         picker.show(color, (Color.alpha(color) * PERCENT / OPAQUE.toFloat()).roundToInt())
         setBlur(if (onContent) look.contentBlur else look.blur)
@@ -99,40 +111,35 @@ class LookSection(
     private fun targetColor(): Int =
         HexColor.parse(if (onContent) look.contentColor.orEmpty() else look.color) ?: Color.TRANSPARENT
 
-    // A colour of its own ends the background's gradient.
-    private fun withTargetColor(argb: Int): BlurPanelConfig = if (onContent) {
-        look.copy(contentColor = HexColor.format(argb))
-    } else {
-        look.copy(color = HexColor.format(argb), gradient = false)
+    private fun targetPick(): GradientPick? = if (onContent) look.contentGradient else look.gradientPick()
+
+    // The target as argb, a wallpaper gradient over it or not.
+    private fun withTarget(argb: Int, pick: GradientPick?): BlurPanelConfig {
+        val hex = HexColor.format(argb)
+        if (onContent) return look.copy(contentColor = hex, contentGradient = pick)
+        return look.copy(
+            color = hex, gradient = pick != null, gradientIndex = pick?.index ?: look.gradientIndex,
+            gradientLight = pick?.light ?: look.gradientLight, gradientFlip = pick?.flip ?: look.gradientFlip
+        )
     }
 
     override fun onColor(spec: ColorSpec, live: Boolean) {
+        val pick = spec.gradientPick()
         val rgb = when {
-            spec.gradient -> null
+            pick != null -> targetColor()
             spec.fixed != null -> HexColor.parse(spec.fixed)
             spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
             else -> null
-        }
+        } ?: return
         // A colour picked while there is none shows at full strength.
         val alpha = Color.alpha(targetColor()).takeIf { it > 0 } ?: OPAQUE.also { picker.showOpacity(PERCENT) }
-        when {
-            spec.gradient -> {
-                val color = HexColor.format(withAlpha(alpha, targetColor()))
-                change(
-                    look.copy(
-                        gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
-                        gradientFlip = spec.gradientFlip, color = color
-                    )
-                )
-            }
-            rgb != null -> change(withTargetColor(withAlpha(alpha, rgb)))
-        }
+        change(withTarget(withAlpha(alpha, rgb), pick))
     }
 
     private fun withAlpha(alpha: Int, rgb: Int) = (alpha shl ALPHA_SHIFT) or (rgb and RGB)
 
     override fun onOpacity(percent: Int, live: Boolean) {
-        change(withTargetColor(withAlpha((percent * OPAQUE / PERCENT.toFloat()).roundToInt(), targetColor())))
+        change(withTarget(withAlpha((percent * OPAQUE / PERCENT.toFloat()).roundToInt(), targetColor()), targetPick()))
     }
 
     override fun onDone() = onDone.invoke()
@@ -167,3 +174,9 @@ class LookSection(
         const val RGB = 0x00FFFFFF
     }
 }
+
+// Nebula: the widget a LookSection dresses: its id; whether it is a Blur
+// panel (the look is the panel) or a Clock (its content's colour is its
+// text's, a wallpaper gradient too); and the corners a new look starts with,
+// every widget's.
+class LookWidget(val id: Int, val panel: Boolean, val clock: Boolean, val cornerDp: Int)

@@ -68,6 +68,7 @@ object WallpaperGradient {
 // Nebula: which wallpaper gradient, how bright (its middle lightness in
 // percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX), and whether flipped:
 // its light end at the lower left, its dark one at the upper right.
+@kotlinx.serialization.Serializable
 data class GradientPick(val index: Int, val light: Int = WallpaperGradient.LIGHT_DEFAULT, val flip: Boolean = false)
 
 // Nebula: the gradients made of a wallpaper's colours (main first), apart

@@ -31,7 +31,11 @@ data class BlurPanelConfig(
     // Which of the wallpaper gradients, and how bright (GradientPick).
     val gradientIndex: Int = 0,
     val gradientLight: Int = com.supernova.launcher.ui.theme.WallpaperGradient.LIGHT_DEFAULT,
-    val gradientFlip: Boolean = false
+    val gradientFlip: Boolean = false,
+    // A Clock's text as a wallpaper gradient, over contentColor (its alpha
+    // the text's); a Clock takes contentColor as its text's colour, where
+    // other widgets wear it as a tint (ClockDecor).
+    val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null
 ) {
     // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =

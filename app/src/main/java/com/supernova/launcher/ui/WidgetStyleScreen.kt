@@ -35,8 +35,9 @@ class WidgetStyleScreen(
         val widgetId = shown.appWidgetId
         val panel = BlurPanels.isPanel(shown.widgetProvider)
         val prefs = viewModel.state.value.prefs
+        val clock = widgetId != null && shown.widgetProvider == ClockWidgetProvider.component(activity)
         val sections = buildList {
-            if (widgetId != null && shown.widgetProvider == ClockWidgetProvider.component(activity)) {
+            if (widgetId != null && clock) {
                 add(ClockSection(activity, widgetId))
             }
             (widgetView as? WidgetStackView)?.takeIf { WidgetStacks.isStack(item) }?.let {
@@ -51,7 +52,8 @@ class WidgetStyleScreen(
             val palette = PaletteFactory.resolve(
                 activity, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(activity, prefs)
             )
-            sections += LookSection(activity, widgetId, panel, palette, prefs.widgetCornerRadius, screen::saveAndClose)
+            val widget = LookWidget(widgetId, panel, clock, prefs.widgetCornerRadius)
+            sections += LookSection(activity, widget, palette, screen::saveAndClose)
         }
         if (layout) sections += widgets.layoutSection(item, widgetView)
         sections.forEach { section ->

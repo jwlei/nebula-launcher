@@ -1,5 +1,6 @@
 package com.supernova.launcher.widget
 
+import com.supernova.launcher.ui.theme.GradientPick
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -20,6 +21,14 @@ class WidgetLookTest {
         assertEquals(0, old.paddingDp)
         assertNull(old.contentColor)
         assertEquals(0, old.contentBlur)
+    }
+
+    @Test
+    fun aClocksGradientTextIsKept() {
+        val pick = GradientPick(2, light = 60, flip = true)
+        val look = BlurPanelConfig(contentColor = "#CCFFFFFF", contentGradient = pick)
+        val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), look))
+        assertEquals(look.contentGradient, back.contentGradient)
     }
 
     @Test
