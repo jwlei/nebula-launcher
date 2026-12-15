@@ -2603,13 +2603,23 @@ class DrawerController(
         val prefs = viewModel.state.value.prefs
         val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
         val slides = dock.enabled && dock.perTab
+        val own = dock.entriesFor(dockTab)
         if (next == null || offset == 0f || !slides) {
             dockRow.settle()
+            // Back on a tab with no dock of its own: its panel goes again.
+            if (own.isEmpty()) dockRow.hide()
             return
         }
         val tab = dockKey(binding.drawerTabs.getTabAt(next)?.tag)
         val keys = dock.entriesFor(tab)
-        if (keys.isEmpty() && dock.entriesFor(dockTab).isEmpty()) return
+        if (keys.isEmpty() && own.isEmpty()) return
+        // From a tab with no dock the panel was hidden, perhaps never placed
+        // in the sheet: put it up empty, so the next tab's row has somewhere
+        // to come in from the first frame rather than once the swipe lands.
+        if (own.isEmpty() && dockRow.view.visibility != View.VISIBLE) {
+            placeDock(prefs)
+            dockRow.show(prefs, dock, emptyList(), dockCells(prefs, dock), EMPTY_DOCK)
+        }
         val side = if (offset < 0) 1 else -1
         dockRow.follow(offset, side, "$tab|${keys.joinToString()}") { dockEntries(keys, columnCount(prefs)) }
     }
@@ -3831,6 +3841,8 @@ class DrawerController(
         // The drawer dock's keys for the Work and private space tabs.
         const val DOCK_WORK = "work"
         const val DOCK_PRIVATE = "private"
+        // The panel put up empty for a swipe from a tab with no dock.
+        const val EMPTY_DOCK = "empty"
         const val TAB_BUBBLE_ALPHA = 0x3D
 
         fun withAlpha(color: Int, alpha: Int): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)

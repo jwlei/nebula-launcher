@@ -105,7 +105,16 @@ class DrawerDockRow(private val context: Context) {
         view.clipChildren = true
         peek.visibility = View.VISIBLE
         row.translationX = offset
-        peek.translationX = offset + side * view.width
+        peek.translationX = offset + side * width()
+    }
+
+    // Its width; before its first layout (just put up for a swipe) the
+    // sheet's less its margins, so the next tab's row starts beside it.
+    private fun width(): Int {
+        if (view.width > 0) return view.width
+        val parentWidth = (view.parent as? View)?.width ?: 0
+        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
+        return parentWidth - (lp?.leftMargin ?: 0) - (lp?.rightMargin ?: 0)
     }
 
     // In place again: the swipe landed or went back.
