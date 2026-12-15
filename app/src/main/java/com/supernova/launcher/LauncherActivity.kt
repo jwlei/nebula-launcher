@@ -131,6 +131,7 @@ import com.supernova.launcher.ui.PageTransformers
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockFrame
 import com.supernova.launcher.ui.DrawerController
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
@@ -141,6 +142,7 @@ import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
@@ -2751,7 +2753,7 @@ class LauncherActivity :
     private fun sharedRowPx(prefs: LauncherPrefs): SharedRow? {
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right -
             dp(SIDE_BY_SIDE_GAP_DP) * SIDE_BY_SIDE_GAPS
-        val padding = 2 * dockPadHPx(prefs)
+        val padding = 2 * dockFrame(prefs, edgeToEdge = false, behindNav = false).padSide
         val count = prefs.dockCount.coerceAtLeast(1)
         val slot = ((available - dp(SHARED_BAR_MIN_DP) - padding) / count)
             .coerceAtMost(dockSlotPx(prefs, tight = false))
@@ -2768,17 +2770,41 @@ class LauncherActivity :
     private fun stackedDockWidthPx(prefs: LauncherPrefs, cap: Int): Int {
         if (com.supernova.launcher.data.DeviceProfile.isWide(this)) return cap
         val available = resources.displayMetrics.widthPixels - systemInsets.left - systemInsets.right
-        val padding = 2 * dockPadHPx(prefs)
+        val padding = 2 * dockFrame(prefs, edgeToEdge = false, behindNav = false).padSide
         val roomy = prefs.dockCount * dockSlotPx(prefs, tight = false) + padding
         val tight = prefs.dockCount * dockSlotPx(prefs, tight = true) + padding
         return maxOf(minOf(cap, roomy), tight).coerceAtMost(available)
     }
 
-    // The dock's margin at each side. A dock without a background spans the
-    // width, so its slots stand on the grid's columns; a
-    // background floats 10dp in from the edges unless it runs edge to edge.
-    private fun dockSideMarginPx(prefs: LauncherPrefs, edgeToEdge: Boolean): Int =
-        if (edgeToEdge || prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(prefs.dockMargin)
+    // The dock's margins and padding (DockFrame): a dock without a
+    // background spans the width, so its slots stand on the grid's columns;
+    // a background stands its own margin in from the edges, unless it runs
+    // edge to edge, and its icons keep theirs.
+    private fun dockFrame(prefs: LauncherPrefs, edgeToEdge: Boolean, behindNav: Boolean): DockFrame.Frame {
+        val density = resources.displayMetrics.density
+        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        // A background gets room above and below the icons, so they don't
+        // touch its edges.
+        val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
+        val iconSide = if (bg) dp(DockFrame.iconSide(prefs)) else 0
+        return DockFrame.of(
+            DockFrame.Spec(
+                background = bg,
+                edgeToEdge = edgeToEdge,
+                behindNav = behindNav,
+                side = DockFrame.Room(iconSide + dockPadHPx(prefs), dp(DockFrame.bgSide(prefs))),
+                top = DockFrame.Room(
+                    com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingV, room, density),
+                    DockFrame.ownTop(prefs)?.let(::dp)
+                ),
+                bottom = DockFrame.Room(
+                    com.supernova.launcher.ui.DockPill
+                        .paddingPx(SurfaceSpacing.dockBottomPadding(prefs), room, density),
+                    DockFrame.ownBottom(prefs)?.let(::dp)
+                )
+            )
+        )
+    }
 
     // The dock's side padding: a value below 0 is none.
     private fun dockPadHPx(prefs: LauncherPrefs): Int =
@@ -2791,15 +2817,15 @@ class LauncherActivity :
         // A landscape dock's width follows its icon count and size, so the
         // last layout's width is stale the moment one of those changes.
         if (laidOut > 0 && !isLandscape) return laidOut
-        val sideMargins = 2 * (dockSideMarginPx(prefs, false) + dockPadHPx(prefs)) +
-            systemInsets.left + systemInsets.right
+        val frame = dockFrame(prefs, edgeToEdge = false, behindNav = false)
+        val sideMargins = 2 * (frame.margin + frame.padSide) + systemInsets.left + systemInsets.right
         val prefsBar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val barShown = SearchBarPlacement.fromName(prefsBar.placement).let {
             it != SearchBarPlacement.NONE && it != SearchBarPlacement.WIDGET && it != SearchBarPlacement.TOP
         }
         val shared = if (barShown && phoneSideBySide(prefs)) sharedRowPx(prefs) else null
         val content = if (shared != null) {
-            shared.dock - 2 * dockPadHPx(prefs)
+            shared.dock - 2 * frame.padSide
         } else {
             val window = landscapeChromeWidthPx().takeIf { it > 0 }
                 ?.let { stackedDockWidthPx(prefs, it) + systemInsets.left + systemInsets.right }
@@ -2909,7 +2935,7 @@ class LauncherActivity :
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             prefs.dockPaddingH, prefs.dockPaddingV,
-            prefs.dockBgBehindNav, prefs.dockBgPadding,
+            prefs.dockBgBehindNav, prefs.dockBgPadding, prefs.dockMargin,
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
@@ -2969,24 +2995,17 @@ class LauncherActivity :
         val dockBehindNav = !sideBySide && prefs.dockBgBehindNav &&
             prefs.dockBgStyle != DockBgStyle.NONE &&
             slot != BarSlot.BELOW_DOCK
-        // Un-inset background: the slab spans the full width and rests on the
-        // navigation bar rather than floating clear of it. Behind-nav is the
-        // stronger version of the same thing, so it wins.
-        val dockFullBleed = !sideBySide && !prefs.dockBgPadding && !dockBehindNav &&
+        // A background with no side margin: the slab spans the full width
+        // and rests on the navigation bar rather than floating clear of it.
+        // Behind-nav is the stronger version of the same thing, so it wins.
+        val dockFullBleed = !sideBySide && DockFrame.bgSide(prefs) == 0 && !dockBehindNav &&
             prefs.dockBgStyle != DockBgStyle.NONE &&
             slot != BarSlot.BELOW_DOCK
-        // A background gets room above and below the icons, so they don't
-        // touch its edges.
-        val bgPadV = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PADDING_V_DP)
-        val padH = dockPadHPx(prefs)
-        val padV = com.supernova.launcher.ui.DockPill
-            .paddingPx(prefs.dockPaddingV, bgPadV, resources.displayMetrics.density)
-        val padBottom = com.supernova.launcher.ui.DockPill.paddingPx(
-            com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), bgPadV,
-            resources.displayMetrics.density
-        )
-        val dockPadLeft = padH + if (dockBehindNav) systemInsets.left else 0
-        val dockPadRight = padH + if (dockBehindNav) systemInsets.right else 0
+        val frame = dockFrame(prefs, edgeToEdge = dockBehindNav || dockFullBleed, behindNav = dockBehindNav)
+        val padV = frame.padTop
+        val padBottom = frame.padBottom
+        val dockPadLeft = frame.padSide + if (dockBehindNav) systemInsets.left else 0
+        val dockPadRight = frame.padSide + if (dockBehindNav) systemInsets.right else 0
         // Behind the navigation bar the dock's bottom corners are the
         // screen's own, unless it is Nebula's pill (DockPill), which stays
         // round. Its top corners keep the Background radius, square at 0.
@@ -3037,14 +3056,14 @@ class LauncherActivity :
                 arrowHeight = arrow?.intrinsicHeight ?: 0,
                 indicatorOn = prefs.pageIndicatorStyle != IndicatorStyle.NONE,
                 pagePadding = pagePaddingVPx(prefs.desktopPaddingV, density, isLandscape),
-                sideBySide = sideBySide
+                sideBySide = sideBySide,
+                dockLift = frame.lift
             )
         )
         val dockParams = binding.dockBar.layoutParams as ViewGroup.MarginLayoutParams
         dockParams.bottomMargin = chrome.dockBottom
-        val dockSideMargin = dockSideMarginPx(prefs, dockBehindNav || dockFullBleed)
-        dockParams.leftMargin = if (dockBehindNav) 0 else dockSideMargin + systemInsets.left
-        dockParams.rightMargin = if (dockBehindNav) 0 else dockSideMargin + systemInsets.right
+        dockParams.leftMargin = if (dockBehindNav) 0 else frame.margin + systemInsets.left
+        dockParams.rightMargin = if (dockBehindNav) 0 else frame.margin + systemInsets.right
         // Landscape: the slots share the bar's width by weight, so a bar that
         // spans a window twice as wide leaves the same icons stranded a
         // half-screen apart. Cap the bar near its portrait width and centre

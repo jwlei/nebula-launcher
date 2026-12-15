@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.ui.DockFrame
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -477,7 +478,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
         }
         dockBar?.let { bar ->
-            padDock(bar, prefs)
+            placeDock(bar, prefs)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
@@ -924,16 +925,14 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && !prefs.dockBgPadding && !behindNav
+        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
         dockSquareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, behindNav || fullBleed)
-        val nav = navBarInset()
         // Nebula: in rows as the dock has them (DockRows).
         val bar = com.supernova.launcher.ui.DockGridLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             clipChildren = false
         }
-        padDock(bar, prefs)
         dockBar = bar
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
@@ -956,24 +955,42 @@ class SettingsPreviewView @JvmOverloads constructor(
             slotViews += column
             bar.addView(column, slotParams())
         }
-        val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
-        addDockContent(
-            bar, side = margin, bottom = dockBottom(
-                behindNav, fullBleed, nav, dp(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomMargin(prefs))
-            ),
-            inks = if (showsInks) inkPlate(prefs, resolved) else null
-        )
+        addDockContent(bar, side = 0, bottom = 0, inks = if (showsInks) inkPlate(prefs, resolved) else null)
+        placeDock(bar, prefs)
     }
 
-    private fun padDock(bar: View, prefs: LauncherPrefs) {
+    // The dock's margins and padding as the home screen works them out
+    // (LauncherActivity.dockFrame), on build and as a bar moves.
+    private fun placeDock(bar: View, prefs: LauncherPrefs) {
+        val spacing = com.supernova.launcher.ui.theme.SurfaceSpacing
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val behindNav = bg && prefs.dockBgBehindNav
+        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
         val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         val density = resources.displayMetrics.density
         fun pad(value: Int, own: Int) = com.supernova.launcher.ui.DockPill.paddingPx(value, own, density)
-        val side = pad(prefs.dockPaddingH, 0)
-        val bottom = pad(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), room)
-        val nav = if (bg && prefs.dockBgBehindNav) navBarInset() else 0
-        bar.setPadding(side, pad(prefs.dockPaddingV, room), side, bottom + nav)
+        val iconSide = if (bg) dp(DockFrame.iconSide(prefs)) else 0
+        val frame = DockFrame.of(
+            DockFrame.Spec(
+                background = bg,
+                edgeToEdge = behindNav || fullBleed,
+                behindNav = behindNav,
+                side = DockFrame.Room(iconSide + pad(prefs.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
+                top = DockFrame.Room(pad(prefs.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
+                bottom = DockFrame.Room(
+                    pad(spacing.dockBottomPadding(prefs), room), DockFrame.ownBottom(prefs)?.let { dp(it) }
+                )
+            )
+        )
+        val nav = navBarInset()
+        bar.setPadding(frame.padSide, frame.padTop, frame.padSide, frame.padBottom + if (behindNav) nav else 0)
+        val bottom = dockBottom(behindNav, fullBleed, nav, dp(spacing.dockBottomMargin(prefs)))
+        (bar.layoutParams as? MarginLayoutParams)?.let { params ->
+            params.leftMargin = frame.margin
+            params.rightMargin = frame.margin
+            params.bottomMargin = if (behindNav) bottom else (bottom + frame.lift).coerceAtLeast(0)
+            bar.layoutParams = params
+        }
     }
 
     // Nebula: a panel of the dock's own look that says Text and Accent, each

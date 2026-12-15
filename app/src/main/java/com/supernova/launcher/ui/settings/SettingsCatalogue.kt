@@ -814,14 +814,14 @@ object SettingsCatalogue {
                     get = { it.dockBgBehindNav },
                     set = { viewModel.set(Pref.dockBgBehindNav, it) }
                 ).hiddenWhen(dockBgHidden).blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SettingItem.Toggle(
-                    R.string.dock_bg_padding,
-                    get = { it.dockBgPadding },
-                    set = { viewModel.set(Pref.dockBgPadding, it) },
-                    // Behind-nav already forces the slab full-bleed, so the
-                    // inset choice only means something without it.
-                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, it.dockBgBehindNav) }
-                    .blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
+            ) + SpacingRows(context, viewModel).dockBackground().mapIndexed { index, row ->
+                // Behind the navigation bar the background runs to the
+                // screen's sides and bottom; its top still has room to give.
+                val underNav = index != 1 // all but the top padding
+                row.hiddenWhen {
+                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, underNav && it.dockBgBehindNav)
+                }.waitsOn(R.string.dock_enabled, dockOff).nested()
+            } + listOf(
                 // Last of the background's rows, after its shape, as on the
                 // other pages: the outline goes round whatever shape it has.
                 BorderSettings.toggle(viewModel, SurfaceId.DOCK)

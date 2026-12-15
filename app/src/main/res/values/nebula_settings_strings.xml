@@ -227,6 +227,10 @@
     <string name="dock_padding_bottom">Bottom padding</string>
     <string name="margin_side">Side margin</string>
     <string name="margin_bottom">Bottom margin</string>
+    <!-- The dock background's own room, apart from its icons': its gap to the screen's sides, and how far it reaches over and under the icons. -->
+    <string name="dock_bg_margin_side">Background side margin</string>
+    <string name="dock_bg_padding_top">Background top padding</string>
+    <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->

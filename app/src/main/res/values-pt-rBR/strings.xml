@@ -446,7 +446,6 @@
     <string name="corner_squircle">Squircle</string>
     <string name="corner_cut">Cortado</string>
     <string name="dock_bg_behind_nav">Estender atrás da barra de navegação</string>
-    <string name="dock_bg_padding">Afastar o fundo das bordas</string>
     <string name="folder_shadow">Sombra da janela</string>
     <string name="drawer_infinite_scroll">Rolagem infinita</string>
     <string name="drawer_page_effect">Efeito de transição das páginas</string>

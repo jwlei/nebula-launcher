@@ -43,7 +43,11 @@ internal object BottomChrome {
         val pagePadding: Int,
         // A phone in landscape: the bar and the dock share one row, side by
         // side, so the grid loses one row's height to them instead of two.
-        val sideBySide: Boolean = false
+        val sideBySide: Boolean = false,
+        // Nebula: how much lower the dock's bottom edge sits so its icons
+        // stay put when the background reaches further under them than the
+        // icons' padding does (DockFrame), in px; negative raises it.
+        val dockLift: Int = 0
     )
 
     class Result(
@@ -80,7 +84,7 @@ internal object BottomChrome {
             s.dockBehindNav -> 0
             s.dockFullBleed -> s.navInset
             else -> (s.dockMargin ?: dp(10)) + s.navInset
-        }
+        }.let { if (s.dockBehindNav) it else (it + s.dockLift).coerceAtLeast(0) }
         // Where the dock's top edge sits, and the one number everything
         // stacked on the dock is spaced from.
         val dockTop = dockBottom + s.dockHeight

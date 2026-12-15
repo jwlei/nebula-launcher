@@ -530,7 +530,6 @@
     <string name="corner_squircle">Squircle</string>
     <string name="corner_cut">Cut</string>
     <string name="dock_bg_behind_nav">Draw behind navigation bar</string>
-    <string name="dock_bg_padding">Inset background from edges</string>
     <string name="folder_shadow">Window shadow</string>
     <string name="drawer_infinite_scroll">Infinite scroll</string>
     <string name="drawer_page_effect">Page transition effect</string>

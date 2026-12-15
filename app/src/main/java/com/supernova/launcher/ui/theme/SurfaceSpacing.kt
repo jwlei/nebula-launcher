@@ -26,7 +26,12 @@ data class Spacing(
     val apps: IndexApps? = null,
     val alwaysHidden: Boolean? = null,
     // The dock's: the corners of its pill (DockPill), null for fully round.
-    val pillRadius: Int? = null
+    val pillRadius: Int? = null,
+    // The dock's background, apart from its icons (DockFrame): its gap to
+    // the screen's sides, and how far it reaches above and below them.
+    val bgMarginSide: Int? = null,
+    val bgPaddingTop: Int? = null,
+    val bgPaddingBottom: Int? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not

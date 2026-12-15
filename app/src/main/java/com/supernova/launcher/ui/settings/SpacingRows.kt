@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockFrame
 import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.Spacing
@@ -19,22 +20,43 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 // dock's background leaves no edge to keep clear of.
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
+    // The icons' room.
     fun dock(): List<SettingItem> = listOf(
         row(
             R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
-            { it.dockPaddingV }, SurfaceSpacing::withDockTopPadding
+            { it.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
         ),
         row(
             R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
-            SurfaceSpacing::dockBottomPadding, set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) }
+            SurfaceSpacing::dockBottomPadding, pinned(set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) })
         ),
+        // With no background the icons stand on the grid's columns.
         row(
-            R.string.margin_side, 0..DOCK_MARGIN_MAX, { it.dockMargin }, SurfaceSpacing::withDockSideMargin
-        ).waitsOnFloatingDock().waitsOn(R.string.dock_bg_style) { it.dockBgStyle == DockBgStyle.NONE },
+            R.string.margin_side, 0..DOCK_MARGIN_MAX, DockFrame::iconSide,
+            pinned(SurfaceSpacing::withDockSideMargin)
+        ).waitsOn(R.string.dock_bg_style) { it.dockBgStyle == DockBgStyle.NONE },
         row(
             R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
-            SurfaceSpacing::dockBottomMargin, set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) }
+            SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
         ).waitsOnFloatingDock()
+    )
+
+    // The background's own room, apart from the icons' (DockFrame): its gap
+    // to the screen's sides, 0 for edge to edge, and how far it reaches over
+    // and under the icons.
+    fun dockBackground(): List<SettingItem> = listOf(
+        row(
+            R.string.dock_bg_margin_side, 0..DOCK_MARGIN_MAX, DockFrame::bgSide,
+            pinned(set(SurfaceId.DOCK) { dp -> copy(bgMarginSide = dp) })
+        ),
+        row(
+            R.string.dock_bg_padding_top, 0..DockFrame.PADDING_MAX, DockFrame::bgTop,
+            pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingTop = dp) })
+        ),
+        row(
+            R.string.dock_bg_padding_bottom, 0..DockFrame.PADDING_MAX, DockFrame::bgBottom,
+            pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingBottom = dp) })
+        )
     )
 
     // The pill's corners, in place of the Background radius while it is on.
@@ -62,10 +84,17 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         SurfaceSpacing::barSide, set(SurfaceId.SEARCH_BAR) { dp -> copy(marginSide = dp) }
     )
 
-    // A background that runs to the screen's edges has no margin there.
+    // A background that runs to the screen's edges rests on the navigation
+    // bar, or runs under it, so nothing is under it to keep clear of.
     private fun SettingItem.waitsOnFloatingDock(): SettingItem =
-        waitsOn(R.string.dock_bg_padding) { it.dockBgStyle != DockBgStyle.NONE && !it.dockBgPadding }
-            .waitsOn(R.string.dock_bg_behind_nav) { it.dockBgStyle != DockBgStyle.NONE && it.dockBgBehindNav }
+        waitsOn(R.string.dock_bg_margin_side) {
+            it.dockBgStyle != DockBgStyle.NONE && DockFrame.bgSide(it) == 0
+        }.waitsOn(R.string.dock_bg_behind_nav) { it.dockBgStyle != DockBgStyle.NONE && it.dockBgBehindNav }
+
+    // Each dock bar first writes down what the background and icons show
+    // (DockFrame.pin), so moving one leaves the other where it is.
+    private fun pinned(with: (LauncherPrefs, Int) -> LauncherPrefs): (LauncherPrefs, Int) -> LauncherPrefs =
+        { prefs, dp -> with(DockFrame.pin(prefs), dp) }
 
     private fun set(surface: SurfaceId, change: Spacing.(Int) -> Spacing): (LauncherPrefs, Int) -> LauncherPrefs =
         { prefs, dp -> SurfaceSpacing.with(prefs, surface) { it.change(dp) } }
