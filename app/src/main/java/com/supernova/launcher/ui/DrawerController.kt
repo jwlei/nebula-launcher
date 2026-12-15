@@ -464,8 +464,20 @@ class DrawerController(
         }
         val peek = showTabPeek(next)
         peek.translationX = delta * container.width.toFloat()
+        cutPeekAtDock(peek, next)
         followDock(offset, next)
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
+    }
+
+    // The neighbour's list stops at a dock it slides in with, as the list
+    // does (clipListAtDock); the dock may have only now measured, so each
+    // frame. A tab with no dock of its own runs to the foot.
+    private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
+        val cut = if (docked) dockRow.reach else 0
+        peek.bottomCut = cut
+        peek.fadeBottom = context.dp(LIST_FADE_DP) + if (cut > 0) 0 else listInsetPx
     }
 
     private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
@@ -963,7 +975,11 @@ class DrawerController(
     // .cover): its rows fade out into the row above it. It keeps its
     // height, so a tab with no dock and one with a dock line up; only the
     // cut moves. Its bottom fade then has no navigation bar to take in.
+    // The navigation bar's room at the list's foot, as last laid out.
+    private var listInsetPx = 0
+
     private fun clipListAtDock(listInset: Int) {
+        listInsetPx = listInset
         val list = binding.drawerRecycler
         val cover = dockRow.cover
         list.bottomCut = cover

@@ -38,6 +38,9 @@ class DrawerDockRow(private val context: Context) {
         visibility = View.GONE
         clipChildren = false
         clipToPadding = false
+        // It holds the presses over it: one on its empty part, between or
+        // beside its cells, would reach the list under it.
+        isClickable = true
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP)
         addView(row, FrameLayout.LayoutParams(MATCH, WRAP))
         addView(peek, FrameLayout.LayoutParams(MATCH, WRAP))
@@ -70,6 +73,16 @@ class DrawerDockRow(private val context: Context) {
     // above the dock rather than passing under it. 0 with none.
     val cover: Int
         get() = space.let { if (it == 0) 0 else it + footInset }
+
+    // The same for the panel as it last measured, the tab's own dock or not:
+    // how far up a neighbouring tab's list, sliding in with a dock of its
+    // own, stops its rows.
+    val reach: Int
+        get() {
+            val dock = shownDock ?: return 0
+            val height = view.measuredHeight
+            return if (height == 0) 0 else height + 2 * context.dp(dock.marginVDp) + footInset
+        }
 
     // Told when space changes, so the list pads its end to match.
     var onSpaceChanged: (() -> Unit)? = null

@@ -10,6 +10,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import android.util.AttributeSet
+import android.view.MotionEvent
 import androidx.core.graphics.withClip
 import androidx.core.view.children
 import androidx.core.view.isEmpty
@@ -62,6 +63,13 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
                 invalidate()
             }
         }
+
+    // A press below the cut isn't the list's: its rows there are hidden,
+    // and what shows is whatever lies over it.
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN && bottomCut > 0 && ev.y >= height - bottomCut) return false
+        return super.dispatchTouchEvent(ev)
+    }
 
     // Opaque at 0, clear at 1 along y; DST_OUT takes that much of the rows
     // away, so 0 goes on the edge itself. One unit tall, stretched and placed
