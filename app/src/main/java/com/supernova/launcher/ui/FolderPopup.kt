@@ -120,13 +120,17 @@ class FolderPopup(private val context: Context) {
             binding.folderCard.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground),
                 FloatArray(4) { cornerRadiiDp[it] * density },
-                context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat()
+                context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat(),
+                com.supernova.launcher.ui.theme.SurfaceId.FOLDER
             )
         } else {
             surfaceColor?.let { color ->
                 // The card shares bg_drawer's constant state with the drawer
                 // sheet; mutate before recoloring so the sheet keeps its color.
-                (binding.folderCard.background?.mutate() as? GradientDrawable)?.setColor(color)
+                com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+                    binding.folderCard.background?.mutate() as? GradientDrawable,
+                    com.supernova.launcher.ui.theme.SurfaceId.FOLDER, color
+                )
             }
         }
         if (glass != null) {

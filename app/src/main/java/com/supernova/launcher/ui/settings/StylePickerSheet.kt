@@ -198,10 +198,7 @@ object StylePickerSheet {
                 context.dp(14).toFloat()
             ).apply {
                 // The resolve just above set which surfaces are the gradient.
-                if (SurfaceGradients.has(surfaceId) && this is android.graphics.drawable.GradientDrawable) {
-                    orientation = com.supernova.launcher.ui.theme.WallpaperGradient.ORIENTATION
-                    colors = com.supernova.launcher.ui.theme.WallpaperGradient.ends(context, resolved.surface)
-                }
+                SurfaceGradients.fill(this as? android.graphics.drawable.GradientDrawable, surfaceId, resolved.surface)
             }
             backdrop.decorate()
             binding.stripText.setTextColor(resolved.text)
@@ -293,7 +290,7 @@ object StylePickerSheet {
         panel.isSelected = { candidate ->
             val spec = activeSpec()
             if (candidate.gradient || spec.gradient) {
-                candidate.gradient && spec.gradient
+                candidate.gradient && spec.gradient && candidate.gradientIndex == spec.gradientIndex
             } else if (candidate.fixed != null) {
                 candidate.fixed.equals(spec.fixed, ignoreCase = true)
             } else {

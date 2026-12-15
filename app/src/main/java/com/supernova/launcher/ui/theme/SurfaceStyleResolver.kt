@@ -314,7 +314,7 @@ object Styles {
 
     // The wallpaper gradient stands as its first end where one colour is wanted.
     private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
-        spec.gradient -> WallpaperGradient.known(OPAQUE_BLACK)?.first()
+        spec.gradient -> WallpaperGradient.known(spec.gradientIndex, OPAQUE_BLACK)?.first()
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
         else -> null

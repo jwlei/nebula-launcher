@@ -3054,7 +3054,10 @@ class DrawerController(
         // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
         // style override exists.
         val resolved = Styles.resolve(context, prefs).of(surface)
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolved.surface)
+        // Nebula: or the wallpaper gradient picked for it.
+        com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+            binding.drawerSheet.background?.mutate() as? GradientDrawable, surface, resolved.surface
+        )
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
             binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )

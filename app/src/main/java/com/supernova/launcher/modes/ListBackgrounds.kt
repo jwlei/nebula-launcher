@@ -13,6 +13,7 @@ import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // What the A-Z list stands on: the apps' container, under their rows, and the
@@ -133,7 +134,7 @@ internal fun View.wearSurface(
     resolved: ResolvedSurface, surface: SurfaceId, radiusDp: Float, squareBottom: Boolean = false
 ) {
     background = GradientDrawable().apply {
-        setColor(resolved.surface)
+        SurfaceGradients.fill(this, surface, resolved.surface)
         val radius = dp(radiusDp)
         if (squareBottom) {
             cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)

@@ -32,6 +32,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -787,11 +788,11 @@ class SearchController(
         }
         if (windowMode) {
             ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, binding.root.dp(24f)
+                resolved.surface, null, binding.root.dp(24f), SurfaceId.DRAWER
             )
             ui.root.clipToOutline = true
         } else {
-            ui.root.setBackgroundColor(resolved.surface)
+            com.supernova.launcher.ui.theme.SurfaceShapes.fill(ui.root, resolved.surface, SurfaceId.DRAWER)
             ui.root.clipToOutline = false
         }
         ui.searchPill.background = windowBarBackground(prefs, bar)
@@ -833,7 +834,7 @@ class SearchController(
             if (config.wireframe) {
                 setStroke(binding.root.dp(2f).toInt(), (alpha shl 24) or (bar.text and 0xFFFFFF))
             } else {
-                setColor((alpha shl 24) or (bar.surface and 0xFFFFFF))
+                SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, (alpha shl 24) or (bar.surface and 0xFFFFFF))
             }
         }
     }

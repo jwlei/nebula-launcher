@@ -57,7 +57,7 @@ class LookSection(
         val holder = FrameLayout(activity)
         rows.addView(holder)
         picker = ColorPickerPanel(activity, holder, palette, this)
-        picker.isSelected = { it.gradient && !onContent && look.gradient }
+        picker.isSelected = { it.gradient && !onContent && look.gradient && it.gradientIndex == look.gradientIndex }
         setBlur = rows.addSlider(
             SliderSpec(R.string.widget_look_blur, 0..BlurPanelConfig.BLUR_MAX, 1) {
                 BackdropSettings.label(activity, BlurPanelConfig.strength(it))
@@ -116,7 +116,7 @@ class LookSection(
         when {
             spec.gradient -> {
                 val color = HexColor.format(withAlpha(alpha, targetColor()))
-                change(look.copy(gradient = true, color = color))
+                change(look.copy(gradient = true, gradientIndex = spec.gradientIndex, color = color))
             }
             rgb != null -> change(withTargetColor(withAlpha(alpha, rgb)))
         }

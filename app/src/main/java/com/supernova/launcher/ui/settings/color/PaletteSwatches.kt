@@ -48,7 +48,7 @@ internal class PaletteSwatches(
 
     var isSelected: (ColorSpec) -> Boolean = { false }
 
-    // Nebula: the wallpaper gradient offered, first of the wallpaper's
+    // Nebula: the wallpaper gradients offered, a row under the wallpaper's
     // colours (a surface's fill, not its text).
     var offersGradient = false
 
@@ -61,7 +61,8 @@ internal class PaletteSwatches(
 
     private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
         presets?.let { set -> Section(set.title, set.items.map(::preset)) },
-        Section(R.string.color_wallpaper, listOfNotNull(gradient()) + wallpaper.map(::fixed)),
+        Section(R.string.color_wallpaper, wallpaper.map(::fixed)),
+        Section(R.string.color_wallpaper_gradients, gradients()),
         Section(R.string.color_theme_palette, ROLES.flatMap { (role, label) -> tones(role, label) }),
         Section(R.string.style_fixed_colors, FIXED.map { fixed(HexColor.parse(it) ?: Color.BLACK) }),
         Section(R.string.color_recent, recent.map(::fixed))
@@ -84,13 +85,14 @@ internal class PaletteSwatches(
         return Swatch(color or OPAQUE, hex, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
     }
 
-    private fun gradient(): Swatch? {
-        if (!offersGradient) return null
-        val spec = ColorSpec(gradient = true)
-        val ends = WallpaperGradient.ends(context)
-        return Swatch(ends[0], context.getString(R.string.color_wallpaper_gradient), { isSelected(spec) }, {
-            onPick(spec, ends[0])
-        }, ends)
+    // Each of the wallpaper's gradients, picked by its place among them.
+    private fun gradients(): List<Swatch> {
+        if (!offersGradient) return emptyList()
+        return WallpaperGradient.all(context).mapIndexed { index, ends ->
+            val spec = ColorSpec(gradient = true, gradientIndex = index)
+            val name = context.getString(R.string.color_wallpaper_gradient, index + 1)
+            Swatch(ends[0], name, { isSelected(spec) }, { onPick(spec, ends[0]) }, ends)
+        }
     }
 
     private fun preset(item: Preset): Swatch =

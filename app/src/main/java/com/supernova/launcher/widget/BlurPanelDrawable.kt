@@ -18,7 +18,7 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
     private var config = BlurPanelConfig()
     private val inner = BackdropDrawable(SurfaceId.HOME, clearToo = true).also {
         it.host = view
-        it.gradient = { config.gradient }
+        it.gradient = { config.gradientIndex.takeIf { config.gradient } }
     }
 
     init {

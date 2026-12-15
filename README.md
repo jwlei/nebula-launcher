@@ -73,8 +73,8 @@ every preset, layout and icon pack.
 - **Widget style.** One screen for every widget, previewed on your
   wallpaper: color and blur behind it or on it, corners, padding, margin and
   scale.
-- **Improved color picker.** Any color and opacity, or a gradient of your
-  wallpaper's colors, previewed on what you're coloring.
+- **Improved color picker.** Any color and opacity, or one of the gradients
+  made from your wallpaper's colors, previewed on what you're coloring.
 - **More gestures.** Flashlight, screenshot, camera, media controls and volume.
 - **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
 

@@ -432,7 +432,9 @@ class SupernovaPopupMenu(
     // other styles' one slab has them.
     private fun pill(view: View) {
         view.background = GradientDrawable().apply {
-            setColor(surfaceColor)
+            com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+                this, com.supernova.launcher.ui.theme.SurfaceId.POPUP, surfaceColor
+            )
             cornerRadius = context.dp(24).toFloat()
         }
         blurBehind(view)

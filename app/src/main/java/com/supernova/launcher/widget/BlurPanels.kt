@@ -27,7 +27,9 @@ data class BlurPanelConfig(
     val paddingDp: Int = 0,
     val contentColor: String? = null,
     val contentBlur: Int = 0,
-    val gradient: Boolean = false
+    val gradient: Boolean = false,
+    // Which of the wallpaper gradients (WallpaperGradient.all).
+    val gradientIndex: Int = 0
 ) {
     companion object {
         const val DEFAULT_COLOR = "#1FFFFFFF"

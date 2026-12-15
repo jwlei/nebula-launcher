@@ -41,7 +41,7 @@ class BlurPanelSheet(
     private var config = BlurPanels.of(context, id)
     private val picker = ColorPickerPanel(context, binding.colorPanel, palette, this).apply {
         offersGradient = true
-        isSelected = { it.gradient && config.gradient }
+        isSelected = { it.gradient && config.gradient && it.gradientIndex == config.gradientIndex }
     }
     private val stage = StyleStage(context, binding)
     private val sample = stage.backdrop(BackdropDrawable(SurfaceId.HOME, clearToo = true))
@@ -99,7 +99,7 @@ class BlurPanelSheet(
         }
         val alpha = Color.alpha(HexColor.parse(config.color) ?: 0)
         when {
-            spec.gradient -> change(config.copy(gradient = true), live)
+            spec.gradient -> change(config.copy(gradient = true, gradientIndex = spec.gradientIndex), live)
             rgb != null -> change(
                 config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB)), gradient = false), live
             )

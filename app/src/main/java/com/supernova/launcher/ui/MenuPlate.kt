@@ -20,7 +20,8 @@ object MenuPlate {
         view.background = SurfaceShapes.background(
             if (onWallpaper) surface.surface else surface.surface or OPAQUE,
             null,
-            cornerPx
+            cornerPx,
+            SurfaceId.POPUP
         )
         view.clipToOutline = true
         if (onWallpaper) Backdrop.apply(view, SurfaceId.POPUP)

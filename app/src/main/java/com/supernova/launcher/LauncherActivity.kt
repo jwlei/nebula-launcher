@@ -3170,7 +3170,9 @@ class LauncherActivity :
         binding.dockBar.background = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
-                com.supernova.launcher.ui.theme.SurfaceShapes.background(resolvedDock.surface, dockRadii, dockRadius)
+                com.supernova.launcher.ui.theme.SurfaceShapes.background(
+                    resolvedDock.surface, dockRadii, dockRadius, com.supernova.launcher.ui.theme.SurfaceId.DOCK
+                )
         }
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK)

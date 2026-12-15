@@ -71,10 +71,10 @@ open class BackdropDrawable(
 
     private val blur: Int get() = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
 
-    // Nebula: whether the fill is the wallpaper gradient (WallpaperGradient):
-    // the surface's style says so (SurfaceGradients), unless the drawable's
-    // owner says (a Blur panel's own look).
-    var gradient: (() -> Boolean)? = null
+    // Nebula: which wallpaper gradient fills it (WallpaperGradient), by its
+    // place, or null for none: the surface's style says (SurfaceGradients),
+    // unless the drawable's owner does (a Blur panel's own look).
+    var gradient: (() -> Int?)? = null
 
     // The colour last set, which a gradient fill keeps for its alpha.
     private var fillArgb = 0
@@ -82,13 +82,15 @@ open class BackdropDrawable(
 
     override fun setColor(argb: Int) {
         fillArgb = argb
-        val wanted = gradient?.invoke() ?: SurfaceGradients.has(surface)
+        val own = gradient
         // The ends as the styles' resolve read them; else off the view.
         val view = host ?: callback as? View
-        val ends = if (wanted) {
-            WallpaperGradient.known(argb) ?: view?.let { WallpaperGradient.ends(it.context, argb) }
+        val ends = if (own == null) {
+            SurfaceGradients.ends(surface, argb)
         } else {
-            null
+            own()?.let { index ->
+                WallpaperGradient.known(index, argb) ?: view?.let { WallpaperGradient.ends(it.context, index, argb) }
+            }
         }
         if (ends != null) {
             orientation = WallpaperGradient.ORIENTATION
@@ -276,9 +278,15 @@ open class BackdropDrawable(
         fun from(plain: GradientDrawable, surface: SurfaceId) = BackdropDrawable(surface).apply {
             shape = plain.shape
             // A plain colour through setColor, which may make it the
-            // wallpaper gradient.
+            // wallpaper gradient; one already a gradient (SurfaceGradients.fill)
+            // by its first end, which carries its alpha.
             val solid = plain.color
-            if (solid != null && !solid.isStateful) setColor(solid.defaultColor) else color = solid
+            val ends = plain.colors
+            when {
+                solid != null && !solid.isStateful -> setColor(solid.defaultColor)
+                solid == null && ends != null && ends.isNotEmpty() -> setColor(ends[0])
+                else -> color = solid
+            }
             val radii = plain.cornerRadii
             if (radii != null) cornerRadii = radii else cornerRadius = plain.cornerRadius
             alpha = plain.alpha
