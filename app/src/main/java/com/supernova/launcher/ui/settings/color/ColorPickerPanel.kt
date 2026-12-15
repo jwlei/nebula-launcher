@@ -10,7 +10,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ColorSpec
-import com.supernova.launcher.ui.theme.GradientPick
+import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.WallpaperGradient
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
@@ -91,6 +91,13 @@ class ColorPickerPanel(
             swatches.gradientLight = value
         }
 
+    // And whether it is flipped, its switch's start.
+    var gradientFlip: Boolean
+        get() = swatches.gradientFlip
+        set(value) {
+            swatches.gradientFlip = value
+        }
+
     // Nebula: the wallpaper gradients among the swatches (a surface's fill).
     // Set before show, or the swatches are drawn again.
     var offersGradient: Boolean
@@ -111,8 +118,8 @@ class ColorPickerPanel(
     private val rgb: Int get() = Color.HSVToColor(hsv)
 
     init {
-        swatches.onGradientLight = { spec, live ->
-            val first = WallpaperGradient.ends(context, GradientPick(spec.gradientIndex, spec.gradientLight))[0]
+        swatches.onGradientChange = { spec, live ->
+            val first = WallpaperGradient.ends(context, requireNotNull(spec.gradientPick()))[0]
             if (live) listener.onColor(spec, live = true) else pick(first) { listener.onColor(spec, live = false) }
         }
         binding.colorSample.background = sample

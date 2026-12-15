@@ -42,6 +42,14 @@ class WallpaperGradientsTest {
     }
 
     @Test
+    fun aFlippedPickSwapsItsEnds() {
+        val pairs = WallpaperGradients.pairs(listOf(blue, orange))
+        val plain = WallpaperGradients.ends(pairs, GradientPick(0))
+        val flipped = WallpaperGradients.ends(pairs, GradientPick(0, flip = true))
+        assertTrue(flipped.contentEquals(plain.reversedArray()))
+    }
+
+    @Test
     fun aPlacePastTheEndIsTheFirst() {
         val pairs = WallpaperGradients.pairs(listOf(blue))
         val past = WallpaperGradients.ends(pairs, GradientPick(5))

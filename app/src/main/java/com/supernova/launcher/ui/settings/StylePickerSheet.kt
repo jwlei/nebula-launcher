@@ -222,6 +222,7 @@ object StylePickerSheet {
             panel.opacityShown = slot != Slot.SURFACE || hasOpacity
             panel.offersGradient = slot == Slot.SURFACE
             panel.gradientLight = activeSpec().gradientLight
+            panel.gradientFlip = activeSpec().gradientFlip
             val shownOpacity = when (slot) {
                 Slot.SURFACE -> opacity
                 Slot.TEXT -> SurfaceAlpha.percent(style.textAlpha)

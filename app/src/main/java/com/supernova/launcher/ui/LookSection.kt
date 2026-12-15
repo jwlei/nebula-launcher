@@ -90,6 +90,7 @@ class LookSection(
     private fun showTarget() {
         picker.offersGradient = !onContent
         picker.gradientLight = look.gradientLight
+        picker.gradientFlip = look.gradientFlip
         val color = targetColor()
         picker.show(color, (Color.alpha(color) * PERCENT / OPAQUE.toFloat()).roundToInt())
         setBlur(if (onContent) look.contentBlur else look.blur)
@@ -120,7 +121,7 @@ class LookSection(
                 change(
                     look.copy(
                         gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
-                        color = color
+                        gradientFlip = spec.gradientFlip, color = color
                     )
                 )
             }

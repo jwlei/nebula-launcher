@@ -65,9 +65,10 @@ object WallpaperGradient {
     private const val FALLBACK = 0xFF5B6B8C.toInt()
 }
 
-// Nebula: which wallpaper gradient, and how bright (its middle lightness in
-// percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX).
-data class GradientPick(val index: Int, val light: Int = WallpaperGradient.LIGHT_DEFAULT)
+// Nebula: which wallpaper gradient, how bright (its middle lightness in
+// percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX), and whether flipped:
+// its light end at the lower left, its dark one at the upper right.
+data class GradientPick(val index: Int, val light: Int = WallpaperGradient.LIGHT_DEFAULT, val flip: Boolean = false)
 
 // Nebula: the gradients made of a wallpaper's colours (main first), apart
 // from Android for the tests: each pair, then the main colour alone, dark to
@@ -84,7 +85,8 @@ object WallpaperGradients {
     fun ends(pairs: List<Pair<Int, Int>>, pick: GradientPick): IntArray {
         val (start, end) = pairs.getOrElse(pick.index) { pairs.first() }
         val middle = pick.light.coerceIn(WallpaperGradient.LIGHT_MIN, WallpaperGradient.LIGHT_MAX) / PERCENT
-        return intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
+        val ends = intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
+        return if (pick.flip) ends.reversedArray() else ends
     }
 
     fun from(colors: List<Int>): List<IntArray> = pairs(colors).indices.map { ends(pairs(colors), GradientPick(it)) }
@@ -181,4 +183,5 @@ object SurfaceGradients {
 }
 
 // Nebula: a colour's gradient, if it is one.
-fun ColorSpec.gradientPick(): GradientPick? = if (gradient) GradientPick(gradientIndex, gradientLight) else null
+fun ColorSpec.gradientPick(): GradientPick? =
+    if (gradient) GradientPick(gradientIndex, gradientLight, gradientFlip) else null

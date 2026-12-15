@@ -59,10 +59,15 @@ internal class PaletteSwatches(
         set(value) {
             gradientRow.light = value
         }
-    var onGradientLight: (spec: ColorSpec, live: Boolean) -> Unit
-        get() = gradientRow.onLight
+    var gradientFlip: Boolean
+        get() = gradientRow.flip
         set(value) {
-            gradientRow.onLight = value
+            gradientRow.flip = value
+        }
+    var onGradientChange: (spec: ColorSpec, live: Boolean) -> Unit
+        get() = gradientRow.onChange
+        set(value) {
+            gradientRow.onChange = value
         }
 
     private val wallpaper: List<Int> by lazy { wallpaperColors() }
@@ -121,7 +126,7 @@ internal class PaletteSwatches(
         }
         rows.forEach { addRow(it) }
         if (section.title == R.string.color_wallpaper_gradients) {
-            gradientRow.brightness(isSelected)?.let { row ->
+            gradientRow.controls(isSelected)?.let { row ->
                 val place = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
                 )
