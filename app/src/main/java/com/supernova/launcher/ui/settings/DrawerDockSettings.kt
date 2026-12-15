@@ -46,6 +46,8 @@ class DrawerDockSettings(
                 .hiddenWhen(noBackground).nested(),
             BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
                 .ownOnly(SurfaceId.DRAWER_DOCK).hiddenWhen(noBackground).nested(),
+            BorderSettings.sides(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
+                .ownOnly(SurfaceId.DRAWER_DOCK).hiddenWhen(noBackground).nested(),
             BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, noBackground, borderColor)
                 .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
             SettingItem.Header(R.string.group_layout),

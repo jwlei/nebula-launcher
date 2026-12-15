@@ -36,10 +36,15 @@ object SettingsContext {
     // carries over (as WidgetPickerSheet.readableContext): Material's own
     // wrapper (wrapContextIfPossible) goes back to the phone's.
     private fun rewritten(context: Context, look: PickerLook): Context? {
-        val own = ContextThemeWrapper(context, R.style.Theme_Supernova)
+        val own = Dressed(context)
         own.applyOverrideConfiguration(Configuration(context.resources.configuration))
         return own.takeIf { CustomAccent.override(it, colors(look) + CustomAccent.accentColors(context, look.accent)) }
     }
+
+    // A context in the settings pages' colours: a menu opened from a sheet
+    // in it is a settings menu (MenuPlate.inSettings), solid, with no popup
+    // gradient picked for the wallpaper.
+    class Dressed(base: Context) : ContextThemeWrapper(base, R.style.Theme_Supernova)
 
     // What the sheets' layouts and styles name.
     private fun colors(look: PickerLook): Map<Int, Int> = mapOf(
