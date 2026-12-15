@@ -174,8 +174,9 @@ There are two kinds. A **public release** is built from `main`, once `dev` is
 merged into it: this is what GitHub shows as latest, and what F-Droid and Play
 would carry. A **dev release** is a test build from `dev`, built with
 `-PnebulaDev=<n>`. There is only ever one on GitHub: the pre-release
-`nebula-dev`, which each new build replaces, its APK always `nebula-dev.apk`, so
-its link stays the same. The title has the version. n starts at 1 for each
+`nebula-dev`, which each new build replaces, so the release page's link stays
+the same. The title and the APK's name have the version
+(`nebula-0.3.5-dev.3.apk`), so a downloaded file says which build it is. n starts at 1 for each
 upstream version and only goes up, also after that version's public release; the
 tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it.
 
@@ -220,7 +221,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
 3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
    "Nebula <version>" as `nebula-<version>.apk`. A dev release replaces the
-   `nebula-dev` pre-release instead, with the APK as `nebula-dev.apk`; its own
+   `nebula-dev` pre-release instead, with the APK as `nebula-<version>-dev.<n>.apk`; its own
    tag stays local (so never `git push --tags`).
 
 Every Nebula APK must carry the same key, or it can't update the installed one.
