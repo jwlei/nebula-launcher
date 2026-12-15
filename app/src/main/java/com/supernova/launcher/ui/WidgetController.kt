@@ -22,7 +22,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -560,7 +559,8 @@ class WidgetController(
                 activity.getString(R.string.padding_dp_value, it)
             },
             item, widgetView,
-            SliderPreview(
+            cell = paddingCell(widgetView, originalInset),
+            values = SliderPreview(
                 initial = viewModel.widgetPaddingDp(item),
                 defaultValue = viewModel.state.value.prefs.widgetPadding,
                 preview = ::preview,
@@ -573,6 +573,12 @@ class WidgetController(
                 save = { viewModel.setWidgetPadding(item.id, it) }
             )
         )
+    }
+
+    // The cell a padded widget sits in: its view and its inset on each side.
+    private fun paddingCell(widgetView: View, insetPx: Int?): android.util.Size {
+        val inset = 2 * (insetPx ?: 0)
+        return android.util.Size(widgetView.width + inset, widgetView.height + inset)
     }
 
     // Nebula: the widget's zoom, previewed on it (each widget of a stack).
@@ -608,69 +614,32 @@ class WidgetController(
         val save: (Int?) -> Unit
     )
 
-    // A slider in a dialog beside the widget, which shows each value as the
-    // bar moves: Save keeps it, Default saves null (back to defaultValue),
-    // and Cancel, back or a tap outside put the widget back (restore).
-    private fun showPreviewSlider(spec: SliderSpec, item: LauncherItem, widgetView: View, values: SliderPreview) {
-        val preview = values.preview
-        val row = com.supernova.launcher.databinding.ItemSettingSliderBinding.inflate(activity.layoutInflater)
+    // A slider in the widget options screen; the widget, and so the screen's
+    // preview, shows each value as the bar moves: Save keeps it, Default
+    // saves null (back to defaultValue), and Back puts the widget back.
+    private fun showPreviewSlider(
+        spec: SliderSpec,
+        item: LauncherItem,
+        widgetView: View,
+        values: SliderPreview,
+        cell: android.util.Size = android.util.Size(widgetView.width, widgetView.height)
+    ) {
+        val screen = WidgetOptionsScreen(activity, activity.getString(spec.title), widgetView, cell)
+        val label = item.label.ifBlank { activity.getString(R.string.widget) }
         var value = values.initial
-        fun render() {
-            row.settingValue.text = spec.format(value)
-            row.settingSeek.progress = (value - spec.range.first) / spec.step
-            preview(value)
+        values.preview(value)
+        screen.rows.addSlider(spec, value, label) {
+            value = it
+            values.preview(it)
         }
-        row.settingTitle.text = item.label.ifBlank { activity.getString(R.string.widget) }
-        row.settingSeek.max = (spec.range.last - spec.range.first) / spec.step
-        row.settingSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                value = spec.range.first + progress * spec.step
-                render()
-            }
-
-            override fun onStartTrackingTouch(bar: android.widget.SeekBar) = Unit
-
-            override fun onStopTrackingTouch(bar: android.widget.SeekBar) = Unit
-        })
-        // Held, a stepper runs on until the value is at its limit.
-        fun nudge(delta: Int): Boolean {
-            val target = (value + delta * spec.step).coerceIn(spec.range)
-            if (target == value) return false
-            value = target
-            render()
-            return true
-        }
-        Steppers.hold(row.stepDown, { nudge(-1) })
-        Steppers.hold(row.stepUp, { nudge(1) })
-        render()
-        var committed = false
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(spec.title)
-            .setView(row.root)
-            .setPositiveButton(R.string.save) { _, _ ->
-                committed = true
-                values.save(value)
-            }
-            .setNeutralButton(R.string.option_default) { _, _ ->
-                committed = true
-                preview(values.defaultValue)
+        screen.show(
+            onSave = { values.save(value) },
+            onDefault = {
+                values.preview(values.defaultValue)
                 values.save(null)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { if (!committed) values.restore() }
-            .showTracked()
-            .window?.let { placeBeside(it, widgetView) }
-    }
-
-    // In the half of the screen the widget isn't in, over a light dim, so
-    // the preview stays in view.
-    fun placeBeside(window: android.view.Window, widgetView: View) {
-        val location = IntArray(2).also(widgetView::getLocationOnScreen)
-        val widgetCenterY = location[1] + widgetView.height / 2
-        val upperHalf = widgetCenterY < activity.resources.displayMetrics.heightPixels / 2
-        window.setGravity(if (upperHalf) Gravity.BOTTOM else Gravity.TOP)
-        window.setDimAmount(PREVIEW_DIALOG_DIM)
+            },
+            onCancel = values.restore
+        )
     }
 
     // Overlays a draggable resize frame on top of the widget's host view; the
@@ -1261,7 +1230,6 @@ class WidgetController(
         // Widget resize: each snap to a new cell edge eases there.
         private const val RESIZE_SNAP_MS = 120L
         // The dim behind the padding dialog, which previews on the home screen.
-        private const val PREVIEW_DIALOG_DIM = 0.15f
         private const val FALLBACK_PADDING_DP = 8
         // bg_widget_fallback's.
         private const val FALLBACK_CORNER_DP = 12

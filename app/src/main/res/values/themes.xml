@@ -29,6 +29,18 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
+    <!-- Nebula: a widget's settings (ui/WidgetOptionsScreen), full screen on
+         the page colour, the bars see-through over it. -->
+    <style name="Theme.Supernova.WidgetOptions">
+        <item name="android:windowBackground">@color/surface</item>
+        <item name="android:windowShowWallpaper">false</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <!-- The wallpaper crop screen: black behind the image while it loads,
          and no wallpaper drawn under a screen the image covers. -->
     <style name="Theme.Supernova.WallpaperCrop">

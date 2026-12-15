@@ -4303,7 +4303,7 @@ class LauncherActivity :
                 val shownId = shown.appWidgetId
                 if (shownId != null && shown.widgetProvider == com.supernova.launcher.widget.ClockWidgetProvider.component(this)) {
                     menu.addRow(getString(R.string.clock_style), R.drawable.ic_menu_edit) {
-                        com.supernova.launcher.ui.ClockStyleDialog(this, widgets).show(shownId, anchor)
+                        com.supernova.launcher.ui.ClockStyleDialog(this).show(shownId, anchor)
                     }
                 }
                 if (!locked) {

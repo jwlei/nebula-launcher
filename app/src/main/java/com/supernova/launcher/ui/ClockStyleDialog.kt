@@ -2,16 +2,15 @@ package com.supernova.launcher.ui
 
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.widget.ClockStyle
 import com.supernova.launcher.widget.ClockStyles
 import com.supernova.launcher.widget.ClockWidgetProvider
 
-// Nebula: a Clock widget's style, from its hold menu. Each change is stored
-// and the widget drawn again at once, so the widget is its own preview;
-// Cancel stores the style it had back.
-class ClockStyleDialog(private val activity: AppCompatActivity, private val widgets: WidgetController) {
+// Nebula: a Clock widget's style, from its hold menu, in the widget options
+// screen. Each change is stored and the widget drawn again at once, which
+// the screen's preview shows; Back stores the style it had back.
+class ClockStyleDialog(private val activity: AppCompatActivity) {
 
     fun show(widgetId: Int, widgetView: View) {
         val original = ClockStyles.of(activity, widgetId)
@@ -22,7 +21,8 @@ class ClockStyleDialog(private val activity: AppCompatActivity, private val widg
             ClockWidgetProvider.update(activity, widgetId)
         }
 
-        val rows = DialogRows(activity)
+        val screen = WidgetOptionsScreen(activity, activity.getString(R.string.clock_style), widgetView)
+        val rows = screen.rows
         rows.addChoice(
             R.string.clock_date,
             listOf(
@@ -58,19 +58,7 @@ class ClockStyleDialog(private val activity: AppCompatActivity, private val widg
         rows.addSwitch(R.string.clock_shadow, style.shadow) { apply(style.copy(shadow = it)) }
         rows.addSwitch(R.string.clock_alarm, style.showAlarm) { apply(style.copy(showAlarm = it)) }
 
-        var committed = false
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.clock_style)
-            .setView(rows.view)
-            .setPositiveButton(R.string.save) { _, _ -> committed = true }
-            .setNeutralButton(R.string.option_default) { _, _ ->
-                committed = true
-                apply(ClockStyle())
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { if (!committed) apply(original) }
-            .showTracked()
-            .window?.let { widgets.placeBeside(it, widgetView) }
+        screen.show(onSave = {}, onDefault = { apply(ClockStyle()) }, onCancel = { apply(original) })
     }
 
     private companion object {

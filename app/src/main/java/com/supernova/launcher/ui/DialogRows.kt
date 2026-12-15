@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -14,18 +13,16 @@ import com.supernova.launcher.databinding.ItemSettingSliderBinding
 // A stepped slider: its title, range, step and how a value reads.
 class SliderSpec(val title: Int, val range: IntRange, val step: Int, val format: (Int) -> String)
 
-// Nebula: the rows of a settings dialog that previews as it changes (Stack
-// settings, Clock style): chips for a choice, a switch, a stepped slider.
-// Each row calls back on every change; the dialog decides what Save keeps.
+// Nebula: the rows of a widget's settings (WidgetOptionsScreen): chips for a
+// choice, a switch, a stepped slider. Each row calls back on every change;
+// the screen decides what Save keeps.
 class DialogRows(private val activity: AppCompatActivity) {
 
-    private val column = LinearLayout(activity).apply {
+    // The rows, for the screen to put where they scroll.
+    val column = LinearLayout(activity).apply {
         orientation = LinearLayout.VERTICAL
-        setPadding(activity.dp(SIDE_DP))
+        setPadding(activity.dp(SIDE_DP), 0, activity.dp(SIDE_DP), activity.dp(SIDE_DP))
     }
-
-    // What goes in the dialog: the rows, scrolling when they don't fit.
-    val view: ScrollView = ScrollView(activity).apply { addView(column) }
 
     // A heading and one chip per choice, one of them always picked. Each
     // choice is its value and the label's string (label turns it to text).
@@ -63,7 +60,8 @@ class DialogRows(private val activity: AppCompatActivity) {
     }
 
     // A settings slider over its range, in steps, with its value and steppers.
-    fun addSlider(spec: SliderSpec, current: Int, onChange: (Int) -> Unit) {
+    // label: the row's title in place of the spec's.
+    fun addSlider(spec: SliderSpec, current: Int, label: CharSequence? = null, onChange: (Int) -> Unit) {
         val range = spec.range
         val step = spec.step
         val row = ItemSettingSliderBinding.inflate(activity.layoutInflater, column, false)
@@ -72,7 +70,7 @@ class DialogRows(private val activity: AppCompatActivity) {
             row.settingValue.text = spec.format(value)
             row.settingSeek.progress = (value - range.first) / step
         }
-        row.settingTitle.setText(spec.title)
+        row.settingTitle.text = label ?: activity.getString(spec.title)
         row.settingSeek.max = (range.last - range.first) / step
         row.settingSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {

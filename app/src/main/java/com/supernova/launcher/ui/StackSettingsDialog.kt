@@ -1,15 +1,15 @@
 package com.supernova.launcher.ui
 
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.StackStyle
 import com.supernova.launcher.data.WidgetStacks
 
-// Nebula: a Widget stack's look and layout, from its hold menu. Each change
-// shows on the stack at once; Save keeps it, Default saves the defaults, and
-// Cancel puts the stack back as it was.
+// Nebula: a Widget stack's look and layout, from its hold menu, in the widget
+// options screen. Each change shows on the stack at once, and so in the
+// screen's preview; Save keeps it, Default saves the defaults, and Back puts
+// the stack back as it was.
 class StackSettingsDialog(
     private val activity: AppCompatActivity,
     private val viewModel: LauncherViewModel,
@@ -23,30 +23,20 @@ class StackSettingsDialog(
         style = original
         fun preview() = widgets.styleStack(stack, style)
 
-        val column = rows { preview() }
-
-        var committed = false
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.stack_settings)
-            .setView(column.view)
-            .setPositiveButton(R.string.save) { _, _ ->
-                committed = true
-                viewModel.setStackStyle(item.id, style)
-            }
-            .setNeutralButton(R.string.option_default) { _, _ ->
-                committed = true
+        val screen = WidgetOptionsScreen(activity, activity.getString(R.string.stack_settings), stack)
+        rows(screen.rows) { preview() }
+        screen.show(
+            onSave = { viewModel.setStackStyle(item.id, style) },
+            onDefault = {
                 widgets.styleStack(stack, StackStyle())
                 viewModel.setStackStyle(item.id, StackStyle())
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { if (!committed) widgets.styleStack(stack, original) }
-            .showTracked()
-            .window?.let { widgets.placeBeside(it, stack) }
+            },
+            onCancel = { widgets.styleStack(stack, original) }
+        )
     }
 
     // One row per setting, each previewing its change on the stack.
-    private fun rows(preview: () -> Unit): DialogRows {
-        val column = DialogRows(activity)
+    private fun rows(column: DialogRows, preview: () -> Unit) {
         column.addChoice(
             R.string.stack_swipe,
             listOf(false to R.string.stack_swipe_sideways, true to R.string.stack_swipe_up_down),
@@ -84,7 +74,6 @@ class StackSettingsDialog(
             },
             style.paddingDp
         ) { style = style.copy(paddingDp = it); preview() }
-        return column
     }
 
     private companion object {
