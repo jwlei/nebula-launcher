@@ -101,7 +101,13 @@ class GroupEditPage(
         binding.groupApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupSelectApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupDelete.setOnClickListener { named()?.let(actions.delete) }
-        binding.groupResetOrder.setOnClickListener { named()?.let { viewModel.resetDrawerOrder(it.id) } }
+        binding.groupResetOrder.setOnClickListener {
+            val group = named() ?: return@setOnClickListener
+            com.supernova.launcher.ui.ResetOrderConfirm.show(binding.root.context) {
+                viewModel.resetDrawerOrder(group.id)
+                binding.groupResetOrder.isVisible = false
+            }
+        }
         wireToggle(binding.groupKeep, R.string.group_keep_in_main, R.string.group_keep_in_main_summary) { on ->
             named()?.let { viewModel.setGroupKeepInMain(it, on) }
         }

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.TextView
 import com.supernova.launcher.R
@@ -14,9 +15,13 @@ import com.supernova.launcher.databinding.SheetAppEditBinding
 class GestureRows(
     private val binding: SheetAppEditBinding,
     labelOf: (IconGesture) -> String?,
-    private val onEdit: (IconGesture, onPicked: (String?) -> Unit) -> Unit
+    private val onEdit: (IconGesture, onPicked: (label: String?, target: String?) -> Unit) -> Unit,
+    targetOf: (IconGesture) -> String? = { null },
+    // The icon of an app a gesture opens, shown before its name.
+    private val iconOf: (String?) -> Drawable? = { null }
 ) {
     private val labels = IconGesture.entries.associateWithTo(mutableMapOf(), labelOf)
+    private val targets = IconGesture.entries.associateWithTo(mutableMapOf(), targetOf)
 
     // What a row shows in place of its label (a swipe-to-open folder's swipe
     // up), and whether it can be picked then; checked on every render.
@@ -28,8 +33,9 @@ class GestureRows(
             val (row, _) = rowOf(gesture)
             row.visibility = shown
             row.setOnClickListener {
-                onEdit(gesture) { picked ->
+                onEdit(gesture) { picked, target ->
                     labels[gesture] = picked
+                    targets[gesture] = target
                     render()
                 }
             }
@@ -43,6 +49,11 @@ class GestureRows(
             val (row, value) = rowOf(gesture)
             val shown = override(gesture)
             value.text = shown ?: labels[gesture] ?: none
+            val icon = iconOf(targets[gesture].takeIf { shown == null })
+            val size = TargetIcon.sizeFor(value.textSize)
+            icon?.setBounds(0, 0, size, size)
+            val end = value.compoundDrawablesRelative[2]
+            value.setCompoundDrawablesRelative(icon, null, end, null)
             row.isEnabled = shown == null
             row.alpha = if (shown == null) 1f else DISABLED_ALPHA
         }

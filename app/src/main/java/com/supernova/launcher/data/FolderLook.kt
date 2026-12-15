@@ -12,7 +12,10 @@ data class FolderLook(
     // STATIC only: the edge the card keeps as it holds more rows.
     val grow: FolderGrow = FolderGrow.BOTTOM,
     // The card's panel; off, the icons and name lie on what is under them.
-    val background: Boolean? = null
+    val background: Boolean? = null,
+    // Its own colours, opacity (alpha) and blur, over the Folder style;
+    // null follows it (FolderOwnStyle).
+    val style: com.supernova.launcher.ui.theme.SurfaceStyle? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 

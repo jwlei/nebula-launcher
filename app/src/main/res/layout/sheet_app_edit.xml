@@ -6,12 +6,16 @@
      style and shape answer in place - a segmented switch and a row of
      shapes - rather than in menus; the rest read like settings rows. The
      rows scroll between the pinned preview and a pinned button row, so Save
-     is in reach however many rows the item has. -->
+     is in reach however many rows the item has. One sheet serves apps,
+     shortcuts and folders, each showing only its own rows, so most of its
+     views are gone at any time (TooManyViews). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_page"
+    tools:ignore="TooManyViews"
     android:orientation="vertical"
     android:paddingBottom="@dimen/space_md">
 
@@ -106,12 +110,17 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_md"
         android:layout_weight="1">
 
+        <!-- The rows in one card, as a Settings page holds its rows. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginHorizontal="@dimen/space_md"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_sm">
 
             <!-- The app's own name shows in the empty field, and is what an
                  empty name saves as. -->
@@ -187,7 +196,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/icon_variant"
-                    android:textColor="@color/textPrimary"
+                    android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
@@ -253,6 +263,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/icon_shape"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -305,6 +316,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/reshape"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -348,6 +360,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/swipe_to_open_folder"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -408,6 +421,22 @@
 
                 <TextView
                     android:id="@+id/folderBackgroundValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <!-- Nebula: this folder's own colors, opacity and blur, in a
+                 color sheet of its own (FolderOwnStyle). -->
+            <LinearLayout
+                android:id="@+id/folderColorsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_colors" />
+
+                <TextView
+                    android:id="@+id/folderColorsValue"
                     style="@style/SheetRowValue" />
             </LinearLayout>
 

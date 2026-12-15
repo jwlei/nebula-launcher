@@ -36,7 +36,8 @@ class DrawerDockRows(
         val extras = DrawerExtras.of(viewModel.state.value.prefs)
         val keys = extras.dock.entriesFor(tab)
         val at = keys.indexOf(key)
-        if (at < 0) return
+        // A locked drawer (Settings' Lock app drawer) keeps its dock as it is.
+        if (at < 0 || extras.locked) return
         fun move(to: Int) =
             viewModel.set(Pref.drawerExtras, extras.copy(dock = extras.dock.withMoved(tab, key, to)).encode())
         if (at > 0) {

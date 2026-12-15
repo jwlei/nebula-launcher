@@ -25,6 +25,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceAlpha
 import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceShapes
+import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ToneRamp
@@ -39,6 +40,18 @@ import kotlin.math.roundToInt
 // Every change persists through prefs.styleConfig immediately; the strip at
 // the top re-resolves from a prefs copy so it always shows the real result.
 object StylePickerSheet {
+
+    // Nebula: a style kept outside the config, edited here as the surface's
+    // own would be: one folder's (FolderLook.style). opened: what it has, null
+    // for none yet, which starts from the surface as drawn; save: the whole
+    // style, on each change.
+    class OwnStyle(val title: CharSequence, val opened: SurfaceStyle?, val save: (SurfaceStyle) -> Unit) : Edited
+
+    // Nebula: what the sheet edits besides a surface's own style (null): a
+    // kind's general style, or one kept outside the config (OwnStyle).
+    sealed interface Edited
+
+    class General(val group: SurfaceGroup) : Edited
 
     private enum class Slot { SURFACE, TEXT, ACCENT }
 
@@ -60,8 +73,10 @@ object StylePickerSheet {
         viewModel: LauncherViewModel,
         surface: SurfaceId,
         onDismiss: () -> Unit = {},
-        group: SurfaceGroup? = null
+        edited: Edited? = null
     ) {
+        val group = (edited as? General)?.group
+        val own = edited as? OwnStyle
         val surfaceId = group?.sample ?: surface
         val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
         val dialog = com.supernova.launcher.ui.Sheets.open(context)
@@ -71,7 +86,8 @@ object StylePickerSheet {
         // general style keeps its blur with the rest of it (onBlur, below),
         // as a surface without a blur pref does.
         var onBlur: (Int) -> Unit = {}
-        val openedBlur = group?.let { BackdropStrength.of(prefs, it) }
+        val openedBlur = own?.let { it.opened?.blur ?: BackdropStrength.of(prefs, surfaceId) }
+            ?: group?.let { BackdropStrength.of(prefs, it) }
             ?: BackdropStrength.of(prefs, surfaceId).takeIf { surfaceId.blurInStyle }
         val styleBlur = openedBlur?.let { StyleSheetBackdrop.StyleBlur(it) { b -> onBlur(b) } }
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, general = group != null)
@@ -86,7 +102,8 @@ object StylePickerSheet {
         var config = StyleConfig.decode(prefs.styleConfig)
         // Nebula: the colours are the mode's the sheet is open in (ModeColors).
         val night = ThemedColors.isNight(context)
-        val openedWhole = group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
+        val openedWhole = own?.let { it.opened ?: ownStart(context, prefs, config, surfaceId) }
+            ?: group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
         var style = openedWhole.inMode(night)
         var slot = Slot.SURFACE
 
@@ -94,11 +111,12 @@ object StylePickerSheet {
         // With Material You on, the colours picked go over it.
         fun stored(into: StyleConfig): StyleConfig {
             val whole = openedWhole.editedIn(night, style)
+            if (own != null) return MaterialOverrides.withEdited(into.withOwn(surfaceId, true), surfaceId, whole)
             return group?.let { into.withGeneral(it, whole) } ?: MaterialOverrides.withEdited(into, surfaceId, whole)
         }
 
         // A general style keeps its opacity in the style, as most surfaces do.
-        val ownPref = group == null && SurfaceOpacity.handles(surfaceId)
+        val ownPref = group == null && own == null && SurfaceOpacity.handles(surfaceId)
 
         // The surface's opacity, in percent, wherever it is kept
         // (SurfaceOpacity). A glass bar draws its own, so it has none here.
@@ -106,6 +124,8 @@ object StylePickerSheet {
         val hasOpacity = group != null || surfaceId in SurfaceOpacity.SURFACES && !glass
         var opacity = when {
             !hasOpacity -> FULL_OPACITY
+            own != null -> style.alpha?.let { (it * FULL_OPACITY).roundToInt() }
+                ?: SurfaceOpacity.percent(context, prefs, surfaceId)
             group != null -> style.alpha?.let { (it * FULL_OPACITY).toInt() }
                 ?: SurfaceOpacity.percent(
                     context, prefs.copy(styleConfig = config.withOwn(surfaceId, false).encode()), surfaceId
@@ -115,7 +135,7 @@ object StylePickerSheet {
 
         binding.styleTitle.text = context.getString(
             R.string.style_title_in_mode,
-            context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),
+            own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),
             context.getString(if (night) R.string.theme_dark else R.string.theme_light)
         )
 
@@ -134,7 +154,8 @@ object StylePickerSheet {
 
         fun persist() {
             config = stored(config)
-            viewModel.set(Pref.styleConfig, config.encode())
+            val whole = openedWhole.editedIn(night, style)
+            if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
         }
         // Off is kept as 0: it turns the surfaces' own blur off too.
         onBlur = { blur ->
@@ -416,7 +437,8 @@ object StylePickerSheet {
         val copies = StyleCopy.offeredFor(surfaceId) && !(group != null && config.material)
         copyFrom.visibility = if (copies) android.view.View.VISIBLE else android.view.View.GONE
         copyFrom.setOnClickListener {
-            StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group).show { look ->
+            val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
+            sheet.show { look ->
                 binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity && !ownPref }
@@ -469,6 +491,18 @@ object StylePickerSheet {
         showPanel()
         dialog.show()
     }
+
+    // A folder's own style as it starts: the Folder style as drawn, with its
+    // opacity and blur, so nothing moves until something is picked.
+    private fun ownStart(
+        context: Context,
+        prefs: com.supernova.launcher.data.LauncherPrefs,
+        config: StyleConfig,
+        surface: SurfaceId
+    ): SurfaceStyle = MaterialOverrides.worn(config, surface).copy(
+        alpha = SurfaceOpacity.percent(context, prefs, surface) / FULL_OPACITY.toFloat(),
+        blur = BackdropStrength.of(prefs, surface)
+    )
 
     // A stepper pair read out as the bar it belongs to.
     internal fun nameSteppers(

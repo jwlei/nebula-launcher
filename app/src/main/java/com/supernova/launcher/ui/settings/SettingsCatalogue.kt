@@ -263,7 +263,7 @@ object SettingsCatalogue {
                 // Nebula: the style's on the home screen, as the Gestures page's other rows.
                 val binding = GestureDefaults.decode(HomeScreens.onHome(prefs).gestureBindings)[gesture]
                     ?: GestureBinding(GestureAction.NONE)
-                bindingLabel(context, binding)
+                bindingLabel(context, binding, viewModel)
             },
             onClick = { actions.editGesture(gesture) }
         ).apply {
@@ -2388,7 +2388,7 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.home_button_action,
                     subtitle = {
-                        bindingLabel(context, homeButton(it))
+                        bindingLabel(context, homeButton(it), viewModel)
                     },
                     onClick = { actions.editHomeButton() }
                 )
@@ -2872,5 +2872,15 @@ internal object SearchBarPrefs {
 }
 
 // The app, shortcut or page a binding opens, else its action.
-internal fun bindingLabel(context: Context, binding: GestureBinding): CharSequence =
-    binding.label ?: context.getString(EnumLabels.of(binding.action))
+// Nebula: with [viewModel], an app or shortcut's icon goes before its name.
+internal fun bindingLabel(
+    context: Context,
+    binding: GestureBinding,
+    viewModel: com.supernova.launcher.ui.LauncherViewModel? = null
+): CharSequence {
+    val label = binding.label ?: context.getString(EnumLabels.of(binding.action))
+    val opensApp = binding.action == GestureAction.LAUNCH_APP || binding.action == GestureAction.LAUNCH_SHORTCUT
+    val icon = viewModel?.takeIf { opensApp }?.let { com.supernova.launcher.ui.TargetIcon.of(it, binding.payload) }
+    val size = com.supernova.launcher.ui.TargetIcon.sizeFor(context.resources.getDimension(R.dimen.text_secondary))
+    return com.supernova.launcher.ui.TargetIcon.prefixed(icon, label, size)
+}

@@ -12,7 +12,10 @@ data class DrawerExtras(
     // DrawerGroup's stored form has no room for more.
     val folderLooks: Map<String, FolderLook> = emptyMap(),
     // A tab's own order (DrawerOrders), by the tab's key; none sorts.
-    val orders: Map<String, List<String>> = emptyMap()
+    val orders: Map<String, List<String>> = emptyMap(),
+    // Locked from Settings' top: nothing in the drawer or its dock is moved
+    // by a drag (DrawerController.canReorder).
+    val locked: Boolean = false
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
@@ -85,12 +88,20 @@ data class DrawerDock(
 
     fun isFull(tab: String?, columns: Int): Boolean = used(tab) >= columns
 
-    // Added at the end; already there, as it was.
-    fun withAdded(tab: String?, key: String): DrawerDock =
-        if (holds(tab, key)) this else with(tab, entriesFor(tab) + key)
+    // In the first empty cell, else at the end; already there, as it was.
+    fun withAdded(tab: String?, key: String): DrawerDock {
+        if (holds(tab, key)) return this
+        val keys = entriesFor(tab)
+        val gap = keys.indexOfFirst(::isGap)
+        return with(tab, if (gap < 0) keys + key else keys.toMutableList().apply { set(gap, key) })
+    }
 
-    fun withRemoved(tab: String?, key: String): DrawerDock =
-        with(tab, entriesFor(tab) - key).let { it.copy(names = it.names - key, spans = it.spans - key) }
+    // Its cell is left empty, so the rest stay where they are ("x x o x");
+    // an empty cell at the end goes.
+    fun withRemoved(tab: String?, key: String): DrawerDock {
+        val keys = entriesFor(tab).map { if (it == key) gapKey(0) else it }
+        return with(tab, gapsNumbered(keys)).let { it.copy(names = it.names - key, spans = it.spans - key) }
+    }
 
     // Every scope's: an app uninstalled or a folder deleted.
     fun withoutEverywhere(key: String): DrawerDock =
@@ -111,6 +122,7 @@ data class DrawerDock(
         private const val FOLDER = "folder:"
         private const val SHORTCUT = "shortcut:"
         private const val WIDGET = "widget:"
+        private const val GAP = "gap:"
         private const val SHORTCUT_PARTS = 3
 
         fun shortcutKey(userSerial: Long, packageName: String, shortcutId: String) =
@@ -127,6 +139,13 @@ data class DrawerDock(
 
         fun widgetKey(appWidgetId: Int) = "$WIDGET$appWidgetId"
 
+        // An empty cell, at column n: one key each, so the list's own
+        // lookups and removals still find one entry.
+        fun gapKey(column: Int) = "$GAP$column"
+
+        fun isGap(key: String): Boolean = key.startsWith(GAP)
+
+
         fun widgetOf(key: String): Int? = key.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.toIntOrNull()
 
         fun appKey(userSerial: Long, packageName: String, className: String) =
@@ -139,5 +158,13 @@ data class DrawerDock(
 
         // The app's "serial/package/class", null for a folder.
         fun appOf(key: String): String? = key.takeIf { it.startsWith(APP) }?.removePrefix(APP)
+    }
+}
+
+// Each gap numbered by its column, the empty ones at the end dropped.
+private fun gapsNumbered(keys: List<String>): List<String> {
+    var column = 0
+    return keys.dropLastWhile(DrawerDock::isGap).map { key ->
+        (if (DrawerDock.isGap(key)) DrawerDock.gapKey(column) else key).also { column++ }
     }
 }

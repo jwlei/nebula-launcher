@@ -51,8 +51,14 @@ object StyleCopy {
     // What there is to copy for a surface, or a kind, the one being edited
     // left out. Those drawn alike are one, with all their names: a surface
     // that follows the theme looks as the theme does.
-    fun offers(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): List<Offer> =
-        SOURCES.filterNot { it.group == group && (group != null || it.surface == surface) }
+    fun offers(
+        context: Context,
+        prefs: LauncherPrefs,
+        surface: SurfaceId,
+        group: SurfaceGroup?,
+        keepSelf: Boolean = false
+    ): List<Offer> =
+        SOURCES.filterNot { !keepSelf && it.group == group && (group != null || it.surface == surface) }
             .map { Offer(listOf(name(context, it)), look(context, prefs, it)) }
             .let(::merged)
 

@@ -52,7 +52,9 @@ object AppEditSheet {
         // label (null = cleared) so the row can refresh without racing the
         // async model write.
         swipeLabels: ((com.supernova.launcher.data.IconGesture) -> String?)? = null,
-        onEditSwipe: ((com.supernova.launcher.data.IconGesture, onPicked: (String?) -> Unit) -> Unit)? = null,
+        onEditSwipe: ((com.supernova.launcher.data.IconGesture, onPicked: (String?, String?) -> Unit) -> Unit)? = null,
+        // What each gesture opens, for the icon of an app beside its name.
+        swipeTargets: (com.supernova.launcher.data.IconGesture) -> String? = { null },
         shortcut: ShortcutEdit? = null,
         // Opened from the drawer: the sheet also lists the drawer tabs and
         // folders to put the app in.
@@ -90,7 +92,9 @@ object AppEditSheet {
         draft.bind()
         bindIconRow(scope, viewModel, draft, pickPhoto, app)
 
-        if (swipeLabels != null && onEditSwipe != null) GestureRows(binding, swipeLabels, onEditSwipe).show(true)
+        if (swipeLabels != null && onEditSwipe != null) {
+            GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }.show(true)
+        }
 
         if (shortcut != null) {
             binding.resetButton.setOnClickListener { draft.reset(AppOverride()) }

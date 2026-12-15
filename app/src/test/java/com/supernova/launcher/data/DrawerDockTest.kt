@@ -90,4 +90,42 @@ class DrawerDockTest {
         assertEquals(listOf(other, app, folder), dock.withMoved(null, other, 0).entriesFor(null))
         assertEquals(listOf(folder, other, app), dock.withMoved(null, app, 9).entriesFor(null))
     }
+
+    private val b = DrawerDock.appKey(0, "com.b", "com.b.Main")
+    private val c = DrawerDock.appKey(0, "com.c", "com.c.Main")
+
+    @Test
+    fun `placed past the others, the cells between stay empty`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c)
+        val placed = dock.withPlaced(null, c, 3, 4)
+        assertEquals(listOf(app, b, null, c), placed.cells(null, 4))
+        assertEquals(listOf(app, b, DrawerDock.gapKey(2), c), placed.entriesFor(null))
+    }
+
+    @Test
+    fun `moved onto one its size, the two trade places`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withPlaced(null, c, 3, 4)
+        assertEquals(listOf(app, c, null, b), dock.withPlaced(null, c, 1, 4).cells(null, 4))
+        assertEquals(listOf(b, app, null, c), dock.withPlaced(null, app, 1, 4).cells(null, 4))
+    }
+
+    @Test
+    fun `put in from outside on another, that one moves right into the empty cell`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withPlaced(null, c, 3, 4)
+        assertEquals(listOf(app, folder, b, c), dock.withPlaced(null, folder, 1, 4).cells(null, 4))
+    }
+
+    @Test
+    fun `with no room to move into, it stays as it was`() {
+        val full = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c)
+        assertEquals(full, full.withPlaced(null, folder, 0, 3))
+    }
+
+    @Test
+    fun `removed, its cell stays empty, and a new one fills it`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withRemoved(null, b)
+        assertEquals(listOf(app, null, c), dock.cells(null, 3))
+        assertEquals(listOf(app, folder, c), dock.withAdded(null, folder).cells(null, 3))
+        assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
+    }
 }

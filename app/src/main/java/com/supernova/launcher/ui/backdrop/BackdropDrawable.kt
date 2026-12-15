@@ -80,7 +80,7 @@ open class BackdropDrawable(
 
     // The colour last set, which a gradient fill keeps for its alpha.
     private var fillArgb = 0
-    private val fill: Int get() = color?.defaultColor ?: fillArgb
+    protected val fill: Int get() = color?.defaultColor ?: fillArgb
 
     override fun setColor(argb: Int) {
         fillArgb = argb

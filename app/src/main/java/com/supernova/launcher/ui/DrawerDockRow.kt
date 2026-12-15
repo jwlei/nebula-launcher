@@ -31,6 +31,9 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 class DrawerDockRow(private val context: Context) {
     private val row = FrequentAppsRowView(context)
 
+    // Its cells' row, for a drag to find a column under the finger.
+    val cellsRow: View get() = row
+
     // The next tab's, beside it while a swipe moves it.
     private val peek = FrequentAppsRowView(context).apply { visibility = View.GONE }
 

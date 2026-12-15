@@ -13,6 +13,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.gestureLabel
+import com.supernova.launcher.data.gestureTarget
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,10 +39,20 @@ object FolderEditSheet {
         preview: FolderEditPreview,
         folder: LauncherItem
     ) = FolderLookRows(
-        binding, viewModel.state.value.prefs, com.supernova.launcher.data.FolderLook.of(folder.folderLook)
+        binding, viewModel, folder.label, com.supernova.launcher.data.FolderLook.of(folder.folderLook)
     ) { preview.render() }.also { rows ->
         rows.bind()
         preview.lookChange = { context.getString(R.string.edit_change_opens, rows.openLabel()).takeIf { rows.changed } }
+    }
+
+    // Its swipe rows, an app's icon beside its name, read live.
+    private fun gestureRows(
+        binding: SheetAppEditBinding,
+        viewModel: LauncherViewModel,
+        live: () -> LauncherItem?,
+        onEditSwipe: (IconGesture, onPicked: (String?, String?) -> Unit) -> Unit
+    ) = GestureRows(binding, { live()?.gestureLabel(it) }, onEditSwipe, { live()?.gestureTarget(it) }) {
+        TargetIcon.of(viewModel, it)
     }
 
     fun show(
@@ -55,7 +66,7 @@ object FolderEditSheet {
         // Opens the host's swipe action picker, calling back with the chosen
         // label (null = cleared) so the row can refresh without racing the
         // async model write.
-        onEditSwipe: (com.supernova.launcher.data.IconGesture, onPicked: (String?) -> Unit) -> Unit
+        onEditSwipe: (com.supernova.launcher.data.IconGesture, onPicked: (String?, String?) -> Unit) -> Unit
     ) {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
@@ -83,7 +94,7 @@ object FolderEditSheet {
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, folderApps(viewModel, folder), preview::render)
         binding.editLabel.doAfterTextChanged { preview.render() }
         binding.hideLabelSwitch.setOnCheckedChangeListener { _, _ -> preview.render() }
-        val gestures = GestureRows(binding, { live()?.gestureLabel(it) }, onEditSwipe)
+        val gestures = gestureRows(binding, viewModel, ::live, onEditSwipe)
         // While the switch is on the swipe up is the folder's own; the
         // action it held is kept and comes back when the switch goes off.
         gestures.override = { gesture ->
@@ -168,7 +179,7 @@ object FolderEditSheet {
             )
         }
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, apps, drawing::redraw)
-        val lookRows = FolderLookRows(binding, viewModel.state.value.prefs, viewModel.groupFolderLook(group.id)) {}
+        val lookRows = FolderLookRows(binding, viewModel, group.name, viewModel.groupFolderLook(group.id)) {}
             .also { it.bind() }
 
         binding.cancelButton.setOnClickListener { dialog.dismiss() }

@@ -43,6 +43,7 @@ class DrawerReorderDrag(
 
     private val context get() = list.context
     private val handler = Handler(Looper.getMainLooper())
+    private val home = HomeDropMark(host, list)
     private var picture: BitmapDrawable? = null
     private var grabX = 0f
     private var grabY = 0f
@@ -97,6 +98,7 @@ class DrawerReorderDrag(
         list.addOnChildAttachStateChangeListener(hideHeld)
         row.alpha = 0f
         place(rawX, rawY)
+        home.show()
         return true
     }
 
@@ -107,6 +109,7 @@ class DrawerReorderDrag(
         // there (the controller's exit delay).
         val atTop = rawY < listAt[1].coerceAtLeast(0) + context.dp(TOP_EDGE_DP)
         overDock = !atTop && dockHit(rawX, rawY)
+        home.armed(atTop)
         if (atTop || overDock) {
             stopScroll()
             clearMerge()
@@ -212,6 +215,7 @@ class DrawerReorderDrag(
         clearMerge()
         picture?.let(host.overlay::remove)
         picture = null
+        home.hide()
         list.removeOnChildAttachStateChangeListener(hideHeld)
         key = null
         for (i in 0 until list.childCount) list.getChildAt(i).alpha = 1f

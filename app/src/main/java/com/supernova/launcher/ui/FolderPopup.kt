@@ -160,6 +160,10 @@ class FolderPopup(private val context: Context) {
             // only wraps a plain shape, so it leaves the glass alone.
             com.supernova.launcher.ui.backdrop.Backdrop
                 .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+            // A folder's own blur (FolderOwnStyle); null puts the shared one back
+            // on a card used before.
+            (binding.folderCard.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)
+                ?.strength = FolderOwnStyle.blur(look)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
                 binding.folderCard, outline, context.resources.displayMetrics.density
             )

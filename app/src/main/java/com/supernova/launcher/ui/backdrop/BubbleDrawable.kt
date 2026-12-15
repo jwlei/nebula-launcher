@@ -1,10 +1,14 @@
 package com.supernova.launcher.ui.backdrop
 
 import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PointF
 import android.graphics.RectF
+import android.graphics.Shader
 import android.os.Build
 import androidx.core.graphics.withClip
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -12,7 +16,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // Nebula: the popup menu's plate, with a small arrow on its edge to what the
 // menu was opened from. One shape: the blur, the colour, the border and the
 // shadow all run through the arrow. Without one it draws as its parent does.
-class BubbleDrawable(color: Int, private val cornerPx: Float) : BackdropDrawable(SurfaceId.POPUP) {
+// A clear colour still shows the blur (clearToo): a menu at no opacity is
+// the blur alone.
+class BubbleDrawable(color: Int, private val cornerPx: Float) : BackdropDrawable(SurfaceId.POPUP, clearToo = true) {
 
     // up: on the top edge, pointing up, else on the bottom. tipX: in this
     // drawable. The plate gives up heightPx of its bounds on that side.
@@ -53,9 +59,9 @@ class BubbleDrawable(color: Int, private val cornerPx: Float) : BackdropDrawable
         }
         shape(at)
         drawBlur(canvas, bubble)
-        ink.style = Paint.Style.FILL
-        ink.color = color?.defaultColor ?: 0
+        fillInk()
         canvas.drawPath(bubble, ink)
+        ink.shader = null
         if (strokePx > 0) {
             // Inside the edge, as the plain plate's: the outer half of a
             // line twice as wide is clipped off.
@@ -63,6 +69,39 @@ class BubbleDrawable(color: Int, private val cornerPx: Float) : BackdropDrawable
             ink.color = strokeColor
             ink.strokeWidth = strokePx * 2f
             canvas.withClip(bubble) { drawPath(bubble, ink) }
+        }
+    }
+
+    // The plate's colour as the plain plate has it: its wallpaper gradient
+    // when one fills it (no single colour then: reading one drew nothing),
+    // else the colour, either at the drawable's alpha.
+    private fun fillInk() {
+        ink.style = Paint.Style.FILL
+        val ends = colors
+        if (ends != null && ends.size > 1) {
+            val (from, to) = ends(orientation)
+            ink.shader = LinearGradient(from.x, from.y, to.x, to.y, ends, null, Shader.TileMode.CLAMP)
+            ink.color = Color.BLACK
+            ink.alpha = alpha
+        } else {
+            ink.shader = null
+            ink.color = fill
+            ink.alpha = Color.alpha(fill) * alpha / OPAQUE
+        }
+    }
+
+    // Where a gradient running [way] starts and ends on the bounds.
+    private fun ends(way: Orientation): Pair<PointF, PointF> {
+        val box = RectF(bounds)
+        return when (way) {
+            Orientation.TOP_BOTTOM -> PointF(box.centerX(), box.top) to PointF(box.centerX(), box.bottom)
+            Orientation.BOTTOM_TOP -> PointF(box.centerX(), box.bottom) to PointF(box.centerX(), box.top)
+            Orientation.LEFT_RIGHT -> PointF(box.left, box.centerY()) to PointF(box.right, box.centerY())
+            Orientation.RIGHT_LEFT -> PointF(box.right, box.centerY()) to PointF(box.left, box.centerY())
+            Orientation.TL_BR -> PointF(box.left, box.top) to PointF(box.right, box.bottom)
+            Orientation.BR_TL -> PointF(box.right, box.bottom) to PointF(box.left, box.top)
+            Orientation.TR_BL -> PointF(box.right, box.top) to PointF(box.left, box.bottom)
+            Orientation.BL_TR -> PointF(box.left, box.bottom) to PointF(box.right, box.top)
         }
     }
 
@@ -101,6 +140,7 @@ class BubbleDrawable(color: Int, private val cornerPx: Float) : BackdropDrawable
 
     companion object {
         // How much of the arrow its rounded tip takes.
+        private const val OPAQUE = 255
         private const val TIP_SHARE = 0.3f
         private const val HALF_WIDTH_TO_HEIGHT = 1.15f
 

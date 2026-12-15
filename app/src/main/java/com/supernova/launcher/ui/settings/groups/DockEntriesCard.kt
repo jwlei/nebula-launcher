@@ -25,10 +25,12 @@ import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
+import kotlin.math.roundToInt
 
 // Nebula: a tab's drawer dock on its Drawer groups page: each entry in
-// order, to move a place left or right or take off, and a row to add an app
-// or one of its shortcuts. A widget is added from the drawer, where its host
+// order, dragged up or down by its handle to another place or taken off,
+// an empty cell among them ("x x o x") as a row of its own, and a row to
+// add an app or one of its shortcuts. A widget is added from the drawer, where its host
 // lives. With one dock for every tab, the card edits that one and says so.
 // Each change is written at once; the page's next bind draws it again.
 internal class DockEntriesCard(
@@ -50,20 +52,19 @@ internal class DockEntriesCard(
         card.removeAllViews()
         if (!dock.perTab) card.addView(views.hint(R.string.drawer_dock_shared_hint))
         val keys = dock.entriesFor(group.id)
-        keys.forEachIndexed { index, key -> card.addView(entryRow(group.id, key, index, keys.lastIndex)) }
+        val rows = keys.map { key -> entryRow(group.id, key) }
+        rows.forEach(card::addView)
+        rows.forEachIndexed { index, row ->
+            RowDrag(row, rows, index) { to -> move(group.id, keys[index], to) }.attach(row.getChildAt(0))
+        }
         card.addView(addRow(group.id))
     }
 
-    private fun entryRow(tab: String, key: String, index: Int, last: Int): View {
+    private fun entryRow(tab: String, key: String): LinearLayout {
         val (label, icon) = describe(key)
         val views = views
         return views.row(label, icon).apply {
-            addView(views.button(R.drawable.ic_chevron_left, R.string.drawer_dock_move_left, index > 0) {
-                move(tab, key, index - 1)
-            })
-            addView(views.button(R.drawable.ic_chevron_right, R.string.drawer_dock_move_right, index < last) {
-                move(tab, key, index + 1)
-            })
+            addView(views.handle(), 0)
             addView(views.button(R.drawable.ic_menu_remove_item, R.string.drawer_dock_remove, true) {
                 remove(tab, key)
             })
@@ -88,6 +89,7 @@ internal class DockEntriesCard(
         val folder = DrawerDock.folderOf(key)?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
         val shortcut = DrawerExtras.of(viewModel.state.value.prefs).dock.names[key]
         return when {
+            DrawerDock.isGap(key) -> context.getString(R.string.drawer_dock_empty_cell) to null
             app != null -> app.label to (catalog.cachedIcon(app) ?: catalog.iconFor(app))
             folder != null -> folder.shownLabel to drawable(R.drawable.ic_menu_new_folder)
             shortcut != null -> shortcut to drawable(R.drawable.ic_menu_add)
@@ -165,6 +167,17 @@ private class DockCardViews(private val context: android.content.Context) {
         layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP))
     }
 
+    // What a row is dragged by.
+    fun handle() = ImageView(context).apply {
+        setImageResource(R.drawable.ic_drag_handle)
+        imageTintList = ColorStateList.valueOf(context.getColor(R.color.settingsTextSecondary))
+        contentDescription = context.getString(R.string.drawer_dock_drag)
+        scaleType = ImageView.ScaleType.CENTER
+        layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP)).apply {
+            marginStart = -context.dp(SIDE_DP)
+        }
+    }
+
     fun ripple(attr: Int): Drawable? {
         val value = android.util.TypedValue()
         context.theme.resolveAttribute(attr, value, true)
@@ -186,5 +199,63 @@ private class DockCardViews(private val context: android.content.Context) {
         const val BODY_SP = 16f
         const val HINT_SP = 13f
         const val DISABLED_ALPHA = 0.3f
+    }
+}
+
+// A row of the dock card moved up or down by its handle: it follows the
+// finger, the rows it passes step aside, and where it is let go is its
+// place (onMoved, with the new index).
+private class RowDrag(
+    private val row: View,
+    private val rows: List<View>,
+    private val index: Int,
+    private val onMoved: (Int) -> Unit
+) {
+    private var startY = 0f
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    fun attach(handle: View) = handle.setOnTouchListener { _, event ->
+        when (event.actionMasked) {
+            android.view.MotionEvent.ACTION_DOWN -> {
+                // The page doesn't scroll under the drag.
+                row.parent?.requestDisallowInterceptTouchEvent(true)
+                startY = event.rawY
+                row.elevation = row.context.dp(LIFT_DP).toFloat()
+                // Lifted over the rows it passes, on the card's colour.
+                row.setBackgroundColor(row.context.getColor(R.color.settingsCard))
+            }
+            android.view.MotionEvent.ACTION_MOVE -> follow(event.rawY - startY)
+            android.view.MotionEvent.ACTION_UP -> settle(event.rawY - startY, commit = true)
+            android.view.MotionEvent.ACTION_CANCEL -> settle(0f, commit = false)
+        }
+        true
+    }
+
+    private fun target(dy: Float): Int =
+        (index + (dy / row.height.coerceAtLeast(1)).roundToInt()).coerceIn(0, rows.lastIndex)
+
+    private fun follow(dy: Float) {
+        row.translationY = dy
+        val to = target(dy)
+        rows.forEachIndexed { at, other ->
+            if (other === row) return@forEachIndexed
+            other.translationY = when {
+                at in (index + 1)..to -> -row.height.toFloat()
+                at in to until index -> row.height.toFloat()
+                else -> 0f
+            }
+        }
+    }
+
+    private fun settle(dy: Float, commit: Boolean) {
+        val to = target(dy)
+        rows.forEach { it.translationY = 0f }
+        row.elevation = 0f
+        row.background = null
+        if (commit && to != index) onMoved(to)
+    }
+
+    private companion object {
+        const val LIFT_DP = 6
     }
 }

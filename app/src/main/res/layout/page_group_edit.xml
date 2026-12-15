@@ -137,14 +137,16 @@
                         android:textColor="@color/settingsText"
                         android:textSize="@dimen/text_body" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/group_folder_icon_change"
-                        android:textColor="?attr/colorAccentOnRaised"
-                        android:textSize="@dimen/text_body" />
+                    <!-- A chevron, as a Settings row that opens something. -->
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_marginEnd="-12dp"
+                        android:contentDescription="@string/group_folder_icon_change"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:src="@drawable/ic_settings_chevron"
+                        app:tint="@color/settingsTextSecondary" />
                 </LinearLayout>
             </LinearLayout>
 
@@ -195,17 +197,36 @@
                             android:textSize="@dimen/text_secondary" />
                     </LinearLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_md"
-                        android:fontFamily="sans-serif-medium"
-                        android:text="@string/group_folder_icon_change"
-                        android:textColor="?attr/colorAccentOnRaised"
-                        android:textSize="@dimen/text_body" />
+                    <!-- A chevron, as a Settings row that opens something. -->
+                    <ImageView
+                        android:layout_width="48dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="@dimen/space_sm"
+                        android:layout_marginEnd="-12dp"
+                        android:contentDescription="@string/group_folder_icon_change"
+                        android:paddingHorizontal="@dimen/space_md"
+                        android:src="@drawable/ic_settings_chevron"
+                        app:tint="@color/settingsTextSecondary" />
                 </LinearLayout>
             </LinearLayout>
         </LinearLayout>
+
+        <!-- Nebula: back to the sort's order, for a tab arranged by drag;
+             first, over the Apps it orders. -->
+        <TextView
+            android:id="@+id/groupResetOrder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:background="@drawable/bg_settings_card"
+            android:fontFamily="sans-serif-medium"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="56dp"
+            android:text="@string/reset_order"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
 
         <!-- The Apps label, as a settings page's group label, with the
              count at the card's other edge. -->
@@ -337,22 +358,6 @@
                 android:id="@+id/groupHideLabel"
                 layout="@layout/item_setting_toggle" />
         </LinearLayout>
-
-        <!-- Nebula: back to the sort's order, for a tab arranged by drag. -->
-        <TextView
-            android:id="@+id/groupResetOrder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_lg"
-            android:background="@drawable/bg_settings_card"
-            android:fontFamily="sans-serif-medium"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:minHeight="56dp"
-            android:text="@string/reset_order"
-            android:textColor="@color/textPrimary"
-            android:textSize="@dimen/text_body"
-            android:visibility="gone" />
 
         <TextView
             android:id="@+id/groupDelete"

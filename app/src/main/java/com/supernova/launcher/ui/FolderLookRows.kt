@@ -5,21 +5,26 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
-import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetAppEditBinding
+import com.supernova.launcher.ui.settings.StylePickerSheet
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: a folder's Edit sheet rows for how that one folder opens
 // (FolderLook): as a card, full screen, static or in its row's spot; for a
 // static one the edge it grows from; and its background. Each starts as
 // "As in Folder settings". The choice lands with Save; look is what it
-// would write.
+// would write. Its colors, opacity and blur are the Folder style's until it
+// is given its own, in a color sheet of its own (FolderOwnStyle).
 internal class FolderLookRows(
     private val binding: SheetAppEditBinding,
-    private val prefs: LauncherPrefs,
+    private val viewModel: LauncherViewModel,
+    // The folder's name, for its color sheet's title.
+    private val name: CharSequence,
     var look: FolderLook,
     private val onChanged: () -> Unit
 ) {
     private val context = binding.root.context
+    private val prefs = viewModel.state.value.prefs
     private val original = look
 
     // Whether Save has a change of look to write.
@@ -28,6 +33,8 @@ internal class FolderLookRows(
     fun bind() {
         binding.folderOpenRow.visibility = View.VISIBLE
         binding.folderBackgroundRow.visibility = View.VISIBLE
+        binding.folderColorsRow.visibility = View.VISIBLE
+        binding.folderColorsRow.setOnClickListener { pickColors() }
         binding.folderOpenRow.setOnClickListener { pickOpen() }
         binding.folderGrowRow.setOnClickListener { pickGrow() }
         binding.folderBackgroundRow.setOnClickListener { pickBackground() }
@@ -46,6 +53,30 @@ internal class FolderLookRows(
             true -> context.getString(R.string.mode_on)
             false -> context.getString(R.string.mode_off)
         }
+        binding.folderColorsValue.setText(
+            if (look.style == null) R.string.folder_look_follow else R.string.folder_look_own_colors
+        )
+        // No panel, nothing to color.
+        binding.folderColorsRow.visibility = if (look.background == false) View.GONE else View.VISIBLE
+    }
+
+    // Straight to its own color sheet while it has none; with one, that or
+    // back to the Folder style's.
+    private fun pickColors() {
+        fun edit() = StylePickerSheet.show(
+            context, viewModel, SurfaceId.FOLDER,
+            edited = StylePickerSheet.OwnStyle(name, look.style) { style ->
+                look = look.copy(style = style)
+                render()
+                onChanged()
+            }
+        )
+        if (look.style == null) {
+            edit()
+            return
+        }
+        val labels = listOf(R.string.folder_look_edit_colors, R.string.folder_look_follow).map(context::getString)
+        choose(binding.folderColorsRow, labels, -1) { if (it == 0) edit() else look = look.copy(style = null) }
     }
 
     private fun pickOpen() {

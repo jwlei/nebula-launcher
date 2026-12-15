@@ -642,7 +642,11 @@ class LauncherActivity :
 
     // An icon swipe waiting on an app's shortcut screen (the action picker's
     // Shortcuts tab), and where its answer goes.
-    private class PendingSwipeShortcut(val itemId: String, val gesture: IconGesture, val onPicked: (String?) -> Unit)
+    private class PendingSwipeShortcut(
+        val itemId: String,
+        val gesture: IconGesture,
+        val onPicked: (String?, String?) -> Unit
+    )
     private var pendingSwipeShortcut: PendingSwipeShortcut? = null
 
     private val createSwipeShortcutLauncher =
@@ -660,7 +664,7 @@ class LauncherActivity :
                 is com.supernova.launcher.ui.CreatedShortcut.Legacy -> created.intentUri
             }
             viewModel.setSwipeAction(pending.itemId, pending.gesture, target, created.label)
-            pending.onPicked(created.label)
+            pending.onPicked(created.label, target)
         }
 
     // A search bar's mic: what was said goes into the search window, over
@@ -4326,7 +4330,7 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
                     FolderEditSheet.show(
                         this, lifecycleScope, viewModel, item, ::pickPhoto,
-                        onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture) { onPicked(it) } }
+                        onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture, onPicked) }
                     )
                 }
                 addExportPngRow(menu, anchor, item.label)
@@ -4470,7 +4474,7 @@ class LauncherActivity :
         if (com.supernova.launcher.gesture.ActionShortcut.decode(item.intentUri) != null) {
             com.supernova.launcher.ui.FolderEditSheet.show(
                 this, lifecycleScope, viewModel, item, ::pickPhoto,
-                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture) { onPicked(it) } }
+                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture, onPicked) }
             )
         } else {
             showAppEditSheet(item, allowSwipe)
@@ -4507,7 +4511,10 @@ class LauncherActivity :
             swipeLabels = { gesture ->
                 viewModel.state.value.model.items.firstOrNull { it.id == item.id }?.gestureLabel(gesture)
             },
-            onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture) { onPicked(it) } }
+            swipeTargets = { gesture ->
+                viewModel.state.value.model.items.firstOrNull { it.id == item.id }?.gestureTarget(gesture)
+            },
+            onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture, onPicked) }
         )
     }
 
@@ -4857,7 +4864,11 @@ class LauncherActivity :
         IconGesture.DOUBLE_TAP -> R.string.set_double_tap_action
     }
 
-    private fun showSwipeActionPicker(item: LauncherItem, gesture: IconGesture, onPicked: (String?) -> Unit = {}) {
+    private fun showSwipeActionPicker(
+        item: LauncherItem,
+        gesture: IconGesture,
+        onPicked: (String?, String?) -> Unit = { _, _ -> }
+    ) {
         val actions = buildList {
             // A folder's own swipes can open one of its apps by position,
             // listed first, right under Nothing, as the reference does.
@@ -4872,7 +4883,7 @@ class LauncherActivity :
         ) { pick ->
             fun save(target: String?, label: String?) {
                 viewModel.setSwipeAction(item.id, gesture, target, label)
-                onPicked(label)
+                onPicked(label, target)
             }
             when (pick) {
                 com.supernova.launcher.ui.ActionPick.None -> save(null, null)
@@ -4989,7 +5000,7 @@ class LauncherActivity :
         if (member.itemType == ItemType.FOLDER) {
             FolderEditSheet.show(
                 this, lifecycleScope, viewModel, member, ::pickPhoto,
-                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(member, gesture) { onPicked(it) } }
+                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(member, gesture, onPicked) }
             )
         } else {
             showItemEditSheet(member, allowSwipe)
@@ -5138,6 +5149,9 @@ class LauncherActivity :
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.supernova.launcher.data.FolderLook.of(folder.folderLook)
         folderPopup.look = look
+        val styled = com.supernova.launcher.ui.theme.Styles.resolve(
+            this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
+        ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -5146,14 +5160,10 @@ class LauncherActivity :
             columnsOverride = prefs.folderColumns,
             mode = look.mode(prefs.folderMode),
             scroll = prefs.folderScroll,
-            surfaceColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).surface,
-            textColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).text,
-            cornerRadiiDp = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).cornerRadiiDp,
-            outline = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).outline,
+            surfaceColor = styled.surface,
+            textColor = styled.text,
+            cornerRadiiDp = styled.cornerRadiiDp,
+            outline = styled.outline,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
@@ -5381,6 +5391,9 @@ class LauncherActivity :
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = viewModel.groupFolderLook(group.id)
         folderPopup.look = look
+        val styled = com.supernova.launcher.ui.theme.Styles.resolve(
+            this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
+        ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,
@@ -5389,14 +5402,10 @@ class LauncherActivity :
             columnsOverride = prefs.folderColumns,
             mode = look.mode(prefs.folderMode),
             scroll = prefs.folderScroll,
-            surfaceColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).surface,
-            textColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).text,
-            cornerRadiiDp = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).cornerRadiiDp,
-            outline = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).outline,
+            surfaceColor = styled.surface,
+            textColor = styled.text,
+            cornerRadiiDp = styled.cornerRadiiDp,
+            outline = styled.outline,
             showTitle = prefs.folderShowName,
             showCount = prefs.folderShowCount,
             shadow = prefs.folderShadow,
@@ -5452,6 +5461,12 @@ class LauncherActivity :
     private fun showDrawerTabMenu(anchor: View, group: DrawerGroup?): SupernovaPopupMenu {
         drawer.hideKeyboardIfShowing()
         val menu = newItemPopup()
+        // Nebula: first, for a tab arranged by drag, asked before it goes.
+        if (viewModel.hasDrawerOrder(group?.id)) {
+            menu.addRow(getString(R.string.reset_order), R.drawable.ic_menu_sort) {
+                com.supernova.launcher.ui.ResetOrderConfirm.show(this) { viewModel.resetDrawerOrder(group?.id) }
+            }
+        }
         if (group == null) {
             // Says what it will do: shown, the hidden apps go back out of sight.
             if (drawer.hiddenAppsShown) {
@@ -5460,12 +5475,6 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
-            // Nebula: the main list has no Drawer groups page of its own.
-            if (viewModel.hasDrawerOrder(null)) {
-                menu.addRow(getString(R.string.reset_order), R.drawable.ic_menu_sort) {
-                    viewModel.resetDrawerOrder(null)
-                }
-            }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
             menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -5482,7 +5491,12 @@ class LauncherActivity :
                 showDrawerDockAddMenu(anchor)
             }
         }
-        addLockedAppsRow(menu, anchor)
+        // Nebula: not while there are none, nor with Make private left out
+        // of the drawer's menu.
+        val drawerRows = PopupRows.decode(viewModel.state.value.prefs.popupItemsDrawer, PopupRows.drawerDefaults)
+        if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.lockedApps.isNotEmpty()) {
+            addLockedAppsRow(menu, anchor)
+        }
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         // Tracked as the item menus are, so back and home close it.
         drag.activeItemPopup = menu
