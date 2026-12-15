@@ -2012,6 +2012,17 @@ object SettingsCatalogue {
                     R.string.folder_mode, FolderMode.entries,
                     { it.folderMode }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.folderMode, it) },
+                // Window only: the card on the row above or below, centred
+                // on the screen rather than on its icon.
+                SettingItem.Toggle(
+                    R.string.folder_centred,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).folderCentred },
+                    set = { on ->
+                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                        viewModel.set(Pref.drawerExtras, extras.copy(folderCentred = on).encode())
+                    },
+                    subtitle = R.string.folder_centred_summary
+                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.WINDOW) }.nested(),
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }

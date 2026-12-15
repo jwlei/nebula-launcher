@@ -11,7 +11,14 @@ data class FolderLook(
     val open: FolderOpen? = null,
     // STATIC only: the edge the card keeps as it holds more rows.
     val grow: FolderGrow = FolderGrow.BOTTOM,
-    // The card's panel; off, the icons and name lie on what is under them.
+    // A card's: the row above its icon or below it; null away from the finger.
+    val direction: FolderDirection? = null,
+    // Its own columns, and at most this many rows before it scrolls; null
+    // follows the Folder settings' columns and shows as many rows as fit.
+    val columns: Int? = null,
+    val rows: Int? = null,
+    // No longer used: a folder's panel is the Folder settings' or its own
+    // colors (style). Kept so a look stored with it still reads.
     val background: Boolean? = null,
     // Its own colours, opacity (alpha) and blur, over the Folder style;
     // null follows it (FolderOwnStyle).
@@ -24,6 +31,14 @@ data class FolderLook(
         null -> setting
         FolderOpen.FULL_SCREEN -> com.supernova.launcher.ui.FolderMode.IMMERSIVE
         else -> com.supernova.launcher.ui.FolderMode.WINDOW
+    }
+
+    // Folder settings' Centered, for a folder that opens as their card: in
+    // one spot for its row (SAME_ROW, which no folder is given of its own).
+    fun centred(setting: com.supernova.launcher.ui.FolderMode, on: Boolean): FolderLook {
+        val asCard = open == FolderOpen.WINDOW ||
+            (open == null && setting == com.supernova.launcher.ui.FolderMode.WINDOW)
+        return if (on && asCard) copy(open = FolderOpen.SAME_ROW) else this
     }
 
     companion object {
@@ -48,8 +63,16 @@ enum class FolderOpen {
     STATIC,
 
     // On the row above or below, centred on the screen, so every folder of
-    // one row opens in the same spot.
+    // one row opens in the same spot: Folder settings' Centered, never a
+    // folder's own (one stored before is still read).
     SAME_ROW
+}
+
+// A card's side of its icon.
+@Serializable
+enum class FolderDirection {
+    UP,
+    DOWN
 }
 
 @Serializable

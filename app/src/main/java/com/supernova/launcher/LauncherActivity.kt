@@ -5148,7 +5148,10 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = com.supernova.launcher.data.FolderLook.of(folder.folderLook)
-        folderPopup.look = look
+        // Folder settings' Centered, for this show only: the folder keeps its own.
+        folderPopup.look = look.centred(
+            prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
+        )
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(
             this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
         ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
@@ -5390,7 +5393,10 @@ class LauncherActivity :
         }
         folderPopup.spacing = FolderSpacing.of(prefs)
         val look = viewModel.groupFolderLook(group.id)
-        folderPopup.look = look
+        // Folder settings' Centered, for this show only: the folder keeps its own.
+        folderPopup.look = look.centred(
+            prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
+        )
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(
             this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
         ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)

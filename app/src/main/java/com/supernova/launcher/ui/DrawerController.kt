@@ -2642,9 +2642,13 @@ class DrawerController(
             is DrawerReorderDrag.Drop.Reordered -> {
                 draggedOrder = tab to drop.keys
                 viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
-                if (prefs.drawerSort != DrawerSort.CUSTOM) {
-                    viewModel.set(Prefs.drawerSort, DrawerSort.CUSTOM)
-                    offerUndoCustom(tab, prefs.drawerSort, extras.orderOf(tab))
+                val before = extras.orderOf(tab)
+                if (prefs.drawerSort != DrawerSort.CUSTOM) viewModel.set(Prefs.drawerSort, DrawerSort.CUSTOM)
+                // Said when the drag starts a custom order, not on each
+                // drag within one; the sort may already be Custom from an
+                // order since reset.
+                if (before == null || prefs.drawerSort != DrawerSort.CUSTOM) {
+                    offerUndoCustom(tab, prefs.drawerSort, before)
                 }
             }
             is DrawerReorderDrag.Drop.NewFolder -> viewModel.addDrawerFolder(
@@ -2664,8 +2668,9 @@ class DrawerController(
         }
     }
 
-    // The first drag made the sort Custom: said so, with Undo back to the
-    // sort it had and the order before the drag.
+    // The drag made a custom order: said so, with Undo back to the sort
+    // and the order there were before it. Raised over the drawer, which it
+    // drew under at its own elevation, as the Hide app bar is.
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
         com.google.android.material.snackbar.Snackbar
             .make(binding.root, R.string.custom_order_set, UNDO_MS)
@@ -2675,6 +2680,7 @@ class DrawerController(
                 viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
                 viewModel.set(Prefs.drawerSort, sort)
             }
+            .apply { view.elevation = context.dp(OVER_DRAWER_ELEVATION_DP) }
             .show()
     }
 
@@ -4075,6 +4081,9 @@ class DrawerController(
         const val TAB_SLIDE_MS = 160L
         // As long as the other Undo bars stay.
         const val UNDO_MS = 4000
+        // As LauncherActivity's: over the drawer and the search window,
+        // under the drop targets.
+        const val OVER_DRAWER_ELEVATION_DP = 18f
         // How long a press waits for a tab swipe's settle, at most.
         const val TAB_HURRY_MS = 80L
         // A swiped-to tab's list fades up from here as it settles.

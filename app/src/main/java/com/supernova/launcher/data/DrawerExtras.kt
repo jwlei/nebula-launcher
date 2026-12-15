@@ -15,7 +15,11 @@ data class DrawerExtras(
     val orders: Map<String, List<String>> = emptyMap(),
     // Locked from Settings' top: nothing in the drawer or its dock is moved
     // by a drag (DrawerController.canReorder).
-    val locked: Boolean = false
+    val locked: Boolean = false,
+    // Folder settings' Centered, under the Window style: every card opens
+    // on the row above or below its icon, centred on the screen
+    // (FolderLook.centred). Kept here as LauncherPrefs has no room.
+    val folderCentred: Boolean = false
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

@@ -401,12 +401,44 @@
                 style="@style/SheetRow"
                 android:visibility="gone">
 
+                <!-- Grows from, for a static folder; Grows, for a card. -->
                 <TextView
+                    android:id="@+id/folderGrowTitle"
                     style="@style/SheetRowTitle"
                     android:text="@string/folder_look_grow" />
 
                 <TextView
                     android:id="@+id/folderGrowValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <!-- Nebula: the folder's own columns, and the rows it shows
+                 before it scrolls (FolderLookRows). -->
+            <LinearLayout
+                android:id="@+id/folderColumnsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_columns" />
+
+                <TextView
+                    android:id="@+id/folderColumnsValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/folderRowsRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_rows" />
+
+                <TextView
+                    android:id="@+id/folderRowsValue"
                     style="@style/SheetRowValue" />
             </LinearLayout>
 
@@ -421,22 +453,6 @@
 
                 <TextView
                     android:id="@+id/folderBackgroundValue"
-                    style="@style/SheetRowValue" />
-            </LinearLayout>
-
-            <!-- Nebula: this folder's own colors, opacity and blur, in a
-                 color sheet of its own (FolderOwnStyle). -->
-            <LinearLayout
-                android:id="@+id/folderColorsRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_colors" />
-
-                <TextView
-                    android:id="@+id/folderColorsValue"
                     style="@style/SheetRowValue" />
             </LinearLayout>
 

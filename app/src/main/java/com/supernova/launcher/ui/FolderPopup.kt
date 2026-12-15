@@ -149,25 +149,17 @@ class FolderPopup(private val context: Context) {
                 edgePx = GLASS_EDGE_DP * density
             )
         }
-        // Nebula: a folder set to no background shows its icons and name on
-        // what it opens over: no panel, border, glass, blur or shadow.
-        val bare = look.background == false
-        if (bare) {
-            binding.folderCard.background = null
-            binding.folderCard.foreground = null
-        } else {
-            // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
-            // only wraps a plain shape, so it leaves the glass alone.
-            com.supernova.launcher.ui.backdrop.Backdrop
-                .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
-            // A folder's own blur (FolderOwnStyle); null puts the shared one back
-            // on a card used before.
-            (binding.folderCard.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)
-                ?.strength = FolderOwnStyle.blur(look)
-            com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-                binding.folderCard, outline, context.resources.displayMetrics.density
-            )
-        }
+        // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
+        // only wraps a plain shape, so it leaves the glass alone.
+        com.supernova.launcher.ui.backdrop.Backdrop
+            .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        // A folder's own blur (FolderOwnStyle); null puts the shared one back
+        // on a card used before.
+        (binding.folderCard.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)
+            ?.strength = FolderOwnStyle.blur(look)
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+            binding.folderCard, outline, context.resources.displayMetrics.density
+        )
         // The title row reads on the card's own color: a fixed hint was white
         // on the light theme's white card. The hint only shows while the name
         // is being edited, as a cleared name shows nothing (#426). It is
@@ -200,7 +192,8 @@ class FolderPopup(private val context: Context) {
 
         val immersive = mode == FolderMode.IMMERSIVE
         val metrics = context.resources.displayMetrics
-        val columns = columnsFor(context, members.size, columnsOverride, immersive, adapter.iconScale)
+        // A folder's own columns over the setting's.
+        val columns = columnsFor(context, members.size, look.columns ?: columnsOverride, immersive, adapter.iconScale)
 
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
@@ -216,9 +209,12 @@ class FolderPopup(private val context: Context) {
             y - screenTop - context.dp(STATUS_ROOM_DP) - context.dp(DOCK_GAP_DP) - 2 * context.dp(CARD_MARGIN_DP) -
                 context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
         }
+        // A folder's own rows: no more shown than that, the rest scrolled to.
+        val ownRows = look.rows?.let { it * measureCellHeight(adapter, members, gridWidth / columns) }
         val maxGridHeight = minOf(
             (metrics.heightPixels * if (immersive) 0.72f else 0.6f).toInt(),
-            roomAboveDock ?: Int.MAX_VALUE
+            roomAboveDock ?: Int.MAX_VALUE,
+            ownRows ?: Int.MAX_VALUE
         ).coerceAtLeast(context.dp(MIN_GRID_DP))
         // A full-screen card centres between the bars and, over the dock,
         // above it.
@@ -250,7 +246,7 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        if (!shadow || glass != null || bare) binding.folderCard.elevation = 0f
+        if (!shadow || glass != null) binding.folderCard.elevation = 0f
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
@@ -307,7 +303,7 @@ class FolderPopup(private val context: Context) {
         // Under the glass, in a window of its own (FolderBlur); null where
         // there's no glass, no blur asked for, or the phone doesn't blur.
         val cornerPx = context.dp((cornerRadiiDp?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f))
-        val blurAsked = if (glass != null && !bare && WindowBlur.isSupported(context)) blurPercent else 0
+        val blurAsked = if (glass != null && WindowBlur.isSupported(context)) blurPercent else 0
         val blur = if (blurAsked > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             FolderBlur(context, blurPercent, cornerPx)
         } else {
@@ -484,7 +480,7 @@ class FolderPopup(private val context: Context) {
                 val open = look.open?.takeUnless { it == com.supernova.launcher.data.FolderOpen.FULL_SCREEN }
                     ?: com.supernova.launcher.data.FolderOpen.WINDOW
                 val (left, top) = FolderPlacement.place(
-                    open, look.grow, room, FolderPlacement.Card(card.width, card.height), icon
+                    open, look, room, FolderPlacement.Card(card.width, card.height), icon
                 )
                 card.translationX = left.toFloat()
                 restingY = top.toFloat()
