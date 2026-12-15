@@ -173,6 +173,11 @@ object SurfaceGradients {
     // BackdropDrawable, which does this itself).
     fun fill(drawable: GradientDrawable?, surface: SurfaceId, argb: Int) {
         drawable ?: return
+        // One that draws the blur keeps the colour itself, for its opacity.
+        if (drawable is com.supernova.launcher.ui.backdrop.BackdropDrawable) {
+            drawable.setColor(argb)
+            return
+        }
         val ends = ends(surface, argb)
         if (ends != null) {
             drawable.orientation = WallpaperGradient.ORIENTATION
