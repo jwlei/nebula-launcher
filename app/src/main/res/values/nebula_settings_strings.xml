@@ -286,7 +286,6 @@
     <string name="widget_stack_description">Several widgets in one spot, swiped between</string>
     <string name="widget_stack_elsewhere">Widget stacks work in Nebula</string>
     <string name="widget_stack_pick_first">Pick the stack\'s first widget</string>
-    <string name="stack_settings">Stack settings</string>
     <string name="stack_swipe">Swipe</string>
     <string name="stack_swipe_sideways">Sideways</string>
     <string name="stack_swipe_up_down">Up and down</string>
@@ -300,11 +299,19 @@
     <string name="stack_auto_turn_off">Off</string>
     <string name="stack_auto_turn_s">Every %1$d s</string>
 
-    <!-- Any widget's zoom (WidgetScale), in its hold menu. -->
+    <!-- Any widget's Style screen (ui/WidgetStyleScreen): its own section,
+         its look (WidgetLooks) and its layout. -->
+    <string name="widget_style">Style</string>
+    <string name="widget_look">Look</string>
+    <string name="widget_look_target">Apply to</string>
+    <string name="widget_look_background">Background</string>
+    <string name="widget_look_content">Content</string>
+    <string name="widget_look_blur">Blur</string>
+    <string name="widget_layout">Layout</string>
+    <string name="widget_margin">Margin</string>
     <string name="widget_scale">Scale</string>
 
-    <!-- The Clock widget's style (ui/ClockStyleDialog), in its hold menu. -->
-    <string name="clock_style">Clock style</string>
+    <!-- The Clock widget's section of its Style screen (ui/ClockSection). -->
     <string name="clock_date">Date</string>
     <string name="clock_date_below">Below</string>
     <string name="clock_date_above">Above</string>

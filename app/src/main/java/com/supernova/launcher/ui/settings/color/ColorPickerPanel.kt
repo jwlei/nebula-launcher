@@ -80,6 +80,16 @@ class ColorPickerPanel(
             binding.colorPalettePage.isVisible = !value
         }
 
+    // Nebula: the wallpaper gradient among the swatches (a surface's fill).
+    // Set before show, or the swatches are drawn again.
+    var offersGradient: Boolean
+        get() = swatches.offersGradient
+        set(value) {
+            if (swatches.offersGradient == value) return
+            swatches.offersGradient = value
+            if (opened) swatches.render(RecentColors.read(context))
+        }
+
     // Which swatch shows as picked.
     var isSelected: (ColorSpec) -> Boolean
         get() = swatches.isSelected

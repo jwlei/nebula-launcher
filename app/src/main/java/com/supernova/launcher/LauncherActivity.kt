@@ -4297,24 +4297,18 @@ class LauncherActivity :
                 addExportPngRow(menu, anchor, item.label)
             }
             ItemType.WIDGET -> {
-                // Nebula: the Clock showing (a stack's, too) has a style of its own.
                 // The one a stack shows.
                 val shown = com.supernova.launcher.data.WidgetStacks.only(item, widgets.shownIn(item))
-                val shownId = shown.appWidgetId
-                if (shownId != null && shown.widgetProvider == com.supernova.launcher.widget.ClockWidgetProvider.component(this)) {
-                    menu.addRow(getString(R.string.clock_style), R.drawable.ic_menu_edit) {
-                        com.supernova.launcher.ui.ClockStyleDialog(this).show(shownId, anchor)
-                    }
+                // Nebula: every widget's settings in one screen (a Clock's
+                // style, a stack's, a Blur panel's, the look any widget can
+                // have), locked or not; its margin and scale only unlocked.
+                menu.addRow(getString(R.string.widget_style), R.drawable.ic_menu_edit) {
+                    com.supernova.launcher.ui.WidgetStyleScreen(this, viewModel, widgets)
+                        .show(item, widgets.stackView(item) ?: anchor, layout = !locked)
                 }
                 if (!locked) {
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
-                    }
-                    menu.addRow(getString(R.string.padding), R.drawable.ic_menu_padding) {
-                        widgets.showPaddingDialog(item, anchor)
-                    }
-                    menu.addRow(getString(R.string.widget_scale), R.drawable.ic_menu_scale) {
-                        widgets.showScaleDialog(item, anchor)
                     }
                     widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
@@ -4348,7 +4342,8 @@ class LauncherActivity :
                 }
                 // The widget's own settings screen, for widgets that offer it
                 // after they are placed.
-                if (widgets.isReconfigurable(shown.appWidgetId)) {
+                // A Blur panel's are in its Style screen.
+                if (!com.supernova.launcher.widget.BlurPanels.isPanel(shown.widgetProvider) && widgets.isReconfigurable(shown.appWidgetId)) {
                     menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
                         widgets.openWidgetSettings(shown.appWidgetId)
                     }

@@ -153,8 +153,11 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val height = MeasureSpec.getSize(heightMeasureSpec)
         setMeasuredDimension(width, height)
-        val inner = MeasureSpec.makeMeasureSpec((width / contentScale).roundToInt(), MeasureSpec.EXACTLY)
-        val innerHeight = MeasureSpec.makeMeasureSpec((height / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        // The room inside the padding (a look's), at the content's zoom.
+        val roomWidth = (width - paddingLeft - paddingRight).coerceAtLeast(0)
+        val roomHeight = (height - paddingTop - paddingBottom).coerceAtLeast(0)
+        val inner = MeasureSpec.makeMeasureSpec((roomWidth / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        val innerHeight = MeasureSpec.makeMeasureSpec((roomHeight / contentScale).roundToInt(), MeasureSpec.EXACTLY)
         for (index in 0 until childCount) getChildAt(index).measure(inner, innerHeight)
     }
 
@@ -168,7 +171,66 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
                 scaleY = contentScale
             }
         }
+        applyContentBlur()
     }
+
+    // 8. Nebula: a look's tint on the content (not its background): the
+    //    children drawn into a layer whose paint lays the colour over them,
+    //    at the colour's alpha. Drawn so in software too, for the preview.
+    var contentTint: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            tintPaint.colorFilter = value?.let {
+                android.graphics.PorterDuffColorFilter(it, android.graphics.PorterDuff.Mode.SRC_ATOP)
+            }
+            invalidate()
+        }
+    private val tintPaint = android.graphics.Paint()
+
+    // And its blur on the content, in px: Android 12's RenderEffect on each
+    // child, so the background stays sharp. None before Android 12.
+    var contentBlurPx: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            applyContentBlur()
+        }
+
+    // A look's corners, over the launcher's radius for every widget.
+    var lookCornerPx: Float? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            applyCornerClip()
+        }
+
+    private fun applyContentBlur() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
+        val effect = contentBlurPx.takeIf { it > 0f }?.let {
+            android.graphics.RenderEffect.createBlurEffect(it, it, android.graphics.Shader.TileMode.CLAMP)
+        }
+        for (index in 0 until childCount) getChildAt(index).setRenderEffect(effect)
+    }
+
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (contentTint == null) {
+            super.dispatchDraw(canvas)
+            return
+        }
+        val saved = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), tintPaint)
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(saved)
+    }
+
+    // The widget's background alone, and its content alone (tinted, zoomed,
+    // not blurred), into a canvas the view's size: the options screen's
+    // preview draws the two apart, to blur only the content.
+    fun drawBackgroundTo(canvas: android.graphics.Canvas) {
+        background?.draw(canvas)
+    }
+
+    fun drawContentTo(canvas: android.graphics.Canvas) = dispatchDraw(canvas)
 
     var cornerRadiusPx: Float = 0f
         set(value) {
@@ -212,7 +274,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             val radius = when {
                 inset.inUse -> inset.radius
                 squareCorners -> 0f
-                else -> cornerRadiusPx
+                else -> lookCornerPx ?: cornerRadiusPx
             }
             outline.setRoundRect(
                 inset.x.toInt(), inset.y.toInt(),
@@ -255,16 +317,16 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         // setAppWidget is where the framework applies its default padding.
         setPadding(0, 0, 0, 0)
         // 5. Nebula: a Blur panel has no content of its own; the host draws
-        //    it, blurred wallpaper and all (BlurPanelDrawable).
-        if (BlurPanels.isPanel(info) && background !is BlurPanelDrawable) {
-            background = BlurPanelDrawable(this, appWidgetId)
-        }
+        //    it, blurred wallpaper and all (BlurPanelDrawable). Any widget
+        //    can have such a background, padding, and a tint and blur on its
+        //    content: its look (WidgetLooks), which sets the padding again.
+        WidgetLooks.apply(this)
         applyCornerClip()
     }
 
     // The launcher owns the shape: a radius it was given, or the square
     // of a full-page widget. Otherwise the framework keeps its own.
-    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse
+    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse || lookCornerPx != null
 
     private fun applyCornerClip() {
         if (pinned) {

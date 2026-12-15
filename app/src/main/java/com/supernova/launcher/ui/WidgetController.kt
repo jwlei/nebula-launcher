@@ -542,104 +542,81 @@ class WidgetController(
         viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 
-    // Per-widget padding, as an amount rather than an on/off: the Widget
-    // padding setting (0 by default) sets every
-    // widget's, and this one's can differ. The widget previews the amount as
-    // the bar moves; Default goes back to following the setting.
-    fun showPaddingDialog(item: LauncherItem, widgetView: View) {
-        val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
-        val originalInset = params?.inset
-        fun preview(dp: Int) {
+    // Nebula: the cell a widget sits in, for its Style screen's preview: its
+    // view, and the margin (per-widget padding) on each side.
+    fun cellOf(widgetView: View): android.util.Size {
+        val inset = 2 * ((widgetView.layoutParams as? WorkspaceCanvas.WidgetParams)?.inset ?: 0)
+        return android.util.Size(widgetView.width + inset, widgetView.height + inset)
+    }
+
+    // Nebula: the Layout section of a widget's Style screen. Margin is the
+    // per-widget padding inside its cells, as an amount: the Widget padding
+    // setting (0 by default) sets every widget's, and this one's can differ;
+    // Default goes back to following the setting. Scale is the content's
+    // zoom, on each widget of a stack. Both show on the widget as they move.
+    fun layoutSection(item: LauncherItem, widgetView: View): StyleSection = LayoutSection(item, widgetView)
+
+    private inner class LayoutSection(private val item: LauncherItem, private val widgetView: View) : StyleSection {
+        private val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
+        private val originalInset = params?.inset
+        private val originalMargin = viewModel.widgetPaddingDp(item)
+        private val originalScale = WidgetScale.percent(item)
+        private var margin = originalMargin
+        private var scale = originalScale
+        private val hosts = WidgetStacks.ids(item).mapNotNull { id ->
+            (widgetHostViews[id] as? com.supernova.launcher.widget.SupernovaWidgetHostView)?.let { id to it }
+        }
+
+        override val title: CharSequence = activity.getString(R.string.widget_layout)
+
+        override fun addRows(rows: DialogRows) {
+            rows.addSlider(
+                SliderSpec(R.string.widget_margin, 0..LauncherRepository.MAX_WIDGET_PADDING_DP, 1) {
+                    activity.getString(R.string.padding_dp_value, it)
+                },
+                margin
+            ) {
+                margin = it
+                previewMargin(it)
+            }
+            rows.addSlider(
+                SliderSpec(R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX, WidgetScale.STEP) {
+                    activity.getString(R.string.opacity_percent, it)
+                },
+                scale
+            ) {
+                scale = it
+                previewScale(it)
+            }
+        }
+
+        private fun previewMargin(dp: Int) {
             params ?: return
             params.inset = activity.dp(dp)
             widgetView.requestLayout()
         }
-        showPreviewSlider(
-            SliderSpec(R.string.padding, 0..LauncherRepository.MAX_WIDGET_PADDING_DP, 1) {
-                activity.getString(R.string.padding_dp_value, it)
-            },
-            item, widgetView,
-            cell = paddingCell(widgetView, originalInset),
-            values = SliderPreview(
-                initial = viewModel.widgetPaddingDp(item),
-                defaultValue = viewModel.state.value.prefs.widgetPadding,
-                preview = ::preview,
-                restore = {
-                    if (params != null && originalInset != null) {
-                        params.inset = originalInset
-                        widgetView.requestLayout()
-                    }
-                },
-                save = { viewModel.setWidgetPadding(item.id, it) }
-            )
-        )
-    }
 
-    // The cell a padded widget sits in: its view and its inset on each side.
-    private fun paddingCell(widgetView: View, insetPx: Int?): android.util.Size {
-        val inset = 2 * (insetPx ?: 0)
-        return android.util.Size(widgetView.width + inset, widgetView.height + inset)
-    }
+        private fun previewScale(percent: Int) = hosts.forEach { (id, host) -> setScale(host, id, percent) }
 
-    // Nebula: the widget's zoom, previewed on it (each widget of a stack).
-    fun showScaleDialog(item: LauncherItem, widgetView: View) {
-        val hosts = WidgetStacks.ids(item).mapNotNull { id ->
-            (widgetHostViews[id] as? com.supernova.launcher.widget.SupernovaWidgetHostView)?.let { id to it }
+        override fun save() {
+            if (margin != originalMargin) viewModel.setWidgetPadding(item.id, margin)
+            if (scale != originalScale) viewModel.setWidgetScale(item.id, scale)
         }
-        fun preview(percent: Int) = hosts.forEach { (id, host) -> setScale(host, id, percent) }
-        val original = WidgetScale.percent(item)
-        showPreviewSlider(
-            SliderSpec(R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX, WidgetScale.STEP) {
-                activity.getString(R.string.opacity_percent, it)
-            },
-            item, widgetView,
-            SliderPreview(
-                initial = original,
-                defaultValue = WidgetScale.NONE,
-                preview = ::preview,
-                restore = { preview(original) },
-                save = { viewModel.setWidgetScale(item.id, it) }
-            )
-        )
-    }
 
-    // A slider's value as the widget shows it: where it starts, what Default
-    // goes back to, the preview of a value, the undoing of the preview, and
-    // what Save keeps (null for Default).
-    private class SliderPreview(
-        val initial: Int,
-        val defaultValue: Int,
-        val preview: (Int) -> Unit,
-        val restore: () -> Unit,
-        val save: (Int?) -> Unit
-    )
-
-    // A slider in the widget options screen; the widget, and so the screen's
-    // preview, shows each value as the bar moves: Save keeps it, Default
-    // saves null (back to defaultValue), and Back puts the widget back.
-    private fun showPreviewSlider(
-        spec: SliderSpec,
-        item: LauncherItem,
-        widgetView: View,
-        values: SliderPreview,
-        cell: android.util.Size = android.util.Size(widgetView.width, widgetView.height)
-    ) {
-        val screen = WidgetOptionsScreen(activity, activity.getString(spec.title), widgetView, cell)
-        val label = item.label.ifBlank { activity.getString(R.string.widget) }
-        var value = values.initial
-        values.preview(value)
-        screen.rows.addSlider(spec, value, label) {
-            value = it
-            values.preview(it)
+        override fun reset() {
+            previewMargin(viewModel.state.value.prefs.widgetPadding)
+            previewScale(WidgetScale.NONE)
+            viewModel.setWidgetPadding(item.id, null)
+            viewModel.setWidgetScale(item.id, null)
         }
-        screen.show(
-            onSave = { values.save(value) },
-            onDefault = {
-                values.preview(values.defaultValue)
-                values.save(null)
-            },
-            onCancel = values.restore
-        )
+
+        override fun cancel() {
+            if (params != null && originalInset != null) {
+                params.inset = originalInset
+                widgetView.requestLayout()
+            }
+            previewScale(originalScale)
+        }
     }
 
     // Overlays a draggable resize frame on top of the widget's host view; the

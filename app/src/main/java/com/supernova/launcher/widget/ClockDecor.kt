@@ -12,7 +12,7 @@ import com.supernova.launcher.R
 
 // Nebula: what a Clock widget's style asks of Nebula's host view
 // (SupernovaWidgetHostView) beyond the widget's own views: the font, the
-// spacing of the digits, the gradient on the time and the shadow. Put on
+// spacing of the digits, the gradient on its text and the shadow. Put on
 // after each update; the widget's updates set none of these, so they stay.
 object ClockDecor {
 
@@ -53,7 +53,11 @@ object ClockDecor {
         time.shade(TIME_SHADOW)
         dates.forEach { it.shade(DATE_SHADOW) }
         content.findViewById<TextView>(R.id.widgetClockAlarm)?.shade(DATE_SHADOW)
-        Gradient.on(time, if (style.gradient) gradientEnd(content.context) else null)
+        // The gradient on every line of the clock: the time, the date and
+        // the next alarm, each across its own width.
+        val end = if (style.gradient) gradientEnd(content.context) else null
+        (listOf(time) + dates + listOfNotNull(content.findViewById<TextView>(R.id.widgetClockAlarm)))
+            .forEach { Gradient.on(it, end) }
     }
 
     // The far end of the gradient: the wallpaper's own colour, made light

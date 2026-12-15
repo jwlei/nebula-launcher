@@ -39,7 +39,10 @@ class BlurPanelSheet(
     private val binding = SheetStylePickerBinding.inflate(LayoutInflater.from(context))
     private val dialog = Sheets.open(context)
     private var config = BlurPanels.of(context, id)
-    private val picker = ColorPickerPanel(context, binding.colorPanel, palette, this)
+    private val picker = ColorPickerPanel(context, binding.colorPanel, palette, this).apply {
+        offersGradient = true
+        isSelected = { it.gradient && config.gradient }
+    }
     private val stage = StyleStage(context, binding)
     private val sample = stage.backdrop(BackdropDrawable(SurfaceId.HOME, clearToo = true))
     // The rows go where the Style sheet has its contrast row: under the
@@ -89,12 +92,18 @@ class BlurPanelSheet(
 
     override fun onColor(spec: ColorSpec, live: Boolean) {
         val rgb = when {
-            spec.fixed != null -> HexColor.parse(spec.fixed) ?: return
+            spec.gradient -> null
+            spec.fixed != null -> HexColor.parse(spec.fixed)
             spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
-            else -> return
+            else -> null
         }
         val alpha = Color.alpha(HexColor.parse(config.color) ?: 0)
-        change(config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB))), live)
+        when {
+            spec.gradient -> change(config.copy(gradient = true), live)
+            rgb != null -> change(
+                config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB)), gradient = false), live
+            )
+        }
     }
 
     override fun onOpacity(percent: Int, live: Boolean) {

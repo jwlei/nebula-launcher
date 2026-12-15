@@ -40,9 +40,12 @@ data class ColorSpec(
     val role: PaletteRole? = null,
     val tone: Int? = null,
     // "#AARRGGBB" or "#RRGGBB"
-    val fixed: String? = null
+    val fixed: String? = null,
+    // Nebula: the wallpaper gradient (WallpaperGradient), a surface's fill
+    // only; read as the wallpaper's main colour wherever one colour is wanted.
+    val gradient: Boolean = false
 ) {
-    val isDefault: Boolean get() = fixed == null && (role == null || tone == null)
+    val isDefault: Boolean get() = fixed == null && !gradient && (role == null || tone == null)
 }
 
 @Serializable

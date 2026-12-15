@@ -59,9 +59,27 @@ class DialogRows(private val activity: AppCompatActivity) {
         })
     }
 
+    // A section's title, larger than a row's, with room above it.
+    fun addSection(title: CharSequence) {
+        column.addView(TextView(activity).apply {
+            text = title
+            setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Headline6)
+            setPadding(0, activity.dp(SECTION_GAP_DP), 0, 0)
+        })
+    }
+
+    // Any view of the setting's own (a colour picker), full width.
+    fun addView(view: android.view.View) = column.addView(view)
+
     // A settings slider over its range, in steps, with its value and steppers.
-    // label: the row's title in place of the spec's.
-    fun addSlider(spec: SliderSpec, current: Int, label: CharSequence? = null, onChange: (Int) -> Unit) {
+    // label: the row's title in place of the spec's. Returns the way to set
+    // its value from outside, without a call back (another target's value).
+    fun addSlider(
+        spec: SliderSpec,
+        current: Int,
+        label: CharSequence? = null,
+        onChange: (Int) -> Unit
+    ): (Int) -> Unit {
         val range = spec.range
         val step = spec.step
         val row = ItemSettingSliderBinding.inflate(activity.layoutInflater, column, false)
@@ -96,6 +114,10 @@ class DialogRows(private val activity: AppCompatActivity) {
         Steppers.hold(row.stepUp, { nudge(1) })
         render()
         column.addView(row.root)
+        return { next ->
+            value = next.coerceIn(range)
+            render()
+        }
     }
 
     private fun addHeading(title: Int) {
@@ -109,5 +131,6 @@ class DialogRows(private val activity: AppCompatActivity) {
     private companion object {
         const val SIDE_DP = 20
         const val GAP_DP = 12
+        const val SECTION_GAP_DP = 20
     }
 }

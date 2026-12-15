@@ -760,6 +760,7 @@
     <string name="color_paste_none">No color to paste</string>
     <!-- Palette tab headings. -->
     <string name="color_wallpaper">Wallpaper colors</string>
+    <string name="color_wallpaper_gradient">Wallpaper gradient</string>
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>

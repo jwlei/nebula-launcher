@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.TonalPalette
 import com.supernova.launcher.ui.theme.ToneRamp
+import com.supernova.launcher.ui.theme.WallpaperGradient
 
 // Nebula: the picker's Palette tab: the wallpaper's own colours, the theme's
 // tonal rows, the fixed colours and the last few made in the picker, each
@@ -34,11 +35,22 @@ internal class PaletteSwatches(
     private val onPick: (ColorSpec, Int) -> Unit,
     private val onPreset: (Preset) -> Unit
 ) {
-    private class Swatch(val color: Int, val name: String, val selected: () -> Boolean, val pick: () -> Unit)
+    private class Swatch(
+        val color: Int,
+        val name: String,
+        val selected: () -> Boolean,
+        val pick: () -> Unit,
+        // Two colours: the swatch is a gradient of them.
+        val ends: IntArray? = null
+    )
 
     private class Section(val title: Int, val swatches: List<Swatch>)
 
     var isSelected: (ColorSpec) -> Boolean = { false }
+
+    // Nebula: the wallpaper gradient offered, first of the wallpaper's
+    // colours (a surface's fill, not its text).
+    var offersGradient = false
 
     private val wallpaper: List<Int> by lazy { wallpaperColors() }
 
@@ -49,7 +61,7 @@ internal class PaletteSwatches(
 
     private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
         presets?.let { set -> Section(set.title, set.items.map(::preset)) },
-        Section(R.string.color_wallpaper, wallpaper.map(::fixed)),
+        Section(R.string.color_wallpaper, listOfNotNull(gradient()) + wallpaper.map(::fixed)),
         Section(R.string.color_theme_palette, ROLES.flatMap { (role, label) -> tones(role, label) }),
         Section(R.string.style_fixed_colors, FIXED.map { fixed(HexColor.parse(it) ?: Color.BLACK) }),
         Section(R.string.color_recent, recent.map(::fixed))
@@ -70,6 +82,15 @@ internal class PaletteSwatches(
         val hex = HexColor.format(color or OPAQUE)
         val spec = ColorSpec(fixed = hex)
         return Swatch(color or OPAQUE, hex, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
+    }
+
+    private fun gradient(): Swatch? {
+        if (!offersGradient) return null
+        val spec = ColorSpec(gradient = true)
+        val ends = WallpaperGradient.ends(context)
+        return Swatch(ends[0], context.getString(R.string.color_wallpaper_gradient), { isSelected(spec) }, {
+            onPick(spec, ends[0])
+        }, ends)
     }
 
     private fun preset(item: Preset): Swatch =
@@ -118,7 +139,13 @@ internal class PaletteSwatches(
         val selected = swatch.selected()
         val fill = GradientDrawable().apply {
             cornerRadius = radius
-            setColor(swatch.color)
+            val ends = swatch.ends
+            if (ends != null) {
+                orientation = WallpaperGradient.ORIENTATION
+                colors = ends
+            } else {
+                setColor(swatch.color)
+            }
             setStroke(context.dp(1), context.getColor(R.color.settingsDivider))
         }
         return ImageView(context).apply {

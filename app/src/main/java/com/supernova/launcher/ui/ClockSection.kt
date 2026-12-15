@@ -1,28 +1,28 @@
 package com.supernova.launcher.ui
 
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.widget.ClockStyle
 import com.supernova.launcher.widget.ClockStyles
 import com.supernova.launcher.widget.ClockWidgetProvider
 
-// Nebula: a Clock widget's style, from its hold menu, in the widget options
-// screen. Each change is stored and the widget drawn again at once, which
-// the screen's preview shows; Back stores the style it had back.
-class ClockStyleDialog(private val activity: AppCompatActivity) {
+// Nebula: a Clock widget's own section of its Style screen. Each change is
+// stored and the widget drawn again at once, which the screen's preview
+// shows; Back stores the style it had back.
+class ClockSection(private val activity: AppCompatActivity, private val widgetId: Int) : StyleSection {
 
-    fun show(widgetId: Int, widgetView: View) {
-        val original = ClockStyles.of(activity, widgetId)
-        var style = original
-        fun apply(next: ClockStyle) {
-            style = next
-            ClockStyles.save(activity, widgetId, next)
-            ClockWidgetProvider.update(activity, widgetId)
-        }
+    private val original = ClockStyles.of(activity, widgetId)
+    private var style = original
 
-        val screen = WidgetOptionsScreen(activity, activity.getString(R.string.clock_style), widgetView)
-        val rows = screen.rows
+    override val title: CharSequence = activity.getString(R.string.widget_clock_title)
+
+    private fun apply(next: ClockStyle) {
+        style = next
+        ClockStyles.save(activity, widgetId, next)
+        ClockWidgetProvider.update(activity, widgetId)
+    }
+
+    override fun addRows(rows: DialogRows) {
         rows.addChoice(
             R.string.clock_date,
             listOf(
@@ -57,9 +57,11 @@ class ClockStyleDialog(private val activity: AppCompatActivity) {
         rows.addSwitch(R.string.clock_gradient, style.gradient) { apply(style.copy(gradient = it)) }
         rows.addSwitch(R.string.clock_shadow, style.shadow) { apply(style.copy(shadow = it)) }
         rows.addSwitch(R.string.clock_alarm, style.showAlarm) { apply(style.copy(showAlarm = it)) }
-
-        screen.show(onSave = {}, onDefault = { apply(ClockStyle()) }, onCancel = { apply(original) })
     }
+
+    override fun reset() = apply(ClockStyle())
+
+    override fun cancel() = apply(original)
 
     private companion object {
         val FONTS = listOf(

@@ -55,6 +55,7 @@ object Styles {
 
     fun onWallpaperChanged() {
         wallpaperGeneration++
+        WallpaperGradient.clear()
     }
 
     private data class Key(
@@ -134,6 +135,7 @@ object Styles {
     }
 
     private const val MAX_ALPHA = 255f
+    private const val OPAQUE_BLACK = 0xFF000000.toInt()
 
     @Synchronized
     fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
@@ -144,7 +146,9 @@ object Styles {
         val palette = paletteFor(context, prefs, key)
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
-        val config = StyleConfig.decode(prefs.styleConfig)
+        // Nebula: read through SurfaceGradients, which notes the surfaces
+        // whose colour is the wallpaper gradient, for their drawables.
+        val config = SurfaceGradients.follow(context, prefs.styleConfig)
         val styles = withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night)
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
@@ -308,7 +312,9 @@ object Styles {
         return if (isSeeThrough(alpha)) themeText else Contrast.readableOn(base, DARK_TEXT, onWallpaper)
     }
 
+    // The wallpaper gradient stands as its first end where one colour is wanted.
     private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
+        spec.gradient -> WallpaperGradient.known(OPAQUE_BLACK)?.first()
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
         else -> null

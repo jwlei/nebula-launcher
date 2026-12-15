@@ -24,11 +24,6 @@ class WidgetStackMenu(
         if (size > 1) {
             menu.addRow(activity.getString(R.string.stack_remove_one), R.drawable.ic_menu_remove) { removeShown(item) }
         }
-        if (WidgetStacks.isStack(item)) {
-            menu.addRow(activity.getString(R.string.stack_settings), R.drawable.ic_menu_settings) {
-                StackSettingsDialog(activity, viewModel, widgets).show(item)
-            }
-        }
     }
 
     // What the menu's Remove takes: the whole stack, and it says so.

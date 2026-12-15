@@ -15,8 +15,11 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // A clear tint still shows the blur (clearToo), which is the point.
 class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable() {
 
-    private val inner = BackdropDrawable(SurfaceId.HOME, clearToo = true).also { it.host = view }
     private var config = BlurPanelConfig()
+    private val inner = BackdropDrawable(SurfaceId.HOME, clearToo = true).also {
+        it.host = view
+        it.gradient = { config.gradient }
+    }
 
     init {
         refresh()

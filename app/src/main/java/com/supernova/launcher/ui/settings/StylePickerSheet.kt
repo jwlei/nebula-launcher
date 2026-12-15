@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceAlpha
+import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
@@ -195,7 +196,13 @@ object StylePickerSheet {
                 resolved.surface,
                 resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
                 context.dp(14).toFloat()
-            )
+            ).apply {
+                // The resolve just above set which surfaces are the gradient.
+                if (SurfaceGradients.has(surfaceId) && this is android.graphics.drawable.GradientDrawable) {
+                    orientation = com.supernova.launcher.ui.theme.WallpaperGradient.ORIENTATION
+                    colors = com.supernova.launcher.ui.theme.WallpaperGradient.ends(context, resolved.surface)
+                }
+            }
             backdrop.decorate()
             binding.stripText.setTextColor(resolved.text)
             stripDot.setColor(resolved.accent)
@@ -213,8 +220,10 @@ object StylePickerSheet {
                 Slot.TEXT -> resolved.text
                 Slot.ACCENT -> resolved.accent
             }
-            // Nebula: the text and the accent have an opacity of their own.
+            // Nebula: the text and the accent have an opacity of their own;
+            // the surface can be the wallpaper gradient.
             panel.opacityShown = slot != Slot.SURFACE || hasOpacity
+            panel.offersGradient = slot == Slot.SURFACE
             val shownOpacity = when (slot) {
                 Slot.SURFACE -> opacity
                 Slot.TEXT -> SurfaceAlpha.percent(style.textAlpha)
@@ -283,7 +292,9 @@ object StylePickerSheet {
         backdrop.placeBlur(binding.colorPanel.findViewById(R.id.colorOpacityLine))
         panel.isSelected = { candidate ->
             val spec = activeSpec()
-            if (candidate.fixed != null) {
+            if (candidate.gradient || spec.gradient) {
+                candidate.gradient && spec.gradient
+            } else if (candidate.fixed != null) {
                 candidate.fixed.equals(spec.fixed, ignoreCase = true)
             } else {
                 spec.fixed == null && spec.role == candidate.role && spec.tone != null &&

@@ -6,37 +6,37 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.StackStyle
 import com.supernova.launcher.data.WidgetStacks
 
-// Nebula: a Widget stack's look and layout, from its hold menu, in the widget
-// options screen. Each change shows on the stack at once, and so in the
-// screen's preview; Save keeps it, Default saves the defaults, and Back puts
-// the stack back as it was.
-class StackSettingsDialog(
+// Nebula: a Widget stack's section of its Style screen: its look and layout.
+// Each change shows on the stack at once, and so in the screen's preview;
+// Save keeps it, Default saves the defaults, and Back puts the stack back.
+class StackSection(
     private val activity: AppCompatActivity,
     private val viewModel: LauncherViewModel,
-    private val widgets: WidgetController
-) {
-    private var style = StackStyle()
+    private val widgets: WidgetController,
+    private val item: LauncherItem,
+    private val stack: WidgetStackView
+) : StyleSection {
 
-    fun show(item: LauncherItem) {
-        val stack = widgets.stackView(item) ?: return
-        val original = WidgetStacks.style(item)
-        style = original
-        fun preview() = widgets.styleStack(stack, style)
+    private val original: StackStyle = WidgetStacks.style(item)
+    private var style: StackStyle = original
 
-        val screen = WidgetOptionsScreen(activity, activity.getString(R.string.stack_settings), stack)
-        rows(screen.rows) { preview() }
-        screen.show(
-            onSave = { viewModel.setStackStyle(item.id, style) },
-            onDefault = {
-                widgets.styleStack(stack, StackStyle())
-                viewModel.setStackStyle(item.id, StackStyle())
-            },
-            onCancel = { widgets.styleStack(stack, original) }
-        )
+    override val title: CharSequence = activity.getString(R.string.widget_stack_title)
+
+    private fun preview() = widgets.styleStack(stack, style)
+
+    override fun addRows(rows: DialogRows) = addTo(rows, ::preview)
+
+    override fun save() = viewModel.setStackStyle(item.id, style)
+
+    override fun reset() {
+        widgets.styleStack(stack, StackStyle())
+        viewModel.setStackStyle(item.id, StackStyle())
     }
 
+    override fun cancel() = widgets.styleStack(stack, original)
+
     // One row per setting, each previewing its change on the stack.
-    private fun rows(column: DialogRows, preview: () -> Unit) {
+    private fun addTo(column: DialogRows, preview: () -> Unit) {
         column.addChoice(
             R.string.stack_swipe,
             listOf(false to R.string.stack_swipe_sideways, true to R.string.stack_swipe_up_down),

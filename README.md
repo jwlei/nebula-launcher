@@ -70,9 +70,11 @@ every preset, layout and icon pack.
   their own direction, dots, background and turning by itself.
 - **New widgets.** Clock, Calendar and a blurred background panel. The
   Clock's font, size, alignment, opacity and gradient are yours to set.
-- **Widget scale.** Zoom any widget's content up or down.
-- **Improved color picker.** Any color and opacity, previewed on what you're
-  coloring.
+- **Widget style.** One screen for every widget, previewed on your
+  wallpaper: color and blur behind it or on it, corners, padding, margin and
+  scale.
+- **Improved color picker.** Any color and opacity, or a gradient of your
+  wallpaper's colors, previewed on what you're coloring.
 - **More gestures.** Flashlight, screenshot, camera, media controls and volume.
 - **More ways to shape it.** Pill-shaped dock, borders, padding and margins.
 
