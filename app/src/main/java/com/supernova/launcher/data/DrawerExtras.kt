@@ -33,7 +33,19 @@ data class DrawerDock(
     val enabled: Boolean = false,
     val perTab: Boolean = false,
     // By scope (scopeOf): the entries in order.
-    val entries: Map<String, List<String>> = emptyMap()
+    val entries: Map<String, List<String>> = emptyMap(),
+    // The dock's own options, as the home dock has them (DrawerDockRow):
+    // a background panel, its ends round (pill) or at radiusDp, room inside
+    // it (paddingDp, above and below the icons) and round it (marginHDp,
+    // marginVDp), the icons' size against the drawer's in percent, labels.
+    val background: Boolean = true,
+    val pill: Boolean = false,
+    val radiusDp: Int = RADIUS_DEFAULT,
+    val paddingDp: Int = 0,
+    val marginHDp: Int = 0,
+    val marginVDp: Int = MARGIN_V_DEFAULT,
+    val iconScale: Int = SCALE_DEFAULT,
+    val labels: Boolean = true
 ) {
     // Where a tab's entries are kept: tab is the tab's key (DrawerController
     // .dockTab), null the main list.
@@ -62,6 +74,9 @@ data class DrawerDock(
 
     companion object {
         const val SHARED = ""
+        const val RADIUS_DEFAULT = 14
+        const val MARGIN_V_DEFAULT = 6
+        const val SCALE_DEFAULT = 100
         const val MAIN = "main"
         private const val APP = "app:"
         private const val FOLDER = "folder:"

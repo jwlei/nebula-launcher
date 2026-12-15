@@ -9,36 +9,100 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the drawer dock's rows on the Drawer page: on or off, one for
-// every tab or each its own, and its colours, the Dock's until its own.
-object DrawerDockSettings {
+// Nebula: the drawer dock's own page, a level below the App drawer's as
+// Search by index's is: on or off, one for every tab or each its own, and the
+// home dock's options for it. Its colours are the drawer's until its own.
+class DrawerDockSettings(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val actions: SettingsCatalogue.Actions
+) {
     private val off: (LauncherPrefs) -> Boolean = { !dock(it).enabled }
+    private val noBackground: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+        SettingItem.HiddenBy(R.string.dock_bg_style, SettingItem.HiddenBy.Needs.ON).takeIf { _ -> !dock(it).background }
+    }
 
-    fun toggle(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+    fun section(borderColor: BorderSettings.ColorRow) = SettingsSection(
         R.string.drawer_dock,
-        get = { dock(it).enabled },
-        set = { on -> write(viewModel) { copy(enabled = on) } },
-        subtitle = R.string.drawer_dock_summary
+        listOf(
+            SettingItem.Preview(PreviewKind.DRAWER),
+            toggle(R.string.drawer_dock_enabled, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
+            toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
+                copy(perTab = it)
+            }.waitsOn(R.string.drawer_dock_enabled, off),
+            SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK),
+            SettingItem.Header(R.string.group_appearance),
+            SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK),
+            toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) },
+            toggle(R.string.dock_bg_pill, { it.pill }) { copy(pill = it) }.hiddenWhen(noBackground).nested(),
+            slider(R.string.dock_bg_radius, RADIUS_MAX, { it.radiusDp }) { copy(radiusDp = it) }
+                .hiddenWhen { prefs ->
+                    noBackground(prefs) ?: SettingItem.HiddenBy(R.string.dock_bg_pill, SettingItem.HiddenBy.Needs.OFF)
+                        .takeIf { dock(prefs).pill }
+                }.nested(),
+            slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
+                .hiddenWhen(noBackground).nested(),
+            BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK)
+                .hiddenWhen(noBackground).nested(),
+            BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
+                .ownOnly(SurfaceId.DRAWER_DOCK).hiddenWhen(noBackground).nested(),
+            BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, noBackground, borderColor)
+                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
+            SettingItem.Header(R.string.group_layout),
+            slider(R.string.drawer_dock_margin_h, ROOM_MAX, { it.marginHDp }) { copy(marginHDp = it) },
+            slider(R.string.drawer_dock_margin_v, ROOM_MAX, { it.marginVDp }) { copy(marginVDp = it) },
+            SettingItem.Slider(
+                R.string.drawer_dock_icon_scale,
+                min = SCALE_MIN, max = SCALE_MAX, step = SCALE_STEP,
+                get = { dock(it).iconScale },
+                set = { v -> write { copy(iconScale = v) } },
+                display = { context.getString(R.string.opacity_percent, it) }
+            ),
+            toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }
+        ).map { if (it.title == R.string.drawer_dock_enabled) it else it.waitsOn(R.string.drawer_dock_enabled, off) }
     )
 
-    fun perTab(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
-        R.string.drawer_dock_per_tab,
-        get = { dock(it).perTab },
-        set = { on -> write(viewModel) { copy(perTab = on) } },
-        subtitle = R.string.drawer_dock_per_tab_summary
-    ).waitsOn(R.string.drawer_dock, off).nested()
+    // Its row on the App drawer page, saying whether it is on.
+    fun link(): SettingItem = SettingItem.Row(
+        R.string.drawer_dock,
+        subtitle = { prefs ->
+            context.getString(if (dock(prefs).enabled) R.string.drawer_dock_summary else R.string.mode_off)
+        },
+        onClick = { actions.openSection(R.string.drawer_dock) }
+    )
 
-    fun own(context: Context, viewModel: LauncherViewModel): SettingItem =
-        SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK).waitsOn(R.string.drawer_dock, off).nested()
+    private fun toggle(
+        title: Int,
+        get: (DrawerDock) -> Boolean,
+        subtitle: Int = 0,
+        change: DrawerDock.(Boolean) -> DrawerDock
+    ): SettingItem = SettingItem.Toggle(
+        title,
+        get = { get(dock(it)) },
+        set = { on -> write { change(on) } },
+        subtitle = subtitle
+    )
 
-    fun colors(context: Context, actions: SettingsCatalogue.Actions): SettingItem =
-        SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK, R.string.drawer_dock_colors)
-            .waitsOn(R.string.drawer_dock, off).nested()
+    private fun slider(title: Int, max: Int, get: (DrawerDock) -> Int, change: DrawerDock.(Int) -> DrawerDock) =
+        SettingItem.Slider(
+            title, min = 0, max = max,
+            get = { get(dock(it)) },
+            set = { v -> write { change(v) } },
+            display = { context.getString(R.string.padding_dp_value, it) }
+        )
 
     private fun dock(prefs: LauncherPrefs): DrawerDock = DrawerExtras.of(prefs).dock
 
-    private fun write(viewModel: LauncherViewModel, change: DrawerDock.() -> DrawerDock) {
+    private fun write(change: DrawerDock.() -> DrawerDock) {
         val extras = DrawerExtras.of(viewModel.state.value.prefs)
         viewModel.set(Pref.drawerExtras, extras.copy(dock = extras.dock.change()).encode())
+    }
+
+    private companion object {
+        const val RADIUS_MAX = 24
+        const val ROOM_MAX = 32
+        const val SCALE_MIN = 50
+        const val SCALE_MAX = 150
+        const val SCALE_STEP = 5
     }
 }

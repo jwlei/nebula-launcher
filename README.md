@@ -62,7 +62,8 @@ every preset, layout and icon pack.
 - **Private apps.** Lock apps behind your fingerprint, face or PIN.
 - **Multi-row dock.** Up to three rows of apps.
 - **Drawer dock.** A row of apps and folders over the drawer's tab bar, one
-  for every tab or each tab its own, coloured like the dock or on its own.
+  for every tab or each tab its own (sliding with the tab swipe), coloured
+  like the drawer or on its own, with the dock's shape and spacing options.
 - **Made for either hand.** Put the alphabet list and the Search by index
   button on the left or right.
 

@@ -59,11 +59,7 @@ object SurfaceRows {
     // index, the App drawer), set on that one's.
     fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
         val followed = surface.follows
-        val on = when (followed) {
-            null -> R.string.surface_own_style_on
-            SurfaceId.DOCK -> R.string.surface_own_dock_on
-            else -> R.string.surface_own_drawer_on
-        }
+        val on = if (followed == null) R.string.surface_own_style_on else R.string.surface_own_drawer_on
         val off = if (followed == null) {
             val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface follows nothing" }
             context.getString(R.string.surface_own_style_off, context.getString(EnumLabels.of(group)))
@@ -102,7 +98,6 @@ object SurfaceRows {
         SurfaceId.LETTERS -> R.string.list_letters_own
         SurfaceId.LIST_PANEL -> R.string.list_panel_own
         SurfaceId.LIST_APPS -> R.string.list_container_own
-        SurfaceId.DRAWER_DOCK -> R.string.surface_own_dock
         else -> if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
     }
 

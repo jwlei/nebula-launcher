@@ -41,6 +41,15 @@ class ResolvedStyles(
 }
 
 // The drawer's opacity as drawn: its style's, or its page's.
+// Nebula: a surface that follows another, as that one is drawn until it has
+// its own style.
+private inline fun ownOr(
+    config: StyleConfig,
+    id: SurfaceId,
+    followed: ResolvedSurface,
+    own: (SurfaceId) -> ResolvedSurface
+): ResolvedSurface = if (config.isOwn(id)) own(id) else followed
+
 private fun drawerAlpha(styles: Map<SurfaceId, SurfaceStyle>, prefs: LauncherPrefs): Float =
     styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
 
@@ -208,14 +217,12 @@ object Styles {
         val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
         val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, textFor = readable)
 
-        // Nebula: the drawer's, but for what its own style sets.
-        val index = if (config.isOwn(SurfaceId.INDEX)) {
-            resolved(
-                SurfaceId.INDEX, drawer.surface, drawer.text, drawerAlpha(styles, prefs), drawer.accent,
-                plateText(styles.getValue(SurfaceId.INDEX), onWallpaper)
-            )
-        } else {
-            drawer
+        // Nebula: the drawer's, but for what their own style sets (Search by
+        // index, the drawer dock).
+        val drawerAlpha = drawerAlpha(styles, prefs)
+        val index = ownOr(config, SurfaceId.INDEX, drawer) {
+            val text = plateText(styles.getValue(it), onWallpaper)
+            resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent, text)
         }
 
         // Unstyled, the drawer's field is a tint of the text around it.
@@ -244,7 +251,9 @@ object Styles {
                 ),
                 SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
-                SurfaceId.DRAWER_DOCK to resolved(SurfaceId.DRAWER_DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
+                SurfaceId.DRAWER_DOCK to ownOr(config, SurfaceId.DRAWER_DOCK, drawer) {
+                    resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
+                },
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,

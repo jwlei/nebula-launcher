@@ -33,7 +33,7 @@ object SurfaceBorder {
     // The surfaces that offer one.
     val SURFACES = setOf(
         SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS, SurfaceId.INDEX,
-        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     )
 
     // The ones whose border can run along some sides only: drawn as their

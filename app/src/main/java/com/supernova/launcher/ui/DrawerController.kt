@@ -464,6 +464,7 @@ class DrawerController(
         }
         val peek = showTabPeek(next)
         peek.translationX = delta * container.width.toFloat()
+        followDock(offset, next)
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
     }
 
@@ -484,6 +485,7 @@ class DrawerController(
         peek.visibility = View.GONE
         peekIndex = -1
         binding.drawerSheet.clipChildren = true
+        dockRow.settle()
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
         if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, false)
@@ -690,6 +692,7 @@ class DrawerController(
         list.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         list.translationX = direction * list.width * TAB_SLIDE_FRACTION
         list.alpha = 0f
+        slideInDock(direction, Animations.duration(prefs, TAB_SLIDE_MS))
         list.animate().setDuration(Animations.duration(prefs, TAB_SLIDE_MS))
             .setInterpolator(Motion.OUT)
             .translationX(0f).alpha(1f)
@@ -2549,11 +2552,34 @@ class DrawerController(
             return
         }
         placeDock(prefs)
+        val cells = dockCells(prefs, dock)
+        val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
+            "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
+        dockRow.show(prefs, dock, dockEntries(keys, cells.columns), cells, key)
+    }
+
+    // The dock's cells: the drawer's columns, its icon box at the dock's
+    // own size, and labels when both the drawer and the dock have them.
+    private fun dockCells(prefs: LauncherPrefs, dock: com.supernova.launcher.data.DrawerDock): DrawerDockRow.Cells {
         val columns = columnCount(prefs)
+        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
+        val dockIconPx = (iconSizePx * dock.iconScale / PERCENT).toInt().coerceAtLeast(1)
+        val look = FrequentAppsRowView.CellLook(dockIconPx) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            label.setTextColor(Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text)
+            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
+            label.visibility = if (prefs.drawerLabels && dock.labels) View.VISIBLE else View.GONE
+        }
+        return DrawerDockRow.Cells(columns, look, sidePaddingPx())
+    }
+
+    // Its cells for the keys given: apps and the drawer's folders, each
+    // acting as it does in the list.
+    private fun dockEntries(keys: List<String>, columns: Int): List<FrequentAppsRowView.Entry> {
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
         val catalog = viewModel.appCatalog()
-        val entries = keys.take(columns).mapNotNull { key ->
+        return keys.take(columns).mapNotNull { key ->
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
@@ -2569,15 +2595,29 @@ class DrawerController(
                 ) { view -> onFolderClick(view, group, members) }
             }
         }
-        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
-        val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
-            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
-            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
-            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
+    }
+
+    // A tab swipe carries a dock kept per tab with the list (DrawerDockRow
+    // .follow); one shared by every tab stays where it is.
+    private fun followDock(offset: Float, next: Int?) {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        val slides = dock.enabled && dock.perTab
+        if (next == null || offset == 0f || !slides) {
+            dockRow.settle()
+            return
         }
-        val key = keys.joinToString() + "|$columns|$lastIconGeneration|$iconSizePx|$labelScale|${styleKey(prefs)}" +
-            "|${prefs.dockBgStyle}|${prefs.dockBgRadius}|${folders.values.joinToString { it.hashCode().toString() }}"
-        dockRow.show(prefs, entries, DrawerDockRow.Cells(columns, look, sidePaddingPx()), key)
+        val tab = dockKey(binding.drawerTabs.getTabAt(next)?.tag)
+        val keys = dock.entriesFor(tab)
+        if (keys.isEmpty() && dock.entriesFor(dockTab).isEmpty()) return
+        val side = if (offset < 0) 1 else -1
+        dockRow.follow(offset, side, "$tab|${keys.joinToString()}") { dockEntries(keys, columnCount(prefs)) }
+    }
+
+    // A tab picked: a dock kept per tab slides its row in with the list.
+    private fun slideInDock(direction: Int, durationMs: Long) {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        if (dock.enabled && dock.perTab) dockRow.slideIn(direction, TAB_SLIDE_FRACTION, durationMs)
     }
 
     // Right over the tab bar while that is at the bottom, else at the foot

@@ -25,8 +25,8 @@ enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = 
     LETTERS(blurInStyle = true),
     LIST_PANEL(blurInStyle = true),
     LIST_APPS(blurInStyle = true),
-    // Nebula: the drawer's dock (DrawerDock), as the dock until it has its own.
-    DRAWER_DOCK(follows = DOCK)
+    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its own.
+    DRAWER_DOCK(follows = DRAWER)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2

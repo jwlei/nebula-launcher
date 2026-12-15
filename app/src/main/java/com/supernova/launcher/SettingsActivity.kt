@@ -1018,6 +1018,7 @@ class SettingsActivity : AppCompatActivity() {
         R.string.drawer_search_bar to R.string.settings_section_drawer,
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
+        R.string.drawer_dock to R.string.settings_section_drawer,
         // Nebula: Settings' own look, opened from the Theme page.
         R.string.settings_look to R.string.style_tab
     )

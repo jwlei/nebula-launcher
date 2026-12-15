@@ -97,7 +97,7 @@ object SurfaceOpacity {
         SurfaceId.DRAWER -> prefs.drawerBgOpacity
         SurfaceId.SEARCH_BAR -> SearchBarPrefs.desktopBar(prefs).alpha.coerceIn(0f, 1f)
         // The drawer's as drawn, until its own is set.
-        SurfaceId.INDEX -> effective(prefs, SurfaceId.DRAWER) / PERCENT
+        SurfaceId.INDEX, SurfaceId.DRAWER_DOCK -> effective(prefs, SurfaceId.DRAWER) / PERCENT
         else -> prefs.dockBgOpacity
     }
 

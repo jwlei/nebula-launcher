@@ -520,12 +520,15 @@ object SettingsCatalogue {
         val stylePage = LauncherStylePage(context, viewModel)
         val restoreList = stylePage.restore(LauncherMode.LIST)
         val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice)
+        val drawerDock = DrawerDockSettings(context, viewModel, actions)
         val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
         return listOf(
         // Nebula: Settings' own look, opened from the Theme page.
         SettingsLookPage.section(context, viewModel, actions),
+        // Nebula: the drawer dock's page, opened from the App drawer's.
+        drawerDock.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
         // Nebula: the List style's page, opened from the main list.
         listPage.section(),
         SettingsSection(
@@ -994,11 +997,8 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_frequent_row_summary
                 ),
-                // Nebula: the drawer dock (DrawerDockSettings).
-                DrawerDockSettings.toggle(viewModel),
-                DrawerDockSettings.perTab(viewModel),
-                DrawerDockSettings.own(context, viewModel),
-                DrawerDockSettings.colors(context, actions),
+                // Nebula: the drawer dock's page (DrawerDockSettings).
+                drawerDock.link(),
                 // How the drawer opens, and searching from it.
                 SettingItem.Header(R.string.group_drawer_opening),
                 motionRows.choice(
