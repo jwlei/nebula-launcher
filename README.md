@@ -41,7 +41,7 @@ every preset, layout and icon pack.
 - **Improved, more consistent and user-friendly UI.** Settings are grouped
   logically and share one look. Undo a change or reset a page at any time.
 - **Improved previews.** See changes live on your own wallpaper as you make
-  them, and pin the preview to keep it in view while you scroll.
+  them, and fold the preview to a strip or pin it open while you scroll.
 - **Improved onboarding.** Pick a finished look from real previews, and try
   Nebula before making it your home screen.
 - **Color presets.** Eleven ready-made looks, from pure black to glass and
@@ -61,6 +61,8 @@ every preset, layout and icon pack.
   creates events and opens web addresses.
 - **Private apps.** Lock apps behind your fingerprint, face or PIN.
 - **Multi-row dock.** Up to three rows of apps.
+- **Drawer dock.** A row of apps and folders over the drawer's tab bar, one
+  for every tab or each tab its own, coloured like the dock or on its own.
 - **Made for either hand.** Put the alphabet list and the Search by index
   button on the left or right.
 

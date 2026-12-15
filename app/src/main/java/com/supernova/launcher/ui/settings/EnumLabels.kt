@@ -421,6 +421,7 @@ object EnumLabels {
         SurfaceId.CARDS -> R.string.style_cards
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
+        SurfaceId.DRAWER_DOCK -> R.string.drawer_dock
         SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
     }
 

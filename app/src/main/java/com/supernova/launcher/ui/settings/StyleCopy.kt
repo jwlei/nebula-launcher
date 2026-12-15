@@ -41,7 +41,7 @@ object StyleCopy {
     private val SOURCES = SurfaceGroup.entries.map { Source(it.sample, it) } + listOf(
         SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS,
         SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX, SurfaceId.INDEX_TILE,
-        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     ).map { Source(it) }
 
     // Not the home screen, a tint over the wallpaper, nor Settings, which

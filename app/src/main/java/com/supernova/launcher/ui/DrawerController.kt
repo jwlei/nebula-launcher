@@ -1031,6 +1031,14 @@ class DrawerController(
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
         binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+        placeDockInset()
+    }
+
+    // Nebula: the drawer dock at the foot, clear of the navigation bar.
+    private fun placeDockInset() {
+        val sheet = binding.drawerSheet
+        val dockAtBottom = sheet.indexOfChild(dockRow.view) == sheet.childCount - 1
+        dockRow.footInset = if (dockAtBottom) barInsets.bottom else 0
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -2449,7 +2457,7 @@ class DrawerController(
             null -> viewModel.drawerFoldersFor(null)
             is DrawerGroup -> viewModel.drawerFoldersFor(storedTab(tab))
             else -> emptyList()
-        }
+        }.filterNot { docked(tab, it) }
         val folders = shownFolders.mapNotNull { group ->
             val members = viewModel.drawerFolderApps(group)
             // Shown while it has an app, or a folder inside it that has one.
@@ -2507,7 +2515,97 @@ class DrawerController(
     private var lastIconGeneration = -1
     private var lastPaused = PausedApps()
 
+    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
+    // brings that up to date brings the dock too.
+    private val dockRow = DrawerDockRow(context)
+
+    // Its entries' key for the tab showing (DrawerDock.scopeOf).
+    val dockTab: String? get() = dockKey(selectedTab)
+
+    private fun dockKey(tab: Any?): String? = when (tab) {
+        null -> null
+        WorkTab -> DOCK_WORK
+        PrivateTab -> DOCK_PRIVATE
+        is DrawerGroup -> tab.id
+        else -> null
+    }
+
+    // Whether the dock holds a folder for the tab given, so its list leaves it out.
+    private fun docked(tab: Any?, group: DrawerGroup): Boolean {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return dock.enabled && dock.holds(dockKey(tab), com.supernova.launcher.data.DrawerDock.folderKey(group.id))
+    }
+
+    // The drawer's columns, so the dock's menus know when it is full.
+    fun dockColumns(): Int = columnCount(viewModel.state.value.prefs)
+
+    private fun updateDock() {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        val searching = !binding.drawerSearch.text.isNullOrBlank() || indexShowing
+        val keys = dock.entriesFor(dockTab)
+        if (!dock.enabled || searching || keys.isEmpty()) {
+            dockRow.hide()
+            return
+        }
+        placeDock(prefs)
+        val columns = columnCount(prefs)
+        val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
+        val folders = viewModel.drawerFolderGroups().associateBy { it.id }
+        val catalog = viewModel.appCatalog()
+        val entries = keys.take(columns).mapNotNull { key ->
+            com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
+                FrequentAppsRowView.Entry(
+                    app.label,
+                    decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app), app),
+                    onLongPress = { view -> onAppLongPress(view, app) }
+                ) { view -> onAppClick(view, app) }
+            } ?: com.supernova.launcher.data.DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
+                val members = viewModel.drawerFolderApps(group)
+                FrequentAppsRowView.Entry(
+                    group.shownLabel,
+                    decorateFolderIcon(buildFolderIcon(group, members, null), members),
+                    onLongPress = { view -> onFolderLongPress(view, group, members) }
+                ) { view -> onFolderClick(view, group, members) }
+            }
+        }
+        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
+        val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
+            label.visibility = if (prefs.drawerLabels) View.VISIBLE else View.GONE
+        }
+        val key = keys.joinToString() + "|$columns|$lastIconGeneration|$iconSizePx|$labelScale|${styleKey(prefs)}" +
+            "|${prefs.dockBgStyle}|${prefs.dockBgRadius}|${folders.values.joinToString { it.hashCode().toString() }}"
+        dockRow.show(prefs, entries, DrawerDockRow.Cells(columns, look, sidePaddingPx()), key)
+    }
+
+    // Right over the tab bar while that is at the bottom, else at the foot
+    // of the sheet, over a search bar there.
+    private fun placeDock(prefs: LauncherPrefs) {
+        val sheet = binding.drawerSheet
+        val view = dockRow.view
+        val tabs = binding.drawerTabsRow
+        val search = binding.drawerSearchRow
+        val tabsBelow = DrawerSearchRow.tabsAtBottom(prefs) &&
+            sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
+        val searchBelow = sheet.indexOfChild(search) > sheet.indexOfChild(binding.drawerListContainer)
+        val anchor = when {
+            tabsBelow -> tabs
+            searchBelow -> search
+            else -> null
+        }
+        val at = sheet.indexOfChild(view)
+        val wanted = anchor?.let { sheet.indexOfChild(it) - (if (at in 0 until sheet.indexOfChild(it)) 1 else 0) }
+            ?: (sheet.childCount - if (at >= 0) 1 else 0)
+        if (at == wanted) return
+        if (at >= 0) sheet.removeView(view)
+        sheet.addView(view, anchor?.let { sheet.indexOfChild(it) } ?: sheet.childCount)
+        sheet.post { applyInsetPadding() }
+    }
+
     private fun updateFrequentRow() {
+        updateDock()
         val prefs = viewModel.state.value.prefs
         val searching = !binding.drawerSearch.text.isNullOrBlank() || indexShowing
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
@@ -3690,6 +3788,9 @@ class DrawerController(
         const val PERCENT = 100f
         // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3
+        // The drawer dock's keys for the Work and private space tabs.
+        const val DOCK_WORK = "work"
+        const val DOCK_PRIVATE = "private"
         const val TAB_BUBBLE_ALPHA = 0x3D
 
         fun withAlpha(color: Int, alpha: Int): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)

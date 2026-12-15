@@ -483,7 +483,8 @@ object StylePickerSheet {
     }
 
     private val NO_ACCENT = setOf(
-        SurfaceId.DOCK, SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.DOCK, SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS,
+        SurfaceId.DRAWER_DOCK
     )
     private const val OPAQUE = 0xFF000000.toInt()
     private const val CUSTOM_SAVE_DELAY_MS = 300L

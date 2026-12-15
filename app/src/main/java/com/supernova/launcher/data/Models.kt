@@ -536,6 +536,9 @@ data class LauncherPrefs(
     // Nebula: which home screen shows, and the A-Z list's settings, as one
     // JSON (modes/HomeScreens): the fields here are at the JVM's limit.
     val homeScreens: String = "",
+    // Nebula: the drawer's later settings, its dock among them, as one JSON
+    // (data/DrawerExtras). The last field there is room for.
+    val drawerExtras: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
     val showScrims: Boolean = false,

@@ -994,6 +994,11 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerFrequentRow, it) },
                     subtitle = R.string.drawer_frequent_row_summary
                 ),
+                // Nebula: the drawer dock (DrawerDockSettings).
+                DrawerDockSettings.toggle(viewModel),
+                DrawerDockSettings.perTab(viewModel),
+                DrawerDockSettings.own(context, viewModel),
+                DrawerDockSettings.colors(context, actions),
                 // How the drawer opens, and searching from it.
                 SettingItem.Header(R.string.group_drawer_opening),
                 motionRows.choice(

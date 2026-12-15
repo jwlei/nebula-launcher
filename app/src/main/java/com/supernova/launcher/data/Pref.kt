@@ -357,6 +357,8 @@ object Pref {
     val styleConfig = text("style_config")
     // Nebula: modes/HomeScreens.
     val homeScreens = text("home_screens")
+    // Nebula: data/DrawerExtras.
+    val drawerExtras = text("drawer_extras")
     val widgetCornerRadius = int("widget_corner_radius", 0..WIDGET_RADIUS_MAX)
     val showScrims = bool("show_scrims")
     val wallpaperZoom = bool("wallpaper_zoom")

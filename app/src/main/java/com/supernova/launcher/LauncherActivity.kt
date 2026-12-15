@@ -4082,6 +4082,7 @@ class LauncherActivity :
         // Nothing of a private space app goes home (longPressNewApp).
         val homeClosed = desktopLocked || app.privateSpace
         addFavoriteRow(menu, app)
+        com.supernova.launcher.ui.DrawerDockRows(this, viewModel, drawer).app(menu, app)
         if (!homeClosed) {
             menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -4187,6 +4188,7 @@ class LauncherActivity :
     // settings that list.
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
+        com.supernova.launcher.ui.DrawerDockRows(this, viewModel, drawer).folder(menu, group)
         addGroupToHomeRow(menu, group, apps)
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.

@@ -240,11 +240,11 @@ object Styles {
                 SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
                 // As the dock, until a style says otherwise.
                 SurfaceId.LIST_PANEL to resolved(
-                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity,
-                    textFor = readable
+                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity, textFor = readable
                 ),
                 SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
+                SurfaceId.DRAWER_DOCK to resolved(SurfaceId.DRAWER_DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
