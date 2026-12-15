@@ -51,7 +51,6 @@
     <string name="preview_pin">Keep the preview in view</string>
     <string name="preview_unpin">Let the preview fold away on scroll</string>
     <!-- The toolbar button that brings a folded preview back. -->
-    <string name="preview_show">Show the preview</string>
     <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
     <string name="palette_one_color">One color</string>
     <string name="material_surfaces">Material You</string>
@@ -364,4 +363,8 @@
     <string name="set_double_tap_action">Set double tap action</string>
     <string name="blur_behind">Blur what\'s behind</string>
     <string name="blur_behind_note">Icons and the app drawer behind it show blurred. Off: the wallpaper alone</string>
+    <string name="preview_fold">Fold the preview</string>
+    <string name="preview_unfold">Open the preview</string>
+    <string name="preview_auto_collapse">Collapse previews on scroll</string>
+    <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
 </resources>

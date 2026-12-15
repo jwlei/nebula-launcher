@@ -40,6 +40,17 @@ class PreviewPane @JvmOverloads constructor(
             invalidate()
         }
 
+    // Nebula: given a height (folded, PreviewFold), its preview keeps its own
+    // and is cut off at the pane's foot: the strip shows the top of it.
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.EXACTLY) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        setMeasuredDimension(measuredWidth, MeasureSpec.getSize(heightMeasureSpec))
+    }
+
     override fun verifyDrawable(who: Drawable): Boolean = who === picture || super.verifyDrawable(who)
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {

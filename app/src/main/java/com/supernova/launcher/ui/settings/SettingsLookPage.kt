@@ -26,7 +26,14 @@ object SettingsLookPage {
             SettingsColorsRow.row(context, viewModel, actions.pickChoice),
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
-            ).waitsOn(R.string.color_palette, MaterialSurfaces::inSettings)
+            ).waitsOn(R.string.color_palette, MaterialSurfaces::inSettings),
+            // Nebula: kept with Settings' own state, not the launcher's (PreviewFold).
+            SettingItem.Toggle(
+                R.string.preview_auto_collapse,
+                get = { PreviewFold.autoCollapse(context) },
+                set = { PreviewFold.setAutoCollapse(context, it) },
+                subtitle = R.string.preview_auto_collapse_summary
+            )
         )
     )
 

@@ -432,7 +432,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         // into the card, so the room their icons may still take shrinks
         // too; unscaled, a bigger icon made the whole card shorter (#334).
         val shrink = shown.firstOrNull()?.let(::drawnScale) ?: 1f
-        val growth = (((dp(ICON_BASE_DP) * MAX_ICON_SCALE).toInt() - side) * shrink).toInt().coerceAtLeast(0)
+        // Nebula: half of it, the rest of the card's height left to the icons
+        // to grow into, so the card is not as tall as the largest size wants.
+        val growth = (((dp(ICON_BASE_DP) * MAX_ICON_SCALE).toInt() - side) * shrink * ROOM_SHARE).toInt()
+            .coerceAtLeast(0)
         if (growth > 0) {
             setMeasuredDimension(measuredWidth, resolveSize(measuredHeight + growth, heightMeasureSpec))
         }
@@ -2118,6 +2121,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // every surface's icon size scales, and the top of the icon size bars.
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
+        const val ROOM_SHARE = 0.5f
         // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
         const val DOCK_ITEM_PADDING_H_DP = 2
         // The apps the closed icon shows, which the window's automatic

@@ -17,8 +17,8 @@ class PreviewController(private val viewModel: LauncherViewModel) {
             if (!value) onTouched?.invoke()
         }
 
-    // Nebula: a bar let go, so a tucked preview comes back to show it (U3,
-    // PreviewTuck). Not while it is held: the list would move under the
+    // Nebula: a bar let go, so a folded preview opens to show it (U3,
+    // PreviewFold). Not while it is held: the list would move under the
     // finger.
     var onTouched: (() -> Unit)? = null
 

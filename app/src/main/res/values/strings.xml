@@ -764,7 +764,7 @@
     <string name="color_gradient_brightness">Brightness</string>
     <string name="color_gradient_direction">Direction</string>
     <string name="color_gradient_settings">Gradient</string>
-    <string name="color_gradient_direction_a11y">Direction, %1$d degrees</string>
+    <string name="color_gradient_direction_a11y">Direction %1$d°</string>
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>

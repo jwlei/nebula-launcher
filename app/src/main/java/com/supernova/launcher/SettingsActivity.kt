@@ -143,7 +143,7 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var resets: com.supernova.launcher.ui.settings.SettingsResets
 
     // Nebula: the preview scrolling away with the rows (U3).
-    private lateinit var previewTuck: com.supernova.launcher.ui.settings.PreviewTuck
+    private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
     private lateinit var sections: List<SettingsSection>
     private lateinit var styleSection: SettingsSection
     // The cards under the root list's and the Style tab's rows.
@@ -563,14 +563,14 @@ class SettingsActivity : AppCompatActivity() {
         })
         previews = PreviewController(viewModel)
         previews.onShown = ::showPreviewBlur
-        previewTuck = com.supernova.launcher.ui.settings.PreviewTuck(binding.settingsAppBar, binding.previewFrame) {
-            Animations.enabled(viewModel.state.value.prefs)
-        }
-        previews.onTouched = { previewTuck.show() }
-        binding.previewPin.setOnClickListener { setPreviewPinned(!previewTuck.pinned) }
-        previewTuck.onChanged = ::showPreviewButton
-        // Out as if pinned, until the page is left or its pin is tapped.
-        binding.previewShow.setOnClickListener { showPreviewPin(true) }
+        previewFold = com.supernova.launcher.ui.settings.PreviewFold(
+            binding.previewPane, binding.previewFold, binding.previewPin
+        ) { Animations.enabled(viewModel.state.value.prefs) }
+        previews.onTouched = { previewFold.show() }
+        previewFold.onPinned = ::setPreviewPinned
+        binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(dy)
+        })
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
@@ -1339,7 +1339,7 @@ class SettingsActivity : AppCompatActivity() {
         if (page != shownPage) {
             if (!listsResults) shownPage?.let { places.leave(it.toString()) }
             shownPage = page
-            showPreviewPin(section?.title?.let(::isPreviewPinned) == true)
+            previewFold.reset(pinned = section?.title?.let(::isPreviewPinned) == true)
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
@@ -1358,22 +1358,20 @@ class SettingsActivity : AppCompatActivity() {
         val pages = store.getStringSet(KEY_PINNED_PREVIEWS, emptySet()).orEmpty().toMutableSet()
         if (pinned) pages += name else pages -= name
         store.edit { putStringSet(KEY_PINNED_PREVIEWS, pages) }
-        showPreviewPin(pinned)
     }
 
-    // The toolbar's way back to a preview that has folded away.
-    private fun showPreviewButton() {
-        binding.previewShow.visibility = when {
-            !binding.previewFrame.isVisible -> View.GONE
-            previewTuck.tucked -> View.VISIBLE
-            else -> View.INVISIBLE
+    // Nebula: a shown preview stays at the top while the rows scroll under
+    // it (folding is PreviewFold's); with none, the bar scrolls as before.
+    private fun holdPreviewFrame(shown: Boolean) {
+        val params = binding.previewFrame.layoutParams as com.google.android.material.appbar.AppBarLayout.LayoutParams
+        val flags = if (shown) {
+            com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
+        } else {
+            com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
         }
-    }
-
-    private fun showPreviewPin(pinned: Boolean) {
-        previewTuck.pinned = pinned
-        binding.previewPin.setImageResource(if (pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)
-        binding.previewPin.contentDescription = getString(if (pinned) R.string.preview_unpin else R.string.preview_pin)
+        if (params.scrollFlags == flags) return
+        params.scrollFlags = flags
+        binding.previewFrame.layoutParams = params
     }
 
     // A new page lands in one frame with its header and preview. The rows
@@ -1430,13 +1428,13 @@ class SettingsActivity : AppCompatActivity() {
         val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
-            showPreviewButton()
+            holdPreviewFrame(false)
             binding.previewPane.showsWallpaper = false
             previewBlur.setProgress(0f)
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
-        showPreviewButton()
+        holdPreviewFrame(true)
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
         // Theme's samples stand in a box with a wallpaper of its own.
