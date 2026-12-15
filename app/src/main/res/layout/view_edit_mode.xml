@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Edit-mode overlay: the home-page marker above the zoomed page (with
      Remove page beside it on an empty page) and the Wallpapers, Lock layout
-     and Settings chips, on a plate, above the peeking add sheet. The root is not clickable so page
+     and Settings chips, on a plate (a test build's version over them),
+     above the peeking add sheet. The root is not clickable so page
      swipes still reach the workspace underneath. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -54,9 +55,27 @@
         android:background="@drawable/bg_edit_chips"
         android:baselineAligned="false"
         android:elevation="6dp"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         android:paddingHorizontal="@dimen/space_sm"
         android:paddingVertical="@dimen/space_ms">
+
+        <!-- Nebula: a test build's version, small over the chips, so a
+             screenshot says which build it is. Gone in a release. -->
+        <TextView
+            android:id="@+id/editVersion"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:alpha="0.6"
+            android:gravity="center"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/text_caption"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
         <LinearLayout
             android:id="@+id/editChipWallpapers"
@@ -136,6 +155,7 @@
                 android:gravity="center"
                 android:textColor="@android:color/white"
                 android:textSize="@dimen/text_body" />
+        </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
