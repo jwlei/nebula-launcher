@@ -2,17 +2,30 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.CheckedTextView
+import android.widget.ImageView
 import androidx.core.view.isVisible
+import androidx.core.view.setPadding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetPickBinding
 
 // Nebula: a short list to pick from, on a sheet in the settings colours
 // (PickerLook), in place of a plain dialog: one, which a tap picks, or any
-// number, kept until Save.
-class PickSheet(private val look: PickerLook, private val title: CharSequence, private val labels: List<CharSequence>) {
+// number, kept until Save. With icons, each row shows its own beside its
+// label (a null keeps the room, so the labels line up).
+class PickSheet(
+    private val look: PickerLook,
+    private val title: CharSequence,
+    private val labels: List<CharSequence>,
+    private val icons: List<PickIcon?> = emptyList()
+) {
+
+    // A row's icon: as drawn (an app's own icon), or a glyph in the sheet's
+    // ink, set in from the edges to sit at a glyph's size.
+    class PickIcon(val drawable: Drawable, val glyph: Boolean = false)
 
     private val context = look.context
     private val views = SheetPickBinding.inflate(LayoutInflater.from(context))
@@ -66,7 +79,15 @@ class PickSheet(private val look: PickerLook, private val title: CharSequence, p
 
     private fun row(index: Int, fill: Int): View {
         val row = LayoutInflater.from(context).inflate(R.layout.row_folder_check, views.pickList, false)
-        row.findViewById<View>(R.id.folderCheckIcon).isVisible = false
+        val iconView = row.findViewById<ImageView>(R.id.folderCheckIcon)
+        iconView.isVisible = icons.isNotEmpty()
+        icons.getOrNull(index)?.let { icon ->
+            if (icon.glyph) {
+                iconView.setPadding(context.dp(GLYPH_INSET_DP))
+                iconView.imageTintList = ColorStateList.valueOf(look.ink)
+            }
+            iconView.setImageDrawable(icon.drawable)
+        }
         label(row).apply {
             text = labels[index]
             maxLines = 2
@@ -85,5 +106,9 @@ class PickSheet(private val look: PickerLook, private val title: CharSequence, p
         sheet.setContentView(views.root)
         look.sheet(sheet)
         sheet.show()
+    }
+
+    private companion object {
+        const val GLYPH_INSET_DP = 8
     }
 }

@@ -286,24 +286,41 @@ object IconPickerSheet {
         val leaders = forApp?.let(::listOf) ?: folderApps
         scope.launch {
             val packs = viewModel.availableIconPacks()
-            // Each entry pairs its label with the action tapping it runs.
-            // App icons come first after Default: the built-in source.
-            val entries = buildList<Pair<String, () -> Unit>> {
-                add(context.getString(R.string.option_default) to { onPick(null, null) })
-                add(
-                    context.getString(R.string.icon_source_apps) to { showAppGrid(context, viewModel, leaders, onPick) }
-                )
-                if (onPickPhoto != null) {
-                    add(context.getString(R.string.photo_from_gallery) to { onPickPhoto(false) })
-                    add(context.getString(R.string.photo_from_files) to { onPickPhoto(true) })
+            // Each pack's own app icon, read off the main thread.
+            val packIcons = withContext(Dispatchers.Default) {
+                packs.map { pack ->
+                    runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
                 }
-                packs.forEach { pack ->
-                    add(pack.label to { scope.showGrid(context, viewModel, pack.packageName, leaders, onPick) })
+            }
+            fun glyph(res: Int) = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, res)
+                ?.mutate()?.let { PickSheet.PickIcon(it, glyph = true) }
+            // Each entry: its label, its icon, and the action tapping it runs.
+            // App icons come first after Default: the built-in source.
+            val entries = buildList<Triple<String, PickSheet.PickIcon?, () -> Unit>> {
+                add(Triple(context.getString(R.string.option_default), glyph(R.drawable.ic_settings_default)) {
+                    onPick(null, null)
+                })
+                add(Triple(context.getString(R.string.icon_source_apps), glyph(R.drawable.ic_menu_select_apps)) {
+                    showAppGrid(context, viewModel, leaders, onPick)
+                })
+                if (onPickPhoto != null) {
+                    add(Triple(context.getString(R.string.photo_from_gallery), glyph(R.drawable.tab_glyph_image)) {
+                        onPickPhoto(false)
+                    })
+                    add(Triple(context.getString(R.string.photo_from_files), glyph(R.drawable.ic_folder)) {
+                        onPickPhoto(true)
+                    })
+                }
+                packs.forEachIndexed { index, pack ->
+                    add(Triple(pack.label, packIcons[index]?.let { PickSheet.PickIcon(it) }) {
+                        scope.showGrid(context, viewModel, pack.packageName, leaders, onPick)
+                    })
                 }
             }
             val look = PickerLook.of(context, viewModel.state.value.prefs)
-            PickSheet(look, context.getString(R.string.change_icon), entries.map { it.first })
-                .one { which -> entries[which].second() }
+            val title = context.getString(R.string.change_icon)
+            PickSheet(look, title, entries.map { it.first }, entries.map { it.second })
+                .one { which -> entries[which].third() }
         }
     }
 
