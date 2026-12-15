@@ -22,9 +22,8 @@ import java.util.WeakHashMap
 // accessibility service, with the launcher hidden for that moment. This
 // keeps it, blurred at each strength asked for, and each surface's
 // BackdropDrawable draws its own part of it under its colour, where the
-// surface is on screen. Only the wallpaper is blurred: the icons on the
-// home screen behind a folder are not. Behind the popup menu they are
-// (BehindMenu).
+// surface is on screen. Only the wallpaper is blurred, except behind the
+// popup menu and a folder's card, which blur the icons too (BehindSurface).
 object Backdrop {
 
     // The capture is kept at a quarter of the screen's size.

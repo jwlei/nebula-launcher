@@ -490,6 +490,13 @@ class FolderPopup(private val context: Context) {
         }
 
         if (immersive) layOutInScreen(popup, binding.root)
+        // Nebula: the card blurs what it opens over (the drawer and its dim,
+        // the icons), taken before it is up so the picture is without it.
+        (binding.folderCard.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.let {
+            com.supernova.launcher.ui.backdrop.BehindSurface.blurInto(
+                listOf(it), anchor, context as? android.app.Activity
+            )
+        }
         // The blur's window first, so the card's lies over it.
         blur?.show()
         try {

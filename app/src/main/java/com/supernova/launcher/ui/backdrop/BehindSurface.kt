@@ -16,20 +16,23 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.runLogged
 import kotlin.math.roundToInt
 
-// Nebula: the popup menu blurs all that is behind it, icons included, where
-// the other surfaces blur only the wallpaper. The launcher can't read the
-// wallpaper, but it can read its own windows (PixelCopy): their last frame,
-// see-through where the wallpaper shows, is laid over the wallpaper's kept
-// picture (Backdrop), and the menu's plate blurs the two as one.
+// Nebula: the popup menu and a folder's card blur all that is behind them,
+// icons, the drawer and its dim included, where the other surfaces blur only
+// the wallpaper. The launcher can't read the wallpaper, but it can read its
+// own windows (PixelCopy): their last frame, see-through where the wallpaper
+// shows, is laid over the wallpaper's kept picture (Backdrop), and the
+// surface's plate blurs the two as one. A folder in the drawer so matches the
+// dimmed, tinted wallpaper round it.
 //
-// Taken once, as the menu opens: nothing behind it moves while it is up. It
-// lands a frame or two later, while the menu is still fading in; until then,
-// and wherever a window can't be read, the plate has the wallpaper alone.
-object BehindMenu {
+// Taken once, as the surface opens: nothing behind it moves while it is up.
+// It lands a frame or two later, while the surface is still coming in; until
+// then, and wherever a window can't be read, the plate has the wallpaper
+// alone.
+object BehindSurface {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    // plates: what the menu draws its blur with. anchor: what it opens
+    // plates: what the surface draws its blur with. anchor: what it opens
     // from, on the activity's window or on a folder's over it.
     fun blurInto(plates: List<BackdropDrawable>, anchor: View, activity: Activity?) {
         val wallpaper = Backdrop.raw

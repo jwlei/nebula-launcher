@@ -650,7 +650,7 @@ class SupernovaPopupMenu(
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
         // Nebula: before the menu is up, so the picture is without it.
-        com.supernova.launcher.ui.backdrop.BehindMenu.blurInto(slabs(), anchor, context as? android.app.Activity)
+        com.supernova.launcher.ui.backdrop.BehindSurface.blurInto(slabs(), anchor, context as? android.app.Activity)
         // Out of the arrow, or else the touch or the anchor's middle, along
         // the edge it faces.
         MenuMotion.show(

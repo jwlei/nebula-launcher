@@ -62,7 +62,7 @@ open class BackdropDrawable(
     var stage: View? = null
     var stageMap: StageMap = StageMap.CENTER
 
-    // What this stands on, when more than the wallpaper (BehindMenu): drawn
+    // What this stands on, when more than the wallpaper (BehindSurface): drawn
     // in its place once its blur is made.
     internal var scene: BlurLevels? = null
         set(value) {
