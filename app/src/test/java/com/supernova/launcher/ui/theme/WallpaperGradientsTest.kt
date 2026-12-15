@@ -5,7 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 // A wallpaper's gradients (WallpaperGradients): each pair of its colours,
-// then its main colour dark to light, each with a dark and a light end.
+// its main colour dark to light, the others alone, and the main one to its
+// opposite, each with a dark and a light end; and the way one runs.
 class WallpaperGradientsTest {
 
     private val blue = 0xFF2244AA.toInt()
@@ -13,14 +14,29 @@ class WallpaperGradientsTest {
     private val green = 0xFF33AA55.toInt()
 
     @Test
-    fun threeColoursGiveThreePairsAndTheMainAlone() {
-        assertEquals(4, WallpaperGradients.from(listOf(blue, orange, green)).size)
+    fun threeColoursGiveSeven() {
+        assertEquals(7, WallpaperGradients.from(listOf(blue, orange, green)).size)
+    }
+
+    // The first four are where they were before the last three came, so a
+    // gradient picked then is still the one drawn.
+    @Test
+    fun theFirstOnesKeepTheirPlaces() {
+        val pairs = WallpaperGradients.pairs(listOf(blue, orange, green))
+        assertEquals(listOf(blue to orange, blue to green, orange to green, blue to blue), pairs.take(4))
     }
 
     @Test
-    fun oneColourStillGivesAGradient() {
-        val only = WallpaperGradients.from(listOf(blue)).single()
-        assertTrue(lightness(only[0]) < lightness(only[1]))
+    fun oneColourStillGivesGradients() {
+        val gradients = WallpaperGradients.from(listOf(blue))
+        assertEquals(2, gradients.size)
+        assertTrue(lightness(gradients[0][0]) < lightness(gradients[0][1]))
+    }
+
+    @Test
+    fun aTurnedColourIsOppositeOnTheWheel() {
+        val red = 0xFFFF0000.toInt()
+        assertEquals(0xFF00FFFF.toInt(), WallpaperGradients.turned(red, 180f))
     }
 
     @Test
@@ -42,11 +58,16 @@ class WallpaperGradientsTest {
     }
 
     @Test
-    fun aFlippedPickSwapsItsEnds() {
-        val pairs = WallpaperGradients.pairs(listOf(blue, orange))
-        val plain = WallpaperGradients.ends(pairs, GradientPick(0))
-        val flipped = WallpaperGradients.ends(pairs, GradientPick(0, flip = true))
-        assertTrue(flipped.contentEquals(plain.reversedArray()))
+    fun aFlippedPickRunsTheOtherWay() {
+        assertEquals(45, GradientPick(0).direction)
+        assertEquals(225, GradientPick(0, flip = true).direction)
+        assertEquals(90, GradientPick(0, flip = true).toward(90).direction)
+    }
+
+    @Test
+    fun theDefaultLineRunsFromTheLowerLeftToTheUpperRight() {
+        assertEquals(GradientDirection.Line(0f, 50f, 100f, 0f), GradientDirection.line(45, 100f, 50f))
+        assertEquals(GradientDirection.Line(50f, 0f, 50f, 50f), GradientDirection.line(270, 100f, 50f))
     }
 
     @Test

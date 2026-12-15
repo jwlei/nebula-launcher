@@ -12,6 +12,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
+import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.GradientPick
 import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -31,7 +32,7 @@ import kotlin.math.roundToInt
 // Nebula: its setColor, which may lay the wallpaper gradient, is one more.
 @Suppress("TooManyFunctions")
 open class BackdropDrawable(
-    private val surface: SurfaceId,
+    val surface: SurfaceId,
     private val clearToo: Boolean = false,
     private val unblurred: Boolean = false
 ) : GradientDrawable() {
@@ -86,15 +87,12 @@ open class BackdropDrawable(
         val own = gradient
         // The ends as the styles' resolve read them; else off the view.
         val view = host ?: callback as? View
-        val ends = if (own == null) {
-            SurfaceGradients.ends(surface, argb)
-        } else {
-            own()?.let { pick ->
-                WallpaperGradient.known(pick, argb) ?: view?.let { WallpaperGradient.ends(it.context, pick, argb) }
-            }
+        val pick = if (own == null) SurfaceGradients.pick(surface) else own()
+        val ends = pick?.let {
+            WallpaperGradient.known(it, argb) ?: view?.let { v -> WallpaperGradient.ends(v.context, it, argb) }
         }
-        if (ends != null) {
-            orientation = WallpaperGradient.ORIENTATION
+        if (pick != null && ends != null) {
+            orientation = GradientDirection.orientation(pick.direction)
             colors = ends
         } else {
             super.setColor(argb)

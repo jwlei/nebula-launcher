@@ -44,11 +44,13 @@ data class ColorSpec(
     // Nebula: a wallpaper gradient (WallpaperGradient), a surface's fill
     // only, the gradientIndex-th; read as its first end wherever one colour
     // is wanted; gradientLight its brightness (WallpaperGradient.LIGHT_*),
-    // gradientFlip its ends swapped (GradientPick).
+    // gradientAngle the way it runs, gradientFlip (from before that) the
+    // opposite way (GradientPick).
     val gradient: Boolean = false,
     val gradientIndex: Int = 0,
     val gradientLight: Int = WallpaperGradient.LIGHT_DEFAULT,
-    val gradientFlip: Boolean = false
+    val gradientFlip: Boolean = false,
+    val gradientAngle: Int = GradientDirection.DEFAULT
 ) {
     val isDefault: Boolean get() = fixed == null && !gradient && (role == null || tone == null)
 }
@@ -123,7 +125,11 @@ data class StyleConfig(
     // Nebula: the preset picked last, by name, whatever was changed since:
     // what Default goes back to (ThemeDefaults). Null for none, and from
     // before it was kept.
-    val preset: String? = null
+    val preset: String? = null,
+    // Nebula: the surfaces that blur the wallpaper alone (Blur what's
+    // behind off), where they would blur the icons and the drawer behind
+    // them too (BehindSurface): a folder's card, the popup menu.
+    val wallpaperBlurOnly: Set<SurfaceId> = emptySet()
 ) {
 
     // The surface's own style, as its page edits it.

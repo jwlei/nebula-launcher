@@ -362,4 +362,6 @@
     <string name="set_swipe_left_action">Set swipe left action</string>
     <string name="set_swipe_right_action">Set swipe right action</string>
     <string name="set_double_tap_action">Set double tap action</string>
+    <string name="blur_behind">Blur what\'s behind</string>
+    <string name="blur_behind_note">Icons and the app drawer behind it show blurred. Off: the wallpaper alone</string>
 </resources>

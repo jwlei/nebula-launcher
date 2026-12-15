@@ -759,11 +759,12 @@
     <string name="color_copied">Color copied</string>
     <string name="color_paste_none">No color to paste</string>
     <!-- Palette tab headings. -->
-    <string name="color_wallpaper">Wallpaper colors</string>
-    <string name="color_wallpaper_gradients">Wallpaper gradients</string>
+    <string name="color_wallpaper">Wallpaper</string>
     <string name="color_wallpaper_gradient">Wallpaper gradient %1$d</string>
     <string name="color_gradient_brightness">Brightness</string>
-    <string name="color_gradient_flip">Flip</string>
+    <string name="color_gradient_direction">Direction</string>
+    <string name="color_gradient_settings">Gradient</string>
+    <string name="color_gradient_direction_a11y">Direction, %1$d degrees</string>
     <string name="color_theme_palette">Theme palette</string>
     <string name="color_recent">Recent</string>
     <string name="dock_padding_h">Horizontal padding</string>

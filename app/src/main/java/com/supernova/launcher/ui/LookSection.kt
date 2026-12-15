@@ -7,6 +7,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.settings.BackdropSettings
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.GradientPick
 import com.supernova.launcher.ui.theme.HexColor
@@ -102,7 +103,7 @@ class LookSection(
         picker.offersGradient = !onContent || textGradients
         val pick = targetPick()
         picker.gradientLight = pick?.light ?: WallpaperGradient.LIGHT_DEFAULT
-        picker.gradientFlip = pick?.flip ?: false
+        picker.gradientDirection = pick?.direction ?: GradientDirection.DEFAULT
         val color = targetColor()
         picker.show(color, (Color.alpha(color) * PERCENT / OPAQUE.toFloat()).roundToInt())
         setBlur(if (onContent) look.contentBlur else look.blur)
@@ -119,7 +120,9 @@ class LookSection(
         if (onContent) return look.copy(contentColor = hex, contentGradient = pick)
         return look.copy(
             color = hex, gradient = pick != null, gradientIndex = pick?.index ?: look.gradientIndex,
-            gradientLight = pick?.light ?: look.gradientLight, gradientFlip = pick?.flip ?: look.gradientFlip
+            gradientLight = pick?.light ?: look.gradientLight,
+            gradientFlip = if (pick != null) false else look.gradientFlip,
+            gradientAngle = pick?.direction ?: look.gradientAngle
         )
     }
 

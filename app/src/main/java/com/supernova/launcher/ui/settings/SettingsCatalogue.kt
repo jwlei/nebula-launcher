@@ -1874,6 +1874,7 @@ object SettingsCatalogue {
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
                 ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
+                BehindBlurSetting.toggle(viewModel, SurfaceId.FOLDER),
                 // After the window's shape and shadow, as on the other pages.
                 BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
                 BorderTypeRow.row(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
@@ -2263,6 +2264,7 @@ object SettingsCatalogue {
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.POPUP),
+                BehindBlurSetting.toggle(viewModel, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
                 BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
                     .ownOnly(SurfaceId.POPUP).nested(),

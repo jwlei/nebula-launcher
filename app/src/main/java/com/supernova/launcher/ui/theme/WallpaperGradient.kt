@@ -5,13 +5,13 @@ import android.content.Context
 import android.graphics.drawable.GradientDrawable
 
 // Nebula: the wallpaper gradients, fills any surface's colour can be (the
-// picker's Wallpaper gradients row, ColorSpec.gradient): each pair of the
-// wallpaper's own colours, and its main colour from dark to light, made vivid
-// enough to read as a gradient (WallpaperGradients.vivid), laid from the lower
-// left to the upper right. Read once per wallpaper (Styles.onWallpaperChanged).
+// picker's Wallpaper drawer, ColorSpec.gradient): each pair of the
+// wallpaper's own colours, each colour from dark to light, and the main one
+// to its opposite on the colour wheel, made vivid enough to read as a
+// gradient (WallpaperGradients.vivid), laid in the direction picked. Read
+// once per wallpaper (Styles.onWallpaperChanged).
 object WallpaperGradient {
 
-    val ORIENTATION = GradientDrawable.Orientation.BL_TR
 
     // The middle lightness the brightness slider sets, in percent, and its
     // ends; the two ends of a gradient lie SPREAD either side of it.
@@ -22,8 +22,19 @@ object WallpaperGradient {
     @Volatile
     private var cached: List<Pair<Int, Int>>? = null
 
+    @Volatile
+    private var found: List<Int>? = null
+
     fun clear() {
         cached = null
+        found = null
+    }
+
+    // The colours offered beside the gradients: the wallpaper's own, then
+    // each made vivid (WallpaperGradients.vivid), none where it gives none.
+    fun colors(context: Context): List<Int> {
+        val own = wallpaperColors(context)
+        return own + own.map { WallpaperGradients.vivid(it, VIVID_LIGHT) }
     }
 
     // How many there are: at least one.
@@ -46,48 +57,79 @@ object WallpaperGradient {
         pairs(context)
     }
 
-    private fun pairs(context: Context): List<Pair<Int, Int>> = cached ?: readPairs(context).also { cached = it }
+    private fun pairs(context: Context): List<Pair<Int, Int>> = cached
+        ?: WallpaperGradients.pairs(wallpaperColors(context).ifEmpty { listOf(FALLBACK) }).also { cached = it }
 
     private fun withAlpha(ends: IntArray, argb: Int): IntArray =
         ends.map { (argb and ALPHA) or (it and RGB) }.toIntArray()
 
-    private fun readPairs(context: Context): List<Pair<Int, Int>> {
+    // Android's three for the wallpaper, most used first.
+    private fun wallpaperColors(context: Context): List<Int> = found ?: run {
         val colors = runCatching {
             WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
         }.getOrNull()
-        val found = listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
+        listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor)
             .map { it.toArgb() or ALPHA }
-        return WallpaperGradients.pairs(found.ifEmpty { listOf(FALLBACK) })
+            .also { found = it }
     }
 
     private const val ALPHA = 0xFF000000.toInt()
     private const val RGB = 0x00FFFFFF
     private const val FALLBACK = 0xFF5B6B8C.toInt()
+    private const val VIVID_LIGHT = 0.5f
 }
 
 // Nebula: which wallpaper gradient, how bright (its middle lightness in
-// percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX), and whether flipped:
-// its light end at the lower left, its dark one at the upper right.
+// percent, WallpaperGradient.LIGHT_MIN to LIGHT_MAX), and which way it runs
+// (angle, one of WallpaperGradient.DIRECTIONS). flip is from before the
+// direction could be picked: a flipped one runs the opposite way.
 @kotlinx.serialization.Serializable
-data class GradientPick(val index: Int, val light: Int = WallpaperGradient.LIGHT_DEFAULT, val flip: Boolean = false)
+data class GradientPick(
+    val index: Int,
+    val light: Int = WallpaperGradient.LIGHT_DEFAULT,
+    val flip: Boolean = false,
+    val angle: Int = GradientDirection.DEFAULT
+) {
+    val direction: Int get() = (angle + if (flip) HALF_TURN else 0).mod(FULL_TURN)
+
+    // The same, in a direction of its own, flip folded into it.
+    fun toward(direction: Int) = copy(flip = false, angle = direction)
+
+    private companion object {
+        const val HALF_TURN = 180
+        const val FULL_TURN = 360
+    }
+}
 
 // Nebula: the gradients made of a wallpaper's colours (main first), apart
-// from Android for the tests: each pair, then the main colour alone, dark to
-// light; each end vivid, the first darker and the second lighter.
+// from Android for the tests: each end vivid, the first darker and the
+// second lighter.
 object WallpaperGradients {
 
-    // Each pair of the colours, then the main one alone (dark to light).
-    fun pairs(colors: List<Int>): List<Pair<Int, Int>> =
-        colors.indices.flatMap { a -> (a + 1 until colors.size).map { b -> colors[a] to colors[b] } } +
-            (colors.first() to colors.first())
+    // Each pair of the colours, then the main one alone (dark to light):
+    // the first ones offered, whose places picks are stored by. Then the
+    // others alone, and the main one to its opposite on the colour wheel.
+    fun pairs(colors: List<Int>): List<Pair<Int, Int>> {
+        val main = colors.first()
+        return colors.indices.flatMap { a -> (a + 1 until colors.size).map { b -> colors[a] to colors[b] } } +
+            (main to main) +
+            colors.drop(1).map { it to it } +
+            (main to turned(main, HALF_TURN))
+    }
 
     // A pair's two ends, vivid, SPREAD darker and lighter than the pick's
     // brightness.
     fun ends(pairs: List<Pair<Int, Int>>, pick: GradientPick): IntArray {
         val (start, end) = pairs.getOrElse(pick.index) { pairs.first() }
         val middle = pick.light.coerceIn(WallpaperGradient.LIGHT_MIN, WallpaperGradient.LIGHT_MAX) / PERCENT
-        val ends = intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
-        return if (pick.flip) ends.reversedArray() else ends
+        // Which way it runs is the drawing's (WallpaperGradient.orientation).
+        return intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
+    }
+
+    // A colour turned round the colour wheel by degrees, as bright.
+    fun turned(color: Int, degrees: Float): Int {
+        val (hue, saturation, lightness) = hslOf(color)
+        return hsl((hue + degrees).mod(FULL_CIRCLE), saturation, lightness)
     }
 
     fun from(colors: List<Int>): List<IntArray> = pairs(colors).indices.map { ends(pairs(colors), GradientPick(it)) }
@@ -95,6 +137,13 @@ object WallpaperGradients {
     // A colour at the given lightness, its saturation raised to read; a
     // grey stays grey. In plain arithmetic (HSL), so it runs in the tests.
     fun vivid(color: Int, lightness: Float): Int {
+        val (hue, saturation) = hslOf(color)
+        val s = if (saturation > GREY) saturation.coerceAtLeast(MIN_SATURATION).coerceAtMost(1f) else 0f
+        return hsl(hue, s, lightness)
+    }
+
+    // Hue (degrees), saturation and lightness (0 to 1).
+    private fun hslOf(color: Int): Triple<Float, Float, Float> {
         val r = (color shr RED and BYTE) / MAX
         val g = (color shr GREEN and BYTE) / MAX
         val b = (color and BYTE) / MAX
@@ -109,8 +158,7 @@ object WallpaperGradients {
             high == g -> (b - r) / spread + GREEN_SIXTH
             else -> (r - g) / spread + BLUE_SIXTH
         } * HUE_STEP
-        val s = if (saturation > GREY) saturation.coerceAtLeast(MIN_SATURATION).coerceAtMost(1f) else 0f
-        return hsl(hue, s, lightness)
+        return Triple(hue, saturation, mid)
     }
 
     private fun hsl(hue: Float, saturation: Float, lightness: Float): Int {
@@ -140,6 +188,8 @@ object WallpaperGradients {
     private const val MIN_SATURATION = 0.6f
     private const val PERCENT = 100f
     private const val SPREAD = 0.18f
+    private const val HALF_TURN = 180f
+    private const val FULL_CIRCLE = 360f
 }
 
 // Nebula: which surfaces are filled with a wallpaper gradient, and which one,
@@ -151,9 +201,12 @@ object SurfaceGradients {
     private var on: Map<SurfaceId, GradientPick> = emptyMap()
 
     // The stored config decoded, and the wallpaper read for known.
+    // Noted too: which surfaces blur the wallpaper alone (BehindSurface).
     fun follow(context: Context, storedConfig: String): StyleConfig {
         WallpaperGradient.read(context)
-        return StyleConfig.decode(storedConfig)
+        return StyleConfig.decode(storedConfig).also {
+            com.supernova.launcher.ui.backdrop.BehindSurface.wallpaperOnly = it.wallpaperBlurOnly
+        }
     }
 
     // The styles as drawn (each surface's own, in the mode showing), noted
@@ -168,6 +221,9 @@ object SurfaceGradients {
     // The surface's gradient at argb's alpha, or null for a plain colour.
     fun ends(surface: SurfaceId, argb: Int): IntArray? = on[surface]?.let { WallpaperGradient.known(it, argb) }
 
+    // The surface's gradient as picked, or null for a plain colour.
+    fun pick(surface: SurfaceId): GradientPick? = on[surface]
+
     // A surface's shape filled with its colour: argb, or its gradient at
     // argb's alpha. Every surface sets its colour through here (or through a
     // BackdropDrawable, which does this itself).
@@ -180,7 +236,7 @@ object SurfaceGradients {
         }
         val ends = ends(surface, argb)
         if (ends != null) {
-            drawable.orientation = WallpaperGradient.ORIENTATION
+            drawable.orientation = GradientDirection.orientation(on[surface]?.direction ?: GradientDirection.DEFAULT)
             drawable.colors = ends
         } else {
             drawable.setColor(argb)
@@ -190,4 +246,4 @@ object SurfaceGradients {
 
 // Nebula: a colour's gradient, if it is one.
 fun ColorSpec.gradientPick(): GradientPick? =
-    if (gradient) GradientPick(gradientIndex, gradientLight, gradientFlip) else null
+    if (gradient) GradientPick(gradientIndex, gradientLight, gradientFlip, gradientAngle) else null

@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.WallpaperGradient
 
@@ -73,7 +74,8 @@ object ClockDecor {
         val pick = look?.contentGradient
         val ends = pick?.let { WallpaperGradient.ends(content.context, it) }
         val end = if (pick == null && style.gradient) gradientEnd(content.context) else null
-        lines.forEach { Gradient.on(it, ends, end) }
+        val direction = pick?.direction ?: GradientDirection.DEFAULT
+        lines.forEach { Gradient.on(it, ends, end, direction) }
     }
 
     // The far end of the gradient: the wallpaper's own colour, made light
@@ -93,8 +95,12 @@ object ClockDecor {
     // or from its own colour to end; laid again whenever the text's box
     // changes. The paint's alpha (the text colour's) keeps the opacity.
     private object Gradient {
-        fun on(view: TextView, ends: IntArray?, end: Int?) {
-            view.setTag(R.id.tag_clock_gradient, ends ?: end?.let { intArrayOf(view.currentTextColor, it) })
+        fun on(view: TextView, ends: IntArray?, end: Int?, direction: Int) {
+            // Its two ends, then the way it runs.
+            view.setTag(
+                R.id.tag_clock_gradient,
+                (ends ?: end?.let { intArrayOf(view.currentTextColor, it) })?.plus(direction)
+            )
             if (view.getTag(R.id.tag_clock_gradient_listener) == null) {
                 view.setTag(R.id.tag_clock_gradient_listener, true)
                 view.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ -> paint(v as TextView) }
@@ -111,9 +117,9 @@ object ClockDecor {
                 }
                 return
             }
+            val line = GradientDirection.line(ends[2], view.width.toFloat(), view.height.toFloat())
             view.paint.shader = LinearGradient(
-                0f, view.height.toFloat(), view.width.toFloat(), 0f,
-                ends[0] or OPAQUE, ends[1] or OPAQUE, Shader.TileMode.CLAMP
+                line.x0, line.y0, line.x1, line.y1, ends[0] or OPAQUE, ends[1] or OPAQUE, Shader.TileMode.CLAMP
             )
             view.invalidate()
         }

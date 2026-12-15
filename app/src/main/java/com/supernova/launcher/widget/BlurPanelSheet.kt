@@ -42,7 +42,7 @@ class BlurPanelSheet(
     private val picker = ColorPickerPanel(context, binding.colorPanel, palette, this).apply {
         offersGradient = true
         gradientLight = config.gradientLight
-        gradientFlip = config.gradientFlip
+        gradientDirection = config.gradientPick()?.direction ?: config.gradientAngle
         isSelected = { it.gradient && config.gradient && it.gradientIndex == config.gradientIndex }
     }
     private val stage = StyleStage(context, binding)
@@ -104,7 +104,7 @@ class BlurPanelSheet(
             spec.gradient -> change(
                 config.copy(
                     gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
-                    gradientFlip = spec.gradientFlip
+                    gradientFlip = false, gradientAngle = spec.gradientAngle
                 ),
                 live
             )

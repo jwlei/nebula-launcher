@@ -91,11 +91,11 @@ class ColorPickerPanel(
             swatches.gradientLight = value
         }
 
-    // And whether it is flipped, its switch's start.
-    var gradientFlip: Boolean
-        get() = swatches.gradientFlip
+    // And the way it runs (WallpaperGradient.DIRECTIONS).
+    var gradientDirection: Int
+        get() = swatches.gradientDirection
         set(value) {
-            swatches.gradientFlip = value
+            swatches.gradientDirection = value
         }
 
     // Nebula: the wallpaper gradients among the swatches (a surface's fill).

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.AccentTheme
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
@@ -14,6 +15,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -222,7 +224,7 @@ object StylePickerSheet {
             panel.opacityShown = slot != Slot.SURFACE || hasOpacity
             panel.offersGradient = slot == Slot.SURFACE
             panel.gradientLight = activeSpec().gradientLight
-            panel.gradientFlip = activeSpec().gradientFlip
+            panel.gradientDirection = activeSpec().gradientPick()?.direction ?: GradientDirection.DEFAULT
             val shownOpacity = when (slot) {
                 Slot.SURFACE -> opacity
                 Slot.TEXT -> SurfaceAlpha.percent(style.textAlpha)

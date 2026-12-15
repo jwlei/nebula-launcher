@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.settings.color
 
-import android.app.WallpaperManager
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
@@ -13,6 +12,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.textSizeOf
+import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.PaletteRole
@@ -40,8 +40,9 @@ internal class PaletteSwatches(
         val name: String,
         val selected: () -> Boolean,
         val pick: () -> Unit,
-        // Two colours: the swatch is a gradient of them.
-        val ends: IntArray? = null
+        // Two colours: the swatch is a gradient of them, running this way.
+        val ends: IntArray? = null,
+        val direction: Int = GradientDirection.DEFAULT
     )
 
     private class Section(val title: Int, val swatches: List<Swatch>)
@@ -49,9 +50,9 @@ internal class PaletteSwatches(
     var isSelected: (ColorSpec) -> Boolean = { false }
 
     // Nebula: the wallpaper gradients offered, a row under the wallpaper's
-    // colours (a surface's fill, not its text), drawn at gradientLight; with
-    // one picked, a Brightness bar under them, which onGradientLight hears
-    // (live while it moves).
+    // colours in the Wallpaper drawer (a surface's fill, not its text), drawn
+    // at gradientLight and gradientDirection; with one picked, its settings
+    // open under them, which onGradientChange hears (live while a bar moves).
     var offersGradient = false
     private val gradientRow = GradientRow(context)
     var gradientLight: Int
@@ -59,10 +60,10 @@ internal class PaletteSwatches(
         set(value) {
             gradientRow.light = value
         }
-    var gradientFlip: Boolean
-        get() = gradientRow.flip
+    var gradientDirection: Int
+        get() = gradientRow.direction
         set(value) {
-            gradientRow.flip = value
+            gradientRow.direction = value
         }
     var onGradientChange: (spec: ColorSpec, live: Boolean) -> Unit
         get() = gradientRow.onChange
@@ -70,20 +71,16 @@ internal class PaletteSwatches(
             gradientRow.onChange = value
         }
 
-    private val wallpaper: List<Int> by lazy { wallpaperColors() }
+    private val wallpaper: List<Int> by lazy { WallpaperGradient.colors(context) }
 
     fun render(recent: List<Int>) {
         page.removeAllViews()
+        presets?.let { set -> addSection(Section(set.title, set.items.map(::preset))) }
+        addWallpaperSection()
         sections(recent).filter { it.swatches.isNotEmpty() }.forEach(::addSection)
     }
 
-    private fun sections(recent: List<Int>): List<Section> = listOfNotNull(
-        presets?.let { set -> Section(set.title, set.items.map(::preset)) },
-        Section(R.string.color_wallpaper, wallpaper.map(::fixed)),
-        Section(
-            R.string.color_wallpaper_gradients,
-            if (offersGradient) gradientRow.swatches(isSelected, onPick) else emptyList()
-        ),
+    private fun sections(recent: List<Int>): List<Section> = listOf(
         Section(R.string.color_theme_palette, ROLES.flatMap { (role, label) -> tones(role, label) }),
         Section(R.string.style_fixed_colors, FIXED.map { fixed(HexColor.parse(it) ?: Color.BLACK) }),
         Section(R.string.color_recent, recent.map(::fixed))
@@ -111,31 +108,42 @@ internal class PaletteSwatches(
 
     // The tonal rows go one under the other, a role a row.
     private fun addSection(section: Section) {
-        page.addView(TextView(context).apply {
-            setText(section.title)
-            isAllCaps = true
-            letterSpacing = LABEL_SPACING
-            setTextColor(context.getColor(R.color.textSecondary))
-            textSizeOf(R.dimen.text_secondary)
-            setPadding(0, context.dp(LABEL_TOP_DP), 0, context.dp(LABEL_BOTTOM_DP))
-        })
+        page.addView(label(section.title))
         val rows = if (section.title == R.string.color_theme_palette) {
             section.swatches.chunked(ToneRamp.TONES.size)
         } else {
             listOf(section.swatches)
         }
-        rows.forEach { addRow(it) }
-        if (section.title == R.string.color_wallpaper_gradients) {
-            gradientRow.controls(isSelected)?.let { row ->
-                val place = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-                page.addView(row, place.apply { topMargin = context.dp(LABEL_TOP_DP) })
-            }
-        }
+        rows.forEach { page.addView(row(it)) }
     }
 
-    private fun addRow(swatches: List<Swatch>) {
+    private fun label(title: Int) = TextView(context).apply {
+        setText(title)
+        isAllCaps = true
+        letterSpacing = LABEL_SPACING
+        setTextColor(context.getColor(R.color.textSecondary))
+        textSizeOf(R.dimen.text_secondary)
+        setPadding(0, context.dp(LABEL_TOP_DP), 0, context.dp(LABEL_BOTTOM_DP))
+    }
+
+    // Nebula: the Wallpaper section: the wallpaper's colours, and under them
+    // its gradients where offered. With a gradient picked, its settings open
+    // under the gradients in a drawer of their own (GradientRow.drawer).
+    private fun addWallpaperSection() {
+        // Picking a gradient opens its settings.
+        val pickGradient = { spec: ColorSpec, color: Int ->
+            GradientRow.open = true
+            onPick(spec, color)
+        }
+        val gradients = if (offersGradient) gradientRow.swatches(isSelected, pickGradient) else emptyList()
+        if (wallpaper.isEmpty() && gradients.isEmpty()) return
+        page.addView(label(R.string.color_wallpaper))
+        if (wallpaper.isNotEmpty()) page.addView(row(wallpaper.map(::fixed)))
+        if (gradients.isNotEmpty()) page.addView(row(gradients))
+        gradientRow.drawer(isSelected, ::row, ::label)?.let(page::addView)
+    }
+
+    private fun row(swatches: List<Swatch>): android.view.View {
         val size = context.dp(SWATCH_DP)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -147,10 +155,10 @@ internal class PaletteSwatches(
                 marginEnd = context.dp(SWATCH_GAP_DP)
             })
         }
-        page.addView(HorizontalScrollView(context).apply {
+        return HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
             addView(row)
-        })
+        }
     }
 
     // The picked swatch wears a ring round it, a gap from its colour, in
@@ -162,7 +170,7 @@ internal class PaletteSwatches(
             cornerRadius = radius
             val ends = swatch.ends
             if (ends != null) {
-                orientation = WallpaperGradient.ORIENTATION
+                orientation = GradientDirection.orientation(swatch.direction)
                 colors = ends
             } else {
                 setColor(swatch.color)
@@ -193,14 +201,9 @@ internal class PaletteSwatches(
         }
     }
 
-    // The colours Android reads off the wallpaper, most used first; none
-    // where it gives none.
-    private fun wallpaperColors(): List<Int> = runCatching {
-        val colors = WallpaperManager.getInstance(context).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)
-        listOfNotNull(colors?.primaryColor, colors?.secondaryColor, colors?.tertiaryColor).map { it.toArgb() }
-    }.getOrDefault(emptyList())
-
     private companion object {
+        const val MATCH = LinearLayout.LayoutParams.MATCH_PARENT
+        const val WRAP = LinearLayout.LayoutParams.WRAP_CONTENT
         const val RING_DP = 2
         const val RING_INSET_DP = 5
         // SECONDARY has no row: only the themed icons and the search bars
