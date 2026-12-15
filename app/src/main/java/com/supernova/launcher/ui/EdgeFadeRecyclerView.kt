@@ -10,6 +10,7 @@ import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import android.util.AttributeSet
+import androidx.core.graphics.withClip
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import androidx.recyclerview.widget.RecyclerView
@@ -50,6 +51,18 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
             }
         }
 
+    // Nebula: how far above its bottom the list stops showing rows, for
+    // something laid over its foot (the drawer dock, DrawerDockRow.cover):
+    // nothing is drawn below, and the bottom fade ends there instead of at
+    // the view's edge, so rows fade out into it rather than being cut.
+    var bottomCut: Int = 0
+        set(value) {
+            if (field != value) {
+                field = value
+                invalidate()
+            }
+        }
+
     // Opaque at 0, clear at 1 along y; DST_OUT takes that much of the rows
     // away, so 0 goes on the edge itself. One unit tall, stretched and placed
     // per edge by the matrix.
@@ -63,12 +76,17 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
     override fun draw(canvas: Canvas) {
         val top = fadeTop * strength(hiddenAbove(), fadeTop)
         val bottom = fadeBottom * strength(hiddenBelow(), fadeBottom)
+        val w = width.toFloat()
+        // The bottom edge the rows show to: the view's, or the cut's.
+        val h = (height - bottomCut).coerceAtLeast(0).toFloat()
         if (top < 1f && bottom < 1f) {
-            super.draw(canvas)
+            if (bottomCut <= 0) {
+                super.draw(canvas)
+                return
+            }
+            canvas.withClip(0f, 0f, w, h) { super.draw(canvas) }
             return
         }
-        val w = width.toFloat()
-        val h = height.toFloat()
         val layer = canvas.saveLayer(0f, 0f, w, h, null)
         super.draw(canvas)
         if (top >= 1f) {
