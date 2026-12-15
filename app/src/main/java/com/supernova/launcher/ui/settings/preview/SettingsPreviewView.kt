@@ -141,6 +141,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var drawerTabsView: View? = null
     private var drawerTabsBelow = false
     private val listIconViews = mutableListOf<PreviewIcon>()
+    // Nebula: the drawer dock under the list, null while it is off, and its
+    // icons, sized from the drawer's by the dock's own scale.
+    private var drawerDock: DrawerDockPreview? = null
+    private val drawerDockIcons = mutableListOf<PreviewIcon>()
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
@@ -624,6 +628,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = list || prefs.drawerLabels, context = LabelContext.DRAWER)
         applyDrawerPadding(prefs)
         styleDrawerField(prefs)
+        drawerDock?.let { dock ->
+            dock.tick(prefs)
+            val dockScale = dock.iconScale(prefs)
+            for (icon in drawerDockIcons) icon.box = (icon.box * dockScale).toInt()
+        }
     }
 
     // A few icons as the home screen draws them, one badged and one with a
@@ -1581,6 +1590,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             items.addView(row, matchWidth())
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
+        val dock = drawerDockRow(prefs, apps, columns)
 
         // Top to bottom as DrawerController stacks the sheet: the search row
         // and the tabs at whichever end they are set to, the sort button over
@@ -1600,6 +1610,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.takeIf { !tabsBottom },
             sortBar,
             listFrame,
+            dock,
             tabs.takeIf { tabsBottom },
             searchRow.takeIf { !searchTop }
         )
@@ -1609,6 +1620,24 @@ class SettingsPreviewView @JvmOverloads constructor(
             FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
+    }
+
+    // Nebula: the drawer dock, while it is on: a few of the sample apps,
+    // last first so they differ from the row above, one cell per column as
+    // the real dock has them.
+    private fun drawerDockRow(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>, columns: Int): View? {
+        drawerDock = null
+        drawerDockIcons.clear()
+        if (!com.supernova.launcher.data.DrawerExtras.of(prefs).dock.enabled) return null
+        val row = newRow()
+        val labelsBefore = labelViews.size
+        apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).forEach { (app, icon) ->
+            row.addView(iconColumn(icon, app.label, keepInsideSlot = true), slotParams())
+            drawerDockIcons += iconViews.last()
+        }
+        repeat(columns - row.childCount) { row.addView(android.widget.Space(context), slotParams()) }
+        drawerDock = DrawerDockPreview(row, labelViews.drop(labelsBefore), prefs)
+        return row
     }
 
     // The list with its fast scrollbar at the end, as the drawer has it in
@@ -2091,6 +2120,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // list style's rows (item_drawer_app_row.xml).
         const val DRAWER_ROW_SIDE_DP = 16
         const val DRAWER_ROW_GAP_DP = 12
+        // The drawer dock's apps in the preview, at most.
+        const val DRAWER_DOCK_APPS = 4
         const val DRAWER_MIN_CELL_DP = 72
         const val DRAWER_MIN_COLUMNS = 3
         const val DRAWER_LIST_ROWS = 3

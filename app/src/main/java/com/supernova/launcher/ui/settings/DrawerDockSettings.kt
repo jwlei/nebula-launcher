@@ -56,7 +56,8 @@ class DrawerDockSettings(
                 min = SCALE_MIN, max = SCALE_MAX, step = SCALE_STEP,
                 get = { dock(it).iconScale },
                 set = { v -> write { copy(iconScale = v) } },
-                display = { context.getString(R.string.opacity_percent, it) }
+                display = { context.getString(R.string.opacity_percent, it) },
+                preview = { prefs, v -> prefs.withDock { copy(iconScale = v) } }
             ),
             toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }
         ).map { if (it.title == R.string.drawer_dock_enabled) it else it.waitsOn(R.string.drawer_dock_enabled, off) }
@@ -88,10 +89,17 @@ class DrawerDockSettings(
             title, min = 0, max = max,
             get = { get(dock(it)) },
             set = { v -> write { change(v) } },
-            display = { context.getString(R.string.padding_dp_value, it) }
+            display = { context.getString(R.string.padding_dp_value, it) },
+            preview = { prefs, v -> prefs.withDock { change(v) } }
         )
 
     private fun dock(prefs: LauncherPrefs): DrawerDock = DrawerExtras.of(prefs).dock
+
+    // The prefs with the dock changed, for the preview while a bar moves.
+    private fun LauncherPrefs.withDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs {
+        val extras = DrawerExtras.of(this)
+        return copy(drawerExtras = extras.copy(dock = extras.dock.change()).encode())
+    }
 
     private fun write(change: DrawerDock.() -> DrawerDock) {
         val extras = DrawerExtras.of(viewModel.state.value.prefs)
