@@ -6,7 +6,30 @@ import kotlinx.serialization.json.Json
 // Nebula: the drawer's settings that came after LauncherPrefs filled up, as
 // one JSON (Pref.drawerExtras). New drawer settings go here.
 @Serializable
-data class DrawerExtras(val dock: DrawerDock = DrawerDock()) {
+data class DrawerExtras(
+    val dock: DrawerDock = DrawerDock(),
+    // A drawer folder's own way of opening (FolderLook), by its group id:
+    // DrawerGroup's stored form has no room for more.
+    val folderLooks: Map<String, FolderLook> = emptyMap(),
+    // A tab's own order (DrawerOrders), by the tab's key; none sorts.
+    val orders: Map<String, List<String>> = emptyMap()
+) {
+    // tab: the tab's key (DrawerController.dockTab), null the main list.
+    fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
+
+    // Null drops it: Reset order in Drawer groups.
+    fun withOrder(tab: String?, keys: List<String>?): DrawerExtras {
+        val key = orderKey(tab)
+        return copy(orders = if (keys.isNullOrEmpty()) orders - key else orders + (key to keys))
+    }
+
+    private fun orderKey(tab: String?): String = tab ?: DrawerDock.MAIN
+
+    fun lookOf(groupId: String): FolderLook = folderLooks[groupId] ?: FolderLook()
+
+    fun withLook(groupId: String, look: FolderLook): DrawerExtras =
+        copy(folderLooks = if (look.isDefault) folderLooks - groupId else folderLooks + (groupId to look))
+
     fun encode(): String = if (this == DrawerExtras()) "" else json.encodeToString(serializer(), this)
 
     companion object {
@@ -45,7 +68,12 @@ data class DrawerDock(
     val marginHDp: Int = 0,
     val marginVDp: Int = MARGIN_V_DEFAULT,
     val iconScale: Int = SCALE_DEFAULT,
-    val labels: Boolean = true
+    val labels: Boolean = true,
+    // A shortcut's name, by its key (shortcutKey): the system keeps none we
+    // can read back for a shortcut that isn't the app's own.
+    val names: Map<String, String> = emptyMap(),
+    // A widget's width in cells, by its key (widgetKey); 1 for anything else.
+    val spans: Map<String, Int> = emptyMap()
 ) {
     // Where a tab's entries are kept: tab is the tab's key (DrawerController
     // .dockTab), null the main list.
@@ -55,19 +83,20 @@ data class DrawerDock(
 
     fun holds(tab: String?, key: String): Boolean = key in entriesFor(tab)
 
-    fun isFull(tab: String?, columns: Int): Boolean = entriesFor(tab).size >= columns
+    fun isFull(tab: String?, columns: Int): Boolean = used(tab) >= columns
 
     // Added at the end; already there, as it was.
     fun withAdded(tab: String?, key: String): DrawerDock =
         if (holds(tab, key)) this else with(tab, entriesFor(tab) + key)
 
-    fun withRemoved(tab: String?, key: String): DrawerDock = with(tab, entriesFor(tab) - key)
+    fun withRemoved(tab: String?, key: String): DrawerDock =
+        with(tab, entriesFor(tab) - key).let { it.copy(names = it.names - key, spans = it.spans - key) }
 
     // Every scope's: an app uninstalled or a folder deleted.
     fun withoutEverywhere(key: String): DrawerDock =
         copy(entries = entries.mapValues { (_, keys) -> keys - key }.filterValues { it.isNotEmpty() })
 
-    private fun with(tab: String?, keys: List<String>): DrawerDock {
+    internal fun with(tab: String?, keys: List<String>): DrawerDock {
         val scope = scopeOf(tab)
         return copy(entries = if (keys.isEmpty()) entries - scope else entries + (scope to keys))
     }
@@ -80,6 +109,25 @@ data class DrawerDock(
         const val MAIN = "main"
         private const val APP = "app:"
         private const val FOLDER = "folder:"
+        private const val SHORTCUT = "shortcut:"
+        private const val WIDGET = "widget:"
+        private const val SHORTCUT_PARTS = 3
+
+        fun shortcutKey(userSerial: Long, packageName: String, shortcutId: String) =
+            "$SHORTCUT$userSerial/$packageName/$shortcutId"
+
+        // Serial, package and id; null for anything but a shortcut. The id
+        // is the rest, slashes and all.
+        fun shortcutOf(key: String): Triple<Long, String, String>? {
+            val parts = key.takeIf { it.startsWith(SHORTCUT) }
+                ?.removePrefix(SHORTCUT)?.split('/', limit = SHORTCUT_PARTS)
+                ?.takeIf { it.size == SHORTCUT_PARTS } ?: return null
+            return parts[0].toLongOrNull()?.let { Triple(it, parts[1], parts[2]) }
+        }
+
+        fun widgetKey(appWidgetId: Int) = "$WIDGET$appWidgetId"
+
+        fun widgetOf(key: String): Int? = key.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.toIntOrNull()
 
         fun appKey(userSerial: Long, packageName: String, className: String) =
             "$APP$userSerial/$packageName/$className"

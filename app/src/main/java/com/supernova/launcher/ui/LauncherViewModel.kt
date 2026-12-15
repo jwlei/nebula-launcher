@@ -1462,6 +1462,28 @@ class LauncherViewModel(
     fun setFolderHideLabel(folderId: String, hide: Boolean) =
         persist { repository.setFolderHideLabel(folderId, hide) }
 
+    // Nebula: one folder's own way of opening, on Home or in the drawer.
+    fun setFolderLook(folderId: String, look: com.supernova.launcher.data.FolderLook) =
+        persist { repository.setFolderLook(folderId, com.supernova.launcher.data.FolderLook.orNull(look)) }
+
+    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withLook(id, look).encode())
+    }
+
+    // Nebula: a tab arranged by drag (DrawerExtras.orders); tab null is the
+    // main list.
+    fun hasDrawerOrder(tab: String?): Boolean =
+        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).orderOf(tab) != null
+
+    fun resetDrawerOrder(tab: String?) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
+    }
+
+    fun groupFolderLook(id: String): com.supernova.launcher.data.FolderLook =
+        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).lookOf(id)
+
     // As a custom icon does, this makes a smart folder the user's.
     fun setGroupHideLabel(id: String, hide: Boolean) = editGroup(id) { it.copy(hideLabel = hide, smart = false) }
 

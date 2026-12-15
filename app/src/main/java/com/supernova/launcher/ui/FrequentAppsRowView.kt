@@ -34,6 +34,10 @@ class FrequentAppsRowView @JvmOverloads constructor(
         val label: String,
         val icon: Drawable?,
         val onLongPress: ((View) -> Unit)? = null,
+        // Nebula: a widget in the drawer dock: its own view in place of the
+        // icon and label, as many columns wide as span.
+        val content: View? = null,
+        val span: Int = 1,
         val onTap: (View) -> Unit
     )
 
@@ -92,8 +96,12 @@ class FrequentAppsRowView @JvmOverloads constructor(
         val vertical = dp(LABELED_ROW_VERTICAL_DP)
         setPadding(dp(sidePaddingDp), vertical, dp(sidePaddingDp), vertical)
         val iconSize = look?.iconSizePx ?: dp(if (gridAligned) APP_ICON_DP else LABELED_ICON_DP)
-        val shown = entries.take(if (gridAligned) columns else MAX_LABELED)
+        val shown = if (gridAligned) fitting(entries, columns) else entries.take(MAX_LABELED)
         shown.forEach { entry ->
+            entry.content?.let { content ->
+                addContent(content, entry, iconSize)
+                return@forEach
+            }
             val cell = LinearLayout(context).apply {
                 orientation = VERTICAL
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
@@ -143,7 +151,27 @@ class FrequentAppsRowView @JvmOverloads constructor(
             )
         }
         // Empty columns keep the filled ones at the grid's width.
-        if (gridAligned) repeat(columns - shown.size) { addView(View(context), LayoutParams(0, 1, 1f)) }
+        if (gridAligned) repeat(columns - shown.sumOf { it.span }) { addView(View(context), LayoutParams(0, 1, 1f)) }
+    }
+
+    // As many as the columns hold, a wide one counting its span.
+    private fun fitting(entries: List<Entry>, columns: Int): List<Entry> {
+        var used = 0
+        return entries.takeWhile { entry ->
+            (used + entry.span <= columns).also { if (it) used += entry.span }
+        }
+    }
+
+    // A widget's cell: as tall as an icon and its label, span columns wide.
+    private fun addContent(content: View, entry: Entry, iconSize: Int) {
+        (content.parent as? android.view.ViewGroup)?.removeView(content)
+        val label = resources.getDimensionPixelSize(R.dimen.icon_label_gap) + dp(WIDGET_LABEL_ROOM_DP)
+        val cell = android.widget.FrameLayout(context).apply {
+            setPadding(dp(4), dp(6), dp(4), dp(6))
+            contentDescription = entry.label
+        }
+        cell.addView(content, android.widget.FrameLayout.LayoutParams(LayoutParams.MATCH_PARENT, iconSize + label))
+        addView(cell, LayoutParams(0, LayoutParams.WRAP_CONTENT, entry.span.toFloat()))
     }
 
 
@@ -154,6 +182,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
         const val LABELED_ICON_DP = 56
         const val LABELED_CELL_DP = 88
         const val LABELED_ROW_VERTICAL_DP = 12
+        const val WIDGET_LABEL_ROOM_DP = 16
         // As item_icon.xml and item_drawer_app.xml give their labels.
         const val LABEL_SIDE_PADDING_DP = 2
     }

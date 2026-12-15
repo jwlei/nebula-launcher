@@ -654,6 +654,17 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula: how one placed folder opens (FolderLook); null follows the settings.
+    suspend fun setFolderLook(folderId: String, look: FolderLook?) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map {
+                    if (it.id == folderId && it.itemType == ItemType.FOLDER) it.copy(folderLook = look) else it
+                }
+            )
+        }
+    }
+
     suspend fun setSwipeAction(itemId: String, gesture: IconGesture, component: String?, label: String?) {
         mutate { current ->
             current.copy(

@@ -61,4 +61,33 @@ class DrawerDockTest {
         assertEquals("", DrawerExtras().encode())
         assertEquals(DrawerExtras(), DrawerExtras.decode("not json"))
     }
+
+    @Test
+    fun `a widget takes its width in cells`() {
+        val widget = DrawerDock.widgetKey(7)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2)
+        assertEquals(3, dock.used(null))
+        assertTrue(dock.isFull(null, 3))
+        assertFalse(dock.fits(null, 4, 2))
+        assertEquals(7, DrawerDock.widgetOf(widget))
+        assertTrue(dock.withRemoved(null, widget).spans.isEmpty())
+    }
+
+    @Test
+    fun `a shortcut's id keeps its slashes, and its name goes with it`() {
+        val key = DrawerDock.shortcutKey(10, "com.a", "id/with/slash")
+        assertEquals(Triple(10L, "com.a", "id/with/slash"), DrawerDock.shortcutOf(key))
+        assertNull(DrawerDock.shortcutOf(app))
+        val dock = DrawerDock().withShortcut(null, key, "Call Mum")
+        assertEquals("Call Mum", dock.names[key])
+        assertTrue(dock.withRemoved(null, key).names.isEmpty())
+    }
+
+    @Test
+    fun `an entry moves to the index given`() {
+        val other = DrawerDock.appKey(0, "com.b", "com.b.Main")
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, other)
+        assertEquals(listOf(other, app, folder), dock.withMoved(null, other, 0).entriesFor(null))
+        assertEquals(listOf(folder, other, app), dock.withMoved(null, app, 9).entriesFor(null))
+    }
 }

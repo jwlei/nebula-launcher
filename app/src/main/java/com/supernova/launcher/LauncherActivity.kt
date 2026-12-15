@@ -1,5 +1,8 @@
 package com.supernova.launcher
 
+import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.fits
+import com.supernova.launcher.data.withShortcut
 import android.annotation.SuppressLint
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
@@ -1913,6 +1916,7 @@ class LauncherActivity :
             },
             onSearchBarLongPress = ::showDrawerSearchBarMenu
         )
+        drawer.dockItems = drawerDockItems()
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
@@ -3876,20 +3880,24 @@ class LauncherActivity :
     // Opt-in: the Edit sheet's tick list of drawer tabs and folders, one tap
     // from the drawer menu (#533). A private space app has none, and with no
     // groups yet there is nothing to tick.
-    private fun addDrawerGroupsRow(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+    private fun addDrawerGroupsRow(
+        menu: SupernovaPopupMenu.Fold,
+        extras: Set<PopupExtraRow>,
+        app: LaunchableApp
+    ) {
         if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
-        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+        menu.add(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
             com.supernova.launcher.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
         }
     }
 
     // Nebula: a new folder with the app, in the tab it was held in. Not from
     // search or an open folder, nor for the apps no personal tab shows.
-    private fun addDrawerFolderRow(menu: SupernovaPopupMenu, app: LaunchableApp, inFolder: Boolean) {
+    private fun addDrawerFolderRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inFolder: Boolean) {
         val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
         val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
         if (!inList || elsewhere) return
-        menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+        menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
         }
     }
@@ -4082,15 +4090,20 @@ class LauncherActivity :
         // Nothing of a private space app goes home (longPressNewApp).
         val homeClosed = desktopLocked || app.privateSpace
         addFavoriteRow(menu, app)
-        com.supernova.launcher.ui.DrawerDockRows(this, viewModel, drawer).app(menu, app)
-        if (!homeClosed) {
-            menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
-                placeTapped(viewModel.state.value.currentPage) { spot ->
-                    viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
-                    source?.dismiss()
-                    closeItemSources()
+        // Nebula: every place it can go in one Add to row, which opens them.
+        menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer).app(menu, app, this)
+            if (!homeClosed) {
+                add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
+                    placeTapped(viewModel.state.value.currentPage) { spot ->
+                        viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
+                        source?.dismiss()
+                        closeItemSources()
+                    }
                 }
             }
+            addDrawerFolderRow(this, app, inFolder = source != null)
+            addDrawerGroupsRow(this, extras, app)
         }
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
@@ -4112,8 +4125,6 @@ class LauncherActivity :
             source?.dismiss()
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true)
         }
-        addDrawerGroupsRow(menu, extras, app)
-        addDrawerFolderRow(menu, app, inFolder = source != null)
         // A hidden app only gets here through search or Show hidden apps,
         // whatever the row setting.
         if (viewModel.isAppHidden(app)) {
@@ -4188,8 +4199,10 @@ class LauncherActivity :
     // settings that list.
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
-        com.supernova.launcher.ui.DrawerDockRows(this, viewModel, drawer).folder(menu, group)
-        addGroupToHomeRow(menu, group, apps)
+        menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer).folder(menu, group, this)
+            addGroupToHomeRow(this, group, apps)
+        }
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) { showDrawerGroupChecklist(group) }
@@ -4206,9 +4219,9 @@ class LauncherActivity :
     // with the group's name, icon, apps and folders. A tab also lists its
     // work apps, which drawerFolderHasContent leaves out while the Work tab
     // is on, so the apps given count too.
-    private fun addGroupToHomeRow(menu: SupernovaPopupMenu, group: DrawerGroup, apps: List<LaunchableApp>) {
+    private fun addGroupToHomeRow(menu: SupernovaPopupMenu.Fold, group: DrawerGroup, apps: List<LaunchableApp>) {
         if (desktopLocked || (apps.isEmpty() && !viewModel.drawerFolderHasContent(group))) return
-        menu.addRow(getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+        menu.add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
             placeTapped(viewModel.state.value.currentPage) { spot ->
                 viewModel.addFolderToWorkspace(group, apps, spot.page, spot.cellX, spot.cellY)
                 closeItemSources()
@@ -4259,6 +4272,9 @@ class LauncherActivity :
         // A private space app stays in the drawer: on the home screen it
         // would show while the space is locked.
         drag.arm(view, DragPayload.DrawerApp(app), draggable = !app.privateSpace) { showDrawerItemMenu(view, app) }
+        // Nebula: in the drawer's list it rearranges first; held at the top
+        // it goes home.
+        drawer.reorderDrag(view)?.let(drag::armInPlaceDrag)
     }
 
     private fun longPressNewShortcut(view: View, shortcut: DragPayload.DrawerShortcut) {
@@ -4276,6 +4292,7 @@ class LauncherActivity :
         drag.arm(view, DragPayload.DrawerFolder(group, apps), draggable = draggable) {
             showDrawerFolderMenu(view, group, apps)
         }
+        drawer.reorderDrag(view)?.let(drag::armInPlaceDrag)
     }
 
     private fun showWorkspaceItemMenu(anchor: View, item: LauncherItem): SupernovaPopupMenu {
@@ -5119,13 +5136,15 @@ class LauncherActivity :
         animateWallpaperZoom(1f)
         val prefs = viewModel.state.value.prefs
         folderPopup.spacing = FolderSpacing.of(prefs)
+        val look = com.supernova.launcher.data.FolderLook.of(folder.folderLook)
+        folderPopup.look = look
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
             members = viewModel.folderMembers(folder.id),
             adapter = adapter,
             columnsOverride = prefs.folderColumns,
-            mode = prefs.folderMode,
+            mode = look.mode(prefs.folderMode),
             scroll = prefs.folderScroll,
             surfaceColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).surface,
@@ -5360,13 +5379,15 @@ class LauncherActivity :
             }
         }
         folderPopup.spacing = FolderSpacing.of(prefs)
+        val look = viewModel.groupFolderLook(group.id)
+        folderPopup.look = look
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,
             members = items,
             adapter = adapter,
             columnsOverride = prefs.folderColumns,
-            mode = prefs.folderMode,
+            mode = look.mode(prefs.folderMode),
             scroll = prefs.folderScroll,
             surfaceColor = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
                 .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER).surface,
@@ -5439,21 +5460,106 @@ class LauncherActivity :
                 menu.addRow(getString(R.string.show_hidden_apps), R.drawable.ic_menu_show) { drawer.toggleHiddenApps() }
             }
             menu.addRow(getString(R.string.hide_apps), R.drawable.ic_menu_hide) { showHiddenAppsChecklist() }
+            // Nebula: the main list has no Drawer groups page of its own.
+            if (viewModel.hasDrawerOrder(null)) {
+                menu.addRow(getString(R.string.reset_order), R.drawable.ic_menu_sort) {
+                    viewModel.resetDrawerOrder(null)
+                }
+            }
         } else {
             // Same rows, same order as a drawer folder's menu (#241).
-            addGroupToHomeRow(menu, group, viewModel.appsInGroup(group))
+            menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
+                addGroupToHomeRow(this, group, viewModel.appsInGroup(group))
+            }
             menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) {
                 showDrawerGroupChecklist(group)
             }
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) { openDrawerGroupSettings(group.id) }
         }
         menu.addRow(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) { newFolder.inDrawer(group) }
+        if (com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.enabled) {
+            menu.addRow(getString(R.string.drawer_dock_add_more), R.drawable.ic_menu_add) {
+                showDrawerDockAddMenu(anchor)
+            }
+        }
         addLockedAppsRow(menu, anchor)
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         // Tracked as the item menus are, so back and home close it.
         drag.activeItemPopup = menu
         menu.show(anchor)
         return menu
+    }
+
+    // Nebula: a drawer dock's shortcuts and widgets (DrawerController.DockItems).
+    private fun drawerDockItems() = object : DrawerController.DockItems {
+        override fun shortcutIcon(serial: Long, packageName: String, shortcutId: String) =
+            viewModel.appCatalog().let { catalog ->
+                catalog.shortcutsFor(packageName, serial).firstOrNull { it.id == shortcutId }
+                    ?.let { catalog.shortcutIcon(it) }
+                    ?: installedApp(packageName, serial)?.let(catalog::iconFor)
+            }
+
+        override fun openShortcut(view: View, serial: Long, packageName: String, shortcutId: String) =
+            launchShortcut(packageName, shortcutId, serial, view)
+
+        override fun widgetView(appWidgetId: Int): View? = widgets.drawerDockWidget(appWidgetId)
+
+        override fun entryMenu(view: View, key: String) {
+            val menu = newItemPopup()
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer)
+                .moves(menu, drawer.dockTab, key)
+            menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) {
+                val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                val dock = extras.dock.withRemoved(drawer.dockTab, key)
+                viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
+                com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(widgets::removeDrawerDockWidget)
+            }
+            drag.activeItemPopup = menu
+            menu.show(view, menuTouchX)
+            menu.makeModal()
+        }
+
+        override fun addMenu(view: View) = showDrawerDockAddMenu(view)
+    }
+
+    // Nebula: what can go on the drawer dock besides an app or folder from
+    // its menu: a shortcut (the app picker's), or a widget one row tall.
+    private fun showDrawerDockAddMenu(anchor: View) {
+        val tab = drawer.dockTab
+        val columns = drawer.dockColumns()
+        val menu = newItemPopup()
+        menu.addRow(getString(R.string.drawer_dock_add_app), R.drawable.ic_menu_add) {
+            val title = getString(R.string.drawer_dock_add_app)
+            com.supernova.launcher.ui.ActionPickerSheet.showApps(this, viewModel, title) {
+                addToDrawerDock(tab, columns, it)
+            }
+        }
+        menu.addRow(getString(R.string.drawer_dock_add_widget), R.drawable.ic_menu_widgets) {
+            widgets.pickDrawerDockWidget(tab, columns)
+        }
+        drag.activeItemPopup = menu
+        menu.show(anchor, menuTouchX)
+        menu.makeModal()
+    }
+
+    private fun addToDrawerDock(tab: String?, columns: Int, pick: com.supernova.launcher.ui.ActionPick) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+        val dock = extras.dock
+        val next = when (pick) {
+            is com.supernova.launcher.ui.ActionPick.App -> pick.app.let {
+                dock.withAdded(tab, DrawerDock.appKey(it.userSerial, it.packageName, it.className))
+            }
+            is com.supernova.launcher.ui.ActionPick.Shortcut -> pick.app.let {
+                val key = DrawerDock.shortcutKey(it.userSerial, it.packageName, pick.shortcutId)
+                dock.withShortcut(tab, key, pick.label)
+            }
+            else -> return
+        }
+        if (!dock.fits(tab, columns, 1)) {
+            Toast.makeText(this, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            return
+        }
+        viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = next).encode())
     }
 
     // Nebula: the Private apps (AppLock), in every tab's menu and the drawer

@@ -355,6 +355,7 @@ object EnumLabels {
         DrawerSort.INSTALL_DATE -> R.string.sort_install
         DrawerSort.MOST_USED -> R.string.sort_most_used
         DrawerSort.RECENTLY_USED -> R.string.sort_recently_used
+        DrawerSort.CUSTOM -> R.string.sort_custom
     }
 
     @StringRes

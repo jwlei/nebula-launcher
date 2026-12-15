@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.spanOf
+import com.supernova.launcher.data.Pref as Prefs
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -635,6 +637,7 @@ class DrawerController(
         }
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
+        adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
         peek.scrollToPosition(0)
     }
@@ -1148,6 +1151,11 @@ class DrawerController(
         // once, in the frame the dock comes or goes, unless a layout pass is
         // running, which padding can't change.
         onSpaceChanged = { if (view.isInLayout) view.post { applyInsetPadding() } else applyInsetPadding() }
+        // Its empty part held: a shortcut or a widget to add.
+        view.setOnLongClickListener { panel ->
+            dockItems?.addMenu(panel)
+            dockItems != null
+        }
     }
 
     init {
@@ -2467,6 +2475,7 @@ class DrawerController(
             if (section) privateSection.root else null,
             if (section) viewModel.privateApps() else emptyList()
         )
+        adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         revealPrivateSectionIfDue()
         // The first apps make a tile measurable.
@@ -2535,9 +2544,94 @@ class DrawerController(
         return TabContent(apps, folders, emptyState)
     }
 
+    // Nebula: a tab's own order, under the Custom sort. A drag's new one
+    // holds until both its writes are in, so the list never shows the old.
+    private fun customOrder(tab: Any?, prefs: LauncherPrefs): List<String>? {
+        val stored = com.supernova.launcher.data.DrawerExtras.of(prefs).orderOf(dockKey(tab))
+        val custom = prefs.drawerSort == DrawerSort.CUSTOM
+        draggedOrder?.let { (key, keys) ->
+            if (custom && stored == keys) draggedOrder = null
+            if (key == dockKey(tab)) return keys
+        }
+        return stored.takeIf { custom }
+    }
+
+    // The tab's key and the order a drag left it in, until stored.
+    private var draggedOrder: Pair<String?, List<String>>? = null
+
+    // Nebula: an item held in the list rearranges it (DrawerReorderDrag);
+    // null where there is no order to change: a search, Search by index,
+    // or the paged style, whose drag goes home as before.
+    fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
+        val list = binding.drawerRecycler
+        return if (canReorder() && anchor.isDescendantOf(list)) {
+            DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, ::onReorderDrop)
+        } else {
+            null
+        }
+    }
+
+    private fun canReorder(): Boolean {
+        val plainList = binding.drawerSearch.text.isNullOrBlank() && !indexShowing
+        return isExpanded && plainList && currentStyle != DrawerStyle.PAGED_GRID
+    }
+
+    private fun View.isDescendantOf(ancestor: View): Boolean {
+        var at: android.view.ViewParent? = parent
+        while (at != null) {
+            if (at === ancestor) return true
+            at = at.parent
+        }
+        return false
+    }
+
+    private fun onReorderDrop(drop: DrawerReorderDrag.Drop) {
+        val prefs = viewModel.state.value.prefs
+        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        val tab = dockKey(selectedTab)
+        when (drop) {
+            is DrawerReorderDrag.Drop.Reordered -> {
+                draggedOrder = tab to drop.keys
+                viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
+                if (prefs.drawerSort != DrawerSort.CUSTOM) viewModel.set(Prefs.drawerSort, DrawerSort.CUSTOM)
+            }
+            is DrawerReorderDrag.Drop.NewFolder -> viewModel.addDrawerFolder(
+                DrawerGroup(
+                    context.getString(R.string.folder),
+                    setOf(viewModel.hiddenKey(drop.onto), viewModel.hiddenKey(drop.held)),
+                    type = com.supernova.launcher.data.DrawerGroupType.FOLDER,
+                    keepInMain = false,
+                    id = DrawerGroup.newId()
+                ),
+                groupShown?.id
+            )
+            is DrawerReorderDrag.Drop.IntoFolder -> viewModel.setGroupMembership(
+                drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)
+            )
+            is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
+        }
+    }
+
+    private fun dropOnDock(
+        extras: com.supernova.launcher.data.DrawerExtras,
+        tab: String?,
+        drop: DrawerReorderDrag.Drop.ToDock
+    ) {
+        val dock = extras.dock
+        val key = drop.app
+            ?.let { com.supernova.launcher.data.DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
+            ?: drop.folder?.let { com.supernova.launcher.data.DrawerDock.folderKey(it.id) }
+        when {
+            key == null || dock.holds(tab, key) -> Unit
+            dock.isFull(tab, dockColumns()) -> android.widget.Toast
+                .makeText(context, R.string.drawer_dock_full, android.widget.Toast.LENGTH_SHORT).show()
+            else -> viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock.withAdded(tab, key)).encode())
+        }
+    }
+
     private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =
         when (prefs.drawerSort) {
-            DrawerSort.ALPHA -> AppDrawerAdapter.Order.A_Z
+            DrawerSort.ALPHA, DrawerSort.CUSTOM -> AppDrawerAdapter.Order.A_Z
             DrawerSort.ALPHA_REVERSE -> AppDrawerAdapter.Order.Z_A
             // Already in order, and no letters to scroll by.
             DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
@@ -2624,8 +2718,51 @@ class DrawerController(
                     decorateFolderIcon(buildFolderIcon(group, members, null), members),
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
                 ) { view -> onFolderClick(view, group, members) }
-            }
+            } ?: otherDockEntry(key)
         }
+    }
+
+    // Nebula: what else a dock holds, through the activity: an app's
+    // shortcut, a widget one row tall. Null when the activity has none.
+    interface DockItems {
+        fun shortcutIcon(serial: Long, packageName: String, shortcutId: String): android.graphics.drawable.Drawable?
+        fun openShortcut(view: View, serial: Long, packageName: String, shortcutId: String)
+        fun widgetView(appWidgetId: Int): View?
+
+        // Held: its menu (Remove from drawer dock).
+        fun entryMenu(view: View, key: String)
+
+        // The dock's empty part held: add a shortcut or a widget.
+        fun addMenu(view: View)
+    }
+
+    var dockItems: DockItems? = null
+
+    private fun otherDockEntry(key: String): FrequentAppsRowView.Entry? {
+        val items = dockItems ?: return null
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.let { (serial, pkg, id) ->
+            FrequentAppsRowView.Entry(
+                dock.names[key].orEmpty(),
+                items.shortcutIcon(serial, pkg, id),
+                onLongPress = { view -> items.entryMenu(view, key) }
+            ) { view -> items.openShortcut(view, serial, pkg, id) }
+        } ?: widgetEntry(items, dock, key)
+    }
+
+    private fun widgetEntry(
+        items: DockItems,
+        dock: com.supernova.launcher.data.DrawerDock,
+        key: String
+    ): FrequentAppsRowView.Entry? {
+        val content = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(items::widgetView) ?: return null
+        content.setOnLongClickListener { view ->
+            items.entryMenu(view, key)
+            true
+        }
+        return FrequentAppsRowView.Entry(
+            context.getString(R.string.widget), null, content = content, span = dock.spanOf(key)
+        ) {}
     }
 
     // A tab swipe carries a dock kept per tab with the list (DrawerDockRow

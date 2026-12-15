@@ -367,6 +367,50 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: how this one opens, over the Folder settings
+                 (FolderLookRows). -->
+            <LinearLayout
+                android:id="@+id/folderOpenRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_open" />
+
+                <TextView
+                    android:id="@+id/folderOpenValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/folderGrowRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_grow" />
+
+                <TextView
+                    android:id="@+id/folderGrowValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/folderBackgroundRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_look_background" />
+
+                <TextView
+                    android:id="@+id/folderBackgroundValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
             <!-- Per-item swipe gestures. Shown only when editing a placed
                  workspace item (drawer edits are app-level and have no swipe
                  target). -->

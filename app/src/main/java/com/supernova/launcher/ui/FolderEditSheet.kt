@@ -29,6 +29,21 @@ import kotlinx.coroutines.withContext
 // swipe rows do.
 object FolderEditSheet {
 
+    // Nebula: how the folder opens (FolderLookRows), a change counted on the
+    // preview's Save as the others are.
+    private fun lookRows(
+        context: Context,
+        viewModel: LauncherViewModel,
+        binding: SheetAppEditBinding,
+        preview: FolderEditPreview,
+        folder: LauncherItem
+    ) = FolderLookRows(
+        binding, viewModel.state.value.prefs, com.supernova.launcher.data.FolderLook.of(folder.folderLook)
+    ) { preview.render() }.also { rows ->
+        rows.bind()
+        preview.lookChange = { context.getString(R.string.edit_change_opens, rows.openLabel()).takeIf { rows.changed } }
+    }
+
     fun show(
         context: Context,
         scope: CoroutineScope,
@@ -88,6 +103,8 @@ object FolderEditSheet {
             // With no icon of its own it takes its first item's look.
             preview.render()
         }
+        if (folder.container == com.supernova.launcher.data.ContainerType.DOCK) inDock(viewModel, binding)
+        val lookRows = if (isFolder) lookRows(context, viewModel, binding, preview, folder) else null
         preview.render()
 
         binding.saveButton.setOnClickListener {
@@ -107,6 +124,7 @@ object FolderEditSheet {
                 }
             }
             if (icon.savedRaw != originalRaw) viewModel.setFolderIconRaw(folder.id, icon.savedRaw)
+            if (lookRows?.changed == true) viewModel.setFolderLook(folder.id, lookRows.look)
             dialog.dismiss()
         }
 
@@ -150,6 +168,8 @@ object FolderEditSheet {
             )
         }
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, apps, drawing::redraw)
+        val lookRows = FolderLookRows(binding, viewModel.state.value.prefs, viewModel.groupFolderLook(group.id)) {}
+            .also { it.bind() }
 
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
         binding.saveButton.setOnClickListener {
@@ -163,11 +183,36 @@ object FolderEditSheet {
                     )
                 )
             }
+            if (lookRows.changed) viewModel.setGroupFolderLook(group.id, lookRows.look)
             dialog.dismiss()
         }
 
         dialog.show()
     }
+
+    // Nebula: one in the dock previews as it sits there: on the dock's
+    // panel, in the dock's colour and corners, and with a label only when
+    // the dock shows them.
+    private fun inDock(viewModel: LauncherViewModel, binding: SheetAppEditBinding) {
+        val context = binding.root.context
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
+            .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        val slot = binding.previewIcon.parent as? View ?: return
+        val density = context.resources.displayMetrics.density
+        val radius = dock.cornerRadiiDp?.let { dp -> FloatArray(dp.size) { dp[it] * density } }
+        slot.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
+            dock.surface, radius, context.dp(DOCK_RADIUS_DP).toFloat(), com.supernova.launcher.ui.theme.SurfaceId.DOCK
+        )
+        com.supernova.launcher.ui.theme.SurfaceBorder.apply(slot, dock.outline, density)
+        val pad = context.dp(DOCK_PAD_DP)
+        slot.setPadding(pad, pad, pad, pad)
+        binding.previewLabel.setTextColor(dock.text)
+        if (!prefs.dockLabels) binding.previewLabel.visibility = View.GONE
+    }
+
+    private const val DOCK_RADIUS_DP = 20
+    private const val DOCK_PAD_DP = 10
 
     // A placed folder's or launcher action's preview: drawn as on home, with
     // the sheet's icon and, for a folder with none of its own, its Swipe to

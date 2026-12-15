@@ -277,7 +277,8 @@ class LiveDragController(
         val drag: WindowDrag,
         val anchor: View,
         val payload: DragPayload,
-        val window: PopupWindow
+        // Null for one in this activity's own window (the drawer's list).
+        val window: PopupWindow?
     )
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
@@ -517,7 +518,7 @@ class LiveDragController(
         ev: MotionEvent,
         window: PopupWindow?
     ): Boolean {
-        if (drag == null || window == null) return false
+        if (drag == null) return false
         dragPointerId = pendingDragPointerId.takeIf { ev.findPointerIndex(it) >= 0 } ?: ev.getPointerId(0)
         val (grabX, grabY) = grabPoint()
         val (rawX, rawY) = fingerAt(ev)
@@ -527,7 +528,7 @@ class LiveDragController(
             keepWindowDragEvent(ev)
             val cancel = MotionEvent.obtain(ev)
             cancel.action = MotionEvent.ACTION_CANCEL
-            window.contentView?.dispatchTouchEvent(cancel)
+            if (window != null) window.contentView?.dispatchTouchEvent(cancel) else host.cancelTouchesBelow(cancel)
             cancel.recycle()
         }
         return began
@@ -660,6 +661,13 @@ class LiveDragController(
     // moves. Nothing for a press that is menu-only, or not in a window.
     fun armWindowDrag(drag: WindowDrag) {
         if (pendingDrag != null && pendingDragWindow != null) pendingWindowDrag = drag
+    }
+
+    // Nebula: the same for a press armed in this activity's own window: the
+    // drawer's list rearranges under a held item (DrawerReorderDrag) until
+    // it is held at the drawer's top, which carries it on to the home screen.
+    fun armInPlaceDrag(drag: WindowDrag) {
+        if (pendingDrag != null && pendingDragWindow == null) pendingWindowDrag = drag
     }
 
     // The pointer on the view, or the one nearest it: the finger that

@@ -38,6 +38,11 @@ class FolderPopup(private val context: Context) {
     // show(), whose signature stays upstream's.
     var spacing = FolderSpacing()
 
+    // Nebula: the folder's own way of opening (FolderLook), its Edit's over
+    // the settings. Set before show(), as spacing is; open FULL_SCREEN comes
+    // in as mode. Taken by the next show().
+    var look = com.supernova.launcher.data.FolderLook()
+
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
 
@@ -103,6 +108,8 @@ class FolderPopup(private val context: Context) {
         // A drawer folder can be opened with the drawer's search keyboard up;
         // the card takes focus and would drop it a step late otherwise.
         anchor.hideKeyboardForWindow()
+        // This show's only: the next folder sets its own, or follows the settings.
+        val look = this.look.also { this.look = com.supernova.launcher.data.FolderLook() }
 
         parts.stop()
         val binding = parts.takeCard()
@@ -142,13 +149,21 @@ class FolderPopup(private val context: Context) {
                 edgePx = GLASS_EDGE_DP * density
             )
         }
-        // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
-        // only wraps a plain shape, so it leaves the glass alone.
-        com.supernova.launcher.ui.backdrop.Backdrop
-            .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
-        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            binding.folderCard, outline, context.resources.displayMetrics.density
-        )
+        // Nebula: a folder set to no background shows its icons and name on
+        // what it opens over: no panel, border, glass, blur or shadow.
+        val bare = look.background == false
+        if (bare) {
+            binding.folderCard.background = null
+            binding.folderCard.foreground = null
+        } else {
+            // Nebula: Glass, when on, takes the place of the backdrop: Backdrop
+            // only wraps a plain shape, so it leaves the glass alone.
+            com.supernova.launcher.ui.backdrop.Backdrop
+                .apply(binding.folderCard, com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(
+                binding.folderCard, outline, context.resources.displayMetrics.density
+            )
+        }
         // The title row reads on the card's own color: a fixed hint was white
         // on the light theme's white card. The hint only shows while the name
         // is being edited, as a cleared name shows nothing (#426). It is
@@ -231,7 +246,7 @@ class FolderPopup(private val context: Context) {
             }
         }
 
-        if (!shadow || glass != null) binding.folderCard.elevation = 0f
+        if (!shadow || glass != null || bare) binding.folderCard.elevation = 0f
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
@@ -288,7 +303,7 @@ class FolderPopup(private val context: Context) {
         // Under the glass, in a window of its own (FolderBlur); null where
         // there's no glass, no blur asked for, or the phone doesn't blur.
         val cornerPx = context.dp((cornerRadiiDp?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f))
-        val blurAsked = if (glass != null && WindowBlur.isSupported(context)) blurPercent else 0
+        val blurAsked = if (glass != null && !bare && WindowBlur.isSupported(context)) blurPercent else 0
         val blur = if (blurAsked > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             FolderBlur(context, blurPercent, cornerPx)
         } else {
@@ -442,32 +457,31 @@ class FolderPopup(private val context: Context) {
 
         binding.folderCard.doOnLayout { card ->
             if (!immersive) {
-                // The card opens centred over its own icon, clamped inside
-                // the screen with a small margin. A folder in the dock opens
-                // above it instead, its card clear of the dock.
-                // Positioned via translation - a margin change here
-                // would need a second layout pass, and requestLayout from
-                // inside a layout listener is unreliable.
+                // On the row above or below its icon, or where the folder's
+                // own Edit puts it (FolderPlacement). Positioned via
+                // translation - a margin change here would need a second
+                // layout pass, and requestLayout from inside a layout
+                // listener is unreliable.
                 val anchorAt = IntArray(2).also(anchor::getLocationOnScreen)
                 val rootAt = IntArray(2).also(binding.root::getLocationOnScreen)
                 // Wide enough for the card's own shadow to fade out inside
                 // the window rather than being cut off against its edge; a
                 // material shadow reaches about twice the card's elevation.
                 val margin = context.dp(CARD_MARGIN_DP)
-                val left = (anchorAt[0] - rootAt[0] + (anchor.width - card.width) / 2)
-                    .coerceIn(margin, (binding.root.width - card.width - margin).coerceAtLeast(margin))
-                // Its bottom stays above the dock, when there is one.
-                val bottom = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
-                    ?.coerceAtMost(binding.root.height - margin) ?: (binding.root.height - margin)
-                val anchorTop = anchorAt[1] - rootAt[1]
-                val inDock = keepAboveScreenY != null && anchorAt[1] >= keepAboveScreenY
-                val top = (
-                    if (inDock) {
-                        anchorTop - context.dp(ICON_GAP_DP) - card.height
-                    } else {
-                        anchorTop + (anchor.height - card.height) / 2
-                    }
-                    ).coerceIn(margin, (bottom - card.height).coerceAtLeast(margin))
+                // Its foot stays above the dock, when there is one.
+                val floor = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
+                    ?: (binding.root.height - margin)
+                val room = FolderPlacement.Room(
+                    binding.root.width, binding.root.height, margin, context.dp(ICON_GAP_DP), floor
+                )
+                val icon = FolderPlacement.Box(
+                    anchorAt[0] - rootAt[0], anchorAt[1] - rootAt[1], anchor.width, anchor.height
+                )
+                val open = look.open?.takeUnless { it == com.supernova.launcher.data.FolderOpen.FULL_SCREEN }
+                    ?: com.supernova.launcher.data.FolderOpen.WINDOW
+                val (left, top) = FolderPlacement.place(
+                    open, look.grow, room, FolderPlacement.Card(card.width, card.height), icon
+                )
                 card.translationX = left.toFloat()
                 restingY = top.toFloat()
                 card.translationY = restingY

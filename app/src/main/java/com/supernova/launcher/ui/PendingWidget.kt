@@ -44,6 +44,11 @@ internal data class PendingWidget(
                 putInt(REF, target.replaces)
             }
             WidgetController.Target.SearchBar -> putString(KIND, KIND_SEARCH_BAR)
+            is WidgetController.Target.DrawerDock -> {
+                putString(KIND, KIND_DRAWER_DOCK)
+                putString(REF, target.tab)
+                putInt(INDEX, target.columns)
+            }
         }
     }
 
@@ -65,6 +70,7 @@ internal data class PendingWidget(
         private const val KIND_STACK = "stack"
         private const val KIND_FAVORITE = "favorite"
         private const val KIND_SEARCH_BAR = "search_bar"
+        private const val KIND_DRAWER_DOCK = "drawer_dock"
 
         // Null for an empty or unreadable bundle: nothing was pending.
         fun fromBundle(state: Bundle): PendingWidget? {
@@ -85,6 +91,7 @@ internal data class PendingWidget(
             KIND_STACK -> state.getString(REF)?.let(WidgetController.Target::Stack)
             KIND_FAVORITE -> WidgetController.Target.Favorite(state.getInt(REF))
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar
+            KIND_DRAWER_DOCK -> WidgetController.Target.DrawerDock(state.getString(REF), state.getInt(INDEX))
             else -> null
         }
 

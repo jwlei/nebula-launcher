@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.fits
+import com.supernova.launcher.data.withWidget
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -202,6 +204,10 @@ class WidgetController(
         data class Favorite(val replaces: Int) : Target
         // Replace: the widget stands in for the desktop search bar.
         data object SearchBar : Target
+
+        // Nebula: on the drawer dock of the tab with that key (null: the
+        // main list), whose drawer has that many columns.
+        data class DrawerDock(val tab: String?, val columns: Int) : Target
     }
 
     // Kept in the view model: a dark-mode, font-size or language change
@@ -1001,6 +1007,64 @@ class WidgetController(
 
     // The picker over a card's editor: the pick goes back to the editor, which
     // saves the card and then binds (bindToCard).
+    // Nebula: a widget one row tall for the drawer dock (DrawerDock): the
+    // picker lists only those.
+    fun pickDrawerDockWidget(tab: String?, columns: Int) {
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        WidgetPickerSheet.show(
+            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            filter = { info -> oneRowTall(info, cellWidth, cellHeight) },
+            prefs = prefs,
+            onPicked = { info -> bind(info, Target.DrawerDock(tab, columns)) },
+            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+        )
+    }
+
+    private fun oneRowTall(info: AppWidgetProviderInfo, cellWidth: Int, cellHeight: Int): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val resizesTall = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+        val shrinks = resizesTall && info.minResizeHeight <= cellHeight
+        return spans.second == 1 || shrinks
+    }
+
+    // As wide as it asks, in the drawer's columns; one that doesn't fit
+    // beside what the dock has is given back.
+    private fun placeOnDrawerDock(widgetId: Int, info: AppWidgetProviderInfo, target: Target.DrawerDock) {
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val span = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+            .first.coerceIn(1, target.columns.coerceAtLeast(1))
+        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        if (!extras.dock.fits(target.tab, target.columns, span)) {
+            appWidgetHost.deleteAppWidgetId(widgetId)
+            Toast.makeText(activity, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
+        viewModel.set(
+            com.supernova.launcher.data.Pref.drawerExtras,
+            extras.copy(dock = extras.dock.withWidget(target.tab, key, span)).encode()
+        )
+    }
+
+    // Nebula: a drawer dock widget's view, made once and kept.
+    private val dockWidgetViews = HashMap<Int, View>()
+
+    fun drawerDockWidget(appWidgetId: Int): View? = dockWidgetViews[appWidgetId] ?: run {
+        val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
+        runLogged("create drawer dock widget view") {
+            appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
+        }.getOrNull()?.also { dockWidgetViews[appWidgetId] = it }
+    }
+
+    // Taken off the dock: its id goes back to the system.
+    fun removeDrawerDockWidget(appWidgetId: Int) {
+        dockWidgetViews.remove(appWidgetId)
+        runLogged("delete drawer dock widget") { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+    }
+
     fun showPickerForCard(onPicked: (AppWidgetProviderInfo) -> Unit) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
@@ -1181,6 +1245,7 @@ class WidgetController(
                     pending.widgetId, info.provider?.flattenToString().orEmpty()
                 )
             }
+            is Target.DrawerDock -> placeOnDrawerDock(pending.widgetId, info, target)
         }
         reboundIds += pending.widgetId
         pendingWidget = null

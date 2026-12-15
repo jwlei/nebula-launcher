@@ -22,7 +22,11 @@ enum class DrawerSort {
     ALPHA_REVERSE,
     INSTALL_DATE,
     MOST_USED,
-    RECENTLY_USED;
+    RECENTLY_USED,
+
+    // Nebula: each tab in the order its apps were dragged into
+    // (DrawerExtras.orders), by name until one is.
+    CUSTOM;
 
     // Only the name orders have letters to scroll by.
     val byName: Boolean get() = this == ALPHA || this == ALPHA_REVERSE

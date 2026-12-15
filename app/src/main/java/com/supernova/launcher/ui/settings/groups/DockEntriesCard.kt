@@ -1,0 +1,190 @@
+package com.supernova.launcher.ui.settings.groups
+
+import com.supernova.launcher.data.fits
+import com.supernova.launcher.data.withMoved
+import com.supernova.launcher.data.withShortcut
+import android.content.res.ColorStateList
+import android.graphics.drawable.Drawable
+import android.view.Gravity
+import android.view.View
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.isVisible
+import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.databinding.PageGroupEditBinding
+import com.supernova.launcher.ui.ActionPick
+import com.supernova.launcher.ui.ActionPickerSheet
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.dp
+
+// Nebula: a tab's drawer dock on its Drawer groups page: each entry in
+// order, to move a place left or right or take off, and a row to add an app
+// or one of its shortcuts. A widget is added from the drawer, where its host
+// lives. With one dock for every tab, the card edits that one and says so.
+// Each change is written at once; the page's next bind draws it again.
+internal class DockEntriesCard(
+    private val binding: PageGroupEditBinding,
+    private val viewModel: LauncherViewModel
+) {
+    private val context get() = binding.root.context
+    private val views get() = DockCardViews(context)
+
+    private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
+
+    fun bind(group: DrawerGroup) {
+        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        val shown = group.type == DrawerGroupType.TAB && dock.enabled
+        binding.groupDockLabel.isVisible = shown
+        binding.groupDockCard.isVisible = shown
+        if (!shown) return
+        val card = binding.groupDockCard
+        card.removeAllViews()
+        if (!dock.perTab) card.addView(views.hint(R.string.drawer_dock_shared_hint))
+        val keys = dock.entriesFor(group.id)
+        keys.forEachIndexed { index, key -> card.addView(entryRow(group.id, key, index, keys.lastIndex)) }
+        card.addView(addRow(group.id))
+    }
+
+    private fun entryRow(tab: String, key: String, index: Int, last: Int): View {
+        val (label, icon) = describe(key)
+        val views = views
+        return views.row(label, icon).apply {
+            addView(views.button(R.drawable.ic_chevron_left, R.string.drawer_dock_move_left, index > 0) {
+                move(tab, key, index - 1)
+            })
+            addView(views.button(R.drawable.ic_chevron_right, R.string.drawer_dock_move_right, index < last) {
+                move(tab, key, index + 1)
+            })
+            addView(views.button(R.drawable.ic_menu_remove_item, R.string.drawer_dock_remove, true) {
+                remove(tab, key)
+            })
+        }
+    }
+
+    private fun addRow(tab: String): View {
+        val title = context.getString(R.string.drawer_dock_add_app)
+        return views.row(title, drawable(R.drawable.ic_menu_add)).apply {
+            setOnClickListener { ActionPickerSheet.showApps(context, viewModel, title) { add(tab, it) } }
+            background = views.ripple(android.R.attr.selectableItemBackground)
+        }
+    }
+
+    // An entry's name and icon: an app's, a folder's (its name), a shortcut's
+    // stored name, or "Widget".
+    private fun describe(key: String): Pair<String, Drawable?> {
+        val catalog = viewModel.appCatalog()
+        val app = DrawerDock.appOf(key)?.let { appKey ->
+            viewModel.appsForPicking().firstOrNull { viewModel.hiddenKey(it) == appKey }
+        }
+        val folder = DrawerDock.folderOf(key)?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
+        val shortcut = DrawerExtras.of(viewModel.state.value.prefs).dock.names[key]
+        return when {
+            app != null -> app.label to (catalog.cachedIcon(app) ?: catalog.iconFor(app))
+            folder != null -> folder.shownLabel to drawable(R.drawable.ic_menu_new_folder)
+            shortcut != null -> shortcut to drawable(R.drawable.ic_menu_add)
+            else -> context.getString(R.string.widget) to drawable(R.drawable.ic_menu_widgets)
+        }
+    }
+
+    private fun move(tab: String, key: String, to: Int) = write { it.withMoved(tab, key, to) }
+
+    private fun remove(tab: String, key: String) = write { it.withRemoved(tab, key) }
+
+    private fun add(tab: String, pick: ActionPick) {
+        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        // The drawer's own count when set; an automatic one is left to the
+        // drawer, which shows what fits.
+        val columns = viewModel.state.value.prefs.drawerColumns.takeIf { it > 0 } ?: Int.MAX_VALUE
+        if (!dock.fits(tab, columns, 1)) {
+            Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            return
+        }
+        when (pick) {
+            is ActionPick.App -> write {
+                it.withAdded(tab, DrawerDock.appKey(pick.app.userSerial, pick.app.packageName, pick.app.className))
+            }
+            is ActionPick.Shortcut -> write {
+                it.withShortcut(
+                    tab, DrawerDock.shortcutKey(pick.app.userSerial, pick.app.packageName, pick.shortcutId), pick.label
+                )
+            }
+            else -> Unit
+        }
+    }
+
+    private fun write(change: (DrawerDock) -> DrawerDock) {
+        val extras = DrawerExtras.of(viewModel.state.value.prefs)
+        viewModel.set(Pref.drawerExtras, extras.copy(dock = change(extras.dock)).encode())
+    }
+}
+
+// Its rows' views: an icon and label with buttons at the end, in the
+// settings colours.
+private class DockCardViews(private val context: android.content.Context) {
+    private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
+
+    fun row(label: String, icon: Drawable?) = LinearLayout(context).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        minimumHeight = context.dp(ROW_DP)
+        setPaddingRelative(context.dp(SIDE_DP), 0, context.dp(END_DP), 0)
+        addView(
+            ImageView(context).apply { setImageDrawable(icon) },
+            LinearLayout.LayoutParams(context.dp(ICON_DP), context.dp(ICON_DP)).apply {
+                marginEnd = context.dp(SIDE_DP)
+            }
+        )
+        addView(
+            TextView(context).apply {
+                text = label
+                maxLines = 1
+                setTextColor(context.getColor(R.color.settingsText))
+                textSize = BODY_SP
+            },
+            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        )
+    }
+
+    fun button(icon: Int, label: Int, enabled: Boolean, onClick: () -> Unit) = ImageButton(context).apply {
+        setImageResource(icon)
+        imageTintList = ColorStateList.valueOf(context.getColor(R.color.settingsTextSecondary))
+        background = ripple(android.R.attr.selectableItemBackgroundBorderless)
+        contentDescription = context.getString(label)
+        isEnabled = enabled
+        alpha = if (enabled) 1f else DISABLED_ALPHA
+        setOnClickListener { onClick() }
+        layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP))
+    }
+
+    fun ripple(attr: Int): Drawable? {
+        val value = android.util.TypedValue()
+        context.theme.resolveAttribute(attr, value, true)
+        return drawable(value.resourceId)
+    }
+
+    fun hint(text: Int) = TextView(context).apply {
+        setText(text)
+        setTextColor(context.getColor(R.color.settingsTextSecondary))
+        textSize = HINT_SP
+        setPaddingRelative(context.dp(SIDE_DP), context.dp(SIDE_DP / 2), context.dp(SIDE_DP), context.dp(SIDE_DP / 2))
+    }
+
+    private companion object {
+        const val ROW_DP = 48
+        const val ICON_DP = 28
+        const val SIDE_DP = 16
+        const val END_DP = 4
+        const val BODY_SP = 16f
+        const val HINT_SP = 13f
+        const val DISABLED_ALPHA = 0.3f
+    }
+}

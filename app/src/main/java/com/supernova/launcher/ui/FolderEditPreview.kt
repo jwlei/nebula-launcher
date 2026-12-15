@@ -29,24 +29,33 @@ internal class FolderEditPreview(
     // What Save would write: the name, Hide label, and the icon.
     data class State(val name: String, val hidden: Boolean, val icon: FolderEditSheet.IconChoice)
 
+    // How the folder opens, when the sheet's choice differs from the one it
+    // opened with: the chip's words (FolderLookRows). Null when unchanged.
+    var lookChange: (() -> String?)? = null
+
     private val icon = IconDrawing(scope, listOf(binding.previewIcon, binding.iconValueImage), draw)
 
     fun render() {
         val state = now()
         val context = binding.root.context
         binding.previewLabel.text = shownName(state.name)
-        binding.previewLabel.visibility = if (state.hidden) View.INVISIBLE else View.VISIBLE
+        // In the dock with its labels off there is none to show (FolderEditSheet.inDock).
+        if (binding.previewLabel.visibility != View.GONE) {
+            binding.previewLabel.visibility = if (state.hidden) View.INVISIBLE else View.VISIBLE
+        }
         val renamed = state.name != opened.name
         val iconChanged = state.icon != opened.icon
+        val look = lookChange?.invoke()
         AppEditDraft.showChanges(
             binding.previewChanges,
             buildList {
                 if (renamed) add(context.getString(R.string.edit_change_renamed))
                 if (state.hidden) add(context.getString(R.string.edit_change_hidden))
                 if (state.icon.isCustom) add(context.getString(R.string.edit_change_icon, binding.iconValue.text))
+                look?.let(::add)
             }
         )
-        val count = listOf(renamed, state.hidden != opened.hidden, iconChanged).count { it }
+        val count = listOf(renamed, state.hidden != opened.hidden, iconChanged, look != null).count { it }
         binding.saveButton.text = if (count == 0) {
             context.getString(R.string.save)
         } else {

@@ -41,7 +41,10 @@ class IndexAppsRows(
             R.string.index_apps_style, listOf(DrawerStyle.VERTICAL_GRID, DrawerStyle.VERTICAL_LIST),
             { it.style }, { EnumLabels.of(it) }
         ) { copy(style = it) }.ownOnly(),
-        items.choice(R.string.drawer_sort, DrawerSort.entries, { it.sort }, { EnumLabels.of(it) }) { copy(sort = it) }
+        // Custom comes from a drag in the drawer, not from here.
+        items.choice(R.string.drawer_sort, DrawerSort.entries - DrawerSort.CUSTOM, { it.sort }, { EnumLabels.of(it) }) {
+            copy(sort = it)
+        }
             .ownOnly(),
         items.count(
             R.string.index_apps_columns, GridLimits.drawerColumns(viewModel.state.value.prefs), { it.columns }

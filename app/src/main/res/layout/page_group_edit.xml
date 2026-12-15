@@ -284,6 +284,31 @@
                 android:textSize="@dimen/text_body" />
         </LinearLayout>
 
+        <!-- Nebula: a tab's drawer dock, its entries in order
+             (DockEntriesCard). -->
+        <TextView
+            android:id="@+id/groupDockLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.015"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingTop="@dimen/space_lg"
+            android:paddingBottom="@dimen/space_sm"
+            android:text="@string/drawer_dock"
+            android:textColor="@color/settingsTextSecondary"
+            android:textSize="@dimen/text_secondary"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/groupDockCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:paddingVertical="@dimen/space_xs"
+            android:visibility="gone" />
+
         <LinearLayout
             android:id="@+id/groupOptionsCard"
             android:layout_width="match_parent"
@@ -312,6 +337,22 @@
                 android:id="@+id/groupHideLabel"
                 layout="@layout/item_setting_toggle" />
         </LinearLayout>
+
+        <!-- Nebula: back to the sort's order, for a tab arranged by drag. -->
+        <TextView
+            android:id="@+id/groupResetOrder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_lg"
+            android:background="@drawable/bg_settings_card"
+            android:fontFamily="sans-serif-medium"
+            android:foreground="?attr/selectableItemBackground"
+            android:gravity="center"
+            android:minHeight="56dp"
+            android:text="@string/reset_order"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/groupDelete"

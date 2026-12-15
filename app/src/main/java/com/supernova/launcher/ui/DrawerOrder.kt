@@ -20,7 +20,7 @@ object DrawerOrder {
 
     fun sorted(apps: List<LaunchableApp>, sort: DrawerSort, usage: AppUsage): List<LaunchableApp> =
         when (sort) {
-            DrawerSort.ALPHA -> byName(apps)
+            DrawerSort.ALPHA, DrawerSort.CUSTOM -> byName(apps)
             DrawerSort.ALPHA_REVERSE -> LabelOrder.sorted(apps, descending = true) { it.label }
             DrawerSort.INSTALL_DATE -> byName(apps).sortedByDescending { it.installTime }
             DrawerSort.MOST_USED -> byName(apps).sortedByDescending(usage::count)
