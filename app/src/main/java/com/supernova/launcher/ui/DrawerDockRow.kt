@@ -141,9 +141,29 @@ class DrawerDockRow(private val context: Context) {
         }
         val own = StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
-        if (fullKey == shownKey) return
+        if (fullKey == shownKey) {
+            notifySpace()
+            return
+        }
         shownKey = fullKey
         row.bindLabeled(entries, resolved.text, cells.columns, sidePaddingDp = 0, look = cells.look)
+        measureNow()
+        notifySpace()
+    }
+
+    // Measured here rather than at the next layout, so space is known in the
+    // frame the tab's rows arrive: waiting a layout, the list drew them under
+    // the dock for a frame (the flash on landing on a tab with a dock).
+    private fun measureNow() {
+        val parent = view.parent as? View
+        val lp = view.layoutParams as? ViewGroup.MarginLayoutParams
+        val width = if (parent == null || lp == null) 0 else
+            parent.width - parent.paddingLeft - parent.paddingRight - lp.leftMargin - lp.rightMargin
+        if (width <= 0) return
+        view.measure(
+            View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
     }
 
     // Which of the two tabs a swipe passes between have a dock.
@@ -182,6 +202,9 @@ class DrawerDockRow(private val context: Context) {
         if (key != peekKey) {
             peekKey = key
             peek.bindLabeled(entries(), textColor, cells.columns, sidePaddingDp = 0, look = cells.look)
+            peek.visibility = View.VISIBLE
+            // reach, which cuts the incoming list, with this row in it.
+            measureNow()
         }
         peek.visibility = View.VISIBLE
         if (passing == Passing.FROM_EMPTY) {

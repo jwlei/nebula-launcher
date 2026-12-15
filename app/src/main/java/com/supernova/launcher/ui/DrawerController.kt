@@ -1144,8 +1144,10 @@ class DrawerController(
     // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
     // brings that up to date brings the dock too.
     private val dockRow = DrawerDockRow(context).apply {
-        // The list pads its end for a dock over it, and stops when none.
-        onSpaceChanged = { view.post { applyInsetPadding() } }
+        // The list pads its end for a dock over it, and stops when none: at
+        // once, in the frame the dock comes or goes, unless a layout pass is
+        // running, which padding can't change.
+        onSpaceChanged = { if (view.isInLayout) view.post { applyInsetPadding() } else applyInsetPadding() }
     }
 
     init {
