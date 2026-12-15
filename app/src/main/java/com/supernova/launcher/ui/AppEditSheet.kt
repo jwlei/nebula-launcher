@@ -131,7 +131,7 @@ object AppEditSheet {
     // while the sheet is up, leaving that window showing only the wallpaper,
     // and the sheet doesn't dim it. The sheet covers nearly the whole
     // screen, so nothing is lost; the content comes back as it closes.
-    private fun dressForPreview(
+    internal fun dressForPreview(
         context: Context,
         viewModel: LauncherViewModel,
         dialog: android.app.Dialog,
@@ -357,9 +357,10 @@ object IconPickerSheet {
             .distinctBy { "${it.packageName}/${it.className}" }
 
     // What the icon row shows for a pick from a grid: the pack drawable's
-    // name, or the name of the app whose icon it is.
+    // name made readable, or the name of the app whose icon it is.
     fun pickLabel(viewModel: LauncherViewModel, pack: String?, name: String): String {
-        val source = AppIconSource.appOf(name)?.takeIf { AppIconSource.isAppIcon(pack) } ?: return name
+        val source = AppIconSource.appOf(name)?.takeIf { AppIconSource.isAppIcon(pack) }
+            ?: return readableIconName(name)
         return viewModel.state.value.apps.firstOrNull {
             it.packageName == source.packageName && it.className == source.className &&
                 it.userSerial == source.userSerial

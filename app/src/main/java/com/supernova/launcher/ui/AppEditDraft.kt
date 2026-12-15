@@ -137,23 +137,7 @@ internal class AppEditDraft(
             VARIANT_NAMES[variant]?.let { add(context.getString(it)) }
             shape?.let { add(shapeLabel(IconShape.fromName(it))) }
         }
-        val group = binding.previewChanges
-        group.removeAllViews()
-        val texts = changes.ifEmpty { listOf(context.getString(R.string.edit_no_changes)) }
-        texts.forEach { text ->
-            group.addView(
-                Chip(context).apply {
-                    this.text = text
-                    isClickable = false
-                    isCheckable = false
-                    isFocusable = false
-                    setEnsureMinTouchTargetSize(false)
-                    chipMinHeight = CHIP_HEIGHT_DP * resources.displayMetrics.density
-                    textSize = CHIP_TEXT_SP
-                    if (changes.isEmpty()) setTextColor(context.getColor(R.color.textSecondary))
-                }
-            )
-        }
+        showChanges(binding.previewChanges, changes)
     }
 
     // Save counts what changed since the sheet opened: name, hidden name,
@@ -223,7 +207,7 @@ internal class AppEditDraft(
     private fun shapeLabel(option: IconShape?): String =
         option?.let { context.getString(EnumLabels.of(it)) } ?: context.getString(R.string.edit_shape_default)
 
-    private companion object {
+    companion object {
         const val THEMED = "THEMED"
         const val ORIGINAL = "ORIGINAL"
         val VARIANT_IDS = mapOf(
@@ -236,6 +220,28 @@ internal class AppEditDraft(
         const val SWATCH_GAP_DP = 4
         // ShapeSwatchView's ring.
         const val SWATCH_CORNER_DP = 14
+        // The preview's chips, one per change, or one muted "No changes";
+        // a folder's Edit names its own (FolderEditPreview).
+        fun showChanges(group: com.google.android.material.chip.ChipGroup, changes: List<String>) {
+            val context = group.context
+            group.removeAllViews()
+            val texts = changes.ifEmpty { listOf(context.getString(R.string.edit_no_changes)) }
+            texts.forEach { text ->
+                group.addView(
+                    Chip(context).apply {
+                        this.text = text
+                        isClickable = false
+                        isCheckable = false
+                        isFocusable = false
+                        setEnsureMinTouchTargetSize(false)
+                        chipMinHeight = CHIP_HEIGHT_DP * resources.displayMetrics.density
+                        textSize = CHIP_TEXT_SP
+                        if (changes.isEmpty()) setTextColor(context.getColor(R.color.textSecondary))
+                    }
+                )
+            }
+        }
+
         const val CHIP_HEIGHT_DP = 28f
         const val CHIP_TEXT_SP = 12f
     }
