@@ -23,6 +23,19 @@ class GlassPrefsTest {
         assertEquals(0, on.folderGlassBlur)
     }
 
+    // G3: the colour sheet's Solid and Glass on a bar: Glass keeps the
+    // frost it had, Solid keeps it for next time.
+    @Test
+    fun aBarsGlassGoesOnAndOffKeepingItsFrost() {
+        val bar = com.supernova.launcher.ui.DesktopSearchBarConfig()
+            .withGlass(PaneGlass.Stored(IconGlass.OFF, 30, ""))
+        val glass = bar.withGlass(PaneGlass.edit(bar.glassStored, on = true))
+        assertEquals(30, glass.pane?.frost)
+        val solid = glass.withGlass(PaneGlass.edit(glass.glassStored, on = false))
+        assertEquals(null, solid.pane)
+        assertEquals(30, solid.glassStored.frost)
+    }
+
     @Test
     fun otherChangesLeaveBlurAndFrostAlone() {
         val glass = LauncherPrefs(folderGlass = IconGlass.CLEAR, folderGlassFrost = 40, folderGlassBlur = 20)

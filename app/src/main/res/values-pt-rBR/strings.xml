@@ -305,8 +305,6 @@
     <string name="icon_glass_smoked">Fumê</string>
     <string name="glass_frost">Fosqueamento</string>
     <string name="glass_tint">Cor da tonalidade</string>
-    <string name="folder_glass_blur">Desfoque do fundo</string>
-    <string name="folder_glass_blur_note">Desfoca o plano de fundo e os ícones atrás da janela</string>
     <string name="icon_swipe_indicator">Marcar ícones com ações de deslizar</string>
     <string name="badge_style">Estilo dos emblemas</string>
     <string name="badge_style_dots">Pontos</string>
@@ -744,7 +742,6 @@
     <string name="palette_seed_title">Cor da paleta personalizada</string>
     <string name="style_popup">Menu de contexto</string>
     <string name="style_cards">Cartões</string>
-    <string name="style_bar_glass_note">O vidro substitui a cor da superfície. Ele é definido na página da própria barra.</string>
     <string name="style_slot_surface">Fundo</string>
     <string name="style_slot_text">Texto</string>
     <string name="style_slot_accent">Destaque</string>
@@ -942,8 +939,6 @@
     <string name="feed_card_colors">Cores dos cartões</string>
     <string name="feed_edge_swipe">Abrir deslizando da borda esquerda</string>
     <string name="feed_show_search">Barra de pesquisa</string>
-    <string name="feed_bg_blur">Desfoque do fundo</string>
-    <string name="feed_shade_color">Cor do sombreamento</string>
     <string name="feed_show_media">Mostrar quando houver mídia tocando</string>
     <string name="cards_media_title">Controles de mídia</string>
     <string name="feed_show_calendar">Mostrar próximos eventos</string>

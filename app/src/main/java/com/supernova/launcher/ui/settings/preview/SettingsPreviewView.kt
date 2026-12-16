@@ -673,7 +673,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )
-        // Its blur follows the page's sliders and stands on the stage, as
+        // Its blur follows its colour sheet and stands on the stage, as
         // the other surfaces' do (tickBlurs, stageBackdrop).
         menu.previewBlurs = { blurs += it to SurfaceId.POPUP }
         menu.actionIcons = prefs.popupActionIcons

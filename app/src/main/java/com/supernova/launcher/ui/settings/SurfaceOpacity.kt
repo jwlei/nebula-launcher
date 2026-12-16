@@ -10,15 +10,15 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 import kotlin.math.roundToInt
 
-// Every surface's background opacity, one value per surface whether a page's
-// slider or the Style sheet sets it. Values here are percents, as both
-// sliders show them.
+// Every surface's background opacity, one value per surface, set in its
+// colour sheet (StylePickerSheet). Values here are percents, as the sheet's
+// Opacity shows them.
 //
-// Where it is kept differs: the Dock's and the App drawer's in their page's
+// Where it is kept differs: the Dock's and the App drawer's in their
 // "Background opacity" pref, the home search bar's in its bar settings
 // (which draw it), every other surface's in its style (style.alpha). For the
-// first three, a style.alpha the sheet stored before overrode the page's
-// slider for good, so it is cleared as either is moved.
+// first three, a style.alpha stored before would override the pref for
+// good, so the sheet clears it as the opacity moves.
 object SurfaceOpacity {
 
     // Kept outside the style.
@@ -51,19 +51,6 @@ object SurfaceOpacity {
 
     // At 100%: nothing behind the surface shows through.
     fun isOpaque(prefs: LauncherPrefs, id: SurfaceId): Boolean = effective(prefs, id) >= PERCENT
-
-    // From a page's slider.
-    fun set(viewModel: LauncherViewModel, id: SurfaceId, percent: Int) {
-        val prefs = viewModel.state.value.prefs
-        if (!handles(id)) {
-            viewModel.set(Pref.styleConfig, withAlpha(prefs, id, percent / PERCENT))
-            return
-        }
-        setPref(viewModel, id, percent)
-        if (StyleConfig.decode(prefs.styleConfig).styleFor(id).alpha != null) {
-            viewModel.set(Pref.styleConfig, withAlpha(prefs, id, null))
-        }
-    }
 
     // The sheet clears style.alpha itself, in the config it is editing.
     fun setPref(viewModel: LauncherViewModel, id: SurfaceId, percent: Int) {

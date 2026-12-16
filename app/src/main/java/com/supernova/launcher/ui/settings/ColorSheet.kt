@@ -28,7 +28,13 @@ class ColorPick(
     val pickOpacity: Int = 100,
     // The Default button's name: None where Default is no color at all.
     @StringRes val defaultLabel: Int = R.string.option_default
-)
+) {
+    // Nebula (G4): a blur that goes with the colour (the Feed's background),
+    // under the opacity: where it starts, in tenths, and its write.
+    class Blur(val start: Int, val save: (Int) -> Unit)
+
+    var blur: Blur? = null
+}
 
 // One color and its opacity for a setting stored as an ARGB string
 // ("" = Default), in the colour picker (ColorPickerPanel). Every change goes
@@ -92,6 +98,7 @@ class ColorSheet(
         }
         renderStrip()
         panel.show(rgb ?: defaultColor, opacity)
+        setting.blur?.let { addBlurRow(context, binding, it) }
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
         preview?.open(binding.stripSurface, dialog, setting.current)
@@ -160,4 +167,17 @@ class ColorSheet(
 
         fun percent(color: Int): Int = (color ushr ALPHA_SHIFT) * FULL / MAX_ALPHA
     }
+}
+
+// Nebula (G4): the blur's bar under the opacity's, written as a drag ends.
+private fun addBlurRow(context: Context, binding: SheetStylePickerBinding, blur: ColorPick.Blur) {
+    val anchor = binding.colorPanel.findViewById<View>(R.id.colorOpacityLine) ?: return
+    val range = com.supernova.launcher.ui.settings.color.PickerRows.Range(
+        R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur.start)
+    )
+    val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(
+        context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
+    ) { percent, live -> if (!live) blur.save(BackdropSettings.strength(percent)) }
+    val parent = anchor.parent as android.view.ViewGroup
+    parent.addView(row.view, parent.indexOfChild(anchor) + 1)
 }

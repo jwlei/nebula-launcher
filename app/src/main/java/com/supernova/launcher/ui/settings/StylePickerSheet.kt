@@ -120,10 +120,11 @@ object StylePickerSheet {
 
         // The surface's opacity, in percent, wherever it is kept
         // (SurfaceOpacity). A glass bar draws its own, so it has none here.
-        val glass = group == null && barGlassOn(surfaceId, prefs)
-        val hasOpacity = group != null || surfaceId in SurfaceOpacity.SURFACES && !glass
+        // Nebula (G3): set in the sheet too (SheetGlass), so read as it goes.
+        var glass = group == null && barGlassOn(surfaceId, prefs)
+        fun hasOpacity() = group != null || surfaceId in SurfaceOpacity.SURFACES && !glass
         var opacity = when {
-            !hasOpacity -> FULL_OPACITY
+            !hasOpacity() -> FULL_OPACITY
             own != null -> style.alpha?.let { (it * FULL_OPACITY).roundToInt() }
                 ?: SurfaceOpacity.percent(context, prefs, surfaceId)
             group != null -> style.alpha?.let { (it * FULL_OPACITY).toInt() }
@@ -242,7 +243,7 @@ object StylePickerSheet {
             }
             // Nebula: the text and the accent have an opacity of their own;
             // the surface can be the wallpaper gradient.
-            panel.opacityShown = slot != Slot.SURFACE || hasOpacity
+            panel.opacityShown = slot != Slot.SURFACE || hasOpacity()
             panel.offersGradient = slot == Slot.SURFACE
             panel.gradientLight = activeSpec().gradientLight
             panel.gradientDirection = activeSpec().gradientPick()?.direction ?: GradientDirection.DEFAULT
@@ -258,7 +259,7 @@ object StylePickerSheet {
         // screen clear by default, the drawer's field a faint tint) shows
         // the colour's: a colour picked without an opacity is drawn solid.
         fun followColourOpacity() {
-            if (!hasOpacity || ownPref || style.alpha != null) return
+            if (!hasOpacity() || ownPref || style.alpha != null) return
             opacity = (resolvedNow().surface ushr ALPHA_SHIFT) * FULL_OPACITY / ALPHA_MAX
             panel.showOpacity(opacity)
         }
@@ -293,7 +294,7 @@ object StylePickerSheet {
             }
             opacity = percent
             if (ownPref) {
-                // The page's own slider holds it; one stored here before
+                // Its pref holds it (SurfaceOpacity); one stored here before
                 // goes, or it would override that for good. From the first
                 // step of a drag: it would hold the preview still too.
                 style = style.copy(alpha = null)
@@ -375,8 +376,21 @@ object StylePickerSheet {
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
 
+        // Nebula (G3): Solid or Glass, on the background slot of a bar or
+        // the folder window; not for one folder's own colours.
+        val sheetGlass = if (group == null && own == null) {
+            SheetGlass.of(context, viewModel, surfaceId, binding) { on ->
+                glass = on
+                backdrop.blurShown = slot == Slot.SURFACE && !on
+                showPanel()
+            }
+        } else {
+            null
+        }
+
         fun selectSlot(target: Slot) {
             slot = target
+            sheetGlass?.shown = target == Slot.SURFACE
             backdrop.blurShown = target == Slot.SURFACE && !glass
             renderSlotButtons()
             renderContrast()
@@ -401,7 +415,7 @@ object StylePickerSheet {
                 if (ownPref) {
                     opacity = SurfaceOpacity.default(theme, surfaceId)
                     SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
-                } else if (hasOpacity) {
+                } else if (hasOpacity()) {
                     opacity = theme.alpha?.let { (it * FULL_OPACITY).roundToInt() } ?: opacity
                 }
                 if (group != null && theme.blur == null) {
@@ -440,8 +454,8 @@ object StylePickerSheet {
             val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
             sheet.show { look ->
                 binding.root.removeCallbacks(persistLater)
-                opacity = if (hasOpacity) look.opacity else opacity
-                val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity && !ownPref }
+                opacity = if (hasOpacity()) look.opacity else opacity
+                val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity() && !ownPref }
                 style = look.onto(style).copy(alpha = alpha)
                 if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
                 persist()
@@ -469,11 +483,7 @@ object StylePickerSheet {
             // takes an accent, nor on Search by index or its buttons.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
-        if (glass) {
-            binding.styleGlassNote.visibility = android.view.View.VISIBLE
-            if (surfaceId == SurfaceId.FOLDER) binding.styleGlassNote.setText(R.string.style_glass_note)
-            backdrop.blurShown = false
-        }
+        if (glass) backdrop.blurShown = false
         // Nebula: Material You has a kind's colours, the opacity and blur
         // still its own to set; on one surface, a colour picked wins over it.
         if (config.material && StyleCopy.offeredFor(surfaceId)) {
@@ -482,7 +492,7 @@ object StylePickerSheet {
                 listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }
             }
             val note = if (group != null) R.string.material_sheet_note else R.string.material_sheet_pick
-            if (!glass) binding.styleGlassNote.setText(note)
+            binding.styleGlassNote.setText(note)
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
         renderSlotButtons()

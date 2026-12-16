@@ -36,7 +36,6 @@
     <string name="color_revert">Revert</string>
 
     <!-- The style sheet while glass draws the surface. -->
-    <string name="style_glass_note">Glass background is on, so the glass draws this. Its frost, tint and blur are set under Glass background on its page; Opacity and Blur come back here when glass is off.</string>
 
     <!-- The dark mode schedule, as one sheet. -->
     <string name="schedule_summary">Dark from %1$s until %2$s, light the rest of the day.</string>
@@ -449,4 +448,12 @@
     <string name="folder_own_styles_reset">Reset all to Folder settings</string>
     <string name="folder_own_styles_reset_done">Every folder follows Folder settings</string>
     <string name="folder_own_styles_keywords" translatable="false">own style, custom folder</string>
+    <!-- G3: glass in the colour sheet. -->
+    <string name="style_background_solid">Solid</string>
+    <string name="style_background_glass">Glass</string>
+    <string name="style_glass_value">%1$s · %2$s</string>
+    <string name="glass_keywords" translatable="false">glass background, frost, tint, glass blur</string>
+    <!-- G4: the Feed's background, as a surface's. -->
+    <string name="feed_background">Background</string>
+    <string name="feed_background_keywords" translatable="false">shade color, background blur, feed blur</string>
 </resources>

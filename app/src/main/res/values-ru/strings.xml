@@ -317,8 +317,6 @@
     <string name="icon_glass_smoked">Тёмное</string>
     <string name="glass_frost">Матовость</string>
     <string name="glass_tint">Цвет тонировки</string>
-    <string name="folder_glass_blur">Размытие фона</string>
-    <string name="folder_glass_blur_note">Размывает обои и значки за окном</string>
     <string name="icon_swipe_indicator">Отмечать иконки с действиями по свайпу</string>
     <string name="badge_style">Стиль бейджей</string>
     <string name="badge_style_dots">Точки</string>
@@ -761,7 +759,6 @@
     <string name="palette_seed_title">Цвет своей палитры</string>
     <string name="style_popup">Контекстное меню</string>
     <string name="style_cards">Карточки</string>
-    <string name="style_bar_glass_note">Стекло заменяет цвет поверхности. Оно настраивается на странице самой строки поиска.</string>
     <string name="style_slot_surface">Фон</string>
     <string name="style_slot_text">Текст</string>
     <string name="style_slot_accent">Акцент</string>
@@ -960,8 +957,6 @@
     <string name="feed_card_colors">Цвета карточек</string>
     <string name="feed_edge_swipe">Открывать свайпом от левого края</string>
     <string name="feed_show_search">Строка поиска</string>
-    <string name="feed_bg_blur">Размытие фона</string>
-    <string name="feed_shade_color">Цвет затемнения</string>
     <string name="feed_show_media">Показывать во время воспроизведения</string>
     <string name="cards_media_title">Управление мультимедиа</string>
     <string name="feed_show_calendar">Показывать предстоящие события</string>

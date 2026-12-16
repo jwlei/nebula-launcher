@@ -281,8 +281,6 @@
     <string name="icon_glass_smoked">烟灰</string>
     <string name="glass_frost">磨砂程度</string>
     <string name="glass_tint">着色颜色</string>
-    <string name="folder_glass_blur">背景模糊</string>
-    <string name="folder_glass_blur_note">模糊窗口后面的壁纸和图标</string>
     <string name="icon_swipe_indicator">标记带滑动操作的图标</string>
     <string name="badge_style">角标样式</string>
     <string name="badge_style_dots">圆点</string>
@@ -710,7 +708,6 @@
     <string name="palette_seed_title">自定义调色板颜色</string>
     <string name="style_popup">长按菜单</string>
     <string name="style_cards">卡片</string>
-    <string name="style_bar_glass_note">玻璃效果会取代背景颜色，可在该搜索栏自己的页面中设置。</string>
     <string name="style_slot_surface">背景</string>
     <string name="style_slot_text">文字</string>
     <string name="style_slot_accent">强调色</string>
@@ -906,8 +903,6 @@
     <string name="feed_card_colors">卡片颜色</string>
     <string name="feed_edge_swipe">从左边缘滑动打开</string>
     <string name="feed_show_search">搜索栏</string>
-    <string name="feed_bg_blur">背景模糊</string>
-    <string name="feed_shade_color">遮罩颜色</string>
     <string name="feed_show_media">播放媒体时显示</string>
     <string name="cards_media_title">媒体控件</string>
     <string name="feed_show_calendar">显示即将到来的日程</string>

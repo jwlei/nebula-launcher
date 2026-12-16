@@ -1332,7 +1332,8 @@ object SettingsCatalogue {
                 desktopBarPlacement(R.string.search_bar_placement).waitsOnDesktopBar(),
                 SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
+                SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).searchableBy(R.string.glass_keywords)
+                    .waitsOnDesktopBar(),
                 SettingItem.Slider(
                     R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
                     get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
@@ -1341,14 +1342,7 @@ object SettingsCatalogue {
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
                 ).waitsOnDesktopBar(),
                 SpacingRows(context, viewModel).homeBar().waitsOnDesktopBar()
-            ) + glassRows.rows(
-                    GlassRows.Pane(
-                        stored = { SearchBarPrefs.desktopBar(it).glassStored },
-                        write = { glass -> rows.editDesktopBar { it.withGlass(glass) } },
-                        prefs = { viewModel.state.value.prefs },
-                        preview = { p, glass -> SearchBarPrefs.withDesktopBar(p) { it.withGlass(glass) } }
-                    )
-                ).map { it.waitsOnDesktopBar() } + listOf(
+            ) + listOf(
                 // Glass takes the place of wireframe and shadow; they keep
                 // their settings, out of sight, while it is on.
                 SettingItem.Toggle(
@@ -1396,15 +1390,9 @@ object SettingsCatalogue {
                     set = { on -> rows.editDrawerBar { it.copy(globalOnTap = on) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).waitsOnDrawerField()
-            ) + glassRows.rows(
-                    GlassRows.Pane(
-                        stored = { SearchBarPrefs.drawerBar(it).glassStored },
-                        write = { glass -> rows.editDrawerBar { it.withGlass(glass) } },
-                        prefs = { viewModel.state.value.prefs },
-                        preview = { p, glass -> SearchBarPrefs.withDrawerBar(p) { it.withGlass(glass) } }
-                    )
-                ).map { it.waitsOnDrawerField() } + listOf(
+                SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).searchableBy(R.string.glass_keywords)
+                    .waitsOnDrawerField()
+            ) + listOf(
                 // Glass takes the place of the filled box and the outline.
                 SettingItem.Toggle(
                     R.string.drawer_bar_filled,
@@ -1588,37 +1576,11 @@ object SettingsCatalogue {
                 // Nebula: one Appearance group (P4), as the other screen pages
                 // have: the shade and blur over the wallpaper, then the cards'.
                 add(SettingItem.Header(R.string.group_appearance))
-                // The shade over the wallpaper, its opacity in the same sheet,
-                // in fives as the drawer's Background opacity.
-                add(
-                    SettingItem.Row(
-                        R.string.feed_shade_color,
-                        subtitle = { colorLabel(context, it.feedShadeColor, Pref.FEED_SHADE_DEFAULT) },
-                        onClick = {
-                            actions.pickColor(
-                                ColorPick(
-                                    R.string.feed_shade_color,
-                                    viewModel.state.value.prefs.feedShadeColor,
-                                    Pref.FEED_SHADE_DEFAULT,
-                                    Pref.FEED_SHADE_STEP
-                                )
-                            ) { viewModel.set(Pref.feedShadeColor, it) }
-                        },
-                        look = SettingItem.RowLook(swatch = { swatchOf(it.feedShadeColor) })
-                    ).waitsOn(R.string.feed_enabled, feedOff)
-                )
-                // As the drawer's: only where the phone blurs behind a window.
-                // The page is always a see-through dim, so nothing else gates it.
-                add(
-                    SettingItem.Slider(
-                        R.string.feed_bg_blur,
-                        min = 0, max = BackdropSettings.FULL_PERCENT,
-                        get = { BackdropSettings.percent(it.feedBgBlur) },
-                        set = { viewModel.set(Pref.feedBgBlur, BackdropSettings.strength(it)) },
-                        display = { BackdropSettings.label(context, BackdropSettings.strength(it)) },
-                        visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) }
-                    ).waitsOn(R.string.feed_enabled, feedOff)
-                )
+                // Nebula (G4): the page's background as a surface's is set:
+                // its colour and opacity (the shade over the wallpaper, in
+                // fives as the drawer's) and, where the phone blurs behind a
+                // window, its blur, in one sheet.
+                add(FeedBackground.row(context, viewModel, actions).waitsOn(R.string.feed_enabled, feedOff))
                 // The cards' own colours and opacity, then their border, while
                 // they don't follow the general style (the page's first row).
                 add(
@@ -1705,7 +1667,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.FOLDER),
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
+                SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 32,
@@ -1755,35 +1717,7 @@ object SettingsCatalogue {
                 BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }.ownOnly(SurfaceId.FOLDER).nested()
-            ) +
-                // Nebula: in Appearance (P3), as glass is how the window looks.
-                // The window as glass in place of its colour and shadow, and
-                // (where the phone blurs behind a window, as the drawer's)
-                // what lies behind it blurred.
-                glassRows.rows(
-                    GlassRows.Pane(
-                        stored = GlassPrefs::folderStored,
-                        write = {
-                            val prefs = viewModel.state.value.prefs
-                            val blurs = com.supernova.launcher.ui.WindowBlur.isSupported(context)
-                            viewModel.setAll(GlassPrefs.folderEditWrites(prefs, it, blurs))
-                        },
-                        prefs = { viewModel.state.value.prefs },
-                        preview = { p, glass -> LauncherPreferences.applied(p, GlassPrefs.folderWrites(glass)) }
-                    ),
-                    between = listOf(
-                        SettingItem.Slider(
-                            R.string.folder_glass_blur_title,
-                            // Nebula: kept in tenths (BlurTenths), moved by the percent it reads.
-                            min = 0, max = BackdropSettings.FULL_PERCENT,
-                            get = { BackdropSettings.percent(it.folderGlassBlur) },
-                            set = { viewModel.set(Pref.folderGlassBlur, BackdropSettings.strength(it)) },
-                            display = { BackdropSettings.label(context, BackdropSettings.strength(it)) },
-                            visibleIf = { com.supernova.launcher.ui.WindowBlur.isSupported(context) },
-                            note = { context.getString(R.string.folder_glass_blur_note) }
-                        ).searchableBy(R.string.folder_glass_blur)
-                    )
-                ) + listOf(
+            ) + listOf(
                 // The open folder.
                 SettingItem.Header(R.string.group_folder_window),
                 SettingItem.Slider(

@@ -317,8 +317,6 @@
     <string name="icon_glass_smoked">Przyciemniane</string>
     <string name="glass_frost">Zmatowienie</string>
     <string name="glass_tint">Kolor zabarwienia</string>
-    <string name="folder_glass_blur">Rozmycie tła</string>
-    <string name="folder_glass_blur_note">Rozmywa tapetę i ikony za oknem</string>
     <string name="icon_swipe_indicator">Oznacz ikony z akcjami przesunięcia</string>
     <string name="badge_style">Styl plakietki</string>
     <string name="badge_style_dots">Kropki</string>
@@ -761,7 +759,6 @@
     <string name="palette_seed_title">Kolor niestandardowej palety</string>
     <string name="style_popup">Menu podręczne</string>
     <string name="style_cards">Karty</string>
-    <string name="style_bar_glass_note">Efekt szkła zastępuje kolor powierzchni. Ustawia się go na dedykowanej stronie paska.</string>
     <string name="style_slot_surface">Tło</string>
     <string name="style_slot_text">Tekst</string>
     <string name="style_slot_accent">Akcent</string>
@@ -960,8 +957,6 @@
     <string name="feed_card_colors">Kolory kart</string>
     <string name="feed_edge_swipe">Otwieraj przesunięciem od lewej krawędzi</string>
     <string name="feed_show_search">Pasek wyszukiwania</string>
-    <string name="feed_bg_blur">Rozmycie tła</string>
-    <string name="feed_shade_color">Kolor przyciemnienia</string>
     <string name="feed_show_media">Pokazuj, gdy odtwarzane są multimedia</string>
     <string name="cards_media_title">Sterowanie multimediami</string>
     <string name="feed_show_calendar">Pokazuj nadchodzące wydarzenia</string>

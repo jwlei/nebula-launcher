@@ -305,8 +305,6 @@
     <string name="icon_glass_smoked">Fumé</string>
     <string name="glass_frost">Givrage</string>
     <string name="glass_tint">Couleur de teinte</string>
-    <string name="folder_glass_blur">Flou de l\'arrière-plan</string>
-    <string name="folder_glass_blur_note">Floute le fond d’écran et les icônes derrière la fenêtre</string>
     <string name="icon_swipe_indicator">Marquer les icônes avec des actions de balayage</string>
     <string name="badge_style">Style des pastilles</string>
     <string name="badge_style_dots">Points</string>
@@ -744,7 +742,6 @@
     <string name="palette_seed_title">Couleur de palette personnalisée</string>
     <string name="style_popup">Menu contextuel</string>
     <string name="style_cards">Cartes</string>
-    <string name="style_bar_glass_note">Le verre remplace la couleur de surface. Il se règle sur la page propre à la barre.</string>
     <string name="style_slot_surface">Arrière-plan</string>
     <string name="style_slot_text">Texte</string>
     <string name="style_slot_accent">Accentuation</string>
@@ -942,8 +939,6 @@
     <string name="feed_card_colors">Couleurs des cartes</string>
     <string name="feed_edge_swipe">Ouvrir par un balayage depuis le bord gauche</string>
     <string name="feed_show_search">Barre de recherche</string>
-    <string name="feed_bg_blur">Flou de l\'arrière-plan</string>
-    <string name="feed_shade_color">Couleur de l\'ombrage</string>
     <string name="feed_show_media">Afficher pendant la lecture multimédia</string>
     <string name="cards_media_title">Commandes multimédia</string>
     <string name="feed_show_calendar">Afficher les événements à venir</string>

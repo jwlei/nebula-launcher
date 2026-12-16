@@ -328,8 +328,6 @@
     <string name="icon_glass_smoked">Smoked</string>
     <string name="glass_frost">Frost</string>
     <string name="glass_tint">Tint color</string>
-    <string name="folder_glass_blur">Background blur</string>
-    <string name="folder_glass_blur_note">Blurs the wallpaper and icons behind the window</string>
     <string name="icon_swipe_indicator">Mark icons with swipe actions</string>
     <string name="badge_style">Badge style</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
@@ -913,7 +911,6 @@
     <string name="palette_seed_title">Palette color</string>
     <string name="style_popup">Popup menu</string>
     <string name="style_cards">Cards</string>
-    <string name="style_bar_glass_note">Glass takes the place of the surface color. It\'s set on the bar\'s own page.</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Background</string>
     <string name="style_slot_text">Text</string>
@@ -1189,8 +1186,6 @@
     <string name="feed_card_colors">Card colors</string>
     <string name="feed_edge_swipe">Open with a left-edge swipe</string>
     <string name="feed_show_search">Search bar</string>
-    <string name="feed_bg_blur">Background blur</string>
-    <string name="feed_shade_color">Shade color</string>
     <string name="feed_show_media">Show when media is playing</string>
     <string name="cards_media_title">Media controls</string>
     <string name="feed_show_calendar">Show upcoming events</string>
