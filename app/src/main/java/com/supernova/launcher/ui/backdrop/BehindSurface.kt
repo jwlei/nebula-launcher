@@ -101,7 +101,12 @@ object BehindSurface {
             canvas.drawBitmap(it, null, screen, paint)
             paint.alpha = OPAQUE
         }
-        frames.forEach { canvas.drawBitmap(it.image, null, it.place, paint) }
+        frames.forEach {
+            canvas.drawBitmap(it.image, null, it.place, paint)
+            // Drawn into the scene, a window's copy is done with: given
+            // back now, as each menu and folder that opens makes new ones.
+            it.image.recycle()
+        }
         val levels = BlurLevels(scene) { plates.forEach(BackdropDrawable::invalidateSelf) }
         plates.forEach { it.scene = levels }
     }
