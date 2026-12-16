@@ -26,15 +26,12 @@ class PreviewFold(
     var open = true
         private set
 
-    // Held open however the rows scroll.
+    // Held open however the rows scroll, for this visit to the page.
     var pinned = false
         set(value) {
             field = value
             showButtons()
         }
-
-    // The pin wants keeping (the page's, SettingsActivity).
-    var onPinned: ((Boolean) -> Unit)? = null
 
     // Folded by a scroll, not by its chevron.
     private var foldedByScroll = false
@@ -42,10 +39,7 @@ class PreviewFold(
 
     init {
         chevron.setOnClickListener { if (open) fold(byScroll = false) else unfold(byUser = true) }
-        pin.setOnClickListener {
-            pinned = !pinned
-            onPinned?.invoke(pinned)
-        }
+        pin.setOnClickListener { pinned = !pinned }
     }
 
     // A new page: open at once.
@@ -79,7 +73,6 @@ class PreviewFold(
     private fun unfold(byUser: Boolean) {
         if (byUser && foldedByScroll && autoCollapse(context)) {
             pinned = true
-            onPinned?.invoke(true)
         }
         open = true
         foldedByScroll = false

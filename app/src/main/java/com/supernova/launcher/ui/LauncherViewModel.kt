@@ -1371,10 +1371,8 @@ class LauncherViewModel(
     // Every app, hidden ones too, under the names the user gave them: what a
     // gesture or icon swipe can open.
     // Nebula: not the locked ones (AppLock), which only their card shows.
-    fun appsForPicking(): List<LaunchableApp> {
-        val locked = state.value.prefs.lockedApps
-        return sortedApps(withOverrides(state.value.apps.filterNot { it.privateSpace || hiddenKey(it) in locked }))
-    }
+    fun appsForPicking(): List<LaunchableApp> =
+        sortedApps(withOverrides(AppLock.pickable(state.value.apps, state.value.prefs, ::hiddenKey)))
 
     // Nebula: the locked apps, for their card (LockedAppsCard).
     fun lockedAppsForCard(): List<LaunchableApp> {

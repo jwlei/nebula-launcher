@@ -5594,9 +5594,10 @@ class LauncherActivity :
         )
     }
 
-    // Settings' Hidden apps picker, from the All tab's menu.
+    // Settings' Hidden apps picker, from the All tab's menu. Private apps
+    // are kept out, as from every list (AppLock).
     private fun showHiddenAppsChecklist() {
-        val apps = viewModel.state.value.apps
+        val apps = viewModel.appsForPicking()
         val checked = apps.map { viewModel.isAppHidden(it) }.toBooleanArray()
         val checklist = com.supernova.launcher.ui.AppChecklist(
             com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs),

@@ -201,12 +201,9 @@ object SurfaceGradients {
     private var on: Map<SurfaceId, GradientPick> = emptyMap()
 
     // The stored config decoded, and the wallpaper read for known.
-    // Noted too: which surfaces blur the wallpaper alone (BehindSurface).
     fun follow(context: Context, storedConfig: String): StyleConfig {
         WallpaperGradient.read(context)
-        return StyleConfig.decode(storedConfig).also {
-            com.supernova.launcher.ui.backdrop.BehindSurface.wallpaperOnly = it.wallpaperBlurOnly
-        }
+        return StyleConfig.decode(storedConfig)
     }
 
     // The styles as drawn (each surface's own, in the mode showing), noted

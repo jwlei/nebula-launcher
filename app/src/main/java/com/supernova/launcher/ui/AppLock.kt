@@ -29,6 +29,14 @@ object AppLock {
     // The same keys as hidden apps: "userSerial/package/class".
     fun isLocked(prefs: LauncherPrefs, key: String): Boolean = key in prefs.lockedApps
 
+    // The apps a list may offer: no private ones, and none in Android's
+    // private space, whose own tab is the only place they show.
+    fun pickable(
+        apps: List<com.supernova.launcher.data.LaunchableApp>,
+        prefs: LauncherPrefs,
+        key: (com.supernova.launcher.data.LaunchableApp) -> String
+    ): List<com.supernova.launcher.data.LaunchableApp> = apps.filterNot { it.privateSpace || isLocked(prefs, key(it)) }
+
     fun unlocked(): Boolean = unlockedAt != 0L && SystemClock.elapsedRealtime() - unlockedAt < GRACE_MS
 
     fun relock() {

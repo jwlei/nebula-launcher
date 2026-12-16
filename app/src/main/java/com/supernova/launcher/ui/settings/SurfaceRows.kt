@@ -57,7 +57,12 @@ object SurfaceRows {
     // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
     // one, set on the Theme page, or as the surface it follows (Search by
     // index, the App drawer), set on that one's.
-    fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
+    fun own(
+        context: Context,
+        viewModel: LauncherViewModel,
+        surface: SurfaceId,
+        offerUndo: ((LauncherPrefs) -> List<PrefWrite<*>>) -> Unit = {}
+    ): SettingItem {
         val followed = surface.follows
         val on = if (followed == null) R.string.surface_own_style_on else R.string.surface_own_drawer_on
         val off = if (followed == null) {
@@ -69,7 +74,16 @@ object SurfaceRows {
         return SettingItem.Toggle(
             ownTitle(surface),
             get = { isOwn(it, surface) },
-            set = { on -> viewModel.setAll(switched(viewModel.state.value.prefs, surface, on)) },
+            set = { on ->
+                val prefs = viewModel.state.value.prefs
+                if (on) {
+                    val start = OverrideStart.surface(prefs, surface)
+                    viewModel.setAll(start.writes)
+                    start.undo?.let(offerUndo)
+                } else {
+                    viewModel.setAll(switchedOff(prefs, surface))
+                }
+            },
             subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
         ).apply {
             reset?.let { whole ->
@@ -78,18 +92,10 @@ object SurfaceRows {
         }
     }
 
-    // Switched on for the first time, a surface starts as it was drawn: in
-    // the style it followed (StyleConfig.withOwn) and, where its blur is a
-    // pref of its own, with that style's blur.
-    fun switched(prefs: LauncherPrefs, surface: SurfaceId, on: Boolean): List<PrefWrite<*>> {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val starts = on && !config.isOwn(surface) && surface !in config.surfaces
-        val blur = BackdropStrength.pref(surface)?.takeIf { starts }
-        return listOfNotNull(
-            PrefWrite(Pref.styleConfig, config.withOwn(surface, on).encode()),
-            blur?.let { PrefWrite(it, BackdropStrength.of(prefs, surface)) }
-        )
-    }
+    // Off, it is drawn with the style it follows again; its own stays
+    // stored, for Undo to offer once it is on again (OverrideStart).
+    private fun switchedOff(prefs: LauncherPrefs, surface: SurfaceId): List<PrefWrite<*>> =
+        listOf(PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withOwn(surface, false).encode()))
 
     // The switch, as the rows waiting on it name it.
     @StringRes

@@ -568,7 +568,6 @@ class SettingsActivity : AppCompatActivity() {
             binding.previewPane, binding.previewFold, binding.previewPin
         ) { Animations.enabled(viewModel.state.value.prefs) }
         previews.onTouched = { previewFold.show() }
-        previewFold.onPinned = ::setPreviewPinned
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(dy)
         })
@@ -596,6 +595,7 @@ class SettingsActivity : AppCompatActivity() {
         adapter.onResetRow = resets::offerRow
 
         val actions = SettingsCatalogue.Actions(
+            offerUndo = resets::offerUndo,
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
@@ -773,10 +773,16 @@ class SettingsActivity : AppCompatActivity() {
             state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openFolds = it }
             places.restore(state.getBundle(STATE_PLACES))
             trail.restore(state.getIntArray(STATE_TRAIL))
+            // A rotation is still the same visit, so a pin holds through it.
+            previewFold.reset(pinned = state.getBoolean(STATE_PREVIEW_PINNED))
         }
         // A fresh open brings back the sections left open last time (#254).
         if (savedInstanceState == null) {
             adapter.openFolds = com.supernova.launcher.ui.settings.OpenFolds.load(this, UI_STATE_PREFS)
+            // Pins were kept per page before they held for one visit.
+            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).let { store ->
+                if (store.contains(RETIRED_PINNED_PREVIEWS)) store.edit { remove(RETIRED_PINNED_PREVIEWS) }
+            }
         }
 
         binding.settingsRecycler.layoutManager = LinearLayoutManager(this)
@@ -992,6 +998,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
         outState.putIntArray(STATE_TRAIL, trail.save())
+        outState.putBoolean(STATE_PREVIEW_PINNED, previewFold.pinned)
     }
 
     override fun onStop() {
@@ -1346,25 +1353,12 @@ class SettingsActivity : AppCompatActivity() {
         if (page != shownPage) {
             if (!listsResults) shownPage?.let { places.leave(it.toString()) }
             shownPage = page
-            previewFold.reset(pinned = section?.title?.let(::isPreviewPinned) == true)
+            // Nebula: a pin holds for this visit to the page only.
+            previewFold.reset(pinned = false)
             binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
         }
-    }
-
-    // Nebula: the preview's pin, kept per page by the page title's name.
-    private fun isPreviewPinned(@androidx.annotation.StringRes page: Int): Boolean =
-        resources.getResourceEntryName(page) in
-            getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE).getStringSet(KEY_PINNED_PREVIEWS, emptySet()).orEmpty()
-
-    private fun setPreviewPinned(pinned: Boolean) {
-        val page = currentSection?.title ?: return
-        val store = getSharedPreferences(UI_STATE_PREFS, MODE_PRIVATE)
-        val name = resources.getResourceEntryName(page)
-        val pages = store.getStringSet(KEY_PINNED_PREVIEWS, emptySet()).orEmpty().toMutableSet()
-        if (pinned) pages += name else pages -= name
-        store.edit { putStringSet(KEY_PINNED_PREVIEWS, pages) }
     }
 
     // Nebula: a shown preview stays at the top while the rows scroll under
@@ -2608,22 +2602,22 @@ class SettingsActivity : AppCompatActivity() {
 
     // "badge everything", so the dialog opens fully checked and re-checking
     // every app normalizes back to empty (keeping new installs badged).
+    // Nebula: private apps aren't listed (AppLock), and keep what they had.
     private fun showBadgedAppsPicker() {
-        val apps = viewModel.state.value.apps
+        val apps = viewModel.appsForPicking()
         if (apps.isEmpty()) return
-        val keys = apps.map { "${it.userSerial}/${it.packageName}/${it.className}" }
+        val every = viewModel.state.value.apps.map(viewModel::hiddenKey).toSet()
         val stored = viewModel.state.value.prefs.badgeApps
-        val selected = (if (stored.isEmpty()) keys else stored).toMutableSet()
+        val selected = (if (stored.isEmpty()) every else stored).toMutableSet()
         showAppChecklist(
             title = getString(R.string.badged_apps),
             apps = apps,
-            checked = { "${it.userSerial}/${it.packageName}/${it.className}" in selected },
+            checked = { viewModel.hiddenKey(it) in selected },
             onSave = { changes ->
                 changes.forEach { (app, isChecked) ->
-                    val key = "${app.userSerial}/${app.packageName}/${app.className}"
-                    if (isChecked) selected.add(key) else selected.remove(key)
+                    if (isChecked) selected.add(viewModel.hiddenKey(app)) else selected.remove(viewModel.hiddenKey(app))
                 }
-                viewModel.set(Pref.badgeApps, if (selected.containsAll(keys)) emptySet() else selected.toSet())
+                viewModel.set(Pref.badgeApps, com.supernova.launcher.ui.BadgedApps.stored(selected, every))
             }
         )
     }
@@ -2670,7 +2664,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun showHiddenAppsPicker() {
         showAppChecklist(
             title = getString(R.string.hidden_apps),
-            apps = viewModel.state.value.apps,
+            apps = viewModel.appsForPicking(),
             checked = { viewModel.isAppHidden(it) },
             onSave = { changes -> changes.forEach { (app, hidden) -> viewModel.setAppHidden(app, hidden) } }
         )
@@ -3019,7 +3013,8 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_TRAIL = "settings_trail"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
-        private const val KEY_PINNED_PREVIEWS = "pinned_previews"
+        private const val STATE_PREVIEW_PINNED = "settings_preview_pinned"
+        private const val RETIRED_PINNED_PREVIEWS = "pinned_previews"
 
         // How many of a pack's drawables the icon pack picker samples per row.
         // Enough to read the pack's style, few enough that the strip fits a

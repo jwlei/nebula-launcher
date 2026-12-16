@@ -124,7 +124,7 @@ class HomeListPage(
             items.toggle(R.string.list_letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
             items.toggle(R.string.list_letters_haptic, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
-            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS),
+            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions.offerUndo),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
         )
     }
@@ -208,12 +208,12 @@ private class HomeListItems(
         toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions.offerUndo),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SettingItem.Header(R.string.list_container),
         toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions.offerUndo),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
             .waitsOn(R.string.list_container_show) { !of(it).container }
     )

@@ -10,7 +10,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.View
-import com.supernova.launcher.ui.theme.SurfaceId
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.createBitmap
 import com.supernova.launcher.data.Pref
@@ -33,15 +32,9 @@ object BehindSurface {
 
     private val main by lazy { Handler(Looper.getMainLooper()) }
 
-    // The surfaces set to blur the wallpaper alone (StyleConfig.wallpaperBlurOnly),
-    // as Styles last read them.
-    @Volatile
-    var wallpaperOnly: Set<SurfaceId> = emptySet()
-
     // plates: what the surface draws its blur with. anchor: what it opens
     // from, on the activity's window or on a folder's over it.
-    fun blurInto(all: List<BackdropDrawable>, anchor: View, activity: Activity?) {
-        val plates = all.filterNot { it.surface in wallpaperOnly }
+    fun blurInto(plates: List<BackdropDrawable>, anchor: View, activity: Activity?) {
         val wallpaper = Backdrop.raw
         if (activity == null || wallpaper == null || plates.none { it.showsBlur }) return
         val home = activity.window.decorView

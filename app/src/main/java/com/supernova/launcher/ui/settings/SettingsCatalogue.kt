@@ -82,6 +82,9 @@ object SettingsCatalogue {
     // Dialogs and system flows live in SettingsActivity; the catalogue only
     // needs to trigger them. Every hook defaults to a no-op so the settings
     // search index can instantiate the catalogue purely for its titles.
+    // A parameter object: every action a row can take, each defaulting to
+    // nothing so a caller names only what it handles.
+    @Suppress("LongParameterList")
     class Actions(
         // Every plain single-choice setting: the catalogue builds the Choice
         // (its values, labels and setter) and the activity only shows it.
@@ -153,6 +156,9 @@ object SettingsCatalogue {
         // the notification-access screen when permission is missing.
         val onBadgesEnabled: () -> Unit = {},
         val onPopupNotificationsEnabled: () -> Unit = {},
+        // Nebula: an override switched on started from what is drawn; a bar
+        // offers what it kept before (OverrideStart).
+        val offerUndo: ((LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) -> Unit = {},
         // Gestures that need the accessibility service, and the device-admin
         // lock method: why, then the system screen.
         val explainAccessibility: () -> Unit = {},
@@ -519,7 +525,7 @@ object SettingsCatalogue {
         val fitHint = IconFitHint(context)
         val stylePage = LauncherStylePage(context, viewModel)
         val restoreList = stylePage.restore(LauncherMode.LIST)
-        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice)
+        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice, actions.offerUndo)
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
         val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
@@ -764,7 +770,7 @@ object SettingsCatalogue {
             R.string.settings_section_dock,
             listOf(
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = { it.dockEnabled }),
-                SurfaceRows.own(context, viewModel, SurfaceId.DOCK),
+                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions.offerUndo),
                 SettingItem.Toggle(
                     R.string.dock_enabled,
                     get = { it.dockEnabled },
@@ -874,7 +880,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.dockMatchDesktop },
-                    set = { viewModel.set(Pref.dockMatchDesktop, it) }
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DOCK, it) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
@@ -937,7 +943,7 @@ object SettingsCatalogue {
             R.string.settings_section_drawer,
             listOf(
                 SettingItem.Preview(PreviewKind.DRAWER),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER),
+                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
@@ -1063,7 +1069,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.drawerMatchDesktop },
-                    set = { viewModel.set(Pref.drawerMatchDesktop, it) }
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DRAWER, it) }
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
@@ -1459,7 +1465,7 @@ object SettingsCatalogue {
                 SearchRows.shown({ SearchBarPrefs.desktopBar(it).isShown }) { on ->
                     rows.editDesktopBar { it.withShown(on) }
                 },
-                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR),
+                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions.offerUndo),
                 desktopBarPlacement(R.string.search_bar_placement).waitsOnDesktopBar(),
                 SearchRows.web(viewModel),
                 SettingItem.Header(R.string.group_appearance),
@@ -1509,7 +1515,7 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
+                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions.offerUndo),
                 drawerBarPlacement(R.string.search_bar_placement).waitsOnDrawerField(),
                 // Nebula: Search by index's button beside the bar, in place
                 // of beside the tabs.
@@ -1588,7 +1594,7 @@ object SettingsCatalogue {
                             DrawerSearchRow.besideField(it) != DrawerIndexButton.OFF
                         }
                     }.waitsOnIndex(),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
                 BorderSettings.toggle(viewModel, SurfaceId.INDEX).ownOnly(SurfaceId.INDEX),
@@ -1607,7 +1613,7 @@ object SettingsCatalogue {
                 // The letters' buttons: coloured as Windows and menus until
                 // they have a style of their own.
                 SettingItem.Header(R.string.index_tiles),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions.offerUndo),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
                     .waitsOn(R.string.index_tile_style) {
                         it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
@@ -1690,7 +1696,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_feed,
             buildList {
-                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS))
+                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions.offerUndo))
                 add(
                     SettingItem.Toggle(
                         R.string.feed_enabled,
@@ -1831,7 +1837,7 @@ object SettingsCatalogue {
             R.string.settings_section_folders,
             listOf(
                 SettingItem.Preview(PreviewKind.FOLDER),
-                SurfaceRows.own(context, viewModel, SurfaceId.FOLDER),
+                SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER),
                 SettingItem.Slider(
@@ -1872,7 +1878,6 @@ object SettingsCatalogue {
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
                 ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
-                BehindBlurSetting.toggle(viewModel, SurfaceId.FOLDER),
                 // After the window's shape and shadow, as on the other pages.
                 BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
                 BorderTypeRow.row(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
@@ -1965,7 +1970,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.folderMatchDesktop },
-                    set = { viewModel.set(Pref.folderMatchDesktop, it) }
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.FOLDER, it) }
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
@@ -1980,10 +1985,10 @@ object SettingsCatalogue {
                     R.string.folder_labels,
                     get = { it.folderLabels },
                     set = { viewModel.set(Pref.folderLabels, it) }
-                ),
-                *labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
-                    needsOn(R.string.folder_labels, !it.folderLabels)
-                }.toTypedArray(),
+                )
+            ) + labelOverrideItems(context, viewModel, actions, LabelContext.FOLDER) {
+                needsOn(R.string.folder_labels, !it.folderLabels)
+            } + listOf(
                 evenRowsItem(viewModel, LabelContext.FOLDER) { needsOn(R.string.folder_labels, !it.folderLabels) },
                 SettingItem.Toggle(
                     R.string.folder_close_on_launch,
@@ -2267,10 +2272,9 @@ object SettingsCatalogue {
             R.string.group_popup,
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
-                SurfaceRows.own(context, viewModel, SurfaceId.POPUP),
+                SurfaceRows.own(context, viewModel, SurfaceId.POPUP, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.POPUP),
-                BehindBlurSetting.toggle(viewModel, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
                 BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
                     .ownOnly(SurfaceId.POPUP).nested(),
@@ -2670,16 +2674,14 @@ object SettingsCatalogue {
                 R.string.label_customize,
                 get = ::customized,
                 set = { on ->
-                    // Off keeps the values for the next time it goes on (#254).
-                    viewModel.updateLabelOverride(labelContext) {
-                        when {
-                            !on -> it.copy(off = true)
-                            !it.isEmpty() -> it.copy(off = false)
-                            else -> {
-                                val p = viewModel.state.value.prefs
-                                LabelOverride(p.labelSize, p.labelFont.name, p.labelShadow, p.labelSingleLine)
-                            }
-                        }
+                    // Off keeps the values, which Undo offers back once it
+                    // goes on again from the labels as they show (OverrideStart).
+                    if (on) {
+                        val start = OverrideStart.labels(viewModel.state.value.prefs, labelContext)
+                        viewModel.setAll(start.writes)
+                        start.undo?.let(actions.offerUndo)
+                    } else {
+                        viewModel.updateLabelOverride(labelContext) { it.copy(off = true) }
                     }
                 }
             ).hiddenWhen(sectionHidden).nested(),

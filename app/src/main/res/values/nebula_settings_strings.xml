@@ -29,6 +29,8 @@
     <string name="settings_more">More options</string>
     <string name="reset_page_done">Page reset to defaults</string>
     <string name="reset_page_nothing">This page is already at its defaults</string>
+    <!-- An override switched on starts as the page looks now; Undo brings back what it had before. -->
+    <string name="override_started_as_shown">Started from how it looks now</string>
 
     <!-- A colour sheet's Revert: back to the colour it opened on. -->
     <string name="color_revert">Revert</string>
@@ -361,8 +363,6 @@
     <string name="set_swipe_left_action">Set swipe left action</string>
     <string name="set_swipe_right_action">Set swipe right action</string>
     <string name="set_double_tap_action">Set double tap action</string>
-    <string name="blur_behind">Blur what\'s behind</string>
-    <string name="blur_behind_note">Icons and the app drawer behind it show blurred. Off: the wallpaper alone</string>
     <string name="preview_fold">Fold the preview</string>
     <string name="preview_unfold">Open the preview</string>
     <string name="preview_auto_collapse">Collapse previews on scroll</string>
