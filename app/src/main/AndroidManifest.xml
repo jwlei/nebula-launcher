@@ -373,6 +373,17 @@
             android:taskAffinity="${applicationId}.calendarwidget"
             android:theme="@style/Theme.Supernova.Transparent" />
 
+        <!-- Nebula: where the Clock and Calendar widgets' taps on a date or
+             an event land, to open the calendar app from there (see the
+             class). No window of its own. -->
+        <activity
+            android:name="com.supernova.launcher.widget.WidgetTapActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:noHistory="true"
+            android:taskAffinity="${applicationId}.widgettap"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <!-- Device admin (force-lock only) backing the device-admin screen
              lock method, as an alternative to the accessibility service. -->
         <receiver

@@ -160,12 +160,10 @@ internal object WidgetIntents {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    // The calendar app on today's date.
-    fun calendarToday(context: Context, request: Int): PendingIntent {
-        val uri = android.provider.CalendarContract.CONTENT_URI.buildUpon()
-            .appendPath("time").appendPath(System.currentTimeMillis().toString()).build()
-        return activity(context, request, Intent(Intent.ACTION_VIEW, uri))
-    }
+    // The calendar app on today's date: the day of the tap, which
+    // WidgetTapActivity reads then, not the day the widget was drawn.
+    fun calendarToday(context: Context, request: Int): PendingIntent =
+        activity(context, request, WidgetTapActivity.today(context))
 
     // What the next alarm's own app set to open (the clock), else the
     // alarms list.

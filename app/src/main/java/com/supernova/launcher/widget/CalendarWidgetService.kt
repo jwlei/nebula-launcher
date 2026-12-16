@@ -1,9 +1,7 @@
 package com.supernova.launcher.widget
 
-import android.content.ContentUris
 import android.content.Context
 import android.content.Intent
-import android.provider.CalendarContract
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService
 import com.supernova.launcher.R
@@ -41,11 +39,7 @@ class CalendarWidgetService : RemoteViewsService() {
                 setTextColor(R.id.widgetEventTitle, text.main)
                 setTextColor(R.id.widgetEventWhen, text.secondary)
                 setInt(R.id.widgetEventColor, "setColorFilter", event.color or OPAQUE)
-                val open = Intent()
-                    .setData(ContentUris.withAppendedId(CalendarContract.Events.CONTENT_URI, event.eventId))
-                    .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.beginMs)
-                    .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.endMs)
-                setOnClickFillInIntent(R.id.widgetEventRoot, open)
+                setOnClickFillInIntent(R.id.widgetEventRoot, WidgetTapActivity.eventRow(event))
             }
         }
 
