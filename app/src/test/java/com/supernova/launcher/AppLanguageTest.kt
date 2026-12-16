@@ -30,10 +30,11 @@ class AppLanguageTest {
     fun `a tag finds its own language first, then one of the same language`() {
         assertEquals(1, AppLanguage.indexOf("en-US"))
         assertEquals(1, AppLanguage.indexOf("en-GB"))
-        assertEquals(6, AppLanguage.indexOf("pt-BR"))
-        assertEquals(6, AppLanguage.indexOf("pt-PT"))
-        assertEquals(8, AppLanguage.indexOf("zh-cn"))
+        assertEquals(7, AppLanguage.indexOf("pt-BR"))
+        assertEquals(7, AppLanguage.indexOf("pt-PT"))
+        assertEquals(9, AppLanguage.indexOf("zh-cn"))
         assertEquals(0, AppLanguage.indexOf("de-AT"))
+        assertEquals(5, AppLanguage.indexOf("nb-NO"))
     }
 
     @Test

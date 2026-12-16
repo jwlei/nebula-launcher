@@ -116,6 +116,7 @@ conflict on the next merge.
 | Settings say one thing one way, and search finds every row by its old name too, and a dialog's settings at their row | `ui/settings/OldNames.kt` (the `was_*` strings, tested in `OldNamesTest`), `SettingItem.keywords` and `findsInside`; `ui/settings/OldStyleIcons.kt` (Old-style icons and Shrink large icons) |
 | No title in Settings is cut: it shrinks, then takes a second line | `ui/settings/TitleFit.kt`, on the page and sheet titles |
 | Settings fields no code reads any more, kept so older data loads | `data/RetiredPrefs.kt` (tested; retire a field only through it, `LauncherPrefs` is near the JVM's 255-argument limit) |
+| Norwegian (Bokmål): all of the app's text, Nebula's own files included, and the store listing; text added later shows in English until it is translated there | `res/values-nb/` (all three string files), `fastlane/metadata/android/nb-NO`, `nb` in `AppLanguage.LANGUAGES` |
 | This README | `README.md`, which always keeps Nebula's side in a merge (`.gitattributes`) |
 
 The code namespace stays `com.supernova.launcher` on purpose. Renaming it
