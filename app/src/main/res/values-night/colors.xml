@@ -1,11 +1,13 @@
 <resources>
-    <!-- The original dark palette. -->
-    <color name="background">#0D1117</color>
-    <color name="surface">#1A2230</color>
-    <color name="drawerBackground">#1E2735</color>
+    <!-- Nebula: the dark settings palette everywhere, in place of upstream's
+         navy: dialogs, menus, and the drawer, folders and dock as they come
+         (NebulaPaletteTest). -->
+    <color name="background">@color/settingsBasePage</color>
+    <color name="surface">@color/settingsBaseCard</color>
+    <color name="drawerBackground">@color/settingsBaseCard</color>
     <color name="textPrimary">#FFFFFF</color>
     <color name="textSecondary">#B3FFFFFF</color>
-    <color name="raised">#263142</color>
+    <color name="raised">#2A2B2F</color>
     <color name="accentBlueText">#82B8FF</color>
     <color name="accentIndigoText">#9DA6D9</color>
     <color name="accentPurpleText">#BB7CCC</color>
@@ -23,7 +25,7 @@
     <color name="settingsBox">#8CFFFFFF</color>
     <color name="settingsStepBg">#1AFFFFFF</color>
     <color name="settingsPickerTile">#0FFFFFFF</color>
-    <color name="settingsBand">#161D29</color>
+    <color name="settingsBand">#17181C</color>
     <color name="settingsWarn">#FFB077</color>
     <color name="settingsOk">#5FD3A6</color>
 </resources>

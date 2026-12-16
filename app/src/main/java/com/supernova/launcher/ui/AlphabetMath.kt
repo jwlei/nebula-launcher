@@ -44,6 +44,11 @@ internal object AlphabetMath {
         }
     }
 
+    // The letter `by` letters on from `from` (-1: none yet, so the first),
+    // kept on a column of `count`: where a screen reader's step goes.
+    fun step(from: Int, by: Int, count: Int): Int =
+        if (count <= 0) from else (from + by).coerceIn(0, count - 1)
+
     // Where along the column (in letters, 0 at the first's top) `y` is, on
     // a column from `top` to `bottom` holding `count` letters.
     fun position(y: Float, top: Float, bottom: Float, count: Int): Float {

@@ -1,0 +1,94 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class DockFrameTest {
+
+    // Icons 24 in from the sides (20 margin + 4 padding), 16 over and under.
+    private fun frame(
+        side: Int? = null,
+        top: Int? = null,
+        bottom: Int? = null,
+        edgeToEdge: Boolean = false,
+        behindNav: Boolean = false
+    ) = DockFrame.of(
+        DockFrame.Spec(
+            background = true, edgeToEdge = edgeToEdge, behindNav = behindNav,
+            side = DockFrame.Room(24, side), top = DockFrame.Room(16, top), bottom = DockFrame.Room(16, bottom)
+        )
+    )
+
+    private fun DockFrame.Frame.all() = listOf(margin, padSide, padTop, padBottom, lift)
+
+    @Test
+    fun unsetTheBackgroundIsTheIconsBox() {
+        assertEquals(listOf(24, 0, 16, 16, 0), frame().all())
+    }
+
+    // The icons stay 24 in from the sides and 16 up from the bottom margin
+    // whatever the background does.
+    @Test
+    fun theBackgroundMovesWithoutTheIcons() {
+        val wide = frame(side = 8, top = 6, bottom = 10)
+        assertEquals(listOf(8, 16, 6, 10, 6), wide.all())
+        assertEquals(24, wide.margin + wide.padSide)
+        assertEquals(16, wide.padBottom + wide.lift)
+    }
+
+    // Narrower than its icons, the background pushes them in.
+    @Test
+    fun aNarrowBackgroundPushesTheIconsIn() {
+        assertEquals(listOf(40, 0), frame(side = 40).all().take(2))
+    }
+
+    @Test
+    fun edgeToEdgeAndBehindNav() {
+        assertEquals(24, frame(side = 8, edgeToEdge = true).padSide)
+        // Under the navigation bar the background reaches the bottom anyway.
+        val behind = frame(bottom = 2, edgeToEdge = true, behindNav = true)
+        assertEquals(listOf(16, 0), listOf(behind.padBottom, behind.lift))
+    }
+
+    @Test
+    fun noBackgroundStandsOnTheGrid() {
+        val bare = DockFrame.of(
+            DockFrame.Spec(
+                background = false, edgeToEdge = false, behindNav = false,
+                side = DockFrame.Room(4, 8), top = DockFrame.Room(16, 2), bottom = DockFrame.Room(16, 2)
+            )
+        )
+        assertEquals(listOf(0, 4, 16, 16, 0), bare.all())
+    }
+
+    // Until the background has a margin of its own, background and icons
+    // run edge to edge; with one, the icons take the side margin.
+    @Test
+    fun theBackgroundRunsEdgeToEdgeUntilSet() {
+        val off = LauncherPrefs(dockMargin = 20)
+        assertEquals(listOf(0, 0), listOf(DockFrame.iconSide(off), DockFrame.bgSide(off)))
+        val on = SurfaceSpacing.with(off, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
+        assertEquals(listOf(20, 20), listOf(DockFrame.iconSide(on), DockFrame.bgSide(on)))
+        // And hugs the icons' padding, counted from its 8dp.
+        val padded = on.copy(dockPaddingV = 4)
+        assertEquals(listOf(12, 12), listOf(DockFrame.bgTop(padded), DockFrame.bgBottom(padded)))
+    }
+
+    // Pinning writes down what shows, so nothing moves, and after it the
+    // icons' bars no longer drag the background.
+    @Test
+    fun pinningKeepsTheDockAsItWasAndThenApart() {
+        val legacy = LauncherPrefs(dockMargin = 20, dockPaddingV = 4)
+        val pinned = DockFrame.pin(legacy)
+        assertEquals(0, DockFrame.iconSide(pinned))
+        assertEquals(listOf(0, 12), listOf(DockFrame.bgSide(pinned), DockFrame.bgTop(pinned)))
+        assertEquals(20, SurfaceSpacing.dockBottomMargin(pinned))
+
+        val moved = SurfaceSpacing.withDockSideMargin(SurfaceSpacing.withDockTopPadding(pinned, 20), 16)
+        assertEquals(16, DockFrame.iconSide(moved))
+        assertEquals(listOf(0, 12), listOf(DockFrame.bgSide(moved), DockFrame.bgTop(moved)))
+    }
+}

@@ -59,4 +59,15 @@ class AlphabetMathTest {
         assertEquals(1, AlphabetMath.fitting(track = 5f, column = 520f, count = 26))
         assertEquals(0, AlphabetMath.fitting(track = 100f, column = 520f, count = 0))
     }
+
+    @Test
+    fun aScreenReadersStepGoesOneLetterOnAndStopsAtTheEnds() {
+        assertEquals(3, AlphabetMath.step(from = 2, by = 1, count = 5))
+        assertEquals(1, AlphabetMath.step(from = 2, by = -1, count = 5))
+        assertEquals(4, AlphabetMath.step(from = 4, by = 1, count = 5))
+        assertEquals(0, AlphabetMath.step(from = 0, by = -1, count = 5))
+        // No letter yet: the first, either way.
+        assertEquals(0, AlphabetMath.step(from = -1, by = 1, count = 5))
+        assertEquals(0, AlphabetMath.step(from = -1, by = -1, count = 5))
+    }
 }

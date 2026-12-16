@@ -33,12 +33,12 @@ object SurfaceBorder {
     // The surfaces that offer one.
     val SURFACES = setOf(
         SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS, SurfaceId.INDEX,
-        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     )
 
     // The ones whose border can run along some sides only: drawn as their
     // view's foreground (apply(view, ...)).
-    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER, SurfaceId.INDEX)
+    val SIDED = setOf(SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.DRAWER, SurfaceId.INDEX, SurfaceId.DRAWER_DOCK)
 
     // The ones that can fade into the wallpaper. Not the drawer, nor
     // Search by index in it: it fills the screen, and its blur is the

@@ -8,6 +8,15 @@ import org.junit.Test
 // pre-phase-4 behavior (no desktop bar, local drawer filter).
 class SearchBarConfigTest {
 
+    // Nebula: asked for per draw, so the last string read isn't parsed again.
+    @Test
+    fun theSameStringIsReadOnceAndAnotherAfresh() {
+        val raw = SearchBarConfig(drawer = DrawerSearchBarConfig(radius = 9)).encode()
+        org.junit.Assert.assertSame(SearchBarConfig.decode(raw), SearchBarConfig.decode(String(raw.toCharArray())))
+        assertEquals(SearchBarConfig.DEFAULT, SearchBarConfig.decode(""))
+        assertEquals(9, SearchBarConfig.decode(raw).drawer.radius)
+    }
+
     @Test
     fun drawerBarExtrasRoundTripAndDerive() {
         // "" placement derives from the legacy enabled flag.
@@ -126,5 +135,21 @@ class SearchBarConfigTest {
         assertEquals(true, old.hint)
         val off = SearchBarConfig(drawer = DrawerSearchBarConfig(hint = false))
         assertEquals(false, SearchBarConfig.decode(off.encode()).drawer.hint)
+    }
+
+    // D1: each bar's own web search, kept in the bar's section; none set
+    // follows the Search page's.
+    @Test
+    fun eachBarsWebSearchSurvivesTheStore() {
+        val config = SearchBarConfig(
+            desktop = DesktopSearchBarConfig(web = false),
+            drawer = DrawerSearchBarConfig(web = true),
+            feed = FeedSearchBarConfig(web = false)
+        )
+        assertEquals(config, SearchBarConfig.decode(config.encode()))
+        val old = SearchBarConfig.decode("""{"drawer":{"placement":"BOTTOM"}}""")
+        assertEquals(null, old.desktop.web)
+        assertEquals(null, old.drawer.web)
+        assertEquals(null, old.feed.web)
     }
 }

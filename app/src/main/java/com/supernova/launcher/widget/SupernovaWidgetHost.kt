@@ -20,6 +20,7 @@ import android.widget.TextView
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 // Host returning our own host-view subclass so every created widget gets the
 // corner clip and the long-press interception.
@@ -31,6 +32,15 @@ class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context
         // host addressed by this same id.
         const val HOST_ID = 0xBEE
     }
+
+    // Nebula: an id just given out is no widget's yet, so a look kept under
+    // it isn't its own: one Android's restore brought from another phone,
+    // where the id was another widget's (KeptLooks).
+    private val app = context.applicationContext
+
+    override fun allocateAppWidgetId(): Int =
+        super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
+
     override fun onCreateView(
         context: Context,
         appWidgetId: Int,
@@ -78,6 +88,8 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
 //    (the children receive a cancel), mirroring Launcher3's helper.
 // 3. Reporting when the hosted content is driving the gesture, so the home
 //    swipe gestures can stay off a widget the user is scrolling.
+// Each job above is a framework override or two.
+@Suppress("TooManyFunctions")
 class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     init {
@@ -101,6 +113,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             override fun onChildViewAdded(parent: View?, child: View?) {
                 post {
                     WidgetMarquees.select(this@SupernovaWidgetHostView, marqueeHolders, restart = false)
+                    decorateClock()
                 }
             }
 
@@ -128,6 +141,105 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         }
         super.requestChildFocus(child, focused)
     }
+
+    // 6. Nebula: the content's zoom (LauncherItem.widgetScale). The content is
+    //    laid out in this view's box divided by it and drawn enlarged by it
+    //    from the top left, so it fills the box; touches are mapped back by
+    //    the framework, as for any scaled child. The widget is told the
+    //    smaller box (WidgetSizing.laidOutSize).
+    var contentScale: Float = 1f
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        if (contentScale == 1f) {
+            super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+            return
+        }
+        val width = MeasureSpec.getSize(widthMeasureSpec)
+        val height = MeasureSpec.getSize(heightMeasureSpec)
+        setMeasuredDimension(width, height)
+        // The room inside the padding (a look's), at the content's zoom.
+        val roomWidth = (width - paddingLeft - paddingRight).coerceAtLeast(0)
+        val roomHeight = (height - paddingTop - paddingBottom).coerceAtLeast(0)
+        val inner = MeasureSpec.makeMeasureSpec((roomWidth / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        val innerHeight = MeasureSpec.makeMeasureSpec((roomHeight / contentScale).roundToInt(), MeasureSpec.EXACTLY)
+        for (index in 0 until childCount) getChildAt(index).measure(inner, innerHeight)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        for (index in 0 until childCount) {
+            getChildAt(index).apply {
+                pivotX = 0f
+                pivotY = 0f
+                scaleX = contentScale
+                scaleY = contentScale
+            }
+        }
+        applyContentBlur()
+    }
+
+    // 8. Nebula: a look's tint on the content (not its background): the
+    //    children drawn into a layer whose paint lays the colour over them,
+    //    at the colour's alpha. Drawn so in software too, for the preview.
+    var contentTint: Int? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            tintPaint.colorFilter = value?.let {
+                android.graphics.PorterDuffColorFilter(it, android.graphics.PorterDuff.Mode.SRC_ATOP)
+            }
+            invalidate()
+        }
+    private val tintPaint = android.graphics.Paint()
+
+    // And its blur on the content, in px: Android 12's RenderEffect on each
+    // child, so the background stays sharp. None before Android 12.
+    var contentBlurPx: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            applyContentBlur()
+        }
+
+    // A look's corners, over the launcher's radius for every widget.
+    var lookCornerPx: Float? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            applyCornerClip()
+        }
+
+    private fun applyContentBlur() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
+        val effect = contentBlurPx.takeIf { it > 0f }?.let {
+            android.graphics.RenderEffect.createBlurEffect(it, it, android.graphics.Shader.TileMode.CLAMP)
+        }
+        for (index in 0 until childCount) getChildAt(index).setRenderEffect(effect)
+    }
+
+    override fun dispatchDraw(canvas: android.graphics.Canvas) {
+        if (contentTint == null) {
+            super.dispatchDraw(canvas)
+            return
+        }
+        val saved = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), tintPaint)
+        super.dispatchDraw(canvas)
+        canvas.restoreToCount(saved)
+    }
+
+    // The widget's background alone, and its content alone (tinted, zoomed,
+    // not blurred), into a canvas the view's size: the options screen's
+    // preview draws the two apart, to blur only the content.
+    fun drawBackgroundTo(canvas: android.graphics.Canvas) {
+        background?.draw(canvas)
+    }
+
+    fun drawContentTo(canvas: android.graphics.Canvas) = dispatchDraw(canvas)
 
     var cornerRadiusPx: Float = 0f
         set(value) {
@@ -171,7 +283,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             val radius = when {
                 inset.inUse -> inset.radius
                 squareCorners -> 0f
-                else -> cornerRadiusPx
+                else -> lookCornerPx ?: cornerRadiusPx
             }
             outline.setRoundRect(
                 inset.x.toInt(), inset.y.toInt(),
@@ -195,21 +307,35 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.setClipToOutline(clip)
     }
 
+    // 7. Nebula: a Clock widget's style beyond its own views (ClockDecor),
+    //    put on whenever content lands: a new layout (the child added above)
+    //    or an update applied to the views it has, which may finish after
+    //    this call returns; ClockDecor's settings outlast an update either way.
+    override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
+        super.updateAppWidget(remoteViews)
+        post { decorateClock() }
+    }
+
+    private fun decorateClock() {
+        if (!ClockDecor.isClock(context, appWidgetInfo)) return
+        getChildAt(0)?.let { ClockDecor.decorate(it, appWidgetId) }
+    }
+
     override fun setAppWidget(appWidgetId: Int, info: AppWidgetProviderInfo?) {
         super.setAppWidget(appWidgetId, info)
         // setAppWidget is where the framework applies its default padding.
         setPadding(0, 0, 0, 0)
         // 5. Nebula: a Blur panel has no content of its own; the host draws
-        //    it, blurred wallpaper and all (BlurPanelDrawable).
-        if (BlurPanels.isPanel(info) && background !is BlurPanelDrawable) {
-            background = BlurPanelDrawable(this, appWidgetId)
-        }
+        //    it, blurred wallpaper and all (BlurPanelDrawable). Any widget
+        //    can have such a background, padding, and a tint and blur on its
+        //    content: its look (WidgetLooks), which sets the padding again.
+        WidgetLooks.apply(this)
         applyCornerClip()
     }
 
     // The launcher owns the shape: a radius it was given, or the square
     // of a full-page widget. Otherwise the framework keeps its own.
-    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse
+    private val pinned: Boolean get() = cornerRadiusPx > 0f || squareCorners || cardInset.inUse || lookCornerPx != null
 
     private fun applyCornerClip() {
         if (pinned) {

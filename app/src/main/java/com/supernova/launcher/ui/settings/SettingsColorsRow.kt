@@ -18,12 +18,12 @@ object SettingsColorsRow {
 
     // Where the phone has a palette to give (Android 12).
     fun row(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): SettingItem = SettingItem.Row(
-        R.string.color_palette,
+        R.string.settings_palette,
         subtitle = { context.getString(label(it.settingsColors)) },
         onClick = {
             pick(
                 Choice(
-                    R.string.color_palette, OPTIONS.map { context.getString(label(it)) },
+                    R.string.settings_palette, OPTIONS.map { context.getString(label(it)) },
                     OPTIONS.indexOf(viewModel.state.value.prefs.settingsColors),
                     { viewModel.set(Pref.settingsColors, OPTIONS[it]) }
                 )

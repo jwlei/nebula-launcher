@@ -9,7 +9,9 @@ import com.supernova.launcher.ui.ScrollEffect
 
 // What a Preview row renders; each kind maps to one build/tick path in
 // SettingsPreviewView. HOME and SEARCH_BAR are drawn over the wallpaper.
-enum class PreviewKind { ICON_ROW, HOME, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS }
+enum class PreviewKind {
+    ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS
+}
 
 // One user-facing setting row. The catalogue declares these; the adapter
 // renders them. Values are always read through the latest LauncherPrefs
@@ -21,7 +23,13 @@ sealed class SettingItem {
 
     // More names the settings search finds this row by: the controls a
     // row holds inside itself, which have no row of their own to match.
-    open val searchTitles: List<Int> get() = emptyList()
+    open val searchTitles: List<Int> get() = innerTitles
+
+    // Nebula (K1): the settings inside the dialog a row opens, each found by
+    // its own name and leading to the row.
+    private var innerTitles: List<Int> = emptyList()
+
+    fun findsInside(vararg titles: Int): SettingItem = apply { innerTitles = titles.toList() }
 
     // Why the row can't do anything now, or null while it can: a row whose
     // effect waits on a setting elsewhere stays listed, greyed, with a line
@@ -97,12 +105,12 @@ sealed class SettingItem {
     }
 
     // More words the settings search finds the row by, space-separated in
-    // one string ("landscape" finds Screen orientation); 0 for none.
-    @StringRes
-    var keywords: Int = 0
+    // one string each ("landscape" finds Screen orientation); none for none.
+    // Each call adds one (K2: a renamed row keeps its old name besides).
+    var keywords: List<Int> = emptyList()
         private set
 
-    fun searchableBy(@StringRes words: Int): SettingItem = apply { keywords = words }
+    fun searchableBy(@StringRes words: Int): SettingItem = apply { keywords = keywords + words }
 
     // The fixed sentence under a Row's title, for the settings search to
     // match after titles (#218); 0 for none. A Toggle's subtitle counts
@@ -208,7 +216,7 @@ sealed class SettingItem {
     // action that runs on the tap; a warning (a card that needs access),
     // which tints the tile; and a status that reads as good news (a granted
     // permission), which colours the value under the title when it holds.
-    // A notice (tappable = false) only explains; it takes no taps.
+    // A notice (role NOTICE) only explains; it takes no taps.
     class RowLook(
         @DrawableRes val icon: Int = 0,
         val swatch: ((LauncherPrefs) -> Int?)? = null,
@@ -217,8 +225,18 @@ sealed class SettingItem {
         @DrawableRes val end: Int = com.supernova.launcher.R.drawable.ic_settings_chevron,
         val warn: Boolean = false,
         val positive: (() -> Boolean)? = null,
-        val tappable: Boolean = true
-    )
+        val role: RowRole = RowRole.PLAIN
+    ) {
+        val tappable: Boolean get() = role == RowRole.PLAIN || role == RowRole.FOLD
+        val folds: Boolean get() = role == RowRole.FOLD
+        val label: Boolean get() = role == RowRole.LABEL
+    }
+
+    // What a tap on a row does. NOTICE only explains and takes no taps.
+    // Nebula (I1), a fold's rows (SettingsFold): FOLD, its head, opens and
+    // closes its rows on a tap anywhere on it; LABEL names a block inside a
+    // fold, takes no taps and is no search result of its own.
+    enum class RowRole { PLAIN, NOTICE, FOLD, LABEL }
 
     // An entry on the root list: a leading icon, a larger title,
     // and its description always under the title (never a value pill).

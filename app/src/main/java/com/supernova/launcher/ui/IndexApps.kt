@@ -73,8 +73,9 @@ data class IndexApps(
 
         // On for the first time, it starts from how the drawer is set, so
         // little moves. Not its rows: those share out the whole drawer.
-        fun withOwn(prefs: LauncherPrefs, on: Boolean): LauncherPrefs {
-            val first = on && SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps == null
+        // Nebula: fresh starts it so whatever it kept (OverrideStart).
+        fun withOwn(prefs: LauncherPrefs, on: Boolean, fresh: Boolean = false): LauncherPrefs {
+            val first = on && (fresh || SurfaceSpacing.of(prefs, SurfaceId.INDEX).apps == null)
             if (!first) return with(prefs) { copy(own = on) }
             val looks = LabelConfig.decode(prefs.labelConfig)
             val labels = looks.with(LabelContext.INDEX, looks.stored(LabelContext.DRAWER))

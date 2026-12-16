@@ -72,12 +72,13 @@ class ImportPickTest {
         val apps = listOf(
             app("com.ps2", "PS2", 5), app("com.plain", "Plain", 6), app("com.mail", "Mail", 7), app("com.gone", "X", 5)
         )
-        val names = AppNames.keyed(AppNames.read(BackupContents(tables = mapOf("draweritem" to apps))), phone)
+        val read = ImportedAppNames.read(BackupContents(tables = mapOf("draweritem" to apps)))
+        val names = ImportedAppNames.keyed(read, phone)
         assertEquals(mapOf(key("com.ps2") to "PS2", key("com.mail") to "Mail"), names)
         val here = mapOf(
             key("com.ps2") to AppOverride(hideLabel = true), key("com.mail") to AppOverride(customLabel = "Post")
         )
-        val after = AppNames.applied(here, names)
+        val after = ImportedAppNames.applied(here, names)
         assertEquals(AppOverride(customLabel = "PS2", hideLabel = true), after[key("com.ps2")])
         assertEquals("Post", after[key("com.mail")]?.customLabel)
     }

@@ -1,0 +1,25 @@
+package com.supernova.launcher.ui
+
+import android.content.Context
+import android.view.View
+import android.widget.TextView
+
+// Nebula: a test build's version ("0.3.5-dev.19", -PnebulaDev in
+// app/build.gradle.kts), for the places that show which build is running
+// (edit mode's chips). Null for a public release.
+object TestBuild {
+    private const val MARK = "-dev."
+
+    fun version(context: Context): String? = of(
+        runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull()
+    )
+
+    fun of(versionName: String?): String? = versionName?.takeIf { MARK in it }
+
+    // The view shows the version in a test build; a release leaves it gone.
+    fun label(view: TextView) {
+        val version = version(view.context) ?: return
+        view.text = version
+        view.visibility = View.VISIBLE
+    }
+}

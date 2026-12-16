@@ -7,22 +7,31 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchOrigin
+import com.supernova.launcher.ui.WebSearch
 
 // Nebula's rows for search.
 object SearchRows {
 
-    // Web search, one switch for every search: on the Search page and on both
-    // bars' pages, where people look for it.
-    fun web(viewModel: LauncherViewModel) = SettingItem.Toggle(
-        R.string.search_web,
+    // Nebula (D1): web search for the searches no bar starts (a gesture,
+    // the Home button, a shortcut), on the Search page. Each bar has its own.
+    fun otherWeb(viewModel: LauncherViewModel) = SettingItem.Toggle(
+        R.string.search_web_other,
         get = { it.searchWeb },
-        set = { viewModel.set(Pref.searchWeb, it) }
-    )
+        set = { viewModel.setAll(WebSearch.otherWrites(viewModel.state.value.prefs, it)) }
+    ).searchableBy(R.string.search_web_keywords)
+
+    // A bar's own Search the web, on its page.
+    fun barWeb(viewModel: LauncherViewModel, origin: SearchOrigin) = SettingItem.Toggle(
+        R.string.search_web_bar,
+        get = { WebSearch.on(it, origin) },
+        set = { viewModel.setAll(WebSearch.barWrites(viewModel.state.value.prefs, origin, it)) }
+    ).searchableBy(R.string.search_web_keywords)
 
     // A bar on or off (SearchBarSwitch), at the top of its page, over whose
     // theme it wears; the rows under it wait on it.
     fun shown(get: (LauncherPrefs) -> Boolean, set: (Boolean) -> Unit) =
-        SettingItem.Toggle(R.string.search_bar_shown, get = get, set = set)
+        SettingItem.Toggle(R.string.search_bar_show, get = get, set = set)
 
     // The drawer's search bar, and Search by index's button beside it or
     // the tabs: each its own switch (DrawerSearchRow).
@@ -31,11 +40,11 @@ object SearchRows {
     }
 
     fun index(viewModel: LauncherViewModel) = SettingItem.Toggle(
-        R.string.index_shown,
+        R.string.index_in_drawer,
         get = DrawerSearchRow::hasIndex,
         set = { on -> viewModel.save(DrawerSearchRow.withIndex(viewModel.state.value.prefs, on)) },
         subtitle = R.string.index_shown_summary
-    )
+    ).searchableBy(R.string.index_in_drawer_keywords)
 
     // Private keyboard mode said the other way round, as what it allows: on,
     // the keyboard learns from searches and Nebula may keep them
@@ -58,14 +67,7 @@ object SearchRows {
             PrefWrite(Pref.drawerSearchShow, row.drawerSearchShow)
         )
     )
-
-    // Search by index's page, from the App drawer and Search pages.
-    fun indexLink(context: Context, actions: SettingsCatalogue.Actions) = SettingItem.Row(
-        R.string.action_index_search,
-        subtitle = { context.getString(R.string.index_page_summary) },
-        onClick = { actions.openSection(R.string.action_index_search) }
-    )
 }
 
 // A row about the button, greyed while it is off.
-fun SettingItem.waitsOnIndex(): SettingItem = waitsOn(R.string.index_shown) { !DrawerSearchRow.hasIndex(it) }
+fun SettingItem.waitsOnIndex(): SettingItem = waitsOn(R.string.index_in_drawer) { !DrawerSearchRow.hasIndex(it) }

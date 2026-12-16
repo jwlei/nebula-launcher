@@ -51,8 +51,10 @@ object AppEditSheet {
         // `onEditSwipe` opens the host picker, calling back with the chosen
         // label (null = cleared) so the row can refresh without racing the
         // async model write.
-        swipeLabels: ((down: Boolean) -> String?)? = null,
-        onEditSwipe: ((down: Boolean, onPicked: (String?) -> Unit) -> Unit)? = null,
+        swipeLabels: ((com.supernova.launcher.data.IconGesture) -> String?)? = null,
+        onEditSwipe: ((com.supernova.launcher.data.IconGesture, onPicked: (String?, String?) -> Unit) -> Unit)? = null,
+        // What each gesture opens, for the icon of an app beside its name.
+        swipeTargets: (com.supernova.launcher.data.IconGesture) -> String? = { null },
         shortcut: ShortcutEdit? = null,
         // Opened from the drawer: the sheet also lists the drawer tabs and
         // folders to put the app in.
@@ -91,25 +93,7 @@ object AppEditSheet {
         bindIconRow(scope, viewModel, draft, pickPhoto, app)
 
         if (swipeLabels != null && onEditSwipe != null) {
-            // Track the labels locally: the picker commits asynchronously, so
-            // re-reading model state right after a pick would still be stale;
-            // the picker hands back the chosen label directly instead.
-            var upLabel = swipeLabels(false)
-            var downLabel = swipeLabels(true)
-            fun render() {
-                val none = context.getString(R.string.swipe_none)
-                binding.swipeUpValue.text = upLabel ?: none
-                binding.swipeDownValue.text = downLabel ?: none
-            }
-            binding.swipeUpRow.visibility = android.view.View.VISIBLE
-            binding.swipeDownRow.visibility = android.view.View.VISIBLE
-            render()
-            binding.swipeUpRow.setOnClickListener {
-                onEditSwipe(false) { picked -> upLabel = picked; render() }
-            }
-            binding.swipeDownRow.setOnClickListener {
-                onEditSwipe(true) { picked -> downLabel = picked; render() }
-            }
+            GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }.show(true)
         }
 
         if (shortcut != null) {
@@ -151,7 +135,7 @@ object AppEditSheet {
     // while the sheet is up, leaving that window showing only the wallpaper,
     // and the sheet doesn't dim it. The sheet covers nearly the whole
     // screen, so nothing is lost; the content comes back as it closes.
-    private fun dressForPreview(
+    internal fun dressForPreview(
         context: Context,
         viewModel: LauncherViewModel,
         dialog: android.app.Dialog,
@@ -286,24 +270,41 @@ object IconPickerSheet {
         val leaders = forApp?.let(::listOf) ?: folderApps
         scope.launch {
             val packs = viewModel.availableIconPacks()
-            // Each entry pairs its label with the action tapping it runs.
-            // App icons come first after Default: the built-in source.
-            val entries = buildList<Pair<String, () -> Unit>> {
-                add(context.getString(R.string.option_default) to { onPick(null, null) })
-                add(
-                    context.getString(R.string.icon_source_apps) to { showAppGrid(context, viewModel, leaders, onPick) }
-                )
-                if (onPickPhoto != null) {
-                    add(context.getString(R.string.photo_from_gallery) to { onPickPhoto(false) })
-                    add(context.getString(R.string.photo_from_files) to { onPickPhoto(true) })
+            // Each pack's own app icon, read off the main thread.
+            val packIcons = withContext(Dispatchers.Default) {
+                packs.map { pack ->
+                    runCatching { context.packageManager.getApplicationIcon(pack.packageName) }.getOrNull()
                 }
-                packs.forEach { pack ->
-                    add(pack.label to { scope.showGrid(context, viewModel, pack.packageName, leaders, onPick) })
+            }
+            fun glyph(res: Int) = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, res)
+                ?.mutate()?.let { PickSheet.PickIcon(it, glyph = true) }
+            // Each entry: its label, its icon, and the action tapping it runs.
+            // App icons come first after Default: the built-in source.
+            val entries = buildList<Triple<String, PickSheet.PickIcon?, () -> Unit>> {
+                add(Triple(context.getString(R.string.option_default), glyph(R.drawable.ic_settings_default)) {
+                    onPick(null, null)
+                })
+                add(Triple(context.getString(R.string.icon_source_apps), glyph(R.drawable.ic_menu_select_apps)) {
+                    showAppGrid(context, viewModel, leaders, onPick)
+                })
+                if (onPickPhoto != null) {
+                    add(Triple(context.getString(R.string.photo_from_gallery), glyph(R.drawable.tab_glyph_image)) {
+                        onPickPhoto(false)
+                    })
+                    add(Triple(context.getString(R.string.photo_from_files), glyph(R.drawable.ic_folder)) {
+                        onPickPhoto(true)
+                    })
+                }
+                packs.forEachIndexed { index, pack ->
+                    add(Triple(pack.label, packIcons[index]?.let { PickSheet.PickIcon(it) }) {
+                        scope.showGrid(context, viewModel, pack.packageName, leaders, onPick)
+                    })
                 }
             }
             val look = PickerLook.of(context, viewModel.state.value.prefs)
-            PickSheet(look, context.getString(R.string.change_icon), entries.map { it.first })
-                .one { which -> entries[which].second() }
+            val title = context.getString(R.string.change_icon)
+            PickSheet(look, title, entries.map { it.first }, entries.map { it.second })
+                .one { which -> entries[which].third() }
         }
     }
 
@@ -360,9 +361,10 @@ object IconPickerSheet {
             .distinctBy { "${it.packageName}/${it.className}" }
 
     // What the icon row shows for a pick from a grid: the pack drawable's
-    // name, or the name of the app whose icon it is.
+    // name made readable, or the name of the app whose icon it is.
     fun pickLabel(viewModel: LauncherViewModel, pack: String?, name: String): String {
-        val source = AppIconSource.appOf(name)?.takeIf { AppIconSource.isAppIcon(pack) } ?: return name
+        val source = AppIconSource.appOf(name)?.takeIf { AppIconSource.isAppIcon(pack) }
+            ?: return readableIconName(name)
         return viewModel.state.value.apps.firstOrNull {
             it.packageName == source.packageName && it.className == source.className &&
                 it.userSerial == source.userSerial

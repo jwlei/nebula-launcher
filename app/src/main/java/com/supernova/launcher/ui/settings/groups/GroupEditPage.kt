@@ -42,6 +42,7 @@ class GroupEditPage(
     private var group: DrawerGroup? = null
 
     private val places = GroupPlacePick(binding, viewModel)
+    private val dockCard = DockEntriesCard(binding, viewModel)
 
     // True while a bind sets the controls, so that is not taken for a tap.
     private var syncing = false
@@ -58,14 +59,18 @@ class GroupEditPage(
         set(value) {
             field = value
             val tint = ColorStateList.valueOf(value)
-            listOf(binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupDelete)
-                .forEach { it.backgroundTintList = tint }
+            listOf(
+                binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupResetOrder,
+                binding.groupDockCard, binding.groupDelete
+            ).forEach { it.backgroundTintList = tint }
         }
 
     init {
         // Press ripples keep to the cards' rounded corners.
-        listOf(binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupDelete)
-            .forEach { it.clipToOutline = true }
+        listOf(
+            binding.groupMainCard, binding.groupAppsCard, binding.groupOptionsCard, binding.groupResetOrder,
+            binding.groupDockCard, binding.groupDelete
+        ).forEach { it.clipToOutline = true }
         wireName()
         wireControls()
     }
@@ -96,6 +101,13 @@ class GroupEditPage(
         binding.groupApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupSelectApps.setOnClickListener { named()?.let(actions.selectApps) }
         binding.groupDelete.setOnClickListener { named()?.let(actions.delete) }
+        binding.groupResetOrder.setOnClickListener {
+            val group = named() ?: return@setOnClickListener
+            com.supernova.launcher.ui.ResetOrderConfirm.show(binding.root.context) {
+                viewModel.resetDrawerOrder(group.id)
+                binding.groupResetOrder.isVisible = false
+            }
+        }
         wireToggle(binding.groupKeep, R.string.group_keep_in_main, R.string.group_keep_in_main_summary) { on ->
             named()?.let { viewModel.setGroupKeepInMain(it, on) }
         }
@@ -158,6 +170,8 @@ class GroupEditPage(
         binding.groupHideLabel.root.isVisible = !tab
         binding.groupHideLabel.settingSwitch.isChecked = next.hideLabel
         binding.groupDelete.setText(if (tab) R.string.delete_tab else R.string.delete_folder_group)
+        binding.groupResetOrder.isVisible = tab && viewModel.hasDrawerOrder(next.id)
+        dockCard.bind(next)
         syncing = false
     }
 

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = DrawerStyle.Names::class)
@@ -22,7 +23,11 @@ enum class DrawerSort {
     ALPHA_REVERSE,
     INSTALL_DATE,
     MOST_USED,
-    RECENTLY_USED;
+    RECENTLY_USED,
+
+    // Nebula: each tab in the order its apps were dragged into
+    // (DrawerExtras.orders), by name until one is.
+    CUSTOM;
 
     // Only the name orders have letters to scroll by.
     val byName: Boolean get() = this == ALPHA || this == ALPHA_REVERSE
@@ -106,6 +111,42 @@ enum class DrawerIndexButton {
     object Names : SettingEnumSerializer<DrawerIndexButton>("DrawerIndexButton", entries, OFF)
 }
 
+// Nebula (H3): where the Search by index button sits, as one value: beside
+// the tab bar or beside the drawer's search bar, on its left or right
+// (IndexButtonPlace.of). A bar's place falls back to the tab bar's same
+// side while the search bar is off.
+@kotlinx.serialization.Serializable(with = IndexButtonPlace.Names::class)
+enum class IndexButtonPlace(val bar: Boolean, val side: DrawerIndexButton) {
+    TABS_START(bar = false, side = DrawerIndexButton.START),
+    TABS_END(bar = false, side = DrawerIndexButton.END),
+    BAR_START(bar = true, side = DrawerIndexButton.START),
+    BAR_END(bar = true, side = DrawerIndexButton.END);
+
+    // Its name in the store and in a backup, read back leniently.
+    object Names : SettingEnumSerializer<IndexButtonPlace>("IndexButtonPlace", entries, TABS_END)
+
+    companion object {
+        // Nebula (H3): the button's one place. Until it is set, read from the
+        // two values it replaced: the search bar's side (indexButton), else the
+        // tab bar's (drawerIndexButton), so a drawer set up before draws as it did.
+        fun of(prefs: LauncherPrefs): IndexButtonPlace {
+            val bar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
+            return bar.indexPlace ?: when (bar.indexButton) {
+                DrawerIndexButton.START -> BAR_START
+                DrawerIndexButton.END -> BAR_END
+                DrawerIndexButton.OFF ->
+                    if (prefs.drawerIndexButton == DrawerIndexButton.START) TABS_START
+                    else TABS_END
+            }
+        }
+
+        fun with(prefs: LauncherPrefs, place: IndexButtonPlace): LauncherPrefs {
+            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            return prefs.copy(searchBarConfig = bars.copy(drawer = bars.drawer.copy(indexPlace = place)).encode())
+        }
+    }
+}
+
 // Nebula: which the drawer has: the search field, the Search by index
 // button, or both (DrawerSearchRow).
 @kotlinx.serialization.Serializable(with = DrawerSearchShow.Names::class)
@@ -157,11 +198,12 @@ enum class IndexTileShape {
 // type in, or Search by index.
 @kotlinx.serialization.Serializable(with = DrawerPullSearch.Names::class)
 enum class DrawerPullSearch {
+    OFF,
     TYPE,
     INDEX;
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, TYPE)
+    object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, OFF)
 }
 
 // Nebula: what the drawer's fast scroller is: the scrollbar, or a column of

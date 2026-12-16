@@ -95,4 +95,36 @@ class DrawerSearchRowTest {
         assertEquals(false to false, holds(hidden))
         assertEquals(true to false, holds(DrawerSearchRow.withField(hidden, true)))
     }
+
+    // H3: the two old values read as one place, so nothing moves.
+    @Test
+    fun theTwoOldValuesReadAsOnePlace() {
+        val both = prefs(field = true, index = true)
+        assertEquals(IndexButtonPlace.TABS_END, IndexButtonPlace.of(both))
+        assertEquals(
+            IndexButtonPlace.TABS_START,
+            IndexButtonPlace.of(both.copy(drawerIndexButton = DrawerIndexButton.START))
+        )
+        assertEquals(IndexButtonPlace.BAR_START, IndexButtonPlace.of(inBar(both, DrawerIndexButton.START)))
+        assertEquals(IndexButtonPlace.BAR_END, IndexButtonPlace.of(inBar(both, DrawerIndexButton.END)))
+    }
+
+    @Test
+    fun theOnePlaceDecidesOverTheOldValues() {
+        val old = inBar(prefs(field = true, index = true), DrawerIndexButton.START)
+        val tabs = IndexButtonPlace.with(old, IndexButtonPlace.TABS_START)
+        assertEquals(DrawerIndexButton.OFF to DrawerIndexButton.START, places(tabs))
+        val startTabs = old.copy(drawerIndexButton = DrawerIndexButton.START)
+        val bar = IndexButtonPlace.with(startTabs, IndexButtonPlace.BAR_END)
+        assertEquals(DrawerIndexButton.END to DrawerIndexButton.OFF, places(bar))
+        // The search bar off: by the tab bar, on the same side.
+        assertEquals(DrawerIndexButton.OFF to DrawerIndexButton.END, places(DrawerSearchRow.withField(bar, false)))
+    }
+
+    @Test
+    fun aPlaceSurvivesTheStore() {
+        val placed = IndexButtonPlace.with(prefs(field = true, index = true), IndexButtonPlace.BAR_START)
+        val read = SearchBarConfig.decode(SearchBarConfig.decode(placed.searchBarConfig).encode())
+        assertEquals(IndexButtonPlace.BAR_START, read.drawer.indexPlace)
+    }
 }

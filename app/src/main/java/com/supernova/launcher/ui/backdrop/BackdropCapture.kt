@@ -91,7 +91,10 @@ class BackdropCapture(
 
     private fun capture() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
-        val needed = forced || (auto && BackdropAge.due(activity, changed))
+        // The picture's age is read off the one kept on disk: that is read
+        // first, off the main thread, and this is asked again once it is.
+        val needed = forced ||
+            (auto && Backdrop.pictureRead(activity) { soon(0) } && BackdropAge.due(activity, changed))
         val service = SupernovaAccessibilityService.service()?.takeIf { needed } ?: return
         // Settings has its focus in a dialog while the Style sheet asks.
         val ready = !busy && activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) &&
@@ -129,6 +132,8 @@ class BackdropCapture(
             it.decorView.alpha = 0f
             it.setDimAmount(0f)
         }
+        // Unseen, it takes no taps either: one would open what it can't show.
+        untouchable.hold(over + activity.window)
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
@@ -159,8 +164,13 @@ class BackdropCapture(
             window.decorView.alpha = 1f
             dims.getOrNull(i)?.let(window::setDimAmount)
         }
+        untouchable.release()
         busy = false
     }
+
+    // The windows made untouchable, kept: a picture asked for meanwhile
+    // (now) may name other dialogs than the ones hidden.
+    private val untouchable = TouchHold()
 
     // The screenshot leaves the graphics memory, loses its bars and shrinks
     // off the main thread; Backdrop takes it back on it.
@@ -196,5 +206,28 @@ class BackdropCapture(
         const val GIVE_UP_MS = 2000L
         // A picture asked for waits this many settles for a clear window.
         const val RETRIES = 5
+    }
+}
+
+// The windows that take no touch while the launcher is hidden for the
+// screenshot: it can't be seen for those few frames, and a tap then would
+// land on an icon nobody saw. The windows held are kept, since a picture
+// asked for meanwhile (now) may name other dialogs than the ones hidden.
+private class TouchHold {
+    private var held: List<Window> = emptyList()
+
+    fun hold(windows: List<Window>) {
+        release()
+        held = windows
+        held.forEach { it.addFlags(NOT_TOUCHABLE) }
+    }
+
+    fun release() {
+        held.forEach { it.clearFlags(NOT_TOUCHABLE) }
+        held = emptyList()
+    }
+
+    private companion object {
+        const val NOT_TOUCHABLE = android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
     }
 }

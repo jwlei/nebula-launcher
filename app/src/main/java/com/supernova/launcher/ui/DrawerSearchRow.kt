@@ -15,21 +15,19 @@ object DrawerSearchRow {
     fun hasIndex(prefs: LauncherPrefs): Boolean = shown(prefs) && prefs.drawerSearchShow.index
 
     // The side of the search bar the button is on, OFF when it isn't there.
-    fun besideField(prefs: LauncherPrefs): DrawerIndexButton =
-        if (hasField(prefs) && hasIndex(prefs)) {
-            SearchBarConfig.decode(prefs.searchBarConfig).drawer.indexButton
-        } else {
-            DrawerIndexButton.OFF
-        }
+    fun besideField(prefs: LauncherPrefs): DrawerIndexButton {
+        val place = IndexButtonPlace.of(prefs)
+        return if (place.bar && hasField(prefs) && hasIndex(prefs)) place.side else DrawerIndexButton.OFF
+    }
 
     // The side of the tab bar it is on otherwise, OFF when it isn't there.
-    // Without tabs, it has their row to itself.
-    fun besideTabs(prefs: LauncherPrefs): DrawerIndexButton =
-        if (hasIndex(prefs) && besideField(prefs) == DrawerIndexButton.OFF) {
-            prefs.drawerIndexButton.side
-        } else {
-            DrawerIndexButton.OFF
-        }
+    // Without tabs, it has their row to itself. A bar's place with the bar
+    // off keeps its side; until the place is set, the tab bar's own side.
+    fun besideTabs(prefs: LauncherPrefs): DrawerIndexButton {
+        if (!hasIndex(prefs) || besideField(prefs) != DrawerIndexButton.OFF) return DrawerIndexButton.OFF
+        val own = SearchBarConfig.decode(prefs.searchBarConfig).drawer.indexPlace
+        return own?.side ?: prefs.drawerIndexButton.side
+    }
 
     // Where the search bar is drawn: HIDDEN while it is off, whether or not
     // the button is on.

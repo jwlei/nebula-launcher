@@ -28,7 +28,7 @@ internal class ImportOffer(val home: Boolean, val tabs: Int, val names: Int, val
             return ImportOffer(
                 home = layout.items.isNotEmpty(),
                 tabs = groups.count { !it.folder },
-                names = AppNames.keyed(layout.names, phone).size,
+                names = ImportedAppNames.keyed(layout.names, phone).size,
                 folders = groups.filter { it.folder }.map { folder ->
                     val apps = folder.apps.mapNotNull { DrawerGroupConverter.key(it, phone) }.distinct().size
                     Folder(folder.id, folder.title.ifBlank { phone.groupNames.folder }, apps + folder.folders.size)

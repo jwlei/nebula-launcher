@@ -1,0 +1,277 @@
+package com.supernova.launcher.ui
+
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.drawable.BitmapDrawable
+import androidx.core.graphics.drawable.toDrawable
+import android.os.Handler
+import android.os.Looper
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.drawToBitmap
+import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.LaunchableApp
+import kotlin.math.abs
+
+// Nebula: an app or folder held in the drawer's list and moved there
+// rearranges the list (LiveDragController.WindowDrag): the rows make room
+// under the finger. Held over the middle of an app, the two make a folder;
+// over a folder, the app goes in; let go over the drawer dock, the item
+// goes on it. Held at the top of the drawer, the drag leaves for the home
+// screen, as a drag out of the drawer always did (the controller's hand-off
+// after WINDOW_EXIT_DELAY_MS). What a drop does is the drawer's (onDrop).
+@Suppress("TooManyFunctions")
+class DrawerReorderDrag(
+    private val list: RecyclerView,
+    private val adapter: AppDrawerAdapter,
+    // Where the picture is drawn: the drawer's root, over everything in it.
+    private val host: ViewGroup,
+    // The drawer dock while it shows, to be dropped on.
+    private val dock: () -> View?,
+    private val onDrop: (Drop) -> Unit
+) : LiveDragController.WindowDrag {
+
+    sealed class Drop {
+        // The rows' keys in their new order.
+        class Reordered(val keys: List<String>) : Drop()
+        class NewFolder(val held: LaunchableApp, val onto: LaunchableApp) : Drop()
+        class IntoFolder(val held: LaunchableApp, val folder: DrawerGroup) : Drop()
+        // The app held, or else the folder.
+        class ToDock(val app: LaunchableApp?, val folder: DrawerGroup?) : Drop()
+    }
+
+    private val context get() = list.context
+    private val handler = Handler(Looper.getMainLooper())
+    private val home = HomeDropMark(host, list)
+    private var picture: BitmapDrawable? = null
+    private var grabX = 0f
+    private var grabY = 0f
+    private var start = RecyclerView.NO_POSITION
+    private var at = RecyclerView.NO_POSITION
+    private var key: String? = null
+
+    // What a let-go now would do besides the move.
+    private var merge = RecyclerView.NO_POSITION
+    private var mergeAim = RecyclerView.NO_POSITION
+    private var overDock = false
+    private var scrollBy = 0
+    private var lastX = 0f
+    private var lastY = 0f
+
+    // Held over an item's middle long enough: it is a merge target.
+    private val armMerge = Runnable {
+        merge = mergeAim
+        list.findViewHolderForAdapterPosition(merge)?.itemView?.animate()?.scaleX(MERGE_SCALE)?.scaleY(MERGE_SCALE)
+            ?.setDuration(MERGE_MS)
+    }
+
+    // Near the list's top or foot, the list scrolls while the finger stays.
+    private val scroll = object : Runnable {
+        override fun run() {
+            if (scrollBy == 0) return
+            list.scrollBy(0, scrollBy)
+            follow(lastX, lastY)
+            handler.postDelayed(this, SCROLL_FRAME_MS)
+        }
+    }
+
+    private val hideHeld = object : RecyclerView.OnChildAttachStateChangeListener {
+        override fun onChildViewAttachedToWindow(view: View) = hideIfHeld(view)
+        override fun onChildViewDetachedFromWindow(view: View) {
+            view.alpha = 1f
+        }
+    }
+
+    override fun begin(anchor: View, grabRawX: Float, grabRawY: Float, rawX: Float, rawY: Float): Boolean {
+        PressScale.release(anchor)
+        val row = rowOf(anchor)
+        val held = row?.let { adapter.itemKeyAt(list.getChildAdapterPosition(it)) }
+        if (row == null || held == null) return false
+        start = list.getChildAdapterPosition(row)
+        key = held
+        at = start
+        val onScreen = IntArray(2).also(row::getLocationOnScreen)
+        grabX = grabRawX - onScreen[0]
+        grabY = grabRawY - onScreen[1]
+        picture = row.drawToBitmap().toDrawable(context.resources).also { host.overlay.add(it) }
+        list.addOnChildAttachStateChangeListener(hideHeld)
+        row.alpha = 0f
+        place(rawX, rawY)
+        home.show()
+        return true
+    }
+
+    override fun move(rawX: Float, rawY: Float): Boolean {
+        place(rawX, rawY)
+        val listAt = IntArray(2).also(list::getLocationOnScreen)
+        // At the drawer's top: on its way out to the home screen, once held
+        // there (the controller's exit delay).
+        val atTop = rawY < listAt[1].coerceAtLeast(0) + context.dp(TOP_EDGE_DP)
+        overDock = !atTop && dockHit(rawX, rawY)
+        home.armed(atTop)
+        if (atTop || overDock) {
+            stopScroll()
+            clearMerge()
+            return !atTop
+        }
+        lastX = rawX - listAt[0]
+        lastY = rawY - listAt[1]
+        val edge = context.dp(SCROLL_EDGE_DP)
+        val wanted = when {
+            lastY > list.height - cut() - edge -> context.dp(SCROLL_STEP_DP)
+            rawY < listAt[1].coerceAtLeast(0) + context.dp(TOP_EDGE_DP) + edge -> -context.dp(SCROLL_STEP_DP)
+            else -> 0
+        }
+        if (wanted != scrollBy) {
+            scrollBy = wanted
+            handler.removeCallbacks(scroll)
+            if (wanted != 0) handler.post(scroll)
+        }
+        follow(lastX, lastY)
+        return true
+    }
+
+    // The row under the finger: its middle holds for a merge, its edges
+    // take the held row's place.
+    private fun follow(x: Float, y: Float) {
+        val under = list.findChildViewUnder(x, y)
+        val position = under?.let(list::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
+        when {
+            under == null || position == RecyclerView.NO_POSITION || adapter.itemKeyAt(position) == null -> Unit
+            position == at -> clearMerge()
+            isMiddle(under, x, y) && adapter.appAt(at) != null -> aimMerge(position)
+            else -> {
+                clearMerge()
+                adapter.moveShown(at, position)
+                at = position
+            }
+        }
+    }
+
+    private fun isMiddle(under: View, x: Float, y: Float): Boolean =
+        abs(x - (under.left + under.width / 2f)) < under.width * MIDDLE &&
+            abs(y - (under.top + under.height / 2f)) < under.height * MIDDLE
+
+    // Held there long enough, the row under the finger takes the held app.
+    private fun aimMerge(position: Int) {
+        if (mergeAim == position) return
+        clearMerge()
+        mergeAim = position
+        handler.postDelayed(armMerge, MERGE_HOLD_MS)
+    }
+
+    private fun clearMerge() {
+        handler.removeCallbacks(armMerge)
+        if (merge != RecyclerView.NO_POSITION) {
+            list.findViewHolderForAdapterPosition(merge)?.itemView?.animate()?.scaleX(1f)?.scaleY(1f)
+                ?.setDuration(MERGE_MS)
+        }
+        merge = RecyclerView.NO_POSITION
+        mergeAim = RecyclerView.NO_POSITION
+    }
+
+    override fun drop() {
+        val drop = when {
+            overDock -> Drop.ToDock(adapter.appAt(at), adapter.folderAt(at))
+            merge != RecyclerView.NO_POSITION -> mergeDrop()
+            at != start -> Drop.Reordered(adapter.shownKeys())
+            else -> null
+        }
+        // A merge or the dock leaves the list as it was; the new folder or
+        // dock rebuilds it.
+        if (drop !is Drop.Reordered) moveBack()
+        end()
+        drop?.let(onDrop)
+    }
+
+    private fun mergeDrop(): Drop? {
+        val held = adapter.appAt(at) ?: return null
+        return adapter.folderAt(merge)?.let { Drop.IntoFolder(held, it) }
+            ?: adapter.appAt(merge)?.let { Drop.NewFolder(held, it) }
+    }
+
+    override fun cancel() {
+        moveBack()
+        end()
+    }
+
+    override fun pictureRect(): RectF? {
+        val bounds = picture?.bounds ?: return null
+        val hostAt = IntArray(2).also(host::getLocationOnScreen)
+        return RectF(bounds).apply { offset(hostAt[0].toFloat(), hostAt[1].toFloat()) }
+    }
+
+    // The home screen's drag takes over: the list goes back as it was.
+    override fun handOff() = cancel()
+
+    private fun moveBack() {
+        if (at != start && at != RecyclerView.NO_POSITION) adapter.moveShown(at, start)
+        at = start
+    }
+
+    private fun end() {
+        stopScroll()
+        clearMerge()
+        picture?.let(host.overlay::remove)
+        picture = null
+        home.hide()
+        list.removeOnChildAttachStateChangeListener(hideHeld)
+        key = null
+        for (i in 0 until list.childCount) list.getChildAt(i).alpha = 1f
+    }
+
+    private fun stopScroll() {
+        scrollBy = 0
+        handler.removeCallbacks(scroll)
+    }
+
+    private fun hideIfHeld(view: View) {
+        val position = list.getChildAdapterPosition(view)
+        view.alpha = if (key != null && adapter.itemKeyAt(position) == key) 0f else 1f
+    }
+
+    // The picture at the finger, held where it was grabbed, a touch larger.
+    private fun place(rawX: Float, rawY: Float) {
+        val drawable = picture ?: return
+        val hostAt = IntArray(2).also(host::getLocationOnScreen)
+        val w = drawable.bitmap.width
+        val h = drawable.bitmap.height
+        val left = (rawX - hostAt[0] - grabX * LIFT).toInt()
+        val top = (rawY - hostAt[1] - grabY * LIFT).toInt()
+        drawable.bounds = Rect(left, top, left + (w * LIFT).toInt(), top + (h * LIFT).toInt())
+        host.invalidate()
+        // The held row may have been rebound since: keep it out of sight.
+        for (i in 0 until list.childCount) hideIfHeld(list.getChildAt(i))
+    }
+
+    private fun dockHit(rawX: Float, rawY: Float): Boolean {
+        val view = dock()?.takeIf { it.isShown && it.width > 0 } ?: return false
+        val at = IntArray(2).also(view::getLocationOnScreen)
+        return rawX >= at[0] && rawX <= at[0] + view.width && rawY >= at[1] && rawY <= at[1] + view.height
+    }
+
+    private fun rowOf(view: View): View? {
+        var child: View = view
+        while (true) {
+            val parent = child.parent as? View ?: return null
+            if (parent === list) return child
+            child = parent
+        }
+    }
+
+    private fun cut(): Int = (list as? EdgeFadeRecyclerView)?.bottomCut ?: 0
+
+    private companion object {
+        const val LIFT = 1.08f
+        const val MERGE_SCALE = 1.15f
+        const val MERGE_MS = 120L
+        const val MERGE_HOLD_MS = 450L
+        // The share of a row, out from its middle, that holds for a merge.
+        const val MIDDLE = 0.22f
+        const val TOP_EDGE_DP = 88
+        const val SCROLL_EDGE_DP = 56
+        const val SCROLL_STEP_DP = 10
+        const val SCROLL_FRAME_MS = 16L
+    }
+}

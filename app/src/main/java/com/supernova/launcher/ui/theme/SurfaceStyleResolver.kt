@@ -41,6 +41,15 @@ class ResolvedStyles(
 }
 
 // The drawer's opacity as drawn: its style's, or its page's.
+// Nebula: a surface that follows another, as that one is drawn until it has
+// its own style.
+private inline fun ownOr(
+    config: StyleConfig,
+    id: SurfaceId,
+    followed: ResolvedSurface,
+    own: (SurfaceId) -> ResolvedSurface
+): ResolvedSurface = if (config.isOwn(id)) own(id) else followed
+
 private fun drawerAlpha(styles: Map<SurfaceId, SurfaceStyle>, prefs: LauncherPrefs): Float =
     styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
 
@@ -55,6 +64,7 @@ object Styles {
 
     fun onWallpaperChanged() {
         wallpaperGeneration++
+        WallpaperGradient.clear()
     }
 
     private data class Key(
@@ -65,8 +75,6 @@ object Styles {
         // Nebula: Settings colors (SettingsColors).
         val settingsColors: String,
         val accent: String,
-        val drawerBgColor: String,
-        val folderBgColor: String,
         val drawerAlpha: Float,
         val dockAlpha: Float,
         val themedIcons: Boolean,
@@ -83,7 +91,7 @@ object Styles {
                 Key(
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
                     prefs.settingsColors.name,
-                    AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
+                    AccentTheme.accentKey(prefs), prefs.drawerBgOpacity,
                     prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context)
                 )
@@ -95,7 +103,8 @@ object Styles {
     private var cachedPaletteKey: Key? = null
     private var cachedPalette: TonalPalette? = null
 
-    const val DOCK_BASE_RGB = 0x1A2230
+    // Nebula: the dark palette's card (settingsBaseCard), not upstream's navy.
+    const val DOCK_BASE_RGB = 0x1C1D22
     private const val DOCK_BASE = (0xFF shl 24) or DOCK_BASE_RGB
     private const val DRAWER_FIELD_ALPHA = 0x24
     // Below this opacity (above 70% transparency) the drawer's labels and
@@ -133,6 +142,7 @@ object Styles {
     }
 
     private const val MAX_ALPHA = 255f
+    private const val OPAQUE_BLACK = 0xFF000000.toInt()
 
     @Synchronized
     fun resolve(context: Context, prefs: LauncherPrefs): ResolvedStyles {
@@ -143,8 +153,10 @@ object Styles {
         val palette = paletteFor(context, prefs, key)
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val styles = withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night)
+        // Nebula: through SurfaceGradients, which notes the surfaces whose
+        // colour is a wallpaper gradient, in the mode showing, for their drawables.
+        val config = SurfaceGradients.follow(context, prefs.styleConfig)
+        val styles = SurfaceGradients.noted(withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night))
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -191,26 +203,24 @@ object Styles {
         }
 
         val drawerLegacy = LabelStyler.parseColor(
-            prefs.drawerBgColor, context.getColor(R.color.drawerBackground)
+            config.baseColors[SurfaceId.DRAWER].orEmpty(), context.getColor(R.color.drawerBackground)
         )
         // The FOLDER surface colors the folder *window*, so its default is the
         // opaque theme surface; the translucent preview-plate default lives in
         // the plate drawable itself (folderMatchWindowColor pulls this color in
         // explicitly).
-        val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, themeSurface)
+        val folderLegacy = LabelStyler.parseColor(config.baseColors[SurfaceId.FOLDER].orEmpty(), themeSurface)
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
         val drawer = resolved(SurfaceId.DRAWER, drawerLegacy, themeText, prefs.drawerBgOpacity, textFor = readable)
 
-        // Nebula: the drawer's, but for what its own style sets.
-        val index = if (config.isOwn(SurfaceId.INDEX)) {
-            resolved(
-                SurfaceId.INDEX, drawer.surface, drawer.text, drawerAlpha(styles, prefs), drawer.accent,
-                plateText(styles.getValue(SurfaceId.INDEX), onWallpaper)
-            )
-        } else {
-            drawer
+        // Nebula: the drawer's, but for what their own style sets (Search by
+        // index, the drawer dock).
+        val drawerAlpha = drawerAlpha(styles, prefs)
+        val index = ownOr(config, SurfaceId.INDEX, drawer) {
+            val text = plateText(styles.getValue(it), onWallpaper)
+            resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent, text)
         }
 
         // Unstyled, the drawer's field is a tint of the text around it.
@@ -235,11 +245,13 @@ object Styles {
                 SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
                 // As the dock, until a style says otherwise.
                 SurfaceId.LIST_PANEL to resolved(
-                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity,
-                    textFor = readable
+                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity, textFor = readable
                 ),
                 SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
                 SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
+                SurfaceId.DRAWER_DOCK to ownOr(config, SurfaceId.DRAWER_DOCK, drawer) {
+                    resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
+                },
                 SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
                 SurfaceId.POPUP to popup,
                 SurfaceId.CARDS to cards,
@@ -307,7 +319,9 @@ object Styles {
         return if (isSeeThrough(alpha)) themeText else Contrast.readableOn(base, DARK_TEXT, onWallpaper)
     }
 
+    // The wallpaper gradient stands as its first end where one colour is wanted.
     private fun colorFor(spec: ColorSpec, palette: TonalPalette): Int? = when {
+        spec.gradient -> spec.gradientPick()?.let { WallpaperGradient.known(it, OPAQUE_BLACK)?.first() }
         spec.fixed != null -> runCatching { android.graphics.Color.parseColor(spec.fixed) }.getOrNull()
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
         else -> null
@@ -315,7 +329,7 @@ object Styles {
 
     private fun paletteFor(context: Context, prefs: LauncherPrefs, key: Key): TonalPalette {
         val paletteKey = key.copy(
-            config = "", drawerBgColor = "", folderBgColor = "", drawerAlpha = 0f, dockAlpha = 0f,
+            config = "", drawerAlpha = 0f, dockAlpha = 0f,
             themedIcons = false, bars = ""
         )
         cachedPalette?.let { if (paletteKey == cachedPaletteKey) return it }

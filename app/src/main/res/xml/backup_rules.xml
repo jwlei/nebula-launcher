@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <include domain="file" path="datastore/supernova_store.preferences_pb" />
+    <!-- Nebula: each widget's own look and Clock style, kept by widget id:
+         Android restores the widgets under new ids and says which, and the
+         two follow (widget/KeptLooks.moved). -->
+    <include domain="sharedpref" path="nebula_blur_panels.xml" />
+    <include domain="sharedpref" path="nebula_clock_styles.xml" />
 </full-backup-content>

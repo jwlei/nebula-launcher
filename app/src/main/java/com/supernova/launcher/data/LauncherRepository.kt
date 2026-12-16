@@ -532,7 +532,9 @@ class LauncherRepository(private val context: Context) {
         // displacement, and dropped wholesale if the layout moved on.
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
         // The provider's profile, so a restore finds a work widget again.
-        userSerial: Long = 0L
+        userSerial: Long = 0L,
+        // Nebula: placed as a Widget stack, with this first widget in it.
+        stackStyle: StackStyle? = null
     ) {
         val widget = LauncherItem(
             id = id(),
@@ -546,7 +548,8 @@ class LauncherRepository(private val context: Context) {
             appWidgetId = appWidgetId,
             widgetProvider = provider,
             label = label,
-            userSerial = userSerial
+            userSerial = userSerial,
+            stackStyle = stackStyle
         )
         mutateFitted(cols, rows) { original ->
             val current = applyDisplacement(original, displace, null, cols, rows) ?: original
@@ -563,14 +566,14 @@ class LauncherRepository(private val context: Context) {
     // moves along with the span when resizing from the top or left edge.
     // False when the resize was refused (nothing saved), so the caller can
     // put the widget and its frame back.
-    // rect is in cells, on half cells with the subgrid on.
+    // rect is in cells, on the widget's steps (WidgetUnits).
     suspend fun resizeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean {
         var saved = false
         mutateFitted(cols, rows) { current ->
             val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
                 ?: return@mutateFitted current
-            val width = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
-            val height = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
+            val width = (rect.right - rect.left).coerceIn(WidgetUnits.MIN_SPAN, cols.toFloat())
+            val height = (rect.bottom - rect.top).coerceIn(WidgetUnits.MIN_SPAN, rows.toFloat())
             val left = rect.left.coerceIn(0f, cols - width)
             val top = rect.top.coerceIn(0f, rows - height)
             val area = WorkspaceGeometry.CellRect(left, top, left + width, top + height)
@@ -598,15 +601,26 @@ class LauncherRepository(private val context: Context) {
         return saved
     }
 
-    suspend fun setWidgetPadding(itemId: String, paddingDp: Int?) {
+    suspend fun setWidgetPadding(itemId: String, paddingDp: Int?) =
+        editWidget(itemId) { it.copy(widgetPadding = paddingDp?.coerceIn(0, MAX_WIDGET_PADDING_DP)) }
+
+    // Nebula: the widget's content zoom (WidgetScale); null is 100 %.
+    suspend fun setWidgetScale(itemId: String, percent: Int?) =
+        editWidget(itemId) { it.copy(widgetScale = WidgetScale.stored(percent)) }
+
+    // Nebula: a widget's own precision, null to follow Widget precision.
+    suspend fun setWidgetPrecision(itemId: String, level: Int?) =
+        editWidget(itemId) { it.copy(widgetPrecision = level?.takeIf { l -> l in WidgetUnits.LEVELS && l > 1 }) }
+
+    // Nebula: a stack's look and layout.
+    suspend fun setStackStyle(itemId: String, style: StackStyle) =
+        editWidget(itemId) { it.copy(stackStyle = style.bounded()) }
+
+    private suspend fun editWidget(itemId: String, edit: (LauncherItem) -> LauncherItem) {
         mutate { current ->
             current.copy(
                 items = current.items.map {
-                    if (it.id == itemId && it.itemType == ItemType.WIDGET) {
-                        it.copy(widgetPadding = paddingDp?.coerceIn(0, MAX_WIDGET_PADDING_DP))
-                    } else {
-                        it
-                    }
+                    if (it.id == itemId && it.itemType == ItemType.WIDGET) edit(it) else it
                 }
             )
         }
@@ -644,16 +658,33 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    suspend fun setSwipeAction(itemId: String, component: String?, label: String?, down: Boolean = false) {
+    // Nebula: how one placed folder opens (FolderLook); null follows the settings.
+    suspend fun setFolderLook(folderId: String, look: FolderLook?) {
         mutate { current ->
             current.copy(
                 items = current.items.map {
-                    when {
-                        it.id != itemId -> it
-                        down -> it.copy(swipeActionDown = component, swipeLabelDown = label)
-                        else -> it.copy(swipeAction = component, swipeLabel = label)
-                    }
+                    if (it.id == folderId && it.itemType == ItemType.FOLDER) it.copy(folderLook = look) else it
                 }
+            )
+        }
+    }
+
+    // Nebula (F3): every placed folder's own look at once, by folder id:
+    // Reset all to Folder settings writes none, its Undo what each had.
+    suspend fun setFolderLooks(looks: Map<String, FolderLook>) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map {
+                    if (it.itemType == ItemType.FOLDER) it.copy(folderLook = looks[it.id]) else it
+                }
+            )
+        }
+    }
+
+    suspend fun setSwipeAction(itemId: String, gesture: IconGesture, component: String?, label: String?) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map { if (it.id == itemId) it.withGesture(gesture, component, label) else it }
             )
         }
     }
@@ -1000,7 +1031,8 @@ class LauncherRepository(private val context: Context) {
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = LauncherPreferences.decode(values)
+            prefs = LauncherPreferences.decode(values),
+            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model))
         )
         return json.encodeToString(payload)
     }
@@ -1092,7 +1124,15 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        return restore(withRetiredFolderSort(raw, current), isInstalled, widgetBound, snapshotFirst, preview)
+        val carried = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        return restore(carried, isInstalled, widgetBound, snapshotFirst, preview)
+    }
+
+    // Nebula: what a backup held in settings since retired, in the ones
+    // that replaced them (RetiredPrefs).
+    private fun withRetiredPrefs(raw: String, payload: BackupPayload): BackupPayload {
+        val prefs = runCatching { json.parseToJsonElement(raw).jsonObject["prefs"]?.jsonObject }.getOrNull()
+        return payload.copy(prefs = RetiredPrefs.carried(payload.prefs, RetiredPrefs.fromBackup(prefs)))
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it
@@ -1119,12 +1159,12 @@ class LauncherRepository(private val context: Context) {
         val pick = picked.pick
         val current = modelFlow.first()
         val names = if (pick.names) {
-            com.supernova.launcher.data.imports.AppNames.keyed(layout.names, phone)
+            com.supernova.launcher.data.imports.ImportedAppNames.keyed(layout.names, phone)
         } else {
             emptyMap()
         }
         val named = current.copy(
-            appOverrides = com.supernova.launcher.data.imports.AppNames.applied(current.appOverrides, names)
+            appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
         val brought = ImportResult(
             0, 0, 0,
@@ -1194,7 +1234,13 @@ class LauncherRepository(private val context: Context) {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
 
-        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
+        if (!preview) {
+            applyRestore(validated, restoredPrefs, snapshotFirst)
+            // Nebula: the widgets' looks and Clock styles the backup kept.
+            com.supernova.launcher.widget.KeptLooks.restored(
+                context, LauncherModes.itemsOf(validated), payload.widgetLooks
+            )
+        }
 
         return ImportResult(
             restored = validated.items.size,
@@ -1497,7 +1543,7 @@ class LauncherRepository(private val context: Context) {
             val updated = current.copy(
                 items = current.items.map { item ->
                     val m = byId[item.id] ?: return@map item
-                    if (item.itemType == ItemType.WIDGET && item.halfCells) {
+                    if (WidgetUnits.fine(item)) {
                         return@map WorkspaceGeometry.widgetOn(
                             item, WorkspaceGeometry.displaced(WorkspaceGeometry.itemRect(item, cols, rows), m)
                         )
@@ -1793,8 +1839,6 @@ class LauncherRepository(private val context: Context) {
 
         private const val AUTO_BACKUP_KEEP = 5
         private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
-        // The narrowest a widget resizes to: half a cell, on the subgrid.
-        private const val MIN_WIDGET_SPAN = 0.5f
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

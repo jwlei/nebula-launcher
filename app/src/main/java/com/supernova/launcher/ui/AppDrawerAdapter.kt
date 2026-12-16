@@ -251,8 +251,11 @@ class AppDrawerAdapter(
     fun setDisplay(
         iconScale: Float,
         showLabels: Boolean,
-        prefs: com.supernova.launcher.data.LauncherPrefs? = null
+        stored: com.supernova.launcher.data.LauncherPrefs? = null
     ): Boolean {
+        // Nebula (D1): the drawer's filter searches the web by the drawer
+        // bar's own switch.
+        val prefs = stored?.let { WebSearch.session(it, SearchOrigin.DRAWER_BAR) }
         val labelStyleChanged = prefs != null && (
             labelPrefs?.labelSize != prefs.labelSize ||
                 labelPrefs?.labelColor != prefs.labelColor ||
@@ -266,7 +269,6 @@ class AppDrawerAdapter(
                 // The drawer surface's text color, picked or with no label
                 // color set, is the labels'.
                 labelPrefs?.styleConfig != prefs.styleConfig ||
-                labelPrefs?.drawerBgColor != prefs.drawerBgColor ||
                 labelPrefs?.paletteSource != prefs.paletteSource ||
                 labelPrefs?.paletteSeed != prefs.paletteSeed
             )
@@ -277,7 +279,6 @@ class AppDrawerAdapter(
         val badgeStyleChanged = prefs != null && (
             labelPrefs?.badges != prefs.badges ||
                 labelPrefs?.badgeStyle != prefs.badgeStyle ||
-                labelPrefs?.badgeCounts != prefs.badgeCounts ||
                 labelPrefs?.badgeApps != prefs.badgeApps ||
                 labelPrefs?.badgeColor != prefs.badgeColor ||
                 labelPrefs?.badgePosition != prefs.badgePosition ||
@@ -299,6 +300,31 @@ class AppDrawerAdapter(
         if (displayItems.isNotEmpty()) notifyDataSetChanged()
         return true
     }
+
+    // Nebula: the tab's own order (DrawerExtras.orders), as row keys, or
+    // null to keep the sort's. Rows it doesn't name follow it, in the
+    // sort's order: an app installed since goes at the end. Set before submit.
+    var customOrder: List<String>? = null
+
+    // The keys of the rows as shown: what a drag's new order is written as.
+    fun shownKeys(): List<String> = displayItems.filter { it is Entry || it is FolderEntry }.map(::keyOf)
+
+    // A row moved while a drag carries it: from and to are adapter positions.
+    fun moveShown(from: Int, to: Int) {
+        if (from == to || from !in displayItems.indices || to !in displayItems.indices) return
+        displayItems.add(to, displayItems.removeAt(from))
+        notifyItemMoved(from, to)
+    }
+
+    // The row at an adapter position: its key, and whether it is a folder.
+    fun itemKeyAt(position: Int): String? = displayItems.getOrNull(position)
+        ?.takeIf { it is Entry || it is FolderEntry }?.let(::keyOf)
+
+    fun isFolderAt(position: Int): Boolean = displayItems.getOrNull(position) is FolderEntry
+
+    fun folderAt(position: Int): DrawerGroup? = (displayItems.getOrNull(position) as? FolderEntry)?.group
+
+    fun appAt(position: Int): LaunchableApp? = (displayItems.getOrNull(position) as? Entry)?.app
 
     fun submit(
         apps: List<LaunchableApp>,
@@ -334,29 +360,36 @@ class AppDrawerAdapter(
         applyFilter()
     }
 
+    // The apps and folders with no search: folders first, after the apps,
+    // or among them by name.
+    private fun unfiltered(): List<Any> = when {
+        folderEntries.isEmpty() -> allEntries
+        foldersFirst -> folderEntries + allEntries
+        // Not first, and no name order to put them in: after the apps.
+        order == Order.UNSORTED -> allEntries + folderEntries
+        else -> mergeByLabel(allEntries, folderEntries, order == Order.Z_A, ::labelOf)
+    }
+
+    // Nebula: the order a drag left (DrawerReorderDrag), over the sort's;
+    // anything new since goes after, in the sort's order.
+    private fun arrangeCustom() {
+        val order = customOrder?.takeIf { it.isNotEmpty() } ?: return
+        val rank = order.withIndex().associate { (index, key) -> key to index }
+        val arranged = displayItems.sortedBy { rank[keyOf(it)] ?: Int.MAX_VALUE }
+        displayItems.clear()
+        displayItems.addAll(arranged)
+    }
+
     private fun applyFilter(replace: Boolean = false) {
         val oldItems = displayItems.toList()
         displayItems.clear()
         if (query.isBlank()) {
-            when {
-                folderEntries.isEmpty() -> displayItems.addAll(allEntries)
-                foldersFirst -> {
-                    displayItems.addAll(folderEntries)
-                    displayItems.addAll(allEntries)
-                }
-                // Not first, and no name order to put them in: after the apps.
-                order == Order.UNSORTED -> {
-                    displayItems.addAll(allEntries)
-                    displayItems.addAll(folderEntries)
-                }
-                else -> displayItems.addAll(
-                    mergeByLabel(allEntries, folderEntries, order == Order.Z_A, ::labelOf)
-                )
-            }
+            displayItems.addAll(unfiltered())
         } else {
             // Search shows apps only; folder contents are reachable by name.
             displayItems.addAll(com.supernova.launcher.search.AppMatcher.filter(allEntries, query) { it.lowerLabel })
         }
+        if (query.isBlank()) arrangeCustom()
         if (query.isBlank() && headerView != null && displayItems.isNotEmpty()) {
             displayItems.add(0, HeaderItem)
         }

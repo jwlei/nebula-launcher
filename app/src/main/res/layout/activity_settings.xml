@@ -70,7 +70,7 @@
                 android:layout_marginBottom="@dimen/space_sm"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/settingsTextSecondary"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />
@@ -95,20 +95,6 @@
             android:textColor="@color/settingsText"
             android:textSize="@dimen/text_body"
             android:visibility="gone" />
-
-        <!-- Nebula: the page's preview, folded away by a scroll
-             (PreviewTuck), back out and kept there. Invisible while
-             it shows, so the title keeps its size. -->
-        <ImageButton
-            android:id="@+id/previewShow"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/preview_show"
-            android:src="@drawable/ic_preview_show"
-            android:tooltipText="@string/preview_show"
-            android:visibility="gone"
-            app:tint="@color/settingsText" />
 
         <ImageButton
             android:id="@+id/settingsSearchButton"
@@ -140,7 +126,7 @@
 
         <!-- The app bar. On the root and Style lists a large title scrolls
              away with the list and the search pill stays pinned at the top;
-             a section's preview scrolls away too, unless pinned (PreviewTuck). A child
+             a section's preview stays, folding to a strip (PreviewFold). A child
              only scrolls if every visible child above it does, so the title
              comes first. -->
         <com.google.android.material.appbar.AppBarLayout
@@ -195,8 +181,9 @@
                     android:minHeight="@dimen/settings_preview_min_height"
                     android:paddingVertical="@dimen/space_sm" />
 
-                <!-- Nebula: keeps the preview out while the list scrolls
-                     (PreviewTuck.pinned), remembered per page. -->
+                <!-- Nebula: holds the preview open while the list scrolls,
+                     with Collapse previews on scroll on (PreviewFold),
+                     remembered per page. -->
                 <ImageButton
                     android:id="@+id/previewPin"
                     android:layout_width="36dp"
@@ -208,6 +195,21 @@
                     android:padding="8dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_pin"
+                    app:tint="@android:color/white" />
+
+                <!-- Nebula: folds the preview to a strip and opens it again
+                     (PreviewFold). -->
+                <ImageButton
+                    android:id="@+id/previewFold"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_gravity="bottom|end"
+                    android:layout_margin="@dimen/space_sm"
+                    android:background="@drawable/bg_preview_pin"
+                    android:contentDescription="@string/preview_fold"
+                    android:padding="6dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_chevron_down"
                     app:tint="@android:color/white" />
             </FrameLayout>
 

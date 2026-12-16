@@ -169,10 +169,10 @@ enum class HomeOrientation {
     LANDSCAPE;
 
     companion object {
-        // "" derives from the legacy homeRotation flag.
-        fun fromPrefs(prefs: LauncherPrefs): HomeOrientation =
-            entries.firstOrNull { it.name.equals(prefs.homeOrientation, ignoreCase = true) }
-                ?: if (prefs.homeRotation) AUTO_ROTATE else DEFAULT
+        fun named(name: String): HomeOrientation? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
+        // "" is DEFAULT; the old rotation flag was carried in (RetiredPrefs).
+        fun fromPrefs(prefs: LauncherPrefs): HomeOrientation = named(prefs.homeOrientation) ?: DEFAULT
     }
 }
 
@@ -186,10 +186,11 @@ enum class WallpaperScrollMode {
     companion object {
         private const val ONE_PAGE_OFFSET = 0.5f
 
-        // "" derives from the legacy wallpaperScroll flag.
-        fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode =
-            entries.firstOrNull { it.name.equals(prefs.wallpaperScrollMode, ignoreCase = true) }
-                ?: if (prefs.wallpaperScroll) ON else OFF
+        fun named(name: String): WallpaperScrollMode? =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
+        // "" is ON; the old flag was carried in (RetiredPrefs).
+        fun fromPrefs(prefs: LauncherPrefs): WallpaperScrollMode = named(prefs.wallpaperScrollMode) ?: ON
 
         // The scroll position offset() takes, from the pager's position. The
         // infinite-scroll wrap (the last position of a copy sliding onto the next

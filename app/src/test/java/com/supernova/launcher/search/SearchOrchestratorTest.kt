@@ -138,6 +138,25 @@ class SearchOrchestratorTest {
         assertEquals(0, contacts.searchCount)
     }
 
+    // D1: a session asks with its origin's switch, read on every search:
+    // the drawer's with web off gets nothing from the web provider.
+    @Test
+    fun aSessionsWebSwitchDecidesTheWebProvider() = runTest {
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        var webOn = false
+        val subject = orchestrator(this, listOf(web), emptyList(), isEnabled = { it != "web" || webOn })
+
+        val deliveries = mutableListOf<List<SearchResult>>()
+        subject.search("cats") { deliveries.add(it) }
+        advanceUntilIdle()
+        webOn = true
+        subject.search("dogs") { deliveries.add(it) }
+        advanceUntilIdle()
+
+        assertEquals(listOf(emptyList<SearchResult>(), listOf<SearchResult>(webResult("dogs"))), deliveries)
+        assertEquals(1, web.searchCount)
+    }
+
     @Test
     fun blankQueryDeliversEmptyAndSkipsProviders() = runTest {
         val web = FakeProvider("web") { listOf(webResult(it)) }

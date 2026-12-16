@@ -136,20 +136,25 @@ class PrefRegistryTest {
         assertEquals(2f, read.iconScale)
 
         val written = mutablePreferencesOf()
-        LauncherPreferences.writeAll(written, LauncherPrefs(gridRows = 1, feedShortcutRows = 9))
+        LauncherPreferences.writeAll(written, LauncherPrefs(gridRows = 1, dockPages = 9))
         assertEquals(2, written[Pref.gridRows.key])
-        assertEquals(3, written[Pref.feedShortcutRows.key])
+        assertEquals(Pref.DOCK_PAGES_MAX, written[Pref.dockPages.key])
     }
 
     // The keys and types version 0.1.8 stored its settings under. A key
     // renamed or retyped here is a setting every upgrading user loses, so
     // this list only ever grows by leaving it alone: new settings need no
-    // entry.
+    // entry. A retired key (RetiredPrefs) may leave Pref: what it held is
+    // carried into its replacement as the store opens (RetiredPrefsTest).
     @Test
     fun `every key an earlier version stored is still read`() {
         val current = Pref.all.associate { it.key.name to it.key }
+        val stored = STORED_BY_0_1_8.trim().split(Regex("\\s+")).map { it.substringBefore(':') }.toSet()
+        RetiredPrefs.keys.forEach { assertTrue("$it is retired but wasn't stored", it in stored) }
+        RetiredPrefs.keys.forEach { assertTrue("$it is retired but still a setting", it !in current) }
         STORED_BY_0_1_8.trim().split(Regex("\\s+")).forEach { entry ->
             val (name, type) = entry.split(':')
+            if (name in RetiredPrefs.keys) return@forEach
             val expected: Preferences.Key<*> = when (type) {
                 "B" -> booleanPreferencesKey(name)
                 "S" -> stringPreferencesKey(name)

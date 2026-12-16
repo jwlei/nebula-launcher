@@ -53,7 +53,9 @@ class SheetPreview private constructor(
             SurfaceId.INDEX_TILE to PreviewKind.INDEX,
             SurfaceId.LETTERS to PreviewKind.LIST,
             SurfaceId.LIST_PANEL to PreviewKind.LIST,
-            SurfaceId.LIST_APPS to PreviewKind.LIST
+            SurfaceId.LIST_APPS to PreviewKind.LIST,
+            // On the drawer it is in.
+            SurfaceId.DRAWER_DOCK to PreviewKind.DRAWER
         )
 
         // The preview put where stage is, which it hides; null for a

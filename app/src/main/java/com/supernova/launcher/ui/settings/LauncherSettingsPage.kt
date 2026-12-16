@@ -1,0 +1,142 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import com.supernova.launcher.AppLanguage
+import com.supernova.launcher.HomeRole
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.MaterialSurfaces
+import com.supernova.launcher.ui.theme.SurfaceId
+
+// Nebula: what belongs to the launcher as a whole rather than to one of its
+// surfaces: how Settings looks, every animation, the language, the default
+// launcher and a restart. In the main list's Nebula card.
+object LauncherSettingsPage {
+
+    // Rows elsewhere that do nothing while the launcher's animations are off
+    // say so and lead here.
+    val animationsOff: (LauncherPrefs) -> Int? = {
+        R.string.needs_animations_launcher.takeIf { _ -> it.disableAnimations }
+    }
+
+    // The phone's own animations are off (#555): the launcher's are too,
+    // whatever its switch says, and a row that only times or styles them
+    // says why it does nothing. Read at each bind; the page binds again
+    // on every return to it. With the launcher's switch on as well, the
+    // row waits on that switch instead.
+    val phoneAnimationsOff: (LauncherPrefs) -> Int? = {
+        R.string.needs_phone_animations.takeIf { _ ->
+            !it.disableAnimations && !android.animation.ValueAnimator.areAnimatorsEnabled()
+        }
+    }
+
+    private val noAnimations: (LauncherPrefs) -> Boolean = { it.disableAnimations }
+
+    fun section(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
+        SettingsSection(
+            R.string.launcher_settings,
+            listOf(SettingItem.Preview(PreviewKind.SETTINGS)) + look(context, viewModel, actions) +
+                animations(context, viewModel, actions) + app(context, actions)
+        )
+
+    private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
+        listOf(
+            // Settings' own look, which was a page of its own under Theme.
+            SettingItem.Header(R.string.settings_look),
+            SettingsColorsRow.row(context, viewModel, actions.pickChoice),
+            SettingItem.StyleTarget(
+                R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
+            ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings),
+            // Kept with Settings' own state, not the launcher's (PreviewFold).
+            SettingItem.Toggle(
+                R.string.preview_auto_collapse,
+                get = { PreviewFold.autoCollapse(context) },
+                set = { PreviewFold.setAutoCollapse(context, it) },
+                subtitle = R.string.preview_auto_collapse_summary
+            )
+        )
+
+    private fun animations(
+        context: Context,
+        viewModel: LauncherViewModel,
+        actions: SettingsCatalogue.Actions
+    ): List<SettingItem> {
+        val rows = SettingsCatalogue.Rows(context, viewModel, actions)
+        val motionRows = MotionChoiceSheet.Rows(context, viewModel, actions.pickChoice)
+        return listOf(
+            // The switch first, with what it turns off right under it.
+            // With the phone's animations off, the scroll effects still
+            // play under the finger (Animations.pageEffects); the rest
+            // do nothing, and say so. Settings' own follow these.
+            SettingItem.Header(R.string.group_animations),
+            SettingItem.Toggle(
+                R.string.disable_animations,
+                get = { it.disableAnimations },
+                set = { viewModel.set(Pref.disableAnimations, it) }
+            ),
+            rows.choice(
+                R.string.animation_speed, com.supernova.launcher.ui.AnimationSpeed.entries,
+                { it.animationSpeed }, { EnumLabels.of(it) }
+            ) { viewModel.set(Pref.animationSpeed, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                .blockedWhen(phoneAnimationsOff),
+            motionRows.choice(
+                R.string.launch_animation, ChoicePreview.Launch,
+                { it.launchAnimation }, { EnumLabels.of(it) }
+            ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                .blockedWhen(phoneAnimationsOff),
+            motionRows.choice(
+                R.string.home_page_transition, ChoicePreview.PageEffect,
+                { it.scrollEffect }, { EnumLabels.of(it) }
+            ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
+            motionRows.choice(
+                R.string.drawer_transition, ChoicePreview.Drawer,
+                { it.drawerTransition }, { EnumLabels.of(it) }
+            ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                .blockedWhen(phoneAnimationsOff),
+            motionRows.choice(
+                R.string.drawer_page_transition, ChoicePreview.PageEffect,
+                { it.drawerPageEffect }, { EnumLabels.of(it) }
+            ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                .hiddenWhen {
+                    SettingItem.HiddenBy(
+                        R.string.drawer_style, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_drawer
+                    ).takeIf { _ -> it.drawerStyle != DrawerStyle.PAGED_GRID }
+                }
+        )
+    }
+
+    // The app as a whole, in a card of its own.
+    private fun app(context: Context, actions: SettingsCatalogue.Actions) =
+        listOf(
+            SettingItem.Row(
+                R.string.app_language,
+                subtitle = {
+                    AppLanguage.current()?.let(AppLanguage::nameOf)
+                        ?: context.getString(R.string.app_language_system)
+                },
+                onClick = actions.pickLanguage,
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_language)
+            ).searchableBy(R.string.app_language_keywords).leadingCard(),
+            SettingItem.Row(
+                R.string.default_launcher,
+                subtitle = { HomeRole.defaultHomeLabel(context) },
+                onClick = actions.openDefaultLauncher,
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_default)
+            ),
+            SettingItem.Row(
+                R.string.restart_link,
+                subtitle = { context.getString(R.string.restart_supernova_subtitle) },
+                onClick = actions.restartLauncher,
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_restart, end = 0)
+            ),
+            SettingItem.Row(
+                R.string.permission_asks_reset,
+                subtitle = { context.getString(R.string.permission_asks_reset_summary) },
+                onClick = actions.resetPermissionAsks,
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_permissions, end = 0)
+            )
+        )
+}

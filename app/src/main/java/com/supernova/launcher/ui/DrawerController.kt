@@ -1,5 +1,9 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.spanOf
+import com.supernova.launcher.data.Pref as Prefs
+import com.supernova.launcher.data.cells
+import com.supernova.launcher.data.withPlaced
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -464,7 +468,20 @@ class DrawerController(
         }
         val peek = showTabPeek(next)
         peek.translationX = delta * container.width.toFloat()
+        cutPeekAtDock(peek, next)
+        followDock(offset, next)
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
+    }
+
+    // The neighbour's list stops at a dock it slides in with, as the list
+    // does (clipListAtDock); the dock may have only now measured, so each
+    // frame. A tab with no dock of its own runs to the foot.
+    private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
+        val cut = if (docked) dockRow.reach else 0
+        peek.bottomCut = cut
+        peek.fadeBottom = context.dp(LIST_FADE_DP) + if (cut > 0) 0 else listInsetPx
     }
 
     private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
@@ -484,6 +501,7 @@ class DrawerController(
         peek.visibility = View.GONE
         peekIndex = -1
         binding.drawerSheet.clipChildren = true
+        dockRow.settle()
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
         if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, false)
@@ -621,6 +639,7 @@ class DrawerController(
         }
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
+        adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
         peek.scrollToPosition(0)
     }
@@ -690,6 +709,7 @@ class DrawerController(
         list.setLayerType(View.LAYER_TYPE_HARDWARE, null)
         list.translationX = direction * list.width * TAB_SLIDE_FRACTION
         list.alpha = 0f
+        slideInDock(direction, Animations.duration(prefs, TAB_SLIDE_MS))
         list.animate().setDuration(Animations.duration(prefs, TAB_SLIDE_MS))
             .setInterpolator(Motion.OUT)
             .translationX(0f).alpha(1f)
@@ -716,7 +736,7 @@ class DrawerController(
         }
     }
 
-    // drawerPullToSearch pref: dragging on past the end of the list opens the
+    // drawerPullSearch pref: dragging on past the end of the list opens the
     // global search overlay. Observe-only like the tab swipe: the anchor is
     // taken the moment the list stops being able to scroll further, so only
     // the genuine overscroll distance counts.
@@ -956,6 +976,21 @@ class DrawerController(
 
     private var appliedListOnTop = false
 
+    // The list draws nothing under a dock over its foot (DrawerDockRow
+    // .cover): its rows fade out into the row above it. It keeps its
+    // height, so a tab with no dock and one with a dock line up; only the
+    // cut moves. Its bottom fade then has no navigation bar to take in.
+    // The navigation bar's room at the list's foot, as last laid out.
+    private var listInsetPx = 0
+
+    private fun clipListAtDock(listInset: Int) {
+        listInsetPx = listInset
+        val list = binding.drawerRecycler
+        val cover = dockRow.cover
+        list.bottomCut = cover
+        list.fadeBottom = context.dp(LIST_FADE_DP) + if (cover > 0) 0 else listInset
+    }
+
     private fun applyInsetPadding() {
         val rowBelowList = searchAtBottom && !searchRowLifted
         val keyboardInset = if (rowBelowList) keyboardHeight else 0
@@ -996,17 +1031,14 @@ class DrawerController(
         binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
-        binding.drawerRecycler.setPadding(
-            sidePad + roomLeft,
-            topPad + listTopInset,
-            sidePad + roomRight,
-            context.dp(18) + listInset + bottomPad
-        )
+        // A dock over the list's foot adds its room there (DrawerDockRow.space).
+        val listEnd = context.dp(18) + listInset + bottomPad + dockRow.space
+        binding.drawerRecycler.setPadding(sidePad + roomLeft, topPad + listTopInset, sidePad + roomRight, listEnd)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
         // sides pad each page instead (PageHolder), so a page effect still
         // runs edge to edge.
-        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, context.dp(18) + listInset + bottomPad)
+        binding.drawerPager.setPadding(0, topPad + listTopInset, 0, listEnd)
         // Rows fade out towards both ends of the list. The bottom fade takes
         // in the navigation bar the list scrolls under, so a row is all but
         // gone by the time it is behind the buttons.
@@ -1014,6 +1046,7 @@ class DrawerController(
             list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
+        clipListAtDock(listInset)
         for (scroller in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
             scroller.setPadding(
                 0,
@@ -1031,6 +1064,14 @@ class DrawerController(
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
         binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
+        placeDockInset()
+    }
+
+    // Nebula: the drawer dock at the foot, clear of the navigation bar.
+    private fun placeDockInset() {
+        val sheet = binding.drawerSheet
+        val dockAtBottom = sheet.indexOfChild(dockRow.view) == sheet.childCount - 1
+        dockRow.footInset = if (dockAtBottom) barInsets.bottom else 0
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -1104,6 +1145,20 @@ class DrawerController(
     // Unlocked from the section: the list goes down to the space's apps
     // once they arrive.
     private var revealPrivateSection = false
+
+    // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
+    // brings that up to date brings the dock too.
+    private val dockRow = DrawerDockRow(context).apply {
+        // The list pads its end for a dock over it, and stops when none: at
+        // once, in the frame the dock comes or goes, unless a layout pass is
+        // running, which padding can't change.
+        onSpaceChanged = { if (view.isInLayout) view.post { applyInsetPadding() } else applyInsetPadding() }
+        // Its empty part held: a shortcut or a widget to add.
+        view.setOnLongClickListener { panel ->
+            dockItems?.addMenu(panel)
+            dockItems != null
+        }
+    }
 
     init {
         binding.drawerSearchField.background = searchPill
@@ -2155,7 +2210,7 @@ class DrawerController(
     fun onState(state: LauncherUiState) {
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
-        pullToSearch = state.prefs.drawerPullToSearch
+        pullToSearch = state.prefs.drawerPullSearch != com.supernova.launcher.ui.DrawerPullSearch.OFF
         pullOpensIndex = state.prefs.drawerPullSearch == com.supernova.launcher.ui.DrawerPullSearch.INDEX
         val drawerScale = drawnIconScale(state.prefs)
         lastDisplay = Triple(drawerScale, state.prefs.drawerLabels, state.prefs)
@@ -2422,6 +2477,7 @@ class DrawerController(
             if (section) privateSection.root else null,
             if (section) viewModel.privateApps() else emptyList()
         )
+        adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         revealPrivateSectionIfDue()
         // The first apps make a tile measurable.
@@ -2449,7 +2505,7 @@ class DrawerController(
             null -> viewModel.drawerFoldersFor(null)
             is DrawerGroup -> viewModel.drawerFoldersFor(storedTab(tab))
             else -> emptyList()
-        }
+        }.filterNot { docked(tab, it) }
         val folders = shownFolders.mapNotNull { group ->
             val members = viewModel.drawerFolderApps(group)
             // Shown while it has an app, or a folder inside it that has one.
@@ -2490,9 +2546,164 @@ class DrawerController(
         return TabContent(apps, folders, emptyState)
     }
 
+    // Nebula: a tab's own order, under the Custom sort. A drag's new one
+    // holds until both its writes are in, so the list never shows the old.
+    private fun customOrder(tab: Any?, prefs: LauncherPrefs): List<String>? {
+        val stored = com.supernova.launcher.data.DrawerExtras.of(prefs).orderOf(dockKey(tab))
+        val custom = prefs.drawerSort == DrawerSort.CUSTOM
+        draggedOrder?.let { (key, keys) ->
+            if (custom && stored == keys) draggedOrder = null
+            if (key == dockKey(tab)) return keys
+        }
+        return stored.takeIf { custom }
+    }
+
+    // The tab's key and the order a drag left it in, until stored.
+    private var draggedOrder: Pair<String?, List<String>>? = null
+
+    // Nebula: an item held in the list rearranges it (DrawerReorderDrag);
+    // null where there is no order to change: a search, Search by index,
+    // or the paged style, whose drag goes home as before.
+    // Held in the drawer dock, it moves along the dock, off it, or into a
+    // tab (DrawerDockDrag).
+    fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
+        val list = binding.drawerRecycler
+        return when {
+            !canReorder() -> null
+            anchor.isDescendantOf(list) ->
+                DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, ::onReorderDrop)
+            anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
+                DrawerDockDrag.Parts(dockRow.cellsRow, binding.root as ViewGroup, dockColumns(), list, ::tabAt),
+                ::onDockDrop
+            )
+            else -> null
+        }
+    }
+
+    // The tab bar's tab under a point on the screen, and where it is; All's
+    // tag is Unit.
+    private fun tabAt(rawX: Float, rawY: Float): Pair<Any, android.graphics.Rect>? {
+        val tabs = binding.drawerTabs.takeIf { it.isShown } ?: return null
+        return (0 until tabs.tabCount).firstNotNullOfOrNull { index ->
+            val tab = tabs.getTabAt(index) ?: return@firstNotNullOfOrNull null
+            val at = IntArray(2).also(tab.view::getLocationOnScreen)
+            val rect = android.graphics.Rect(at[0], at[1], at[0] + tab.view.width, at[1] + tab.view.height)
+            if (rect.contains(rawX.toInt(), rawY.toInt())) (tab.tag ?: Unit) to rect else null
+        }
+    }
+
+    private fun onDockDrop(drop: DrawerDockDrag.Drop) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+        val tab = dockTab
+        val columns = dockColumns()
+        val from = when (drop) {
+            is DrawerDockDrag.Drop.Place -> drop.from
+            is DrawerDockDrag.Drop.Off -> drop.from
+            is DrawerDockDrag.Drop.ToTab -> drop.from
+        }
+        val key = extras.dock.cells(tab, columns).getOrNull(from) ?: return
+        val dock = when (drop) {
+            is DrawerDockDrag.Drop.Place -> extras.dock.withPlaced(tab, key, drop.to, columns)
+            is DrawerDockDrag.Drop.Off -> extras.dock.withRemoved(tab, key)
+            is DrawerDockDrag.Drop.ToTab -> extras.dock.withRemoved(tab, key).also { intoTab(key, drop.tab) }
+        }
+        viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock).encode())
+    }
+
+    // An app dragged off the dock onto a group's tab goes into that group.
+    private fun intoTab(key: String, tab: Any) {
+        val group = tab as? DrawerGroup ?: return
+        val app = com.supernova.launcher.data.DrawerDock.appOf(key)?.let { appKey ->
+            viewModel.appsForPicking().firstOrNull { viewModel.hiddenKey(it) == appKey }
+        } ?: return
+        viewModel.setGroupMembership(group.id, mapOf(com.supernova.launcher.data.GroupPick.App(app) to true))
+    }
+
+    private fun canReorder(): Boolean {
+        val plainList = binding.drawerSearch.text.isNullOrBlank() && !indexShowing
+        val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
+        return isExpanded && plainList && !locked && currentStyle != DrawerStyle.PAGED_GRID
+    }
+
+    private fun View.isDescendantOf(ancestor: View): Boolean {
+        var at: android.view.ViewParent? = parent
+        while (at != null) {
+            if (at === ancestor) return true
+            at = at.parent
+        }
+        return false
+    }
+
+    private fun onReorderDrop(drop: DrawerReorderDrag.Drop) {
+        val prefs = viewModel.state.value.prefs
+        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        val tab = dockKey(selectedTab)
+        when (drop) {
+            is DrawerReorderDrag.Drop.Reordered -> {
+                draggedOrder = tab to drop.keys
+                viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
+                val before = extras.orderOf(tab)
+                if (prefs.drawerSort != DrawerSort.CUSTOM) viewModel.set(Prefs.drawerSort, DrawerSort.CUSTOM)
+                // Said when the drag starts a custom order, not on each
+                // drag within one; the sort may already be Custom from an
+                // order since reset.
+                if (before == null || prefs.drawerSort != DrawerSort.CUSTOM) {
+                    offerUndoCustom(tab, prefs.drawerSort, before)
+                }
+            }
+            is DrawerReorderDrag.Drop.NewFolder -> viewModel.addDrawerFolder(
+                DrawerGroup(
+                    context.getString(R.string.folder),
+                    setOf(viewModel.hiddenKey(drop.onto), viewModel.hiddenKey(drop.held)),
+                    type = com.supernova.launcher.data.DrawerGroupType.FOLDER,
+                    keepInMain = false,
+                    id = DrawerGroup.newId()
+                ),
+                groupShown?.id
+            )
+            is DrawerReorderDrag.Drop.IntoFolder -> viewModel.setGroupMembership(
+                drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)
+            )
+            is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
+        }
+    }
+
+    // The drag made a custom order: said so, with Undo back to the sort
+    // and the order there were before it. Raised over the drawer, which it
+    // drew under at its own elevation, as the Hide app bar is.
+    private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
+        com.google.android.material.snackbar.Snackbar
+            .make(binding.root, R.string.custom_order_set, UNDO_MS)
+            .setAction(R.string.undo) {
+                draggedOrder = null
+                val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
+                viewModel.set(Prefs.drawerSort, sort)
+            }
+            .apply { view.elevation = context.dp(OVER_DRAWER_ELEVATION_DP) }
+            .show()
+    }
+
+    private fun dropOnDock(
+        extras: com.supernova.launcher.data.DrawerExtras,
+        tab: String?,
+        drop: DrawerReorderDrag.Drop.ToDock
+    ) {
+        val dock = extras.dock
+        val key = drop.app
+            ?.let { com.supernova.launcher.data.DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
+            ?: drop.folder?.let { com.supernova.launcher.data.DrawerDock.folderKey(it.id) }
+        when {
+            key == null || dock.holds(tab, key) -> Unit
+            dock.isFull(tab, dockColumns()) -> android.widget.Toast
+                .makeText(context, R.string.drawer_dock_full, android.widget.Toast.LENGTH_SHORT).show()
+            else -> viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock.withAdded(tab, key)).encode())
+        }
+    }
+
     private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =
         when (prefs.drawerSort) {
-            DrawerSort.ALPHA -> AppDrawerAdapter.Order.A_Z
+            DrawerSort.ALPHA, DrawerSort.CUSTOM -> AppDrawerAdapter.Order.A_Z
             DrawerSort.ALPHA_REVERSE -> AppDrawerAdapter.Order.Z_A
             // Already in order, and no letters to scroll by.
             DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
@@ -2507,7 +2718,193 @@ class DrawerController(
     private var lastIconGeneration = -1
     private var lastPaused = PausedApps()
 
+
+    // Its entries' key for the tab showing (DrawerDock.scopeOf).
+    val dockTab: String? get() = dockKey(selectedTab)
+
+    private fun dockKey(tab: Any?): String? = when (tab) {
+        null -> null
+        WorkTab -> DOCK_WORK
+        PrivateTab -> DOCK_PRIVATE
+        is DrawerGroup -> tab.id
+        else -> null
+    }
+
+    // Whether the dock holds a folder for the tab given, so its list leaves it out.
+    private fun docked(tab: Any?, group: DrawerGroup): Boolean {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return dock.enabled && dock.holds(dockKey(tab), com.supernova.launcher.data.DrawerDock.folderKey(group.id))
+    }
+
+    // The drawer's columns, so the dock's menus know when it is full.
+    fun dockColumns(): Int = columnCount(viewModel.state.value.prefs)
+
+    private fun updateDock() {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        val searching = !binding.drawerSearch.text.isNullOrBlank() || indexShowing
+        val keys = dock.entriesFor(dockTab)
+        if (!dock.enabled || searching || keys.isEmpty()) {
+            dockRow.hide()
+            return
+        }
+        placeDock(prefs)
+        val cells = dockCells(prefs, dock)
+        val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
+            "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
+        dockRow.show(prefs, dock, dockEntries(keys, cells.columns), cells, key)
+    }
+
+    // The dock's cells: the drawer's columns, its icon box at the dock's
+    // own size, and labels when both the drawer and the dock have them.
+    private fun dockCells(prefs: LauncherPrefs, dock: com.supernova.launcher.data.DrawerDock): DrawerDockRow.Cells {
+        val columns = columnCount(prefs)
+        val (iconSizePx, labelScale) = frequentRowSizes(prefs, columns)
+        val dockIconPx = (iconSizePx * dock.iconScale / PERCENT).toInt().coerceAtLeast(1)
+        val look = FrequentAppsRowView.CellLook(dockIconPx) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            label.setTextColor(Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text)
+            if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
+            label.visibility = if (prefs.drawerLabels && dock.labels) View.VISIBLE else View.GONE
+        }
+        return DrawerDockRow.Cells(columns, look, sidePaddingPx())
+    }
+
+    // Its cells for the keys given: apps and the drawer's folders, each
+    // acting as it does in the list.
+    private fun dockEntries(keys: List<String>, columns: Int): List<FrequentAppsRowView.Entry> {
+        val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
+        val folders = viewModel.drawerFolderGroups().associateBy { it.id }
+        val catalog = viewModel.appCatalog()
+        return keys.take(columns).map { key ->
+            com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
+                FrequentAppsRowView.Entry(
+                    app.label,
+                    decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app), app),
+                    onLongPress = { view -> onAppLongPress(view, app) }
+                ) { view -> onAppClick(view, app) }
+            } ?: com.supernova.launcher.data.DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
+                val members = viewModel.drawerFolderApps(group)
+                FrequentAppsRowView.Entry(
+                    group.shownLabel,
+                    decorateFolderIcon(buildFolderIcon(group, members, null), members),
+                    onLongPress = { view -> onFolderLongPress(view, group, members) }
+                ) { view -> onFolderClick(view, group, members) }
+            } ?: otherDockEntry(key) ?: emptyDockCell()
+        }
+    }
+
+    // A cell left empty ("x x o x"), or one whose app is gone: it keeps the
+    // ones after it in their columns.
+    private fun emptyDockCell() = FrequentAppsRowView.Entry("", null, content = View(context)) {}
+
+    // Nebula: what else a dock holds, through the activity: an app's
+    // shortcut, a widget one row tall. Null when the activity has none.
+    interface DockItems {
+        fun shortcutIcon(serial: Long, packageName: String, shortcutId: String): android.graphics.drawable.Drawable?
+        fun openShortcut(view: View, serial: Long, packageName: String, shortcutId: String)
+        fun widgetView(appWidgetId: Int): View?
+
+        // Held: its menu (Remove from drawer dock).
+        fun entryMenu(view: View, key: String)
+
+        // The dock's empty part held: add a shortcut or a widget.
+        fun addMenu(view: View)
+    }
+
+    var dockItems: DockItems? = null
+
+    private fun otherDockEntry(key: String): FrequentAppsRowView.Entry? {
+        val items = dockItems ?: return null
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.let { (serial, pkg, id) ->
+            FrequentAppsRowView.Entry(
+                dock.names[key].orEmpty(),
+                items.shortcutIcon(serial, pkg, id),
+                onLongPress = { view -> items.entryMenu(view, key) }
+            ) { view -> items.openShortcut(view, serial, pkg, id) }
+        } ?: widgetEntry(items, dock, key)
+    }
+
+    private fun widgetEntry(
+        items: DockItems,
+        dock: com.supernova.launcher.data.DrawerDock,
+        key: String
+    ): FrequentAppsRowView.Entry? {
+        val content = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(items::widgetView) ?: return null
+        content.setOnLongClickListener { view ->
+            items.entryMenu(view, key)
+            true
+        }
+        return FrequentAppsRowView.Entry(
+            context.getString(R.string.widget), null, content = content, span = dock.spanOf(key)
+        ) {}
+    }
+
+    // A tab swipe carries a dock kept per tab with the list (DrawerDockRow
+    // .follow); one shared by every tab stays where it is.
+    private fun followDock(offset: Float, next: Int?) {
+        val prefs = viewModel.state.value.prefs
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        val slides = dock.enabled && dock.perTab
+        val own = dock.entriesFor(dockTab)
+        if (next == null || offset == 0f || !slides) {
+            dockRow.settle()
+            return
+        }
+        val tab = dockKey(binding.drawerTabs.getTabAt(next)?.tag)
+        val keys = dock.entriesFor(tab)
+        if (keys.isEmpty() && own.isEmpty()) return
+        // From a tab with no dock the panel was hidden, perhaps never placed
+        // in the sheet: put it up empty, so the next tab's row has somewhere
+        // to come in from the first frame rather than once the swipe lands.
+        if (own.isEmpty() && dockRow.view.visibility != View.VISIBLE) {
+            placeDock(prefs)
+            dockRow.show(prefs, dock, emptyList(), dockCells(prefs, dock), EMPTY_DOCK)
+        }
+        val pageWidth = binding.drawerListContainer.width
+        val passing = when {
+            own.isEmpty() -> DrawerDockRow.Passing.FROM_EMPTY
+            keys.isEmpty() -> DrawerDockRow.Passing.TO_EMPTY
+            else -> DrawerDockRow.Passing.DOCK_TO_DOCK
+        }
+        dockRow.follow(offset, pageWidth, passing, "$tab|${keys.joinToString()}") {
+            dockEntries(keys, columnCount(prefs))
+        }
+    }
+
+    // A tab picked: a dock kept per tab slides its row in with the list.
+    private fun slideInDock(direction: Int, durationMs: Long) {
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        if (dock.enabled && dock.perTab) dockRow.slideIn(direction, TAB_SLIDE_FRACTION, durationMs)
+    }
+
+    // Right over the tab bar while that is at the bottom, else at the foot
+    // of the sheet, over a search bar there.
+    private fun placeDock(prefs: LauncherPrefs) {
+        val sheet = binding.drawerSheet
+        val view = dockRow.view
+        val tabs = binding.drawerTabsRow
+        val search = binding.drawerSearchRow
+        val tabsBelow = DrawerSearchRow.tabsAtBottom(prefs) &&
+            sheet.indexOfChild(tabs) > sheet.indexOfChild(binding.drawerListContainer)
+        val searchBelow = sheet.indexOfChild(search) > sheet.indexOfChild(binding.drawerListContainer)
+        val anchor = when {
+            tabsBelow -> tabs
+            searchBelow -> search
+            else -> null
+        }
+        val at = sheet.indexOfChild(view)
+        val wanted = anchor?.let { sheet.indexOfChild(it) - (if (at in 0 until sheet.indexOfChild(it)) 1 else 0) }
+            ?: (sheet.childCount - if (at >= 0) 1 else 0)
+        if (at == wanted) return
+        if (at >= 0) sheet.removeView(view)
+        sheet.addView(view, anchor?.let { sheet.indexOfChild(it) } ?: sheet.childCount)
+        sheet.post { applyInsetPadding() }
+    }
+
     private fun updateFrequentRow() {
+        updateDock()
         val prefs = viewModel.state.value.prefs
         val searching = !binding.drawerSearch.text.isNullOrBlank() || indexShowing
         if (!prefs.drawerFrequentRow || selectedTab != null || searching) {
@@ -2574,7 +2971,7 @@ class DrawerController(
             prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
             prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labelConfig, prefs.drawerLabels,
-            prefs.badges, prefs.badgeStyle, prefs.badgeCounts, prefs.badgeApps,
+            prefs.badges, prefs.badgeStyle, prefs.badgeApps,
             prefs.badgeColor, prefs.badgePosition, prefs.badgeScale, prefs.badgeTextColor,
             prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner
         ).joinToString("/")
@@ -2810,7 +3207,7 @@ class DrawerController(
             prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
             prefs.drawerColumnsLand, prefs.drawerRowsLand,
             prefs.drawerBgOpacity,
-            prefs.drawerFastScroller, prefs.drawerBgColor,
+            prefs.drawerFastScroller,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             // Nebula: set on its own, it changes nothing else here.
             prefs.drawerBgBlur,
@@ -3050,11 +3447,12 @@ class DrawerController(
     // (surface) as well as with the prefs.
     private fun paintSheet(prefs: LauncherPrefs) {
         // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
-        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
-        // style override exists.
+        // bg_drawer's 24dp top corners survive.
         val resolved = Styles.resolve(context, prefs).of(surface)
-        (binding.drawerSheet.background?.mutate() as? GradientDrawable)?.setColor(resolved.surface)
+        // Nebula: or the wallpaper gradient picked for it.
+        com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+            binding.drawerSheet.background?.mutate() as? GradientDrawable, surface, resolved.surface
+        )
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
             binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )
@@ -3135,7 +3533,7 @@ class DrawerController(
         actionButtons.forEach { button ->
             lateinit var view: View
             view = SearchBarButtons.view(context, button, color) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs, SearchOrigin.DRAWER_BAR)
             }
             view.tag = actionTag
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()
@@ -3679,6 +4077,11 @@ class DrawerController(
         // settles in this long (before the animation speed pref).
         const val TAB_SLIDE_FRACTION = 0.25f
         const val TAB_SLIDE_MS = 160L
+        // As long as the other Undo bars stay.
+        const val UNDO_MS = 4000
+        // As LauncherActivity's: over the drawer and the search window,
+        // under the drop targets.
+        const val OVER_DRAWER_ELEVATION_DP = 18f
         // How long a press waits for a tab swipe's settle, at most.
         const val TAB_HURRY_MS = 80L
         // A swiped-to tab's list fades up from here as it settles.
@@ -3687,6 +4090,11 @@ class DrawerController(
         const val PERCENT = 100f
         // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3
+        // The drawer dock's keys for the Work and private space tabs.
+        const val DOCK_WORK = "work"
+        const val DOCK_PRIVATE = "private"
+        // The panel put up empty for a swipe from a tab with no dock.
+        const val EMPTY_DOCK = "empty"
         const val TAB_BUBBLE_ALPHA = 0x3D
 
         fun withAlpha(color: Int, alpha: Int): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)

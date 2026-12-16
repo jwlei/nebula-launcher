@@ -56,6 +56,23 @@ class SettingsResets(
         }
     }
 
+    // Nebula: an override started from what is drawn (OverrideStart); Undo
+    // writes what it had kept back.
+    fun offerUndo(undo: (LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) {
+        Snackbar.make(host(), R.string.override_started_as_shown, Snackbar.LENGTH_LONG)
+            .setAction(R.string.undo) { viewModel.setAll(undo(prefs())) }
+            .show()
+    }
+
+    // Nebula (F2): a change kept outside the prefs (one folder's own look),
+    // and what puts it back.
+    fun offerUndoOf(done: CharSequence, undo: () -> Unit) {
+        Snackbar.make(host(), done, Snackbar.LENGTH_LONG).setAction(R.string.undo) { undo() }.show()
+    }
+
+    // A one-line menu at the view, as a row's reset is offered.
+    fun offerOne(view: View, label: CharSequence, pick: () -> Unit) = menu(view, listOf(label)) { pick() }
+
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
     private fun updates() = viewModel.state.map { it.prefs }

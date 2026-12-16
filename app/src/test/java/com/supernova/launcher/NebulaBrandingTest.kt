@@ -5,7 +5,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Nebula's identity on top of upstream Supernova (NEBULA.md). An upstream
+// Nebula's identity on top of upstream Supernova (docs/MAINTAINING.md). An upstream
 // merge can bring "Supernova" back in new or changed text, or a static
 // shortcut pointing at the official app: this fails until
 // nebula/rebrand-strings.ps1 has been run or the shortcut fixed.
@@ -26,6 +26,18 @@ class NebulaBrandingTest {
                     .map { (i, _) -> file.relativeTo(src).path + ":" + (i + 1) }
             }
         assertTrue("Run nebula/rebrand-strings.ps1: $left", left.isEmpty())
+    }
+
+    // File names and headers written in code, which the script doesn't reach.
+    @Test
+    fun `no file it hands out is named Supernova`() {
+        val named = Regex(""""(?:Supernova[ _$]|supernova-)""")
+        val left = File(src, "main/java").walkTopDown().filter { it.extension == "kt" }.flatMap { file ->
+            file.readLines().withIndex()
+                .filter { (_, line) -> !line.trimStart().startsWith("//") && named.containsMatchIn(line) }
+                .map { (i, _) -> "${file.name}:${i + 1}" }
+        }.toList()
+        assertTrue("Name these Nebula (ui/ExportNames): $left", left.isEmpty())
     }
 
     // What F-Droid shows: its own name, and short descriptions as it asks for.

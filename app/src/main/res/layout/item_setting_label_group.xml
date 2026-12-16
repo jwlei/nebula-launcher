@@ -51,7 +51,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_xxs"
                     android:ellipsize="end"
-                    android:maxLines="1"
+                    android:maxLines="2"
                     android:textColor="@color/settingsTextSecondary"
                     android:textSize="@dimen/text_secondary" />
             </LinearLayout>
@@ -190,7 +190,7 @@
                 android:layout_marginStart="@dimen/space_md"
                 android:ellipsize="end"
                 android:maxWidth="160dp"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/settingsTextSecondary"
                 android:textSize="@dimen/text_secondary" />
 

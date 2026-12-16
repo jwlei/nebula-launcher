@@ -29,6 +29,18 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
+    <!-- Nebula: a widget's settings (ui/WidgetOptionsScreen), full screen
+         over the wallpaper, which shows where its card doesn't cover it. -->
+    <style name="Theme.Supernova.WidgetOptions">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowShowWallpaper">true</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+
     <!-- The wallpaper crop screen: black behind the image while it loads,
          and no wallpaper drawn under a screen the image covers. -->
     <style name="Theme.Supernova.WallpaperCrop">
@@ -520,6 +532,25 @@
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things
          rather than one run-on line. -->
+    <!-- Nebula: Settings' Lock home screen and Lock app drawer, two pills
+         side by side under the search. -->
+    <style name="SettingsLockButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_settings_pill</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:drawablePadding">@dimen/space_sm</item>
+        <item name="android:drawableTint">@color/settingsText</item>
+        <item name="android:paddingHorizontal">@dimen/space_sm</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@color/settingsText</item>
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
     <style name="SheetRow">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -532,6 +563,7 @@
     </style>
 
     <style name="SheetRowTitle">
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -543,13 +575,15 @@
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginStart">@dimen/space_ms</item>
-        <item name="android:background">@drawable/bg_value_pill</item>
+        <item name="android:layout_marginEnd">-4dp</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
-        <item name="android:maxWidth">180dp</item>
-        <item name="android:paddingHorizontal">@dimen/space_md</item>
-        <item name="android:paddingVertical">@dimen/space_sm</item>
-        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:maxWidth">200dp</item>
+        <item name="android:paddingVertical">@dimen/space_xs</item>
+        <item name="android:drawableEnd">@drawable/ic_row_chevron</item>
+        <item name="android:drawablePadding">@dimen/space_sm</item>
+        <item name="android:textColor">@color/textSecondary</item>
         <item name="android:textSize">@dimen/text_secondary</item>
     </style>
 

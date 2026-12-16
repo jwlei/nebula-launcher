@@ -5,13 +5,13 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Subgrid positioning for widgets: a widget can sit on, and span, half cells.
+// Widget precision: a widget can sit on, and span, parts of a cell, each
+// axis in its own steps (WidgetUnits); halves were the first of them.
 class WidgetHalfCellsTest {
 
     private fun widget(x: Int = 0, y: Int = 0, w: Int = 2, h: Int = 2, half: Boolean = false) =
-        LauncherItem(
-            id = "w", itemType = ItemType.WIDGET, cellX = x, cellY = y, spanX = w, spanY = h, halfCells = half
-        )
+        LauncherItem(id = "w", itemType = ItemType.WIDGET, cellX = x, cellY = y, spanX = w, spanY = h)
+            .let { if (half) WidgetUnits.withSteps(it, WidgetUnits.Steps(2, 2)) else it }
 
     @Test
     fun halfCellsCountHalves() {
@@ -39,9 +39,65 @@ class WidgetHalfCellsTest {
         val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 3, cellY = 0)
         val model = LauncherModel(items = listOf(widget(), icon), pageCount = 1)
         val room = WorkspaceGeometry.resizeRoom(
-            model, 0, "w", WorkspaceGeometry.CellRect(0f, 0f, 2f, 2f), 0.5f, 4, 4
+            model, 0, "w", WorkspaceGeometry.CellRect(0f, 0f, 2f, 2f), WidgetUnits.Steps(2, 2), 4, 4
         )
         assertEquals(WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 2, bottom = 4), room)
+    }
+
+    // Quarter steps across, thirds down: the room counts each axis in its own.
+    @Test
+    fun resizeRoomCountsEachAxisInItsSteps() {
+        val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 3, cellY = 0)
+        val model = LauncherModel(items = listOf(widget(), icon), pageCount = 1)
+        val room = WorkspaceGeometry.resizeRoom(
+            model, 0, "w", WorkspaceGeometry.CellRect(0f, 0f, 2f, 2f), WidgetUnits.Steps(4, 3), 4, 4
+        )
+        assertEquals(WorkspaceGeometry.ResizeRoom(left = 0, top = 0, right = 4, bottom = 6), room)
+    }
+
+    // A quarter across and a sixth down: each axis keeps its own steps.
+    @Test
+    fun finerStepsCountPerAxis() {
+        val placed = WorkspaceGeometry.widgetOn(widget(), WorkspaceGeometry.CellRect(0.25f, 1f / 6, 2.75f, 2.5f))
+        assertEquals(WidgetUnits.Steps(4, 6), WidgetUnits.of(placed))
+        assertFalse(placed.halfCells)
+        assertEquals(listOf(1, 1, 10, 14), listOf(placed.cellX, placed.cellY, placed.spanX, placed.spanY))
+        assertEquals(
+            WorkspaceGeometry.CellRect(0.25f, 1f / 6, 2.75f, 2.5f),
+            WorkspaceGeometry.itemRect(placed, 5, 6)
+        )
+    }
+
+    // A half one way only is still written as halves both ways, which a build
+    // from before the steps reads (halfCells).
+    @Test
+    fun halvesOneWayAreHalvesBothWays() {
+        val placed = WorkspaceGeometry.widgetOn(widget(), WorkspaceGeometry.CellRect(0.5f, 1f, 2.5f, 3f))
+        assertEquals(WidgetUnits.Steps(2, 2), WidgetUnits.of(placed))
+        assertTrue(placed.halfCells)
+    }
+
+    // The step down is about as long as the step across, on the cells' shape:
+    // a quarter across a 5 x 6 grid's cells is a sixth down (the brief's
+    // "¼ across · ⅙ down").
+    @Test
+    fun theStepDownMatchesTheStepAcross() {
+        assertEquals(WidgetUnits.Steps(4, 6), WidgetUnits.steps(4, false, 202f, 243f))
+        assertEquals(WidgetUnits.Steps(4, 4), WidgetUnits.steps(4, false, 100f, 100f))
+        assertEquals(WidgetUnits.Steps(8, 4), WidgetUnits.steps(8, false, 200f, 100f))
+        assertEquals(WidgetUnits.Steps(2, 2), WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, true, 100f, 300f))
+        assertEquals(WidgetUnits.Steps(1, 1), WidgetUnits.steps(WidgetUnits.SAME_AS_ICONS, false, 100f, 300f))
+    }
+
+    // A store from before the steps: its half-cell widgets read as halves.
+    @Test
+    fun halfCellsFromBeforeReadAsHalves() {
+        val old = LauncherItem(
+            id = "w", itemType = ItemType.WIDGET, cellX = 1, cellY = 2, spanX = 5, spanY = 4, halfCells = true
+        )
+        val read = WidgetUnits.fromHalfCells(old)
+        assertEquals(WidgetUnits.Steps(2, 2), WidgetUnits.of(read))
+        assertEquals(WorkspaceGeometry.CellRect(0.5f, 1f, 3f, 3f), WorkspaceGeometry.itemRect(read, 5, 6))
     }
 
     @Test

@@ -115,6 +115,42 @@ class ModelMigrationsTest {
         assertEquals(model, ModelMigrations.migrate(model))
     }
 
+    // v7 counts a widget's cells in steps per axis: a v6 widget on half
+    // cells is on halves both ways, and still writes halfCells for older
+    // builds.
+    @Test
+    fun v6HalfCellWidgetsMigrateToHalfSteps() {
+        val raw = """
+            {"version":6,"items":[
+              {"id":"w","itemType":"WIDGET","cellX":1,"cellY":2,"spanX":5,"spanY":4,"halfCells":true},
+              {"id":"v","itemType":"WIDGET","cellX":1,"cellY":2,"spanX":2,"spanY":2}
+            ]}
+        """.trimIndent()
+
+        val migrated = ModelMigrations.migrate(json.decodeFromString<LauncherModel>(raw))
+
+        assertEquals(CURRENT_MODEL_VERSION, migrated.version)
+        val (half, whole) = migrated.items
+        assertEquals(listOf(2, 2, true), listOf(half.unitsX, half.unitsY, half.halfCells))
+        assertEquals(listOf(1, 1, false), listOf(whole.unitsX, whole.unitsY, whole.halfCells))
+        assertEquals(WorkspaceGeometry.CellRect(0.5f, 1f, 3f, 3f), WorkspaceGeometry.itemRect(half, 5, 6))
+    }
+
+    // A v7 store an older build wrote back keeps its version but loses the
+    // steps: halfCells alone still reads as halves.
+    @Test
+    fun halfCellsWithoutStepsReadAsHalvesAtAnyVersion() {
+        val raw = """
+            {"version":7,"items":[
+              {"id":"w","itemType":"WIDGET","cellX":1,"cellY":2,"spanX":5,"spanY":4,"halfCells":true}
+            ]}
+        """.trimIndent()
+
+        val item = ModelMigrations.migrate(json.decodeFromString<LauncherModel>(raw)).items.single()
+
+        assertEquals(WidgetUnits.Steps(2, 2), WidgetUnits.of(item))
+    }
+
     // Only one card is fullscreen: a store written before that rule is
     // put right on decode.
     @Test

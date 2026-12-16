@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import com.supernova.launcher.ui.DockFrame
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -113,6 +114,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // What it shows, kept as a changed setting builds it anew.
     private val indexPage = IndexPreviewPage()
     private var indexChips: IndexPreviewChips? = null
+    // Nebula: the Widgets page's grid and sample widget.
+    private var widgetGrid: WidgetGridPreview? = null
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
@@ -140,6 +143,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var drawerTabsView: View? = null
     private var drawerTabsBelow = false
     private val listIconViews = mutableListOf<PreviewIcon>()
+    // Nebula: the drawer dock under the list, null while it is off, and its
+    // icons, sized from the drawer's by the dock's own scale.
+    private var drawerDock: DrawerDockPreview? = null
+    private val drawerDockIcons = mutableListOf<PreviewIcon>()
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
@@ -161,8 +168,6 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Base RGB plus any explicit style-config alpha, captured at bind so a
     // tick can recombine the surface color without re-resolving.
-    private var surfaceRgb = 0
-    private var styleAlpha: Float? = null
 
     // Nebula: the Settings look page's window.
     private var settingsWindow: SettingsWindowPreview? = null
@@ -173,49 +178,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
         removeAllViews()
-        // The pinned card reuses this view across pages.
-        background = null
-        wallpaper = null
-        homeScrims = false
-        blurs.clear()
-        stageMap = null
-        iconViews.clear()
-        labelViews.clear()
-        slotViews.clear()
-        surfaceBg = null
-        dockBar = null
-        themeSamples = null
-        indexPreview = null
-        indexChips = null
-        listPreview = null
-        folderCard = null
-        folderCardBg = null
-        folderTitleView = null
-        searchRows.clear()
-        searchFillsScreen = false
-        searchAppsSecondRow = null
-        searchBar = null
-        searchBarSurface = null
-        drawerField = null
-        drawerFieldPill = null
-        drawerFieldIcon = null
-        drawerItems = null
-        drawerTabsView = null
-        listIconViews.clear()
-        homeRow = null
-        dockSquareBottom = false
-        folderCells.clear()
-        folderColumnCount = 0
-        folderNameRow = null
-        folderCountView = null
-        badgeIcon = null
-        badgeRaw = null
-        swipeIcon = null
+        forget()
         keepsLargestIconRoom = kind == PreviewKind.DRAWER || kind == PreviewKind.DOCK
 
         when (kind) {
             PreviewKind.ICON_ROW -> buildIconRow(prefs, viewModel)
             PreviewKind.HOME -> buildHome(prefs, viewModel)
+            PreviewKind.WIDGETS -> buildWidgets(prefs)
             PreviewKind.DOCK -> buildDock(prefs, viewModel)
             PreviewKind.FOLDER -> buildFolder(prefs, viewModel)
             PreviewKind.DRAWER -> buildDrawer(prefs, viewModel)
@@ -241,8 +210,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
-            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW,
-            PreviewKind.LIST -> StageMap.CENTER
+            PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
+            PreviewKind.ICON_ROW, PreviewKind.LIST -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -256,9 +225,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             else -> return
         }
         stageMap = map
-        // The Home preview's own background already draws the picture, and
-        // the Theme preview's box its own.
-        if (kind != PreviewKind.HOME && kind != PreviewKind.THEME) {
+        // The Home and Widgets previews' own background already draws the
+        // picture, and the Theme preview's box its own.
+        if (kind != PreviewKind.HOME && kind != PreviewKind.WIDGETS && kind != PreviewKind.THEME) {
             wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
                 SurfaceId.HOME, clearToo = true, unblurred = true
             ).apply {
@@ -287,6 +256,49 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // The pinned card reuses this view across pages: everything the last
+    // page's preview held goes.
+    private fun forget() {
+        background = null
+        wallpaper = null
+        homeScrims = false
+        blurs.clear()
+        stageMap = null
+        iconViews.clear()
+        labelViews.clear()
+        slotViews.clear()
+        surfaceBg = null
+        dockBar = null
+        themeSamples = null
+        indexPreview = null
+        indexChips = null
+        listPreview = null
+        widgetGrid = null
+        folderCard = null
+        folderCardBg = null
+        folderTitleView = null
+        searchRows.clear()
+        searchFillsScreen = false
+        searchAppsSecondRow = null
+        searchBar = null
+        searchBarSurface = null
+        drawerField = null
+        drawerFieldPill = null
+        drawerFieldIcon = null
+        drawerItems = null
+        drawerTabsView = null
+        listIconViews.clear()
+        homeRow = null
+        dockSquareBottom = false
+        folderCells.clear()
+        folderColumnCount = 0
+        folderNameRow = null
+        folderCountView = null
+        badgeIcon = null
+        badgeRaw = null
+        swipeIcon = null
+    }
+
     fun tick(prefs: LauncherPrefs) {
         when (kind) {
             PreviewKind.ICON_ROW -> {
@@ -294,14 +306,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
             }
-            PreviewKind.HOME -> {
-                // Its background's opacity, as the slider moves.
-                com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-                    wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
-                )
-                styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
-                fitHomeIcons(prefs)
-            }
+            PreviewKind.HOME, PreviewKind.WIDGETS -> tickHome(prefs)
             PreviewKind.DOCK -> tickDock(prefs)
             PreviewKind.FOLDER -> tickFolder(prefs)
             PreviewKind.DRAWER -> tickDrawer(prefs)
@@ -322,7 +327,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 }
             }
             PreviewKind.INDEX -> {
-                tickDrawerSurface(prefs, SurfaceId.INDEX)
+                tickSurface(prefs, SurfaceId.INDEX)
                 // Its tiles are made anew, and their blurs with them.
                 blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
                 indexPage.follow(prefs)
@@ -337,6 +342,21 @@ class SettingsPreviewView @JvmOverloads constructor(
             null -> Unit
         }
         tickBlurs(prefs)
+    }
+
+    // The Home strip, or the Widgets page's grid, on the home screen's
+    // background, its opacity following the slider.
+    private fun tickHome(prefs: LauncherPrefs) {
+        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
+            wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
+        )
+        val grid = widgetGrid
+        if (grid != null) {
+            grid.show(prefs)
+            return
+        }
+        styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+        fitHomeIcons(prefs)
     }
 
     // Nebula: background as a surface that draws the blurred wallpaper
@@ -433,7 +453,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         // into the card, so the room their icons may still take shrinks
         // too; unscaled, a bigger icon made the whole card shorter (#334).
         val shrink = shown.firstOrNull()?.let(::drawnScale) ?: 1f
-        val growth = (((dp(ICON_BASE_DP) * MAX_ICON_SCALE).toInt() - side) * shrink).toInt().coerceAtLeast(0)
+        // Nebula: half of it, the rest of the card's height left to the icons
+        // to grow into, so the card is not as tall as the largest size wants.
+        val growth = (((dp(ICON_BASE_DP) * MAX_ICON_SCALE).toInt() - side) * shrink * ROOM_SHARE).toInt()
+            .coerceAtLeast(0)
         if (growth > 0) {
             setMeasuredDimension(measuredWidth, resolveSize(measuredHeight + growth, heightMeasureSpec))
         }
@@ -469,15 +492,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun tickDock(prefs: LauncherPrefs) {
-        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-            surfaceBg, withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
-        )
+        tickSurface(prefs, SurfaceId.DOCK)
         // The radius bar ticks here too.
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
             roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
         }
         dockBar?.let { bar ->
-            padDock(bar, prefs)
+            placeDock(bar, prefs)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
                 bar, Styles.resolve(context, prefs).of(SurfaceId.DOCK).outline, resources.displayMetrics.density
             )
@@ -598,14 +619,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = true)
     }
 
-    // The drawer's, or Search by index's in it.
-    private fun tickDrawerSurface(prefs: LauncherPrefs, surface: SurfaceId = SurfaceId.DRAWER) {
-        val alpha = storedAlpha(prefs, surface) ?: storedAlpha(prefs, SurfaceId.DRAWER) ?: prefs.drawerBgOpacity
-        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(surfaceBg, withAlpha(alpha))
+    // Nebula: the surface's colour again (the drawer's, Search by index's, the
+    // dock's), as the screen itself has it: from Styles, so a surface that
+    // follows its kind's style, the mode showing (light or dark), Material
+    // You and a wallpaper gradient all show as they will.
+    private fun tickSurface(prefs: LauncherPrefs, surface: SurfaceId) {
+        val resolved = Styles.resolve(context, prefs).of(surface)
+        com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+            surfaceBg as? GradientDrawable, surface, resolved.surface
+        )
     }
 
     private fun tickDrawer(prefs: LauncherPrefs) {
-        tickDrawerSurface(prefs)
+        tickSurface(prefs, SurfaceId.DRAWER)
         val scale = if (prefs.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
         } else {
@@ -619,17 +645,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleLabels(prefs, visible = list || prefs.drawerLabels, context = LabelContext.DRAWER)
         applyDrawerPadding(prefs)
         styleDrawerField(prefs)
+        drawerDock?.let { dock ->
+            dock.tick(prefs)
+            val dockScale = dock.iconScale(prefs)
+            for (icon in drawerDockIcons) icon.box = (icon.box * dockScale).toInt()
+        }
     }
-
-    // An alpha the Style sheet stored for the surface, read from the prefs
-    // being drawn: the opacity bar's frames clear it (SurfaceOpacity.preview),
-    // so one captured at bind would hold the bar still. The style it is
-    // drawn with, its kind's general one included, as the resolver reads it.
-    private fun storedAlpha(prefs: LauncherPrefs, id: SurfaceId): Float? =
-        StyleConfig.decode(prefs.styleConfig).effective(id).alpha
-
-    private fun withAlpha(alpha: Float): Int =
-        ((alpha.coerceIn(0f, 1f) * 255).toInt() shl 24) or surfaceRgb
 
     // A few icons as the home screen draws them, one badged and one with a
     // swipe mark, beside the long-press menu with its notification, an app
@@ -669,7 +690,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle, groupShortcuts = prefs.popupGroupShortcuts
         )
-        // Its blur follows the page's sliders and stands on the stage, as
+        // Its blur follows its colour sheet and stands on the stage, as
         // the other surfaces' do (tickBlurs, stageBackdrop).
         menu.previewBlurs = { blurs += it to SurfaceId.POPUP }
         menu.actionIcons = prefs.popupActionIcons
@@ -858,6 +879,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // Nebula: the Widgets page's grid and sample widget on the home
+    // screen's wallpaper, as the Home preview stands on it.
+    private fun buildWidgets(prefs: LauncherPrefs) {
+        wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+            SurfaceId.HOME, clearToo = true, unblurred = true
+        ).apply {
+            setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
+            blurs += this to SurfaceId.HOME
+        }
+        val grid = WidgetGridPreview(context).also { widgetGrid = it }
+        addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    }
+
     private fun homeColumns(prefs: LauncherPrefs): Int = prefs.gridCols.coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
 
     // Resolved once per view: how to recognise the app the phone uses for
@@ -919,21 +953,17 @@ class SettingsPreviewView @JvmOverloads constructor(
     // running under it (behind nav), and the dock's own padding inside.
     private fun buildDock(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-        surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DOCK).alpha
 
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
         val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && !prefs.dockBgPadding && !behindNav
+        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
         dockSquareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, behindNav || fullBleed)
-        val nav = navBarInset()
         // Nebula: in rows as the dock has them (DockRows).
         val bar = com.supernova.launcher.ui.DockGridLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             clipChildren = false
         }
-        padDock(bar, prefs)
         dockBar = bar
         dockBackground(prefs, resolved)?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
@@ -956,24 +986,42 @@ class SettingsPreviewView @JvmOverloads constructor(
             slotViews += column
             bar.addView(column, slotParams())
         }
-        val margin = if (bg && !behindNav && !fullBleed) dp(prefs.dockMargin) else 0
-        addDockContent(
-            bar, side = margin, bottom = dockBottom(
-                behindNav, fullBleed, nav, dp(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomMargin(prefs))
-            ),
-            inks = if (showsInks) inkPlate(prefs, resolved) else null
-        )
+        addDockContent(bar, side = 0, bottom = 0, inks = if (showsInks) inkPlate(prefs, resolved) else null)
+        placeDock(bar, prefs)
     }
 
-    private fun padDock(bar: View, prefs: LauncherPrefs) {
+    // The dock's margins and padding as the home screen works them out
+    // (LauncherActivity.dockFrame), on build and as a bar moves.
+    private fun placeDock(bar: View, prefs: LauncherPrefs) {
+        val spacing = com.supernova.launcher.ui.theme.SurfaceSpacing
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val behindNav = bg && prefs.dockBgBehindNav
+        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
         val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         val density = resources.displayMetrics.density
         fun pad(value: Int, own: Int) = com.supernova.launcher.ui.DockPill.paddingPx(value, own, density)
-        val side = pad(prefs.dockPaddingH, 0)
-        val bottom = pad(com.supernova.launcher.ui.theme.SurfaceSpacing.dockBottomPadding(prefs), room)
-        val nav = if (bg && prefs.dockBgBehindNav) navBarInset() else 0
-        bar.setPadding(side, pad(prefs.dockPaddingV, room), side, bottom + nav)
+        val iconSide = if (bg) dp(DockFrame.iconSide(prefs)) else 0
+        val frame = DockFrame.of(
+            DockFrame.Spec(
+                background = bg,
+                edgeToEdge = behindNav || fullBleed,
+                behindNav = behindNav,
+                side = DockFrame.Room(iconSide + pad(prefs.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
+                top = DockFrame.Room(pad(prefs.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
+                bottom = DockFrame.Room(
+                    pad(spacing.dockBottomPadding(prefs), room), DockFrame.ownBottom(prefs)?.let { dp(it) }
+                )
+            )
+        )
+        val nav = navBarInset()
+        bar.setPadding(frame.padSide, frame.padTop, frame.padSide, frame.padBottom + if (behindNav) nav else 0)
+        val bottom = dockBottom(behindNav, fullBleed, nav, dp(spacing.dockBottomMargin(prefs)))
+        (bar.layoutParams as? MarginLayoutParams)?.let { params ->
+            params.leftMargin = frame.margin
+            params.rightMargin = frame.margin
+            params.bottomMargin = if (behindNav) bottom else (bottom + frame.lift).coerceAtLeast(0)
+            bar.layoutParams = params
+        }
     }
 
     // Nebula: a panel of the dock's own look that says Text and Accent, each
@@ -984,7 +1032,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             textSize = INK_SP
             setTextColor(color)
         }
-        val colour = withAlpha(storedAlpha(prefs, SurfaceId.DOCK) ?: prefs.dockBgOpacity)
+        val colour = Styles.resolve(context, prefs).of(SurfaceId.DOCK).surface
         val plate = FrameLayout(context).apply {
             val pad = dp(INK_PAD_DP)
             setPadding(pad, pad, pad, pad)
@@ -1099,8 +1147,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     // shows up here.
     private fun buildFolder(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
-        surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).alpha
 
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1280,8 +1326,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         val styles = Styles.resolve(context, prefs)
         val resolved = styles.of(SurfaceId.DRAWER)
         val bar = styles.of(SurfaceId.SEARCH_BAR)
-        surfaceRgb = resolved.surface and 0xFFFFFF
-        styleAlpha = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.DRAWER).alpha
         val density = resources.displayMetrics.density
         // WINDOW floats an inset rounded card; IMMERSIVE fills the screen. Same
         // split the real overlay makes.
@@ -1291,7 +1335,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, if (windowMode) 24f * density else 0f
+                resolved.surface, null, if (windowMode) 24f * density else 0f, SurfaceId.DRAWER
             )
             val pad = dp(12)
             setPadding(pad, pad, pad, pad)
@@ -1524,8 +1568,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // into the card, as the drawer is.
     private fun buildIndex(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.INDEX)
-        surfaceRgb = resolved.surface and 0xFFFFFF
-        background = surfaceDrawable(resolved, 0f)
+        background = surfaceDrawable(resolved, 0f, SurfaceId.INDEX)
         val preview = IndexPreview(context, viewModel, resolved.text, indexPage) { tile ->
             tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
         }
@@ -1546,9 +1589,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun buildDrawer(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER)
-        surfaceRgb = resolved.surface and 0xFFFFFF
         // Square: the pinned card rounds it.
-        background = surfaceDrawable(resolved, 0f)
+        background = surfaceDrawable(resolved, 0f, SurfaceId.DRAWER)
 
         val screen = resources.displayMetrics.widthPixels
         val content = LinearLayout(context).apply {
@@ -1578,6 +1620,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             items.addView(row, matchWidth())
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
+        val dock = drawerDockRow(prefs, apps, columns)
 
         // Top to bottom as DrawerController stacks the sheet: the search row
         // and the tabs at whichever end they are set to, the sort button over
@@ -1597,6 +1640,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             tabs.takeIf { !tabsBottom },
             sortBar,
             listFrame,
+            dock,
             tabs.takeIf { tabsBottom },
             searchRow.takeIf { !searchTop }
         )
@@ -1606,6 +1650,24 @@ class SettingsPreviewView @JvmOverloads constructor(
             FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
+    }
+
+    // Nebula: the drawer dock, while it is on: a few of the sample apps,
+    // last first so they differ from the row above, one cell per column as
+    // the real dock has them.
+    private fun drawerDockRow(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>, columns: Int): View? {
+        drawerDock = null
+        drawerDockIcons.clear()
+        if (!com.supernova.launcher.data.DrawerExtras.of(prefs).dock.enabled) return null
+        val row = newRow()
+        val labelsBefore = labelViews.size
+        apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).forEach { (app, icon) ->
+            row.addView(iconColumn(icon, app.label, keepInsideSlot = true), slotParams())
+            drawerDockIcons += iconViews.last()
+        }
+        repeat(columns - row.childCount) { row.addView(android.widget.Space(context), slotParams()) }
+        drawerDock = DrawerDockPreview(row, labelViews.drop(labelsBefore), prefs)
+        return row
     }
 
     // The list with its fast scrollbar at the end, as the drawer has it in
@@ -1948,13 +2010,15 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun surfaceDrawable(
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
-        defaultRadius: Float
+        defaultRadius: Float,
+        surface: SurfaceId
     ): android.graphics.drawable.Drawable {
         val density = resources.displayMetrics.density
         val drawable = com.supernova.launcher.ui.theme.SurfaceShapes.background(
             resolved.surface,
             resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } },
-            defaultRadius
+            defaultRadius,
+            surface
         )
         surfaceBg = drawable
         return drawable
@@ -2086,6 +2150,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // list style's rows (item_drawer_app_row.xml).
         const val DRAWER_ROW_SIDE_DP = 16
         const val DRAWER_ROW_GAP_DP = 12
+        // The drawer dock's apps in the preview, at most.
+        const val DRAWER_DOCK_APPS = 4
         const val DRAWER_MIN_CELL_DP = 72
         const val DRAWER_MIN_COLUMNS = 3
         const val DRAWER_LIST_ROWS = 3
@@ -2116,6 +2182,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // every surface's icon size scales, and the top of the icon size bars.
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
+        const val ROOM_SHARE = 0.5f
         // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
         const val DOCK_ITEM_PADDING_H_DP = 2
         // The apps the closed icon shows, which the window's automatic

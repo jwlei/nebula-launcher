@@ -7,9 +7,11 @@ object SurfaceShapes {
 
     // Background for a resolved surface. radiiPx is [TL, TR, BR, BL]; null
     // radii means the surface's built-in shape (uniform defaultRadiusPx).
-    fun background(color: Int, radiiPx: FloatArray?, defaultRadiusPx: Float): Drawable =
+    // surface: whose colour it is, so a wallpaper gradient picked for it
+    // fills it (SurfaceGradients).
+    fun background(color: Int, radiiPx: FloatArray?, defaultRadiusPx: Float, surface: SurfaceId? = null): Drawable =
         GradientDrawable().apply {
-            setColor(color)
+            if (surface != null) SurfaceGradients.fill(this, surface, color) else setColor(color)
             if (radiiPx == null) {
                 cornerRadius = defaultRadiusPx
             } else {
@@ -20,6 +22,16 @@ object SurfaceShapes {
                 )
             }
         }
+
+    // Nebula: a whole view in a surface's colour (a full-screen sheet): as
+    // setBackgroundColor, or its wallpaper gradient when one is picked.
+    fun fill(view: android.view.View, color: Int, surface: SurfaceId) {
+        if (SurfaceGradients.has(surface)) {
+            view.background = background(color, null, 0f, surface)
+        } else {
+            view.setBackgroundColor(color)
+        }
+    }
 
     // Re-colors a background made by background() in place, so callers don't
     // need to rebuild on alpha/color changes.

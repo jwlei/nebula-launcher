@@ -20,7 +20,10 @@ object MenuPlate {
         view.background = SurfaceShapes.background(
             if (onWallpaper) surface.surface else surface.surface or OPAQUE,
             null,
-            cornerPx
+            cornerPx,
+            // In Settings the plain colour: a wallpaper gradient picked for
+            // popups belongs over the wallpaper, not on the pages' menu.
+            SurfaceId.POPUP.takeIf { onWallpaper }
         )
         view.clipToOutline = true
         if (onWallpaper) Backdrop.apply(view, SurfaceId.POPUP)
@@ -28,11 +31,11 @@ object MenuPlate {
     }
 
     // Whether the menu opens over Settings: its context is, or wraps, the
-    // Settings activity.
+    // Settings activity, or a sheet in the settings pages' colours.
     fun inSettings(context: Context): Boolean {
         var at: Context? = context
         while (at is ContextWrapper) {
-            if (at is SettingsActivity) return true
+            if (at is SettingsActivity || at is SettingsContext.Dressed) return true
             at = at.baseContext
         }
         return false

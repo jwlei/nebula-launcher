@@ -1,0 +1,190 @@
+package com.supernova.launcher.data
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+
+// Nebula: the drawer's settings that came after LauncherPrefs filled up, as
+// one JSON (Pref.drawerExtras). New drawer settings go here.
+@Serializable
+data class DrawerExtras(
+    val dock: DrawerDock = DrawerDock(),
+    // A drawer folder's own way of opening (FolderLook), by its group id:
+    // DrawerGroup's stored form has no room for more.
+    val folderLooks: Map<String, FolderLook> = emptyMap(),
+    // A tab's own order (DrawerOrders), by the tab's key; none sorts.
+    val orders: Map<String, List<String>> = emptyMap(),
+    // Locked from Settings' top: nothing in the drawer or its dock is moved
+    // by a drag (DrawerController.canReorder).
+    val locked: Boolean = false,
+    // Folder settings' Centered, under the Window style: every card opens
+    // on the row above or below its icon, centred on the screen
+    // (FolderLook.centred). Kept here as LauncherPrefs has no room.
+    val folderCentred: Boolean = false,
+    // Nebula (F3): the Folders page's Static opening with its grow edge, a
+    // card's side and the rows shown before scrolling, which were a
+    // folder's own only: every folder that doesn't say follows these.
+    val folderPage: FolderLook = FolderLook()
+) {
+    // tab: the tab's key (DrawerController.dockTab), null the main list.
+    fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
+
+    // Null drops it: Reset order in Drawer groups.
+    fun withOrder(tab: String?, keys: List<String>?): DrawerExtras {
+        val key = orderKey(tab)
+        return copy(orders = if (keys.isNullOrEmpty()) orders - key else orders + (key to keys))
+    }
+
+    private fun orderKey(tab: String?): String = tab ?: DrawerDock.MAIN
+
+    fun lookOf(groupId: String): FolderLook = folderLooks[groupId] ?: FolderLook()
+
+    fun withLook(groupId: String, look: FolderLook): DrawerExtras =
+        copy(folderLooks = if (look.isDefault) folderLooks - groupId else folderLooks + (groupId to look))
+
+    fun encode(): String = if (this == DrawerExtras()) "" else json.encodeToString(serializer(), this)
+
+    companion object {
+        private val json = Json {
+            ignoreUnknownKeys = true
+            coerceInputValues = true
+        }
+
+        // The last one read: a tab swipe reads it each frame, the list once
+        // for every folder, and a tab's custom order makes it long.
+        @Volatile
+        private var last: Pair<String, DrawerExtras> = "" to DrawerExtras()
+
+        fun decode(stored: String): DrawerExtras {
+            last.let { (key, extras) -> if (key == stored) return extras }
+            val extras = if (stored.isBlank()) {
+                DrawerExtras()
+            } else {
+                runCatching { json.decodeFromString(serializer(), stored) }.getOrDefault(DrawerExtras())
+            }
+            last = stored to extras
+            return extras
+        }
+
+        fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
+    }
+}
+
+// The drawer's dock: a row over the tab bar, one cell per drawer column,
+// holding apps and the drawer's folders. One row for every tab (shared), or
+// one per tab (perTab), each tab's its own and empty until filled. Entries
+// are keyed by what they hold (appKey, folderKey); a folder in the dock
+// leaves the drawer's list it would show in.
+@Serializable
+data class DrawerDock(
+    val enabled: Boolean = false,
+    val perTab: Boolean = false,
+    // By scope (scopeOf): the entries in order.
+    val entries: Map<String, List<String>> = emptyMap(),
+    // The dock's own options, as the home dock has them (DrawerDockRow):
+    // a background panel, its ends round (pill) or at radiusDp, room inside
+    // it (paddingDp, above and below the icons) and round it (marginHDp,
+    // marginVDp), the icons' size against the drawer's in percent, labels.
+    val background: Boolean = true,
+    val pill: Boolean = false,
+    val radiusDp: Int = RADIUS_DEFAULT,
+    val paddingDp: Int = 0,
+    val marginHDp: Int = 0,
+    val marginVDp: Int = MARGIN_V_DEFAULT,
+    val iconScale: Int = SCALE_DEFAULT,
+    val labels: Boolean = true,
+    // A shortcut's name, by its key (shortcutKey): the system keeps none we
+    // can read back for a shortcut that isn't the app's own.
+    val names: Map<String, String> = emptyMap(),
+    // A widget's width in cells, by its key (widgetKey); 1 for anything else.
+    val spans: Map<String, Int> = emptyMap()
+) {
+    // Where a tab's entries are kept: tab is the tab's key (DrawerController
+    // .dockTab), null the main list.
+    fun scopeOf(tab: String?): String = if (perTab) tab ?: MAIN else SHARED
+
+    fun entriesFor(tab: String?): List<String> = entries[scopeOf(tab)].orEmpty()
+
+    fun holds(tab: String?, key: String): Boolean = key in entriesFor(tab)
+
+    fun isFull(tab: String?, columns: Int): Boolean = used(tab) >= columns
+
+    // In the first empty cell, else at the end; already there, as it was.
+    fun withAdded(tab: String?, key: String): DrawerDock {
+        if (holds(tab, key)) return this
+        val keys = entriesFor(tab)
+        val gap = keys.indexOfFirst(::isGap)
+        return with(tab, if (gap < 0) keys + key else keys.toMutableList().apply { set(gap, key) })
+    }
+
+    // Its cell is left empty, so the rest stay where they are ("x x o x");
+    // an empty cell at the end goes.
+    fun withRemoved(tab: String?, key: String): DrawerDock {
+        val keys = entriesFor(tab).map { if (it == key) gapKey(0) else it }
+        return with(tab, gapsNumbered(keys)).let { it.copy(names = it.names - key, spans = it.spans - key) }
+    }
+
+    // Every scope's: an app uninstalled or a folder deleted.
+    fun withoutEverywhere(key: String): DrawerDock =
+        copy(entries = entries.mapValues { (_, keys) -> keys - key }.filterValues { it.isNotEmpty() })
+
+    internal fun with(tab: String?, keys: List<String>): DrawerDock {
+        val scope = scopeOf(tab)
+        return copy(entries = if (keys.isEmpty()) entries - scope else entries + (scope to keys))
+    }
+
+    companion object {
+        const val SHARED = ""
+        const val RADIUS_DEFAULT = 14
+        const val MARGIN_V_DEFAULT = 6
+        const val SCALE_DEFAULT = 100
+        const val MAIN = "main"
+        private const val APP = "app:"
+        private const val FOLDER = "folder:"
+        private const val SHORTCUT = "shortcut:"
+        private const val WIDGET = "widget:"
+        private const val GAP = "gap:"
+        private const val SHORTCUT_PARTS = 3
+
+        fun shortcutKey(userSerial: Long, packageName: String, shortcutId: String) =
+            "$SHORTCUT$userSerial/$packageName/$shortcutId"
+
+        // Serial, package and id; null for anything but a shortcut. The id
+        // is the rest, slashes and all.
+        fun shortcutOf(key: String): Triple<Long, String, String>? {
+            val parts = key.takeIf { it.startsWith(SHORTCUT) }
+                ?.removePrefix(SHORTCUT)?.split('/', limit = SHORTCUT_PARTS)
+                ?.takeIf { it.size == SHORTCUT_PARTS } ?: return null
+            return parts[0].toLongOrNull()?.let { Triple(it, parts[1], parts[2]) }
+        }
+
+        fun widgetKey(appWidgetId: Int) = "$WIDGET$appWidgetId"
+
+        // An empty cell, at column n: one key each, so the list's own
+        // lookups and removals still find one entry.
+        fun gapKey(column: Int) = "$GAP$column"
+
+        fun isGap(key: String): Boolean = key.startsWith(GAP)
+
+
+        fun widgetOf(key: String): Int? = key.takeIf { it.startsWith(WIDGET) }?.removePrefix(WIDGET)?.toIntOrNull()
+
+        fun appKey(userSerial: Long, packageName: String, className: String) =
+            "$APP$userSerial/$packageName/$className"
+
+        fun folderKey(groupId: String) = "$FOLDER$groupId"
+
+        // The folder's group id, null for an app.
+        fun folderOf(key: String): String? = key.takeIf { it.startsWith(FOLDER) }?.removePrefix(FOLDER)
+
+        // The app's "serial/package/class", null for a folder.
+        fun appOf(key: String): String? = key.takeIf { it.startsWith(APP) }?.removePrefix(APP)
+    }
+}
+
+// Each gap numbered by its column, the empty ones at the end dropped.
+private fun gapsNumbered(keys: List<String>): List<String> {
+    var column = 0
+    return keys.dropLastWhile(DrawerDock::isGap).map { key ->
+        (if (DrawerDock.isGap(key)) DrawerDock.gapKey(column) else key).also { column++ }
+    }
+}

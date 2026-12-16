@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula's own colours, in a file of their own so upstream merges into
-     colors.xml never touch them (NEBULA.md). -->
+     colors.xml never touch them (docs/MAINTAINING.md). -->
 <resources>
     <!-- Space navy: behind the action tiles, and the edge of the app icons'
          backdrop (drawable/ic_nebula_background). -->

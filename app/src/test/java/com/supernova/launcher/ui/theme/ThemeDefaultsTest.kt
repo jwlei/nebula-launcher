@@ -3,7 +3,7 @@ package com.supernova.launcher.ui.theme
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.BackdropStrength
-import com.supernova.launcher.ui.settings.SurfaceRows
+import com.supernova.launcher.ui.settings.OverrideStart
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -101,7 +101,7 @@ class ThemeDefaultsTest {
     fun overridingTheThemeStartsFromWhatIsDrawn() {
         for (preset in ColorPreset.entries) for (id in themed) {
             val worn = wearing(preset)
-            val on = LauncherPreferences.applied(worn, SurfaceRows.switched(worn, id, true))
+            val on = LauncherPreferences.applied(worn, OverrideStart.surface(worn, id).writes)
             assertEquals(worn.styles().effective(id).copy(blur = null), on.styles().effective(id).copy(blur = null))
             assertEquals(BackdropStrength.of(worn, id), BackdropStrength.of(on, id), "$preset $id")
         }

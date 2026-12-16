@@ -101,7 +101,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     fun isGroupCard(position: Int): Boolean =
         position in visible.indices && visible[position] !is SettingItem.Header &&
-            visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner
+            visible[position] !is SettingItem.Preview && visible[position] !is AboutBanner &&
+            visible[position] !is LockButtons
 
     fun isLabel(position: Int): Boolean = position in visible.indices && visible[position] is SettingItem.Header
 
@@ -372,6 +373,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         is SettingItem.StyleTarget -> TYPE_STYLE_TARGET
         is SettingItem.LabelGroup -> TYPE_LABEL_GROUP
         is AboutBanner -> TYPE_ABOUT_BANNER
+        is LockButtons -> TYPE_LOCK_BUTTONS
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -397,6 +399,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             TYPE_ABOUT_BANNER -> AboutBanner.Holder(
                 com.supernova.launcher.databinding.ItemSettingAboutBannerBinding.inflate(inflater, parent, false)
             )
+            TYPE_LOCK_BUTTONS -> LockButtons.Holder(
+                com.supernova.launcher.databinding.ItemSettingLockButtonsBinding.inflate(inflater, parent, false)
+            )
             TYPE_SECTION -> SectionHolder(
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
@@ -420,6 +425,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is SettingItem.LabelGroup ->
                 (holder as LabelGroupHolder).bind(item, prefs, isOpen(item), turnMs)
             is AboutBanner -> (holder as AboutBanner.Holder).bind()
+            is LockButtons -> (holder as LockButtons.Holder).bind(item, prefs)
         }
         indent(holder.itemView, position)
         clipToCard(holder.itemView, position)
@@ -760,11 +766,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val accentTint = binding.groupRowIcon.imageTintList
 
         fun bind(item: SettingItem.Row, prefs: LauncherPrefs, nest: Nest?) {
-            if (item.titleText != null) {
-                binding.settingTitle.text = item.titleText
-            } else {
-                binding.settingTitle.setText(item.title)
-            }
+            bindTitle(item)
             val density = binding.root.resources.displayMetrics.density
             bindIcon(item.look)
             bindEnd(item.look)
@@ -798,6 +800,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.root.isEnabled = blocked == null
             if (waitsFor != null) {
                 binding.root.setOnClickListener { onShowRow(waitsFor) }
+            } else if (item.look.folds) {
+                binding.root.setOnClickListener { if (nest?.opens == true) onToggleNest(item) }
             } else if (item.look.tappable) {
                 binding.root.setOnClickListener {
                     onTap(it)
@@ -819,6 +823,17 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             }
             FoldEnd(binding.groupRowChevron, binding.groupRowFold)
                 .bind(item, nest) { onToggleNest(item) }
+        }
+
+        private fun bindTitle(item: SettingItem.Row) {
+            if (item.titleText != null) {
+                binding.settingTitle.text = item.titleText
+            } else {
+                binding.settingTitle.setText(item.title)
+            }
+            // A block's label inside a fold reads as a label, not a setting.
+            val color = if (item.look.label) R.color.settingsTextSecondary else R.color.settingsText
+            binding.settingTitle.setTextColor(binding.root.context.getColor(color))
         }
 
         private fun bindEnd(look: SettingItem.RowLook) {
@@ -1060,6 +1075,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val TYPE_SECTION = 8
         const val TYPE_LABEL_GROUP = 9
         const val TYPE_ABOUT_BANNER = 10
+        const val TYPE_LOCK_BUTTONS = 11
 
         const val ROW_CORNER_DP = 16f
         const val SLIDER_OVERHANG_DP = 8

@@ -24,6 +24,7 @@ internal data class PendingWidget(
                 putIntArray(MOVE_X, target.displace.map { it.dCellX }.toIntArray())
                 putIntArray(MOVE_Y, target.displace.map { it.dCellY }.toIntArray())
                 putBooleanArray(MOVE_SNAP, target.displace.map { it.snapToCell }.toBooleanArray())
+                putBoolean(AS_STACK, target.asStack)
             }
             is WidgetController.Target.Card -> {
                 putString(KIND, KIND_CARD)
@@ -43,6 +44,11 @@ internal data class PendingWidget(
                 putInt(REF, target.replaces)
             }
             WidgetController.Target.SearchBar -> putString(KIND, KIND_SEARCH_BAR)
+            is WidgetController.Target.DrawerDock -> {
+                putString(KIND, KIND_DRAWER_DOCK)
+                putString(REF, target.tab)
+                putInt(INDEX, target.columns)
+            }
         }
     }
 
@@ -57,12 +63,14 @@ internal data class PendingWidget(
         private const val MOVE_X = "move_x"
         private const val MOVE_Y = "move_y"
         private const val MOVE_SNAP = "move_snap"
+        private const val AS_STACK = "as_stack"
         private const val KIND_WORKSPACE = "workspace"
         private const val KIND_CARD = "card"
         private const val KIND_RESTORED = "restored"
         private const val KIND_STACK = "stack"
         private const val KIND_FAVORITE = "favorite"
         private const val KIND_SEARCH_BAR = "search_bar"
+        private const val KIND_DRAWER_DOCK = "drawer_dock"
 
         // Null for an empty or unreadable bundle: nothing was pending.
         fun fromBundle(state: Bundle): PendingWidget? {
@@ -83,6 +91,7 @@ internal data class PendingWidget(
             KIND_STACK -> state.getString(REF)?.let(WidgetController.Target::Stack)
             KIND_FAVORITE -> WidgetController.Target.Favorite(state.getInt(REF))
             KIND_SEARCH_BAR -> WidgetController.Target.SearchBar
+            KIND_DRAWER_DOCK -> WidgetController.Target.DrawerDock(state.getString(REF), state.getInt(INDEX))
             else -> null
         }
 
@@ -96,7 +105,7 @@ internal data class PendingWidget(
             val moves = ids.indices.filter { it < dx.size && it < dy.size }.map { i ->
                 WorkspaceGeometry.ReorderMove(ids[i], dx[i], dy[i], snap.getOrElse(i) { false })
             }
-            return WidgetController.Target.Workspace(page, cellX, cellY, moves)
+            return WidgetController.Target.Workspace(page, cellX, cellY, moves, state.getBoolean(AS_STACK))
         }
 
         // page, cellX, cellY

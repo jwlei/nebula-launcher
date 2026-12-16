@@ -26,8 +26,6 @@ object ColorReset {
         PrefWrite(Pref.accentColor, plain.accentColor),
         PrefWrite(Pref.accentCustom, plain.accentCustom),
         PrefWrite(Pref.settingsColors, plain.settingsColors),
-        PrefWrite(Pref.drawerBgColor, plain.drawerBgColor),
-        PrefWrite(Pref.folderBgColor, plain.folderBgColor),
         PrefWrite(Pref.folderPlateColor, plain.folderPlateColor),
         PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
@@ -74,7 +72,8 @@ fun StyleConfig.withoutColors(): StyleConfig {
         material = false,
         over = emptyMap(),
         folderIconOver = null,
-        preset = null
+        preset = null,
+        baseColors = emptyMap()
     )
 }
 

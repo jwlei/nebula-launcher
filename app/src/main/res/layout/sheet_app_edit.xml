@@ -6,12 +6,16 @@
      style and shape answer in place - a segmented switch and a row of
      shapes - rather than in menus; the rest read like settings rows. The
      rows scroll between the pinned preview and a pinned button row, so Save
-     is in reach however many rows the item has. -->
+     is in reach however many rows the item has. One sheet serves apps,
+     shortcuts and folders, each showing only its own rows, so most of its
+     views are gone at any time (TooManyViews). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet_page"
+    tools:ignore="TooManyViews"
     android:orientation="vertical"
     android:paddingBottom="@dimen/space_md">
 
@@ -106,12 +110,17 @@
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
+        android:layout_marginTop="@dimen/space_md"
         android:layout_weight="1">
 
+        <!-- The rows in one card, as a Settings page holds its rows. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:layout_marginHorizontal="@dimen/space_md"
+            android:background="@drawable/bg_settings_card"
+            android:orientation="vertical"
+            android:paddingBottom="@dimen/space_sm">
 
             <!-- The app's own name shows in the empty field, and is what an
                  empty name saves as. -->
@@ -157,6 +166,16 @@
                     style="@style/SheetRowTitle"
                     android:text="@string/icon_row" />
 
+                <!-- A folder's: the icon itself, beside its name. -->
+                <ImageView
+                    android:id="@+id/iconValueImage"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginStart="@dimen/space_ms"
+                    android:importantForAccessibility="no"
+                    android:scaleType="fitCenter"
+                    android:visibility="gone" />
+
                 <TextView
                     android:id="@+id/iconValue"
                     style="@style/SheetRowValue" />
@@ -177,7 +196,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/icon_variant"
-                    android:textColor="@color/textPrimary"
+                    android:fontFamily="sans-serif-medium"
+                        android:textColor="@color/textPrimary"
                     android:textSize="@dimen/text_body" />
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
@@ -243,6 +263,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/icon_shape"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -295,6 +316,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/reshape"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -313,6 +335,33 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
+
+            <!-- Nebula, folders: its style, the Folder settings' or its own,
+                 set on a Folders page for this folder (FolderStylePage). -->
+            <LinearLayout
+                android:id="@+id/folderStyleRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_style" />
+
+                <TextView
+                    android:id="@+id/folderStyleValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <!-- Nebula: the rows above are what it is; the gestures below
+                 are what it does. -->
+            <View
+                android:id="@+id/gestureDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="@dimen/space_ml"
+                android:layout_marginVertical="@dimen/space_sm"
+                android:background="@color/settingsDivider"
+                android:visibility="gone" />
 
             <!-- Folders only: Swipe to open folder, which takes the
                  swipe up below it over while on. -->
@@ -338,6 +387,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/swipe_to_open_folder"
+                        android:fontFamily="sans-serif-medium"
                         android:textColor="@color/textPrimary"
                         android:textSize="@dimen/text_body" />
 
@@ -385,6 +435,48 @@
 
                 <TextView
                     android:id="@+id/swipeDownValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/swipeLeftRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/gesture_swipe_left" />
+
+                <TextView
+                    android:id="@+id/swipeLeftValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/swipeRightRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/gesture_swipe_right" />
+
+                <TextView
+                    android:id="@+id/swipeRightValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/doubleTapRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/gesture_double_tap" />
+
+                <TextView
+                    android:id="@+id/doubleTapValue"
                     style="@style/SheetRowValue" />
             </LinearLayout>
 

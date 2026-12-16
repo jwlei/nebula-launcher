@@ -231,6 +231,8 @@ class HomeEditController(
                 exit()
                 host.openSettings()
             }
+            // A test build names itself over the chips.
+            TestBuild.label(inflated.editVersion)
         }
         applyOverlayInsets(ov)
         EditLockChip.show(ov.editChipLock, viewModel.state.value.prefs.desktopLocked)

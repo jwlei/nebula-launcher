@@ -22,9 +22,10 @@ import java.util.WeakHashMap
 // accessibility service, with the launcher hidden for that moment. This
 // keeps it, blurred at each strength asked for, and each surface's
 // BackdropDrawable draws its own part of it under its colour, where the
-// surface is on screen. Only the wallpaper is blurred: the icons on the
-// home screen behind a folder are not. Behind the popup menu they are
-// (BehindMenu).
+// surface is on screen. Only the wallpaper is blurred, except behind the
+// popup menu and a folder's card, which blur the icons too (BehindSurface).
+// One function per thing asked of the picture: kept, read, drawn, tracked.
+@Suppress("TooManyFunctions")
 object Backdrop {
 
     // The capture is kept at a quarter of the screen's size.
@@ -87,9 +88,6 @@ object Backdrop {
         }
     }
 
-    // Told after each new capture: a settings note that asked for one.
-    val onKept = mutableSetOf<() -> Unit>()
-
     // A new capture, from BackdropCapture, with the blurs the surfaces use
     // already made on the worker (ready), so they don't blink as it lands.
     // fresh: just taken, so saved and told; not when read back from disk.
@@ -106,10 +104,7 @@ object Backdrop {
             if (warmDensity > 0f) it.warm(warmDensity)
         }
         redraw()
-        if (fresh) {
-            BackdropStore.write(context, capture)
-            onKept.toList().forEach { it() }
-        }
+        if (fresh) BackdropStore.write(context, capture)
     }
 
     // The capture blurred at strength, as taken at 0; null without a
@@ -124,6 +119,19 @@ object Backdrop {
     fun warm(context: Context) {
         warmDensity = context.resources.displayMetrics.density
         levels?.warm(warmDensity) ?: load(context)
+    }
+
+    private val onLoaded = mutableListOf<() -> Unit>()
+
+    // Whether saved() answers with no file to read on the main thread: no
+    // picture is wanted, the one on disk has been read, or a capture kept.
+    // If not, it is read on the worker, and `then` runs once it is. For
+    // BackdropCapture, which asks the picture's age (BackdropAge).
+    fun pictureRead(context: Context, then: () -> Unit): Boolean {
+        if (loaded || !wanted()) return true
+        onLoaded += then
+        load(context)
+        return false
     }
 
     // The picture on disk read, and the blurs in use made, on the worker.
@@ -141,6 +149,7 @@ object Backdrop {
                 // meanwhile: that one stands.
                 if (!loaded && saved != null) keep(app, saved, ready, fresh = false)
                 loaded = true
+                onLoaded.toList().also { onLoaded.clear() }.forEach { it() }
             }
         }
     }

@@ -28,7 +28,7 @@ class WidgetStackMenu(
 
     // What the menu's Remove takes: the whole stack, and it says so.
     fun removeLabel(item: LauncherItem): String =
-        activity.getString(if (item.stacked.isEmpty()) R.string.remove else R.string.stack_remove)
+        activity.getString(if (WidgetStacks.isStack(item)) R.string.stack_remove else R.string.remove)
 
     // Its host id is kept while the Undo bar shows, as a removed widget's is.
     private fun removeShown(item: LauncherItem) {

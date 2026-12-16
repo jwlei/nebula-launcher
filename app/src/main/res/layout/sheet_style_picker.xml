@@ -225,12 +225,93 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- Nebula (G3): the bars' and the folder window's background, solid
+             (the colour, its opacity and blur below) or glass (its frost,
+             tint and, for the folder window, blur). SheetGlass. -->
+        <LinearLayout
+            android:id="@+id/styleGlassBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_sm"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/glassGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <Button
+                    android:id="@+id/glassSolid"
+                    style="@style/Widget.Supernova.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/style_background_solid" />
+
+                <Button
+                    android:id="@+id/glassOn"
+                    style="@style/Widget.Supernova.Button.Segment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/style_background_glass" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
+            <LinearLayout
+                android:id="@+id/glassOptions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/glassFrostLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <SeekBar
+                    android:id="@+id/glassFrost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <TextView
+                    android:id="@+id/glassBlurLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="@dimen/text_secondary" />
+
+                <SeekBar
+                    android:id="@+id/glassBlur"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <LinearLayout
+                    android:id="@+id/glassTintRow"
+                    style="@style/SheetRow">
+
+                    <TextView
+                        style="@style/SheetRowTitle"
+                        android:text="@string/glass_tint" />
+
+                    <TextView
+                        android:id="@+id/glassTintValue"
+                        style="@style/SheetRowValue" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
         <TextView
             android:id="@+id/styleGlassNote"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="@dimen/space_sm"
-            android:text="@string/style_bar_glass_note"
             android:textColor="@color/textSecondary"
             android:textSize="@dimen/text_secondary"
             android:visibility="gone" />

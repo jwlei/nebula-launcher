@@ -40,14 +40,14 @@ android {
     defaultConfig {
         // Nebula: its own app beside the official Supernova. Only the
         // installed identity changes; the code namespace stays
-        // com.supernova.launcher so upstream merges apply cleanly (NEBULA.md).
+        // com.supernova.launcher so upstream merges apply cleanly (docs/MAINTAINING.md).
         applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
         versionCode = 35
         versionName = "v0.3.5"
         // Nebula: upstream's version, with its code x 100. That leaves room for
-        // a fix of Nebula's own between two upstream versions (NEBULA.md).
+        // a fix of Nebula's own between two upstream versions (docs/MAINTAINING.md).
         val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()
         val nebulaName: String = nebulaRelease.getProperty("versionName")
         val revision = nebulaCode - versionCode!! * 100

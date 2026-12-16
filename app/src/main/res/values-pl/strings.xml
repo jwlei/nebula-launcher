@@ -116,7 +116,6 @@
     <string name="dock_count">Miejsca w docku</string>
     <string name="show_labels">Pokazuj etykiety ikon</string>
     <string name="wallpaper_scroll">Przewijaj tapetę wraz ze stronami</string>
-    <string name="subgrid">Pozycjonowanie podsiatki (pół komórki)</string>
     <string name="badges">Plakietki powiadomień</string>
     <string name="badges_need_access_summary">Dotknij, aby przyznać dostęp i widzieć plakietki</string>
     <string name="popup_needs_access_summary">Dotknij, aby przyznać dostęp i widzieć powiadomienia w menu</string>
@@ -139,7 +138,6 @@
     <string name="device_admin_inactive">Administrator urządzenia jest wyłączony</string>
     <string name="device_admin_inactive_summary">Akcja „Zablokuj ekran” nie zadziała, dopóki go nie włączysz. Dotknij, aby włączyć</string>
     <string name="icon_pack">Paczka ikon</string>
-    <string name="scroll_effect">Efekt przewijania stron</string>
     <string name="icon_shape">Kształt ikon</string>
     <string name="reset_custom_icons">Resetuj niestandardowe ikony</string>
     <string name="reset_custom_icons_none">Brak ustawionych</string>
@@ -186,7 +184,6 @@
     <string name="drawer_auto_keyboard">Pokazuj klawiaturę po otwarciu</string>
     <string name="drawer_swipe_indicator">Wskaźnik przesunięcia</string>
     <string name="drawer_swipe_indicator_summary">Umieść małą strzałkę nad dockiem</string>
-    <string name="drawer_swipe_haptic">Wibracje</string>
     <string name="drawer_swipe_haptic_summary">Wibruj, gdy przesunięcie w górę zaczyna otwierać menu aplikacji</string>
     <string name="drawer_tab_bar">Pozycja paska zakładek</string>
     <string name="tab_bar_top">Na górze</string>
@@ -318,8 +315,6 @@
     <string name="icon_glass_smoked">Przyciemniane</string>
     <string name="glass_frost">Zmatowienie</string>
     <string name="glass_tint">Kolor zabarwienia</string>
-    <string name="folder_glass_blur">Rozmycie tła</string>
-    <string name="folder_glass_blur_note">Rozmywa tapetę i ikony za oknem</string>
     <string name="icon_swipe_indicator">Oznacz ikony z akcjami przesunięcia</string>
     <string name="badge_style">Styl plakietki</string>
     <string name="badge_style_dots">Kropki</string>
@@ -330,7 +325,6 @@
     <string name="badge_color">Kolor plakietki</string>
     <string name="badge_color_icon">Dopasowany do ikony aplikacji</string>
     <string name="badge_text_color">Kolor liczby</string>
-    <string name="badge_corner_radius">Promień zaokrąglenia rogów</string>
     <string name="badge_outline">Obramowanie</string>
     <string name="badge_position">Pozycja plakietki</string>
     <string name="badge_on_corner">Plakietka na rogu</string>
@@ -366,7 +360,6 @@
     <string name="folder_icon_outline">Obramowanie w kolorze akcentu</string>
     <string name="folder_match_window_color">Dopasuj do koloru okna folderu</string>
     <string name="folder_plate_color">Kolor</string>
-    <string name="folder_columns">Kolumny</string>
     <string name="folder_columns_auto">Automatycznie</string>
     <string name="folder_labels">Etykiety ikon</string>
     <string name="folder_close_on_launch">Zamykaj po uruchomieniu aplikacji</string>
@@ -458,10 +451,7 @@
     <string name="corner_squircle">Wygładzony</string>
     <string name="corner_cut">Ścięty</string>
     <string name="dock_bg_behind_nav">Rysuj pod paskiem nawigacji</string>
-    <string name="dock_bg_padding">Margines tła od krawędzi</string>
     <string name="folder_shadow">Cień okna</string>
-    <string name="drawer_infinite_scroll">Nieskończone przewijanie</string>
-    <string name="drawer_page_effect">Efekt przejścia stron</string>
     <string name="drawer_transition">Animacja przejścia</string>
     <string name="transition_slide_up">Przesunięcie w górę</string>
     <string name="transition_zoom">Powiększenie</string>
@@ -480,7 +470,6 @@
     <string name="folder_window_radius">Promień zaokrąglenia okna</string>
     <string name="drawer_bar_filled">Wypełnione tło</string>
     <string name="drawer_search_bar">Pasek wyszukiwania w menu</string>
-    <string name="drawer_scrubber_color">Kolor</string>
     <string name="drawer_isolate_tabs">Izoluj zakładki</string>
     <string name="drawer_isolate_tabs_summary">Zapobiegaj zmianie zakładek podczas przesunięcia w bok</string>
     <string name="drawer_tabs_loop">Zapętl zakładki</string>
@@ -553,7 +542,6 @@
     <string name="group_folders_header">Foldery</string>
     <string name="group_empty">Puste</string>
     <string name="picker_tab_apps">Aplikacje</string>
-    <string name="swipe_down_haptic">Wibracje zwrotne przy przesunięciu w dół</string>
     <string name="swipe_down_haptic_summary">Krótkie kliknięcie wibracji, gdy przesunięcie w dół otwiera powiadomienia</string>
     <string name="picker_tab_shortcuts">Skróty</string>
     <string name="search_folders">Szukaj folderów</string>
@@ -639,7 +627,6 @@
     <string name="dock_enabled">Pokazuj dock</string>
     <string name="dock_pages">Strony docku</string>
     <string name="dock_bg_style">Tło docku</string>
-    <string name="dock_bg_radius">Promień zaokrąglenia tła</string>
     <string name="dock_labels">Etykiety ikon</string>
     <string name="dock_icon_scale">Rozmiar ikon</string>
     <string name="dock_bg_none">Brak</string>
@@ -665,7 +652,6 @@
     <string name="page_indicator_auto_hide">Automatyczne ukrywanie wskaźnika stron</string>
     <string name="page_indicator_auto_hide_summary">Pokazuj go tylko podczas zmiany stron</string>
     <string name="page_indicator_color">Kolor wskaźnika</string>
-    <string name="infinite_scroll">Nieskończone przewijanie</string>
     <string name="remove_empty_pages">Usuwaj puste strony</string>
     <string name="indicator_none">Brak</string>
     <string name="indicator_dots">Kropki</string>
@@ -683,17 +669,11 @@
     <string name="mode_on">Wł.</string>
     <string name="mode_off">Wył.</string>
     <string name="wallpaper_scroll_reverse">Odwróć kierunek</string>
-    <string name="reshape_legacy">Dopasuj starsze ikony</string>
-    <string name="reshape_legacy_auto">Tylko zmiana rozmiaru</string>
-    <string name="reshape_legacy_on">Zmień rozmiar i dodaj tło</string>
-    <string name="normalize_icon_size">Ujednolicaj rozmiar ikon</string>
-    <string name="normalize_icon_size_summary">Zmniejsza duże ikony zgodnie z wytycznymi Material</string>
     <string name="drawer_pull_to_search">Przeciągnij, aby wyszukać</string>
     <string name="index_button_side">Położenie</string>
     <string name="pull_search_type">Szukaj, pisząc</string>
     <string name="folder_prioritize_first">Priorytet dla pierwszej ikony</string>
     <string name="folder_prioritize_first_summary">Pierwsza aplikacja na ikonie folderu jest duża, a pozostałe są małe</string>
-    <string name="label_customize">Dostosuj etykiety</string>
     <string name="folder_icon_scale">Rozmiar ikon</string>
     <string name="effect_none">Brak</string>
     <string name="effect_simple">Prosty</string>
@@ -717,7 +697,6 @@
     <string name="desktop_grid">Siatka pulpitu</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Promień zaokrąglenia widżetów</string>
-    <string name="show_scrims">Pokazuj cień</string>
     <string name="show_scrims_summary">Delikatny cień za paskiem stanu i dockiem</string>
     <string name="wallpaper_zoom">Efekt powiększenia tapety</string>
     <string name="auto_add_apps">Dodawaj nowe aplikacje do ekranu głównego</string>
@@ -737,13 +716,10 @@
     <string name="font_condensed">Condensed</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
-    <string name="dock_infinite_scroll">Nieskończone przewijanie</string>
-    <string name="dock_match_desktop">Dopasuj rozmiar ikon do pulpitu</string>
     <string name="dock_overlay">Wyświetlaj jako nakładkę</string>
     <string name="dock_overlay_summary">Dock nakłada się na ekran główny, zamiast zajmować miejsce pod nim</string>
     <string name="dock_auto_close">Automatyczne zamykanie</string>
     <string name="dock_remember_position">Zapamiętaj pozycję</string>
-    <string name="settings_group_screens">Układ</string>
     <string name="settings_group_customize">Dostosowywanie</string>
     <string name="style_group_theme">Wszystkie powierzchnie</string>
     <string name="general_panels">Panele</string>
@@ -753,18 +729,14 @@
     <string name="general_windows_members">Foldery, menu podręczne i karty kanału</string>
     <string name="general_bars_members">Paski wyszukiwania na ekranie głównym i w szufladzie</string>
     <string name="general_follows">Według: %1$s</string>
-    <string name="surface_own_style">Zastąp motyw</string>
     <string name="surface_own_style_on">Ustawiony tutaj, zastępuje motyw</string>
     <string name="surface_own_style_off">Według motywu: %1$s</string>
     <string name="style_tab">Motyw</string>
-    <string name="color_palette">Paleta kolorów</string>
     <string name="palette_system">Systemowa</string>
     <string name="palette_wallpaper">Tapeta</string>
-    <string name="palette_custom">Niestandardowa</string>
     <string name="palette_seed_title">Kolor niestandardowej palety</string>
     <string name="style_popup">Menu podręczne</string>
     <string name="style_cards">Karty</string>
-    <string name="style_bar_glass_note">Efekt szkła zastępuje kolor powierzchni. Ustawia się go na dedykowanej stronie paska.</string>
     <string name="style_slot_surface">Tło</string>
     <string name="style_slot_text">Tekst</string>
     <string name="style_slot_accent">Akcent</string>
@@ -841,7 +813,6 @@
     <string name="home_button_action">Akcja przycisku ekranu głównego</string>
     <string name="settings_search_hint">Szukaj w ustawieniach</string>
     <string name="desktop_search_bar">Pasek wyszukiwania na pulpicie</string>
-    <string name="search_bar_placement">Położenie</string>
     <string name="search_bar_above_dock">Nad dockiem</string>
     <string name="search_bar_below_dock">Pod dockiem</string>
     <string name="search_bar_persistent">Zawsze pokazuj na dole</string>
@@ -849,10 +820,6 @@
     <string name="search_bar_widget">Widżet na ekranie głównym</string>
     <string name="search_bar_wireframe">Styl szkieletowy</string>
     <string name="search_bar_wireframe_summary">Tylko obramowanie, bez wypełnienia</string>
-    <string name="search_bar_shadow">Cień</string>
-    <string name="search_bar_hint_text">Pokazuj tekst „Szukaj”</string>
-    <string name="drawer_bar_hint_text">Pokazuj tekst „Szukaj”</string>
-    <string name="search_window_hint_text">Pokazuj tekst „Szukaj”</string>
     <string name="search_bar_chips">Przyciski</string>
     <string name="search_bar_chip_voice">Wyszukiwanie głosowe</string>
     <string name="search_bar_chip_assistant">Asystent</string>
@@ -880,8 +847,6 @@
     <string name="needs_swipe_up_drawer">Wymaga akcji „Otwórz menu aplikacji” dla gestu „Przesunięcie w górę” (strona Gesty)</string>
     <string name="needs_dock">Wymaga docku (strona Dock)</string>
     <string name="needs_badges">Wymaga plakietek powiadomień (strona Ikony i etykiety)</string>
-    <string name="needs_two_line_labels">Włączono etykiety jednowierszowe (strona Ekran główny)</string>
-    <string name="needs_animations">Animacje są wyłączone (strona Ekran główny)</string>
     <string name="needs_phone_animations">Animacje są wyłączone w ustawieniach telefonu</string>
     <string name="infinite_scroll_summary">Przesuń za ostatnią stronę, aby wrócić na pierwszą; wyłącza gesty przesunięcia w lewo i w prawo</string>
     <string name="settings_search_no_matches">Brak ustawień pasujących do „%1$s”</string>
@@ -964,9 +929,6 @@
     <string name="feed_enabled_subtitle">Pokazuj kanał informacji jako dodatkową stronę ekranu głównego przed pierwszą stroną</string>
     <string name="feed_card_colors">Kolory kart</string>
     <string name="feed_edge_swipe">Otwieraj przesunięciem od lewej krawędzi</string>
-    <string name="feed_show_search">Pasek wyszukiwania</string>
-    <string name="feed_bg_blur">Rozmycie tła</string>
-    <string name="feed_shade_color">Kolor przyciemnienia</string>
     <string name="feed_show_media">Pokazuj, gdy odtwarzane są multimedia</string>
     <string name="cards_media_title">Sterowanie multimediami</string>
     <string name="feed_show_calendar">Pokazuj nadchodzące wydarzenia</string>

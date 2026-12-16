@@ -16,8 +16,7 @@ import kotlin.math.min
 
 // How a badge renders, in three styles: Dots (Android 8 style, the
 // app icon's color unless a color is set), Numeric dots (the count), and
-// Dynamic badges (the notification's own picture). The empty pref
-// legacy-derives from badgeCounts.
+// Dynamic badges (the notification's own picture). The empty pref is Dots.
 enum class BadgeStyle {
     DOTS,
     NUMERIC,
@@ -27,9 +26,9 @@ enum class BadgeStyle {
         fun fromName(name: String): BadgeStyle? =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
 
-        // Single resolution point for the badgeStyle/badgeCounts compat rule.
+        // "" is DOTS; the old counts flag was carried in (RetiredPrefs).
         fun effective(prefs: com.supernova.launcher.data.LauncherPrefs): BadgeStyle =
-            fromName(prefs.badgeStyle) ?: if (prefs.badgeCounts) NUMERIC else DOTS
+            fromName(prefs.badgeStyle) ?: DOTS
     }
 }
 

@@ -23,17 +23,38 @@ import com.supernova.launcher.data.Pref
 // goes away (relock).
 object AppLock {
 
-    private const val GRACE_MS = 60_000L
     private var unlockedAt = 0L
+
+    // Nebula: Unlock lasts, as the home screen last read it.
+    @Volatile
+    var lasts: com.supernova.launcher.data.UnlockLasts = com.supernova.launcher.data.UnlockLasts.MINUTE
 
     // The same keys as hidden apps: "userSerial/package/class".
     fun isLocked(prefs: LauncherPrefs, key: String): Boolean = key in prefs.lockedApps
 
-    fun unlocked(): Boolean = unlockedAt != 0L && SystemClock.elapsedRealtime() - unlockedAt < GRACE_MS
+    // The apps a list may offer: no private ones, and none in Android's
+    // private space, whose own tab is the only place they show.
+    fun pickable(
+        apps: List<com.supernova.launcher.data.LaunchableApp>,
+        prefs: LauncherPrefs,
+        key: (com.supernova.launcher.data.LaunchableApp) -> String
+    ): List<com.supernova.launcher.data.LaunchableApp> = apps.filterNot { it.privateSpace || isLocked(prefs, key(it)) }
+
+    fun unlocked(): Boolean = unlockedAt != 0L && SystemClock.elapsedRealtime() - unlockedAt < lasts.holdsMs
 
     fun relock() {
         unlockedAt = 0L
     }
+
+    // What an unlock opened (the card, Search by index's private apps)
+    // closed: with Ask every time, the next look asks again.
+    fun closed() {
+        if (lasts == com.supernova.launcher.data.UnlockLasts.EVERY_TIME) relock()
+    }
+
+    // Whether the phone has a lock to keep the private apps behind.
+    fun hasScreenLock(context: android.content.Context): Boolean =
+        context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
 
     // Locks or unlocks some apps in one write.
     fun setLocked(viewModel: LauncherViewModel, keys: Set<String>, locked: Boolean) {

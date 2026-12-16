@@ -65,7 +65,10 @@ data class DesktopSearchBarConfig(
     // How frosted, 0 (clear) to 100 (frosted).
     val glassFrost: Int = 0,
     // The colour over the glass as ARGB hex, its opacity in it; "" = none.
-    val glassTint: String = ""
+    val glassTint: String = "",
+    // Nebula (D1): its own Search the web; null for the Search page's
+    // (searchWeb), as it was before each bar had one.
+    val web: Boolean? = null
 ) {
     // Its Glass setting, as PaneGlass reads and edits it.
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
@@ -124,7 +127,12 @@ data class DrawerSearchBarConfig(
     val glassTint: String = "",
     // Nebula: the side of the field the Search by index button sits on
     // (DrawerIndexButton), or OFF for beside the tabs (DrawerSearchRow).
-    val indexButton: DrawerIndexButton = DrawerIndexButton.OFF
+    val indexButton: DrawerIndexButton = DrawerIndexButton.OFF,
+    // Nebula (H3): the button's one place, beside the tabs or this bar; null
+    // until set, read from indexButton and drawerIndexButton (DrawerSearchRow).
+    val indexPlace: IndexButtonPlace? = null,
+    // Nebula (D1): its own Search the web, as the desktop bar's.
+    val web: Boolean? = null
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 
@@ -160,6 +168,14 @@ data class SearchFinds(
     val phoneSettings: Boolean = true
 )
 
+// Nebula (D1): the Feed's search bar, which takes the desktop bar's look:
+// only what is its own.
+@Serializable
+data class FeedSearchBarConfig(
+    // Its own Search the web; null for the Search page's (searchWeb).
+    val web: Boolean? = null
+)
+
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to
 // the defaults: no desktop bar, and a drawer field that is visible, locally
 // filtering, and drawn as a filled pill.
@@ -168,7 +184,8 @@ data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
     val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
     // Nebula: here as LauncherPrefs takes no more fields.
-    val finds: SearchFinds = SearchFinds()
+    val finds: SearchFinds = SearchFinds(),
+    val feed: FeedSearchBarConfig = FeedSearchBarConfig()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)
@@ -181,10 +198,20 @@ data class SearchBarConfig(
 
         val DEFAULT = SearchBarConfig()
 
-        fun decode(raw: String): SearchBarConfig =
-            if (raw.isBlank()) DEFAULT
-            else runLogged("read search bar settings") {
-                json.decodeFromString(serializer(), raw)
-            }.getOrDefault(DEFAULT)
+        // Nebula: the last one read, as StyleConfig keeps its own: the style
+        // resolver, the search switches and the previews each ask per draw.
+        @Volatile
+        private var last: Pair<String, SearchBarConfig> = "" to DEFAULT
+
+        fun decode(raw: String): SearchBarConfig {
+            last.let { (key, config) -> if (key == raw) return config }
+            val config = if (raw.isBlank()) {
+                DEFAULT
+            } else {
+                runLogged("read search bar settings") { json.decodeFromString(serializer(), raw) }.getOrDefault(DEFAULT)
+            }
+            last = raw to config
+            return config
+        }
     }
 }

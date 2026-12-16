@@ -167,6 +167,8 @@ class PinRequestActivity : AppCompatActivity() {
         val (cellWidth, cellHeight) = estimatedCellSizePx(prefs.gridCols, prefs.gridRows, prefs.desktopPaddingH, prefs.desktopPaddingV)
         val (spanX, spanY) = WidgetSizing.defaultSpans(this, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
         val widgetId = widgetHost.allocateAppWidgetId()
+        // Nebula: a new id has no look of its own yet (KeptLooks).
+        com.supernova.launcher.widget.KeptLooks.forget(this, listOf(widgetId))
         val options = WidgetSizing.initialBindOptions(spanX, spanY, cellWidth, cellHeight, resources.displayMetrics.density)
         val bound = runCatching {
             AppWidgetManager.getInstance(this).bindAppWidgetIdIfAllowed(widgetId, info.profile, info.provider, options)

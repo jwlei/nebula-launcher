@@ -32,9 +32,20 @@ object WidgetSizing {
         return spanX.coerceIn(1, cols) to spanY.coerceIn(1, rows)
     }
 
+    // Nebula: the box a widget lays itself out in: its view's, inside its
+    // padding (a look's, WidgetLooks), divided by its zoom
+    // (SupernovaWidgetHostView.contentScale), which then fills that room.
+    fun laidOutSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int): SizeF {
+        val scale = (hostView as? SupernovaWidgetHostView)?.contentScale ?: 1f
+        val width = widthPx - hostView.paddingLeft - hostView.paddingRight
+        val height = heightPx - hostView.paddingTop - hostView.paddingBottom
+        return SizeF(width / scale, height / scale)
+    }
+
     fun reportSize(hostView: AppWidgetHostView, widthPx: Int, heightPx: Int, density: Float) {
-        val widthDp = (widthPx - hostView.paddingLeft - hostView.paddingRight) / density
-        val heightDp = (heightPx - hostView.paddingTop - hostView.paddingBottom) / density
+        val box = laidOutSize(hostView, widthPx, heightPx)
+        val widthDp = box.width / density
+        val heightDp = box.height / density
         if (widthDp <= 0f || heightDp <= 0f) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             hostView.updateAppWidgetSize(Bundle(), listOf(SizeF(widthDp, heightDp)))

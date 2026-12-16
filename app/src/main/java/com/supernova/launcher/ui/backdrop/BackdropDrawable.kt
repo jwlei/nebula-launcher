@@ -12,7 +12,11 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
+import com.supernova.launcher.ui.theme.GradientDirection
+import com.supernova.launcher.ui.theme.GradientPick
+import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.WallpaperGradient
 import kotlin.math.roundToInt
 
 // Nebula: a surface's shape and colour, as the GradientDrawable it replaces,
@@ -25,8 +29,10 @@ import kotlin.math.roundToInt
 // except the home screen's, whose clear colour is the blurred wallpaper
 // itself (clearToo). unblurred: the picture as taken, even at strength 0
 // (the Style sheet's stage, which shows the wallpaper a sample stands on).
+// Nebula: its setColor, which may lay the wallpaper gradient, is one more.
+@Suppress("TooManyFunctions")
 open class BackdropDrawable(
-    private val surface: SurfaceId,
+    val surface: SurfaceId,
     private val clearToo: Boolean = false,
     private val unblurred: Boolean = false
 ) : GradientDrawable() {
@@ -57,7 +63,7 @@ open class BackdropDrawable(
     var stage: View? = null
     var stageMap: StageMap = StageMap.CENTER
 
-    // What this stands on, when more than the wallpaper (BehindMenu): drawn
+    // What this stands on, when more than the wallpaper (BehindSurface): drawn
     // in its place once its blur is made.
     internal var scene: BlurLevels? = null
         set(value) {
@@ -66,6 +72,32 @@ open class BackdropDrawable(
         }
 
     private val blur: Int get() = strength ?: BackdropStrength.of(Backdrop.prefs, surface)
+
+    // Nebula: which wallpaper gradient fills it (WallpaperGradient), or null
+    // for none: the surface's style says (SurfaceGradients), unless the
+    // drawable's owner does (a Blur panel's own look).
+    var gradient: (() -> GradientPick?)? = null
+
+    // The colour last set, which a gradient fill keeps for its alpha.
+    private var fillArgb = 0
+    protected val fill: Int get() = color?.defaultColor ?: fillArgb
+
+    override fun setColor(argb: Int) {
+        fillArgb = argb
+        val own = gradient
+        // The ends as the styles' resolve read them; else off the view.
+        val view = host ?: callback as? View
+        val pick = if (own == null) SurfaceGradients.pick(surface) else own()
+        val ends = pick?.let {
+            WallpaperGradient.known(it, argb) ?: view?.let { v -> WallpaperGradient.ends(v.context, it, argb) }
+        }
+        if (pick != null && ends != null) {
+            orientation = GradientDirection.orientation(pick.direction)
+            colors = ends
+        } else {
+            super.setColor(argb)
+        }
+    }
 
     // Whether it draws a blur now: one is set, and its colour lets it through.
     val showsBlur: Boolean get() = drawsPicture(blur)
@@ -121,7 +153,6 @@ open class BackdropDrawable(
         canvas.restoreToCount(under)
         val over = canvas.saveLayer(whole, null)
         drawPicture(canvas, view, blur)
-        val fill = color?.defaultColor ?: 0
         tint.color = fill
         tint.alpha = (fill ushr ALPHA_SHIFT) * alpha / OPAQUE
         canvas.drawPath(clip, tint)
@@ -161,7 +192,7 @@ open class BackdropDrawable(
     }
 
     private fun drawsPicture(blur: Int): Boolean {
-        val alpha = (color?.defaultColor ?: 0) ushr ALPHA_SHIFT
+        val alpha = fill ushr ALPHA_SHIFT
         val seeThrough = alpha < OPAQUE && (clearToo || alpha > 0)
         return (blur > 0 || unblurred) && seeThrough
     }
@@ -245,7 +276,16 @@ open class BackdropDrawable(
         // plain's shape and colour, ready to draw the backdrop under them.
         fun from(plain: GradientDrawable, surface: SurfaceId) = BackdropDrawable(surface).apply {
             shape = plain.shape
-            color = plain.color
+            // A plain colour through setColor, which may make it the
+            // wallpaper gradient; one already a gradient (SurfaceGradients.fill)
+            // by its first end, which carries its alpha.
+            val solid = plain.color
+            val ends = plain.colors
+            when {
+                solid != null && !solid.isStateful -> setColor(solid.defaultColor)
+                solid == null && ends != null && ends.isNotEmpty() -> setColor(ends[0])
+                else -> color = solid
+            }
             val radii = plain.cornerRadii
             if (radii != null) cornerRadii = radii else cornerRadius = plain.cornerRadius
             alpha = plain.alpha

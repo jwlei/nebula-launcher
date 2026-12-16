@@ -19,11 +19,13 @@ class StyleCopySheet(
     private val context: Context,
     private val prefs: LauncherPrefs,
     private val surface: SurfaceId,
-    private val group: SurfaceGroup?
+    private val group: SurfaceGroup?,
+    // Nebula: offer the surface itself too (one folder copying the Folder style).
+    private val keepSelf: Boolean = false
 ) {
 
     fun show(onPick: (StyleCopy.Look) -> Unit) {
-        val samples = StyleCopy.offers(context, prefs, surface, group).map { offer ->
+        val samples = StyleCopy.offers(context, prefs, surface, group, keepSelf).map { offer ->
             SampleSheet.Sample(offer.names.joinToString(", "), sample(offer.look)) { onPick(offer.look) }
         }
         SampleSheet(PickerLook.of(context, prefs), COLUMNS, SAMPLE_HEIGHT_DP)

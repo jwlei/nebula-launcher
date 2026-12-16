@@ -18,30 +18,44 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 class IndexAppsRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    pickChoice: (Choice) -> Unit
+    pickChoice: (Choice) -> Unit,
+    private val offerUndo: ((LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) -> Unit = {}
 ) {
 
     private val items = IndexAppItems(context, viewModel, pickChoice)
 
+    // On Hidden & private apps, among the other places hidden apps show.
     fun alwaysHidden(): SettingItem = SettingItem.Toggle(
-        R.string.index_always_hidden,
+        R.string.index_show_hidden,
         subtitle = R.string.index_always_hidden_summary,
         get = SurfaceSpacing::alwaysFindsHidden,
         set = { on -> viewModel.editIndexRoom { it.copy(alwaysHidden = on) } }
-    )
+    ).searchableBy(R.string.index_always_hidden)
 
     // labels: the rows that customize the labels, as every page has them.
     fun rows(labels: List<SettingItem>): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.index_apps_match,
             get = { IndexApps.of(it) == null },
-            set = { match -> items.save(IndexApps.withOwn(viewModel.state.value.prefs, !match)) }
+            set = { match ->
+                val prefs = viewModel.state.value.prefs
+                if (match) {
+                    items.save(IndexApps.withOwn(prefs, false))
+                } else {
+                    val start = OverrideStart.index(prefs)
+                    viewModel.setAll(start.writes)
+                    start.undo?.let(offerUndo)
+                }
+            }
         ),
         items.choice(
             R.string.index_apps_style, listOf(DrawerStyle.VERTICAL_GRID, DrawerStyle.VERTICAL_LIST),
             { it.style }, { EnumLabels.of(it) }
         ) { copy(style = it) }.ownOnly(),
-        items.choice(R.string.drawer_sort, DrawerSort.entries, { it.sort }, { EnumLabels.of(it) }) { copy(sort = it) }
+        // Custom comes from a drag in the drawer, not from here.
+        items.choice(R.string.drawer_sort, DrawerSort.entries - DrawerSort.CUSTOM, { it.sort }, { EnumLabels.of(it) }) {
+            copy(sort = it)
+        }
             .ownOnly(),
         items.count(
             R.string.index_apps_columns, GridLimits.drawerColumns(viewModel.state.value.prefs), { it.columns }
@@ -70,7 +84,7 @@ class IndexAppsRows(
         get = { IndexApps.stored(it).evenRows },
         set = { on -> items.edit { copy(evenRows = on) } }
     ).hiddenWhen { labelsHidden(it) ?: notGrid(it) }.nested().blockedWhen {
-        R.string.needs_two_line_labels.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
+        R.string.needs_two_line_labels_icons.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
     }
 
     // What hides the rows about the labels: a list always shows its own.

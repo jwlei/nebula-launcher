@@ -32,6 +32,11 @@ object WidgetStacks {
 
     fun ids(item: LauncherItem): List<Int> = of(item).mapNotNull { it.appWidgetId }
 
+    // Drawn as a stack: more than one widget, or placed as a Widget stack.
+    fun isStack(item: LauncherItem): Boolean = of(item).size > 1 || (item.stackStyle != null && of(item).isNotEmpty())
+
+    fun style(item: LauncherItem): StackStyle = item.stackStyle ?: StackStyle()
+
     // The item with these in it. As it was with none: an empty one is removed,
     // not stored.
     fun with(item: LauncherItem, widgets: List<StackedWidget>): LauncherItem {

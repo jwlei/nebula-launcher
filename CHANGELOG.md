@@ -7,6 +7,25 @@ version it is built on. Features only: the rest is one sentence.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.1 (2026-12-16)
+
+- A dock in the app drawer, shared by every tab or one per tab, for apps, folders, shortcuts and widgets
+- A Style screen for every widget, previewed live: color, blur, corners, padding and scale
+- Clock styles: where the date sits and how it is written, alignment, font, size, gradient and shadow
+- Widget precision: widgets move and resize in parts of a cell
+- Wallpaper gradients fill every surface, in any direction, with vivid ones made from your wallpaper
+- Folders with their own settings: colors, columns, rows and which way they open
+- Folders and menus blur what is behind them
+- Arrange the app drawer by drag: into folders, the dock or your own order
+- Swipe left, swipe right and double tap actions on single icons
+- Each search bar has its own Search the web, and Glass is a background for search bars and the folder window
+- Settings sorted into Surfaces, Customize and Nebula, with previews that fold away
+- Nebula's own dark colors in place of Supernova's navy
+- Widget looks and Clock styles are kept in backups and on a new phone
+- Screen readers can use the drawer's letter column and turn widget stacks
+
+Smaller improvements and fixes.
+
 ### 0.3.5 (2026-12-14)
 
 The first public release: what Nebula adds to Supernova.

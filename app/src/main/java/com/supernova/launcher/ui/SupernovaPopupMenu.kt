@@ -123,6 +123,12 @@ enum class PopupMenuStyle {
 // with App info right before it.
 enum class MenuPlace { ACTION, APP_INFO, REMOVE }
 
+private const val FOLD_CHEVRON_DP = 18
+private const val FOLD_CHEVRON_GAP_DP = 12
+private const val FOLD_INDENT_DP = 16
+private const val FOLD_TURN_MS = 150L
+private const val HALF_TURN = 180f
+
 class SupernovaPopupMenu(
     private val context: Context,
     surface: ResolvedSurface,
@@ -329,6 +335,9 @@ class SupernovaPopupMenu(
 
     private var placed: Placement? = null
 
+    // The Add to rows' chevrons, turned once the menu knows which way it opens.
+    private val foldChevrons = mutableListOf<ImageView>()
+
     private fun refit() {
         val at = placed ?: return
         if (!popup.isShowing) return
@@ -368,6 +377,66 @@ class SupernovaPopupMenu(
             places[row] = place
             if (next != null) sortPlaces()
         }
+        rowCount++
+    }
+
+    // Nebula: rows gathered under one, its label and a chevron (Add to: the
+    // dock, Home, a folder, a group). A tap opens them under it, the card
+    // growing to hold them, and closes them again. One alone needs no fold,
+    // and the icons style has no room for one: those go in as rows.
+    // full: the row's whole name, for when it goes in on its own ("Add to
+    // Home" for "Home").
+    class Fold internal constructor() {
+        internal class Row(val label: CharSequence, val full: CharSequence, val icon: Int, val onClick: () -> Unit)
+
+        internal val rows = mutableListOf<Row>()
+
+        fun add(label: CharSequence, @DrawableRes icon: Int, full: CharSequence = label, onClick: () -> Unit) {
+            rows += Row(label, full, icon, onClick)
+        }
+    }
+
+    fun addFold(label: CharSequence, @DrawableRes icon: Int, build: Fold.() -> Unit) {
+        val fold = Fold().apply(build)
+        if (fold.rows.size <= 1 || actionIcons) {
+            fold.rows.forEach { addRow(it.full, it.icon, onClick = it.onClick) }
+            return
+        }
+        beginGroup(Group.MAIN)
+        val head = buildRow(label, MenuIcon.Glyph(icon), sub = false) {}
+        val chevron = ImageView(context).apply {
+            setImageResource(R.drawable.ic_chevron_down)
+            imageTintList = ColorStateList.valueOf(subTextColor)
+        }
+        // The label takes the room left, not a spacer: a bare View measured
+        // "at most" claims all of it, and stretched the menu to the screen.
+        head.getChildAt(1).layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        head.addView(
+            chevron,
+            LinearLayout.LayoutParams(context.dp(FOLD_CHEVRON_DP), context.dp(FOLD_CHEVRON_DP)).apply {
+                marginStart = context.dp(FOLD_CHEVRON_GAP_DP)
+            }
+        )
+        foldChevrons += chevron
+        val inner = fold.rows.map { row ->
+            buildRow(row.label, MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
+                visibility = View.GONE
+                setPaddingRelative(paddingStart + context.dp(FOLD_INDENT_DP), paddingTop, paddingEnd, paddingBottom)
+            }
+        }
+        head.setOnClickListener {
+            val open = inner.first().visibility != View.VISIBLE
+            inner.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
+            // It points the way the card grows: up for a menu over its icon.
+            val turned = open != (placed?.above == true)
+            chevron.animate().rotation(if (turned) HALF_TURN else 0f).setDuration((FOLD_TURN_MS * speed).toLong())
+            refit()
+        }
+        val next = places.entries.firstOrNull { it.value > MenuPlace.ACTION }?.key
+        var at = next?.let(content::indexOfChild) ?: content.childCount
+        (listOf(head) + inner).forEach { content.addView(it, at++) }
+        places[head] = MenuPlace.ACTION
+        if (next != null) sortPlaces()
         rowCount++
     }
 
@@ -432,7 +501,9 @@ class SupernovaPopupMenu(
     // other styles' one slab has them.
     private fun pill(view: View) {
         view.background = GradientDrawable().apply {
-            setColor(surfaceColor)
+            com.supernova.launcher.ui.theme.SurfaceGradients.fill(
+                this, com.supernova.launcher.ui.theme.SurfaceId.POPUP, surfaceColor
+            )
             cornerRadius = context.dp(24).toFloat()
         }
         blurBehind(view)
@@ -648,7 +719,7 @@ class SupernovaPopupMenu(
         // window's too.
         val appWindow = (context as? android.app.Activity)?.window?.decorView ?: anchor
         // Nebula: before the menu is up, so the picture is without it.
-        com.supernova.launcher.ui.backdrop.BehindMenu.blurInto(slabs(), anchor, context as? android.app.Activity)
+        com.supernova.launcher.ui.backdrop.BehindSurface.blurInto(slabs(), anchor, context as? android.app.Activity)
         // Out of the arrow, or else the touch or the anchor's middle, along
         // the edge it faces.
         MenuMotion.show(
@@ -660,6 +731,7 @@ class SupernovaPopupMenu(
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
         placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
+        foldChevrons.forEach { it.rotation = if (above) HALF_TURN else 0f }
         return this
     }
 

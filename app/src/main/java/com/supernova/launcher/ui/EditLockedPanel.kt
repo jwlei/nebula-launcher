@@ -73,7 +73,7 @@ class EditLockedPanel(
 
     private fun showRelockSummary(on: Boolean) {
         binding.editLockedRelockSummary.setText(
-            if (on) R.string.desktop_auto_relock_on else R.string.desktop_auto_relock_off
+            if (on) R.string.desktop_auto_relock_on else R.string.desktop_auto_relock_stays
         )
     }
 }

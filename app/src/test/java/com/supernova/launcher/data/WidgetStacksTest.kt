@@ -25,6 +25,17 @@ class WidgetStacksTest {
     }
 
     @Test
+    fun aPlacedStackIsOneEvenWithASingleWidget() {
+        assertEquals(false, WidgetStacks.isStack(item))
+        assertEquals(true, WidgetStacks.isStack(stack))
+        assertEquals(true, WidgetStacks.isStack(item.copy(stackStyle = StackStyle())))
+        // A piece is no widget of a stack, whatever it carries.
+        val piece = item.copy(widgetProvider = HomePiece.LIST.provider, stackStyle = StackStyle())
+        assertEquals(false, WidgetStacks.isStack(piece))
+        assertEquals(StackStyle(), WidgetStacks.style(stack))
+    }
+
+    @Test
     fun everyIdIsKeptTrackOf() {
         assertEquals(listOf(1, 2), WidgetStacks.ids(stack))
         assertEquals(listOf(2), WidgetStacks.ids(stack.copy(appWidgetId = null)))

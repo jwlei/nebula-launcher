@@ -41,7 +41,7 @@ object StyleCopy {
     private val SOURCES = SurfaceGroup.entries.map { Source(it.sample, it) } + listOf(
         SurfaceId.DOCK, SurfaceId.DRAWER, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.CARDS,
         SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX, SurfaceId.INDEX_TILE,
-        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     ).map { Source(it) }
 
     // Not the home screen, a tint over the wallpaper, nor Settings, which
@@ -51,8 +51,14 @@ object StyleCopy {
     // What there is to copy for a surface, or a kind, the one being edited
     // left out. Those drawn alike are one, with all their names: a surface
     // that follows the theme looks as the theme does.
-    fun offers(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): List<Offer> =
-        SOURCES.filterNot { it.group == group && (group != null || it.surface == surface) }
+    fun offers(
+        context: Context,
+        prefs: LauncherPrefs,
+        surface: SurfaceId,
+        group: SurfaceGroup?,
+        keepSelf: Boolean = false
+    ): List<Offer> =
+        SOURCES.filterNot { !keepSelf && it.group == group && (group != null || it.surface == surface) }
             .map { Offer(listOf(name(context, it)), look(context, prefs, it)) }
             .let(::merged)
 

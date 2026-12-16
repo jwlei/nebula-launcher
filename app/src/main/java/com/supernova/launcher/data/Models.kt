@@ -72,6 +72,13 @@ data class LauncherItem(
     // Swipe-down twin of swipeAction/swipeLabel; same encoding.
     val swipeActionDown: String? = null,
     val swipeLabelDown: String? = null,
+    // Nebula: swipe left, swipe right and double tap, the same way (IconGesture).
+    val swipeActionLeft: String? = null,
+    val swipeLabelLeft: String? = null,
+    val swipeActionRight: String? = null,
+    val swipeLabelRight: String? = null,
+    val doubleTapAction: String? = null,
+    val doubleTapLabel: String? = null,
     // Folders only, "Swipe to open folder": a tap launches the first
     // app in the folder and a swipe up opens it. A swipe-up action the folder
     // holds is kept, unused, until this goes off again.
@@ -81,10 +88,25 @@ data class LauncherItem(
     val widgetPadding: Int? = null,
     // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
     val stacked: List<StackedWidget> = emptyList(),
-    // Widgets only: cellX/cellY/spanX/spanY count half cells, for a widget
-    // placed or sized with subgrid positioning on. WorkspaceGeometry.itemRect
-    // reads it; nothing else should use those four fields raw.
+    // Nebula: a Widget stack placed as one (from the picker), or one whose
+    // look was set: a stack even with a single widget. Null: one made with
+    // Stack another widget, drawn with StackStyle's defaults.
+    val stackStyle: StackStyle? = null,
+    // Nebula, widgets only: the content's zoom in percent (WidgetScale). The
+    // widget lays itself out in its box divided by this, then is drawn
+    // enlarged to fill it. Null: 100.
+    val widgetScale: Int? = null,
+    // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
+    // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
+    // 8. WorkspaceGeometry.itemRect reads them; nothing else should use
+    // those four fields raw. halfCells is what builds before them read: it
+    // is written for halves both ways (WidgetUnits.withSteps).
+    val unitsX: Int = 1,
+    val unitsY: Int = 1,
     val halfCells: Boolean = false,
+    // Nebula, widgets only: its own Widget precision, steps per cell across;
+    // null follows the setting.
+    val widgetPrecision: Int? = null,
     // Custom icon override for folders: a drawable inside an icon pack.
     val customIconPack: String? = null,
     val customIconName: String? = null,
@@ -115,7 +137,10 @@ data class LauncherItem(
     // Folders only, Edit's Hide label: the icon shows no label. The name
     // stays, for the open folder, search and screen readers. Apps and
     // shortcuts keep theirs in appEdit and shortcutEdit.
-    val hideLabel: Boolean = false
+    val hideLabel: Boolean = false,
+    // Nebula, folders only: how this folder opens, over the Folder
+    // settings (FolderLook). Null follows them.
+    val folderLook: FolderLook? = null
 ) {
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.
@@ -148,7 +173,7 @@ data class AppOverride(
             iconVariant == null
 }
 
-const val CURRENT_MODEL_VERSION = 6
+const val CURRENT_MODEL_VERSION = 7
 
 @Serializable
 data class LauncherModel(
@@ -186,10 +211,7 @@ data class LauncherPrefs(
     val dockCount: Int = 5,
     val iconScale: Float = 1f,
     val showLabels: Boolean = true,
-    val wallpaperScroll: Boolean = true,
-    // WallpaperScrollMode name adding REVERSE; "" derives from the legacy
-    // wallpaperScroll flag (true = ON) so old configs and backups keep their
-    // meaning without a migration.
+    // WallpaperScrollMode name; "" is ON.
     val wallpaperScrollMode: String = "",
     val iconPack: String = "",
     val scrollEffect: ScrollEffect = ScrollEffect.NONE,
@@ -198,14 +220,16 @@ data class LauncherPrefs(
     val iconShapeCustom: String = "",
     val subgrid: Boolean = false,
     val badges: Boolean = false,
-    val badgeCounts: Boolean = false,
-    // "" = legacy-derive from badgeCounts; else DOTS/NUMERIC/DYNAMIC.
+    // DOTS/NUMERIC/DYNAMIC; "" is DOTS.
     val badgeStyle: String = "",
     // Empty = badges on every app; else only these "userSerial/pkg/cls" keys.
     val badgeApps: Set<String> = emptySet(),
     val hiddenApps: Set<String> = emptySet(),
-    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps.
+    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
+    // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
+    val privateAppsInSearch: Boolean = false,
+    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
     val gestureBindings: Set<String> = emptySet(),
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),
@@ -244,11 +268,6 @@ data class LauncherPrefs(
     // bar the way a draw-behind-navigation option reads. The window
     // itself is not edge-to-edge, so this is visual, not literal.
     val dockBgBehindNav: Boolean = false,
-    // The dock background's "Padding": on, the background slab is inset from
-    // the screen edges; off, it spans the full width and sits flush on the
-    // navigation bar (square bottom corners), without reaching under it -
-    // that is what dockBgBehindNav adds on top. Off by default.
-    val dockBgPadding: Boolean = false,
     // Off by default: dock icons go unlabelled.
     val dockLabels: Boolean = false,
     val dockIconScale: Float = 1f,
@@ -258,6 +277,9 @@ data class LauncherPrefs(
     val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
+    // Nebula: Widget precision, steps per cell across for widgets
+    // (WidgetUnits); 0 is Same as icons.
+    val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
     // 0 = derive from screen width (the pre-setting behavior).
     val drawerColumns: Int = 0,
@@ -339,9 +361,8 @@ data class LauncherPrefs(
     // On by default.
     val drawerFastScroller: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search,
-    // or Nebula's Search by index (DrawerPullSearch names).
-    val drawerPullToSearch: Boolean = false,
-    val drawerPullSearch: com.supernova.launcher.ui.DrawerPullSearch = com.supernova.launcher.ui.DrawerPullSearch.TYPE,
+    // or Nebula's Search by index; Off by default (DrawerPullSearch).
+    val drawerPullSearch: com.supernova.launcher.ui.DrawerPullSearch = com.supernova.launcher.ui.DrawerPullSearch.OFF,
     // Open App Drawer options, for a swipe up bound to the drawer: a
     // small arrow above the dock that hints at the swipe, and a haptic tick
     // when the swipe starts pulling the drawer in. The arrow starts off
@@ -368,9 +389,6 @@ data class LauncherPrefs(
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.
     val drawerActionButtons: String = "PLAY_STORE",
-    // Apps living in TAB-type drawer groups leave the All tab (tab
-    // isolation); folder-type groups always did.
-    val drawerIsolateTabs: Boolean = false,
     val drawerSort: DrawerSort = DrawerSort.ALPHA,
     // The sort button at the top of the drawer's list. Off by default.
     val drawerSortButtons: Boolean = false,
@@ -389,11 +407,8 @@ data class LauncherPrefs(
     val labelShadow: Boolean = false,
     val drawerLabels: Boolean = true,
     val folderLabels: Boolean = true,
-    val iconNormalize: Boolean = false,
-    // ReshapeLegacy name (OFF/AUTO/ON); "" derives from the legacy
-    // iconNormalize flag (true = AUTO, the old rescale-only behavior).
-    // ON additionally bakes a plate behind raw legacy icons
-    // ("Reshape legacy icons"), on out of the box.
+    // ReshapeLegacy name (OFF/AUTO/ON); "" is OFF. ON additionally bakes a
+    // plate behind raw legacy icons ("Reshape legacy icons"), on out of the box.
     val reshapeLegacy: String = "ON",
     // Normalize icon size (#332): with Reshape legacy Off, legacy icons and
     // a pack's art shrink to the Material icon guidelines. On out of the
@@ -509,9 +524,6 @@ data class LauncherPrefs(
     val themeScheduleEnd: Int = 420,
     val accentColor: AccentColor = AccentColor.BLUE,
     val accentCustom: String = "",
-    // "" = follow the theme; else #AARRGGBB.
-    val drawerBgColor: String = "",
-    val folderBgColor: String = "",
     // Style engine: where tonal palettes come from (SYSTEM/WALLPAPER/CUSTOM),
     // the CUSTOM seed as #RRGGBB, and per-surface overrides as one JSON
     // document (see ui/theme/StyleConfig).
@@ -521,6 +533,9 @@ data class LauncherPrefs(
     // Nebula: which home screen shows, and the A-Z list's settings, as one
     // JSON (modes/HomeScreens): the fields here are at the JVM's limit.
     val homeScreens: String = "",
+    // Nebula: the drawer's later settings, its dock among them, as one JSON
+    // (data/DrawerExtras).
+    val drawerExtras: String = "",
     // Corner clip radius for widget host views in dp; 0 = no clip.
     val widgetCornerRadius: Int = 16,
     val showScrims: Boolean = false,
@@ -587,9 +602,6 @@ data class LauncherPrefs(
     // The "Search" text in the search window's empty field (#324), as the
     // drawer field's own switch. On by default.
     val searchWindowHint: Boolean = true,
-    // Long-pressing a recent search offers to keep it as a home-screen
-    // shortcut that re-runs the query.
-    val searchQueryShortcuts: Boolean = true,
     // Replace (the search-bar menu): an app widget standing in for the
     // built-in desktop bar. 0 = the built-in bar. The id dies with the host,
     // so a restore keeps the provider and re-binds.
@@ -598,10 +610,7 @@ data class LauncherPrefs(
     // Which alternate-target chips the results row offers, in order
     // (SearchChip names); "" = the built-in four, "NONE" = no row.
     val searchChips: String = "",
-    // Pressing home while already on the default page opens search. Kept for
-    // compat: homeButtonAction supersedes it ("" derives from this flag).
-    val homeSearch: Boolean = false,
-    // Home re-press action (HomeButtonAction); "" = derive from homeSearch.
+    // Home re-press action (HomeButtonAction); "" = nothing.
     // The app drawer by default.
     val homeButtonAction: String = "OPEN_DRAWER",
     // On: the first home press returns to the main page and only a second one
@@ -654,10 +663,8 @@ data class LauncherPrefs(
     // The status bar's twin of transparentNav: off paints it black over the
     // wallpaper instead of letting the wallpaper through.
     val transparentStatus: Boolean = true,
-    // Allow the launcher activity to rotate to landscape.
-    val homeRotation: Boolean = false,
-    // HomeOrientation name (DEFAULT/AUTO_ROTATE/PORTRAIT/LANDSCAPE); ""
-    // derives from the legacy homeRotation flag (true = AUTO_ROTATE).
+    // HomeOrientation name (DEFAULT/AUTO_ROTATE/PORTRAIT/LANDSCAPE); "" is
+    // DEFAULT.
     val homeOrientation: String = "",
     // Feed page (Phase 7): master toggle, the left-edge-swipe open path, and
     // which built-in sections/cards render. Calendar/contacts stay off by
@@ -674,19 +681,9 @@ data class LauncherPrefs(
     // The buttons at the feed bar's right end, as drawerActionButtons; the
     // date and Settings (the Feed page) until changed.
     val feedBarButtons: String = "DATE,SETTINGS",
-    val feedShowFrequent: Boolean = true,
-    // A strip of app shortcuts pulled from the most-launched apps (D7).
-    val feedShowShortcuts: Boolean = true,
     val feedShowMedia: Boolean = true,
     val feedShowCalendar: Boolean = false,
     val feedShowContacts: Boolean = false,
-    // How many rows of suggested-shortcut pills the feed shows
-    // ("Suggested shortcuts rows"), 1..3.
-    val feedShortcutRows: Int = 1,
-    // Labs used to be hidden until volume down was held on the settings
-    // root; it is always listed since 2026-11-11 and this is no longer read.
-    // Kept so the key 0.1.8 stored stays a known setting (PrefRegistryTest).
-    val labsEnabled: Boolean = false,
     // Labs' switches.
     // The app's component name in its edit sheet, for icon theme makers.
     val labsShowComponent: Boolean = false,
@@ -724,9 +721,8 @@ data class DrawerGroup(
     val smart: Boolean = false,
     // "Keep apps in main app tab": true leaves the group's apps in the
     // All list as well, false takes them out of it. Null is a group from
-    // before the choice existed, which keeps its old behaviour: a folder's
-    // apps leave the list, a tab's follow the old global Isolate tabs switch
-    // (see LauncherViewModel.leavesMainList).
+    // before the choice existed: a folder's apps leave the list, a tab's
+    // stay (see LauncherViewModel.leavesMainList).
     val keepInMain: Boolean? = null,
     // A folder's own icon, as a placed folder has: a pack drawable (both or
     // neither) or a picked photo, and Reshape off in iconRaw.
@@ -848,7 +844,11 @@ data class BackupPayload(
     val version: Int = 1,
     val exportedAtEpochMs: Long,
     val model: LauncherModel,
-    val prefs: LauncherPrefs
+    val prefs: LauncherPrefs,
+    // Nebula: each widget's own look and Clock style, by its place in the
+    // layout: they are kept by widget id, which no other phone shares
+    // (widget/KeptLooks).
+    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap()
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

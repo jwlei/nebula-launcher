@@ -207,7 +207,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:fontFamily="sans-serif-medium"
-                android:text="@string/subgrid"
+                android:text="@string/icons_between_cells"
                 android:textColor="@color/textPrimary"
                 android:textSize="@dimen/text_body" />
     

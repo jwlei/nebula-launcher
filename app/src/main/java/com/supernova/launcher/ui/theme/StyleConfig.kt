@@ -24,7 +24,9 @@ enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = 
     INDEX_TILE(blurInStyle = true),
     LETTERS(blurInStyle = true),
     LIST_PANEL(blurInStyle = true),
-    LIST_APPS(blurInStyle = true)
+    LIST_APPS(blurInStyle = true),
+    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its own.
+    DRAWER_DOCK(follows = DRAWER)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
@@ -40,9 +42,19 @@ data class ColorSpec(
     val role: PaletteRole? = null,
     val tone: Int? = null,
     // "#AARRGGBB" or "#RRGGBB"
-    val fixed: String? = null
+    val fixed: String? = null,
+    // Nebula: a wallpaper gradient (WallpaperGradient), a surface's fill
+    // only, the gradientIndex-th; read as its first end wherever one colour
+    // is wanted; gradientLight its brightness (WallpaperGradient.LIGHT_*),
+    // gradientAngle the way it runs, gradientFlip (from before that) the
+    // opposite way (GradientPick).
+    val gradient: Boolean = false,
+    val gradientIndex: Int = 0,
+    val gradientLight: Int = WallpaperGradient.LIGHT_DEFAULT,
+    val gradientFlip: Boolean = false,
+    val gradientAngle: Int = GradientDirection.DEFAULT
 ) {
-    val isDefault: Boolean get() = fixed == null && (role == null || tone == null)
+    val isDefault: Boolean get() = fixed == null && !gradient && (role == null || tone == null)
 }
 
 @Serializable
@@ -115,7 +127,11 @@ data class StyleConfig(
     // Nebula: the preset picked last, by name, whatever was changed since:
     // what Default goes back to (ThemeDefaults). Null for none, and from
     // before it was kept.
-    val preset: String? = null
+    val preset: String? = null,
+    // Nebula: a surface's colour while no style colours it, as "#AARRGGBB":
+    // the drawer's and the folder's from before the style engine, which
+    // were prefs of their own (RetiredPrefs).
+    val baseColors: Map<SurfaceId, String> = emptyMap()
 ) {
 
     // The surface's own style, as its page edits it.
@@ -139,20 +155,24 @@ data class StyleConfig(
     fun isOwn(id: SurfaceId): Boolean = followed(id) == null || (own?.contains(id) ?: (id in surfaces))
 
     // Switching a surface to its own style starts it from the one it was
-    // drawn with, when it has none kept, so nothing jumps.
-    fun withOwn(id: SurfaceId, on: Boolean): StyleConfig {
+    // drawn with, when it has none kept, so nothing jumps. Nebula: fresh
+    // starts it so whatever it kept (the Override switch; its Undo brings
+    // the kept one back), but for a folder's corners, its shape and no theme.
+    fun withOwn(id: SurfaceId, on: Boolean, fresh: Boolean = false): StyleConfig {
         val before = followed(id) ?: return this
         val owned = SurfaceId.entries.filter { followed(it) != null && isOwn(it) }.toSet()
-        val start = if (id.blurInStyle) before else before.copy(blur = null)
-        val starts = on && id !in surfaces
-        val seeded = if (starts) with(id, start) else this
+        val starts = on && (if (fresh) !isOwn(id) else id !in surfaces)
+        val seeded = if (starts) with(id, startOf(id, before, styleFor(id).cornerRadii)) else this
         // With the colours the followed surface has over Material You too.
-        val tint = id.follows?.takeIf { starts && id !in over && isOwn(it) }?.let(over::get)
-        return seeded.copy(
-            own = if (on) owned + id else owned - id,
-            over = if (tint == null) over else over + (id to tint)
-        )
+        val tint = id.follows?.takeIf { starts && (fresh || id !in over) && isOwn(it) }?.let(over::get)
+        val tints = when {
+            tint != null -> over + (id to tint)
+            starts && fresh -> over - id
+            else -> over
+        }
+        return seeded.copy(own = if (on) owned + id else owned - id, over = tints)
     }
+
 
     // The style a surface is drawn with: its own, or the one it follows.
     fun effective(id: SurfaceId): SurfaceStyle =
@@ -194,4 +214,11 @@ data class StyleConfig(
             return config
         }
     }
+}
+
+// Nebula: what a surface's own style starts as: the one it followed, its blur
+// left to the pref where it has one, a folder's corners its own.
+private fun startOf(id: SurfaceId, before: SurfaceStyle, ownCorners: List<Float>?): SurfaceStyle {
+    val start = if (id.blurInStyle) before else before.copy(blur = null)
+    return if (id == SurfaceId.FOLDER) start.copy(cornerRadii = ownCorners) else start
 }

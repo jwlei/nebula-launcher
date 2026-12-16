@@ -37,15 +37,16 @@ class BackupRoundTripTest {
         dockCount = 4,
         iconScale = 1.25f,
         showLabels = false,
-        wallpaperScroll = false,
         wallpaperScrollMode = "REVERSE",
         iconPack = "com.example.iconpack",
         scrollEffect = ScrollEffect.CUBE,
         iconShape = IconShape.HEXAGON,
         iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
         subgrid = true,
+        widgetPrecision = 4,
+        privateAppsInSearch = true,
+        unlockLasts = UnlockLasts.FIVE_MINUTES,
         badges = true,
-        badgeCounts = true,
         badgeStyle = "DYNAMIC",
         badgeApps = setOf("0/com.a/com.a.Main"),
         iconShadow = true,
@@ -77,6 +78,11 @@ class BackupRoundTripTest {
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
+        // F3: the Folders page opens static, three rows; a drawer folder its own card.
+        drawerExtras = DrawerExtras(
+            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3),
+            folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
+        ).encode(),
         widgetCornerRadius = 8,
         pageIndicatorColor = "#FF1E88E5",
         showScrims = true,
@@ -110,7 +116,6 @@ class BackupRoundTripTest {
         searchRecentApps = false,
         searchPrivateKeyboard = true,
         searchWindowHint = false,
-        homeSearch = true,
         homeButtonAction = "EXPAND_NOTIFICATIONS",
         searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]}}""",
         popupNotifications = false,
@@ -128,19 +133,17 @@ class BackupRoundTripTest {
         darkStatusIcons = StatusBarIcons.LIGHT,
         navBarButtons = NavBarButtons.DARK,
         transparentNav = false,
-        homeRotation = true,
         homeOrientation = "LANDSCAPE",
         themeScheduleStart = 1200,
         themeScheduleEnd = 360,
         overlapWhenPlacing = true,
         reshapeLegacy = "ON",
-        drawerPullToSearch = true,
+        drawerPullSearch = com.supernova.launcher.ui.DrawerPullSearch.INDEX,
         drawerSwipeIndicator = true,
         drawerSwipeHaptic = false,
         drawerScrubberColor = "#FF00FF00",
         drawerActionButtons = "DATE,SETTINGS",
         feedBarButtons = "VOICE",
-        drawerIsolateTabs = true,
         folderPrioritizeFirst = true,
         folderIconScale = 1.3f,
         folderMatchDesktop = true,
@@ -150,13 +153,9 @@ class BackupRoundTripTest {
         feedEnabled = true,
         feedEdgeSwipe = false,
         feedShowSearch = false,
-        feedShowFrequent = false,
-        feedShowShortcuts = true,
         feedShowMedia = false,
         feedShowCalendar = true,
         feedShowContacts = true,
-        feedShortcutRows = 3,
-        labsEnabled = true,
         labsShowComponent = true,
         labsExportPng = true,
         labsBigGrid = true
@@ -178,6 +177,14 @@ class BackupRoundTripTest {
             hideLabel = true, iconShape = "CIRCLE", iconPackPackage = "com.pack", iconDrawableName = "phone",
             iconVariant = "THEMED"
         )
+    )
+
+    // F2: a folder with settings of its own besides its opening.
+    private val ownFolderLook = FolderLook(
+        open = FolderOpen.STATIC, grow = FolderGrow.TOP, paddingH = 6, iconScale = 1.2f,
+        labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
+        scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL,
+        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f })
     )
 
     private fun sampleModel() = LauncherModel(
@@ -205,7 +212,7 @@ class BackupRoundTripTest {
                 cellX = 0,
                 cellY = 0,
                 label = "Games",
-                swipeToOpen = true
+                swipeToOpen = true, folderLook = ownFolderLook
             ),
             LauncherItem(
                 id = "widget",
@@ -214,7 +221,7 @@ class BackupRoundTripTest {
                 spanY = 2,
                 appWidgetId = 42,
                 widgetProvider = "com.w/com.w.Provider",
-                widgetPadding = 12
+                widgetPadding = 12, unitsX = 4, unitsY = 6, widgetPrecision = 8
             ),
             // A launcher-action item and an activity item exercise the new
             // intentUri/iconBase64 fields through the backup round-trip.
@@ -350,13 +357,13 @@ class BackupRoundTripTest {
         assertEquals(4, target[Pref.dockCount.key])
         assertEquals(1.25f, target[Pref.iconScale.key])
         assertEquals(false, target[Pref.showLabels.key])
-        assertEquals(false, target[Pref.wallpaperScroll.key])
+        assertEquals("REVERSE", target[Pref.wallpaperScrollMode.key])
         assertEquals("com.example.iconpack", target[Pref.iconPack.key])
         assertEquals("CUBE", target[Pref.scrollEffect.key])
         assertEquals("HEXAGON", target[Pref.iconShape.key])
         assertEquals(true, target[Pref.subgrid.key])
         assertEquals(true, target[Pref.badges.key])
-        assertEquals(true, target[Pref.badgeCounts.key])
+        assertEquals("DYNAMIC", target[Pref.badgeStyle.key])
         assertEquals(prefs.hiddenApps, target[Pref.hiddenApps.key])
         assertEquals(prefs.gestureBindings, target[Pref.gestureBindings.key])
         assertEquals(prefs.drawerGroups, target[Pref.drawerGroups.key])

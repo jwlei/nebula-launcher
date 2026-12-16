@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.view.MotionEvent
 import android.view.View
+import com.supernova.launcher.data.IconGesture
 import android.view.ViewConfiguration
 import kotlin.math.abs
 
@@ -12,7 +13,7 @@ import kotlin.math.abs
 // gone one way: a flick the tile binds stays the tile's, anything else goes
 // back to the grid, which then scrolls or pages from where the finger went
 // down.
-class FolderTileSwipeHold(view: View, private val claimsUp: Boolean, private val claimsDown: Boolean) {
+class FolderTileSwipeHold(view: View, private val bound: Set<IconGesture>) {
     private val slop = ViewConfiguration.get(view.context).scaledTouchSlop
     private var startX = 0f
     private var startY = 0f
@@ -38,12 +39,14 @@ class FolderTileSwipeHold(view: View, private val claimsUp: Boolean, private val
         val dy = rawY - startY
         if (abs(dx) <= slop && abs(dy) <= slop) return
         settled = true
-        if (!keeps(dx, dy, claimsUp, claimsDown)) v.parent?.requestDisallowInterceptTouchEvent(false)
+        if (!keeps(dx, dy, bound)) v.parent?.requestDisallowInterceptTouchEvent(false)
     }
 
     companion object {
         // dx, dy: the finger's travel in screen pixels, down positive.
-        fun keeps(dx: Float, dy: Float, claimsUp: Boolean, claimsDown: Boolean): Boolean =
-            (claimsUp && -dy > abs(dx)) || (claimsDown && dy > abs(dx))
+        // A swipe left or right the tile binds is its own too, rather than
+        // the grid's page turn.
+        fun keeps(dx: Float, dy: Float, bound: Set<IconGesture>): Boolean =
+            IconGesture.swipeOf(dx, dy, 0f, bound) != null
     }
 }

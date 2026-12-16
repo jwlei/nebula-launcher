@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.view.View
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
@@ -34,12 +35,15 @@ class WidgetResizeFrame(
     private val roomProvider: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> WorkspaceGeometry.ResizeRoom,
     // How long each snap step takes; 0 snaps at once.
     private val snapDurationMs: Long = 0L,
-    // Steps per cell: 2 with subgrid positioning, which resizes in half
-    // cells. cellX, spanX and the rest, and what roomProvider and onCommit
-    // are handed, all count these steps.
-    private val units: Int = 1,
+    // Steps per cell across and down: the widget's precision
+    // (WidgetUnits). cellX, spanX and the rest, and what roomProvider and
+    // onCommit are handed, all count these steps.
+    units: WidgetUnits.Steps = WidgetUnits.Steps(1, 1),
     private val onCommit: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit
 ) : View(context) {
+
+    private val unitsX = units.x
+    private val unitsY = units.y
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
@@ -56,8 +60,8 @@ class WidgetResizeFrame(
     // (#377): in whole cells, however the steps are counted.
     val cellRect: WorkspaceGeometry.CellRect
         get() = WorkspaceGeometry.CellRect(
-            cellX / units.toFloat(), cellY / units.toFloat(),
-            (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
+            cellX / unitsX.toFloat(), cellY / unitsY.toFloat(),
+            (cellX + spanX) / unitsX.toFloat(), (cellY + spanY) / unitsY.toFloat()
         )
 
     // The widget's host view, resized live under the frame.
@@ -107,15 +111,15 @@ class WidgetResizeFrame(
         if (dragging) {
             placeWidget()
         } else {
-            cellX = (cells.cellX * units).roundToInt()
-            cellY = (cells.cellY * units).roundToInt()
-            spanX = (cells.spanX * units).roundToInt()
-            spanY = (cells.spanY * units).roundToInt()
+            cellX = (cells.cellX * unitsX).roundToInt()
+            cellY = (cells.cellY * unitsY).roundToInt()
+            spanX = (cells.spanX * unitsX).roundToInt().coerceAtLeast(1)
+            spanY = (cells.spanY * unitsY).roundToInt().coerceAtLeast(1)
             layoutParams = WorkspaceCanvas.WidgetParams(0, 0, 1, 1, cells.cols, cells.rows, 0).apply {
-                this.cellX = this@WidgetResizeFrame.cellX / units.toFloat()
-                this.cellY = this@WidgetResizeFrame.cellY / units.toFloat()
-                this.spanX = this@WidgetResizeFrame.spanX / units.toFloat()
-                this.spanY = this@WidgetResizeFrame.spanY / units.toFloat()
+                this.cellX = this@WidgetResizeFrame.cellX / unitsX.toFloat()
+                this.cellY = this@WidgetResizeFrame.cellY / unitsY.toFloat()
+                this.spanX = this@WidgetResizeFrame.spanX / unitsX.toFloat()
+                this.spanY = this@WidgetResizeFrame.spanY / unitsY.toFloat()
             }
             invalidate()
         }
@@ -157,8 +161,8 @@ class WidgetResizeFrame(
         startCellY = cellY
         startSpanX = spanX
         startSpanY = spanY
-        cellWidthPx = (cellSize(canvas.width, cells.cols) / units).coerceAtLeast(1)
-        cellHeightPx = (cellSize(canvas.height, cells.rows) / units).coerceAtLeast(1)
+        cellWidthPx = (cellSize(canvas.width, cells.cols) / unitsX).coerceAtLeast(1)
+        cellHeightPx = (cellSize(canvas.height, cells.rows) / unitsY).coerceAtLeast(1)
         room = roomProvider(cellX, cellY, spanX, spanY)
     }
 
@@ -242,13 +246,13 @@ class WidgetResizeFrame(
         val fromSpanX = frameLp.spanX
         val fromSpanY = frameLp.spanY
         // Exact at both ends, so a finished slide sits on whole steps.
-        fun lerp(from: Float, to: Int, fraction: Float): Float =
+        fun lerp(from: Float, to: Int, units: Int, fraction: Float): Float =
             from * (1f - fraction) + to / units.toFloat() * fraction
         fun apply(fraction: Float) {
-            frameLp.cellX = lerp(fromCellX, toCellX, fraction)
-            frameLp.cellY = lerp(fromCellY, toCellY, fraction)
-            frameLp.spanX = lerp(fromSpanX, toSpanX, fraction)
-            frameLp.spanY = lerp(fromSpanY, toSpanY, fraction)
+            frameLp.cellX = lerp(fromCellX, toCellX, unitsX, fraction)
+            frameLp.cellY = lerp(fromCellY, toCellY, unitsY, fraction)
+            frameLp.spanX = lerp(fromSpanX, toSpanX, unitsX, fraction)
+            frameLp.spanY = lerp(fromSpanY, toSpanY, unitsY, fraction)
             layoutParams = frameLp
             placeWidget()
         }

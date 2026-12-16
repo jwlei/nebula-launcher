@@ -106,12 +106,14 @@ class CalendarWidgetProvider : AppWidgetProvider() {
             manager.updateAppWidget(appWidgetId, views)
         }
 
-        // Each event row fills in its own event (CalendarWidgetService).
+        // Each event row fills in its own event (CalendarWidgetService), so
+        // this one can be changed, and names WidgetTapActivity: Android 14
+        // throws on a changeable one that names no component.
         private fun eventTemplate(context: Context): PendingIntent {
             val mutable = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
             return PendingIntent.getActivity(
                 context, REQUEST_EVENT,
-                Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                WidgetTapActivity.event(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_UPDATE_CURRENT or mutable
             )
         }

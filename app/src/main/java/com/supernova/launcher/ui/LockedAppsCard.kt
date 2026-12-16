@@ -90,6 +90,8 @@ class LockedAppsCard(
                 watch?.cancel()
                 host.onClosed(self)
                 if (card === self) card = null
+                // After the tap that closed it has opened its app.
+                activity.window.decorView.post { AppLock.closed() }
             }
         )
         self = shown

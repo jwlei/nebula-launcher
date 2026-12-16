@@ -9,17 +9,43 @@ import kotlinx.serialization.json.Json
 import java.util.Collections
 import java.util.WeakHashMap
 
-// Nebula: one Blur panel's look. color: its tint, "#AARRGGBB" over the
-// blur; blur: 0-100 as the surfaces' Background blur; the corners and the
-// margins inside its cells, in dp. Resizing the widget scales it.
+// Nebula: one Blur panel's look, and since every widget can have a look of
+// its own (WidgetLooks), any widget's. color: the background's tint,
+// "#AARRGGBB" over the blur, or with gradient, its alpha on the wallpaper
+// gradient (WallpaperGradient); blur: 0-100 as the surfaces' Background blur;
+// the corners and the margins inside its cells, in dp. Resizing the widget
+// scales it. For any widget, also: padding between the background and the
+// widget's content, and a tint (its alpha the strength) and a blur on the
+// content itself.
 @Serializable
 data class BlurPanelConfig(
     val color: String = DEFAULT_COLOR,
     val blur: Int = DEFAULT_BLUR,
     val cornerDp: Int = DEFAULT_CORNER_DP,
     val marginXDp: Int = 0,
-    val marginYDp: Int = 0
+    val marginYDp: Int = 0,
+    val paddingDp: Int = 0,
+    val contentColor: String? = null,
+    val contentBlur: Int = 0,
+    val gradient: Boolean = false,
+    // Which of the wallpaper gradients, and how bright (GradientPick).
+    val gradientIndex: Int = 0,
+    val gradientLight: Int = com.supernova.launcher.ui.theme.WallpaperGradient.LIGHT_DEFAULT,
+    val gradientFlip: Boolean = false,
+    val gradientAngle: Int = com.supernova.launcher.ui.theme.GradientDirection.DEFAULT,
+    // A Clock's text as a wallpaper gradient, over contentColor (its alpha
+    // the text's); a Clock takes contentColor as its text's colour, where
+    // other widgets wear it as a tint (ClockDecor).
+    val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null
 ) {
+    // Its background's gradient, if it is one.
+    fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
+        if (gradient) {
+            com.supernova.launcher.ui.theme.GradientPick(gradientIndex, gradientLight, gradientFlip, gradientAngle)
+        } else {
+            null
+        }
+
     companion object {
         const val DEFAULT_COLOR = "#1FFFFFFF"
         const val DEFAULT_BLUR = 60
@@ -33,7 +59,25 @@ data class BlurPanelConfig(
         fun strength(blur: Int): Int =
             blur.coerceIn(0, BLUR_MAX) * com.supernova.launcher.data.Pref.BG_BLUR_MAX / BLUR_MAX
         const val MARGIN_MAX_DP = 48
+        const val PADDING_MAX_DP = 48
+        // The content's blur at 100, in dp.
+        const val CONTENT_BLUR_MAX_DP = 16f
+
+        // A widget's look before any is set: nothing behind it, nothing on it.
+        fun plain(cornerDp: Int) = BlurPanelConfig(color = CLEAR, blur = 0, cornerDp = cornerDp)
+
+        private const val CLEAR = "#00000000"
     }
+
+    // Brought inside the ranges (a look stored by an older build, an edit).
+    fun bounded(): BlurPanelConfig = copy(
+        blur = blur.coerceIn(0, BLUR_MAX),
+        cornerDp = cornerDp.coerceIn(0, CORNER_MAX_DP),
+        marginXDp = marginXDp.coerceIn(0, MARGIN_MAX_DP),
+        marginYDp = marginYDp.coerceIn(0, MARGIN_MAX_DP),
+        paddingDp = paddingDp.coerceIn(0, PADDING_MAX_DP),
+        contentBlur = contentBlur.coerceIn(0, BLUR_MAX)
+    )
 }
 
 // Nebula: the Blur panels' looks, by widget id, kept apart from the layout
@@ -55,18 +99,29 @@ object BlurPanels {
 
     fun isPanel(provider: String?): Boolean = provider?.substringAfter('/') == PROVIDER_CLASS
 
+    // The widgets the host has, once it has said (WidgetController's
+    // start-up sweep); null before, when every look counts. A look left by a
+    // widget that went before looks were taken with it (KeptLooks.forget)
+    // is not one that blurs anything.
+    var live: Set<Int>? = null
+
     // Whether any panel blurs, so the wallpaper's picture is wanted
     // (Backdrop.wanted). False until load.
-    val anyBlur: Boolean get() = cache?.values?.any { it.blur > 0 } == true
+    val anyBlur: Boolean
+        get() = cache?.any { (id, config) -> config.blur > 0 && live?.contains(id) != false } == true
 
-    fun load(context: Context) {
-        if (cache != null) return
-        val stored = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).all
-        cache = stored.mapNotNull { (key, value) ->
+    // The looks as stored, read without the ones on screen being touched:
+    // for a backup, which reads them off the main thread (KeptLooks).
+    fun stored(context: Context): Map<Int, BlurPanelConfig> =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).all.mapNotNull { (key, value) ->
             val id = key.toIntOrNull() ?: return@mapNotNull null
             val config = runCatching { json.decodeFromString<BlurPanelConfig>(value as String) }.getOrNull()
             config?.let { id to it }
-        }.toMap(mutableMapOf())
+        }.toMap()
+
+    fun load(context: Context) {
+        if (cache != null) return
+        cache = stored(context).toMutableMap()
     }
 
     fun of(context: Context, id: Int): BlurPanelConfig {
@@ -82,13 +137,9 @@ object BlurPanels {
     // persist false: shown on the panel, not yet written (a drag going on).
     fun save(context: Context, id: Int, config: BlurPanelConfig, persist: Boolean = true) {
         load(context)
-        val clean = config.copy(
-            blur = config.blur.coerceIn(0, BlurPanelConfig.BLUR_MAX),
-            cornerDp = config.cornerDp.coerceIn(0, BlurPanelConfig.CORNER_MAX_DP),
-            marginXDp = config.marginXDp.coerceIn(0, BlurPanelConfig.MARGIN_MAX_DP),
-            marginYDp = config.marginYDp.coerceIn(0, BlurPanelConfig.MARGIN_MAX_DP)
-        )
+        val clean = config.bounded()
         cache?.set(id, clean)
+        live = live?.plus(id)
         if (persist) {
             context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit {
                 putString(id.toString(), json.encodeToString(BlurPanelConfig.serializer(), clean))
@@ -97,12 +148,14 @@ object BlurPanels {
         redraw(id)
     }
 
+    // Also a widget's look taken off (Default): its views drop it.
     fun remove(context: Context, ids: IntArray) {
         load(context)
         ids.forEach { cache?.remove(it) }
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit {
             ids.forEach { remove(it.toString()) }
         }
+        ids.forEach(::redraw)
     }
 
     // A panel's view, to redraw when its look changes.
@@ -113,7 +166,11 @@ object BlurPanels {
     private fun redraw(id: Int) {
         val views = synchronized(drawn) { drawn.filterValues { it == id }.keys.toList() }
         views.forEach { view ->
-            (view.background as? BlurPanelDrawable)?.refresh()
+            if (view is SupernovaWidgetHostView) {
+                WidgetLooks.apply(view)
+            } else {
+                (view.background as? BlurPanelDrawable)?.refresh()
+            }
             view.invalidate()
         }
     }

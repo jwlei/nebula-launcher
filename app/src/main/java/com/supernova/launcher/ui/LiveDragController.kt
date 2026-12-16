@@ -35,6 +35,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.SystemApps
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -277,7 +278,8 @@ class LiveDragController(
         val drag: WindowDrag,
         val anchor: View,
         val payload: DragPayload,
-        val window: PopupWindow
+        // Null for one in this activity's own window (the drawer's list).
+        val window: PopupWindow?
     )
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
@@ -517,7 +519,7 @@ class LiveDragController(
         ev: MotionEvent,
         window: PopupWindow?
     ): Boolean {
-        if (drag == null || window == null) return false
+        if (drag == null) return false
         dragPointerId = pendingDragPointerId.takeIf { ev.findPointerIndex(it) >= 0 } ?: ev.getPointerId(0)
         val (grabX, grabY) = grabPoint()
         val (rawX, rawY) = fingerAt(ev)
@@ -527,7 +529,7 @@ class LiveDragController(
             keepWindowDragEvent(ev)
             val cancel = MotionEvent.obtain(ev)
             cancel.action = MotionEvent.ACTION_CANCEL
-            window.contentView?.dispatchTouchEvent(cancel)
+            if (window != null) window.contentView?.dispatchTouchEvent(cancel) else host.cancelTouchesBelow(cancel)
             cancel.recycle()
         }
         return began
@@ -660,6 +662,13 @@ class LiveDragController(
     // moves. Nothing for a press that is menu-only, or not in a window.
     fun armWindowDrag(drag: WindowDrag) {
         if (pendingDrag != null && pendingDragWindow != null) pendingWindowDrag = drag
+    }
+
+    // Nebula: the same for a press armed in this activity's own window: the
+    // drawer's list rearranges under a held item (DrawerReorderDrag) until
+    // it is held at the drawer's top, which carries it on to the home screen.
+    fun armInPlaceDrag(drag: WindowDrag) {
+        if (pendingDrag != null && pendingDragWindow == null) pendingWindowDrag = drag
     }
 
     // The pointer on the view, or the one nearest it: the finger that
@@ -831,6 +840,16 @@ class LiveDragController(
 
     // A widget from the add sheet or one already placed: carried at full
     // size, aimed by its top-left cell, and never given a dock slot.
+    // A placed widget's steps, for the grid's fine lines; null for anything
+    // else, a new widget included (it lands on whole cells).
+    private fun draggedWidgetSteps(payload: DragPayload, prefs: LauncherPrefs): WidgetUnits.Steps? {
+        val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
+            ?.takeIf { it.itemType == ItemType.WIDGET } ?: return null
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        return WidgetUnits.forWidget(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())
+            .takeIf { it.fine }
+    }
+
     private fun isWidgetPayload(payload: DragPayload): Boolean =
         payload is DragPayload.NewWidget ||
             (payload is DragPayload.ExistingItem && itemById(payload.itemId)?.itemType == ItemType.WIDGET)
@@ -1157,7 +1176,8 @@ class LiveDragController(
         val prefs = viewModel.state.value.prefs
         val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
         dragGrid.show(
-            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY
+            target.canvas, drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first, rawX, rawY,
+            fine = draggedWidgetSteps(payload, prefs)
         )
         drops.onDragOverWorkspace(
             payload, target.page, target.canvas,

@@ -63,7 +63,7 @@ object MaterialSurfaces {
     private fun pageAlpha(id: SurfaceId, config: StyleConfig, prefs: LauncherPrefs): Float = when (id) {
         SurfaceId.DOCK -> prefs.dockBgOpacity
         SurfaceId.DRAWER -> prefs.drawerBgOpacity
-        SurfaceId.INDEX -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
+        SurfaceId.INDEX, SurfaceId.DRAWER_DOCK -> config.effective(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
         else -> 1f
     }
 

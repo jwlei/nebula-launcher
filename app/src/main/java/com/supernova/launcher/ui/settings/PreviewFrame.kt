@@ -2,12 +2,15 @@ package com.supernova.launcher.ui.settings
 
 import android.graphics.Color
 import android.graphics.Outline
+import android.graphics.drawable.LayerDrawable
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -41,7 +44,12 @@ internal class PreviewFrame(
         val frame = FrameLayout(context)
         frame.addView(view)
         behind = if (kind in ON_DRAWER) wallpaper(frame) else null
-        frame.background = behind
+        // The open drawer's dim over the wallpaper (DrawerController's scrim),
+        // so the sheet reads against the wallpaper as dark as it will.
+        frame.background = behind?.let {
+            val scrim = Color.BLACK.toDrawable().apply { alpha = (DrawerOpenCurve.scrimAlpha(1f) * OPAQUE).toInt() }
+            LayerDrawable(arrayOf(it, scrim))
+        }
         frame.outlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(v: View, outline: Outline) = outline.setRoundRect(0, 0, v.width, v.height, radius)
         }
@@ -83,6 +91,7 @@ internal class PreviewFrame(
     companion object {
         private const val RADIUS_DP = 20
         private const val TOP_DP = 12
+        private const val OPAQUE = 255
 
         // The previews that stand on the drawer, whose blur is the window's.
         val ON_DRAWER = setOf(PreviewKind.DRAWER, PreviewKind.INDEX, PreviewKind.SEARCH)

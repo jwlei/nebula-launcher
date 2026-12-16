@@ -355,6 +355,7 @@ object EnumLabels {
         DrawerSort.INSTALL_DATE -> R.string.sort_install
         DrawerSort.MOST_USED -> R.string.sort_most_used
         DrawerSort.RECENTLY_USED -> R.string.sort_recently_used
+        DrawerSort.CUSTOM -> R.string.sort_custom
     }
 
     @StringRes
@@ -396,9 +397,9 @@ object EnumLabels {
 
     @StringRes
     fun of(mode: ReshapeLegacy): Int = when (mode) {
-        ReshapeLegacy.OFF -> R.string.mode_off
-        ReshapeLegacy.AUTO -> R.string.reshape_legacy_auto
-        ReshapeLegacy.ON -> R.string.reshape_legacy_on
+        ReshapeLegacy.OFF -> R.string.old_style_as_is
+        ReshapeLegacy.AUTO -> R.string.old_style_same_size
+        ReshapeLegacy.ON -> R.string.old_style_plate
     }
 
     @StringRes
@@ -421,6 +422,7 @@ object EnumLabels {
         SurfaceId.CARDS -> R.string.style_cards
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
+        SurfaceId.DRAWER_DOCK -> R.string.drawer_dock
         SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
     }
 
@@ -467,6 +469,6 @@ object EnumLabels {
         LabelFont.CONDENSED -> R.string.font_condensed
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace
-        LabelFont.OWN -> R.string.font_own
+        LabelFont.OWN -> R.string.font_custom
     }
 }

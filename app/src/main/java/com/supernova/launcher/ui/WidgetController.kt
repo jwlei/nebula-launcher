@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.fits
+import com.supernova.launcher.data.withWidget
 import android.app.Activity
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
@@ -22,7 +24,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
@@ -31,7 +32,9 @@ import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.StackedWidget
+import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetStacks
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
@@ -125,6 +128,8 @@ class WidgetController(
         appWidgetHost.deleteAppWidgetId(id)
         lastReportedSizes.remove(id)
         widgetHostViews.remove(id)
+        // Nebula: its look goes with it (another app's widget tells no one).
+        com.supernova.launcher.widget.KeptLooks.forget(activity, listOf(id))
     }
 
     // One host view per card widget, reused on every bind. The feed rebinds
@@ -172,7 +177,7 @@ class WidgetController(
 
     private fun reportCardWidgetSize(widgetId: Int, hostView: AppWidgetHostView) {
         if (hostView.width <= 0 || hostView.height <= 0) return
-        val size = SizeF(hostView.width.toFloat(), hostView.height.toFloat())
+        val size = WidgetSizing.laidOutSize(hostView, hostView.width, hostView.height)
         if (lastReportedSizes[widgetId] == size) return
         lastReportedSizes[widgetId] = size
         WidgetSizing.reportSize(hostView, hostView.width, hostView.height, activity.resources.displayMetrics.density)
@@ -187,7 +192,9 @@ class WidgetController(
             val cellY: Int,
             // Neighbours the drop previewed aside (a drag from the add sheet);
             // applied when the widget finally lands.
-            val displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
+            val displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
+            // Nebula: the first widget of a Widget stack placed from the picker.
+            val asStack: Boolean = false
         ) : Target
         data class Card(val cardId: String) : Target
         // A widget restored without a live id, on its placeholder's tap. index:
@@ -200,6 +207,10 @@ class WidgetController(
         data class Favorite(val replaces: Int) : Target
         // Replace: the widget stands in for the desktop search bar.
         data object SearchBar : Target
+
+        // Nebula: on the drawer dock of the tab with that key (null: the
+        // main list), whose drawer has that many columns.
+        data class DrawerDock(val tab: String?, val columns: Int) : Target
     }
 
     // Kept in the view model: a dark-mode, font-size or language change
@@ -341,18 +352,31 @@ class WidgetController(
                     it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds &&
                         !viewModel.isSearchBarWidgetCommittedHere(it)
                 }
+                // Nebula: with the looks they had (KeptLooks), unless the
+                // looks are still under another phone's ids, waiting to move.
+                .also { gone ->
+                    if (WidgetHostRestore.pending(activity).isEmpty()) {
+                        com.supernova.launcher.widget.KeptLooks.forget(activity, gone)
+                    }
+                }
                 .forEach {
                     appWidgetHost.deleteAppWidgetId(it)
                     widgetHostViews.remove(it)
                     cardWidgetViews.remove(it)
                 }
+            // Nebula: only a widget the host still has can blur anything.
+            com.supernova.launcher.widget.BlurPanels.live = appWidgetHost.appWidgetIds.toSet()
         }
     }
 
     private suspend fun adoptHostRestoredIds() {
         val oldToNew = WidgetHostRestore.pending(activity)
         if (oldToNew.isEmpty()) return
-        if (viewModel.adoptRestoredWidgetIds(oldToNew)) WidgetHostRestore.clear(activity)
+        if (viewModel.adoptRestoredWidgetIds(oldToNew)) {
+            // Nebula: the looks and Clock styles follow their widgets' new ids.
+            com.supernova.launcher.widget.KeptLooks.moved(activity, oldToNew)
+            WidgetHostRestore.clear(activity)
+        }
     }
 
     // The resize frame's share of a touch, ahead of the swipe trackers. A press
@@ -410,7 +434,7 @@ class WidgetController(
     // the outline and the frame standing on it move as one.
     private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
-        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY)
+        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
     }
 
     // True while the widget under the finger is handling this gesture itself.
@@ -540,81 +564,106 @@ class WidgetController(
         viewModel.setSearchBarWidget(0, "", expectedId = id)
     }
 
-    // Per-widget padding, as an amount rather than an on/off: the Widget
-    // padding setting (0 by default) sets every
-    // widget's, and this one's can differ. The widget previews the amount as
-    // the bar moves; Default goes back to following the setting.
-    fun showPaddingDialog(item: LauncherItem, widgetView: View) {
-        val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
-        val originalInset = params?.inset
-        val row = com.supernova.launcher.databinding.ItemSettingSliderBinding.inflate(activity.layoutInflater)
-        var value = viewModel.widgetPaddingDp(item)
-        fun preview(dp: Int) {
+    // Nebula: the cell a widget sits in, for its Style screen's preview: its
+    // view, and the margin (per-widget padding) on each side.
+    fun cellOf(widgetView: View): android.util.Size {
+        val inset = 2 * ((widgetView.layoutParams as? WorkspaceCanvas.WidgetParams)?.inset ?: 0)
+        return android.util.Size(widgetView.width + inset, widgetView.height + inset)
+    }
+
+    // Nebula: the Layout section of a widget's Style screen. Margin is the
+    // per-widget padding inside its cells, as an amount: the Widget padding
+    // setting (0 by default) sets every widget's, and this one's can differ;
+    // Default goes back to following the setting. Scale is the content's
+    // zoom, on each widget of a stack. Both show on the widget as they move.
+    fun layoutSection(item: LauncherItem, widgetView: View): StyleSection = LayoutSection(item, widgetView)
+
+    private inner class LayoutSection(private val item: LauncherItem, private val widgetView: View) : StyleSection {
+        private val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
+        private val originalInset = params?.inset
+        private val originalMargin = viewModel.widgetPaddingDp(item)
+        private val originalScale = WidgetScale.percent(item)
+        private val originalPrecision = item.widgetPrecision
+        private var margin = originalMargin
+        private var scale = originalScale
+        private var precision = originalPrecision
+        private val hosts = WidgetStacks.ids(item).mapNotNull { id ->
+            (widgetHostViews[id] as? com.supernova.launcher.widget.SupernovaWidgetHostView)?.let { id to it }
+        }
+
+        override val title: CharSequence = activity.getString(R.string.widget_layout)
+
+        override fun addRows(rows: DialogRows) {
+            rows.addSlider(
+                SliderSpec(R.string.widget_margin, 0..LauncherRepository.MAX_WIDGET_PADDING_DP, 1) {
+                    activity.getString(R.string.padding_dp_value, it)
+                },
+                margin
+            ) {
+                margin = it
+                previewMargin(it)
+            }
+            rows.addSlider(
+                SliderSpec(R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX, WidgetScale.STEP) {
+                    activity.getString(R.string.opacity_percent, it)
+                },
+                scale
+            ) {
+                scale = it
+                previewScale(it)
+            }
+            // Its own steps for moves and resizes (WidgetUnits); Default
+            // follows Widget precision, its step in brackets. One for a stack.
+            val prefs = viewModel.state.value.prefs
+            val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
+            rows.addChoice(
+                R.string.widget_precision_own,
+                levels.map { it to (it ?: 0) },
+                precision,
+                label = { level ->
+                    if (level == 0) {
+                        val followed = WidgetPrecisionText.step(activity, prefs, prefs.widgetPrecision)
+                        activity.getString(R.string.widget_precision_default, followed)
+                    } else {
+                        WidgetPrecisionText.step(activity, prefs, level)
+                    }
+                }
+            ) { precision = it }
+        }
+
+        private fun previewMargin(dp: Int) {
             params ?: return
             params.inset = activity.dp(dp)
             widgetView.requestLayout()
         }
-        fun render() {
-            row.settingValue.text = activity.getString(R.string.padding_dp_value, value)
-            row.settingSeek.progress = value
-            preview(value)
-        }
-        row.settingTitle.text = item.label.ifBlank { activity.getString(R.string.widget) }
-        row.settingSeek.max = LauncherRepository.MAX_WIDGET_PADDING_DP
-        row.settingSeek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(bar: android.widget.SeekBar, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                value = progress
-                render()
-            }
 
-            override fun onStartTrackingTouch(bar: android.widget.SeekBar) = Unit
+        private fun previewScale(percent: Int) = hosts.forEach { (id, host) -> setScale(host, id, percent) }
 
-            override fun onStopTrackingTouch(bar: android.widget.SeekBar) = Unit
-        })
-        // Held, a stepper runs on until the padding is at its limit.
-        fun nudge(delta: Int): Boolean {
-            val target = (value + delta).coerceIn(0, LauncherRepository.MAX_WIDGET_PADDING_DP)
-            if (target == value) return false
-            value = target
-            render()
-            return true
+        override fun save() {
+            if (margin != originalMargin) viewModel.setWidgetPadding(item.id, margin)
+            if (scale != originalScale) viewModel.setWidgetScale(item.id, scale)
+            if (precision != originalPrecision) viewModel.setWidgetPrecision(item.id, precision)
         }
-        Steppers.hold(row.stepDown, { nudge(-1) })
-        Steppers.hold(row.stepUp, { nudge(1) })
-        render()
-        var committed = false
-        MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.padding)
-            .setView(row.root)
-            .setPositiveButton(R.string.save) { _, _ ->
-                committed = true
-                viewModel.setWidgetPadding(item.id, value)
+
+        override fun reset() {
+            previewMargin(viewModel.state.value.prefs.widgetPadding)
+            previewScale(WidgetScale.NONE)
+            viewModel.setWidgetPadding(item.id, null)
+            viewModel.setWidgetScale(item.id, null)
+            viewModel.setWidgetPrecision(item.id, null)
+        }
+
+        override fun cancel() {
+            if (params != null && originalInset != null) {
+                params.inset = originalInset
+                widgetView.requestLayout()
             }
-            .setNeutralButton(R.string.option_default) { _, _ ->
-                committed = true
-                preview(viewModel.state.value.prefs.widgetPadding)
-                viewModel.setWidgetPadding(item.id, null)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener {
-                // Cancel, back or a tap outside: the preview goes back.
-                if (!committed && params != null && originalInset != null) {
-                    params.inset = originalInset
-                    widgetView.requestLayout()
-                }
-            }
-            .showTracked()
-            .window?.let { window ->
-                // In the half of the screen the widget isn't in, over a light
-                // dim, so the preview stays in view.
-                val location = IntArray(2).also(widgetView::getLocationOnScreen)
-                val widgetCenterY = location[1] + widgetView.height / 2
-                val upperHalf = widgetCenterY < activity.resources.displayMetrics.heightPixels / 2
-                window.setGravity(if (upperHalf) Gravity.BOTTOM else Gravity.TOP)
-                window.setDimAmount(PREVIEW_DIALOG_DIM)
-            }
+            previewScale(originalScale)
+        }
     }
+
+    // The open frame's steps, for the grid's fine lines; null on whole cells.
+    private var resizeSteps: WidgetUnits.Steps? = null
 
     // Overlays a draggable resize frame on top of the widget's host view; the
     // frame snaps to whole cells and commits the span on release. It stays up
@@ -623,18 +672,19 @@ class WidgetController(
     // press takes it down.
     fun showResizeFrame(item: LauncherItem, widgetView: View) {
         dismissResizeFrame()
-        // Subgrid positioning resizes in half cells; the frame counts in
-        // those steps. So does a widget that sits on half cells with it off
-        // (placed while it was on, or imported): a frame in whole cells was
-        // rounded off the widget, half a cell into its neighbour, and found
-        // no room to grow (#536).
+        // The frame counts in the widget's precision steps, never coarser
+        // than the ones it sits on (WidgetResizeUnits, #536).
         val shown = viewModel.state.value
-        val onHalfCells = shown.model.items.firstOrNull { it.id == item.id }?.halfCells ?: item.halfCells
-        val units = WidgetResizeUnits.of(shown.prefs.subgrid, onHalfCells)
-        fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
-            cellX / units.toFloat(), cellY / units.toFloat(),
-            (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val units = WidgetResizeUnits.of(
+            shown.model.items.firstOrNull { it.id == item.id } ?: item, shown.prefs,
+            cellWidth.toFloat(), cellHeight.toFloat()
         )
+        fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
+            cellX / units.x.toFloat(), cellY / units.y.toFloat(),
+            (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
+        )
+        resizeSteps = units.takeIf { it.fine }
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
@@ -642,7 +692,7 @@ class WidgetController(
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 WorkspaceGeometry.resizeRoom(
-                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), 1f / units,
+                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), units,
                     state.prefs.gridCols, state.prefs.gridRows
                 )
             },
@@ -710,7 +760,7 @@ class WidgetController(
         val widgetId = item.appWidgetId ?: return
         val hostView = view as? AppWidgetHostView ?: return
         if (view.width <= 0 || view.height <= 0) return
-        val size = SizeF(view.width.toFloat(), view.height.toFloat())
+        val size = WidgetSizing.laidOutSize(hostView, view.width, view.height)
         if (lastReportedSizes[widgetId] == size) return
         lastReportedSizes[widgetId] = size
         WidgetSizing.reportSize(hostView, view.width, view.height, activity.resources.displayMetrics.density)
@@ -745,7 +795,7 @@ class WidgetController(
 
     fun buildWidgetView(item: LauncherItem): View {
         val size = WidgetStacks.of(item).size
-        if (size <= 1) {
+        if (!WidgetStacks.isStack(item)) {
             stackViews.remove(item.id)?.removeAllViews()
             // Out of a stack, it may have been one of those not showing.
             return buildStackedView(item, 0) { host.onWidgetLongPress(it, item) }.also { it.visibility = View.VISIBLE }
@@ -760,8 +810,18 @@ class WidgetController(
             }
         }
         stack.show(pages, shownIn(item))
+        styleStack(stack, WidgetStacks.style(item))
         return stack
     }
+
+    // Nebula: a stack's look, from its settings or their preview.
+    fun styleStack(stack: WidgetStackView, style: com.supernova.launcher.data.StackStyle) {
+        val corner = activity.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
+        stack.apply(style, com.supernova.launcher.widget.WidgetTheme.panelColor(activity), corner)
+    }
+
+    // The stack view showing this item, if it is one.
+    fun stackView(item: LauncherItem): WidgetStackView? = stackViews[item.id]
 
     // The place in its stack of the widget showing.
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
@@ -786,7 +846,20 @@ class WidgetController(
             onHold(v)
             true
         }
+        if (hostView is com.supernova.launcher.widget.SupernovaWidgetHostView && widgetId != null) {
+            setScale(hostView, widgetId, WidgetScale.percent(item))
+        }
         return hostView
+    }
+
+    // Nebula: the widget's zoom, and its new box told to it.
+    private fun setScale(
+        hostView: com.supernova.launcher.widget.SupernovaWidgetHostView, widgetId: Int, percent: Int
+    ) {
+        val scale = percent / WidgetScale.NONE.toFloat()
+        if (hostView.contentScale == scale) return
+        hostView.contentScale = scale
+        hostView.post { reportCardWidgetSize(widgetId, hostView) }
     }
 
     // Changes propagate like widgetPadding: the pref is part of the page
@@ -864,7 +937,7 @@ class WidgetController(
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 if (widget.appWidgetId == null) {
                     rebindSilently(rebindKey(item.id, index), widget.provider, widget.userSerial) {
-                        viewModel.setWidgetId(item.id, index, it)
+                        boundAgain(item.id, index, it)
                     }
                 }
             }
@@ -878,6 +951,13 @@ class WidgetController(
     }
 
     private fun rebindKey(itemId: String, index: Int) = "$itemId#$index"
+
+    // Nebula: a restored widget has an id again, and with it the look its
+    // backup kept for it (KeptLooks).
+    private fun boundAgain(itemId: String, index: Int, widgetId: Int) {
+        viewModel.setWidgetId(itemId, index, widgetId)
+        com.supernova.launcher.widget.KeptLooks.adopt(activity, itemId, index, widgetId)
+    }
 
     private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
         val info = if (rebindsTried.add(key)) installedProvider(provider, userSerial) else null
@@ -926,6 +1006,15 @@ class WidgetController(
     }
 
     fun bind(info: AppWidgetProviderInfo, target: Target) {
+        // Nebula: the Widget stack is never placed itself: its first widget
+        // is asked for, and placed as a stack where the stack was dropped.
+        if (com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)) {
+            if (target is Target.Workspace && !target.asStack) {
+                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                showPickerForCard { bind(it, target.copy(asStack = true)) }
+            }
+            return
+        }
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
@@ -966,6 +1055,64 @@ class WidgetController(
 
     // The picker over a card's editor: the pick goes back to the editor, which
     // saves the card and then binds (bindToCard).
+    // Nebula: a widget one row tall for the drawer dock (DrawerDock): the
+    // picker lists only those.
+    fun pickDrawerDockWidget(tab: String?, columns: Int) {
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        WidgetPickerSheet.show(
+            activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            filter = { info -> oneRowTall(info, cellWidth, cellHeight) },
+            prefs = prefs,
+            onPicked = { info -> bind(info, Target.DrawerDock(tab, columns)) },
+            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+        )
+    }
+
+    private fun oneRowTall(info: AppWidgetProviderInfo, cellWidth: Int, cellHeight: Int): Boolean {
+        val prefs = viewModel.state.value.prefs
+        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        val resizesTall = info.resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL != 0
+        val shrinks = resizesTall && info.minResizeHeight <= cellHeight
+        return spans.second == 1 || shrinks
+    }
+
+    // As wide as it asks, in the drawer's columns; one that doesn't fit
+    // beside what the dock has is given back.
+    private fun placeOnDrawerDock(widgetId: Int, info: AppWidgetProviderInfo, target: Target.DrawerDock) {
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val span = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+            .first.coerceIn(1, target.columns.coerceAtLeast(1))
+        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        if (!extras.dock.fits(target.tab, target.columns, span)) {
+            appWidgetHost.deleteAppWidgetId(widgetId)
+            Toast.makeText(activity, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val key = com.supernova.launcher.data.DrawerDock.widgetKey(widgetId)
+        viewModel.set(
+            com.supernova.launcher.data.Pref.drawerExtras,
+            extras.copy(dock = extras.dock.withWidget(target.tab, key, span)).encode()
+        )
+    }
+
+    // Nebula: a drawer dock widget's view, made once and kept.
+    private val dockWidgetViews = HashMap<Int, View>()
+
+    fun drawerDockWidget(appWidgetId: Int): View? = dockWidgetViews[appWidgetId] ?: run {
+        val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
+        runLogged("create drawer dock widget view") {
+            appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
+        }.getOrNull()?.also { dockWidgetViews[appWidgetId] = it }
+    }
+
+    // Taken off the dock: its id goes back to the system.
+    fun removeDrawerDockWidget(appWidgetId: Int) {
+        dockWidgetViews.remove(appWidgetId)
+        runLogged("delete drawer dock widget") { appWidgetHost.deleteAppWidgetId(appWidgetId) }
+    }
+
     fun showPickerForCard(onPicked: (AppWidgetProviderInfo) -> Unit) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
@@ -1118,10 +1265,11 @@ class WidgetController(
                     spanX = spans.first,
                     spanY = spans.second,
                     displace = target.displace,
-                    userSerial = serialOf(info.profile)
+                    userSerial = serialOf(info.profile),
+                    stackStyle = if (target.asStack) com.supernova.launcher.data.StackStyle() else null
                 )
             }
-            is Target.Restored -> viewModel.setWidgetId(target.itemId, target.index, pending.widgetId)
+            is Target.Restored -> boundAgain(target.itemId, target.index, pending.widgetId)
             is Target.Stack -> {
                 val added = StackedWidget(
                     pending.widgetId, info.provider.flattenToString(),
@@ -1145,6 +1293,7 @@ class WidgetController(
                     pending.widgetId, info.provider?.flattenToString().orEmpty()
                 )
             }
+            is Target.DrawerDock -> placeOnDrawerDock(pending.widgetId, info, target)
         }
         reboundIds += pending.widgetId
         pendingWidget = null
@@ -1171,7 +1320,6 @@ class WidgetController(
         // Widget resize: each snap to a new cell edge eases there.
         private const val RESIZE_SNAP_MS = 120L
         // The dim behind the padding dialog, which previews on the home screen.
-        private const val PREVIEW_DIALOG_DIM = 0.15f
         private const val FALLBACK_PADDING_DP = 8
         // bg_widget_fallback's.
         private const val FALLBACK_CORNER_DP = 12

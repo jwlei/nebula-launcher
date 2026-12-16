@@ -59,6 +59,13 @@ object WidgetTheme {
         views.setColorStateList(viewId, "setBackgroundTintList", panel?.let(ColorStateList::valueOf))
     }
 
+    // Nebula: the colour behind a Widget stack (StackStyle.backgroundAlpha
+    // sets how much of it shows): the widgets' panel, opaque.
+    fun panelColor(context: Context): Int = (stored(context)?.panel ?: PLAIN_PANEL) or OPAQUE
+
+    private const val PLAIN_PANEL = 0xFF121218.toInt()
+    private const val OPAQUE = 0xFF000000.toInt()
+
     private val tintsPanels: Boolean get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     private fun plain(context: Context) =

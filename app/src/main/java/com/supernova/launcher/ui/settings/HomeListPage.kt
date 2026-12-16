@@ -37,14 +37,39 @@ class HomeListPage(
             SettingItem.Header(R.string.mode_pieces) + restore
     )
 
+    // C3: the labels' font, or any font, Custom always among them.
+    private fun font(): SettingItem {
+        val fonts = listOf<LabelFont?>(null) + CustomFont.offered
+        val current = { prefs: com.supernova.launcher.data.LauncherPrefs ->
+            of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName)
+        }
+        val name = { font: LabelFont? ->
+            font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels)
+        }
+        return SettingItem.Row(
+            R.string.label_font,
+            subtitle = { name(current(it)) },
+            onClick = {
+                val now = current(viewModel.state.value.prefs)
+                actions.pickChoice(
+                    Choice(R.string.label_font, fonts.map(name), fonts.indexOf(now), onPick = { index ->
+                        val font = fonts[index]
+                        CustomFont.pick(context, actions, font, now) {
+                            items.edit { copy(font = font?.name.orEmpty()) }
+                        }
+                    })
+                )
+            }
+        )
+    }
+
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
-        items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) },
-        items.choice(
-            R.string.label_font, listOf<LabelFont?>(null) + OwnFont.offered(),
-            { prefs -> of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName) },
-            { font -> font?.let { EnumLabels.of(it) } ?: R.string.list_font_labels }
-        ) { items.edit { copy(font = it?.name.orEmpty()) } },
+        // Nebula (I1): its room, folded; each list's space between apps is
+        // in its own row look (rows).
+        SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, of(it).marginSide) },
+        items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) }.nested(),
+        font(),
         items.toggle(R.string.label_shadow, { it.textShadow }) { copy(textShadow = it) },
         SettingItem.Toggle(
             R.string.list_dock,
@@ -95,7 +120,8 @@ class HomeListPage(
     // How an app's row looks, the same for the favorites and all apps.
     private fun rows(get: (HomeList) -> AppRowLook, put: HomeList.(AppRowLook) -> HomeList): List<SettingItem> {
         fun HomeList.with(change: AppRowLook.() -> AppRowLook) = put(get(this).change())
-        return listOf(
+        // Nebula (I2): folded, under the list's own rows.
+        return SettingsFold.of(R.string.list_app_look, summary = { null }, rows = listOf(
             items.toggle(R.string.list_icons, { get(it).icons }) { on -> with { copy(icons = on) } },
             items.dp(R.string.icon_size, ICON_SIZES, { get(it).iconSize }) { v -> with { copy(iconSize = v) } }
                 .waitsOn(R.string.list_icons) { !get(of(it)).icons },
@@ -103,9 +129,9 @@ class HomeListPage(
                 .waitsOn(R.string.list_icons) { !get(of(it)).icons },
             items.sp(R.string.list_name_size, TEXT_SIZES, { get(it).textSize }) { v -> with { copy(textSize = v) } }
                 .waitsOn(R.string.list_names) { !get(of(it)).showsNames },
-            items.color(R.string.list_color, { get(it).color }) { v -> with { copy(color = v) } },
+            items.color(R.string.list_text_color, { get(it).color }) { v -> with { copy(color = v) } },
             items.dp(R.string.list_row_gap, 0..ROW_GAP_MAX, { get(it).gap }) { v -> with { copy(gap = v) } }
-        )
+        ))
     }
 
     private fun letters(): List<SettingItem> {
@@ -113,18 +139,19 @@ class HomeListPage(
         return listOf(
             SettingItem.Header(R.string.list_letters),
             items.choice(
-                R.string.list_letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
-                onPick = viewModel::setLettersSide
-            ),
-            items.choice(
                 R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
             ) { items.edit { copy(letterScroll = it) } },
-            items.color(R.string.list_color, { it.letters.color }) { v -> with { copy(color = v) } },
-            items.toggle(R.string.list_letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
-            items.toggle(R.string.list_letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
-            items.toggle(R.string.list_letters_haptic, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
+            items.color(R.string.list_text_color, { it.letters.color }) { v -> with { copy(color = v) } },
+            items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
+            items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
+            items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
+            // J1: last of the letters' own rows, as in the drawer.
+            items.choice(
+                R.string.letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
+                onPick = viewModel::setLettersSide
+            ),
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
-            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS),
+            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions.offerUndo),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
         )
     }
@@ -208,12 +235,12 @@ private class HomeListItems(
         toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions.offerUndo),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SettingItem.Header(R.string.list_container),
         toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions.offerUndo),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
             .waitsOn(R.string.list_container_show) { !of(it).container }
     )

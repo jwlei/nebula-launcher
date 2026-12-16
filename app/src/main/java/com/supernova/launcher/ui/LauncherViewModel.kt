@@ -817,6 +817,14 @@ class LauncherViewModel(
     // Null goes back to following the setting.
     fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }
 
+    // Nebula: null goes back to 100 %.
+    fun setWidgetScale(itemId: String, percent: Int?) = persist { repository.setWidgetScale(itemId, percent) }
+
+    fun setWidgetPrecision(itemId: String, level: Int?) = persist { repository.setWidgetPrecision(itemId, level) }
+
+    fun setStackStyle(itemId: String, style: com.supernova.launcher.data.StackStyle) =
+        persist { repository.setStackStyle(itemId, style) }
+
     fun addAppToWorkspace(
         app: LaunchableApp,
         page: Int,
@@ -997,13 +1005,14 @@ class LauncherViewModel(
         spanX: Int,
         spanY: Int,
         displace: List<WorkspaceGeometry.ReorderMove> = emptyList(),
-        userSerial: Long = 0L
+        userSerial: Long = 0L,
+        stackStyle: com.supernova.launcher.data.StackStyle? = null
     ) {
         val prefs = state.value.prefs
         viewModelScope.launch {
             repository.addWidget(
                 page, cellX, cellY, prefs.gridCols, prefs.gridRows, appWidgetId, provider, label, spanX, spanY,
-                displace, userSerial
+                displace, userSerial, stackStyle
             )
         }
     }
@@ -1253,9 +1262,6 @@ class LauncherViewModel(
     fun setHomeButton(binding: GestureBinding) =
         editGestures({ prefs, mode -> StyleGestures.withHome(prefs, mode, binding) }) {
             preferences.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
-            // Mirror the legacy pref so old builds and backups derive the same
-            // behavior, like badgeStyle keeps badgeCounts in sync.
-            preferences.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
         }
 
     fun setHomeOnMainPage(on: Boolean) =
@@ -1367,10 +1373,8 @@ class LauncherViewModel(
     // Every app, hidden ones too, under the names the user gave them: what a
     // gesture or icon swipe can open.
     // Nebula: not the locked ones (AppLock), which only their card shows.
-    fun appsForPicking(): List<LaunchableApp> {
-        val locked = state.value.prefs.lockedApps
-        return sortedApps(withOverrides(state.value.apps.filterNot { it.privateSpace || hiddenKey(it) in locked }))
-    }
+    fun appsForPicking(): List<LaunchableApp> =
+        sortedApps(withOverrides(AppLock.pickable(state.value.apps, state.value.prefs, ::hiddenKey)))
 
     // Nebula: the locked apps, for their card (LockedAppsCard).
     fun lockedAppsForCard(): List<LaunchableApp> {
@@ -1455,6 +1459,46 @@ class LauncherViewModel(
     fun setFolderHideLabel(folderId: String, hide: Boolean) =
         persist { repository.setFolderHideLabel(folderId, hide) }
 
+    // Nebula: one folder's own way of opening, on Home or in the drawer.
+    fun setFolderLook(folderId: String, look: com.supernova.launcher.data.FolderLook) =
+        persist { repository.setFolderLook(folderId, com.supernova.launcher.data.FolderLook.orNull(look)) }
+
+    fun setGroupFolderLook(id: String, look: com.supernova.launcher.data.FolderLook) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withLook(id, look).encode())
+    }
+
+    // Nebula: a tab arranged by drag (DrawerExtras.orders); tab null is the
+    // main list.
+    fun hasDrawerOrder(tab: String?): Boolean =
+        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).orderOf(tab) != null
+
+    fun resetDrawerOrder(tab: String?) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
+    }
+
+    // Nebula (F3): the folders with a look of their own, on Home and in the
+    // drawer, by id; and all of them written at once (Reset all, its Undo).
+    fun ownFolderLooks(): com.supernova.launcher.ui.FolderLooks.Owned {
+        val home = state.value.model.items
+            .filter { it.itemType == ItemType.FOLDER }
+            .associate { it.id to com.supernova.launcher.data.FolderLook.of(it.folderLook) }
+            .filterValues { !it.isDefault }
+        val drawer = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).folderLooks
+            .filterValues { !it.isDefault }
+        return com.supernova.launcher.ui.FolderLooks.Owned(home, drawer)
+    }
+
+    fun setOwnFolderLooks(owned: com.supernova.launcher.ui.FolderLooks.Owned) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(folderLooks = owned.drawer).encode())
+        persist { repository.setFolderLooks(owned.home) }
+    }
+
+    fun groupFolderLook(id: String): com.supernova.launcher.data.FolderLook =
+        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).lookOf(id)
+
     // As a custom icon does, this makes a smart folder the user's.
     fun setGroupHideLabel(id: String, hide: Boolean) = editGroup(id) { it.copy(hideLabel = hide, smart = false) }
 
@@ -1532,13 +1576,10 @@ class LauncherViewModel(
         drawerGroups().filter { it.type == DrawerGroupType.FOLDER }
 
     // Whether a group's apps leave the All/Personal list: the group's own
-    // Keep apps in main app tab choice, else the old rule - a folder's apps
-    // always left, a tab's only with the old global Isolate tabs switch on.
+    // Keep apps in main app tab choice, else a folder's apps leave and a
+    // tab's stay (the old Isolate tabs switch was carried in, RetiredPrefs).
     fun leavesMainList(group: DrawerGroup): Boolean =
-        group.keepInMain?.not() ?: when (group.type) {
-            DrawerGroupType.FOLDER -> true
-            DrawerGroupType.TAB -> state.value.prefs.drawerIsolateTabs
-        }
+        group.keepInMain?.not() ?: (group.type == DrawerGroupType.FOLDER)
 
     // Every key a TAB-type group takes out of the All/Personal list: its
     // apps', and its drawer folders' (TabFolders).
@@ -1846,7 +1887,12 @@ class LauncherViewModel(
     suspend fun availableIconPacks(): List<IconPack> =
         withContext(Dispatchers.Default) { catalog.availableIconPacks() }
 
-    fun setSwipeAction(itemId: String, component: String?, label: String?, down: Boolean = false) = persist { repository.setSwipeAction(itemId, component, label, down) }
+    fun setSwipeAction(
+        itemId: String,
+        gesture: com.supernova.launcher.data.IconGesture,
+        component: String?,
+        label: String?
+    ) = persist { repository.setSwipeAction(itemId, gesture, component, label) }
 
     fun addPage() = persist { repository.addPage() }
 

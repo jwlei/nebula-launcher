@@ -65,7 +65,7 @@
         android:layout_marginStart="@dimen/space_sm"
         android:ellipsize="end"
         android:maxWidth="160dp"
-        android:maxLines="1"
+        android:maxLines="2"
         android:textColor="@color/settingsTextSecondary"
         android:textSize="@dimen/text_secondary"
         android:visibility="gone" />

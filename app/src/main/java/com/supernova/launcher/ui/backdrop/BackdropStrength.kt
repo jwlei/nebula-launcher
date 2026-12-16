@@ -30,7 +30,7 @@ object BackdropStrength {
         return general ?: own(prefs, surface)
     }
 
-    // The surface's own, as its page's slider sets it.
+    // The surface's own, as its colour sheet's Blur sets it.
     fun own(prefs: LauncherPrefs, surface: SurfaceId): Int = when (surface) {
         SurfaceId.HOME -> prefs.homeBgBlur
         SurfaceId.DOCK -> prefs.dockBgBlur
