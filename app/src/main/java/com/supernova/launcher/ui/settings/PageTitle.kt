@@ -10,8 +10,8 @@ class PageTitle private constructor(@StringRes val title: Int, @StringRes val pl
 
     companion object {
         fun of(@StringRes section: Int): PageTitle = when (section) {
-            R.string.desktop_search_bar -> PageTitle(R.string.feed_show_search, R.string.settings_section_home)
-            R.string.drawer_search_bar -> PageTitle(R.string.feed_show_search, R.string.settings_section_drawer)
+            R.string.desktop_search_bar -> PageTitle(R.string.feed_search_show, R.string.settings_section_home)
+            R.string.drawer_search_bar -> PageTitle(R.string.feed_search_show, R.string.settings_section_drawer)
             else -> PageTitle(section)
         }
     }

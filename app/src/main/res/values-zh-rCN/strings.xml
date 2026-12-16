@@ -120,7 +120,6 @@
     <string name="device_admin_inactive">设备管理应用已关闭</string>
     <string name="device_admin_inactive_summary">开启之前，“锁定屏幕”不起作用。点按即可开启</string>
     <string name="icon_pack">图标包</string>
-    <string name="scroll_effect">翻页效果</string>
     <string name="icon_shape">图标形状</string>
     <string name="reset_custom_icons">重置自定义图标</string>
     <string name="reset_custom_icons_none">未设置</string>
@@ -158,7 +157,6 @@
     <string name="drawer_auto_keyboard">打开时显示键盘</string>
     <string name="drawer_swipe_indicator">滑动指示箭头</string>
     <string name="drawer_swipe_indicator_summary">在 Dock 栏上方显示一个小箭头</string>
-    <string name="drawer_swipe_haptic">触感反馈</string>
     <string name="drawer_swipe_haptic_summary">上滑开始打开抽屉时振动</string>
     <string name="drawer_tab_bar">标签栏位置</string>
     <string name="tab_bar_top">顶部</string>
@@ -291,7 +289,6 @@
     <string name="badge_color">角标颜色</string>
     <string name="badge_color_icon">与应用图标一致</string>
     <string name="badge_text_color">数字颜色</string>
-    <string name="badge_corner_radius">圆角半径</string>
     <string name="badge_outline">轮廓</string>
     <string name="badge_position">角标位置</string>
     <string name="badge_on_corner">角标置于边角</string>
@@ -327,7 +324,6 @@
     <string name="folder_icon_outline">强调色轮廓</string>
     <string name="folder_match_window_color">与文件夹窗口颜色一致</string>
     <string name="folder_plate_color">颜色</string>
-    <string name="folder_columns">列数</string>
     <string name="folder_columns_auto">自动</string>
     <string name="folder_labels">图标名称</string>
     <string name="folder_close_on_launch">打开应用后关闭</string>
@@ -420,8 +416,6 @@
     <string name="corner_cut">切角</string>
     <string name="dock_bg_behind_nav">背景延伸到导航栏后方</string>
     <string name="folder_shadow">窗口阴影</string>
-    <string name="drawer_infinite_scroll">循环滑动</string>
-    <string name="drawer_page_effect">页面切换效果</string>
     <string name="drawer_transition">过渡动画</string>
     <string name="transition_slide_up">向上滑入</string>
     <string name="transition_zoom">缩放</string>
@@ -440,7 +434,6 @@
     <string name="folder_window_radius">窗口圆角半径</string>
     <string name="drawer_bar_filled">填充背景</string>
     <string name="drawer_search_bar">抽屉搜索栏</string>
-    <string name="drawer_scrubber_color">颜色</string>
     <string name="drawer_isolate_tabs">隔离标签页</string>
     <string name="drawer_isolate_tabs_summary">左右滑动时不切换标签页</string>
     <string name="drawer_tabs_loop">循环切换标签页</string>
@@ -504,7 +497,6 @@
     <string name="group_folders_header">文件夹</string>
     <string name="group_empty">空</string>
     <string name="picker_tab_apps">应用</string>
-    <string name="swipe_down_haptic">下滑时的触感反馈</string>
     <string name="swipe_down_haptic_summary">下滑打开通知栏时轻微振动一下</string>
     <string name="picker_tab_shortcuts">快捷方式</string>
     <string name="search_folders">搜索文件夹</string>
@@ -609,7 +601,6 @@
     <string name="page_indicator_auto_hide">自动隐藏页面指示器</string>
     <string name="page_indicator_auto_hide_summary">仅在切换页面时显示</string>
     <string name="page_indicator_color">指示器颜色</string>
-    <string name="infinite_scroll">循环滑动</string>
     <string name="remove_empty_pages">移除空白页面</string>
     <string name="indicator_none">无</string>
     <string name="indicator_dots">圆点</string>
@@ -627,17 +618,11 @@
     <string name="mode_on">开启</string>
     <string name="mode_off">关闭</string>
     <string name="wallpaper_scroll_reverse">反向</string>
-    <string name="reshape_legacy">调整旧版图标的形状</string>
-    <string name="reshape_legacy_auto">仅缩放</string>
-    <string name="reshape_legacy_on">缩放并添加背景</string>
-    <string name="normalize_icon_size">统一图标大小</string>
-    <string name="normalize_icon_size_summary">缩小偏大的图标，使其符合 Material 规范</string>
     <string name="drawer_pull_to_search">在列表末尾上拉以搜索</string>
     <string name="index_button_side">位置</string>
     <string name="pull_search_type">输入搜索</string>
     <string name="folder_prioritize_first">突出第一个图标</string>
     <string name="folder_prioritize_first_summary">在文件夹图标中，第一个应用显示得较大，其余较小</string>
-    <string name="label_customize">自定义名称样式</string>
     <string name="folder_icon_scale">图标大小</string>
     <string name="effect_none">无</string>
     <string name="effect_simple">简单</string>
@@ -661,7 +646,6 @@
     <string name="desktop_grid">主屏幕网格</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">微件圆角半径</string>
-    <string name="show_scrims">显示阴影</string>
     <string name="show_scrims_summary">在状态栏和 Dock 栏后方显示柔和的阴影</string>
     <string name="wallpaper_zoom">壁纸缩放效果</string>
     <string name="auto_add_apps">将新应用添加到主屏幕</string>
@@ -681,8 +665,6 @@
     <string name="font_condensed">窄体</string>
     <string name="font_serif">衬线</string>
     <string name="font_monospace">等宽</string>
-    <string name="dock_infinite_scroll">循环滑动</string>
-    <string name="dock_match_desktop">与主屏幕图标大小一致</string>
     <string name="dock_overlay">叠加显示</string>
     <string name="dock_overlay_summary">Dock 栏叠在主屏幕上，而不是排在主屏幕下方</string>
     <string name="dock_auto_close">自动关闭</string>
@@ -696,11 +678,9 @@
     <string name="general_windows_members">文件夹、弹出菜单和信息流卡片</string>
     <string name="general_bars_members">主屏幕和抽屉中的搜索栏</string>
     <string name="general_follows">跟随%1$s</string>
-    <string name="surface_own_style">覆盖主题</string>
     <string name="surface_own_style_on">在此设置，覆盖主题</string>
     <string name="surface_own_style_off">跟随主题：%1$s</string>
     <string name="style_tab">主题</string>
-    <string name="color_palette">调色板</string>
     <string name="palette_system">系统</string>
     <string name="palette_wallpaper">壁纸</string>
     <string name="palette_custom">自定义</string>
@@ -780,7 +760,6 @@
     <string name="home_button_action">主屏幕按钮操作</string>
     <string name="settings_search_hint">搜索设置</string>
     <string name="desktop_search_bar">主屏幕搜索栏</string>
-    <string name="search_bar_placement">位置</string>
     <string name="search_bar_above_dock">Dock 栏上方</string>
     <string name="search_bar_below_dock">Dock 栏下方</string>
     <string name="search_bar_persistent">始终显示在底部</string>
@@ -788,10 +767,6 @@
     <string name="search_bar_widget">页面上的微件</string>
     <string name="search_bar_wireframe">线框样式</string>
     <string name="search_bar_wireframe_summary">仅显示轮廓，不填充</string>
-    <string name="search_bar_shadow">阴影</string>
-    <string name="search_bar_hint_text">显示“搜索”文字</string>
-    <string name="drawer_bar_hint_text">显示“搜索”文字</string>
-    <string name="search_window_hint_text">显示“搜索”文字</string>
     <string name="search_bar_chips">按钮</string>
     <string name="search_bar_chip_voice">语音搜索</string>
     <string name="search_bar_chip_assistant">数字助理</string>
@@ -901,7 +876,6 @@
     <string name="feed_enabled_subtitle">在主屏幕第一页之前，将信息流显示为额外的一页</string>
     <string name="feed_card_colors">卡片颜色</string>
     <string name="feed_edge_swipe">从左边缘滑动打开</string>
-    <string name="feed_show_search">搜索栏</string>
     <string name="feed_show_media">播放媒体时显示</string>
     <string name="cards_media_title">媒体控件</string>
     <string name="feed_show_calendar">显示即将到来的日程</string>

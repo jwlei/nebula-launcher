@@ -69,7 +69,7 @@ class SubPageLinks(
         R.string.feed_search_bar,
         icon = R.drawable.ic_settings_search,
         subtitle = { if (it.feedShowSearch) context.getString(R.string.mode_on) else off() },
-        onClick = { actions.showSurface(R.string.settings_section_feed, R.string.feed_show_search) }
+        onClick = { actions.showSurface(R.string.settings_section_feed, R.string.feed_search_show) }
     )
 
     private fun link(title: Int, icon: Int, state: (LauncherPrefs) -> CharSequence): SettingItem =

@@ -26,10 +26,10 @@ class DrawerDockSettings(
         R.string.drawer_dock,
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
-            toggle(R.string.drawer_dock_enabled, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
+            toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
                 copy(perTab = it)
-            }.waitsOn(R.string.drawer_dock_enabled, off),
+            }.waitsOn(R.string.drawer_dock_show, off),
             SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK, actions.offerUndo),
             SettingItem.Header(R.string.group_appearance),
             SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK),
@@ -72,7 +72,7 @@ class DrawerDockSettings(
                 preview = { prefs, v -> prefs.withDock { copy(iconScale = v) } }
             ),
             toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }
-        ).map { if (it.title == R.string.drawer_dock_enabled) it else it.waitsOn(R.string.drawer_dock_enabled, off) }
+        ).map { if (it.title == R.string.drawer_dock_show) it else it.waitsOn(R.string.drawer_dock_show, off) }
     )
 
     private fun toggle(

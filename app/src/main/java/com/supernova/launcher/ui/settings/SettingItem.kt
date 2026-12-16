@@ -97,12 +97,12 @@ sealed class SettingItem {
     }
 
     // More words the settings search finds the row by, space-separated in
-    // one string ("landscape" finds Screen orientation); 0 for none.
-    @StringRes
-    var keywords: Int = 0
+    // one string each ("landscape" finds Screen orientation); none for none.
+    // Each call adds one (K2: a renamed row keeps its old name besides).
+    var keywords: List<Int> = emptyList()
         private set
 
-    fun searchableBy(@StringRes words: Int): SettingItem = apply { keywords = words }
+    fun searchableBy(@StringRes words: Int): SettingItem = apply { keywords = keywords + words }
 
     // The fixed sentence under a Row's title, for the settings search to
     // match after titles (#218); 0 for none. A Toggle's subtitle counts

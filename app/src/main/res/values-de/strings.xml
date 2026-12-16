@@ -126,7 +126,6 @@
     <string name="device_admin_inactive">Geräteadministrator ist deaktiviert</string>
     <string name="device_admin_inactive_summary">„Bildschirm sperren“ funktioniert erst, wenn er aktiviert ist. Zum Aktivieren tippen</string>
     <string name="icon_pack">Icon-Paket</string>
-    <string name="scroll_effect">Effekt beim Seitenwechsel</string>
     <string name="icon_shape">Icon-Form</string>
     <string name="reset_custom_icons">Eigene Icons zurücksetzen</string>
     <string name="reset_custom_icons_none">Keine festgelegt</string>
@@ -167,7 +166,6 @@
     <string name="drawer_auto_keyboard">Tastatur beim Öffnen anzeigen</string>
     <string name="drawer_swipe_indicator">Wischhinweis</string>
     <string name="drawer_swipe_indicator_summary">Zeigt einen kleinen Pfeil über dem Dock</string>
-    <string name="drawer_swipe_haptic">Haptisches Feedback</string>
     <string name="drawer_swipe_haptic_summary">Vibriert, sobald Wischen nach oben den Drawer öffnet</string>
     <string name="drawer_tab_bar">Position der Tab-Leiste</string>
     <string name="tab_bar_top">Oben</string>
@@ -303,7 +301,6 @@
     <string name="badge_color">Badge-Farbe</string>
     <string name="badge_color_icon">Passend zum App-Icon</string>
     <string name="badge_text_color">Farbe der Zahl</string>
-    <string name="badge_corner_radius">Eckenradius</string>
     <string name="badge_outline">Umriss</string>
     <string name="badge_position">Badge-Position</string>
     <string name="badge_on_corner">Badge auf der Ecke</string>
@@ -339,7 +336,6 @@
     <string name="folder_icon_outline">Umriss in Akzentfarbe</string>
     <string name="folder_match_window_color">Farbe wie Ordnerfenster</string>
     <string name="folder_plate_color">Farbe</string>
-    <string name="folder_columns">Spalten</string>
     <string name="folder_columns_auto">Auto</string>
     <string name="folder_labels">Icon-Beschriftungen</string>
     <string name="folder_close_on_launch">Nach App-Start schließen</string>
@@ -432,8 +428,6 @@
     <string name="corner_cut">Abgeschrägt</string>
     <string name="dock_bg_behind_nav">Hintergrund bis hinter die Navigationsleiste</string>
     <string name="folder_shadow">Schatten des Fensters</string>
-    <string name="drawer_infinite_scroll">Endlos blättern</string>
-    <string name="drawer_page_effect">Effekt beim Seitenwechsel</string>
     <string name="drawer_transition">Übergangsanimation</string>
     <string name="transition_slide_up">Nach oben gleiten</string>
     <string name="transition_zoom">Zoom</string>
@@ -452,7 +446,6 @@
     <string name="folder_window_radius">Eckenradius des Fensters</string>
     <string name="drawer_bar_filled">Gefüllter Hintergrund</string>
     <string name="drawer_search_bar">Drawer-Suchleiste</string>
-    <string name="drawer_scrubber_color">Farbe</string>
     <string name="drawer_isolate_tabs">Tabs isolieren</string>
     <string name="drawer_isolate_tabs_summary">Verhindert, dass seitliches Wischen den Tab wechselt</string>
     <string name="drawer_tabs_loop">Tabs endlos wechseln</string>
@@ -519,7 +512,6 @@
     <string name="group_folders_header">Ordner</string>
     <string name="group_empty">Leer</string>
     <string name="picker_tab_apps">Apps</string>
-    <string name="swipe_down_haptic">Haptisches Feedback beim Wischen nach unten</string>
     <string name="swipe_down_haptic_summary">Vibriert kurz, wenn Wischen nach unten die Benachrichtigungen öffnet</string>
     <string name="picker_tab_shortcuts">Verknüpfungen</string>
     <string name="search_folders">Ordner durchsuchen</string>
@@ -626,7 +618,6 @@
     <string name="page_indicator_auto_hide">Seitenanzeige automatisch ausblenden</string>
     <string name="page_indicator_auto_hide_summary">Wird nur beim Seitenwechsel angezeigt</string>
     <string name="page_indicator_color">Farbe der Seitenanzeige</string>
-    <string name="infinite_scroll">Endlos blättern</string>
     <string name="remove_empty_pages">Leere Seiten entfernen</string>
     <string name="indicator_none">Keine</string>
     <string name="indicator_dots">Punkte</string>
@@ -644,17 +635,11 @@
     <string name="mode_on">An</string>
     <string name="mode_off">Aus</string>
     <string name="wallpaper_scroll_reverse">Umgekehrt</string>
-    <string name="reshape_legacy">Form älterer Icons anpassen</string>
-    <string name="reshape_legacy_auto">Nur skalieren</string>
-    <string name="reshape_legacy_on">Skalieren und Hintergrund hinzufügen</string>
-    <string name="normalize_icon_size">Icon-Größe angleichen</string>
-    <string name="normalize_icon_size_summary">Verkleinert große Icons gemäß den Material-Richtlinien</string>
     <string name="drawer_pull_to_search">Am Listenende zum Suchen ziehen</string>
     <string name="index_button_side">Platzierung</string>
     <string name="pull_search_type">Suche durch Tippen</string>
     <string name="folder_prioritize_first">Erstes Icon hervorheben</string>
     <string name="folder_prioritize_first_summary">Die erste App groß im Ordner-Icon, die übrigen klein</string>
-    <string name="label_customize">Beschriftungen anpassen</string>
     <string name="folder_icon_scale">Icon-Größe</string>
     <string name="effect_none">Keiner</string>
     <string name="effect_simple">Einfach</string>
@@ -678,7 +663,6 @@
     <string name="desktop_grid">Startbildschirm-Raster</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Eckenradius der Widgets</string>
-    <string name="show_scrims">Schatten anzeigen</string>
     <string name="show_scrims_summary">Dunkelt den Bereich hinter der Statusleiste und dem Dock leicht ab</string>
     <string name="wallpaper_zoom">Zoomeffekt des Hintergrundbilds</string>
     <string name="auto_add_apps">Neue Apps zum Startbildschirm hinzufügen</string>
@@ -698,8 +682,6 @@
     <string name="font_condensed">Schmal</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
-    <string name="dock_infinite_scroll">Endlos blättern</string>
-    <string name="dock_match_desktop">Icon-Größe wie auf dem Startbildschirm</string>
     <string name="dock_overlay">Als Overlay anzeigen</string>
     <string name="dock_overlay_summary">Das Dock liegt über dem Startbildschirm statt darunter</string>
     <string name="dock_auto_close">Automatisch schließen</string>
@@ -713,11 +695,9 @@
     <string name="general_windows_members">Ordner, Popup-Menü und Feed-Karten</string>
     <string name="general_bars_members">Suchleisten auf dem Startbildschirm und im Drawer</string>
     <string name="general_follows">Folgt %1$s</string>
-    <string name="surface_own_style">Design überschreiben</string>
     <string name="surface_own_style_on">Hier festgelegt, überschreibt das Design</string>
     <string name="surface_own_style_off">Folgt Design, %1$s</string>
     <string name="style_tab">Design</string>
-    <string name="color_palette">Farbpalette</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Hintergrundbild</string>
     <string name="palette_custom">Eigene</string>
@@ -798,7 +778,6 @@
     <string name="home_button_action">Aktion der Home-Taste</string>
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
     <string name="desktop_search_bar">Suchleiste auf dem Startbildschirm</string>
-    <string name="search_bar_placement">Platzierung</string>
     <string name="search_bar_above_dock">Über dem Dock</string>
     <string name="search_bar_below_dock">Unter dem Dock</string>
     <string name="search_bar_persistent">Immer unten anzeigen</string>
@@ -806,10 +785,6 @@
     <string name="search_bar_widget">Als Widget auf einer Seite</string>
     <string name="search_bar_wireframe">Umriss-Stil</string>
     <string name="search_bar_wireframe_summary">Nur ein Umriss, ohne Füllung</string>
-    <string name="search_bar_shadow">Schatten</string>
-    <string name="search_bar_hint_text">Text „Suchen“ anzeigen</string>
-    <string name="drawer_bar_hint_text">Text „Suchen“ anzeigen</string>
-    <string name="search_window_hint_text">Text „Suchen“ anzeigen</string>
     <string name="search_bar_chips">Schaltflächen</string>
     <string name="search_bar_chip_voice">Sprachsuche</string>
     <string name="search_bar_chip_assistant">Assistent</string>
@@ -919,7 +894,6 @@
     <string name="feed_enabled_subtitle">Zeigt den Feed als zusätzliche Seite vor der ersten Seite des Startbildschirms</string>
     <string name="feed_card_colors">Kartenfarben</string>
     <string name="feed_edge_swipe">Durch Wischen vom linken Rand öffnen</string>
-    <string name="feed_show_search">Suchleiste</string>
     <string name="feed_show_media">Bei Medienwiedergabe anzeigen</string>
     <string name="cards_media_title">Mediensteuerung</string>
     <string name="feed_show_calendar">Anstehende Termine anzeigen</string>

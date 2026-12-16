@@ -31,7 +31,7 @@ object SearchRows {
     // A bar on or off (SearchBarSwitch), at the top of its page, over whose
     // theme it wears; the rows under it wait on it.
     fun shown(get: (LauncherPrefs) -> Boolean, set: (Boolean) -> Unit) =
-        SettingItem.Toggle(R.string.search_bar_shown, get = get, set = set)
+        SettingItem.Toggle(R.string.search_bar_show, get = get, set = set)
 
     // The drawer's search bar, and Search by index's button beside it or
     // the tabs: each its own switch (DrawerSearchRow).

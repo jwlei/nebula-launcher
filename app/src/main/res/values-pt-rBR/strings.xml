@@ -132,7 +132,6 @@
     <string name="device_admin_inactive">O administrador do dispositivo está desativado</string>
     <string name="device_admin_inactive_summary">Bloquear tela só funciona com ele ativado. Toque para ativar</string>
     <string name="icon_pack">Pacote de ícones</string>
-    <string name="scroll_effect">Efeito de rolagem das páginas</string>
     <string name="icon_shape">Forma dos ícones</string>
     <string name="reset_custom_icons">Redefinir ícones personalizados</string>
     <string name="reset_custom_icons_none">Nenhum definido</string>
@@ -176,7 +175,6 @@
     <string name="drawer_auto_keyboard">Mostrar teclado ao abrir</string>
     <string name="drawer_swipe_indicator">Indicador de deslizar</string>
     <string name="drawer_swipe_indicator_summary">Mostra uma pequena seta acima do dock</string>
-    <string name="drawer_swipe_haptic">Retorno tátil</string>
     <string name="drawer_swipe_haptic_summary">Vibra quando a gaveta começa a abrir ao deslizar para cima</string>
     <string name="drawer_tab_bar">Posição da barra de abas</string>
     <string name="tab_bar_top">Em cima</string>
@@ -315,7 +313,6 @@
     <string name="badge_color">Cor dos emblemas</string>
     <string name="badge_color_icon">Igual à do ícone do app</string>
     <string name="badge_text_color">Cor do número</string>
-    <string name="badge_corner_radius">Raio dos cantos</string>
     <string name="badge_outline">Contorno</string>
     <string name="badge_position">Posição dos emblemas</string>
     <string name="badge_on_corner">Emblema no canto</string>
@@ -351,7 +348,6 @@
     <string name="folder_icon_outline">Contorno na cor de destaque</string>
     <string name="folder_match_window_color">Usar a cor da janela das pastas</string>
     <string name="folder_plate_color">Cor</string>
-    <string name="folder_columns">Colunas</string>
     <string name="folder_columns_auto">Auto</string>
     <string name="folder_labels">Rótulos dos ícones</string>
     <string name="folder_close_on_launch">Fechar ao abrir um app</string>
@@ -444,8 +440,6 @@
     <string name="corner_cut">Cortado</string>
     <string name="dock_bg_behind_nav">Estender atrás da barra de navegação</string>
     <string name="folder_shadow">Sombra da janela</string>
-    <string name="drawer_infinite_scroll">Rolagem infinita</string>
-    <string name="drawer_page_effect">Efeito de transição das páginas</string>
     <string name="drawer_transition">Animação de transição</string>
     <string name="transition_slide_up">Deslizar para cima</string>
     <string name="transition_zoom">Zoom</string>
@@ -464,7 +458,6 @@
     <string name="folder_window_radius">Raio dos cantos da janela</string>
     <string name="drawer_bar_filled">Fundo preenchido</string>
     <string name="drawer_search_bar">Barra de pesquisa da gaveta</string>
-    <string name="drawer_scrubber_color">Cor</string>
     <string name="drawer_isolate_tabs">Isolar abas</string>
     <string name="drawer_isolate_tabs_summary">Não muda de aba ao deslizar para os lados</string>
     <string name="drawer_tabs_loop">Abas em loop</string>
@@ -534,7 +527,6 @@
     <string name="group_folders_header">Pastas</string>
     <string name="group_empty">Vazio</string>
     <string name="picker_tab_apps">Apps</string>
-    <string name="swipe_down_haptic">Retorno tátil ao deslizar para baixo</string>
     <string name="swipe_down_haptic_summary">Vibra de leve ao deslizar para baixo para abrir as notificações</string>
     <string name="picker_tab_shortcuts">Atalhos</string>
     <string name="search_folders">Pesquisar pastas</string>
@@ -643,7 +635,6 @@
     <string name="page_indicator_auto_hide">Ocultar indicador automaticamente</string>
     <string name="page_indicator_auto_hide_summary">Aparece somente durante a mudança de página</string>
     <string name="page_indicator_color">Cor do indicador</string>
-    <string name="infinite_scroll">Rolagem infinita</string>
     <string name="remove_empty_pages">Remover páginas vazias</string>
     <string name="indicator_none">Nenhum</string>
     <string name="indicator_dots">Pontos</string>
@@ -661,17 +652,11 @@
     <string name="mode_on">Ativado</string>
     <string name="mode_off">Desativado</string>
     <string name="wallpaper_scroll_reverse">Invertido</string>
-    <string name="reshape_legacy">Aplicar forma a ícones antigos</string>
-    <string name="reshape_legacy_auto">Somente redimensionar</string>
-    <string name="reshape_legacy_on">Redimensionar e adicionar fundo</string>
-    <string name="normalize_icon_size">Normalizar tamanho dos ícones</string>
-    <string name="normalize_icon_size_summary">Reduz ícones grandes para seguir as diretrizes do Material Design</string>
     <string name="drawer_pull_to_search">Puxar para pesquisar</string>
     <string name="index_button_side">Posição</string>
     <string name="pull_search_type">Pesquisar digitando</string>
     <string name="folder_prioritize_first">Destacar o primeiro ícone</string>
     <string name="folder_prioritize_first_summary">No ícone da pasta, o primeiro app fica grande, e os outros, pequenos</string>
-    <string name="label_customize">Personalizar rótulos</string>
     <string name="folder_icon_scale">Tamanho dos ícones</string>
     <string name="effect_none">Nenhum</string>
     <string name="effect_simple">Simples</string>
@@ -695,7 +680,6 @@
     <string name="desktop_grid">Grade da tela inicial</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Raio dos cantos dos widgets</string>
-    <string name="show_scrims">Mostrar sombra</string>
     <string name="show_scrims_summary">Um leve sombreado atrás da barra de status e do dock</string>
     <string name="wallpaper_zoom">Efeito de zoom no papel de parede</string>
     <string name="auto_add_apps">Adicionar novos apps à tela inicial</string>
@@ -715,8 +699,6 @@
     <string name="font_condensed">Condensada</string>
     <string name="font_serif">Com serifa</string>
     <string name="font_monospace">Monoespaçada</string>
-    <string name="dock_infinite_scroll">Rolagem infinita</string>
-    <string name="dock_match_desktop">Usar o tamanho dos ícones da tela inicial</string>
     <string name="dock_overlay">Exibir como sobreposição</string>
     <string name="dock_overlay_summary">O dock fica sobre a tela inicial, e não abaixo dela</string>
     <string name="dock_auto_close">Fechar automaticamente</string>
@@ -730,11 +712,9 @@
     <string name="general_windows_members">Pastas, menu pop-up e cards do feed</string>
     <string name="general_bars_members">Barras de pesquisa da tela inicial e da gaveta</string>
     <string name="general_follows">Segue %1$s</string>
-    <string name="surface_own_style">Substituir tema</string>
     <string name="surface_own_style_on">Definido aqui, substitui o tema</string>
     <string name="surface_own_style_off">Segue Tema, %1$s</string>
     <string name="style_tab">Tema</string>
-    <string name="color_palette">Paleta de cores</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Papel de parede</string>
     <string name="palette_custom">Personalizada</string>
@@ -816,7 +796,6 @@
     <string name="home_button_action">Ação do botão Início</string>
     <string name="settings_search_hint">Pesquisar nas configurações</string>
     <string name="desktop_search_bar">Barra de pesquisa da tela inicial</string>
-    <string name="search_bar_placement">Posição</string>
     <string name="search_bar_above_dock">Acima do dock</string>
     <string name="search_bar_below_dock">Abaixo do dock</string>
     <string name="search_bar_persistent">Sempre visível embaixo</string>
@@ -824,10 +803,6 @@
     <string name="search_bar_widget">Widget na tela inicial</string>
     <string name="search_bar_wireframe">Estilo vazado</string>
     <string name="search_bar_wireframe_summary">Somente o contorno, sem preenchimento</string>
-    <string name="search_bar_shadow">Sombra</string>
-    <string name="search_bar_hint_text">Mostrar o texto “Pesquisar”</string>
-    <string name="drawer_bar_hint_text">Mostrar o texto “Pesquisar”</string>
-    <string name="search_window_hint_text">Mostrar o texto “Pesquisar”</string>
     <string name="search_bar_chips">Botões</string>
     <string name="search_bar_chip_voice">Pesquisa por voz</string>
     <string name="search_bar_chip_assistant">Assistente</string>
@@ -937,7 +912,6 @@
     <string name="feed_enabled_subtitle">Mostra o feed como uma página extra da tela inicial, antes da primeira</string>
     <string name="feed_card_colors">Cores dos cartões</string>
     <string name="feed_edge_swipe">Abrir deslizando da borda esquerda</string>
-    <string name="feed_show_search">Barra de pesquisa</string>
     <string name="feed_show_media">Mostrar quando houver mídia tocando</string>
     <string name="cards_media_title">Controles de mídia</string>
     <string name="feed_show_calendar">Mostrar próximos eventos</string>

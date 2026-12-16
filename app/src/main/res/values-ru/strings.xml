@@ -138,7 +138,6 @@
     <string name="device_admin_inactive">Администратор устройства отключён</string>
     <string name="device_admin_inactive_summary">Пока он отключён, «Блокировка экрана» ничего не делает. Нажмите, чтобы включить</string>
     <string name="icon_pack">Набор иконок</string>
-    <string name="scroll_effect">Эффект прокрутки страниц</string>
     <string name="icon_shape">Форма иконок</string>
     <string name="reset_custom_icons">Сбросить свои иконки</string>
     <string name="reset_custom_icons_none">Своих иконок нет</string>
@@ -185,7 +184,6 @@
     <string name="drawer_auto_keyboard">Показывать клавиатуру при открытии</string>
     <string name="drawer_swipe_indicator">Индикатор свайпа</string>
     <string name="drawer_swipe_indicator_summary">Небольшая стрелка над док-панелью</string>
-    <string name="drawer_swipe_haptic">Виброотклик</string>
     <string name="drawer_swipe_haptic_summary">Вибрация, когда свайп вверх начинает открывать меню приложений</string>
     <string name="drawer_tab_bar">Положение панели вкладок</string>
     <string name="tab_bar_top">Сверху</string>
@@ -327,7 +325,6 @@
     <string name="badge_color">Цвет бейджей</string>
     <string name="badge_color_icon">Под цвет иконки приложения</string>
     <string name="badge_text_color">Цвет числа</string>
-    <string name="badge_corner_radius">Радиус углов</string>
     <string name="badge_outline">Контур</string>
     <string name="badge_position">Положение бейджей</string>
     <string name="badge_on_corner">Бейдж на углу</string>
@@ -363,7 +360,6 @@
     <string name="folder_icon_outline">Контур акцентного цвета</string>
     <string name="folder_match_window_color">Цвет как у окна папки</string>
     <string name="folder_plate_color">Цвет</string>
-    <string name="folder_columns">Столбцы</string>
     <string name="folder_columns_auto">Авто</string>
     <string name="folder_labels">Подписи иконок</string>
     <string name="folder_close_on_launch">Закрывать после запуска</string>
@@ -456,8 +452,6 @@
     <string name="corner_cut">Срезанный</string>
     <string name="dock_bg_behind_nav">Фон за панелью навигации</string>
     <string name="folder_shadow">Тень окна</string>
-    <string name="drawer_infinite_scroll">Бесконечная прокрутка</string>
-    <string name="drawer_page_effect">Эффект смены страниц</string>
     <string name="drawer_transition">Анимация перехода</string>
     <string name="transition_slide_up">Сдвиг вверх</string>
     <string name="transition_zoom">Масштаб</string>
@@ -476,7 +470,6 @@
     <string name="folder_window_radius">Радиус углов окна</string>
     <string name="drawer_bar_filled">Фон с заливкой</string>
     <string name="drawer_search_bar">Строка поиска в меню приложений</string>
-    <string name="drawer_scrubber_color">Цвет</string>
     <string name="drawer_isolate_tabs">Изолировать вкладки</string>
     <string name="drawer_isolate_tabs_summary">Свайп вбок не переключает вкладки</string>
     <string name="drawer_tabs_loop">Вкладки по кругу</string>
@@ -549,7 +542,6 @@
     <string name="group_folders_header">Папки</string>
     <string name="group_empty">Пусто</string>
     <string name="picker_tab_apps">Приложения</string>
-    <string name="swipe_down_haptic">Виброотклик при свайпе вниз</string>
     <string name="swipe_down_haptic_summary">Лёгкая вибрация, когда свайп вниз открывает уведомления</string>
     <string name="picker_tab_shortcuts">Ярлыки</string>
     <string name="search_folders">Поиск папок</string>
@@ -660,7 +652,6 @@
     <string name="page_indicator_auto_hide">Автоскрытие индикатора страниц</string>
     <string name="page_indicator_auto_hide_summary">Показывать только при перелистывании страниц</string>
     <string name="page_indicator_color">Цвет индикатора</string>
-    <string name="infinite_scroll">Бесконечная прокрутка</string>
     <string name="remove_empty_pages">Удалять пустые страницы</string>
     <string name="indicator_none">Нет</string>
     <string name="indicator_dots">Точки</string>
@@ -678,17 +669,11 @@
     <string name="mode_on">Вкл.</string>
     <string name="mode_off">Выкл.</string>
     <string name="wallpaper_scroll_reverse">Наоборот</string>
-    <string name="reshape_legacy">Подгонка устаревших иконок</string>
-    <string name="reshape_legacy_auto">Только масштаб</string>
-    <string name="reshape_legacy_on">Масштаб и фон</string>
-    <string name="normalize_icon_size">Выравнивать размер иконок</string>
-    <string name="normalize_icon_size_summary">Уменьшать крупные иконки по рекомендациям Material</string>
     <string name="drawer_pull_to_search">Поиск при свайпе за конец списка</string>
     <string name="index_button_side">Расположение</string>
     <string name="pull_search_type">Поиск вводом текста</string>
     <string name="folder_prioritize_first">Выделять первую иконку</string>
     <string name="folder_prioritize_first_summary">На иконке папки первое приложение крупное, остальные мелкие</string>
-    <string name="label_customize">Настроить подписи</string>
     <string name="folder_icon_scale">Размер иконок</string>
     <string name="effect_none">Нет</string>
     <string name="effect_simple">Простой</string>
@@ -712,7 +697,6 @@
     <string name="desktop_grid">Сетка главного экрана</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Радиус углов виджетов</string>
-    <string name="show_scrims">Показывать тень</string>
     <string name="show_scrims_summary">Мягкое затемнение за строкой состояния и док-панелью</string>
     <string name="wallpaper_zoom">Эффект масштаба обоев</string>
     <string name="auto_add_apps">Добавлять новые приложения на главный экран</string>
@@ -732,8 +716,6 @@
     <string name="font_condensed">Узкий</string>
     <string name="font_serif">С засечками</string>
     <string name="font_monospace">Моноширинный</string>
-    <string name="dock_infinite_scroll">Бесконечная прокрутка</string>
-    <string name="dock_match_desktop">Размер иконок как на главном экране</string>
     <string name="dock_overlay">Показывать как наложение</string>
     <string name="dock_overlay_summary">Док-панель лежит поверх главного экрана, а не ниже него</string>
     <string name="dock_auto_close">Закрывать автоматически</string>
@@ -747,11 +729,9 @@
     <string name="general_windows_members">Папки, всплывающее меню и карточки ленты</string>
     <string name="general_bars_members">Строки поиска на главном экране и в меню</string>
     <string name="general_follows">Как в «%1$s»</string>
-    <string name="surface_own_style">Заменить тему</string>
     <string name="surface_own_style_on">Задан здесь, вместо темы</string>
     <string name="surface_own_style_off">Как в теме: %1$s</string>
     <string name="style_tab">Тема</string>
-    <string name="color_palette">Цветовая палитра</string>
     <string name="palette_system">Системная</string>
     <string name="palette_wallpaper">По обоям</string>
     <string name="palette_custom">Своя</string>
@@ -834,7 +814,6 @@
     <string name="home_button_action">Действие кнопки «Главный экран»</string>
     <string name="settings_search_hint">Поиск в настройках</string>
     <string name="desktop_search_bar">Строка поиска на главном экране</string>
-    <string name="search_bar_placement">Расположение</string>
     <string name="search_bar_above_dock">Над док-панелью</string>
     <string name="search_bar_below_dock">Под док-панелью</string>
     <string name="search_bar_persistent">Всегда внизу</string>
@@ -842,10 +821,6 @@
     <string name="search_bar_widget">Виджет на странице</string>
     <string name="search_bar_wireframe">Контурный стиль</string>
     <string name="search_bar_wireframe_summary">Только контур, без заливки</string>
-    <string name="search_bar_shadow">Тень</string>
-    <string name="search_bar_hint_text">Показывать текст «Поиск»</string>
-    <string name="drawer_bar_hint_text">Показывать текст «Поиск»</string>
-    <string name="search_window_hint_text">Показывать текст «Поиск»</string>
     <string name="search_bar_chips">Кнопки</string>
     <string name="search_bar_chip_voice">Голосовой поиск</string>
     <string name="search_bar_chip_assistant">Ассистент</string>
@@ -955,7 +930,6 @@
     <string name="feed_enabled_subtitle">Лента станет дополнительной страницей главного экрана перед первой</string>
     <string name="feed_card_colors">Цвета карточек</string>
     <string name="feed_edge_swipe">Открывать свайпом от левого края</string>
-    <string name="feed_show_search">Строка поиска</string>
     <string name="feed_show_media">Показывать во время воспроизведения</string>
     <string name="cards_media_title">Управление мультимедиа</string>
     <string name="feed_show_calendar">Показывать предстоящие события</string>

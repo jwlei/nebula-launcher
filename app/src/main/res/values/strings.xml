@@ -139,7 +139,6 @@
     <string name="device_admin_inactive">Device admin is off</string>
     <string name="device_admin_inactive_summary">Lock screen does nothing until it is on. Tap to turn it on</string>
     <string name="icon_pack">Icon pack</string>
-    <string name="scroll_effect">Page scroll effect</string>
     <string name="icon_shape">Icon shape</string>
     <string name="reset_custom_icons">Reset custom icons</string>
     <!-- Under Reset custom icons: no custom icons are set. -->
@@ -186,7 +185,6 @@
     <string name="drawer_auto_keyboard">Show keyboard when opened</string>
     <string name="drawer_swipe_indicator">Swipe indicator</string>
     <string name="drawer_swipe_indicator_summary">Place a small arrow above the dock</string>
-    <string name="drawer_swipe_haptic">Haptic feedback</string>
     <string name="drawer_swipe_haptic_summary">Vibrate when a swipe up starts opening the drawer</string>
     <string name="drawer_tab_bar">Tab bar position</string>
     <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
@@ -340,7 +338,6 @@
     <string name="badge_color">Badge color</string>
     <string name="badge_color_icon">Matches the app icon</string>
     <string name="badge_text_color">Number color</string>
-    <string name="badge_corner_radius">Corner radius</string>
     <string name="badge_outline">Outline</string>
     <string name="badge_position">Badge position</string>
     <string name="badge_on_corner">Badge on the corner</string>
@@ -378,7 +375,6 @@
     <string name="folder_icon_outline">Accent outline</string>
     <string name="folder_match_window_color">Match folder window color</string>
     <string name="folder_plate_color">Color</string>
-    <string name="folder_columns">Columns</string>
     <string name="folder_columns_auto">Auto</string>
     <string name="folder_labels">Icon labels</string>
     <string name="folder_close_on_launch">Close after launching</string>
@@ -527,8 +523,6 @@
     <string name="corner_cut">Cut</string>
     <string name="dock_bg_behind_nav">Draw behind navigation bar</string>
     <string name="folder_shadow">Window shadow</string>
-    <string name="drawer_infinite_scroll">Infinite scroll</string>
-    <string name="drawer_page_effect">Page transition effect</string>
     <string name="drawer_transition">Transition animation</string>
     <!-- How the app drawer opens. -->
     <string name="transition_slide_up">Slide up</string>
@@ -549,18 +543,11 @@
     <string name="folder_window_radius">Window corner radius</string>
     <string name="drawer_bar_filled">Filled background</string>
     <string name="drawer_search_bar">Drawer search bar</string>
-    <string name="drawer_scrubber_color">Color</string>
-    <string name="drawer_scroll_style">Style</string>
     <string name="scroll_style_bar">Scrollbar</string>
     <string name="scroll_style_alphabet">Alphabet list</string>
-    <string name="drawer_scroll_side">Placement</string>
     <string name="side_right">Right</string>
     <string name="side_left">Left</string>
     <string name="drawer_alphabet_color">Letter color</string>
-    <string name="drawer_alphabet_height">Height</string>
-    <string name="drawer_alphabet_auto_hide">Hide letters until scrolling</string>
-    <string name="drawer_alphabet_haptic">Vibrate on each letter</string>
-    <string name="drawer_alphabet_bubble">Letter in a circle beside the finger</string>
     <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">Isolate tabs</string>
     <string name="drawer_isolate_tabs_summary">Prevent changing tabs when swiping sideways</string>
@@ -637,7 +624,6 @@
     <string name="group_folders_header">Folders</string>
     <string name="group_empty">Empty</string>
     <string name="picker_tab_apps">Apps</string>
-    <string name="swipe_down_haptic">Haptic feedback on swipe down</string>
     <string name="swipe_down_haptic_summary">A tick as swiping down opens the notifications</string>
     <string name="picker_tab_shortcuts">Shortcuts</string>
     <string name="search_folders">Search folders</string>
@@ -791,7 +777,6 @@
     <string name="page_indicator_auto_hide">Auto-hide page indicator</string>
     <string name="page_indicator_auto_hide_summary">Show it only while changing pages</string>
     <string name="page_indicator_color">Indicator color</string>
-    <string name="infinite_scroll">Infinite scroll</string>
     <string name="remove_empty_pages">Remove empty pages</string>
     <string name="remove_empty_pages_one_summary">One empty page can stay; any more go when you leave them</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
@@ -814,16 +799,10 @@
     <string name="mode_off">Off</string>
     <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
     <string name="wallpaper_scroll_reverse">Reverse</string>
-    <string name="reshape_legacy">Reshape legacy icons</string>
-    <string name="reshape_legacy_auto">Rescale only</string>
-    <string name="reshape_legacy_on">Rescale and add background</string>
-    <string name="normalize_icon_size">Normalize icon size</string>
-    <string name="normalize_icon_size_summary">Scale large icons down to match Material guidelines</string>
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Pull to search</string>
     <string name="folder_prioritize_first">Prioritize first icon</string>
     <string name="folder_prioritize_first_summary">The first app large in the folder icon, the rest small</string>
-    <string name="label_customize">Customize labels</string>
     <string name="folder_icon_scale">Icon size</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -850,7 +829,6 @@
     <string name="desktop_grid">Desktop grid</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Widget corner radius</string>
-    <string name="show_scrims">Show shadow</string>
     <string name="show_scrims_summary">A soft shade behind the status bar and the dock</string>
     <string name="wallpaper_zoom">Wallpaper zoom effect</string>
     <string name="auto_add_apps">Add new apps to Home screen</string>
@@ -875,8 +853,6 @@
     <string name="font_condensed">Condensed</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Monospace</string>
-    <string name="dock_infinite_scroll">Infinite scroll</string>
-    <string name="dock_match_desktop">Match desktop icon size</string>
     <!-- The dock drawn on top of the home screen. -->
     <string name="dock_overlay">Display as overlay</string>
     <string name="dock_overlay_summary">The dock sits over the home screen instead of below it</string>
@@ -896,12 +872,10 @@
     <string name="general_bars_members">Home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
-    <string name="surface_own_style">Override theme</string>
     <string name="surface_own_style_on">Set here, overriding Theme</string>
     <!-- %1$s: the kind of surface, as Panels. -->
     <string name="surface_own_style_off">Follows Theme, %1$s</string>
     <string name="style_tab">Theme</string>
-    <string name="color_palette">Color palette</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
@@ -991,7 +965,6 @@
     <string name="home_button_action">Home button action</string>
     <string name="settings_search_hint">Search settings</string>
     <string name="desktop_search_bar">Desktop search bar</string>
-    <string name="search_bar_placement">Placement</string>
     <string name="search_bar_above_dock">Above dock</string>
     <string name="search_bar_below_dock">Below dock</string>
     <string name="search_bar_persistent">Always show at bottom</string>
@@ -999,11 +972,7 @@
     <string name="search_bar_widget">Workspace widget</string>
     <string name="search_bar_wireframe">Wireframe style</string>
     <string name="search_bar_wireframe_summary">Only an outline, with no fill</string>
-    <string name="search_bar_shadow">Shadow</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
-    <string name="search_bar_hint_text">Show “Search” text</string>
-    <string name="drawer_bar_hint_text">Show “Search” text</string>
-    <string name="search_window_hint_text">Show “Search” text</string>
     <string name="search_recent_searches">Recent searches</string>
     <string name="search_recent_apps">Recent apps</string>
     <string name="search_bar_chips">Buttons</string>
@@ -1183,7 +1152,6 @@
     <string name="feed_enabled_subtitle">Show the feed as an additional home screen page before the first</string>
     <string name="feed_card_colors">Card colors</string>
     <string name="feed_edge_swipe">Open with a left-edge swipe</string>
-    <string name="feed_show_search">Search bar</string>
     <string name="feed_show_media">Show when media is playing</string>
     <string name="cards_media_title">Media controls</string>
     <string name="feed_show_calendar">Show upcoming events</string>

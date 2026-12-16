@@ -53,7 +53,7 @@ internal object FolderOpenRows {
             ) { name(sideLabel(FolderLooks.page(it).direction)) }
                 .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.WINDOW) }.nested(),
             rows.choice(
-                R.string.folder_columns, (1..GridLimits.FOLDER_COLUMNS_BIG).toList(), { it.toString() },
+                R.string.folder_columns_named, (1..GridLimits.FOLDER_COLUMNS_BIG).toList(), { it.toString() },
                 FolderStyleRows.Own({ it.columns }) { look, v -> look.copy(columns = v) }
             ) { if (it.folderColumns == 0) name(R.string.folder_columns_auto) else it.folderColumns.toString() },
             rows.choice(

@@ -96,7 +96,8 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // A row's inner controls are listed under their own
                         // names but lead to the row that holds them; the
                         // row's description is the row's own, not theirs.
-                        val keywords = if (item.keywords != 0) context.getString(item.keywords).lowercase() else ""
+                        val keywords = (item.keywords + listOfNotNull(OldNames.of(item.title)))
+                            .joinToString(" ") { context.getString(it).lowercase() }
                         val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
                             val itemLabel = context.getString(titleRes)

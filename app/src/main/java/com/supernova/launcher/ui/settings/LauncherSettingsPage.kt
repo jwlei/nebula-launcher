@@ -49,7 +49,7 @@ object LauncherSettingsPage {
             SettingsColorsRow.row(context, viewModel, actions.pickChoice),
             SettingItem.StyleTarget(
                 R.string.settings_own_colors, SurfaceId.SETTINGS, { actions.openStylePicker(SurfaceId.SETTINGS) }
-            ).waitsOn(R.string.color_palette, MaterialSurfaces::inSettings),
+            ).waitsOn(R.string.settings_palette, MaterialSurfaces::inSettings),
             // Kept with Settings' own state, not the launcher's (PreviewFold).
             SettingItem.Toggle(
                 R.string.preview_auto_collapse,
@@ -88,7 +88,7 @@ object LauncherSettingsPage {
             ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
             motionRows.choice(
-                R.string.scroll_effect, ChoicePreview.PageEffect,
+                R.string.home_page_transition, ChoicePreview.PageEffect,
                 { it.scrollEffect }, { EnumLabels.of(it) }
             ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
             motionRows.choice(
@@ -97,7 +97,7 @@ object LauncherSettingsPage {
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
             motionRows.choice(
-                R.string.drawer_page_effect, ChoicePreview.PageEffect,
+                R.string.drawer_page_transition, ChoicePreview.PageEffect,
                 { it.drawerPageEffect }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .hiddenWhen {

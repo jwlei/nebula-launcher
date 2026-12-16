@@ -397,9 +397,9 @@ object EnumLabels {
 
     @StringRes
     fun of(mode: ReshapeLegacy): Int = when (mode) {
-        ReshapeLegacy.OFF -> R.string.mode_off
-        ReshapeLegacy.AUTO -> R.string.reshape_legacy_auto
-        ReshapeLegacy.ON -> R.string.reshape_legacy_on
+        ReshapeLegacy.OFF -> R.string.old_style_as_is
+        ReshapeLegacy.AUTO -> R.string.old_style_same_size
+        ReshapeLegacy.ON -> R.string.old_style_plate
     }
 
     @StringRes

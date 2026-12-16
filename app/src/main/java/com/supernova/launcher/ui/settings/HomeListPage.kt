@@ -107,7 +107,7 @@ class HomeListPage(
                 .waitsOn(R.string.list_icons) { !get(of(it)).icons },
             items.sp(R.string.list_name_size, TEXT_SIZES, { get(it).textSize }) { v -> with { copy(textSize = v) } }
                 .waitsOn(R.string.list_names) { !get(of(it)).showsNames },
-            items.color(R.string.list_color, { get(it).color }) { v -> with { copy(color = v) } },
+            items.color(R.string.list_text_color, { get(it).color }) { v -> with { copy(color = v) } },
             items.dp(R.string.list_row_gap, 0..ROW_GAP_MAX, { get(it).gap }) { v -> with { copy(gap = v) } }
         ))
     }
@@ -117,16 +117,17 @@ class HomeListPage(
         return listOf(
             SettingItem.Header(R.string.list_letters),
             items.choice(
-                R.string.list_letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
-                onPick = viewModel::setLettersSide
-            ),
-            items.choice(
                 R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
             ) { items.edit { copy(letterScroll = it) } },
-            items.color(R.string.list_color, { it.letters.color }) { v -> with { copy(color = v) } },
-            items.toggle(R.string.list_letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
-            items.toggle(R.string.list_letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
-            items.toggle(R.string.list_letters_haptic, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
+            items.color(R.string.list_text_color, { it.letters.color }) { v -> with { copy(color = v) } },
+            items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
+            items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
+            items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
+            // J1: last of the letters' own rows, as in the drawer.
+            items.choice(
+                R.string.letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
+                onPick = viewModel::setLettersSide
+            ),
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
             SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions.offerUndo),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)

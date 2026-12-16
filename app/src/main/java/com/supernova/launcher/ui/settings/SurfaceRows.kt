@@ -101,10 +101,10 @@ object SurfaceRows {
     @StringRes
     fun ownTitle(surface: SurfaceId): Int = when (surface) {
         // Three on one page, told apart by name.
-        SurfaceId.LETTERS -> R.string.list_letters_own
-        SurfaceId.LIST_PANEL -> R.string.list_panel_own
-        SurfaceId.LIST_APPS -> R.string.list_container_own
-        else -> if (surface.follows == null) R.string.surface_own_style else R.string.surface_own_drawer
+        SurfaceId.LETTERS -> R.string.list_letters_own_style
+        SurfaceId.LIST_PANEL -> R.string.list_panel_own_style
+        SurfaceId.LIST_APPS -> R.string.list_container_own_style
+        else -> if (surface.follows == null) R.string.own_style_switch else R.string.surface_own_drawer
     }
 
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)

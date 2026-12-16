@@ -1742,7 +1742,7 @@ class SettingsActivity : AppCompatActivity() {
         val labels = modes.map { getString(PaletteRow.label(it)) }.toTypedArray()
         val current = modes.indexOf(PaletteRow.current(viewModel.state.value.prefs))
 
-        showChoice(R.string.color_palette, labels, current) { which ->
+        showChoice(R.string.launcher_palette, labels, current) { which ->
             val mode = modes[which]
             viewModel.setAll(PaletteRow.writes(viewModel.state.value.prefs, mode))
             if (mode == PaletteSourceMode.CUSTOM) promptPaletteSeed()

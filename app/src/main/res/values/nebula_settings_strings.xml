@@ -73,7 +73,6 @@
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
     <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->
-    <string name="search_bar_shown">Enable search bar</string>
     <!-- Search by index's page: first its switch, then where its button is. -->
     <string name="index_shown_summary">Its button in the app drawer. Off, a gesture or Pull to search set to it still opens it.</string>
     <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
@@ -103,7 +102,6 @@
     <string name="list_margin_side">Side margin</string>
     <string name="list_font_labels">Same as labels</string>
     <string name="list_dp">%1$d dp</string>
-    <string name="list_color">Color</string>
     <string name="list_favorites">Favorites</string>
     <string name="list_favorites_edit">Edit favorites</string>
     <string name="list_favorites_empty">No favorites yet. Pick apps or widgets here, or hold an app in the list.</string>
@@ -132,22 +130,15 @@
     <string name="list_grow">Favorites start from</string>
     <string name="list_widget_add">Add a widget</string>
     <string name="list_widget_where">Widgets are added on the home screen: hold an empty spot in the list, then Edit favorites</string>
-    <string name="list_panel_own">Override theme for the whole list</string>
     <string name="list_panel_colors">Whole list colors</string>
     <string name="list_container">App container</string>
     <string name="list_container_show">Background behind the apps</string>
-    <string name="list_container_own">Override theme for the app container</string>
     <string name="list_container_colors">App container colors</string>
-    <string name="list_letters_own">Override theme for the letters</string>
     <string name="list_apps_layout">Apps under each letter</string>
-    <string name="list_letters_side">Side of the screen</string>
     <string name="list_letters">Letters and search button</string>
     <string name="list_letter_scroll">Scrolling between letters</string>
     <string name="list_letter_scroll_snap">Snap to one letter at a time</string>
     <string name="list_letter_scroll_smooth">Smooth, through all of them</string>
-    <string name="list_letters_hide">Hide letters until touched</string>
-    <string name="list_letters_bubble">Show the letter beside your finger</string>
-    <string name="list_letters_haptic">Vibrate at each letter</string>
     <string name="list_letters_plate">Background behind the letters</string>
     <string name="list_letters_colors">Background colors</string>
     <string name="list_swipes">Swipe an app</string>
@@ -185,7 +176,6 @@
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
-    <string name="reset_colors_summary">Opacity, blur and every Override theme too. Shapes stay</string>
     <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. General borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
@@ -360,7 +350,6 @@
     <string name="preview_auto_collapse">Collapse previews on scroll</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
     <string name="drawer_dock">Drawer dock</string>
-    <string name="drawer_dock_enabled">Show the drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
     <string name="drawer_dock_padding">Padding</string>
     <string name="drawer_dock_margin_h">Side margin</string>
@@ -464,4 +453,83 @@
     <string name="search_also_finds">Also finds</string>
     <string name="search_also_finds_value">%1$d of %2$d on</string>
     <string name="list_app_look">How apps look</string>
+    <!-- J1: the naming pass; K2: the old names, for search. -->
+    <string name="old_style_icons">Old-style icons</string>
+    <string name="old_style_same_size">Same size</string>
+    <string name="old_style_plate">On a plate</string>
+    <string name="fit_large_icons">Shrink large icons</string>
+    <string name="fit_large_icons_summary">Icon pack art, and old-style icons shown as they are, no wider than the other icons</string>
+    <string name="drawer_swipe_vibrate">Vibrate as the drawer opens</string>
+    <string name="swipe_down_vibrate">Vibrate on swipe down</string>
+    <string name="letters_vibrate">Vibrate at each letter</string>
+    <string name="letters_hide">Hide letters until used</string>
+    <string name="letters_bubble">Show the letter beside your finger</string>
+    <string name="letters_side">Side of the screen</string>
+    <string name="search_bar_show">Show search bar</string>
+    <string name="feed_search_show">Show search bar</string>
+    <string name="drawer_dock_show">Show drawer dock</string>
+    <string name="own_style_switch">Own style</string>
+    <string name="list_panel_own_style">Own style for the whole list</string>
+    <string name="list_container_own_style">Own style for the app container</string>
+    <string name="list_letters_own_style">Own style for the letters</string>
+    <string name="reset_colors_own_summary">Opacity, blur and every Own style too. Shapes stay</string>
+    <string name="labels_own">Own labels</string>
+    <string name="icon_size_same">Same icon size as the home screen</string>
+    <string name="search_bar_shadow_named">Search bar shadow</string>
+    <string name="search_bar_place">Search bar placement</string>
+    <string name="scroller_color">Scroller color</string>
+    <string name="scroller_style">Scroller style</string>
+    <string name="scroller_height">Scroller height</string>
+    <string name="badge_corner">Badge corner radius</string>
+    <string name="list_text_color">Text color</string>
+    <string name="folder_columns_named">Folder columns</string>
+    <string name="home_infinite_scroll">Infinite scroll on the home screen</string>
+    <string name="dock_infinite">Infinite scroll in the dock</string>
+    <string name="drawer_infinite">Infinite scroll in the drawer</string>
+    <string name="search_bar_hint">Show “Search” in the home bar</string>
+    <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
+    <string name="search_window_hint">Show “Search” in the search window</string>
+    <string name="launcher_palette">Launcher palette</string>
+    <string name="home_page_transition">Home page transition</string>
+    <string name="drawer_page_transition">Drawer page transition</string>
+    <string name="status_dock_shade">Status bar &amp; dock shade</string>
+    <string name="old_style_as_is">As they are</string>
+    <string name="index_button_shadow">Button shadow</string>
+    <string name="settings_palette">Settings palette</string>
+    <string name="was_old_style_icons" translatable="false">Reshape legacy icons</string>
+    <string name="was_fit_large_icons" translatable="false">Normalize icon size</string>
+    <string name="was_drawer_swipe_vibrate" translatable="false">Haptic feedback</string>
+    <string name="was_swipe_down_vibrate" translatable="false">Haptic feedback on swipe down</string>
+    <string name="was_letters_vibrate" translatable="false">Vibrate on each letter</string>
+    <string name="was_letters_hide" translatable="false">Hide letters until scrolling or touched</string>
+    <string name="was_letters_bubble" translatable="false">Letter in a circle beside the finger</string>
+    <string name="was_letters_side" translatable="false">Placement</string>
+    <string name="was_search_bar_show" translatable="false">Enable search bar</string>
+    <string name="was_feed_search_show" translatable="false">Search bar</string>
+    <string name="was_drawer_dock_show" translatable="false">Show the drawer dock</string>
+    <string name="was_own_style_switch" translatable="false">Override theme</string>
+    <string name="was_list_panel_own_style" translatable="false">Override theme for the whole list</string>
+    <string name="was_list_container_own_style" translatable="false">Override theme for the app container</string>
+    <string name="was_list_letters_own_style" translatable="false">Override theme for the letters</string>
+    <string name="was_labels_own" translatable="false">Customize labels</string>
+    <string name="was_icon_size_same" translatable="false">Match desktop icon size</string>
+    <string name="was_search_bar_shadow_named" translatable="false">Shadow</string>
+    <string name="was_search_bar_place" translatable="false">Placement</string>
+    <string name="was_scroller_color" translatable="false">Color</string>
+    <string name="was_scroller_style" translatable="false">Style</string>
+    <string name="was_scroller_height" translatable="false">Height</string>
+    <string name="was_badge_corner" translatable="false">Corner radius</string>
+    <string name="was_list_text_color" translatable="false">Color</string>
+    <string name="was_folder_columns_named" translatable="false">Columns</string>
+    <string name="was_home_infinite_scroll" translatable="false">Infinite scroll</string>
+    <string name="was_dock_infinite" translatable="false">Infinite scroll</string>
+    <string name="was_drawer_infinite" translatable="false">Infinite scroll</string>
+    <string name="was_search_bar_hint" translatable="false">Show “Search” text</string>
+    <string name="was_drawer_bar_hint" translatable="false">Show “Search” text</string>
+    <string name="was_search_window_hint" translatable="false">Show “Search” text</string>
+    <string name="was_launcher_palette" translatable="false">Color palette</string>
+    <string name="was_home_page_transition" translatable="false">Page scroll effect</string>
+    <string name="was_drawer_page_transition" translatable="false">Page transition effect</string>
+    <string name="was_status_dock_shade" translatable="false">Show shadow</string>
+    <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
 </resources>

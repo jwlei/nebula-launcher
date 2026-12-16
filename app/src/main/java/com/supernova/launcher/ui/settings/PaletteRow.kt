@@ -21,7 +21,7 @@ object PaletteRow {
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
 
     fun row(context: Context, viewModel: LauncherViewModel, onClick: () -> Unit): SettingItem = SettingItem.Row(
-        R.string.color_palette,
+        R.string.launcher_palette,
         subtitle = { context.getString(label(current(it))) },
         onClick = onClick,
         look = SettingItem.RowLook(R.drawable.ic_tab_style)
