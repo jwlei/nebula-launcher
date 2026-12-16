@@ -51,12 +51,23 @@ android {
         val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()
         val nebulaName: String = nebulaRelease.getProperty("versionName")
         val revision = nebulaCode - versionCode!! * 100
-        val expectedName = versionName!!.removePrefix("v") + if (revision > 0) ".$revision" else ""
+        val upstreamName = versionName!!.removePrefix("v")
+        val expectedName = upstreamName + if (revision > 0) ".$revision" else ""
         require(revision in 0..99 && nebulaName == expectedName) {
             "nebula/release.properties ($nebulaCode, $nebulaName) doesn't follow upstream's $versionCode, $versionName"
         }
+        // Never under a release already out. Each public release leaves its
+        // notes as <versionCode>.txt, so a sync that puts upstream's own code
+        // back (3500 after 3502) fails here, not on the phone as a downgrade.
+        val shippedCode = rootProject.file("fastlane/metadata/android/en-US/changelogs").list().orEmpty()
+            .mapNotNull { it.removeSuffix(".txt").toIntOrNull() }.filter { it >= 100 }.maxOrNull() ?: 0
+        require(nebulaCode >= shippedCode) {
+            "nebula/release.properties has versionCode $nebulaCode, under $shippedCode, which is already released"
+        }
         versionCode = nebulaCode
-        versionName = nebulaName
+        // A test build counts on upstream's version (0.3.5-dev.30), also after
+        // a fix release (0.3.5.2), so its name never reads as older than the fix.
+        versionName = if (nebulaDev != null) upstreamName else nebulaName
         versionNameSuffix = nebulaDev?.let { "-dev.$it" }
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
