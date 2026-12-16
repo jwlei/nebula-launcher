@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.provider.CalendarContract
 import android.text.format.DateFormat
-import android.text.format.DateUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.time.Instant
@@ -85,7 +84,7 @@ object CalendarEvents {
         val timeText = if (event.allDay) {
             context.getString(R.string.widget_all_day)
         } else {
-            DateUtils.formatDateRange(context, event.beginMs, event.endMs, DateUtils.FORMAT_SHOW_TIME)
+            com.supernova.launcher.AppFormat.timeRange(context, event.beginMs, event.endMs)
         }
         return context.getString(R.string.widget_event_when, dayText, timeText)
     }

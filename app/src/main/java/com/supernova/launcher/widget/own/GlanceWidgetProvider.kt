@@ -7,7 +7,6 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.text.format.DateFormat
-import android.text.format.DateUtils
 import android.view.Gravity
 import android.widget.RemoteViews
 import androidx.core.net.toUri
@@ -123,7 +122,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
         private fun eventText(context: Context, event: CalendarEvents.Event, nowMs: Long): String {
             val title = event.title.ifBlank { context.getString(R.string.widget_glance_event) }
             if (event.allDay) return title
-            val range = DateUtils.formatDateRange(context, event.beginMs, event.endMs, DateUtils.FORMAT_SHOW_TIME)
+            val range = com.supernova.launcher.AppFormat.timeRange(context, event.beginMs, event.endMs)
             val later = WidgetTimes.daysAhead(nowMs, event.beginMs, ZoneId.systemDefault()) > 0
             val time = if (later) {
                 context.getString(R.string.widget_event_when, context.getString(R.string.widget_tomorrow), range)

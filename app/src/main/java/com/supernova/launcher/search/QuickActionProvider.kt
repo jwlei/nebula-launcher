@@ -7,7 +7,6 @@ import android.icu.util.Measure
 import android.icu.util.MeasureUnit
 import android.provider.AlarmClock
 import android.provider.CalendarContract
-import android.text.format.DateFormat
 import androidx.core.net.toUri
 import com.supernova.launcher.R
 import java.util.Calendar
@@ -67,7 +66,7 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
             set(Calendar.HOUR_OF_DAY, alarm.hour)
             set(Calendar.MINUTE, alarm.minute)
         }
-        return DateFormat.getTimeFormat(context).format(at.time)
+        return com.supernova.launcher.AppFormat.time(context, at.timeInMillis)
     }
 
     // "1 hr 30 min", in the app's language.
