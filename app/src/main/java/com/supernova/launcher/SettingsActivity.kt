@@ -476,6 +476,8 @@ class SettingsActivity : AppCompatActivity() {
         appliedColors = colorsKey(openedPrefs)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Nebula (C1): a long page title wraps rather than being cut.
+        com.supernova.launcher.ui.settings.TitleFit.watch(binding.settingsTitle)
         // Edge-to-edge, like the launcher window: the toolbar takes the status
         // bar and the tab bar takes the navigation bar, so the background runs
         // to both edges.

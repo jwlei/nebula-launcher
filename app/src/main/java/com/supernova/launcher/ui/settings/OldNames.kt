@@ -34,6 +34,7 @@ internal object OldNames {
         R.string.badge_corner to R.string.was_badge_corner,
         R.string.list_text_color to R.string.was_list_text_color,
         R.string.folder_columns_named to R.string.was_folder_columns_named,
+        R.string.index_columns to R.string.was_folder_columns_named,
         R.string.home_infinite_scroll to R.string.was_home_infinite_scroll,
         R.string.dock_infinite to R.string.was_dock_infinite,
         R.string.drawer_infinite to R.string.was_drawer_infinite,

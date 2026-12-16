@@ -134,6 +134,7 @@ object StylePickerSheet {
             else -> SurfaceOpacity.percent(context, prefs, surfaceId)
         }
 
+        TitleFit.watch(binding.styleTitle)
         binding.styleTitle.text = context.getString(
             R.string.style_title_in_mode,
             own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),

@@ -70,7 +70,7 @@
                 android:layout_marginBottom="@dimen/space_sm"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
-                android:maxLines="1"
+                android:maxLines="2"
                 android:textColor="@color/settingsTextSecondary"
                 android:textSize="@dimen/text_caption"
                 android:visibility="gone" />

@@ -1466,7 +1466,7 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(indexTileSize = v) }
                 ),
                 SettingItem.Slider(
-                    R.string.folder_columns_named,
+                    R.string.index_columns,
                     min = 0, max = com.supernova.launcher.data.IndexGrid.COLUMNS_MAX,
                     get = { it.indexColumns },
                     set = { viewModel.set(Pref.indexColumns, it) },

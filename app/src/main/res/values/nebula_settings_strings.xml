@@ -540,4 +540,5 @@
     <string name="lock_drawer_order_summary">Apps stay where they are in the app drawer</string>
     <string name="lock_drawer_order_keywords" translatable="false">lock drawer</string>
     <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Lock home screen layout)</string>
+    <string name="index_columns">Button columns</string>
 </resources>

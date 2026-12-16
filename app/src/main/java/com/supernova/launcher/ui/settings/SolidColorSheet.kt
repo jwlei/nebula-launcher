@@ -65,6 +65,7 @@ class SolidColorSheet(
     // onDismiss: after the last colour is saved.
     fun show(onDismiss: () -> Unit = {}) {
         val current = pick.current
+        TitleFit.watch(binding.styleTitle)
         binding.styleTitle.setText(pick.title)
         listOf(binding.slotGroup, binding.contrastRow, binding.styleDefault).forEach { it.visibility = View.GONE }
         binding.stripSurface.background = SurfaceShapes.background(

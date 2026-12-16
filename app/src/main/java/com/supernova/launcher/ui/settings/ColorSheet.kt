@@ -82,6 +82,7 @@ class ColorSheet(
             renderStrip()
             panel.show(rgb ?: defaultColor, opacity)
         }
+        TitleFit.watch(binding.styleTitle)
         binding.styleTitle.setText(setting.title)
         binding.styleDefault.setText(setting.defaultLabel)
         listOf(binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow)
