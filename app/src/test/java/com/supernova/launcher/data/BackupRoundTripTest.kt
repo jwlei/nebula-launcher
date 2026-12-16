@@ -78,6 +78,11 @@ class BackupRoundTripTest {
         paletteSource = PaletteSourceMode.WALLPAPER,
         paletteSeed = "#336699",
         styleConfig = """{"surfaces":{"DRAWER":{"alpha":0.8}}}""",
+        // F3: the Folders page opens static, three rows; a drawer folder its own card.
+        drawerExtras = DrawerExtras(
+            folderPage = FolderLook(open = FolderOpen.STATIC, rows = 3),
+            folderLooks = mapOf("g1" to FolderLook(open = FolderOpen.WINDOW, showName = false))
+        ).encode(),
         widgetCornerRadius = 8,
         pageIndicatorColor = "#FF1E88E5",
         showScrims = true,
@@ -174,6 +179,14 @@ class BackupRoundTripTest {
         )
     )
 
+    // F2: a folder with settings of its own besides its opening.
+    private val ownFolderLook = FolderLook(
+        open = FolderOpen.STATIC, grow = FolderGrow.TOP, paddingH = 6, iconScale = 1.2f,
+        labelStyle = com.supernova.launcher.ui.LabelOverride(size = 14),
+        scroll = com.supernova.launcher.ui.FolderScroll.VERTICAL,
+        style = com.supernova.launcher.ui.theme.SurfaceStyle(cornerRadii = List(4) { 8f })
+    )
+
     private fun sampleModel() = LauncherModel(
         version = CURRENT_MODEL_VERSION,
         items = listOf(
@@ -199,7 +212,7 @@ class BackupRoundTripTest {
                 cellX = 0,
                 cellY = 0,
                 label = "Games",
-                swipeToOpen = true
+                swipeToOpen = true, folderLook = ownFolderLook
             ),
             LauncherItem(
                 id = "widget",

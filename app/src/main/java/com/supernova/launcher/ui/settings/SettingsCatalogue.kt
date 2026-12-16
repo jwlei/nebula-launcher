@@ -165,6 +165,8 @@ object SettingsCatalogue {
         // Nebula: an override switched on started from what is drawn; a bar
         // offers what it kept before (OverrideStart).
         val offerUndo: ((LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) -> Unit = {},
+        // Nebula: a bar with Undo for a change kept outside the prefs.
+        val undoBar: (CharSequence, () -> Unit) -> Unit = { _, _ -> },
         // Gestures that need the accessibility service, and the device-admin
         // lock method: why, then the system screen.
         val explainAccessibility: () -> Unit = {},
@@ -1865,10 +1867,7 @@ object SettingsCatalogue {
                     get = { it.folderShowCount },
                     set = { viewModel.setFolderShowCount(it) }
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
-                rows.choice(
-                    R.string.folder_mode, FolderMode.entries,
-                    { it.folderMode }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.folderMode, it) },
+            ) + FolderOpenRows.page(context, viewModel, actions.pickChoice) + listOf(
                 // Window only: the card on the row above or below, centred
                 // on the screen rather than on its icon.
                 SettingItem.Toggle(
@@ -1879,11 +1878,15 @@ object SettingsCatalogue {
                         viewModel.set(Pref.drawerExtras, extras.copy(folderCentred = on).encode())
                     },
                     subtitle = R.string.folder_centred_summary
-                ).hiddenWhen { dependsOn(R.string.folder_mode, it.folderMode != FolderMode.WINDOW) }.nested(),
+                ).hiddenWhen {
+                    val open = FolderOpenRows.pageOpen(com.supernova.launcher.ui.FolderLooks.page(it), it)
+                    dependsOn(R.string.folder_mode, open != com.supernova.launcher.data.FolderOpen.WINDOW)
+                }.nested(),
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.folderScroll, it) },
+                FolderOpenRows.ownStyles(context, viewModel, actions),
                 SettingItem.Header(R.string.group_folder_icon),
                 // The switch first: its own arrangement takes every style's
                 // place, so the style goes while it is on.
@@ -2647,13 +2650,13 @@ object SettingsCatalogue {
 // What brings back a row its page hides, for the settings search's hint
 // (SettingItem.hiddenWhen, #133): the setting, which way it needs to go, and
 // null while nothing hides the row.
-private fun needsOn(@StringRes setting: Int, missing: Boolean, @StringRes page: Int = 0) =
+internal fun needsOn(@StringRes setting: Int, missing: Boolean, @StringRes page: Int = 0) =
     SettingItem.HiddenBy(setting, SettingItem.HiddenBy.Needs.ON, page).takeIf { missing }
 
-private fun needsOff(@StringRes setting: Int, set: Boolean, @StringRes page: Int = 0) =
+internal fun needsOff(@StringRes setting: Int, set: Boolean, @StringRes page: Int = 0) =
     SettingItem.HiddenBy(setting, SettingItem.HiddenBy.Needs.OFF, page).takeIf { set }
 
-private fun dependsOn(@StringRes setting: Int, unmet: Boolean) =
+internal fun dependsOn(@StringRes setting: Int, unmet: Boolean) =
     SettingItem.HiddenBy(setting, SettingItem.HiddenBy.Needs.OTHER).takeIf { unmet }
 
 private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch, Int> = mapOf(

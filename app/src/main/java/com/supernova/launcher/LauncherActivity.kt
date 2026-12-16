@@ -5027,7 +5027,8 @@ class LauncherActivity :
 
     // A tap in a home folder's card. A folder inside opens in the card's
     // place (#369); Back then closes it, as a drawer folder's does.
-    private fun openFolderMember(anchor: View, member: LauncherItem, closeCard: () -> Unit) {
+    // closes: the folder's Close after launching (FolderLooks).
+    private fun openFolderMember(anchor: View, member: LauncherItem, closes: Boolean, closeCard: () -> Unit) {
         // A swipe-to-open folder inside works as on home: a tap opens its
         // first app, and only a folder with nothing to launch opens (#438).
         val target = if (member.itemType == ItemType.FOLDER && member.swipeToOpen) {
@@ -5039,7 +5040,7 @@ class LauncherActivity :
             closeCard()
             showFolderPopup(anchor, target)
         } else {
-            if (viewModel.state.value.prefs.folderCloseOnLaunch) closeCard()
+            if (closes) closeCard()
             launchItem(target)
         }
     }
@@ -5104,13 +5105,15 @@ class LauncherActivity :
             }
         }
 
-        val folderPrefs = viewModel.state.value.prefs
+        // Nebula: the Folders page's settings with this folder's own in
+        // their place (FolderLooks), for everything the card draws.
+        val folderPrefs = com.supernova.launcher.ui.FolderLooks.prefs(viewModel.state.value.prefs, folder.folderLook)
         val adapter = FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
             showLabels = folderPrefs.folderLabels,
             labelPrefs = folderPrefs,
             iconScale = if (folderPrefs.folderMatchDesktop) folderPrefs.iconScale else folderPrefs.folderIconScale,
-            onClick = { openFolderMember(anchor, it) { popup?.dismiss() } },
+            onClick = { openFolderMember(anchor, it, folderPrefs.folderCloseOnLaunch) { popup?.dismiss() } },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
             // another place in the folder, or out past the card's edge onto
@@ -5139,23 +5142,22 @@ class LauncherActivity :
         }
         adapter.attachSwipe = { tile, member ->
             attachIconSwipe(tile, member, openFolder = openInPlace) {
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
+                if (folderPrefs.folderCloseOnLaunch) popup?.dismiss()
             }
             bindOpenFolderAction(tile, member, openInPlace)
         }
         folderAdapter = adapter
 
         animateWallpaperZoom(1f)
-        val prefs = viewModel.state.value.prefs
+        val prefs = folderPrefs
         folderPopup.spacing = FolderSpacing.of(prefs)
-        val look = com.supernova.launcher.data.FolderLook.of(folder.folderLook)
+        val look = com.supernova.launcher.ui.FolderLooks.opening(prefs, folder.folderLook)
         // Folder settings' Centered, for this show only: the folder keeps its own.
         folderPopup.look = look.centred(
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
-        val styled = com.supernova.launcher.ui.theme.Styles.resolve(
-            this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
-        ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+            .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -5333,7 +5335,11 @@ class LauncherActivity :
     // Drawer folders (FOLDER-type groups): the same popup chrome fed from
     // LaunchableApps via transient items - nothing here touches the model.
     private fun showDrawerFolderPopup(anchor: View, group: DrawerGroup, members: List<LaunchableApp>) {
-        val prefs = viewModel.state.value.prefs
+        // Nebula: the Folders page's settings with this folder's own in
+        // their place (FolderLooks).
+        val prefs = com.supernova.launcher.ui.FolderLooks.prefs(
+            viewModel.state.value.prefs, viewModel.groupFolderLook(group.id)
+        )
         // Its apps, and the drawer folders inside it (#229) as folder tiles.
         val held = HashMap<String, DrawerGroup>()
         val items = drawerFolderItems(group, members, held)
@@ -5352,7 +5358,7 @@ class LauncherActivity :
                 // A folder inside opens in this card's place; Back then
                 // closes it, not back to this one.
                 val child = held[item.id]
-                if (child != null || viewModel.state.value.prefs.folderCloseOnLaunch) popup?.dismiss()
+                if (child != null || prefs.folderCloseOnLaunch) popup?.dismiss()
                 child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it)) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
@@ -5393,14 +5399,13 @@ class LauncherActivity :
             }
         }
         folderPopup.spacing = FolderSpacing.of(prefs)
-        val look = viewModel.groupFolderLook(group.id)
+        val look = com.supernova.launcher.ui.FolderLooks.opening(prefs, viewModel.groupFolderLook(group.id))
         // Folder settings' Centered, for this show only: the folder keeps its own.
         folderPopup.look = look.centred(
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
-        val styled = com.supernova.launcher.ui.theme.Styles.resolve(
-            this, com.supernova.launcher.ui.FolderOwnStyle.prefs(prefs, look)
-        ).of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
+            .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,

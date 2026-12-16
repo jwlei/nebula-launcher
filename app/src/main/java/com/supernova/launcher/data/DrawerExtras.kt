@@ -19,7 +19,11 @@ data class DrawerExtras(
     // Folder settings' Centered, under the Window style: every card opens
     // on the row above or below its icon, centred on the screen
     // (FolderLook.centred). Kept here as LauncherPrefs has no room.
-    val folderCentred: Boolean = false
+    val folderCentred: Boolean = false,
+    // Nebula (F3): the Folders page's Static opening with its grow edge, a
+    // card's side and the rows shown before scrolling, which were a
+    // folder's own only: every folder that doesn't say follows these.
+    val folderPage: FolderLook = FolderLook()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

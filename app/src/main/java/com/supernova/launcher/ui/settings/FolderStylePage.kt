@@ -1,0 +1,146 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import android.view.View
+import android.widget.Toast
+import com.supernova.launcher.R
+import com.supernova.launcher.data.FolderLook
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.FolderLooks
+import com.supernova.launcher.ui.FolderSpacing
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LabelOverride
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.OwnFont
+import com.supernova.launcher.ui.settings.FolderStyleLenses.label
+import com.supernova.launcher.ui.settings.FolderStyleLenses.own
+import kotlin.math.roundToInt
+
+// Nebula (F2): the Folders page for one folder, opened from its Edit
+// sheet's Style row. Only the settings a folder can have its own of show,
+// each its own or the Folders page's; "Reset this folder" in the page's
+// menu puts every one back to following. Its preview draws this folder.
+internal class FolderStylePage(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    actions: SettingsCatalogue.Actions,
+    val target: FolderTarget,
+    private val resets: SettingsResets
+) {
+    private val rows = FolderStyleRows(context, viewModel, target, resets, actions.pickChoice)
+    private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
+
+    val section: SettingsSection by lazy {
+        SettingsSection(
+            TITLE,
+            listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
+                FolderAppearanceRows(context, viewModel, target, rows).rows() +
+                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior()
+        )
+    }
+
+    // "Folders · Work"; the folder gone, the page's own name.
+    fun title(): String = target.name(viewModel)?.let { context.getString(R.string.folder_style_title, it) }
+        ?: context.getString(TITLE)
+
+    // What the preview draws: this folder as it opens.
+    fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
+
+    fun owns(row: SettingItem): Boolean = rows.owns(row)
+
+    fun offerRow(row: SettingItem, view: View) = rows.offerRow(row, view)
+
+    // The page menu's Reset this folder.
+    fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
+        if (rows.look().isDefault) {
+            Toast.makeText(context, R.string.folder_style_reset_nothing, Toast.LENGTH_SHORT).show()
+        } else {
+            rows.write(FolderLook())
+        }
+    }
+
+    private fun spacing(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.padding_margins),
+        rows.slider(R.string.drawer_padding_h, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
+            it.folderPaddingH
+        }, dp),
+        rows.slider(R.string.drawer_padding_v, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
+            it.folderPaddingV
+        }, dp),
+        rows.slider(R.string.folder_margin_h, MARGIN, own({ it.marginH }) { l, v -> l.copy(marginH = v) }, {
+            it.folderMarginH
+        }, dp),
+        rows.slider(R.string.folder_margin_v, MARGIN, own({ it.marginV }) { l, v -> l.copy(marginV = v) }, {
+            it.folderMarginV
+        }, dp)
+    )
+
+    private fun icons(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.group_size_labels),
+        rows.toggle(R.string.dock_match_desktop, own({ it.matchIcons }) { l, v -> l.copy(matchIcons = v) }) {
+            it.folderMatchDesktop
+        },
+        rows.slider(
+            R.string.folder_icon_scale, ICON_SCALE,
+            own({ l -> l.iconScale?.let { (it * PERCENT).roundToInt() } }) { l, v ->
+                l.copy(iconScale = v?.div(PERCENT))
+            },
+            { (it.folderIconScale * PERCENT).roundToInt() }
+        ) { context.getString(R.string.opacity_percent, it) }
+            .hiddenWhen { needsOff(R.string.dock_match_desktop, rows.look().matchIcons ?: it.folderMatchDesktop) }
+            .nested(),
+        rows.toggle(R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }) { it.folderLabels }
+    )
+
+    // The labels' size, font, shadow and lines, each over the page's.
+    private fun labels(): List<SettingItem> {
+        fun page(prefs: LauncherPrefs): LabelOverride = LabelConfig.decode(prefs.labelConfig).of(LabelContext.FOLDER)
+        val labelsOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+            needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folderLabels))
+        }
+        val fontName: (LabelFont) -> String = { context.getString(EnumLabels.of(it)) }
+        return listOf(
+            rows.slider(R.string.label_size, LABEL_SIZES, label({ it.size }) { o, v -> o.copy(size = v) }, {
+                page(it).size ?: it.labelSize
+            }) { context.getString(R.string.label_size_value, it) },
+            rows.choice(
+                R.string.label_font, OwnFont.offered(), fontName,
+                label({ o -> o.font?.let(LabelFont::fromName) }) { o, v -> o.copy(font = v?.name) }
+            ) { fontName(page(it).font?.let(LabelFont::fromName) ?: it.labelFont) },
+            rows.toggle(R.string.label_shadow, label({ it.shadow }) { o, v -> o.copy(shadow = v) }) {
+                page(it).shadow ?: it.labelShadow
+            },
+            rows.toggle(R.string.label_single_line, label({ it.singleLine }) { o, v -> o.copy(singleLine = v) }) {
+                page(it).singleLine ?: it.labelSingleLine
+            }
+        ).onEach { it.hiddenWhen(labelsOff).nested() }
+    }
+
+    private fun behavior(): List<SettingItem> = listOf(
+        SettingItem.Header(R.string.group_folder_behavior),
+        rows.toggle(
+            R.string.folder_close_on_launch, own({ it.closeOnLaunch }) { l, v -> l.copy(closeOnLaunch = v) }
+        ) { it.folderCloseOnLaunch },
+        rows.toggle(R.string.folder_show_name, own({ it.showName }) { l, v -> l.copy(showName = v) }) {
+            it.folderShowName
+        },
+        rows.toggle(R.string.folder_show_count, own({ it.showCount }) { l, v -> l.copy(showCount = v) }) {
+            it.folderShowCount
+        }.hiddenWhen { needsOn(R.string.folder_show_name, !(rows.look().showName ?: it.folderShowName)) }.nested()
+    )
+
+    companion object {
+        // The page's name in the catalogue's terms: kept apart from the
+        // Folders page, out of search and the main list.
+        val TITLE = R.string.folder_style_page
+
+        private const val PERCENT = 100f
+        private val PADDING = Pref.PADDING_MIN..48 step 2
+        private val MARGIN = 0..FolderSpacing.MARGIN_MAX step 2
+        private val ICON_SCALE = 70..200 step 5
+        private val LABEL_SIZES = 9..18 step 1
+    }
+}

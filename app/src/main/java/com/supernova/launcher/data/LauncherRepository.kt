@@ -669,6 +669,18 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
+    // Nebula (F3): every placed folder's own look at once, by folder id:
+    // Reset all to Folder settings writes none, its Undo what each had.
+    suspend fun setFolderLooks(looks: Map<String, FolderLook>) {
+        mutate { current ->
+            current.copy(
+                items = current.items.map {
+                    if (it.itemType == ItemType.FOLDER) it.copy(folderLook = looks[it.id]) else it
+                }
+            )
+        }
+    }
+
     suspend fun setSwipeAction(itemId: String, gesture: IconGesture, component: String?, label: String?) {
         mutate { current ->
             current.copy(

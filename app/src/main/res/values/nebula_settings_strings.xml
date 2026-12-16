@@ -427,4 +427,24 @@
     <string name="widget_precision_same_as_icons">Same as icons</string>
     <string name="widget_precision_whole_cells">Whole cells</string>
     <string name="widget_precision_result">%1$s across · %2$s down — %3$d × %4$d on your %5$d × %6$d grid</string>
+    <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
+    <string name="folder_style">Style</string>
+    <string name="folder_style_custom">Custom</string>
+    <string name="folder_style_page">This folder</string>
+    <string name="folder_style_title">Folders · %1$s</string>
+    <string name="folder_style_follow_value">As in Folder settings · %1$s</string>
+    <string name="folder_style_changed">Changed for this folder</string>
+    <string name="folder_style_reset_row">Use Folder settings</string>
+    <string name="folder_style_reset">Reset this folder</string>
+    <string name="folder_style_reset_nothing">This folder already follows Folder settings</string>
+    <string name="padding_margins">Padding &amp; margins</string>
+    <string name="group_folder_behavior">Behavior</string>
+    <string name="folder_card_side">Card side</string>
+    <plurals name="folder_own_styles">
+        <item quantity="one">%d folder has its own style</item>
+        <item quantity="other">%d folders have their own style</item>
+    </plurals>
+    <string name="folder_own_styles_reset">Reset all to Folder settings</string>
+    <string name="folder_own_styles_reset_done">Every folder follows Folder settings</string>
+    <string name="folder_own_styles_keywords" translatable="false">own style, custom folder</string>
 </resources>

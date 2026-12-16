@@ -21,8 +21,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 // A placed folder's Edit sheet (a launcher action's too): name, Hide label
-// (folders only), icon (and Reshape, for a custom one), Swipe to open folder,
-// and the swipe up and down actions. It is the app Edit sheet's layout with
+// (folders only), icon (and Reshape, for a custom one), its Style (a Folders
+// page of its own, F1), then past a line Swipe to open folder and the swipe
+// and double tap actions. It is the app Edit sheet's layout with
 // the app-only rows (style, shape) hidden, and its preview: the icon as it
 // will look on the wallpaper, redrawn with every change (FolderEditPreview).
 // Name, label, icon and Reshape commit with Save, like the app sheet's
@@ -30,19 +31,28 @@ import kotlinx.coroutines.withContext
 // swipe rows do.
 object FolderEditSheet {
 
-    // Nebula: how the folder opens (FolderLookRows), a change counted on the
-    // preview's Save as the others are.
-    private fun lookRows(
-        context: Context,
-        viewModel: LauncherViewModel,
+    // Nebula (F1): the Style row: the Folder settings' or its own, and a tap
+    // to this folder's Folders page. What the sheet holds is saved first, as
+    // Save would, and the sheet closes: the page is where it goes next.
+    private fun styleRow(
         binding: SheetAppEditBinding,
-        preview: FolderEditPreview,
-        folder: LauncherItem
-    ) = FolderLookRows(
-        binding, viewModel, folder.label, com.supernova.launcher.data.FolderLook.of(folder.folderLook)
-    ) { preview.render() }.also { rows ->
-        rows.bind()
-        preview.lookChange = { context.getString(R.string.edit_change_opens, rows.openLabel()).takeIf { rows.changed } }
+        target: com.supernova.launcher.ui.settings.FolderTarget,
+        look: () -> com.supernova.launcher.data.FolderLook,
+        saveAndClose: () -> Unit
+    ) {
+        val context = binding.root.context
+        binding.folderStyleRow.visibility = View.VISIBLE
+        binding.folderStyleValue.setText(
+            if (look().isDefault) R.string.folder_look_follow else R.string.folder_style_custom
+        )
+        binding.folderStyleRow.setOnClickListener {
+            saveAndClose()
+            context.startActivity(
+                android.content.Intent(context, com.supernova.launcher.SettingsActivity::class.java)
+                    .putExtra(com.supernova.launcher.SettingsActivity.EXTRA_FOLDER, target.key())
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }
     }
 
     // Its swipe rows, an app's icon beside its name, read live.
@@ -115,10 +125,9 @@ object FolderEditSheet {
             preview.render()
         }
         if (folder.container == com.supernova.launcher.data.ContainerType.DOCK) inDock(viewModel, binding)
-        val lookRows = if (isFolder) lookRows(context, viewModel, binding, preview, folder) else null
         preview.render()
 
-        binding.saveButton.setOnClickListener {
+        fun save() {
             val typed = binding.editLabel.text?.toString().orEmpty().trim()
             if (typed != originalName) {
                 // A folder's name may be cleared; a shortcut keeps the one it
@@ -135,8 +144,14 @@ object FolderEditSheet {
                 }
             }
             if (icon.savedRaw != originalRaw) viewModel.setFolderIconRaw(folder.id, icon.savedRaw)
-            if (lookRows?.changed == true) viewModel.setFolderLook(folder.id, lookRows.look)
             dialog.dismiss()
+        }
+        binding.saveButton.setOnClickListener { save() }
+        if (isFolder) {
+            styleRow(
+                binding, com.supernova.launcher.ui.settings.FolderTarget.Placed(folder.id),
+                { com.supernova.launcher.data.FolderLook.of(live()?.folderLook) }, ::save
+            )
         }
 
         dialog.show()
@@ -179,11 +194,9 @@ object FolderEditSheet {
             )
         }
         bindIconRows(scope, viewModel, binding, icon, pickPhoto, apps, drawing::redraw)
-        val lookRows = FolderLookRows(binding, viewModel, group.name, viewModel.groupFolderLook(group.id)) {}
-            .also { it.bind() }
 
         binding.cancelButton.setOnClickListener { dialog.dismiss() }
-        binding.saveButton.setOnClickListener {
+        fun save() {
             val typed = binding.editLabel.text?.toString().orEmpty().trim()
             if (typed.isNotEmpty()) viewModel.renameGroup(group, typed)
             if (icon.copy(raw = icon.savedRaw) != original) {
@@ -194,9 +207,13 @@ object FolderEditSheet {
                     )
                 )
             }
-            if (lookRows.changed) viewModel.setGroupFolderLook(group.id, lookRows.look)
             dialog.dismiss()
         }
+        binding.saveButton.setOnClickListener { save() }
+        styleRow(
+            binding, com.supernova.launcher.ui.settings.FolderTarget.Group(group.id),
+            { viewModel.groupFolderLook(group.id) }, ::save
+        )
 
         dialog.show()
     }

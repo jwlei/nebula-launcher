@@ -26,6 +26,10 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // committed snapshot.
     var latestPrefs = LauncherPrefs()
 
+    // Nebula (F2): the prefs a preview draws from the committed ones: one
+    // folder's page shows that folder (FolderStylePage.shown).
+    var shown: (LauncherPrefs) -> LauncherPrefs = { it }
+
     private var attached: SettingsPreviewView? = null
     private var attachedKind: PreviewKind? = null
 
@@ -36,8 +40,9 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     fun attach(view: SettingsPreviewView, kind: PreviewKind) {
         attached = view
         attachedKind = kind
-        view.bind(kind, latestPrefs, viewModel)
-        onShown?.invoke(kind, latestPrefs)
+        val prefs = shown(latestPrefs)
+        view.bind(kind, prefs, viewModel)
+        onShown?.invoke(kind, prefs)
     }
 
     fun onTick(item: SettingItem.Slider, value: Int) = onTick(item.preview, value)
@@ -45,7 +50,7 @@ class PreviewController(private val viewModel: LauncherViewModel) {
     // For a bar that isn't a Slider row of its own (the Label card's size).
     fun onTick(transform: ((LauncherPrefs, Int) -> LauncherPrefs)?, value: Int) {
         if (transform == null) return
-        val prefs = transform(latestPrefs, value)
+        val prefs = transform(shown(latestPrefs), value)
         attached?.tick(prefs)
         attachedKind?.let { onShown?.invoke(it, prefs) }
     }

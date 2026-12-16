@@ -336,6 +336,33 @@
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
+            <!-- Nebula, folders: its style, the Folder settings' or its own,
+                 set on a Folders page for this folder (FolderStylePage). -->
+            <LinearLayout
+                android:id="@+id/folderStyleRow"
+                style="@style/SheetRow"
+                android:visibility="gone">
+
+                <TextView
+                    style="@style/SheetRowTitle"
+                    android:text="@string/folder_style" />
+
+                <TextView
+                    android:id="@+id/folderStyleValue"
+                    style="@style/SheetRowValue" />
+            </LinearLayout>
+
+            <!-- Nebula: the rows above are what it is; the gestures below
+                 are what it does. -->
+            <View
+                android:id="@+id/gestureDivider"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginHorizontal="@dimen/space_ml"
+                android:layout_marginVertical="@dimen/space_sm"
+                android:background="@color/settingsDivider"
+                android:visibility="gone" />
+
             <!-- Folders only: Swipe to open folder, which takes the
                  swipe up below it over while on. -->
             <LinearLayout
@@ -378,82 +405,6 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/space_ms" />
-            </LinearLayout>
-
-            <!-- Nebula, folders: how this one opens, over the Folder settings
-                 (FolderLookRows). -->
-            <LinearLayout
-                android:id="@+id/folderOpenRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_open" />
-
-                <TextView
-                    android:id="@+id/folderOpenValue"
-                    style="@style/SheetRowValue" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/folderGrowRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <!-- Grows from, for a static folder; Grows, for a card. -->
-                <TextView
-                    android:id="@+id/folderGrowTitle"
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_grow" />
-
-                <TextView
-                    android:id="@+id/folderGrowValue"
-                    style="@style/SheetRowValue" />
-            </LinearLayout>
-
-            <!-- Nebula: the folder's own columns, and the rows it shows
-                 before it scrolls (FolderLookRows). -->
-            <LinearLayout
-                android:id="@+id/folderColumnsRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_columns" />
-
-                <TextView
-                    android:id="@+id/folderColumnsValue"
-                    style="@style/SheetRowValue" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/folderRowsRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_rows" />
-
-                <TextView
-                    android:id="@+id/folderRowsValue"
-                    style="@style/SheetRowValue" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/folderBackgroundRow"
-                style="@style/SheetRow"
-                android:visibility="gone">
-
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/folder_look_background" />
-
-                <TextView
-                    android:id="@+id/folderBackgroundValue"
-                    style="@style/SheetRowValue" />
             </LinearLayout>
 
             <!-- Per-item swipe gestures. Shown only when editing a placed

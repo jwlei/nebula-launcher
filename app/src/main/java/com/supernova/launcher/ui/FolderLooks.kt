@@ -1,0 +1,65 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.FolderLook
+import com.supernova.launcher.data.LauncherPrefs
+
+// Nebula (F2): one folder's settings as it is drawn: its own values where it
+// has them (FolderLook), else the Folders page's. Everything that draws a
+// folder reads the prefs this gives, so it needs nothing else to tell one
+// folder from another: the card and its spacing (FolderPopup,
+// FolderSpacing), its icon size and labels (FolderMemberAdapter),
+// close-on-launch, the name and count, and scrolling.
+object FolderLooks {
+
+    // The folders with a look of their own, by id: placed ones (home) and
+    // drawer groups (drawer).
+    data class Owned(val home: Map<String, FolderLook>, val drawer: Map<String, FolderLook>) {
+        val count: Int get() = home.size + drawer.size
+    }
+
+    // The Folders page's own way of opening (F3).
+    fun page(prefs: LauncherPrefs): FolderLook = DrawerExtras.of(prefs).folderPage
+
+    // How the folder opens: its own way, else the page's.
+    fun opening(prefs: LauncherPrefs, own: FolderLook?): FolderLook = FolderLook.of(own).over(page(prefs))
+
+    fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
+        own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs
+
+    private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs = prefs.copy(
+        folderPaddingH = look.paddingH ?: prefs.folderPaddingH,
+        folderPaddingV = look.paddingV ?: prefs.folderPaddingV,
+        folderMarginH = look.marginH ?: prefs.folderMarginH,
+        folderMarginV = look.marginV ?: prefs.folderMarginV
+    )
+
+    private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
+        val styled = FolderOwnStyle.prefs(prefs, look)
+        return styled.copy(
+            folderIconScale = look.iconScale ?: prefs.folderIconScale,
+            folderMatchDesktop = look.matchIcons ?: prefs.folderMatchDesktop,
+            folderLabels = look.labels ?: prefs.folderLabels,
+            folderCloseOnLaunch = look.closeOnLaunch ?: prefs.folderCloseOnLaunch,
+            folderShowName = look.showName ?: prefs.folderShowName,
+            folderShowCount = look.showCount ?: prefs.folderShowCount,
+            folderScroll = look.scroll ?: prefs.folderScroll,
+            folderColumns = look.columns ?: prefs.folderColumns,
+            labelConfig = labels(prefs, look.labelStyle)
+        )
+    }
+
+    // The Folders page's label style with the folder's own values over it.
+    private fun labels(prefs: LauncherPrefs, own: LabelOverride?): String {
+        if (own == null || own.isEmpty()) return prefs.labelConfig
+        val config = LabelConfig.decode(prefs.labelConfig)
+        val page = config.stored(LabelContext.FOLDER)
+        val merged = LabelOverride(
+            size = own.size ?: page.size,
+            font = own.font ?: page.font,
+            shadow = own.shadow ?: page.shadow,
+            singleLine = own.singleLine ?: page.singleLine
+        )
+        return config.with(LabelContext.FOLDER, merged).encode()
+    }
+}

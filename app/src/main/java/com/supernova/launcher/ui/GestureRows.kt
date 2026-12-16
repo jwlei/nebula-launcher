@@ -29,6 +29,8 @@ class GestureRows(
 
     fun show(visible: Boolean) {
         val shown = if (visible) View.VISIBLE else View.GONE
+        // Nebula: a line between what the icon is and what it does.
+        binding.gestureDivider.visibility = shown
         IconGesture.entries.forEach { gesture ->
             val (row, _) = rowOf(gesture)
             row.visibility = shown

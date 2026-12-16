@@ -39,7 +39,7 @@ object FolderPlacement {
         val left = leftWanted.coerceIn(room.margin, (room.width - cardW - room.margin).coerceAtLeast(room.margin))
         val floor = room.floor.coerceAtMost(room.height - room.margin)
         val top = if (open == FolderOpen.STATIC) {
-            staticTop(look.grow, room.margin, floor, cardH)
+            staticTop(look.growEdge, room.margin, floor, cardH)
         } else {
             rowTop(room, floor, cardH, icon, look.direction)
         }

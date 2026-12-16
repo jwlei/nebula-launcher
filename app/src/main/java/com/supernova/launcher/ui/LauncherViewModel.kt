@@ -1478,6 +1478,24 @@ class LauncherViewModel(
         set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
     }
 
+    // Nebula (F3): the folders with a look of their own, on Home and in the
+    // drawer, by id; and all of them written at once (Reset all, its Undo).
+    fun ownFolderLooks(): com.supernova.launcher.ui.FolderLooks.Owned {
+        val home = state.value.model.items
+            .filter { it.itemType == ItemType.FOLDER }
+            .associate { it.id to com.supernova.launcher.data.FolderLook.of(it.folderLook) }
+            .filterValues { !it.isDefault }
+        val drawer = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).folderLooks
+            .filterValues { !it.isDefault }
+        return com.supernova.launcher.ui.FolderLooks.Owned(home, drawer)
+    }
+
+    fun setOwnFolderLooks(owned: com.supernova.launcher.ui.FolderLooks.Owned) {
+        val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(folderLooks = owned.drawer).encode())
+        persist { repository.setFolderLooks(owned.home) }
+    }
+
     fun groupFolderLook(id: String): com.supernova.launcher.data.FolderLook =
         com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).lookOf(id)
 

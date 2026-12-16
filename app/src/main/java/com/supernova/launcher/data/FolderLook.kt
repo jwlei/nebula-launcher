@@ -9,8 +9,9 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class FolderLook(
     val open: FolderOpen? = null,
-    // STATIC only: the edge the card keeps as it holds more rows.
-    val grow: FolderGrow = FolderGrow.BOTTOM,
+    // STATIC only: the edge the card keeps as it holds more rows; null
+    // follows the Folders page's (the bottom, unless it says).
+    val grow: FolderGrow? = null,
     // A card's: the row above its icon or below it; null away from the finger.
     val direction: FolderDirection? = null,
     // Its own columns, and at most this many rows before it scrolls; null
@@ -20,11 +21,39 @@ data class FolderLook(
     // No longer used: a folder's panel is the Folder settings' or its own
     // colors (style). Kept so a look stored with it still reads.
     val background: Boolean? = null,
-    // Its own colours, opacity (alpha) and blur, over the Folder style;
-    // null follows it (FolderOwnStyle).
-    val style: com.supernova.launcher.ui.theme.SurfaceStyle? = null
+    // Its own colours, opacity (alpha) and blur, corner radius and border,
+    // over the Folder style; null follows it (FolderOwnStyle).
+    val style: com.supernova.launcher.ui.theme.SurfaceStyle? = null,
+    // Nebula (F2): the rest of the Folders page a folder can have its own
+    // of, each null to follow it. FolderLooks.prefs puts them in place.
+    val paddingH: Int? = null,
+    val paddingV: Int? = null,
+    val marginH: Int? = null,
+    val marginV: Int? = null,
+    val iconScale: Float? = null,
+    val matchIcons: Boolean? = null,
+    val labels: Boolean? = null,
+    // Its own label size, font, shadow and single line, each null to follow
+    // the Folders page's.
+    val labelStyle: com.supernova.launcher.ui.LabelOverride? = null,
+    val closeOnLaunch: Boolean? = null,
+    val showName: Boolean? = null,
+    val showCount: Boolean? = null,
+    val scroll: com.supernova.launcher.ui.FolderScroll? = null
 ) {
     val isDefault: Boolean get() = this == FolderLook()
+
+    // The edge a static card grows from.
+    val growEdge: FolderGrow get() = grow ?: FolderGrow.BOTTOM
+
+    // How a folder opens: its own way, else the Folders page's (F3).
+    fun over(page: FolderLook): FolderLook = copy(
+        open = open ?: page.open,
+        grow = grow ?: page.grow,
+        direction = direction ?: page.direction,
+        columns = columns ?: page.columns,
+        rows = rows ?: page.rows
+    )
 
     // Full screen or a card: the setting's, unless this folder says.
     fun mode(setting: com.supernova.launcher.ui.FolderMode): com.supernova.launcher.ui.FolderMode = when (open) {
@@ -43,7 +72,13 @@ data class FolderLook(
 
     companion object {
         // What a folder with none stored follows: the settings.
-        fun of(look: FolderLook?): FolderLook = look ?: FolderLook()
+        // A look stored before its grow edge could follow wrote the bottom
+        // edge whatever it opened as: that is following, unless it is static.
+        fun of(look: FolderLook?): FolderLook = when {
+            look == null -> FolderLook()
+            look.grow == FolderGrow.BOTTOM && look.open != FolderOpen.STATIC -> look.copy(grow = null)
+            else -> look
+        }
 
         // Null for one that follows the settings, so nothing is stored.
         fun orNull(look: FolderLook): FolderLook? = look.takeUnless { it.isDefault }

@@ -33,8 +33,8 @@ object BorderSettings {
     }
 
     // The thicknesses offered, in dp.
-    private val WIDTHS = (SurfaceBorder.THIN_DP..SurfaceBorder.MAX_DP).toList()
-    private val WIDTH_LABELS = listOf(R.string.border_thin, R.string.border_thick, R.string.border_extra_thick)
+    internal val WIDTHS = (SurfaceBorder.THIN_DP..SurfaceBorder.MAX_DP).toList()
+    internal val WIDTH_LABELS = listOf(R.string.border_thin, R.string.border_thick, R.string.border_extra_thick)
 
     private val SIDE_LABELS = mapOf(
         BorderSides.ALL to R.string.border_sides_all,
