@@ -191,7 +191,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 |---|---|---|
 | Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... | 3500 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
-| Nebula 0.3.5.1, a fix between two Supernova versions | `0.3.5.1` | 3501 |
+| Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
 
 Tags and APK names are made from versionName (`nebula-v0.3.5`,

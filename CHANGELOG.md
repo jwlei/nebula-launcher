@@ -7,7 +7,7 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
-### 0.3.5.1 (2026-12-16)
+### 0.3.5.2 (2026-12-16)
 
 Added:
 - A dock in the app drawer, over its tab bar: shared by every tab, or one per tab that slides with the tab swipe
