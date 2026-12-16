@@ -3784,6 +3784,8 @@ class LauncherActivity :
         menu.makeModal()
     }
 
+    // Nebula: the private-apps guard is a third way out.
+    @Suppress("ReturnCount")
     private fun launchShortcut(
         packageName: String,
         shortcutId: String,
@@ -3796,6 +3798,11 @@ class LauncherActivity :
             offerTurnOnWorkApps()
             return
         }
+        // Nebula: a private app's shortcut opens the app, so it asks as the app does.
+        if (com.supernova.launcher.ui.PackageLock.guard(this, viewModel, userSerial, packageName) {
+                launchShortcut(packageName, shortcutId, userSerial, anchor)
+            }
+        ) return
         val launcherApps = getSystemService(LauncherApps::class.java) ?: return
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
         launchWithAnimation(anchor) { bounds, options ->
@@ -3829,6 +3836,8 @@ class LauncherActivity :
 
     // Fires an arbitrary intent stored on an item (an activity chosen from the
     // picker, or a legacy created shortcut). Reuses the app-launch reveal.
+    // Nebula: the private-apps guard is a third way out.
+    @Suppress("ReturnCount")
     private fun launchIntentUri(uri: String, anchor: View?) {
         val intent = runLogged("read intent item") { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
         if (intent == null) {
@@ -3836,6 +3845,15 @@ class LauncherActivity :
             return
         }
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        // Nebula: the icon only opens something. An intent read from a backup
+        // (another launcher's too) could ask to hand a file of Nebula's on.
+        intent.flags = intent.flags and com.supernova.launcher.ui.IntentItems.GRANTS.inv()
+        // Nebula: an activity of a private app asks as the app does.
+        val target = intent.component?.packageName ?: intent.`package`
+        val own = viewModel.appCatalog().ownSerial
+        if (com.supernova.launcher.ui.PackageLock.guard(this, viewModel, own, target) { launchIntentUri(uri, anchor) }) {
+            return
+        }
         // A Direct dial shortcut places the call itself, which needs the
         // phone permission; ask once, then call (or dial, when refused).
         if (intent.action == Intent.ACTION_CALL &&
@@ -3879,7 +3897,11 @@ class LauncherActivity :
     // by notification access (previews are empty without the listener).
     private fun addNotificationRows(menu: SupernovaPopupMenu, packageName: String?, userSerial: Long) {
         packageName ?: return
-        if (!viewModel.state.value.prefs.popupNotifications) return
+        // Nebula: nor a private app's before the unlock, which say what it holds.
+        val prefs = viewModel.state.value.prefs
+        if (!prefs.popupNotifications || com.supernova.launcher.ui.PackageLock.hides(prefs, userSerial, packageName)) {
+            return
+        }
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: Process.myUserHandle()
         SupernovaNotificationListener.previewsFor(packageName, user.hashCode()).forEach { preview ->
             // A swipe clears it, unless the app made it one the shade won't.
@@ -4071,7 +4093,10 @@ class LauncherActivity :
 
     // Nebula: the app's shortcuts a menu lists, none while they are set off.
     private fun menuShortcuts(extras: Set<PopupExtraRow>, packageName: String, userSerial: Long) =
-        if (PopupExtraRow.SHORTCUTS in extras) {
+        if (PopupExtraRow.SHORTCUTS in extras &&
+            // A private app's shortcuts (a chat's names) wait for the unlock.
+            !com.supernova.launcher.ui.PackageLock.hides(viewModel.state.value.prefs, userSerial, packageName)
+        ) {
             viewModel.appCatalog().appShortcuts(packageName, userSerial).take(MENU_SHORTCUTS)
         } else {
             emptyList()
