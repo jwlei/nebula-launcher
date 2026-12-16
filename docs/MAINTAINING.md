@@ -103,7 +103,8 @@ conflict on the next merge.
 | Settings look: Settings' own Color palette (System goes over everything else there) and style, on Launcher settings | `ui/settings/LauncherSettingsPage.kt`; `ui/theme/SettingsColors.kt` (Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, its Color palette row; pref `settingsColors`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity` |
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ColorPickerPanel.colorsLocked` leaves a kind's colour sheet its opacity and blur; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor` |
-| Nebula's version, upstream's with a release number on it, and `-dev.<n>` on test builds (`-PnebulaDev=<n>`) | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Nebula's version, upstream's with a release number on it, and `-dev.<n>` on test builds (`-PnebulaDev=<n>`, counted on upstream's version); never under a release already out | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| A check that an upstream merge kept the strings Nebula added | `nebula/check-strings.ps1` |
 | The store listing F-Droid shows: names and texts by `nebula/rebrand-strings.ps1`, `icon.png` by `make_icons.py --listing` | `fastlane/metadata/android` |
 | Hidden and private apps in Search by index | `ui/IndexReveal.kt`, `ui/IndexMenu.kt` |
 | The Index list and App list chips on its settings preview | `ui/settings/preview/IndexPreviewPage.kt`, `IndexPreviewChips.kt`, put in by `SettingsPreviewView.buildIndex` |
@@ -147,10 +148,13 @@ One-time setup in a fresh clone:
 ```
 git remote add upstream https://github.com/tanujnotes/Supernova.git
 git config merge.ours.driver true
+git config rerere.enabled true
 ```
 
 The second line turns on the `merge=ours` rule in `.gitattributes`, which
-keeps Nebula's README in every merge.
+keeps Nebula's README in every merge. The third makes git remember how each
+conflict was settled and settle it the same way when it comes up again, as it
+does when a sync branch is made a second time.
 
 ## Taking in a Supernova release
 
@@ -167,8 +171,19 @@ name:
 
 ```
 powershell -File nebula/rebrand-strings.ps1
+powershell -File nebula/recolor-icons.ps1
+powershell -File nebula/check-strings.ps1
 git add app/src/main/res
 ```
+
+The last one fails if a string Nebula added is gone from a file, which is what
+taking upstream's whole `strings.xml` does. In a translation nothing else would
+say so: the text falls back to English.
+
+`nebula/release.properties` changes only when upstream's version did: then both
+lines are set to it (0.3.6 and 3600). A sync inside one upstream version, of
+`upstream/dev` or of fixes, leaves them alone. The build refuses a versionCode
+under a release already out.
 
 Then run the checks, push, and open a pull request into `dev`:
 
@@ -181,6 +196,15 @@ instead: `git cherry-pick -x <sha>` (`-x` records where each one came from).
 A cherry-picked commit is a copy, so when the full release is merged later,
 git may show the same change twice. Prefer whole merges.
 
+To take upstream's work before it is released, merge `upstream/dev` (or one of
+its commits) the same way: Supernova merges its `dev` into `main`, so the
+release that follows brings only what is new. To leave part of it out, or to
+fit part of it to Nebula, still merge all of it, and settle conflicts only as
+far as both sides ask. Then make each thing left out or adjusted a commit of
+its own on the sync branch, saying which upstream commit it answers. Done
+inside the merge commit, such a change is in no diff a review shows, and the
+next sync can't tell it from a mistake.
+
 ## Releasing
 
 Nebula's version is upstream's: Nebula 0.3.5 is built on Supernova 0.3.5.
@@ -190,7 +214,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 
 | Release | versionName | versionCode |
 |---|---|---|
-| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... | 3500 |
+| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... also after 0.3.5.2 | that of the last public release: 3500, then 3502 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
@@ -206,7 +230,9 @@ would carry. A **dev release** is a test build from `dev`, built with
 the same. The title and the APK's name have the version
 (`nebula-0.3.5-dev.3.apk`), so a downloaded file says which build it is. n starts at 1 for each
 upstream version and only goes up, also after that version's public release; the
-tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it.
+tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it. A dev
+build is named on upstream's version, not on a fix release's (`0.3.5-dev.30`
+after 0.3.5.2, never `0.3.5.2-dev.30`, which would read as older than the fix).
 
 Every build on one upstream version has the same app id, key and versionCode,
 so each installs over the last, dev or public (Android refuses only a lower
@@ -220,6 +246,24 @@ it parts from upstream. Nothing else uses them.
 
 The count was started over on 2026-12-14 with Nebula 0.3.5 (3500). Builds before
 it went up to 3537, and have to be uninstalled before anything lower installs.
+
+A **fix release** is a public release on an upstream version that already has
+one. Add one to `versionCode` and write the revision onto `versionName` (3502
+to 3503, `0.3.5.2` to `0.3.5.3`), in the commit that carries its notes; the rest
+is a public release like any other. Its notes file holds only what is new since
+the last public release: What's new adds the files of one upstream version
+together.
+
+To **withdraw** a public release, delete the GitHub release and its tag
+(`gh release delete nebula-v<version> --cleanup-tag`), and take out its notes
+file and its CHANGELOG entry, which the next release's take over. Its number is
+never used again: a phone may have that build, and only a higher versionCode
+installs over it. So what follows a withdrawn release is a fix release.
+
+A public release goes out only from a commit the checks passed on: the
+"Android checks" run on GitHub for the `dev` commit that is merged. They run
+on every push to `dev`, and `gh workflow run android.yml --ref dev` starts them
+by hand.
 
 For a dev release, steps 1 to 3 on `dev`. For a public one, step 1 on `dev`,
 then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
@@ -241,7 +285,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      holds only its own release's changes.
    - `CHANGELOG.md`: the release under its Supernova version's heading
      (0.x.x), with the date and the same three parts in the same style, more
-     than five lines in a part if there are; "Unreleased" is kept as short.
+     than fifteen lines in a part if there are; "Unreleased" is kept as short.
      The GitHub release's text is this entry.
    - `README.md` ("What's different from Supernova") for a feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
@@ -249,11 +293,18 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
 2. `./gradlew --no-daemon :app:assembleRelease -x :app:lintVitalRelease`, with
    `-PnebulaDev=<n>` for a dev release (`lintDebug`, run before, covers
    the lint left out). The release key
-   is read from `local/keystore.properties` (not in git).
+   is read from `local/keystore.properties` (not in git). Keep
+   `app/build/outputs/mapping/release/mapping.txt` with the APK, as
+   `local/mappings/nebula-<version>.txt.gz`: the next build writes over it,
+   and it is the only thing that turns the short names in that build's crash
+   log back into the code's (`retrace mapping.txt crash.txt`, in the SDK's
+   `cmdline-tools`).
 3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
-   "Nebula <version>" as `nebula-<version>.apk`. A dev release replaces the
-   `nebula-dev` pre-release instead, with the APK as `nebula-<version>-dev.<n>.apk`; its own
-   tag stays local (so never `git push --tags`).
+   "Nebula <version>" as `nebula-<version>.apk`, with the mapping beside it. A
+   dev release replaces the `nebula-dev` pre-release instead, with the APK as
+   `nebula-<upstream's version>-dev.<n>.apk`; its own tag stays local (so never
+   `git push --tags`). Upload the new one as a draft first, and take the old one
+   down only once that is up, so the link is never left pointing at nothing.
 
 Every Nebula APK must carry the same key, or it can't update the installed one.
