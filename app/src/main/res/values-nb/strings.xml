@@ -1257,7 +1257,5 @@
     <string name="drawer_dock_add_more">Legg til i skuffedokken</string>
     <string name="drawer_dock_empty_cell">Tom plass</string>
     <string name="drawer_dock_drag">Dra for å flytte</string>
-    <string name="drawer_dock_move_left">Flytt til venstre</string>
-    <string name="drawer_dock_move_right">Flytt til høyre</string>
     <string name="drawer_dock_shared_hint">Den samme dokken i alle faner. Slå på Én dokk per fane i innstillingene for skuffedokken for å gi denne fanen sin egen.</string>
 </resources>

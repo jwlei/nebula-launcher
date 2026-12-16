@@ -5669,8 +5669,6 @@ class LauncherActivity :
 
         override fun entryMenu(view: View, key: String) {
             val menu = newItemPopup()
-            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer)
-                .moves(menu, drawer.dockTab, key)
             menu.addRow(getString(R.string.drawer_dock_remove), R.drawable.ic_menu_remove_item) {
                 val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
                 val dock = extras.dock.withRemoved(drawer.dockTab, key)

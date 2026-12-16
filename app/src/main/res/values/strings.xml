@@ -1410,7 +1410,5 @@
     <string name="drawer_dock_add_more">Add to drawer dock</string>
     <string name="drawer_dock_empty_cell">Empty space</string>
     <string name="drawer_dock_drag">Drag to move</string>
-    <string name="drawer_dock_move_left">Move left</string>
-    <string name="drawer_dock_move_right">Move right</string>
     <string name="drawer_dock_shared_hint">The same dock in every tab. Turn on One dock per tab in Drawer dock settings to give this tab its own.</string>
 </resources>
