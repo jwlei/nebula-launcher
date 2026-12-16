@@ -8,6 +8,15 @@ import org.junit.Test
 // pre-phase-4 behavior (no desktop bar, local drawer filter).
 class SearchBarConfigTest {
 
+    // Nebula: asked for per draw, so the last string read isn't parsed again.
+    @Test
+    fun theSameStringIsReadOnceAndAnotherAfresh() {
+        val raw = SearchBarConfig(drawer = DrawerSearchBarConfig(radius = 9)).encode()
+        org.junit.Assert.assertSame(SearchBarConfig.decode(raw), SearchBarConfig.decode(String(raw.toCharArray())))
+        assertEquals(SearchBarConfig.DEFAULT, SearchBarConfig.decode(""))
+        assertEquals(9, SearchBarConfig.decode(raw).drawer.radius)
+    }
+
     @Test
     fun drawerBarExtrasRoundTripAndDerive() {
         // "" placement derives from the legacy enabled flag.

@@ -49,9 +49,21 @@ data class DrawerExtras(
             coerceInputValues = true
         }
 
-        fun decode(stored: String): DrawerExtras =
-            if (stored.isBlank()) DrawerExtras() else runCatching { json.decodeFromString(serializer(), stored) }
-                .getOrDefault(DrawerExtras())
+        // The last one read: a tab swipe reads it each frame, the list once
+        // for every folder, and a tab's custom order makes it long.
+        @Volatile
+        private var last: Pair<String, DrawerExtras> = "" to DrawerExtras()
+
+        fun decode(stored: String): DrawerExtras {
+            last.let { (key, extras) -> if (key == stored) return extras }
+            val extras = if (stored.isBlank()) {
+                DrawerExtras()
+            } else {
+                runCatching { json.decodeFromString(serializer(), stored) }.getOrDefault(DrawerExtras())
+            }
+            last = stored to extras
+            return extras
+        }
 
         fun of(prefs: LauncherPrefs): DrawerExtras = decode(prefs.drawerExtras)
     }
