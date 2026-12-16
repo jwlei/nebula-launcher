@@ -18,7 +18,8 @@ class SourceRulesTest {
 
     private val kotlin: List<File> by lazy { java.walk().filter { it.extension == "kt" }.toList() }
 
-    private fun File.rel() = relativeTo(java).path
+    // Nebula: with "/" on Windows too, where the lists below otherwise never match.
+    private fun File.rel() = relativeTo(java).invariantSeparatorsPath
 
     private fun filesMatching(regex: Regex) =
         kotlin.filter { regex.containsMatchIn(it.readText()) }.map { it.rel() }.sorted()
@@ -98,6 +99,10 @@ class SourceRulesTest {
         // tinted as an icon they become a solid square. Use a text button.
         val allowed = listOf(
             "LauncherActivity.kt",
+            // Nebula: search results, drawn as tiles by SearchResultsAdapter.
+            "search/LockedAppsSearchProvider.kt",
+            "search/PhoneSettingsProvider.kt",
+            "search/QuickActionProvider.kt",
             "ui/ActionIcons.kt",
             "ui/SearchResultsAdapter.kt",
             "ui/WidgetPickerGroups.kt",
