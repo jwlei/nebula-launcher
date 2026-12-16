@@ -1,7 +1,0 @@
-- A dock in the app drawer, shared by every tab or one per tab
-- A Style screen for every widget: color, blur, corners, scale and Clock styles
-- Wallpaper gradients on every surface, in any direction
-- Folders with their own settings, colors and way of opening
-- Swipe left, swipe right and double tap actions on single icons
-
-Smaller improvements and fixes.

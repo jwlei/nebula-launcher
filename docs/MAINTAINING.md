@@ -191,7 +191,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 |---|---|---|
 | Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... | 3500 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
-| Nebula 0.3.5.1, a fix between two Supernova versions | `0.3.5.1` | 3501 |
+| Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
 
 Tags and APK names are made from versionName (`nebula-v0.3.5`,
@@ -229,15 +229,19 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    one's covers everything since the last public release, in place of any
    entries and note files dev releases on that version left.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
-     release's notes, which the APK carries: its features, up to five `- `
-     lines of a few words, no numbers or where a setting moved. Everything
-     else is the one line "Smaller improvements and fixes."
-     (`ReleaseNotesTest` checks it). Settings > About > What's new
-     lists every release on the installed Supernova version together
-     (`ReleaseNotes`), so each file holds only its own release's changes.
+     release's notes, which the APK carries, in up to three parts: `Added:`,
+     `Fixed:` and `Adjusted:`, each a line of its own over up to fifteen `- `
+     lines of a few words, no numbers or where a setting moved; a part with
+     nothing in it is left out. Everything a user would notice gets a line:
+     go through every commit since the last public release (`ReleaseNotesTest` checks it). Said as what
+     Nebula does now, not as what it has in place of Supernova's.
+     Settings > About > What's new lists every release on the installed
+     Supernova version together, part by part (`ReleaseNotes`), so each file
+     holds only its own release's changes.
    - `CHANGELOG.md`: the release under its Supernova version's heading
-     (0.x.x), with the date and its features in the same style, more than five
-     if there are; "Unreleased" is kept as short.
+     (0.x.x), with the date and the same three parts in the same style, more
+     than five lines in a part if there are; "Unreleased" is kept as short.
+     The GitHub release's text is this entry.
    - `README.md` ("What's different from Supernova") for a feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.

@@ -1,35 +1,67 @@
 # Changelog
 
 What each Nebula release brings, newest first, grouped by the Supernova
-version it is built on. Features only: the rest is one sentence.
+version it is built on: what it added, what it fixed and what it adjusted.
 
 ## Unreleased
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
-### 0.3.5.1 (2026-12-16)
+### 0.3.5.2 (2026-12-16)
 
-- A dock in the app drawer, shared by every tab or one per tab, for apps, folders, shortcuts and widgets
-- A Style screen for every widget, previewed live: color, blur, corners, padding and scale
-- Clock styles: where the date sits and how it is written, alignment, font, size, gradient and shadow
-- Widget precision: widgets move and resize in parts of a cell
-- Wallpaper gradients fill every surface, in any direction, with vivid ones made from your wallpaper
-- Folders with their own settings: colors, columns, rows and which way they open
-- Folders and menus blur what is behind them
-- Arrange the app drawer by drag: into folders, the dock or your own order
+Added:
+- A dock in the app drawer, over its tab bar: shared by every tab, or one per tab that slides with the tab swipe
+- The drawer dock holds apps, folders, shortcuts and widgets, dragged to any cell, off the dock or into a tab
+- The drawer dock has its own look: background, pill or corner radius, a border per side, padding, margins, icon size and labels
+- Custom order: arrange the app drawer by drag, into folders, the dock or your own order, with Undo
+- A style for each folder: colors, columns, rows shown and which way it opens
+- Folders can open on the row above or below, or centred on the screen
+- A live preview while editing a folder, as when editing an app
+- Widget stacks can be placed from the widget picker, with settings for swipe direction, dots, background, padding and turning by themselves
+- Any widget can be scaled
+- Clock styles: where the date sits and its format, alignment, font, size, opacity, tight digits, gradient and shadow
+- Widget precision: widgets move and resize in parts of a cell, down to an eighth
 - Swipe left, swipe right and double tap actions on single icons
-- Each search bar has its own Search the web, and Glass is a background for search bars and the folder window
-- Settings sorted into Surfaces, Customize and Nebula, with previews that fold away
-- Nebula's own dark colors in place of Supernova's navy
-- Widget looks and Clock styles are kept in backups and on a new phone
-- Screen readers can use the drawer's letter column and turn widget stacks
+- Wallpaper gradients fill the dock, drawer, folders, menus and search window, in any of eight directions, flipped or with their brightness set
+- Vivid gradients made from your wallpaper, and its colors grouped by color in the picker
+- Glass as a background for search bars and the folder window
+- The home, drawer and Feed search bars each have their own Search the web
+- Lock home screen and Lock app drawer buttons at the top of Settings
+- Settings previews fold to a strip, and can fold by themselves as you scroll
+- Your own font file can be picked in every font picker
+- Change icon shows each icon pack's own icon beside its name
+- Support for screen readers: the drawer's letter column and widget stacks can be used with one, and gradients are named by their colors
 
-Smaller improvements and fixes.
+Fixed:
+- Calendar widget events open again on Android 14 and later
+- A tap on the Clock or Calendar widget's date opens today, not the day the widget was last drawn
+- A private app's shortcuts and notifications stay behind its lock
+- Private apps no longer show in the Hidden apps and Badged apps lists
+- Widget styles and Clock styles are kept in backups and on a new phone, and go when their widget does
+- A wallpaper gradient picked for dark or light mode now shows in that mode
+- A Clock's shadow shows at any size, and a widget's blur follows its slider without waiting
+- No title in Settings is cut off
+- Menus in Settings no longer take the popup menu's color
+- The flashlight toggle keeps its state when the phone refuses to switch the light
+- The home screen takes no touch for the moment it is hidden while the wallpaper is captured for blur
+- A crash that repeats can no longer fill the storage with its log
+
+Adjusted:
+- Improved settings layout: related settings grouped together, spacing options folded into one row per page, and one name for each kind of setting
+- Settings search finds options that only a dialog held, and still finds every setting by its old name
+- New default color scheme
+- Improved blur to better reflect what's directly behind: folders and menus blur the icons behind them too
+- Improved widget settings screen with live preview: one Style screen for every widget, shown on your wallpaper
+- UI improvements to the popup menu, the Edit sheet and the settings previews
+- The dock's background has its own margin and padding, and one corner radius that ends at a full pill
+- Exported backups, icons and the crash log are named Nebula
+- Less work while scrolling the drawer and drawing the search bars
 
 ### 0.3.5 (2026-12-14)
 
-The first public release: what Nebula adds to Supernova.
+The first public release.
 
+Added:
 - Search by index: tap a letter to see its apps, hidden and private ones too
 - Launcher styles in Labs: an A-Z list or Search by index as your home screen
 - Material You across the whole launcher, color presets and any accent color
@@ -44,5 +76,3 @@ The first public release: what Nebula adds to Supernova.
 - Search also finds system settings and sets timers and alarms
 - Improved onboarding and your own label font
 - Installs beside Supernova, and imports its backup or the parts you pick of another launcher's
-
-Smaller improvements and fixes.

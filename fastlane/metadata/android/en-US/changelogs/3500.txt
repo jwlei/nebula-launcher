@@ -1,7 +1,6 @@
+Added:
 - Search by index, and launcher styles that make it or an A-Z list your home
 - Material You, color presets, blur and glass across the whole launcher
 - Private apps behind your fingerprint, face or PIN
 - Clock and Calendar widgets, widget stacks and a dock of up to three rows
 - A new look for Settings, with live previews, reset and Undo
-
-Smaller improvements and fixes.
