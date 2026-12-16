@@ -625,6 +625,29 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <!-- Nebula: the search field under a sheet's title (SheetTitle): a pill
+         with the magnifier, and the keyboard never goes full screen over the
+         sheet in landscape. The hint is each sheet's own. -->
+    <style name="SheetSearchField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_md</item>
+        <item name="android:layout_marginTop">@dimen/space_sm</item>
+        <item name="android:background">@drawable/bg_search_card</item>
+        <item name="android:drawableStart">@drawable/ic_search</item>
+        <item name="android:drawableTint">@color/textSecondary</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:imeOptions">actionSearch|flagNoExtractUi|flagNoFullscreen</item>
+        <item name="android:inputType">text</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingHorizontal">@dimen/space_ml</item>
+        <item name="android:paddingVertical">0dp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textColorHint">@color/textSecondary</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
     <!-- The big page titles of the first run. -->
     <!-- First run: the white pill along the bottom (Design my homescreen,
          Next, Set as my home screen), and the plain text buttons. -->

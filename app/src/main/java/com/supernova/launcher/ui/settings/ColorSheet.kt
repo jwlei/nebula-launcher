@@ -34,6 +34,14 @@ class ColorPick(
     class Blur(val start: Int, val save: (Int) -> Unit)
 
     var blur: Blur? = null
+
+    // Nebula: Copy from, for a setting that offers colours to copy (a
+    // folder's border, BorderCopy): opens them, and gives the one picked.
+    fun interface CopyFrom {
+        fun open(put: (String) -> Unit)
+    }
+
+    var copyFrom: CopyFrom? = null
 }
 
 // One color and its opacity for a setting stored as an ARGB string
@@ -100,6 +108,12 @@ class ColorSheet(
         renderStrip()
         panel.show(rgb ?: defaultColor, opacity)
         setting.blur?.let { addBlurRow(context, binding, it) }
+        copyFrom(binding, setting.copyFrom) { value ->
+            openOn(value)
+            this.onPick(value)
+            renderStrip()
+            panel.show(rgb ?: defaultColor, opacity)
+        }
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
         preview?.open(binding.stripSurface, dialog, setting.current)
@@ -144,7 +158,7 @@ class ColorSheet(
     private fun color(): Int = if (isDefault()) {
         defaultColor
     } else {
-        ((rgb ?: defaultColor) and OPAQUE.inv()) or (Math.round(opacity * MAX_ALPHA / FULL.toFloat()) shl ALPHA_SHIFT)
+        ((rgb ?: defaultColor) and OPAQUE.inv()) or (alpha(opacity) shl ALPHA_SHIFT)
     }
 
     private fun value(): String = if (isDefault()) "" else HexColor.format(color())
@@ -166,7 +180,12 @@ class ColorSheet(
         private const val ALPHA_SHIFT = 24
         private const val STRIP_RADIUS_DP = 14
 
-        fun percent(color: Int): Int = (color ushr ALPHA_SHIFT) * FULL / MAX_ALPHA
+        // Nebula: rounded, as color() rounds back, so 0xFE reads 100 and a
+        // percent comes back as itself instead of dropping on each pick.
+        fun percent(color: Int): Int = Math.round((color ushr ALPHA_SHIFT) * FULL / MAX_ALPHA.toFloat())
+
+        // The alpha a percent stands for, rounded the same way.
+        fun alpha(percent: Int): Int = Math.round(percent * MAX_ALPHA / FULL.toFloat())
     }
 }
 
@@ -181,4 +200,13 @@ private fun addBlurRow(context: Context, binding: SheetStylePickerBinding, blur:
     ) { percent, live -> if (!live) blur.save(BackdropSettings.strength(percent)) }
     val parent = anchor.parent as android.view.ViewGroup
     parent.addView(row.view, parent.indexOfChild(anchor) + 1)
+}
+
+// Nebula: the panel's Copy from button, for a setting that offers colours to
+// copy; put shows the one picked on the sheet and writes it.
+private fun copyFrom(binding: SheetStylePickerBinding, copy: ColorPick.CopyFrom?, put: (String) -> Unit) {
+    copy ?: return
+    val button = binding.colorPanel.findViewById<View>(R.id.colorCopyFrom)
+    button.visibility = View.VISIBLE
+    button.setOnClickListener { copy.open(put) }
 }

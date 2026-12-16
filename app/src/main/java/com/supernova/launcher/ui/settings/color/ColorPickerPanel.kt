@@ -131,7 +131,8 @@ class ColorPickerPanel(
             made(done)
         }
         binding.colorHue.kind = ColorBarView.Kind.HUE
-        binding.colorHue.step = 1f / FULL_HUE
+        // Nebula: ten degrees a swipe; one took 36 swipes to cross a colour.
+        binding.colorHue.step = HUE_STEP / FULL_HUE
         binding.colorHue.describe = { "${(it * FULL_HUE).roundToInt()}°" }
         binding.colorHue.onChange = { fraction, done ->
             hsv[0] = fraction * FULL_HUE
@@ -259,6 +260,7 @@ class ColorPickerPanel(
         const val HSV_SIZE = 3
         const val FULL = 100
         const val FULL_HUE = 360f
+        const val HUE_STEP = 10f
         const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF

@@ -694,7 +694,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     binding.settingValue.text = item.display(value)
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
                     showTick(value)
-                    if (fromUser) previews.onTick(item, value)
+                    if (!fromUser) return
+                    previews.onTick(item, value)
+                    // No finger on it: an assistive change, with no release to write it.
+                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.set(value) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
@@ -993,7 +996,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val value = item.sizeMin + progress
                     binding.labelSizeValue.text = item.sizeDisplay(value)
-                    if (fromUser) previews.onTick(item.previewSize, value)
+                    if (!fromUser) return
+                    previews.onTick(item.previewSize, value)
+                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.setSize(value) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {

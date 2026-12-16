@@ -47,8 +47,17 @@ class ListTouches(
             RowSwipe.NONE -> Unit
             RowSwipe.MENU -> host.openMenu(row, app)
             RowSwipe.FAVORITE -> FavoriteStore.toggle(viewModel, app)
-            RowSwipe.APP_INFO -> viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+            RowSwipe.APP_INFO -> appInfo(app)
             RowSwipe.HIDE -> viewModel.setAppHidden(app, true)
         }
+    }
+
+    // Nebula: a locked app's info opens only after the unlock, as its row does.
+    private fun appInfo(app: LaunchableApp) {
+        val open = { viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial) }
+        val activity = view.context as? android.app.Activity
+        val guarded = activity != null &&
+            com.supernova.launcher.ui.PackageLock.guard(activity, viewModel, app.userSerial, app.packageName, open)
+        if (!guarded) open()
     }
 }

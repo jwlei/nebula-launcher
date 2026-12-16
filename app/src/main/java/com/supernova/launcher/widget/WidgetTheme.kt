@@ -32,6 +32,9 @@ object WidgetTheme {
         com.supernova.launcher.widget.own.OwnWidgets.redrawAll(context)
     }
 
+    // Nebula: whether Nebula's own widget colours apply (Material You on).
+    fun styled(context: Context): Boolean = stored(context) != null
+
     private fun stored(context: Context): MaterialSurfaces.WidgetColors? =
         decode(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, "").orEmpty())
 

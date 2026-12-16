@@ -1,6 +1,7 @@
 package com.supernova.launcher.widget.own
 
 import com.supernova.launcher.widget.CalendarEvents
+import java.time.ZoneId
 
 // Nebula: which one thing the At a glance widget says under the date: the
 // most pressing of what is switched on in its settings, or nothing.
@@ -53,17 +54,35 @@ object Glance {
         }
     }
 
+    // Nebula: when the line is to be drawn again: a while after it stops
+    // being true, or at midnight for an event on a later day, whose
+    // "Tomorrow" goes then. Null for no need.
+    fun wakeAt(line: Line?, nowMs: Long, zone: ZoneId): Long? {
+        val until = line?.untilMs?.plus(DUE_AFTER_MS)
+        val tomorrows = line?.event?.takeIf { WidgetTimes.daysAhead(nowMs, it.beginMs, zone) > 0 }
+        val midnight = tomorrows?.let { WidgetTimes.nextMidnight(nowMs, zone) }
+        return listOfNotNull(until, midnight).minOrNull()
+    }
+
     const val LOW_LEVEL = 15
     const val FULL_LEVEL = 100
     private const val AHEAD_MS = 12L * 60 * 60 * 1000
+    // Past the moment itself: an alarm rings, an event ends, and then the
+    // line is drawn again.
+    const val DUE_AFTER_MS = 30_000L
 }
 
 // Nebula: which of a Photo frame's pictures shows now: the next one each
-// `every`, and one further for each tap.
+// `every`, and one further for each tap. Every day turns at local midnight,
+// every hour on the local hour (WidgetTimes).
 object PhotoTurns {
-    fun index(nowMs: Long, every: PhotoSettings.Every, skipped: Int, count: Int): Int {
+    fun index(nowMs: Long, every: PhotoSettings.Every, skipped: Int, count: Int, zone: ZoneId): Int {
         if (count <= 0) return 0
-        val turns = if (every.ms > 0) nowMs / every.ms else 0L
+        val turns = if (every.ms > 0) WidgetTimes.turns(nowMs, every.ms, zone) else 0L
         return ((turns + skipped) % count).toInt()
     }
+
+    // When the frame next shows another picture by itself; null for never.
+    fun nextAt(nowMs: Long, every: PhotoSettings.Every, count: Int, zone: ZoneId): Long? =
+        if (every.ms > 0 && count > 1) WidgetTimes.nextTurn(nowMs, every.ms, zone) else null
 }

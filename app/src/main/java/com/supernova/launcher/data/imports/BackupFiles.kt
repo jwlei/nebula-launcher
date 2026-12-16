@@ -74,6 +74,10 @@ internal object BackupFiles {
         var info: ByteArray? = null
         var settings: ByteArray? = null
 
+        // Nebula: what the small entries read into memory so far, held
+        // under SMALL_TOTAL however many there are.
+        private var held = 0L
+
         fun take(name: String, stream: InputStream) {
             when {
                 // A database is named "something.db", or for one of
@@ -83,11 +87,14 @@ internal object BackupFiles {
                     file.outputStream().use { copy(stream, it, DATABASE_LIMIT) }
                     databases += file
                 }
-                name.endsWith(".xml") -> prefs += PrefsXml.parse(bytes(stream, SMALL_LIMIT).toString(Charsets.UTF_8))
-                name == "info.pb" -> info = bytes(stream, SMALL_LIMIT)
-                name.endsWith(".preferences_pb") -> settings = bytes(stream, SMALL_LIMIT)
+                name.endsWith(".xml") -> prefs += PrefsXml.parse(small(stream).toString(Charsets.UTF_8))
+                name == "info.pb" -> info = small(stream)
+                name.endsWith(".preferences_pb") -> settings = small(stream)
             }
         }
+
+        private fun small(stream: InputStream): ByteArray =
+            bytes(stream, minOf(SMALL_LIMIT, SMALL_TOTAL - held)).also { held += it.size }
     }
 
     // Every layout table of the database, by lowercase name; none for a
@@ -145,6 +152,7 @@ internal object BackupFiles {
     private const val OWN_LIMIT = 64L * 1024 * 1024
     private const val DATABASE_LIMIT = 64L * 1024 * 1024
     private const val SMALL_LIMIT = 8L * 1024 * 1024
+    private const val SMALL_TOTAL = 32L * 1024 * 1024
     private const val DATABASE_COUNT = 6
     private const val ENTRY_LIMIT = 20_000
     private const val ROW_LIMIT = 10_000

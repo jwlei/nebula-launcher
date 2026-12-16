@@ -173,6 +173,10 @@ class FeedAdapter(
             binding.mediaPlayPause.setImageResource(
                 if (state.isPlaying) R.drawable.ic_media_pause else R.drawable.ic_media_play
             )
+            // Nebula: says what a tap does now, as the Media widget's does.
+            binding.mediaPlayPause.contentDescription = binding.root.context.getString(
+                if (state.isPlaying) R.string.widget_media_pause else R.string.widget_media_resume
+            )
             val controls = state.controller.transportControls
             binding.mediaPlayPause.setOnClickListener {
                 runLogged("media play or pause") { if (state.isPlaying) controls.pause() else controls.play() }

@@ -116,7 +116,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
     private val bubbleTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
         typeface = Typeface.DEFAULT_BOLD
-        textSize = BUBBLE_TEXT_SP * resources.displayMetrics.scaledDensity
+        // Nebula: the letter is in sp and the circle in dp, so at a large
+        // font size the letter outgrew the circle; it stops at the circle.
+        textSize = minOf(BUBBLE_TEXT_SP * resources.displayMetrics.scaledDensity, bubbleRadius * BUBBLE_TEXT_OF_RADIUS)
     }
 
     private var list: RecyclerView? = null
@@ -369,6 +371,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
         const val BUBBLE_OFFSET_DP = 84f
         const val BUBBLE_RADIUS_DP = 26f
         const val BUBBLE_TEXT_SP = 26f
+        // The most the letter's size may be of the circle's radius: a
+        // capital's height is about 0.7 of it, which leaves a margin.
+        const val BUBBLE_TEXT_OF_RADIUS = 1.2f
         // A letter's height as a share of its slot, so a short column's
         // letters don't touch.
         const val TEXT_OF_STEP = 0.8f

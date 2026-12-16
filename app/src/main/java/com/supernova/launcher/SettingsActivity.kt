@@ -111,15 +111,13 @@ class SettingsActivity : AppCompatActivity() {
     // sheet's callback is parked here until one answers.
     private var photoPickCallback: ((android.net.Uri?) -> Unit)? = null
     private val pickPhotoLauncher =
-        registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-            photoPickCallback?.invoke(uri)
-            photoPickCallback = null
-        }
+        registerForActivityResult(ActivityResultContracts.PickVisualMedia(), ::photoPicked)
     private val pickPhotoFileLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            photoPickCallback?.invoke(uri)
-            photoPickCallback = null
-        }
+        registerForActivityResult(ActivityResultContracts.OpenDocument(), ::photoPicked)
+
+    // Nebula: what the pick waiting on another app is for, kept over a
+    // recreate (PendingPick), which drops the callbacks parked here.
+    private var pendingPick: com.supernova.launcher.ui.settings.PendingPick? = null
     private lateinit var adapter: SettingsAdapter
 
     // The settings row last tapped, and so what a choice menu opens under.
@@ -197,6 +195,11 @@ class SettingsActivity : AppCompatActivity() {
     // Likewise the Settings style's Text (#281), null when unset.
     private var appliedText: Int? = null
     private var colorSheetOpen = false
+    // Nebula: likewise while a reset and its Undo bar are under way
+    // (SettingsResets), which the recreate would cut short; counted, as a
+    // second reset can start while the first one's bar shows.
+    private var resetsHeld = 0
+    private val resetting get() = resetsHeld > 0
 
     // Header search over the whole catalogue; the index resolves lazily on
     // first activation so plain settings visits never build it.
@@ -208,7 +211,16 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
-    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel })
+    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, { looks })
+
+    // Nebula: Undo bars sit above the Settings/Theme tabs while they show,
+    // as the card editor's do.
+    private val undoAnchor: () -> View? = { binding.settingsTabs.takeIf { it.isVisible } }
+
+    // Nebula: a preset, theme or Reset all colors, with Undo after.
+    private val looks by lazy {
+        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold, { binding.root }, undoAnchor)
+    }
     private val ownFont =
         com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
 
@@ -312,8 +324,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private val createGestureShortcut =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val save = pendingShortcutPick ?: return@registerForActivityResult
+            val save = pendingShortcutPick ?: restoredShortcutSave() ?: return@registerForActivityResult
             pendingShortcutPick = null
+            pendingPick = null
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val created = result.data?.let { com.supernova.launcher.ui.CreatedShortcuts.read(this, it) }
             val binding = when (created) {
@@ -593,7 +606,15 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 showChoice(null, labels, -1, onPick = onPick)
             },
-            host = { binding.root }
+            host = { binding.root },
+            hold = { held ->
+                resetsHeld = (resetsHeld + if (held) 1 else -1).coerceAtLeast(0)
+                if (!resetting) {
+                    ThemeEngine.applyMode(this, viewModel.state.value.prefs)
+                    recreateForAccent(viewModel.state.value.prefs)
+                }
+            },
+            anchor = undoAnchor
         )
         adapter.defaults = resets.defaults
         adapter.checksNests =
@@ -642,7 +663,7 @@ class SettingsActivity : AppCompatActivity() {
             editSearchChips = ::showSearchChipsEditor,
             pickDrawerGrid = ::showDrawerGridDialog,
             editFolderIcon = ::showFolderIconEditor,
-            editBadgedApps = ::showBadgedAppsPicker,
+            editBadgedApps = { afterAppsLoad(::showBadgedAppsPicker) },
             postTestBadge = ::postTestBadge,
             editThemeSchedule = ::showThemeScheduleEditor,
             showLicense = {
@@ -679,17 +700,23 @@ class SettingsActivity : AppCompatActivity() {
             },
             showAutoBackups = ::showAutoBackups,
             editGesture = { gesture ->
-                showActionPicker(getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions) {
+                showActionPicker(
+                    getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions,
+                    com.supernova.launcher.ui.settings.PendingPick.OnGesture(gesture)
+                ) {
                     viewModel.setGestureBinding(gesture, it)
                 }
             },
             editHomeButton = {
                 val title = getString(R.string.home_button_action)
-                showActionPicker(title, HomeButtonAction.choices, viewModel::setHomeButton)
+                showActionPicker(
+                    title, HomeButtonAction.choices, com.supernova.launcher.ui.settings.PendingPick.HomeButton,
+                    viewModel::setHomeButton
+                )
             },
-            pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save) },
+            pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save = save) },
             pickLockMethod = ::showLockMethodPicker,
-            editHiddenApps = ::showHiddenAppsPicker,
+            editHiddenApps = { afterAppsLoad(::showHiddenAppsPicker) },
             changeFontFile = { remove, then -> if (remove) ownFont.remove() else ownFont.pick(then) },
             editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
             exportBackup = backup::pickExportFile,
@@ -750,11 +777,11 @@ class SettingsActivity : AppCompatActivity() {
                 com.supernova.launcher.ui.FeedAddSheet.show(
                     this, viewModel,
                     onWidget = {
-                        startActivity(
-                            Intent(this, LauncherActivity::class.java)
-                                .putExtra(LauncherActivity.EXTRA_ADD_FEED_WIDGET, true)
-                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        )
+                        // Nebula: signed, as the home screen takes this only from Nebula (OwnIntents).
+                        val add = Intent(this, LauncherActivity::class.java)
+                            .putExtra(LauncherActivity.EXTRA_ADD_FEED_WIDGET, true)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(com.supernova.launcher.ui.OwnIntents.sign(this, add))
                     },
                     onShortcuts = {
                         com.supernova.launcher.ui.CustomCardEditorSheet
@@ -774,6 +801,9 @@ class SettingsActivity : AppCompatActivity() {
         styleMenu = LauncherStyleMenu(this, viewModel, actions)
         catalogueActions = actions
         folderPage = folderPageFor(savedInstanceState?.getString(STATE_FOLDER))
+        pendingPick = com.supernova.launcher.ui.settings.PendingPick.parse(
+            savedInstanceState?.getString(STATE_PENDING_PICK)
+        )
         sections = catalogue()
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
@@ -908,7 +938,8 @@ class SettingsActivity : AppCompatActivity() {
                     if (!state.loaded) return@collect
                     // Night mode recreates activities on its own; an accent
                     // change has to ask, and only when it really changed.
-                    ThemeEngine.applyMode(this@SettingsActivity, state.prefs)
+                    // Nebula: neither while a reset is under way.
+                    if (!resetting) ThemeEngine.applyMode(this@SettingsActivity, state.prefs)
                     recreateForAccent(state.prefs)
                 }
             }
@@ -916,7 +947,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun recreateForAccent(prefs: LauncherPrefs) {
-        if (colorSheetOpen) return
+        if (colorSheetOpen || resetting) return
         val accent = AccentTheme.settingsColor(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
         if (accent != appliedAccent || text != appliedText || colorsKey(prefs) != appliedColors) {
@@ -1018,6 +1049,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putBundle(STATE_PLACES, places.save())
         outState.putIntArray(STATE_TRAIL, trail.save())
         outState.putBoolean(STATE_PREVIEW_PINNED, previewFold.pinned)
+        pendingPick?.let { outState.putString(STATE_PENDING_PICK, it.key()) }
     }
 
     override fun onStop() {
@@ -1073,7 +1105,10 @@ class SettingsActivity : AppCompatActivity() {
             onTitleChanged = ::applyGroupsTitle,
             editFolderIcon = { group ->
                 if (group.type == com.supernova.launcher.data.DrawerGroupType.TAB) {
-                    com.supernova.launcher.ui.TabIconPicker.show(this, lifecycleScope, viewModel, group, ::pickPhoto)
+                    val target = com.supernova.launcher.ui.settings.PendingPick.TabIcon(group.id)
+                    com.supernova.launcher.ui.TabIconPicker.show(
+                        this, lifecycleScope, viewModel, group
+                    ) { files, then -> pickPhoto(files, then, target) }
                 } else {
                     com.supernova.launcher.ui.FolderEditSheet
                         .showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto)
@@ -1114,8 +1149,13 @@ class SettingsActivity : AppCompatActivity() {
         if (onGroupsPage()) binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_groups)
     }
 
-    private fun pickPhoto(fromFiles: Boolean, onPicked: (android.net.Uri?) -> Unit) {
+    private fun pickPhoto(
+        fromFiles: Boolean,
+        onPicked: (android.net.Uri?) -> Unit,
+        target: com.supernova.launcher.ui.settings.PendingPick? = null
+    ) {
         photoPickCallback = onPicked
+        pendingPick = target
         runLogged("open photo picker") {
             if (fromFiles) {
                 pickPhotoFileLauncher.launch(arrayOf("image/*"))
@@ -1126,6 +1166,47 @@ class SettingsActivity : AppCompatActivity() {
             }
         }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
     }
+
+    // A photo picked: to the sheet that asked, or, when a recreate came
+    // between and took the sheet, to the tab it was for.
+    private fun photoPicked(uri: android.net.Uri?) {
+        val callback = photoPickCallback
+        val tab = pendingPick as? com.supernova.launcher.ui.settings.PendingPick.TabIcon
+        photoPickCallback = null
+        pendingPick = null
+        when {
+            callback != null -> callback(uri)
+            tab != null && uri != null -> saveTabPhoto(tab.groupId, uri)
+        }
+    }
+
+    // As TabIconPicker saves a photo: encoded off the main thread, at once.
+    private fun saveTabPhoto(groupId: String, uri: android.net.Uri) {
+        val group = viewModel.drawerGroups().firstOrNull { it.id == groupId } ?: return
+        lifecycleScope.launch {
+            val encoded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                com.supernova.launcher.data.GalleryIconCodec.encode(applicationContext, uri)
+            }
+            if (encoded == null) {
+                Toast.makeText(this@SettingsActivity, R.string.photo_load_failed, Toast.LENGTH_SHORT).show()
+            } else {
+                viewModel.setGroupIcon(
+                    group.id,
+                    group.copy(iconPack = null, iconName = null, iconBase64 = encoded, iconRaw = false)
+                )
+            }
+        }
+    }
+
+    // The save a shortcut pick was for, when a recreate dropped the one it
+    // was made with.
+    private fun restoredShortcutSave(): ((GestureBinding) -> Unit)? =
+        when (val pick = pendingPick) {
+            is com.supernova.launcher.ui.settings.PendingPick.OnGesture ->
+                { binding -> viewModel.setGestureBinding(pick.gesture, binding) }
+            com.supernova.launcher.ui.settings.PendingPick.HomeButton -> { binding -> viewModel.setHomeButton(binding) }
+            else -> null
+        }
 
     // Takes the wallpaper's picture, with over (the dialog a link is in, the
     // Style sheet) hidden as well. Without the accessibility service there
@@ -1238,8 +1319,8 @@ class SettingsActivity : AppCompatActivity() {
                 R.string.settings_section_folders, R.string.settings_section_feed, R.string.group_popup
             ),
             R.string.settings_group_customize to listOf(
-                R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search,
-                R.string.hidden_private_apps
+                R.string.settings_section_icons, R.string.gestures, R.string.group_animations,
+                R.string.settings_section_search, R.string.hidden_private_apps
             ),
             R.string.settings_group_app to listOf(
                 R.string.launcher_settings, R.string.settings_section_backup, R.string.permissions, R.string.labs,
@@ -1287,8 +1368,17 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
+            add(changedLink())
         }
     }
+
+    // Nebula: every setting off its default, listed as search results.
+    private fun changedLink() = SettingItem.SectionLink(
+        R.string.changed_settings,
+        icon = R.drawable.ic_settings_changed,
+        subtitle = { getString(R.string.changed_settings_summary) },
+        onClick = { setSearchActive(true) }
+    )
 
     private fun openDefaultLauncher() {
         if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
@@ -1314,7 +1404,10 @@ class SettingsActivity : AppCompatActivity() {
     private fun pickLanguage() {
         val languages = AppLanguage.LANGUAGES
         val current = AppLanguage.current()
-        val labels = listOf(getString(R.string.app_language_system)) + languages.map { it.name }
+        // Nebula: a language with much of the text still in English says so.
+        val labels = listOf(getString(R.string.app_language_system)) + languages.map {
+            if (it.tag in AppLanguage.PARTIAL) getString(R.string.app_language_partial, it.name) else it.name
+        }
         // A language set from outside (adb) that Supernova doesn't ship
         // ticks nothing.
         val selected = if (current == null) 0 else AppLanguage.indexOf(current).let { if (it < 0) -1 else it + 1 }
@@ -1504,23 +1597,32 @@ class SettingsActivity : AppCompatActivity() {
         // searches from its toolbar.
         val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
         val query = input.text?.toString().orEmpty()
+        // Nebula: nothing typed lists the settings changed from default.
+        if (query.isBlank()) return changedItems()
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
         // Nebula: Launcher style is on the main list too.
         val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
         val onMainList = listOfNotNull(style)
         // A query that finds nothing says so, rather than leave a blank list.
-        if (found.isEmpty() && onMainList.isEmpty() && query.isNotBlank()) {
-            return listOf(
-                SettingItem.Row(
-                    0,
-                    onClick = {},
-                    titleText = getString(R.string.settings_search_no_matches, query.trim()),
-                    look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
-                )
-            )
-        }
-        return onMainList + found.map(::hitRow)
+        val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
+        return if (found.isEmpty() && onMainList.isEmpty()) listOf(nothing) else onMainList + found.map(::hitRow)
     }
+
+    // Nebula: the Changed settings list (the main list's row, or a search
+    // with nothing typed): each row off its default, as a search hit, under
+    // a line that says what the list is.
+    private fun changedItems(): List<SettingItem> {
+        val hits = searchIndex.changed(viewModel.state.value.prefs, resets.defaults)
+        val about = if (hits.isEmpty()) R.string.changed_settings_none else R.string.changed_settings_about
+        return listOf(searchNotice(getString(about))) + hits.map(::hitRow)
+    }
+
+    private fun searchNotice(text: CharSequence): SettingItem = SettingItem.Row(
+        0,
+        onClick = {},
+        titleText = text,
+        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
+    )
 
     // One hit as a row of the results. The entry's own name: a control found
     // inside a row (the Label card's size) is listed as itself and leads to
@@ -1830,7 +1932,14 @@ class SettingsActivity : AppCompatActivity() {
 
     // The action picker: the launcher's actions, any app (hidden ones
     // too) or one of its shortcuts, or an app's shortcut screen.
-    private fun showActionPicker(title: String, actions: List<GestureAction>, save: (GestureBinding) -> Unit) {
+    private fun showActionPicker(
+        title: String,
+        actions: List<GestureAction>,
+        // Nebula: what the pick is for, should it wait on an app's shortcut
+        // screen over a recreate (PendingPick).
+        target: com.supernova.launcher.ui.settings.PendingPick? = null,
+        save: (GestureBinding) -> Unit
+    ) {
         com.supernova.launcher.ui.ActionPickerSheet.show(this, viewModel, title, actions) { pick ->
             val binding = when (pick) {
                 com.supernova.launcher.ui.ActionPick.None -> GestureBinding(GestureAction.NONE)
@@ -1854,10 +1963,12 @@ class SettingsActivity : AppCompatActivity() {
                 is com.supernova.launcher.ui.ActionPick.FolderItem -> return@show
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
                     pendingShortcutPick = save
+                    pendingPick = target
                     runLogged("open shortcut creator") {
                         createGestureShortcut.launch(Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component))
                     }.onFailure {
                         pendingShortcutPick = null
+                        pendingPick = null
                         Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
                     }
                     return@show
@@ -2499,14 +2610,12 @@ class SettingsActivity : AppCompatActivity() {
     private fun showPresets() {
         val prefs = viewModel.state.value.prefs
         com.supernova.launcher.ui.settings.PresetSheet(this, prefs) { preset ->
-            lifecycleScope.launch {
-                val done = if (viewModel.applyPreset(preset)) {
-                    getString(R.string.preset_applied, getString(preset.label))
-                } else {
-                    getString(R.string.preset_failed)
-                }
-                Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
-            }
+            // Nebula: with Undo after (LookUndo).
+            looks.putOn(
+                getString(R.string.preset_applied, getString(preset.label)),
+                getString(R.string.preset_failed),
+                com.supernova.launcher.ui.theme.ColorPresets.writes(viewModel.state.value.prefs, preset)
+            ) { viewModel.applyPreset(preset) }
         }.show()
     }
 
@@ -2520,17 +2629,18 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
-    // Nebula: the snapshot is the way back: Settings starts again for a new
-    // accent, which would take an Undo bar with it.
+    // Nebula: Undo right after (LookUndo holds Settings from starting again
+    // for the new accent meanwhile); the snapshot is the way back later.
     private fun confirmResetColors() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reset_colors)
             .setMessage(R.string.reset_colors_message)
             .setPositiveButton(R.string.reset) { _, _ ->
-                lifecycleScope.launch {
-                    val done = if (viewModel.resetColors()) R.string.reset_colors_done else R.string.reset_colors_failed
-                    Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
-                }
+                looks.putOn(
+                    getString(R.string.reset_colors_done),
+                    getString(R.string.reset_colors_failed),
+                    com.supernova.launcher.ui.theme.ColorReset.writes(viewModel.state.value.prefs)
+                ) { viewModel.resetColors() }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
@@ -2694,6 +2804,22 @@ class SettingsActivity : AppCompatActivity() {
         checklist.show(title) { ticks ->
             val changes = apps.indices.filter { ticks[it] != states[it] }.associate { apps[it] to ticks[it] }
             if (changes.isNotEmpty()) onSave(changes)
+        }
+    }
+
+    // Nebula: an app picker tapped before the app list has come opens as
+    // it comes, rather than doing nothing; a second tap meanwhile waits
+    // with the first.
+    private var appsWait: kotlinx.coroutines.Job? = null
+
+    private fun afterAppsLoad(open: () -> Unit) {
+        if (viewModel.state.value.apps.isNotEmpty()) {
+            open()
+        } else if (appsWait?.isActive != true) {
+            appsWait = lifecycleScope.launch {
+                viewModel.state.first { it.apps.isNotEmpty() }
+                open()
+            }
         }
     }
 
@@ -3017,8 +3143,8 @@ class SettingsActivity : AppCompatActivity() {
             R.string.about to (R.drawable.ic_settings_about to R.string.section_about_subtitle),
             R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_subtitle),
             R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle),
-            R.string.launcher_settings to
-                (R.drawable.ic_settings_launcher to R.string.section_launcher_settings_subtitle),
+            R.string.launcher_settings to (R.drawable.ic_settings_launcher to R.string.section_launcher_subtitle),
+            R.string.group_animations to (R.drawable.ic_settings_animations to R.string.section_animations_subtitle),
             R.string.hidden_private_apps to (R.drawable.ic_settings_private to R.string.section_hidden_private_subtitle)
         )
 
@@ -3054,6 +3180,7 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
         private const val STATE_PREVIEW_PINNED = "settings_preview_pinned"
+        private const val STATE_PENDING_PICK = "settings_pending_pick"
         private const val RETIRED_PINNED_PREVIEWS = "pinned_previews"
 
         // How many of a pack's drawables the icon pack picker samples per row.

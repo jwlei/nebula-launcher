@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
-import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
@@ -207,6 +206,10 @@ class HomeEditController(
                 inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
+            // Nebula: named while hidden (shown just below), so TalkBack says
+            // it each time edit mode opens, the first time too.
+            inflated.root.visibility = View.GONE
+            PaneTitles.name(inflated.root, activity.getString(R.string.pane_edit_home))
             inflated.editHomeMarker.onTapWhen(::isOpen) {
                 // The slot isn't a page to make home.
                 if (host.onAddPage()) return@onTapWhen
@@ -272,7 +275,10 @@ class HomeEditController(
         val duration = Animations.duration(prefs, ZOOM_MS)
         pager.pivotX = pager.width / 2f
         pager.pivotY = 0f
-        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration).start()
+        // Nebula: a curve of its own, or it plays on the last one the pager's
+        // animator was given.
+        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
@@ -352,7 +358,8 @@ class HomeEditController(
         }
         host.setAddPageSlot(false)
         val duration = Animations.duration(prefs, ZOOM_MS)
-        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration).start()
+        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         fadeHomeChrome(1f, fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
@@ -409,8 +416,8 @@ class HomeEditController(
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 0.84f
         const val PEEK_FRACTION = 0.22f
-        const val ZOOM_MS = 220L
-        const val FADE_MS = 150L
+        const val ZOOM_MS = Motion.MEDIUM_MS
+        const val FADE_MS = Motion.SHORT_MS
         const val LIGHT_SURFACE = 0.5
     }
 }
@@ -442,7 +449,6 @@ private fun paintWidgetSheetInk(
     ink: Context,
     look: PickerLook
 ) {
-    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(look.ink))
     binding.editWidgetTitle.setTextColor(look.ink)
     look.search(binding.editWidgetSearch)
     binding.editWidgetNoMatches.setTextColor(look.muted)

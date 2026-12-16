@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.media.MediaMetadata
 import android.media.session.MediaController
@@ -33,6 +34,9 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
 
     override val redrawOn = setOf(ACTION_LOOK)
 
+    // Nebula: the media watch ends with the last widget that reads it.
+    override fun onDisabled(context: Context) = MediaWatch.release(context)
+
     companion object {
 
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
@@ -41,6 +45,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             val size = OwnViews.size(manager, widgetId)
             val allowed = SupernovaNotificationListener.isEnabled(context)
             val now = MediaWatch.now.takeIf { allowed }
+            // Nebula: with nothing playing, the player last heard, to resume.
+            val last = if (allowed && now == null) LastPlayer.of(context) else null
             val views = RemoteViews(context.packageName, R.layout.widget_media)
 
             val art = now?.art?.takeIf { settings.art != MediaSettings.Art.HIDDEN }
@@ -50,40 +56,49 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
                 views.setInt(R.id.widgetMediaRoot, "setBackgroundResource", 0)
                 WidgetTheme.Text(context.getColor(R.color.widgetText), context.getColor(R.color.widgetTextSecondary))
             } else {
-                OwnViews.ground(context, views, R.id.widgetMediaRoot, settings.panel)
+                OwnViews.ground(context, views, R.id.widgetMediaRoot, settings.panel, widgetId)
             }
             pictures(context, views, size, backdrop, art?.takeIf { backdrop == null })
 
             views.setTextViewText(R.id.widgetMediaTitle, now?.title ?: context.getString(R.string.widget_media_nothing))
-            val under = when {
-                !allowed -> context.getString(R.string.widget_media_allow)
-                else -> now?.artist.orEmpty()
-            }
+            val under = under(context, allowed, now, last?.first)
             views.setTextViewText(R.id.widgetMediaArtist, under)
             OwnViews.show(views, R.id.widgetMediaArtist, under.isNotEmpty())
             views.setTextColor(R.id.widgetMediaTitle, text.main)
             views.setTextColor(R.id.widgetMediaArtist, text.secondary)
 
             val skip = now != null && settings.skip && size.widthDp >= SKIP_FROM_DP
-            OwnViews.show(views, R.id.widgetMediaPlay, now != null)
+            OwnViews.show(views, R.id.widgetMediaPlay, now != null || last != null)
+            progress(views, now, text)
             OwnViews.show(views, R.id.widgetMediaPrevious, skip)
             OwnViews.show(views, R.id.widgetMediaNext, skip)
-            val playIcon = if (now?.playing == true) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
+            val playing = now?.playing == true
+            val playIcon = if (playing) R.drawable.ic_widget_pause else R.drawable.ic_widget_play
             views.setImageViewResource(R.id.widgetMediaPlay, playIcon)
+            // Nebula: read out as what a tap does now, as the icon shows it.
+            val playSays = if (playing) R.string.widget_media_pause else R.string.widget_media_resume
+            views.setContentDescription(R.id.widgetMediaPlay, context.getString(playSays))
             BUTTONS.forEach { (view, button) ->
                 views.setInt(view, "setColorFilter", text.main)
                 val tap = OwnViews.broadcast(context, MediaWidgetProvider::class.java, button.action, widgetId)
                 views.setOnClickPendingIntent(view, tap)
             }
-            val open = when {
-                !allowed -> {
-                    val access = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                    OwnViews.activity(context, widgetId, access)
-                }
-                else -> now?.open ?: idle(context, widgetId)
-            }
-            views.setOnClickPendingIntent(R.id.widgetMediaOpen, open)
+            views.setOnClickPendingIntent(R.id.widgetMediaOpen, opens(context, widgetId, allowed, now, last?.second))
             manager.updateAppWidget(widgetId, views)
+        }
+
+        // What a tap on the widget opens: notification access while it has
+        // none, else the player, the one last heard, or the idle choice.
+        private fun opens(
+            context: Context,
+            widgetId: Int,
+            allowed: Boolean,
+            now: MediaWatch.Now?,
+            lastOpen: Intent?
+        ): PendingIntent = if (!allowed) {
+            OwnViews.activity(context, widgetId, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        } else {
+            now?.open ?: lastOpen?.let { OwnViews.activity(context, widgetId, it) } ?: idle(context, widgetId)
         }
 
         // The playing thing's picture: filling the widget, dimmed for the
@@ -110,6 +125,32 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
                 val side = (THUMB_DP * density).toInt()
                 val picture = WidgetBitmaps.filled(thumb, side, side, side * THUMB_ROUND)
                 views.setImageViewBitmap(R.id.widgetMediaArt, picture)
+            }
+        }
+
+        // Under the title: the access to allow, the artist, or the player
+        // that play resumes.
+        private fun under(context: Context, allowed: Boolean, now: MediaWatch.Now?, last: String?): String = when {
+            !allowed -> context.getString(R.string.widget_media_allow)
+            last != null -> context.getString(R.string.widget_media_last, LastPlayer.label(context, last) ?: last)
+            else -> now?.artist.orEmpty()
+        }
+
+        // Nebula: how far into the track, where the player says how long it
+        // is. Worked out at each drawing (MediaProgress), with no ticker.
+        private fun progress(views: RemoteViews, now: MediaWatch.Now?, text: WidgetTheme.Text) {
+            val progress = now?.progress
+            OwnViews.show(views, R.id.widgetMediaProgress, progress != null)
+            if (progress == null) return
+            val played = progress.at(android.os.SystemClock.elapsedRealtime(), now?.playing == true)
+            views.setProgressBar(R.id.widgetMediaProgress, MediaProgress.MAX, played, false)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+                views.setColorStateList(
+                    R.id.widgetMediaProgress, "setProgressTintList", ColorStateList.valueOf(text.main)
+                )
+                views.setColorStateList(
+                    R.id.widgetMediaProgress, "setProgressBackgroundTintList", ColorStateList.valueOf(text.secondary)
+                )
             }
         }
 
@@ -147,7 +188,9 @@ object MediaWatch {
         val art: Bitmap?,
         val playing: Boolean,
         // The player's own screen, where it offers one.
-        val open: PendingIntent?
+        val open: PendingIntent?,
+        // Nebula: how far into the track, when the player says.
+        val progress: MediaProgress? = null
     )
 
     enum class Button(val action: String) {
@@ -184,8 +227,7 @@ object MediaWatch {
     fun ensure(context: Context) {
         val app = context.applicationContext
         main.post {
-            val wanted = OwnWidget.MEDIA.any(app) || OwnWidget.GLANCE.any(app)
-            if (manager != null || !wanted || !SupernovaNotificationListener.isEnabled(app)) return@post
+            if (manager != null || !wanted(app) || !SupernovaNotificationListener.isEnabled(app)) return@post
             this.app = app as? Application
             val listener = ComponentName(app, SupernovaNotificationListener::class.java)
             val found = app.getSystemService(MediaSessionManager::class.java) ?: return@post
@@ -199,14 +241,26 @@ object MediaWatch {
         }
     }
 
+    // Nebula: ends the watch once no widget needs it, the last one removed.
+    // From any thread.
+    fun release(context: Context) {
+        val app = context.applicationContext
+        main.post { if (manager != null && !wanted(app)) stop() }
+    }
+
+    private fun wanted(context: Context): Boolean = OwnWidget.MEDIA.any(context) || OwnWidget.GLANCE.any(context)
+
     fun press(context: Context, button: Button) {
         ensure(context)
+        val app = context.applicationContext
         main.post {
-            val controls = controller?.transportControls ?: return@post
-            when (button) {
-                Button.PLAY -> if (now?.playing == true) controls.pause() else controls.play()
-                Button.PREVIOUS -> controls.skipToPrevious()
-                Button.NEXT -> controls.skipToNext()
+            val controls = controller?.transportControls
+            when {
+                // Nebula: nothing playing, so play resumes the last player.
+                controls == null -> if (button == Button.PLAY) LastPlayer.resume(app) else Unit
+                button == Button.PLAY -> if (now?.playing == true) controls.pause() else controls.play()
+                button == Button.PREVIOUS -> controls.skipToPrevious()
+                else -> controls.skipToNext()
             }
         }
     }
@@ -242,13 +296,29 @@ object MediaWatch {
             ?: metadata?.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST).orEmpty()
         val picture = metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
             ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        val playing = active?.playbackState?.state == PlaybackState.STATE_PLAYING
+        val state = active?.playbackState
+        val playing = state?.state == PlaybackState.STATE_PLAYING
         val named = active != null && (title.isNotBlank() || artist.isNotBlank())
         val art = picture?.let(::fingerprint)
-        val next = if (named) listOf(title, artist, playing, art, active?.sessionToken) else null
+        // Nebula: the bar moves on its own; only a seek or a new length redraws.
+        val progress = state?.let {
+            val length = metadata?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
+            MediaProgress.of(length, it.position, it.lastPositionUpdateTime, it.playbackSpeed)
+        }
+        val next = if (named) {
+            listOf(title, artist, playing, art, active?.sessionToken, progress?.durationMs, progress?.anchor(playing))
+        } else {
+            null
+        }
         if (next == shown) return
         shown = next
-        now = if (named) Now(title, artist, picture?.let(::bounded), playing, active?.sessionActivity) else null
+        // Nebula: the player to resume once it stops.
+        active?.packageName?.takeIf { named }?.let { pkg -> app?.let { LastPlayer.remember(it, pkg) } }
+        now = if (named) {
+            Now(title, artist, picture?.let(::bounded), playing, active?.sessionActivity, progress)
+        } else {
+            null
+        }
         app?.let {
             OwnWidget.MEDIA.redraw(it)
             OwnWidget.GLANCE.redraw(it)

@@ -74,4 +74,19 @@ class QuickActionsTest {
         listOf("example", "e.g", "1.5", "hello. world", "a@b.com", "wait...", "-a.com", "http://", "5*8.2")
             .forEach { assertNull(parse(it), it) }
     }
+
+    // Nebula: a file's name is no site, unless written as one.
+    @Test
+    fun aFileNameIsNoAddress() {
+        listOf("readme.md", "notes.txt", "Photo.JPG", "app.apk").forEach { assertNull(parse(it), it) }
+        assertEquals(Site("https://www.readme.md"), parse("www.readme.md"))
+        assertEquals(Site("https://readme.md/about"), parse("readme.md/about"))
+        assertEquals(Site("https://readme.md"), parse("https://readme.md"))
+    }
+
+    @Test
+    fun aSiteWaitsForAnAppOnEnter() {
+        assertEquals(false, Site("https://booking.com").overApps)
+        assertEquals(true, Timer(300, onEnter = true).overApps)
+    }
 }

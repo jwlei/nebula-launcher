@@ -248,6 +248,7 @@
     <string name="quick_alarm">Set an alarm for %1$s</string>
     <string name="quick_event">Create event: %1$s</string>
     <string name="quick_site">Open %1$s</string>
+    <string name="search_open_in_app">Open in %1$s</string>
     <string name="search_quick_actions">Quick actions</string>
     <string name="search_quick_actions_summary">Type \"timer 5 min\", \"alarm 7:30\", \"event Dentist\" or a web address</string>
     <string name="search_phone_settings">Phone settings</string>
@@ -362,13 +363,23 @@
     <string name="drawer_dock_remove">Remove from drawer dock</string>
     <string name="drawer_dock_move">Move to drawer dock</string>
     <string name="drawer_dock_move_back">Move back to the drawer</string>
+    <!-- The drawer dock's count of entries that don't fit its columns. -->
+    <string name="drawer_dock_more" translatable="false">+%1$d</string>
+    <string name="drawer_dock_more_description">Show the rest of the drawer dock</string>
+    <string name="locked_apps_lock_now">Lock now</string>
+    <!-- One-time tips for the home screen's swipes (ui/GestureHints). -->
+    <string name="hint_swipe_up_drawer">Tip: swipe up on the home screen for all your apps</string>
+    <string name="hint_swipe_down_notifications">Tip: swipe down on the home screen for your notifications</string>
+    <string name="hint_feed">Tip: your feed is one swipe past your first page</string>
     <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
     <!-- Settings clean-up: navigation (A1, A2, A3, B1, B2, E1) -->
     <string name="settings_group_surfaces">Surfaces</string>
     <string name="launcher_settings">Launcher settings</string>
-    <string name="section_launcher_settings_subtitle">Settings look, animations, language and restart</string>
-    <string name="needs_animations_launcher">Animations are off, in Launcher settings</string>
+    <string name="section_launcher_subtitle">Settings look, language and restart</string>
+    <string name="needs_animations_off">Animations are off, on the Animations page</string>
+    <!-- Nebula: Animations as a page of its own on the main list. -->
+    <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
     <string name="needs_two_line_labels_icons">Single-line labels are on, in Icons &amp; labels</string>
     <string name="app_language_keywords" translatable="false">language</string>
     <string name="permission_asks_reset">Show permission explanations again</string>
@@ -587,6 +598,22 @@
     <string name="theme_exported">Theme saved to the file</string>
     <string name="theme_imported">%1$s added to My themes</string>
     <string name="theme_not_a_theme">That file is not a Nebula theme</string>
+    <!-- Saving under a saved theme's name: shown on the name field, and Save
+         again goes ahead. -->
+    <string name="theme_name_replaces">A theme has this name. Save again to replace it.</string>
+    <!-- A saved theme's menu: keeps the look in use under its name. -->
+    <string name="theme_update">Update to this look</string>
+
+    <!-- The language picker (Android 12 and older): a language with much of
+         its text still in English. %1$s is the language's own name. -->
+    <string name="app_language_partial">%1$s (partial)</string>
+
+    <!-- Changed settings: on the main list, and what a search with nothing
+         typed lists. -->
+    <string name="changed_settings">Changed settings</string>
+    <string name="changed_settings_summary">Every setting that differs from its default</string>
+    <string name="changed_settings_about">These settings differ from their defaults. Tap one to go to it.</string>
+    <string name="changed_settings_none">Every setting is at its default</string>
 
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
     <string name="screen_layouts">Screen layouts (beta)</string>
@@ -625,6 +652,11 @@
     <string name="widget_media_art_background">As the background</string>
     <string name="widget_media_art_hidden">Hidden</string>
     <string name="widget_media_skip">Previous and next buttons</string>
+    <!-- The play button as TalkBack reads it, by what a tap does now. -->
+    <string name="widget_media_resume">Play</string>
+    <string name="widget_media_pause">Pause</string>
+    <!-- Under "Nothing playing": the app the play button starts again. -->
+    <string name="widget_media_last">Last played in %1$s</string>
 
     <string name="widget_battery_title">Battery</string>
     <string name="widget_battery_description">The phone\'s battery as a ring, a bar or a number</string>
@@ -673,4 +705,15 @@
     <string name="widget_screen_time_today">Screen time today</string>
     <string name="widget_screen_time_allow">Tap to allow usage access, which counts your time in apps</string>
     <string name="widget_screen_time_apps">Apps listed</string>
+
+    <!-- TalkBack: pane names, badge counts and the colour square's steps. -->
+    <string name="pane_edit_home">Editing home screen</string>
+    <plurals name="a11y_badge_count">
+        <item quantity="one">%1$s, %2$d notification</item>
+        <item quantity="other">%1$s, %2$d notifications</item>
+    </plurals>
+    <string name="color_plane_more_saturated">More saturated</string>
+    <string name="color_plane_less_saturated">Less saturated</string>
+    <string name="color_plane_brighter">Brighter</string>
+    <string name="color_plane_darker">Darker</string>
 </resources>

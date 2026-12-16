@@ -48,9 +48,13 @@ object WallpaperNotice {
         val open = PendingIntent.getActivity(
             context,
             0,
-            Intent(context, LauncherActivity::class.java)
-                .setAction(ACTION_CAPTURE)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            // Signed: the home screen takes this action from Nebula alone.
+            com.supernova.launcher.ui.OwnIntents.sign(
+                context,
+                Intent(context, LauncherActivity::class.java)
+                    .setAction(ACTION_CAPTURE)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            ),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val notification = Notification.Builder(context, CHANNEL_ID)

@@ -60,7 +60,7 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
     }
 
     private fun row(action: QuickAction, icon: Int, label: String, intent: Intent) =
-        SearchResult.Action(ID, label, icon, intent, quick = true, onEnter = action.onEnter)
+        SearchResult.Action(ID, label, icon, intent, quick = true, onEnter = action.onEnter, overApps = action.overApps)
 
     private fun time(alarm: QuickAction.Alarm): String {
         val at = Calendar.getInstance().apply {

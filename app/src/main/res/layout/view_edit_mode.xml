@@ -71,6 +71,9 @@
             android:textSize="@dimen/text_caption"
             android:visibility="gone" />
 
+        <!-- Nebula: each chip asks for 104dp and, by its weight, gives up an
+             equal share where three don't fit (a 320dp screen, a large font);
+             a label then wraps instead of being cut. -->
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -80,6 +83,7 @@
         <LinearLayout
             android:id="@+id/editChipWallpapers"
             android:layout_width="104dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -107,6 +111,7 @@
         <LinearLayout
             android:id="@+id/editChipLock"
             android:layout_width="104dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"
@@ -134,6 +139,7 @@
         <LinearLayout
             android:id="@+id/editChipSettings"
             android:layout_width="104dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:gravity="center_horizontal"

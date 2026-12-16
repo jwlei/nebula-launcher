@@ -38,7 +38,7 @@ internal object FolderStyleLenses {
     )
 
     // Its border width (0 none); one of its own starts from the page's
-    // colour, sides and kind.
+    // sides and kind. Its colour is a part of its own (borderColor).
     fun border(prefs: () -> LauncherPrefs) = FolderStyleRows.Own<Int>(
         { look -> look.style?.borderWidth },
         { look, v ->
@@ -49,11 +49,17 @@ internal object FolderStyleLenses {
                 StyleConfig.decode(prefs().styleConfig).effective(SurfaceId.FOLDER)
             }
             val own = style.copy(
-                borderWidth = v, borderColor = from.borderColor.takeIf { v != null },
+                borderWidth = v,
                 borderSides = from.borderSides.takeIf { v != null }, borderType = from.borderType.takeIf { v != null }
             )
             look.copy(style = FolderOwnStyle.orNull(own))
         }
+    )
+
+    // Its border's colour ("#AARRGGBB"), the same by day and by night.
+    val borderColor = FolderStyleRows.Own<String>(
+        { look -> look.style?.borderColor },
+        { look, v -> look.copy(style = FolderOwnStyle.orNull((look.style ?: SurfaceStyle()).copy(borderColor = v))) }
     )
 
     // The colours picked on the sheet, kept with its own shape and border.

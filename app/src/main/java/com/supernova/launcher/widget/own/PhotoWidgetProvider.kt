@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.io.File
+import java.time.ZoneId
 
 // Nebula: the Photo frame widget: one picture, or a few that take turns
 // (PhotoTurns). The pictures are picked in the system's photo picker, which
@@ -18,19 +19,29 @@ import java.io.File
 class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
 
     override fun received(context: Context, intent: Intent) {
-        if (intent.action != ACTION_NEXT) return
         val widgetId = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
         if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
-        val settings = OwnSettings.photo.of(context, widgetId)
-        OwnSettings.photo.save(context, widgetId, settings.copy(skipped = (settings.skipped + 1) % SKIP_WRAP))
+        when (intent.action) {
+            ACTION_NEXT -> {
+                val settings = OwnSettings.photo.of(context, widgetId)
+                OwnSettings.photo.save(context, widgetId, settings.copy(skipped = (settings.skipped + 1) % SKIP_WRAP))
+            }
+            // Nebula: its turn came (wake): drawn with the next picture.
+            ACTION_TURN -> Unit
+            else -> return
+        }
         draw(context, AppWidgetManager.getInstance(context), widgetId)
     }
 
-    override fun deleted(context: Context, widgetIds: IntArray) = PhotoStore.remove(context, widgetIds)
+    override fun deleted(context: Context, widgetIds: IntArray) {
+        PhotoStore.remove(context, widgetIds)
+        OwnViews.unwake(context, PhotoWidgetProvider::class.java, ACTION_TURN, widgetIds)
+    }
 
     companion object {
 
         private const val ACTION_NEXT = "com.jwlei.nebula.widget.PHOTO_NEXT"
+        private const val ACTION_TURN = "com.jwlei.nebula.widget.PHOTO_TURN"
         private const val ACTION_NOTHING = "com.jwlei.nebula.widget.PHOTO_NOTHING"
         // Any multiple of every count a frame can have keeps the turn in
         // step; this only keeps the number small.
@@ -48,7 +59,14 @@ class PhotoWidgetProvider : OwnWidgetProvider(OwnWidget.PHOTO) {
             val side = minOf(size.widthDp, size.heightDp)
             val width = ((if (circle) side else size.widthDp) * density * scale).toInt().coerceAtLeast(1)
             val height = ((if (circle) side else size.heightDp) * density * scale).toInt().coerceAtLeast(1)
-            val turn = PhotoTurns.index(System.currentTimeMillis(), settings.every, settings.skipped, files.size)
+            val now = System.currentTimeMillis()
+            val zone = ZoneId.systemDefault()
+            val turn = PhotoTurns.index(now, settings.every, settings.skipped, files.size, zone)
+            // Nebula: woken on the turn itself; the half-hourly update alone
+            // could come half an hour late.
+            PhotoTurns.nextAt(now, settings.every, files.size, zone)?.let {
+                OwnViews.wake(context, PhotoWidgetProvider::class.java, ACTION_TURN, widgetId, it)
+            }
             val file = files.getOrNull(turn)
             val picture = file?.let { WidgetBitmaps.read(it, width, height) }
 

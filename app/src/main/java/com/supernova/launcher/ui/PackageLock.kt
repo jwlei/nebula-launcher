@@ -29,7 +29,10 @@ object PackageLock {
         open: () -> Unit
     ): Boolean {
         if (!hides(viewModel.state.value.prefs, userSerial, packageName)) return false
-        AppLock.authenticate(activity, open)
+        AppLock.authenticate(activity) {
+            open()
+            AppLock.closed()
+        }
         return true
     }
 }

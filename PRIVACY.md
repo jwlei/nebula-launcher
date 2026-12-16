@@ -19,10 +19,10 @@ most are off until you turn the feature on.
 
 | Access | Used for | When it is asked for |
 | --- | --- | --- |
-| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, and the Activities picker | Granted at install; a launcher needs it to work |
+| Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, the Activities picker, and which app opens a web address you type in search | Granted at install; a launcher needs it to work |
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
 | Calendar (`READ_CALENDAR`) | The feed's upcoming events card, and the Calendar and At a glance widgets | Only when you add that card, tap the Calendar widget to show your events, or switch on events for At a glance |
-| Notification access | Notification badges, notifications in an app's long-press menu, the feed's media card, and what is playing in the Media player and At a glance widgets | Only when you turn on one of these |
+| Notification access | Notification badges, notifications in an app's long-press menu, the feed's media card, and what is playing in the Media player and At a glance widgets; the Media player remembers which app played last, to resume it | Only when you turn on one of these |
 | Usage access (`PACKAGE_USAGE_STATS`) | The Screen time widget's count of today's time in each app. It is counted again each time the widget is drawn and never saved | Only if you add that widget and switch the access on in Android's settings |
 | Photos you pick | The Photo frame widget. Android's photo picker hands Nebula only the pictures you pick; Nebula has no access to your gallery | Only when you choose photos for that widget |
 | Accessibility service | Locking the screen, opening Recent apps and Quick settings, taking a screenshot and opening the power menu from a gesture, and taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
@@ -54,7 +54,7 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 
 Your layout, settings, icons, folders, drawer groups, Blur panel widget
 settings, your other widgets' settings, the shrunk copies of the photos you
-picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the wallpaper picture for
+picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the app that last played media, which gesture tips you have seen, the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
 deletes them.

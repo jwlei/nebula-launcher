@@ -116,4 +116,18 @@ class ThemeFilesTest {
         assertEquals(mine.dockBgStyle, after.dockBgStyle)
         assertEquals(mine.badgeColor, after.badgeColor)
     }
+
+    @Test
+    fun aBackupsThemesGetAFilesChecksAndAreCapped() {
+        val long = "x".repeat(ThemeFiles.FILE_MAX_CHARS)
+        val themes = listOf(
+            ThemeFile(nebulaTheme = 1, name = "  ${"n".repeat(ThemeFiles.NAME_MAX + 5)}  "),
+            ThemeFile(nebulaTheme = 1, name = "Huge", prefs = mapOf("labelColor" to JsonPrimitive(long))),
+            ThemeFile(nebulaTheme = ThemeFiles.FORMAT + 1, name = "Newer")
+        ) + List(ThemeFiles.RESTORE_MAX + 5) { ThemeFile(nebulaTheme = 1, name = "T$it") }
+        val kept = ThemeFiles.restorable(themes)
+        assertEquals(ThemeFiles.RESTORE_MAX, kept.size)
+        assertEquals("n".repeat(ThemeFiles.NAME_MAX), kept.first().name)
+        assertTrue(kept.none { it.name == "Huge" || it.name == "Newer" })
+    }
 }

@@ -117,9 +117,15 @@ class LockedAppsCard(
         ).apply { decorateIcon = host::decorate }
     }
 
-    // Held: take it out of the locked apps, back into the drawer.
+    // Held: take it out of the locked apps, back into the drawer; or lock
+    // them all again now rather than when the unlock runs out.
     private fun hold(view: View, key: String) {
         host.showMenu(view) { menu ->
+            // Nebula: Lock now, the card closing with the unlock.
+            menu.addRow(activity.getString(R.string.locked_apps_lock_now), R.drawable.ic_menu_lock) {
+                AppLock.relock()
+                card?.dismiss()
+            }
             menu.addRow(activity.getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
                 AppLock.setLocked(viewModel, setOf(key), locked = false)
             }

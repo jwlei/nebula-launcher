@@ -863,7 +863,9 @@ data class BackupPayload(
     // (widget/KeptLooks).
     val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap(),
     // Nebula: the user's saved themes (ui/theme/SavedThemes), which are a
-    // file of their own and no setting.
+    // file of their own and no setting. Read one by one, so a theme this
+    // build can't read is left out and the rest of the backup still restores.
+    @Serializable(with = com.supernova.launcher.ui.theme.ReadableThemes::class)
     val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList()
 )
 

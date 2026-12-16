@@ -145,8 +145,9 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     }
 
     companion object {
-        const val OPEN_MS = 340L
-        const val CLOSE_MS = 220L
+        // Nebula: on the shared motion scale.
+        const val OPEN_MS = Motion.LONG_MS
+        const val CLOSE_MS = Motion.MEDIUM_MS
 
         private const val FALLBACK_ICON_DP = 48
 
@@ -160,8 +161,9 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // settles. Halfway by about a fifth of its time, so the growth shows.
         private val SPRING = TimeInterpolator { t -> FolderSpring.at(t) }
 
-        // Away at once, without being over in the first few frames.
-        private val CLOSE = android.view.animation.DecelerateInterpolator()
+        // Away at once, without being over in the first few frames. Nebula:
+        // the launcher's own out curve, as everything else that goes.
+        private val CLOSE: TimeInterpolator = Motion.OUT
     }
 }
 

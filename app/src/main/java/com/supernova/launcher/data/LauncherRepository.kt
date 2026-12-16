@@ -5,6 +5,7 @@ import android.content.res.Resources
 import android.util.AtomicFile
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.supernova.launcher.data.imports.ScreenImport
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
@@ -369,9 +370,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Nebula: the dock's ranks for a new number of rows (DockRows).
-    suspend fun regridDock(count: Int, from: Int, to: Int, pages: Int) {
-        mutate { current -> DockRows.regrid(current, count, from, to, pages) }
+    // Nebula: the dock's ranks for a new number of rows (DockRows), on every
+    // screen, each with its own columns (countOf a screen's key).
+    suspend fun regridDock(countOf: (String) -> Int, from: Int, to: Int, pages: Int) {
+        mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
     suspend fun moveItemToDock(itemId: String, rank: Int) {
@@ -1192,19 +1194,22 @@ class LauncherRepository(private val context: Context) {
             if (!preview) applyRestore(named, prefs, snapshotFirst = true)
             return brought
         }
-        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone, pick)
+        // Nebula: sized for the screen it lands on (ScreenImport).
+        val onScreen = ScreenImport.base(currentPrefs, current.screen)
+        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, onScreen, phone, pick)
         if (converted.items.isEmpty()) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
+        val sized = ScreenImport.sized(converted.prefs, currentPrefs, current.screen)
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = LauncherModes.switched(
-                named, LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
+                named, LauncherMode.GRID, PieceRoom(onScreen.gridCols, onScreen.gridRows)
             ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),
-            prefs = HomeScreens.withMode(converted.prefs, LauncherMode.GRID)
+            prefs = HomeScreens.withMode(sized, LauncherMode.GRID)
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
         return brought.copy(
@@ -1251,9 +1256,11 @@ class LauncherRepository(private val context: Context) {
             com.supernova.launcher.widget.KeptLooks.restored(
                 context, LauncherModes.itemsOf(validated), payload.widgetLooks
             )
-            // Nebula: its saved themes, beside the ones here.
+            // Nebula: its saved themes, beside the ones here, checked as a
+            // theme file is (ThemeFiles.restorable).
             val themes = com.supernova.launcher.ui.theme.SavedThemes(context)
-            runLogged("restore saved themes") { payload.themes.forEach(themes::add) }
+            val restorable = com.supernova.launcher.ui.theme.ThemeFiles.restorable(payload.themes)
+            runLogged("restore saved themes") { restorable.forEach(themes::add) }
         }
 
         return ImportResult(

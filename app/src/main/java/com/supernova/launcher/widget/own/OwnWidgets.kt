@@ -1,6 +1,7 @@
 package com.supernova.launcher.widget.own
 
 import android.app.Activity
+import android.app.AlarmManager
 import android.app.Application
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -18,6 +19,7 @@ import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.WidgetTheme
+import java.time.LocalDate
 import java.util.concurrent.Executors
 
 // Nebula: the widgets Nebula brings beside the Clock and Calendar: Media
@@ -95,10 +97,15 @@ object OwnWidgets {
         }
         app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
             private var drawnAt = 0L
+            // Nebula: a new day is drawn at once, however soon after the last.
+            private var drawnOn: LocalDate? = null
             override fun onActivityResumed(activity: Activity) {
                 val now = SystemClock.elapsedRealtime()
-                if (activity !is LauncherActivity || now - drawnAt < HOME_REDRAW_MS) return
+                val today = LocalDate.now()
+                val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
+                if (activity !is LauncherActivity || recent) return
                 drawnAt = now
+                drawnOn = today
                 OwnWidget.SCREEN_TIME.redraw(app)
                 MediaWatch.ensure(app)
             }
@@ -180,8 +187,10 @@ internal object OwnViews {
     }
 
     // On the widgets' panel, or straight on the wallpaper: the background,
-    // and the text colours that read on it.
-    fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
+    // and the text colours that read on it. Nebula: the system's palette in
+    // another launcher, as SystemLook decides.
+    fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean, widgetId: Int): WidgetTheme.Text {
+        SystemLook.ground(context, views, rootId, panel, widgetId)?.let { return it }
         views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel else 0)
         if (panel) WidgetTheme.applyPanel(context, views, rootId)
         return if (panel) WidgetTheme.onPanel(context) else WidgetTheme.onWallpaper(context)
@@ -204,5 +213,22 @@ internal object OwnViews {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+    // Nebula: the action broadcast to the widget's provider at atMs. Each
+    // widget its own, so two widgets' wake-ups never replace each other.
+    // Inexact, which needs no permission, but in a window: a plain set()
+    // may come long after the moment.
+    fun wake(context: Context, provider: Class<*>, action: String, widgetId: Int, atMs: Long) {
+        val tap = broadcast(context, provider, action, widgetId)
+        context.getSystemService(AlarmManager::class.java)?.setWindow(AlarmManager.RTC, atMs, WAKE_WINDOW_MS, tap)
+    }
+
+    // The wake-ups of widgets gone.
+    fun unwake(context: Context, provider: Class<*>, action: String, widgetIds: IntArray) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        widgetIds.forEach { alarms.cancel(broadcast(context, provider, action, it)) }
+    }
+
     private const val DEFAULT_DP = 110
+    // A minute; newer Androids may widen it to a few.
+    private const val WAKE_WINDOW_MS = 60_000L
 }

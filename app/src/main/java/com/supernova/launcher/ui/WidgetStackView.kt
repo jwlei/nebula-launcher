@@ -51,7 +51,9 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private val fling = ViewConfiguration.get(context).scaledMinimumFlingVelocity * FLING_TIMES
     private val dots = StackDots(this)
     private var settling: ValueAnimator? = null
-    private val velocity = VelocityTracker.obtain()
+    // Nebula: only while a finger is down; a tracker is pooled, so it goes
+    // back with the gesture's end (dropVelocity).
+    private var velocity: VelocityTracker? = null
     private var downX = 0f
     private var downY = 0f
     private var offset = 0f
@@ -129,12 +131,23 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> onDown(ev)
             MotionEvent.ACTION_MOVE -> {
-                velocity.addMovement(ev)
+                track(ev)
                 if (!decided) decide(ev)
             }
             MotionEvent.ACTION_POINTER_DOWN -> decided = true
+            // The widget under the finger kept the gesture to its end.
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dropVelocity()
         }
         return swiping
+    }
+
+    private fun track(ev: MotionEvent) {
+        (velocity ?: VelocityTracker.obtain().also { velocity = it }).addMovement(ev)
+    }
+
+    private fun dropVelocity() {
+        velocity?.recycle()
+        velocity = null
     }
 
     private fun onDown(ev: MotionEvent) {
@@ -144,8 +157,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         downY = ev.y
         decided = false
         swiping = false
-        velocity.clear()
-        velocity.addMovement(ev)
+        dropVelocity()
+        track(ev)
         // The pager would take a sideways move at its own slop, before this
         // view is asked.
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -166,7 +179,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(ev: MotionEvent): Boolean {
-        velocity.addMovement(ev)
+        track(ev)
         if (swiping) {
             val span = span().toFloat()
             when (ev.actionMasked) {
@@ -175,14 +188,15 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
                     place(travel.coerceIn(-span, span))
                 }
                 MotionEvent.ACTION_UP -> {
-                    velocity.computeCurrentVelocity(MS_PER_S)
-                    val speed = if (vertical) velocity.yVelocity else velocity.xVelocity
+                    val tracker = velocity?.apply { computeCurrentVelocity(MS_PER_S) }
+                    val speed = (if (vertical) tracker?.yVelocity else tracker?.xVelocity) ?: 0f
                     finish(turn = offset != 0f && StackSwipe.turns(offset, speed, span.toInt(), fling))
                 }
                 MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_CANCEL -> finish(turn = false)
             }
         }
         if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            dropVelocity()
             scheduleAutoTurn()
         }
         return true
@@ -194,7 +208,10 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 
     private fun scheduleAutoTurn() {
         removeCallbacks(autoTurn)
-        if (style.autoTurnSeconds > 0 && pages.size > 1 && isAttachedToWindow) {
+        // Nebula: not while the home screen is out of sight, where a turn
+        // would only spend the battery.
+        val visible = isAttachedToWindow && windowVisibility == View.VISIBLE
+        if (style.autoTurnSeconds > 0 && pages.size > 1 && visible) {
             postDelayed(autoTurn, style.autoTurnSeconds * MS_PER_S.toLong())
         }
     }
@@ -254,7 +271,15 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     override fun onDetachedFromWindow() {
         removeCallbacks(autoTurn)
         settling?.end()
+        dropVelocity()
         super.onDetachedFromWindow()
+    }
+
+    // Nebula: auto-turn rests while the home screen is hidden (an app in
+    // front, the screen off) and takes up again when it shows.
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        scheduleAutoTurn()
     }
 
     override fun onDraw(canvas: Canvas) {

@@ -1669,7 +1669,12 @@ class LiveDragController(
         }
         dropZoneActions[binding.dropAppInfo] = { payload ->
             dragPayloadApp(payload)?.let { app ->
-                viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+                // Nebula: a locked app's info opens only after the unlock, as its icon does.
+                val open = { viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial) }
+                val activity = binding.root.context as? android.app.Activity
+                val guarded = activity != null &&
+                    PackageLock.guard(activity, viewModel, app.userSerial, app.packageName, open)
+                if (!guarded) open()
             }
         }
         dropZoneActions[binding.dropUninstall] = { payload ->

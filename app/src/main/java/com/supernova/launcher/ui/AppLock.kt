@@ -67,7 +67,12 @@ object AppLock {
     // took over, asking for the unlock and opening it after.
     fun guard(activity: Activity, viewModel: LauncherViewModel, key: String, open: () -> Unit): Boolean {
         if (!isLocked(viewModel.state.value.prefs, key) || unlocked()) return false
-        authenticate(activity, open)
+        // With Ask every time, locked again once it has opened: the unlock
+        // was for this launch, not the next one from the home screen.
+        authenticate(activity) {
+            open()
+            closed()
+        }
         return true
     }
 
@@ -158,6 +163,14 @@ class ConfirmCredentialActivity : Activity() {
 
         fun confirm(activity: Activity, passed: () -> Unit) {
             waiting = passed
+            // Nebula: passed holds the activity that asked. Destroyed before
+            // an answer came (the screen left open behind Home), it is let
+            // go of, and a later pass opens nothing on a dead screen.
+            (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(
+                androidx.lifecycle.LifecycleEventObserver { _, event ->
+                    if (event == androidx.lifecycle.Lifecycle.Event.ON_DESTROY && waiting === passed) waiting = null
+                }
+            )
             activity.startActivity(Intent(activity, ConfirmCredentialActivity::class.java))
         }
     }

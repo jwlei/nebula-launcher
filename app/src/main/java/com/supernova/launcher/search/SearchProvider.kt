@@ -65,7 +65,9 @@ sealed class SearchResult {
         val detail: String? = null,
         // Above everything found, rather than among it.
         val quick: Boolean = false,
-        val onEnter: Boolean = true
+        val onEnter: Boolean = true,
+        // Nebula: Enter does it even over an app found (QuickAction.overApps).
+        val overApps: Boolean = true
     ) : SearchResult()
 
     // A custom card matched by name; rendered as the full card.
@@ -77,10 +79,12 @@ sealed class SearchResult {
     companion object {
         // What Enter opens: the first row the results list shows that one tap
         // opens, in the list's own order. A calculation only copies, and a
-        // card's actions are its own.
+        // card's actions are its own. A site the query looks like waits for
+        // any app it finds.
         fun firstOpenable(results: List<SearchResult>): SearchResult? =
-            results.firstOrNull { it is Action && it.quick && it.onEnter }
+            results.firstOrNull { it is Action && it.quick && it.onEnter && it.overApps }
                 ?: results.firstOrNull { it is App }
+                ?: results.firstOrNull { it is Action && it.quick && it.onEnter }
                 ?: results.firstOrNull { it is Folder }
                 ?: results.firstOrNull { it is Action && !it.quick }
                 ?: results.firstOrNull { it is Shortcut }

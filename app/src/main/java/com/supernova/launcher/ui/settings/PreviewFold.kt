@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.dp
 
 // Nebula: the preview over a page's rows. It opens with the page, and its
@@ -90,6 +91,8 @@ class PreviewFold(
         }
         running = ValueAnimator.ofInt(pane.height, height).apply {
             duration = DURATION_MS
+            // Nebula: it is on screen and only changes size.
+            interpolator = Motion.MOVE
             addUpdateListener { setHeight(it.animatedValue as Int) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
@@ -117,7 +120,7 @@ class PreviewFold(
 
     companion object {
         private const val FOLDED_DP = 56
-        private const val DURATION_MS = 220L
+        private const val DURATION_MS = Motion.MEDIUM_MS
         private const val UP = 180f
         private const val KEY_AUTO_COLLAPSE = "preview_auto_collapse"
 

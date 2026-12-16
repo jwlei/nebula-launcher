@@ -47,7 +47,7 @@ class EditLockedPanel(
     // Locked, the panel shows and the widgets' header, search and list go.
     fun show(locked: Boolean) {
         binding.editLockedPanel.isVisible = locked
-        binding.editWidgetHeader.isVisible = !locked
+        binding.editWidgetTitle.isVisible = !locked
         binding.editWidgetSearch.isVisible = !locked
         binding.editWidgetRecycler.isVisible = !locked
         if (!locked) return

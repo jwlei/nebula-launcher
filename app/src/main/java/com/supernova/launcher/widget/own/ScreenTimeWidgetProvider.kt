@@ -6,17 +6,25 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.RemoteViews
 import com.supernova.launcher.R
+import java.time.ZoneId
 
 // Nebula: the Screen time widget: today's time in apps and the apps it went
 // to (ScreenTime), which needs usage access; without it the widget asks. A
 // tap counts again.
 class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
 
-    override val redrawOn = setOf(ACTION_AGAIN, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+    override val redrawOn =
+        setOf(ACTION_AGAIN, ACTION_MIDNIGHT, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED)
+
+    override fun deleted(context: Context, widgetIds: IntArray) =
+        OwnViews.unwake(context, ScreenTimeWidgetProvider::class.java, ACTION_MIDNIGHT, widgetIds)
 
     companion object {
 
         private const val ACTION_AGAIN = "com.jwlei.nebula.widget.SCREEN_TIME_AGAIN"
+        // Nebula: today's count starts over at midnight, whether or not
+        // anyone comes back to the home screen then.
+        private const val ACTION_MIDNIGHT = "com.jwlei.nebula.widget.SCREEN_TIME_MIDNIGHT"
         // The heading and the total, and each app's row under them.
         private const val HEAD_DP = 84
         private const val ROW_DP = 21
@@ -38,7 +46,7 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             val settings = OwnSettings.screenTime.of(context, widgetId)
             val size = OwnViews.size(manager, widgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_screen_time)
-            val text = OwnViews.ground(context, views, R.id.widgetScreenTimeRoot, settings.panel)
+            val text = OwnViews.ground(context, views, R.id.widgetScreenTimeRoot, settings.panel, widgetId)
             views.setTextColor(R.id.widgetScreenTimeLabel, text.secondary)
             views.setTextColor(R.id.widgetScreenTimeTotal, text.main)
             views.setTextColor(R.id.widgetScreenTimeAsk, text.main)
@@ -67,6 +75,8 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             }
             views.setOnClickPendingIntent(R.id.widgetScreenTimeRoot, tap)
             manager.updateAppWidget(widgetId, views)
+            val midnight = WidgetTimes.nextMidnight(System.currentTimeMillis(), ZoneId.systemDefault())
+            OwnViews.wake(context, ScreenTimeWidgetProvider::class.java, ACTION_MIDNIGHT, widgetId, midnight)
         }
 
         private fun label(context: Context, packageName: String): CharSequence = runCatching {

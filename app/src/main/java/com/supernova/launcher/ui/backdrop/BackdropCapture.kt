@@ -139,6 +139,14 @@ class BackdropCapture(
     @RequiresApi(Build.VERSION_CODES.R)
     private fun shoot(service: AccessibilityService, edges: BarFill.Bars) {
         if (!busy) return
+        // The focus is asked again: a window that came over in the frames
+        // since start() (the shade, a dialog) would be in the kept picture.
+        // Shown again, and taken later once the screen is clear.
+        if (!activity.hasWindowFocus() && over.isEmpty()) {
+            show()
+            if (!forced || tries++ < RETRIES) soon()
+            return
+        }
         val display = activity.display?.displayId ?: Display.DEFAULT_DISPLAY
         service.takeScreenshot(
             display, activity.mainExecutor,

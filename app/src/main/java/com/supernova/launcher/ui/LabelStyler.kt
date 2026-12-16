@@ -87,11 +87,9 @@ object LabelStyler {
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
         view.typeface = typeface(prefs, context)
         applyLines(view, prefs, context, inGrid)
-        if (override.shadow ?: prefs.labelShadow) {
-            view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())
-        } else {
-            view.setShadowLayer(0f, 0f, 0f, 0)
-        }
+        // Nebula: dp-sized, and automatic for light labels on a light
+        // wallpaper while the pref is off (LabelShadow).
+        LabelShadow.apply(view, override.shadow, prefs.labelShadow, onWallpaper && look == null)
     }
 
     private fun applyLines(view: TextView, prefs: LauncherPrefs, context: LabelContext, inGrid: Boolean) {

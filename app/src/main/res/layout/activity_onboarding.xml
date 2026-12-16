@@ -12,20 +12,26 @@
     android:background="@color/onboardingBackground"
     tools:ignore="Overdraw">
 
-    <LinearLayout
+    <!-- Nebula: the step's panel scrolls in what the bar and Next leave,
+         so Next stays on screen where the height is short (landscape,
+         split screen, a large font); the preview takes whatever is left. -->
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/onboardingFlow"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="match_parent">
 
         <!-- The progress is centered in what Back and Skip leave, so it is
              clear of a longer word for Skip in another language. -->
         <LinearLayout
-            android:layout_width="match_parent"
+            android:id="@+id/onboardingTopBar"
+            android:layout_width="0dp"
             android:layout_height="56dp"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:paddingHorizontal="8dp">
+            android:paddingHorizontal="8dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
 
             <ImageButton
                 android:id="@+id/onboardingBack"
@@ -53,18 +59,32 @@
 
         <com.supernova.launcher.ui.settings.preview.PreviewPane
             android:id="@+id/onboardingPreviewPane"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="0dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginTop="4dp"
-            android:layout_weight="1"
-            android:importantForAccessibility="noHideDescendants">
+            android:importantForAccessibility="noHideDescendants"
+            app:layout_constraintBottom_toTopOf="@id/onboardingPanelScroll"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/onboardingTopBar">
 
             <com.supernova.launcher.onboarding.HomePreviewView
                 android:id="@+id/onboardingPreview"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content" />
         </com.supernova.launcher.ui.settings.preview.PreviewPane>
+
+        <ScrollView
+            android:id="@+id/onboardingPanelScroll"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            app:layout_constrainedHeight="true"
+            app:layout_constraintBottom_toTopOf="@id/onboardingNext"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/onboardingTopBar"
+            app:layout_constraintVertical_bias="1">
 
         <LinearLayout
             android:id="@+id/onboardingPanel"
@@ -97,14 +117,19 @@
                 android:layout_height="196dp"
                 android:layout_marginTop="12dp" />
         </LinearLayout>
+        </ScrollView>
 
         <TextView
             android:id="@+id/onboardingNext"
             style="@style/OnboardingPrimaryButton"
+            android:layout_width="0dp"
             android:layout_marginHorizontal="16dp"
             android:layout_marginBottom="12dp"
-            android:text="@string/next" />
-    </LinearLayout>
+            android:text="@string/next"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <include
         android:id="@+id/onboardingWelcome"

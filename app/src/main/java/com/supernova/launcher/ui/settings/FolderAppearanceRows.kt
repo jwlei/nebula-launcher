@@ -2,21 +2,27 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderOwnStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.inMode
 import kotlin.math.roundToInt
 
-// Nebula (F2): one folder's colours, corner radius and border, each its
-// own or the Folders page's. Kept in its own style (FolderLook.style,
+// Nebula (F2): one folder's colours, corner radius, border and border
+// colour, each its own or the Folders page's. Kept in its own style (FolderLook.style,
 // drawn by FolderOwnStyle).
 internal class FolderAppearanceRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val target: FolderTarget,
-    private val rows: FolderStyleRows
+    private val rows: FolderStyleRows,
+    private val actions: SettingsCatalogue.Actions
 ) {
     private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
 
@@ -37,8 +43,63 @@ internal class FolderAppearanceRows(
         rows.choice(
             R.string.surface_border, listOf(0) + BorderSettings.WIDTHS, ::borderName,
             FolderStyleLenses.border { viewModel.state.value.prefs }
-        ) { borderName(pageStyle(it).borderWidth ?: 0) }
+        ) { borderName(pageStyle(it).borderWidth ?: 0) },
+        borderColorRow()
     )
+
+    // The colour of its border, its own or the Folders page's, with Copy
+    // from; shown while this folder has a line round it.
+    private fun borderColorRow(): SettingItem = rows.owned(
+        SettingItem.Row(
+            R.string.surface_border_color,
+            subtitle = { prefs ->
+                val own = FolderStyleLenses.borderColor.get(rows.look())
+                if (own != null) {
+                    SettingsCatalogue.colorLabel(context, own, drawnOutline(prefs).color)
+                } else {
+                    // As the Folders page's own Border color row reads it.
+                    val page = BorderSettings.styleOf(prefs, SurfaceId.FOLDER, null)
+                        .inMode(ThemedColors.isNight(context)).borderColor.orEmpty()
+                    context.getString(
+                        R.string.folder_style_follow_value,
+                        SettingsCatalogue.colorLabel(context, page, drawnOutline(prefs).color)
+                    )
+                }
+            },
+            onClick = ::editBorderColor,
+            look = SettingItem.RowLook(swatch = { drawnOutline(it).color })
+        ).hiddenWhen { prefs ->
+            val outline = drawnOutline(prefs)
+            SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
+                .takeIf { outline.widthDp == 0 || outline.fades }
+        },
+        FolderStyleLenses.borderColor
+    )
+
+    // The colour sheet on this folder's border; Default follows the page.
+    // One Undo for the whole sheet: it writes on every move.
+    private fun editBorderColor() {
+        val pageColor = drawnOutline(prefs(), FolderStyleLenses.borderColor.put(rows.look(), null)).color
+        val pick = ColorPick(
+            R.string.surface_border_color, FolderStyleLenses.borderColor.get(rows.look()).orEmpty(), pageColor
+        )
+        val offers = BorderCopy.offers(context, prefs())
+        if (offers.isNotEmpty()) {
+            pick.copyFrom = ColorPick.CopyFrom { put -> actions.pickChoice(BorderCopy.choice(context, offers, put)) }
+        }
+        var undoOffered = false
+        actions.pickColor(pick) { hex ->
+            val next = FolderStyleLenses.borderColor.put(rows.look(), hex.ifEmpty { null })
+            if (next != rows.look()) {
+                if (undoOffered) target.write(viewModel, next) else rows.write(next)
+                undoOffered = true
+            }
+        }
+    }
+
+    // The line this folder is drawn with, or would be with look.
+    private fun drawnOutline(prefs: LauncherPrefs, look: FolderLook = rows.look()): SurfaceBorder.Outline =
+        Styles.resolve(context, FolderOwnStyle.prefs(prefs, look)).of(SurfaceId.FOLDER).outline
 
     // The colour sheet, on this folder as it draws; only the colours it
     // picks are the folder's, not its shape or border.

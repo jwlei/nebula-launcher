@@ -53,6 +53,34 @@ class SavedThemesTest {
         assertEquals(4, themes.all().size)
     }
 
+    // A theme a newer build saved (a surface this one doesn't know) is left
+    // out of the list but kept in the file, through every change.
+    @Test
+    fun aThemeThisBuildCantReadIsKeptNotLost() {
+        val newer = """{"nebulaTheme":1,"name":"Future","style":{"surfaces":{"HOLOGRAM":{}}}}"""
+        val ours = ThemeFiles.encode(theme("Dusk"))
+        file.writeText("[$ours,$newer]")
+
+        assertEquals(listOf("Dusk"), themes.all().map { it.name })
+        themes.save(theme("Dawn"))
+        themes.delete("Dusk")
+        assertEquals(listOf("Dawn"), themes.all().map { it.name })
+        assertTrue("HOLOGRAM" in file.readText())
+    }
+
+    // A file cut short is copied aside before the next save writes over it.
+    @Test
+    fun aBrokenFileIsKeptAsideBeforeItIsWrittenOver() {
+        file.writeText("""[{"nebulaTheme":1,"name":"Du""")
+        assertEquals(emptyList(), themes.all())
+        themes.save(theme("Dawn"))
+
+        val aside = file.parentFile.listFiles { f -> f.name.startsWith("themes.unreadable-") }.orEmpty()
+        aside.forEach(File::deleteOnExit)
+        assertTrue(aside.any { it.readText().endsWith("\"Du") })
+        assertEquals(listOf("Dawn"), themes.all().map { it.name })
+    }
+
     @Test
     fun aLongNameKeepsRoomForItsNumber() {
         val long = "n".repeat(ThemeFiles.NAME_MAX)

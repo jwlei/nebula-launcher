@@ -9,6 +9,8 @@
     <!-- Nebula: a Clock widget time's gradient end, and that its layout listener is on (ClockDecor). -->
     <item name="tag_clock_gradient" type="id" />
     <item name="tag_clock_gradient_listener" type="id" />
+    <!-- Nebula: a settings slider's write waiting for the bar to rest (SliderCommit). -->
+    <item name="tag_slider_commit" type="id" />
     <!-- View tag: a child's resting translation before the reorder preview
          shifted it, which a revert returns it to. Positions themselves come
          from layout (WorkspaceCanvas), so a freshly bound child rests at

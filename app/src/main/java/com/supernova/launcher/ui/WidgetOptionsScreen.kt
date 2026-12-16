@@ -73,11 +73,15 @@ class WidgetOptionsScreen(
     // As Save: what a row of a setting's own (a picker's Done) can ask for.
     fun saveAndClose() = save()
 
-    // committed: Save or Default was tapped; otherwise onCancel runs once
-    // the window is gone, by Back, the arrow or the system.
+    // committed: Save or Default was tapped. Otherwise onCancel runs once
+    // the window is gone by Back or the arrow, and onSave when anything
+    // else closed it (a Home press): what showed live is kept.
     fun show(onSave: () -> Unit, onDefault: () -> Unit, onCancel: () -> Unit) {
         val dialog = AppCompatDialog(activity, R.style.Theme_Supernova_WidgetOptions)
         var committed = false
+        // Nebula: Back and the arrow cancel the dialog; Home only dismisses it.
+        var cancelled = false
+        dialog.setOnCancelListener { cancelled = true }
         val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
         save = {
             committed = true
@@ -113,23 +117,16 @@ class WidgetOptionsScreen(
             WindowInsetsCompat.CONSUMED
         }
         dialog.setContentView(root)
-        dialog.window?.let { window ->
-            window.setLayout(MATCH, MATCH)
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
-            WindowInsetsControllerCompat(window, window.decorView).apply {
-                // The status bar is over the wallpaper, the navigation bar
-                // over the card.
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = !night
-            }
-        }
+        dialog.window?.let(::fullScreen)
         val home = activity.window?.decorView
         dialog.setOnDismissListener {
             showing = false
             home?.visibility = View.VISIBLE
-            if (!committed) onCancel()
+            when {
+                committed -> Unit
+                cancelled -> onCancel()
+                else -> onSave()
+            }
         }
         OpenDialogs.track(dialog)
         dialog.show()
@@ -138,6 +135,19 @@ class WidgetOptionsScreen(
         home?.visibility = View.INVISIBLE
         showing = true
         refresh.run()
+    }
+
+    private fun fullScreen(window: android.view.Window) {
+        window.setLayout(MATCH, MATCH)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            // The status bar is over the wallpaper, the navigation bar
+            // over the card.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !night
+        }
     }
 
     // Light on a shade at the top of the wallpaper, as the status bar is.

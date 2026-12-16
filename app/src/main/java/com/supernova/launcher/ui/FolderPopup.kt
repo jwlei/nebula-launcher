@@ -115,6 +115,9 @@ class FolderPopup(private val context: Context) {
         val binding = parts.takeCard()
         adapter.newTile = parts::takeTile
         binding.folderTitle.setText(title)
+        // Nebula: the card comes on screen in a window of its own, and TalkBack
+        // says this name as it does.
+        PaneTitles.name(binding.root, context.folderDescription(title))
         val cardH = context.dp(spacing.cardPadH)
         val cardV = context.dp(spacing.cardPadV)
         binding.folderCard.setPadding(cardH, cardV, cardH, cardV)

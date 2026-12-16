@@ -22,8 +22,8 @@ import com.supernova.launcher.ui.theme.ThemeFile
 import com.supernova.launcher.ui.theme.ThemeFiles
 
 // Nebula: My themes, the looks the user saved (SavedThemes), each drawn as
-// it would look, the one worn now ringed. A tap wears one; a hold shares,
-// exports, renames or deletes it. The first tile saves the look in use, the
+// it would look, the one worn now ringed. A tap wears one; a hold updates,
+// shares, exports, renames or deletes it. The first tile saves the look in use, the
 // last brings one in from a file.
 class ThemesSheet(
     private val activity: Activity,
@@ -55,8 +55,9 @@ class ThemesSheet(
             ) { host.wear(theme, kept) }
         }
         val save = SampleSheet.Sample(activity.getString(R.string.theme_save_tile), glyph(look, SAVE_GLYPH)) {
-            val free = SavedThemes.freeName(activity.getString(R.string.theme_default_name), themes.map { it.name })
-            askName(R.string.theme_name_title, free, taken = { false }) { name ->
+            val names = themes.map { it.name }
+            val free = SavedThemes.freeName(activity.getString(R.string.theme_default_name), names)
+            askName(R.string.theme_name_title, free, ThemeNameCheck.Rule(names, replacing = true)) { name ->
                 store.save(ThemeFiles.of(prefs(), name))
                 show()
             }
@@ -71,6 +72,7 @@ class ThemesSheet(
 
     private fun menu(look: PickerLook, theme: ThemeFile) {
         val rows = listOf<Pair<Int, () -> Unit>>(
+            R.string.theme_update to { update(theme) },
             R.string.theme_share to { host.share(theme) },
             R.string.theme_export to { host.export(theme) },
             R.string.theme_rename to { rename(theme) },
@@ -80,9 +82,17 @@ class ThemesSheet(
             .one(onCancel = ::show) { index -> rows[index].second() }
     }
 
+    // Nebula: the look in use kept under the theme's name, in place of the
+    // one it held, so a theme can be tuned without saving a copy.
+    private fun update(theme: ThemeFile) {
+        store.save(ThemeFiles.of(prefs(), theme.name))
+        show()
+    }
+
     private fun rename(theme: ThemeFile) {
         val others = store.all().map { it.name } - theme.name
-        askName(R.string.theme_rename, theme.name, taken = { it in others }, onCancel = ::show) { name ->
+        val rule = ThemeNameCheck.Rule(others, replacing = false)
+        askName(R.string.theme_rename, theme.name, rule, onCancel = ::show) { name ->
             if (name != theme.name) store.rename(theme.name, name)
             show()
         }
@@ -101,9 +111,10 @@ class ThemesSheet(
     }
 
     // A name that is not empty and, for a rename, not another theme's. Saving
-    // under a theme's own name replaces it, which the dialog says first.
+    // under a theme's own name replaces it, which the dialog says first
+    // (ThemeNameCheck): Save again goes ahead.
     private fun askName(
-        title: Int, start: String, taken: (String) -> Boolean, onCancel: () -> Unit = {}, onName: (String) -> Unit
+        title: Int, start: String, rule: ThemeNameCheck.Rule, onCancel: () -> Unit = {}, onName: (String) -> Unit
     ) {
         val input = EditText(activity).apply {
             hint = activity.getString(R.string.theme_name_hint)
@@ -118,15 +129,19 @@ class ThemesSheet(
             .setPositiveButton(R.string.save, null)
             .setNegativeButton(R.string.cancel) { _, _ -> onCancel() }
             .show()
+        var warned: String? = null
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).setOnClickListener {
             val name = ThemeFiles.clean(input.text?.toString().orEmpty())
-            val problem = when {
-                name.isEmpty() -> R.string.theme_name_empty
-                taken(name) -> R.string.theme_name_taken
-                else -> null
-            }
+            val problem = ThemeNameCheck.problem(name, rule, warned)
+            warned = name.takeIf { problem == ThemeNameCheck.Problem.REPLACES }
             if (problem != null) {
-                input.error = activity.getString(problem)
+                input.error = activity.getString(
+                    when (problem) {
+                        ThemeNameCheck.Problem.EMPTY -> R.string.theme_name_empty
+                        ThemeNameCheck.Problem.TAKEN -> R.string.theme_name_taken
+                        ThemeNameCheck.Problem.REPLACES -> R.string.theme_name_replaces
+                    }
+                )
             } else {
                 dialog.dismiss()
                 onName(name)

@@ -94,4 +94,23 @@
             android:src="@drawable/ic_widget_next"
             android:visibility="gone" />
     </LinearLayout>
+
+    <!-- Nebula: how far into the track, when the player says (MediaProgress).
+         Tinted from the theme by the drawing on Android 12+. -->
+    <ProgressBar
+        android:id="@+id/widgetMediaProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="@dimen/widget_padding"
+        android:layout_marginEnd="@dimen/widget_padding"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        android:maxHeight="3dp"
+        android:minHeight="3dp"
+        android:progressBackgroundTint="@color/widgetTextSecondary"
+        android:progressTint="@color/widgetText"
+        android:visibility="gone" />
 </FrameLayout>

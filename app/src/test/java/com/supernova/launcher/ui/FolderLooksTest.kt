@@ -6,12 +6,17 @@ import com.supernova.launcher.data.FolderGrow
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.settings.BorderCopy
 import com.supernova.launcher.ui.settings.FolderOpenRows
+import com.supernova.launcher.ui.settings.FolderStyleLenses
 import com.supernova.launcher.ui.settings.FolderTarget
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
+import com.supernova.launcher.ui.theme.editedIn
+import com.supernova.launcher.ui.theme.inMode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
@@ -103,6 +108,67 @@ class FolderLooksTest {
         val own = FolderLook(style = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566")))
         val drawn = FolderLooks.prefs(page, own)
         assertEquals("#FF445566", StyleConfig.decode(drawn.styleConfig).styleFor(SurfaceId.FOLDER).surface.fixed)
+    }
+
+    // The Folders page's border colour picked in dark mode is kept by night
+    // only (ModeColors); a folder's own colours, which have a night of their
+    // own, used to take it away, drawing the faint default in its place.
+    private val pageBorderByNight = StyleConfig().with(
+        SurfaceId.FOLDER,
+        SurfaceStyle(borderWidth = 1).editedIn(true, SurfaceStyle(borderWidth = 1, borderColor = "#26FFFFFF"))
+    ).withOwn(SurfaceId.FOLDER, true)
+
+    private fun drawnFolder(prefs: LauncherPrefs) =
+        MaterialOverrides.worn(StyleConfig.decode(prefs.styleConfig), SurfaceId.FOLDER)
+
+    @Test
+    fun ownColoursKeepThePagesBorderColourByDayAndByNight() {
+        val prefs = page.copy(styleConfig = pageBorderByNight.encode())
+        val ownColors = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566"))
+            .editedIn(true, SurfaceStyle(surface = ColorSpec(fixed = "#FF000000")))
+        val drawn = drawnFolder(FolderOwnStyle.prefs(prefs, FolderLook(style = ownColors)))
+        assertEquals("#26FFFFFF", drawn.inMode(true).borderColor)
+        assertNull(drawn.inMode(false).borderColor)
+        assertEquals("#FF000000", drawn.inMode(true).surface.fixed)
+    }
+
+    @Test
+    fun withMaterialYouThePagesBorderColourPickedOverItStays() {
+        val config = StyleConfig(material = true).with(SurfaceId.FOLDER, SurfaceStyle(borderWidth = 1))
+            .withOwn(SurfaceId.FOLDER, true)
+        val picked = MaterialOverrides.withEdited(
+            config, SurfaceId.FOLDER,
+            MaterialOverrides.edited(config, SurfaceId.FOLDER).copy(borderColor = "#80FF0000")
+        )
+        val prefs = page.copy(styleConfig = picked.encode())
+        val own = FolderLook(style = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566")))
+        assertEquals("#80FF0000", drawnFolder(FolderOwnStyle.prefs(prefs, own)).borderColor)
+    }
+
+    @Test
+    fun aBorderColourOfItsOwnIsDrawnInBothModesAndClearedFollowsAgain() {
+        val prefs = page.copy(styleConfig = pageBorderByNight.encode())
+        val look = FolderStyleLenses.borderColor.put(FolderLook(), "#FF00FF00")
+        val drawn = drawnFolder(FolderOwnStyle.prefs(prefs, look))
+        assertEquals("#FF00FF00", drawn.inMode(false).borderColor)
+        assertEquals("#FF00FF00", drawn.inMode(true).borderColor)
+        // Back to following: nothing of its own left.
+        assertNull(FolderStyleLenses.borderColor.put(look, null).style)
+    }
+
+    @Test
+    fun itsOwnBorderColourOutlivesClearingItsColoursAndWidth() {
+        val look = FolderLook(style = SurfaceStyle(surface = ColorSpec(fixed = "#FF445566"), borderWidth = 2))
+            .let { FolderStyleLenses.borderColor.put(it, "#FF00FF00") }
+        val cleared = FolderStyleLenses.border { page }.put(FolderStyleLenses.colors.put(look, null), null)
+        assertEquals(SurfaceStyle(borderColor = "#FF00FF00"), cleared.style)
+    }
+
+    @Test
+    fun copyFromOffersEachBorderColourOnceWithAllItsNames() {
+        val offers = BorderCopy.merged(listOf("Dock" to 1, "Folders" to 2, "App drawer" to 1))
+        assertEquals(listOf(listOf("Dock", "App drawer"), listOf("Folders")), offers.map { it.names })
+        assertEquals("#00000001", offers.first().value)
     }
 
     @Test

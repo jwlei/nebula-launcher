@@ -39,7 +39,7 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
             val size = OwnViews.size(manager, widgetId)
             val level = Level.now(context)
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
-            val text = OwnViews.ground(context, views, R.id.widgetBatteryRoot, settings.panel)
+            val text = OwnViews.ground(context, views, R.id.widgetBatteryRoot, settings.panel, widgetId)
             val density = context.resources.displayMetrics.density
             val color = when {
                 level.low -> context.getColor(R.color.widgetBatteryLow)

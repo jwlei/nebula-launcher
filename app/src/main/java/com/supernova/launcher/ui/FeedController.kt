@@ -132,8 +132,13 @@ class FeedController(
     // Armed while open: a leftward swipe closes.
     private var closeTracking = false
     private var dragging = false
-    // translationX at the drag's start (0 open, -width closed).
+    // translationX at the drag's start (0 open, -width closed), on the
+    // left-to-right axis: the screen's is this times side.
     private var dragOrigin = 0f
+    // Nebula: 1, or -1 where the feed comes in from the right (FeedSide).
+    private val side: Float = FeedSide.sign(
+        context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    )
     private var downX = 0f
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -153,7 +158,7 @@ class FeedController(
         pane.doOnLayout {
             if (!isOpen) return@doOnLayout
             if (Animations.enabled(viewModel.state.value.prefs)) {
-                if (pane.translationX == 0f) pane.translationX = -paneWidth().toFloat()
+                if (pane.translationX == 0f) pane.translationX = -paneWidth() * side
                 val duration = Animations.duration(viewModel.state.value.prefs, OPEN_MS)
                 pane.animate()
                     .translationX(0f)
@@ -181,7 +186,8 @@ class FeedController(
         stopTracking()
         endShown()
         val pane = ui?.root ?: return
-        val width = paneWidth().toFloat()
+        // Nebula: parked on the feed's own side.
+        val width = paneWidth() * side
         pane.animate().cancel()
         if (Animations.enabled(viewModel.state.value.prefs)) {
             val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
@@ -263,7 +269,8 @@ class FeedController(
                 if (isOpen) {
                     closeTracking = true
                 } else {
-                    edgeTracking = prefs.feedEdgeSwipe && ev.x <= context.dp(EDGE_GUTTER_DP)
+                    edgeTracking = prefs.feedEdgeSwipe &&
+                        FeedSide.inEdge(ev.x, binding.root.width, context.dp(EDGE_GUTTER_DP), side < 0f)
                     pullTracking = !edgeTracking && canPullFromWorkspace(ev.x, ev.y)
                 }
                 if (edgeTracking || pullTracking || closeTracking) {
@@ -293,7 +300,8 @@ class FeedController(
                 }
                 if (edgeTracking || pullTracking || closeTracking) {
                     velocityTracker?.addMovement(ev)
-                    val dx = ev.x - downX
+                    // Nebula: towards opening is towards the feed's side's far edge.
+                    val dx = (ev.x - downX) * side
                     val dy = ev.y - downY
                     val opening = edgeTracking || pullTracking
                     val towards = if (opening) dx else -dx
@@ -363,8 +371,9 @@ class FeedController(
     private fun dragTo(x: Float) {
         val pane = ui?.root ?: return
         val width = paneWidth().toFloat()
-        pane.translationX = (dragOrigin + (x - downX)).coerceIn(-width, 0f)
-        applyHomeFade((width + pane.translationX) / width)
+        val along = (dragOrigin + (x - downX) * side).coerceIn(-width, 0f)
+        pane.translationX = along * side
+        applyHomeFade((width + along) / width)
     }
 
     private fun settle(cancelled: Boolean) {
@@ -374,25 +383,27 @@ class FeedController(
         var xVelocity = 0f
         if (tracker != null) {
             tracker.computeCurrentVelocity(1000)
-            xVelocity = tracker.xVelocity
+            // Nebula: on the left-to-right axis, as dragOrigin is.
+            xVelocity = tracker.xVelocity * side
         }
         recycleVelocityTracker()
         if (pane == null) return
         val width = paneWidth().toFloat()
+        val along = pane.translationX * side
         val shouldOpen = when {
             // A cancelled stream leaves things as they were.
             cancelled -> dragOrigin == 0f
             xVelocity > minFlingVelocity -> true
             xVelocity < -minFlingVelocity -> false
-            else -> pane.translationX > -width / 2f
+            else -> along > -width / 2f
         }
         // The pane carries on from the finger's own speed rather than leaping
         // into a fixed slide (SwipeSettle).
         val nominal = Animations.duration(viewModel.state.value.prefs, SwipeSettle.NOMINAL_MS)
         val settle = if (shouldOpen) {
-            SwipeSettle.of(-pane.translationX, xVelocity, nominal)
+            SwipeSettle.of(-along, xVelocity, nominal)
         } else {
-            SwipeSettle.of(width + pane.translationX, -xVelocity, nominal)
+            SwipeSettle.of(width + along, -xVelocity, nominal)
         }
         val duration = settle.durationMs
         if (shouldOpen) {
@@ -413,14 +424,14 @@ class FeedController(
             endShown()
             if (Animations.enabled(viewModel.state.value.prefs)) {
                 pane.animate()
-                    .translationX(-width)
+                    .translationX(-width * side)
                     .setDuration(duration)
                     .setInterpolator(settle)
                     .withEndAction { if (!isOpen && !dragging) pane.visibility = View.GONE }
                     .start()
                 animateHomeFade(0f, duration, settle)
             } else {
-                pane.translationX = -width
+                pane.translationX = -width * side
                 pane.visibility = View.GONE
                 applyHomeFade(0f)
             }
@@ -591,6 +602,10 @@ class FeedController(
         val root = binding.feedStub.inflate()
         val pane = ViewFeedPaneBinding.bind(root)
         ui = pane
+        // Nebula: named while hidden (both callers show it next), so TalkBack
+        // says it as the feed comes on screen, the first time too.
+        root.visibility = View.GONE
+        PaneTitles.name(root, context.getString(com.supernova.launcher.R.string.settings_section_feed))
 
         // System bar padding, like the search overlay; the pane accepts IME
         // overlap (it hosts no input of its own).
@@ -634,7 +649,7 @@ class FeedController(
         // Park closed and keep parked across relayouts (rotation, inset
         // changes) - but never fight an active drag or the open state.
         root.addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
-            if (!isOpen && !dragging) view.translationX = -(right - left).toFloat()
+            if (!isOpen && !dragging) view.translationX = -(right - left) * side
         }
         root.visibility = View.GONE
         return pane

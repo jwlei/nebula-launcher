@@ -58,7 +58,7 @@
             android:contentDescription="@string/color_tab_picker"
             android:padding="7dp"
             android:scaleType="fitCenter"
-            android:src="@drawable/ic_tab_style"
+            android:src="@drawable/ic_color_custom"
             app:tint="@color/textPrimary" />
 
         <ImageButton
@@ -205,30 +205,22 @@
                 app:tint="@color/textPrimary" />
         </LinearLayout>
 
-        <LinearLayout
+        <!-- Nebula: labelled as Opacity is, its name over the bar. -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_sm"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:layout_marginTop="@dimen/space_ms"
+            android:labelFor="@id/colorHue"
+            android:text="@string/color_hue"
+            android:textColor="@color/textPrimary"
+            android:textSize="@dimen/text_body" />
 
-            <TextView
-                android:layout_width="96dp"
-                android:layout_height="wrap_content"
-                android:labelFor="@id/colorHue"
-                android:letterSpacing="0.08"
-                android:text="@string/color_hue"
-                android:textAllCaps="true"
-                android:textColor="@color/textSecondary"
-                android:textSize="@dimen/text_secondary" />
-
-            <com.supernova.launcher.ui.settings.color.ColorBarView
-                android:id="@+id/colorHue"
-                android:layout_width="0dp"
-                android:layout_height="30dp"
-                android:layout_weight="1"
-                android:contentDescription="@string/color_hue" />
-        </LinearLayout>
+        <com.supernova.launcher.ui.settings.color.ColorBarView
+            android:id="@+id/colorHue"
+            android:layout_width="match_parent"
+            android:layout_height="30dp"
+            android:layout_marginTop="6dp"
+            android:contentDescription="@string/color_hue" />
     </LinearLayout>
 
     <LinearLayout

@@ -95,7 +95,21 @@ object CalendarEvents {
         return DateFormat.format(pattern, day.atStartOfDay(zone).toInstant().toEpochMilli()).toString()
     }
 
-    private fun utcDayToLocal(utcMs: Long): Long =
+    // Nebula: the times a calendar app is to be opened at: an all-day
+    // event's as the calendar stores them, its days' UTC midnights, where
+    // the widgets keep local ones.
+    fun storedTimes(event: Event, zone: ZoneId = ZoneId.systemDefault()): Pair<Long, Long> =
+        if (event.allDay) {
+            localDayToUtc(event.beginMs, zone) to localDayToUtc(event.endMs, zone)
+        } else {
+            event.beginMs to event.endMs
+        }
+
+    internal fun utcDayToLocal(utcMs: Long, zone: ZoneId = ZoneId.systemDefault()): Long =
         Instant.ofEpochMilli(utcMs).atZone(ZoneOffset.UTC).toLocalDate()
-            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+            .atStartOfDay(zone).toInstant().toEpochMilli()
+
+    internal fun localDayToUtc(localMs: Long, zone: ZoneId): Long =
+        Instant.ofEpochMilli(localMs).atZone(zone).toLocalDate()
+            .atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 }

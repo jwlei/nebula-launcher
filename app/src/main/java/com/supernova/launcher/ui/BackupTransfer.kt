@@ -50,21 +50,22 @@ class BackupTransfer(
     private fun export(uri: Uri) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
-            val outcome = withContext(NonCancellable) {
+            // Nebula: the message inside the NonCancellable part too: past
+            // it, a recreate meanwhile would cancel it unshown.
+            withContext(NonCancellable) {
                 runCatching {
                     val payload = viewModel().exportBackup()
                     withContext(Dispatchers.IO) {
                         val stream = checkNotNull(app.contentResolver.openOutputStream(uri)) { "can't open the file" }
                         stream.bufferedWriter().use { it.write(payload) }
                     }
+                }.onSuccess {
+                    Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(
+                        app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
+                    ).show()
                 }
-            }
-            outcome.onSuccess {
-                Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
-            }.onFailure {
-                Toast.makeText(
-                    app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
-                ).show()
             }
         }
     }
@@ -136,19 +137,21 @@ class BackupTransfer(
     private fun restore(picked: PickedBackup, pick: ImportPick?) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
+            // Nebula: the message is shown inside the NonCancellable part: a
+            // restore that changes the accent recreates Settings, which
+            // cancels this coroutine before anything after it runs.
             val outcome = withContext(NonCancellable) {
                 runCatching {
                     viewModel().importPicked(picked, pick)
+                }.onSuccess { result ->
+                    Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
+                }.onFailure {
+                    Toast.makeText(
+                        app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
+                    ).show()
                 }
             }
-            outcome.onSuccess { result ->
-                Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
-                if (!activity.isDestroyed) onImported()
-            }.onFailure {
-                Toast.makeText(
-                    app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
-                ).show()
-            }
+            if (outcome.isSuccess && !activity.isDestroyed) onImported()
         }
     }
 }

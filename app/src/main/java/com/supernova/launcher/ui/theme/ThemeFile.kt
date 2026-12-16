@@ -78,6 +78,10 @@ object ThemeFiles {
     // A colour, a seed or a choice's name: nothing longer is a setting.
     internal const val TEXT_MAX = 64
 
+    // Nebula: the most themes one restore adds. A backup holds someone's few
+    // looks; thousands would only make the Themes sheet crawl.
+    internal const val RESTORE_MAX = 100
+
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = false
@@ -159,6 +163,15 @@ object ThemeFiles {
         ?.let { runCatching { json.decodeFromString(ThemeFile.serializer(), it) }.getOrNull() }
         ?.takeIf { it.nebulaTheme in 1..FORMAT }
         ?.let { it.copy(name = clean(it.name)) }
+
+    // Nebula: a backup's themes put through a theme file's checks (decode):
+    // a format this build reads, none bigger than a file may be, each name
+    // cleaned, and no more than RESTORE_MAX.
+    fun restorable(themes: List<ThemeFile>): List<ThemeFile> = themes.asSequence()
+        .filter { it.nebulaTheme in 1..FORMAT && encode(it).length <= FILE_MAX_CHARS }
+        .map { it.copy(name = clean(it.name)) }
+        .take(RESTORE_MAX)
+        .toList()
 
     private fun text(value: String): String = value.takeIf { it.length <= TEXT_MAX }.orEmpty()
 

@@ -20,6 +20,7 @@ class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit)
     private var firstUpAt = NONE
     private val singleTap = Runnable {
         firstUpAt = NONE
+        waiting.remove(this)
         view.performClick()
     }
 
@@ -44,9 +45,11 @@ class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit)
         view.removeCallbacks(singleTap)
         if (second) {
             firstUpAt = NONE
+            waiting.remove(this)
             onDoubleTap()
         } else {
             firstUpAt = event.eventTime
+            waiting.add(this)
             view.postDelayed(singleTap, timeoutMs)
         }
     }
@@ -62,6 +65,19 @@ class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit)
 
     companion object {
         private const val NONE = -1L
+
+        // The icons whose tap waits, so a Home press or the launcher going
+        // away calls them off: the app opened over the home screen after
+        // the press. Touched on the main thread only.
+        private val waiting = LinkedHashSet<IconDoubleTap>()
+
+        fun cancelPending() {
+            waiting.forEach {
+                it.view.removeCallbacks(it.singleTap)
+                it.firstUpAt = NONE
+            }
+            waiting.clear()
+        }
 
         // Whether a press at `downAt` is the second of a double tap whose
         // first lifted at `firstUpAt` (both uptime millis).

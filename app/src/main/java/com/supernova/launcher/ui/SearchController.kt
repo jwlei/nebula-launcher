@@ -184,7 +184,8 @@ class SearchController(
     // agree on which apps matched.
     private val appProvider = AppSearchProvider(
         apps = { viewModel.searchableApps() },
-        launchCounts = { viewModel.launchCounts() }
+        launchCounts = { viewModel.launchCounts() },
+        readings = com.supernova.launcher.search.LabelReadings.system()
     )
 
     var isOpen = false
@@ -363,6 +364,8 @@ class SearchController(
         val ui = ViewSearchOverlayBinding.bind(root)
         overlay = ui
         root.visibility = View.GONE
+        // Nebula: named once hidden, so TalkBack says it each time search opens.
+        PaneTitles.name(root, binding.root.context.getString(R.string.settings_section_search))
         // The floating window's surroundings: a tap there closes search,
         // where before it reached the icons and dock left showing.
         binding.searchBackdrop.setOnClickListener { hide() }
@@ -415,6 +418,8 @@ class SearchController(
                 false
             }
         }
+        // Nebula: arrow keys through the results, Enter on the focused one.
+        SearchKeys.attach(ui.searchInput, ui.searchResults)
         return ui
     }
 
@@ -448,6 +453,8 @@ class SearchController(
                 }
             ),
             PhoneSettingsProvider(context),
+            // Nebula: "Open in <app>" for a site an installed app handles.
+            com.supernova.launcher.search.SiteAppProvider(context),
             ContactSearchProvider(context.applicationContext) {
                 viewModel.state.value.prefs.searchContactCards
             }
@@ -456,23 +463,10 @@ class SearchController(
             immediateProviders = immediate,
             asyncProviders = async,
             scope = scope,
-            isEnabled = { id -> providerEnabled(id, hasCards, origin()) }
+            isEnabled = { id ->
+                SearchSwitches.on(id, WebSearch.session(viewModel.state.value.prefs, origin()), hasCards)
+            }
         )
-    }
-
-    private fun providerEnabled(id: String, hasCards: Boolean, origin: SearchOrigin): Boolean {
-        val prefs = WebSearch.session(viewModel.state.value.prefs, origin)
-        return when (id) {
-            MathSearchProvider.ID -> prefs.searchCalculator
-            QuickActionProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
-            PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.phoneSettings
-            ShortcutSearchProvider.ID -> prefs.searchShortcuts
-            com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
-            com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
-            ContactSearchProvider.ID -> prefs.searchContacts
-            WebSearchProvider.ID -> prefs.searchWeb
-            else -> true
-        }
     }
 
     private fun onQueryChanged(surface: Surface, query: String) {

@@ -412,7 +412,7 @@
     <string name="accent_system">System</string>
     <string name="accent_custom">Custom</string>
     <string name="accent_presets">Accents</string>
-    <string name="accent_follow_system">Follow system colour</string>
+    <string name="accent_follow_system">Follow system color</string>
     <string name="border_thin">Thin</string>
     <string name="border_thick">Thick</string>
     <string name="border_extra_thick">Extra thick</string>

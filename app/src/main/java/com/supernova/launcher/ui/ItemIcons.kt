@@ -46,8 +46,9 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         userSerial: Long,
         shortcutId: String? = null
     ): Drawable? {
-        val shown = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
         val prefs = viewModel.state.value.prefs
+        val paused = PausedIcon.of(icon, viewModel.state.value, userSerial, packageName)
+        val shown = if (shortcutId == null) withLock(paused, prefs, "$userSerial/$packageName/$className") else paused
         val badges = SupernovaNotificationListener.badgeState.value
         val target = packageName
             ?.takeIf { prefs.badges && badgeAllowed(prefs, it, className, userSerial) }
@@ -67,6 +68,11 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         }
         return BadgeLook(prefs, context.resources.displayMetrics.density).wrap(shown, count, iconColor, face)
     }
+
+    // Nebula: a private app's padlock (LockBadge) while the lock is open, so
+    // in the Private apps card and Search by index it shows what it is.
+    private fun withLock(icon: Drawable?, prefs: LauncherPrefs, key: String): Drawable? =
+        if (AppLock.isLocked(prefs, key) && AppLock.unlocked()) LockBadge.of(context, icon) else icon
 
     // Per-app badge filter: an empty set badges everything.
     private fun badgeAllowed(
@@ -92,6 +98,18 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
                 ?.let { badgeTarget(it, member.userSerial, member.shortcutId) }
         }
         return SupernovaNotificationListener.badgeState.value.sum(targets)
+    }
+
+    // Nebula: the count a home or dock item's badge shows, 0 for none. The
+    // badge is only drawn, so TalkBack reads this with the item's name.
+    fun badgeCount(item: LauncherItem): Int {
+        if (item.itemType == ItemType.FOLDER) return folderBadgeCount(item)
+        val prefs = viewModel.state.value.prefs
+        return item.packageName
+            ?.takeIf { prefs.badges && badgeAllowed(prefs, it, item.className, item.userSerial) }
+            ?.let { badgeTarget(it, item.userSerial, item.shortcutId) }
+            ?.let(SupernovaNotificationListener.badgeState.value::count)
+            ?: 0
     }
 
     // Wraps an icon in a badge with a known count. Folders have no single

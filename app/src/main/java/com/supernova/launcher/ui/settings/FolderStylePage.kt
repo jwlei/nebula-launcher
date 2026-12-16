@@ -37,7 +37,7 @@ internal class FolderStylePage(
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
-                FolderAppearanceRows(context, viewModel, target, rows).rows() +
+                FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
                 FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior()
         )
     }

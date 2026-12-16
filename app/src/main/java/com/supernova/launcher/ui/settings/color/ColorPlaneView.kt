@@ -11,6 +11,7 @@ import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
+import androidx.core.view.ViewCompat
 import com.supernova.launcher.ui.dp
 
 // Nebula: the picker's square, for one hue: saturation from left to right,
@@ -53,6 +54,18 @@ class ColorPlaneView @JvmOverloads constructor(
     }
     private var shaded = false
 
+    init {
+        // Nebula: a screen reader moves the knob a step at a time (PlaneStep);
+        // before, the square was read but could not be set.
+        PlaneStep.entries.forEach { step ->
+            ViewCompat.addAccessibilityAction(this, context.getString(step.label)) { _, _ ->
+                show(step.saturation(saturation), step.brightness(brightness))
+                onChange?.invoke(saturation, brightness, true)
+                true
+            }
+        }
+    }
+
     fun show(saturation: Float, brightness: Float) {
         this.saturation = saturation.coerceIn(0f, 1f)
         this.brightness = brightness.coerceIn(0f, 1f)
@@ -88,8 +101,8 @@ class ColorPlaneView @JvmOverloads constructor(
         shaded = true
     }
 
-    // A screen reader hears what it holds (the panel sets its state); the
-    // hex field and the Hue bar are its way to set a colour exactly.
+    // A screen reader hears what it holds (the panel sets its state) and
+    // steps it with the actions above; the hex field sets a colour exactly.
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean {
         if (!isEnabled || plane.isEmpty) return false

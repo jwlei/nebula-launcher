@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -49,7 +50,11 @@ class SearchOrchestrator(
         val active = asyncProviders.filter { isEnabled(it.id) }
         if (active.isEmpty()) return
         asyncJob = scope.launch(backgroundDispatcher) {
+            // Nebula: the slow tier waits for typing to pause, and a new
+            // query stops it between providers, not only at the end.
+            delay(SLOW_SETTLE_MS)
             val async = active.flatMap { provider ->
+                ensureActive()
                 runLogged("search provider") { provider.search(trimmed) }.getOrDefault(emptyList())
             }
             ensureActive()
@@ -90,5 +95,10 @@ class SearchOrchestrator(
         is SearchResult.Contact -> 5
         is SearchResult.Web -> 6
         is SearchResult.ProviderChips -> 7
+    }
+
+    companion object {
+        // Shorter than a pause between words, longer than one between keys.
+        internal const val SLOW_SETTLE_MS = 120L
     }
 }

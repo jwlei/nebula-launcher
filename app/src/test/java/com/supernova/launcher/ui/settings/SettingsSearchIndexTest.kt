@@ -100,4 +100,28 @@ class SettingsSearchIndexTest {
 
         assertEquals(listOf("Shade colour"), hits.map { it.entry.itemLabel })
     }
+
+    @Test
+    fun accentsAndSharpSDoNotStopAMatch() {
+        val index = SettingsSearchIndex(listOf(entry("Symbolgröße", toggle(), "Größe der Symbole auf dem Écran")))
+
+        assertEquals(1, index.search("GROSSE", LauncherPrefs()).size)
+        assertEquals(1, index.search("größe", LauncherPrefs()).size)
+        assertTrue(index.search("ecran", LauncherPrefs()).single().byDescription)
+    }
+
+    // Nebula: the Changed settings list, what a search with nothing typed shows.
+    @Test
+    fun theChangedListHoldsEachRowOffItsDefaultOnce() {
+        val labels = SettingItem.Toggle(4, get = { it.showLabels }, set = {})
+        val count = SettingItem.Slider(5, min = 3, max = 8, get = { it.dockCount }, set = {}, display = { "$it" })
+        // Labels found by two names is two entries of one row.
+        val index = SettingsSearchIndex(
+            listOf(entry("Labels", labels), entry("Names", labels), entry("Dock icons", count))
+        )
+        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+
+        assertEquals(listOf("Labels"), index.changed(now, LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(emptyList(), index.changed(LauncherPrefs(), LauncherPrefs()))
+    }
 }

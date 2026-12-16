@@ -146,7 +146,7 @@ open class BackdropDrawable(
         if (room) edges.grow(whole)
         val out = if (room) edges.outset else 0f
         shapeOf(out)
-        val corner = cornerRadii?.max() ?: cornerRadius
+        val corner = radii?.max() ?: cornerRadius
         val under = canvas.saveLayer(whole, null)
         drawPicture(canvas, view, (blur * LIGHT_BLUR).roundToInt())
         edges.light.erase(canvas, whole, corner)
@@ -162,9 +162,24 @@ open class BackdropDrawable(
 
     // clip, as the surface's shape over whole, its round corners grown by out.
     private fun shapeOf(out: Float) {
-        val radii = cornerRadii ?: FloatArray(CORNERS) { cornerRadius }
+        RoundCorners.grow(radii, cornerRadius, out, grown)
         clip.rewind()
-        clip.addRoundRect(whole, FloatArray(CORNERS) { if (radii[it] > 0f) radii[it] + out else 0f }, Path.Direction.CW)
+        clip.addRoundRect(whole, grown, Path.Direction.CW)
+    }
+
+    // The radii as last set, kept here: GradientDrawable's getter hands out
+    // a copy, and every frame reads them. Null while one radius is set.
+    private var radii: FloatArray? = null
+    private val grown = FloatArray(RoundCorners.COUNT)
+
+    override fun setCornerRadii(radii: FloatArray?) {
+        super.setCornerRadii(radii)
+        this.radii = radii?.copyOf()
+    }
+
+    override fun setCornerRadius(radius: Float) {
+        super.setCornerRadius(radius)
+        radii = null
     }
 
     // A faded edge casts no shadow: it would draw the edge again.
@@ -270,8 +285,6 @@ open class BackdropDrawable(
         private const val OPAQUE = 0xFF
         // The blur that leads into a fade, as a share of the surface's.
         private const val LIGHT_BLUR = 0.35f
-        // GradientDrawable's radii: x and y for each of the four corners.
-        private const val CORNERS = 8
 
         // plain's shape and colour, ready to draw the backdrop under them.
         fun from(plain: GradientDrawable, surface: SurfaceId) = BackdropDrawable(surface).apply {
@@ -289,6 +302,22 @@ open class BackdropDrawable(
             val radii = plain.cornerRadii
             if (radii != null) cornerRadii = radii else cornerRadius = plain.cornerRadius
             alpha = plain.alpha
+        }
+    }
+}
+
+// A surface's round corners grown by out, written into a kept array: the
+// shape is made again on every frame.
+internal object RoundCorners {
+    // GradientDrawable's radii: x and y for each of the four corners.
+    const val COUNT = 8
+
+    // radii as set, or radius for every corner when they aren't; a square
+    // corner stays square.
+    fun grow(radii: FloatArray?, radius: Float, out: Float, into: FloatArray) {
+        for (i in 0 until COUNT) {
+            val corner = radii?.getOrNull(i) ?: radius
+            into[i] = if (corner > 0f) corner + out else 0f
         }
     }
 }

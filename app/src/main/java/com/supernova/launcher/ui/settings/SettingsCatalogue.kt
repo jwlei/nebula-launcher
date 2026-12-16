@@ -405,7 +405,7 @@ object SettingsCatalogue {
         }
     }
 
-    // Nebula: the animations are in Launcher settings (LauncherSettingsPage).
+    // Nebula: the animations have a page of their own (LauncherSettingsPage).
     private val animationsOff = LauncherSettingsPage.animationsOff
     private val phoneAnimationsOff = LauncherSettingsPage.phoneAnimationsOff
 
@@ -528,6 +528,7 @@ object SettingsCatalogue {
         return listOf(
         // Nebula: the launcher as a whole (LauncherSettingsPage).
         LauncherSettingsPage.section(context, viewModel, actions),
+        LauncherSettingsPage.animationsSection(context, viewModel, actions),
         hiddenApps.section(),
         widgetsPage.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.

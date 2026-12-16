@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
 import com.supernova.launcher.data.cells
@@ -1515,6 +1517,8 @@ class DrawerController(
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
         dateButton?.text = SearchBarButtons.dateText(context)
+        // Nebula: named here, while still hidden, so TalkBack says it as it shows.
+        PaneTitles.name(binding.drawerSheet, context.getString(R.string.settings_section_drawer))
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
@@ -2753,6 +2757,13 @@ class DrawerController(
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
         dockRow.show(prefs, dock, dockEntries(keys, cells.columns), cells, key)
+        // Nebula: those past the columns behind a "+n" (widgets have no menu row).
+        val waiting = dock.overflow(keys, cells.columns)
+            .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
+        dockRow.showOverflow(waiting.size) { anchor ->
+            // All of them: no columns to cut them to here.
+            DrawerDockOverflow.show(anchor, viewModel.state.value.prefs, dockEntries(waiting, Int.MAX_VALUE))
+        }
     }
 
     // The dock's cells: the drawer's columns, its icon box at the dock's
@@ -2776,7 +2787,10 @@ class DrawerController(
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
         val catalog = viewModel.appCatalog()
-        return keys.take(columns).map { key ->
+        // As many as the cells hold (cells), a wide widget taking its width.
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        val shown = keys.take(dock.fitting(keys, columns))
+        return shown.map { key ->
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
@@ -3583,9 +3597,13 @@ class DrawerController(
     }
 
     // Nebula: the scrollbar, its letter bubble and the letter column on
-    // the side the pref picks.
+    // the side the pref picks. Left and right are the screen's, as the list's
+    // room for the column (applyInsetPadding) and the views' own drawing
+    // (onLeft) are: in a right-to-left language the screen's left is the end.
     private fun placeFastScroller(left: Boolean) {
-        val edge = if (left) android.view.Gravity.START else android.view.Gravity.END
+        val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val atStart = left != rtl
+        val edge = if (atStart) android.view.Gravity.START else android.view.Gravity.END
         for (view in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
             val params = view.layoutParams as android.widget.FrameLayout.LayoutParams
             if (params.gravity != edge) {
@@ -3599,8 +3617,8 @@ class DrawerController(
         val params = bubble.layoutParams as android.widget.FrameLayout.LayoutParams
         val margin = context.resources.getDimensionPixelSize(R.dimen.space_ml)
         params.gravity = android.view.Gravity.TOP or edge
-        params.marginStart = if (left) margin else 0
-        params.marginEnd = if (left) 0 else margin
+        params.marginStart = if (atStart) margin else 0
+        params.marginEnd = if (atStart) 0 else margin
         bubble.layoutParams = params
         bubble.setBackgroundResource(
             if (left) R.drawable.bg_fast_scroll_bubble_start else R.drawable.bg_fast_scroll_bubble

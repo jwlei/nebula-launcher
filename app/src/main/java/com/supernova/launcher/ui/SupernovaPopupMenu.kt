@@ -126,7 +126,7 @@ enum class MenuPlace { ACTION, APP_INFO, REMOVE }
 private const val FOLD_CHEVRON_DP = 18
 private const val FOLD_CHEVRON_GAP_DP = 12
 private const val FOLD_INDENT_DP = 16
-private const val FOLD_TURN_MS = 150L
+private const val FOLD_TURN_MS = Motion.SHORT_MS
 private const val HALF_TURN = 180f
 
 class SupernovaPopupMenu(
@@ -430,6 +430,7 @@ class SupernovaPopupMenu(
             // It points the way the card grows: up for a menu over its icon.
             val turned = open != (placed?.above == true)
             chevron.animate().rotation(if (turned) HALF_TURN else 0f).setDuration((FOLD_TURN_MS * speed).toLong())
+                .setInterpolator(Motion.OUT)
             refit()
         }
         val next = places.entries.firstOrNull { it.value > MenuPlace.ACTION }?.key

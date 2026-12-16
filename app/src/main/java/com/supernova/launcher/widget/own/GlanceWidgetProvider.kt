@@ -17,6 +17,7 @@ import com.supernova.launcher.widget.CalendarWidgetJob
 import com.supernova.launcher.widget.CalendarWidgetProvider
 import com.supernova.launcher.widget.WidgetIntents
 import com.supernova.launcher.widget.WidgetTapActivity
+import java.time.ZoneId
 import java.util.Locale
 
 // Nebula: the At a glance widget: the date, and under it the one thing worth
@@ -45,16 +46,17 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
         val calendars = ComponentName(context, CalendarWidgetProvider::class.java)
         val none = AppWidgetManager.getInstance(context).getAppWidgetIds(calendars).isEmpty()
         if (none) CalendarWidgetJob.cancel(context)
+        // Nebula: what is playing is no longer asked for, if no Media widget is left.
+        MediaWatch.release(context)
     }
+
+    override fun deleted(context: Context, widgetIds: IntArray) =
+        OwnViews.unwake(context, GlanceWidgetProvider::class.java, ACTION_DUE, widgetIds)
 
     companion object {
 
         private const val ACTION_DUE = "com.jwlei.nebula.widget.GLANCE_DUE"
-        private const val REQUEST_DUE = 30
         private const val REQUEST_DATE = 31
-        // Past the moment itself: an alarm rings, an event ends, and then
-        // the line is drawn again.
-        private const val DUE_AFTER_MS = 30_000L
 
         fun draw(context: Context, manager: AppWidgetManager, widgetId: Int) {
             MediaWatch.ensure(context)
@@ -73,7 +75,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
             val line = Glance.pick(inputs, settings)
 
             val views = RemoteViews(context.packageName, R.layout.widget_glance)
-            val text = OwnViews.ground(context, views, R.id.widgetGlanceRoot, settings.panel)
+            val text = OwnViews.ground(context, views, R.id.widgetGlanceRoot, settings.panel, widgetId)
             val gravity = when (settings.align) {
                 GlanceSettings.Align.START -> Gravity.START or Gravity.CENTER_VERTICAL
                 GlanceSettings.Align.CENTER -> Gravity.CENTER
@@ -86,15 +88,19 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
             views.setTextColor(R.id.widgetGlanceDate, text.main)
             views.setOnClickPendingIntent(R.id.widgetGlanceDate, WidgetIntents.calendarToday(context, REQUEST_DATE))
 
-            OwnViews.show(views, R.id.widgetGlanceLine, line != null)
+            OwnViews.show(views, R.id.widgetGlanceRow, line != null)
             if (line != null) {
                 views.setTextViewText(R.id.widgetGlanceLine, say(context, line, inputs, playing))
                 views.setTextColor(R.id.widgetGlanceLine, text.secondary)
-                views.setTextViewCompoundDrawablesRelative(R.id.widgetGlanceLine, icon(line.kind), 0, 0, 0)
-                views.setOnClickPendingIntent(R.id.widgetGlanceLine, open(context, widgetId, line, playing))
+                // Nebula: the icon in the line's colour, not a fixed pale one a light panel hides.
+                views.setImageViewResource(R.id.widgetGlanceIcon, icon(line.kind))
+                views.setInt(R.id.widgetGlanceIcon, "setColorFilter", text.secondary)
+                views.setOnClickPendingIntent(R.id.widgetGlanceRow, open(context, widgetId, line, playing))
             }
             manager.updateAppWidget(widgetId, views)
-            line?.untilMs?.let { due(context, it + DUE_AFTER_MS) }
+            Glance.wakeAt(line, now, ZoneId.systemDefault())?.let {
+                OwnViews.wake(context, GlanceWidgetProvider::class.java, ACTION_DUE, widgetId, it)
+            }
         }
 
         private fun say(context: Context, line: Glance.Line, inputs: Glance.Inputs, playing: MediaWatch.Now?): String =
@@ -108,17 +114,24 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                     val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
                     DateFormat.format(pattern, line.untilMs ?: inputs.nowMs).toString()
                 }
-                Glance.Kind.EVENT -> line.event?.let { event ->
-                    val title = event.title.ifBlank { context.getString(R.string.widget_glance_event) }
-                    if (event.allDay) {
-                        title
-                    } else {
-                        val show = DateUtils.FORMAT_SHOW_TIME
-                        val time = DateUtils.formatDateRange(context, event.beginMs, event.endMs, show)
-                        listOf(title, time).joinToString(context.getString(R.string.widget_glance_between))
-                    }
-                }.orEmpty()
+                Glance.Kind.EVENT -> line.event?.let { eventText(context, it, inputs.nowMs) }.orEmpty()
             }
+
+        // Its title, and for a timed one its time. Nebula: with "Tomorrow"
+        // before it when it is not today's, as late in the evening the line
+        // already shows the morning's first event.
+        private fun eventText(context: Context, event: CalendarEvents.Event, nowMs: Long): String {
+            val title = event.title.ifBlank { context.getString(R.string.widget_glance_event) }
+            if (event.allDay) return title
+            val range = DateUtils.formatDateRange(context, event.beginMs, event.endMs, DateUtils.FORMAT_SHOW_TIME)
+            val later = WidgetTimes.daysAhead(nowMs, event.beginMs, ZoneId.systemDefault()) > 0
+            val time = if (later) {
+                context.getString(R.string.widget_event_when, context.getString(R.string.widget_tomorrow), range)
+            } else {
+                range
+            }
+            return listOf(title, time).joinToString(context.getString(R.string.widget_glance_between))
+        }
 
         private fun icon(kind: Glance.Kind): Int = when (kind) {
             Glance.Kind.BATTERY_LOW, Glance.Kind.CHARGING -> R.drawable.ic_widget_battery
@@ -140,16 +153,5 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                     OwnViews.activity(context, widgetId, tap)
                 } ?: WidgetIntents.calendarToday(context, REQUEST_DATE)
             }
-
-        // One alarm for all of them, the one asked for last: each is drawn
-        // then, and asks again. Inexact, which needs no permission.
-        private fun due(context: Context, atMs: Long) {
-            val wake = PendingIntent.getBroadcast(
-                context, REQUEST_DUE,
-                Intent(context, GlanceWidgetProvider::class.java).setAction(ACTION_DUE),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-            context.getSystemService(AlarmManager::class.java)?.set(AlarmManager.RTC, atMs, wake)
-        }
     }
 }

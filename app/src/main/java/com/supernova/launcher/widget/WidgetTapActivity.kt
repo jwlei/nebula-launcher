@@ -63,9 +63,14 @@ class WidgetTapActivity : Activity() {
         // adds its own event to it (eventRow).
         fun event(context: Context): Intent = Intent(context, WidgetTapActivity::class.java).setAction(ACTION_EVENT)
 
-        fun eventRow(event: CalendarEvents.Event): Intent = Intent()
-            .putExtra(EXTRA_EVENT, event.eventId)
-            .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, event.beginMs)
-            .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, event.endMs)
+        // Nebula: an all-day event's times as the calendar stores them
+        // (CalendarEvents.storedTimes), so the app opens on its own day.
+        fun eventRow(event: CalendarEvents.Event): Intent {
+            val (begin, end) = CalendarEvents.storedTimes(event)
+            return Intent()
+                .putExtra(EXTRA_EVENT, event.eventId)
+                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin)
+                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+        }
     }
 }

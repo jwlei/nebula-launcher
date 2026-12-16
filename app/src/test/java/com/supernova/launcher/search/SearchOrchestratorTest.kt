@@ -3,6 +3,7 @@ package com.supernova.launcher.search
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -201,5 +202,43 @@ class SearchOrchestratorTest {
         subject.search("q") { delivered = it }
 
         assertEquals(listOf<SearchResult>(webResult("q")), delivered)
+    }
+
+    // Nebula: keys typed in a row run the slow tier once, for the last.
+    @Test
+    fun theSlowTierWaitsForTypingToPause() = runTest {
+        val async = FakeProvider("shortcuts") { listOf(shortcutResult(it)) }
+        val subject = orchestrator(this, emptyList(), listOf(async))
+
+        val deliveries = mutableListOf<List<SearchResult>>()
+        subject.search("c") { }
+        advanceTimeBy(SearchOrchestrator.SLOW_SETTLE_MS / 2)
+        subject.search("co") { deliveries.add(it) }
+        advanceUntilIdle()
+
+        assertEquals(1, async.searchCount)
+        assertEquals(listOf<SearchResult>(shortcutResult("co")), deliveries.last())
+    }
+
+    // Nebula: a query typed while a slow provider runs stops the pass
+    // before the next provider.
+    @Test
+    fun aNewQueryStopsThePassBetweenProviders() = runTest {
+        lateinit var subject: SearchOrchestrator
+        val queries = mutableListOf<String>()
+        val first = FakeProvider("shortcuts") { query ->
+            if (query == "a") subject.search("ab") { }
+            emptyList()
+        }
+        val second = FakeProvider("contacts") { query ->
+            queries.add(query)
+            emptyList()
+        }
+        subject = orchestrator(this, emptyList(), listOf(first, second))
+
+        subject.search("a") { }
+        advanceUntilIdle()
+
+        assertEquals(listOf("ab"), queries)
     }
 }

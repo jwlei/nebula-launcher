@@ -1185,12 +1185,26 @@ class WidgetController(
 
     fun openWidgetSettings(widgetId: Int?) {
         widgetId ?: return
+        // Nebula: the settings screen is the widget's app's own, so a private
+        // app's asks for the unlock as the app does.
+        if (lockedProvider(widgetId) { openWidgetSettings(widgetId) }) return
         val opened = runCatching {
             appWidgetHost.startAppWidgetConfigureActivityForResult(
                 activity, widgetId, 0, REQUEST_RECONFIGURE_WIDGET, PendingStarts.options()
             )
         }.isSuccess
         if (!opened) Toast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
+    }
+
+    // Nebula: PackageLock.guard for the widget's provider, by its package
+    // and the profile it is in.
+    private fun lockedProvider(widgetId: Int, open: () -> Unit): Boolean {
+        val info = runCatching { appWidgetManager.getAppWidgetInfo(widgetId) }.getOrNull()
+        val serial = info?.profile?.let {
+            activity.getSystemService(android.os.UserManager::class.java)?.getSerialNumberForUser(it)
+        }
+        return info != null && serial != null &&
+            PackageLock.guard(activity, viewModel, serial, info.provider?.packageName, open)
     }
 
     private fun handleConfigureResult(resultCode: Int, data: Intent?) {

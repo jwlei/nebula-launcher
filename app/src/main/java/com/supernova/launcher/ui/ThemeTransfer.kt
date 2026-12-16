@@ -9,6 +9,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.settings.LookUndo
 import com.supernova.launcher.ui.settings.ThemesSheet
 import com.supernova.launcher.ui.theme.SavedThemes
 import com.supernova.launcher.ui.theme.ThemeFile
@@ -25,7 +26,9 @@ import java.io.Reader
 // All file access takes place off the main thread, as BackupTransfer's.
 class ThemeTransfer(
     private val activity: ComponentActivity,
-    private val viewModel: () -> LauncherViewModel
+    private val viewModel: () -> LauncherViewModel,
+    // Nebula: puts a theme on with an Undo bar after (Settings' own).
+    private val looks: () -> LookUndo? = { null }
 ) : ThemesSheet.Host {
 
     private val store by lazy { SavedThemes(activity.applicationContext) }
@@ -49,13 +52,17 @@ class ThemeTransfer(
 
     override fun wear(theme: ThemeFile, kept: Boolean) {
         val app = activity.applicationContext
-        activity.lifecycleScope.launch {
-            val done = if (viewModel().applyTheme(theme, snapshot = !kept)) {
-                app.getString(R.string.theme_applied, theme.name)
-            } else {
-                app.getString(R.string.preset_failed)
+        val done = app.getString(R.string.theme_applied, theme.name)
+        val failed = app.getString(R.string.preset_failed)
+        val writes = ThemeFiles.writes(viewModel().state.value.prefs, theme)
+        val look = looks()
+        if (look != null) {
+            look.putOn(done, failed, writes) { viewModel().applyTheme(theme, snapshot = !kept) }
+        } else {
+            activity.lifecycleScope.launch {
+                val worn = viewModel().applyTheme(theme, snapshot = !kept)
+                Toast.makeText(app, if (worn) done else failed, Toast.LENGTH_LONG).show()
             }
-            Toast.makeText(app, done, Toast.LENGTH_LONG).show()
         }
     }
 

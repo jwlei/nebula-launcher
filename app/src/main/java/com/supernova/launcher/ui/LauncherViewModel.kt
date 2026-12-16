@@ -176,14 +176,17 @@ class LauncherViewModel(
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
     // Nebula: the dock's rows, its icons keeping their page, row and column
-    // (DockRows.regrid) rather than flowing onto the new rows.
-    fun setDockRows(rows: Int) {
-        val prefs = state.value.prefs
+    // (DockRows.regrid) rather than flowing onto the new rows. Every screen's
+    // dock is regridded with that screen's own columns, read from the stored
+    // prefs rather than the shown screen's.
+    fun setDockRows(rows: Int) = persist {
+        val prefs = preferences.snapshot()
         val from = com.supernova.launcher.data.DockRows.rows(prefs)
-        persist {
-            repository.regridDock(prefs.dockCount, from, rows, prefs.dockPages)
-            preferences.set(Pref.dockRows, rows)
+        val countOf = { screen: String ->
+            com.supernova.launcher.modes.ScreenLayouts.onScreen(prefs, screen).dockCount
         }
+        repository.regridDock(countOf, from, rows, prefs.dockPages)
+        preferences.set(Pref.dockRows, rows)
     }
 
     // Several settings in one write (the first run's looks). With replant,
@@ -529,7 +532,9 @@ class LauncherViewModel(
     // about, and isUninstalled keeps anything that may come back.
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
-        repository.modelFlow.first().items.asSequence()
+        // Nebula: every home screen's items, not only the shown one's: the
+        // removal below reaches the waiting screens and styles too.
+        com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
             .distinct()
@@ -1024,23 +1029,14 @@ class LauncherViewModel(
         }
     }
 
-    // Every host id the model still references: workspace/dock items plus
-    // feed-card featured widgets. sweepOrphanWidgetIds reclaims the rest, so
-    // omitting a source here would delete its live widgets.
-    // Every host id something still points at: widgets on the pages, widget
-    // cards, and the search bar's Replace widget, which lives in a pref. The
-    // orphan sweep deletes whatever this leaves out, so it must be complete,
-    // and it is null while the layout can't be read: then nobody knows.
+    // Every host id something still points at, from the one list of holders
+    // (data/WidgetIdSources). The orphan sweep deletes whatever this leaves
+    // out, and it is null while the layout can't be read: then nobody knows.
     suspend fun persistedWidgetIds(): Set<Int>? {
         if (!repository.modelReadable()) return null
-        val model = repository.modelFlow.first()
-        val prefs = preferences.snapshot()
-        val searchBarWidget = prefs.searchBarWidgetId
-        return (com.supernova.launcher.modes.LauncherModes.itemsOf(model)
-            .flatMap(com.supernova.launcher.data.WidgetStacks::ids) +
-            model.feedCards.mapNotNull { it.appWidgetId } +
-            com.supernova.launcher.modes.FavoriteWidgets.ids(prefs) +
-            listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
+        return com.supernova.launcher.data.WidgetIdSources.referenced(
+            repository.modelFlow.first(), preferences.snapshot()
+        )
     }
 
     // The widgets Android's own restore re-bound under fresh ids: the layout
@@ -2007,8 +2003,7 @@ class LauncherViewModel(
     // when the snapshot to go back to couldn't be saved.
     suspend fun resetColors(): Boolean {
         if (!repository.writeAutoBackup()) return false
-        setAll(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
-        return true
+        return written(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
     }
 
     // Nebula: a ready-made look. One of the user's own is saved first, as for
@@ -2016,17 +2011,20 @@ class LauncherViewModel(
     suspend fun applyPreset(preset: com.supernova.launcher.ui.theme.ColorPreset): Boolean {
         val presets = com.supernova.launcher.ui.theme.ColorPresets
         if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
-        setAll(presets.writes(state.value.prefs, preset))
-        return true
+        return written(presets.writes(state.value.prefs, preset))
     }
 
     // Nebula: one of the user's own themes (ThemeFiles). snapshot: the look
     // in use is saved nowhere else, so it goes to Automatic backups first.
     suspend fun applyTheme(theme: com.supernova.launcher.ui.theme.ThemeFile, snapshot: Boolean): Boolean {
         if (snapshot && !repository.writeAutoBackup()) return false
-        setAll(com.supernova.launcher.ui.theme.ThemeFiles.writes(state.value.prefs, theme))
-        return true
+        return written(com.supernova.launcher.ui.theme.ThemeFiles.writes(state.value.prefs, theme))
     }
+
+    // Nebula: a look's settings written before its caller says it is applied,
+    // unlike setAll's fire and forget; false when the write failed.
+    private suspend fun written(writes: List<com.supernova.launcher.data.PrefWrite<*>>): Boolean =
+        com.supernova.launcher.runLogged("save to the settings store") { preferences.setAll(writes) }.isSuccess
 
     suspend fun exportBackup(): String = repository.exportBackup()
 

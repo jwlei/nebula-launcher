@@ -43,6 +43,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isGone
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.updateLayoutParams
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -76,6 +77,7 @@ import com.supernova.launcher.ui.folderDescription
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
+import com.supernova.launcher.ui.withBadgeCount
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
@@ -224,12 +226,18 @@ class LauncherActivity :
     private val gestureDetector by lazy {
         HomeGestureDetector(
             this,
-            { homePieces.takes(it) || actions.runGesture(it) },
+            {
+                gestureHints.used(it)
+                homePieces.takes(it) || actions.runGesture(it)
+            },
             ::workspaceCanScroll,
             ::pressOnItem,
             pageTookSwipe = { pageSwipeGuard.pageTookStream }
         )
     }
+
+    // Nebula: one-time tips for the home screen's swipes (GestureHints).
+    private val gestureHints by lazy { com.supernova.launcher.ui.GestureHintStore(this) }
 
     // What a gesture, the home button, an action shortcut or a feed card is
     // bound to, carried out on this screen's surfaces.
@@ -275,13 +283,18 @@ class LauncherActivity :
 
     // The new-wallpaper notification's tap: whatever is open closes, and the
     // picture is taken once the home screen is clear.
+    // Nebula: only the notification's own, signed (OwnIntents); one sent by
+    // another app is a plain return home.
     private fun takeWallpaperAction(intent: Intent?): Boolean {
         if (intent?.action != com.supernova.launcher.ui.backdrop.WallpaperNotice.ACTION_CAPTURE) return false
         intent.action = null
-        com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
-        resetToHome(animate = false, keepDrawer = false, keepPage = true)
-        backdropCapture.now()
-        return true
+        val own = com.supernova.launcher.ui.OwnIntents.isOwn(this, intent)
+        if (own) {
+            com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
+            resetToHome(animate = false, keepDrawer = false, keepPage = true)
+            backdropCapture.now()
+        }
+        return own
     }
 
     // Nebula: the Private apps card (ui/AppLock), the private space's kind.
@@ -826,7 +839,22 @@ class LauncherActivity :
     // until the action first runs; views exist only while shown.
     private val desktopPreviews by lazy {
         val animationMs = { baseMs: Long -> Animations.duration(viewModel.state.value.prefs, baseMs) }
-        DesktopPreviewsOverlay(this, binding.root, animationMs, object : DesktopPreviewsOverlay.Host {
+        // Nebula: every page bound for a moment, so each gets a picture;
+        // then the pager keeps one neighbour again and the page in view
+        // takes its widgets back (infinite scroll binds copies).
+        val bindAllPages = bind@{ then: () -> Unit ->
+            val pager = binding.workspacePager
+            val list = pager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView ?: return@bind
+            pager.offscreenPageLimit = workspaceAdapter.realPageCount.coerceAtLeast(1)
+            list.doOnNextLayout {
+                list.post {
+                    then()
+                    pager.offscreenPageLimit = 1
+                    workspaceAdapter.claimWidgetsInView()
+                }
+            }
+        }
+        DesktopPreviewsOverlay(this, binding.root, animationMs, bindAllPages, object : DesktopPreviewsOverlay.Host {
             override fun pageCount(): Int = workspaceAdapter.realPageCount
             override fun currentPage(): Int = viewModel.state.value.currentPage
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
@@ -1009,6 +1037,9 @@ class LauncherActivity :
         if (::editMode.isInitialized && editMode.isOpen) editMode.exit()
         // A drag in flight holds cell arithmetic from the old grid; the
         // preview offsets it applied are cleared with it.
+        // Nebula: and the drag itself ends, its icon back where it was, as
+        // on Home: the rebind below takes the views it holds from under it.
+        if (::drag.isInitialized) drag.cancel()
         workspaceDrops.cancelReorderPreview(animate = false)
 
         // Cached pixel geometry, and every guard that would otherwise skip
@@ -1254,6 +1285,7 @@ class LauncherActivity :
     private val screenOffReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: android.content.Context, intent: Intent) {
             privateSpaceCard.cancelPending()
+            com.supernova.launcher.ui.AppLock.relock()
             com.supernova.launcher.ui.DesktopLock.relockIfPending(viewModel)
             val keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage
             resetToHome(animate = false, keepDrawer = drawerKeptBehindLaunch, keepPage = keepPage)
@@ -1325,7 +1357,14 @@ class LauncherActivity :
         // The launched app covers the launcher now: its circle can go, and
         // the lifted icon comes back.
         launchPrelude.clear()
+        // Nebula: leaving the home screen ends a private apps unlock, whatever
+        // it opened (AppLock). Here, not in the card or panel that may never
+        // have been made, so a missing one leaves the apps locked.
+        com.supernova.launcher.ui.AppLock.relock()
         if (::drag.isInitialized) drag.cancel()
+        // Nebula: nor does an icon's tap still waiting on a double tap open
+        // its app once the home screen is gone.
+        IconDoubleTap.cancelPending()
         homePieces.home(animate = false, keepPage = !viewModel.state.value.prefs.homeReturnToDefaultPage)
         if (!viewModel.state.value.prefs.dockRememberPosition) showMainDockPage(animate = false)
         widgets.stopListening()
@@ -1348,6 +1387,21 @@ class LauncherActivity :
         // mode's sheet sets the navigation bar's own.
         val editing = ::editMode.isInitialized && editMode.isOpen
         if (::binding.isInitialized && !editing) applyBarIcons(viewModel.state.value.prefs, force = true)
+        val surfacesMade = ::search.isInitialized && ::feed.isInitialized
+        if (surfacesMade && ::drag.isInitialized && ::drawer.isInitialized) showGestureHintIfDue()
+    }
+
+    // Nebula: now and then a one-time tip for a swipe (GestureHints): on the
+    // grid with nothing over it, and never before onboarding is done.
+    private fun showGestureHintIfDue() {
+        val prefs = viewModel.state.value.prefs
+        if (HomeScreens.mode(prefs) != LauncherMode.GRID) return
+        lifecycleScope.launch {
+            if (!viewModel.onboardingDone() || !homeIsClear()) return@launch
+            gestureHints.onHomeShown(
+                com.supernova.launcher.ui.GestureHints.offered(viewModel.gestureBindings(), prefs.feedEnabled)
+            )
+        }
     }
 
     override fun onPause() {
@@ -2367,6 +2421,10 @@ class LauncherActivity :
                     val last = lastRenderedState
                     lastRenderedState = state
                     if (last != null && state.onlyPageMovedFrom(last)) return@collect
+                    // Nebula: the last icons of items gone from the model go too.
+                    if (last?.model !== state.model) {
+                        lastItemIcons.keys.retainAll(com.supernova.launcher.ui.LiveItemIds.of(state.model))
+                    }
                     // Disable-animations forces the NONE transformer path.
                     applyScrollEffect(
                         if (Animations.pageEffects(state.prefs)) {
@@ -3467,13 +3525,23 @@ class LauncherActivity :
         }
     }
 
+    // Nebula: Settings' Add widget, taken off the intent either way.
+    private fun takeAddFeedWidget(intent: Intent): Boolean {
+        val asked = intent.getBooleanExtra(EXTRA_ADD_FEED_WIDGET, false)
+        intent.removeExtra(EXTRA_ADD_FEED_WIDGET)
+        return asked && com.supernova.launcher.ui.OwnIntents.isOwn(this, intent)
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Nebula: an icon's tap still waiting on its double tap is off: the
+        // press (Home, an action) came after it.
+        IconDoubleTap.cancelPending()
         if (takeExternalAction(intent)) return
         // Settings' Add card chose a widget: the feed opens and the picker
         // comes up over it (only the launcher can bind one).
-        if (intent.getBooleanExtra(EXTRA_ADD_FEED_WIDGET, false)) {
-            intent.removeExtra(EXTRA_ADD_FEED_WIDGET)
+        // Nebula: signed by Settings (OwnIntents), as any app can start this.
+        if (takeAddFeedWidget(intent)) {
             com.supernova.launcher.ui.OpenDialogs.dismissAll(this)
             if (viewModel.state.value.prefs.feedEnabled) feed.open()
             cards.addWidget()
@@ -3868,7 +3936,7 @@ class LauncherActivity :
         // (another launcher's too) could ask to hand a file of Nebula's on.
         intent.flags = intent.flags and com.supernova.launcher.ui.IntentItems.GRANTS.inv()
         // Nebula: an activity of a private app asks as the app does.
-        val target = intent.component?.packageName ?: intent.`package`
+        val target = intentTarget(intent)
         val own = viewModel.appCatalog().ownSerial
         if (com.supernova.launcher.ui.PackageLock.guard(this, viewModel, own, target) { launchIntentUri(uri, anchor) }) {
             return
@@ -3889,6 +3957,22 @@ class LauncherActivity :
                 .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
                 .isSuccess
         }
+    }
+
+    // Nebula: the package an intent item opens. One with neither a component
+    // nor a package (a legacy shortcut's view or dial intent) names it only
+    // once resolved, and a private app's got past the lock without this.
+    // The chooser ("android") is no app's.
+    private fun intentTarget(intent: Intent): String? =
+        intent.component?.packageName ?: intent.`package` ?: runCatching {
+            packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
+        }.getOrNull()?.takeIf { it != CHOOSER_PACKAGE }
+
+    // Nebula: App info's Open button starts the app, so a private app's
+    // asks for the unlock as the app does.
+    private fun openAppInfo(packageName: String, className: String?, userSerial: Long) {
+        val open = { viewModel.appCatalog().openAppInfo(packageName, className, userSerial) }
+        if (!com.supernova.launcher.ui.PackageLock.guard(this, viewModel, userSerial, packageName, open)) open()
     }
 
     // The resolved POPUP surface styles every SupernovaPopupMenu.
@@ -4164,7 +4248,7 @@ class LauncherActivity :
             addDrawerGroupsRow(this, extras, app)
         }
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-            viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+            openAppInfo(app.packageName, app.className, app.userSerial)
         }
         if (PopupExtraRow.UNINSTALL in extras) {
             val catalog = viewModel.appCatalog()
@@ -4244,7 +4328,7 @@ class LauncherActivity :
         }
         installedApp(shortcut.packageName, shortcut.userSerial)?.let { app ->
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+                openAppInfo(app.packageName, app.className, app.userSerial)
             }
         }
         menu.show(anchor, menuTouchX)
@@ -4430,7 +4514,7 @@ class LauncherActivity :
                     menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
                         // The provider names the package and, through the
                         // user, the profile its details open in.
-                        viewModel.appCatalog().openAppInfo(provider.packageName, provider.className, shown.userSerial)
+                        openAppInfo(provider.packageName, provider.className, shown.userSerial)
                     }
                 }
                 // The widget's own settings screen, for widgets that offer it
@@ -4471,7 +4555,7 @@ class LauncherActivity :
                 // the row did nothing for it.
                 item.packageName?.let { pkg ->
                     menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                        viewModel.appCatalog().openAppInfo(pkg, item.className, item.userSerial)
+                        openAppInfo(pkg, item.className, item.userSerial)
                     }
                 }
                 menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
@@ -5018,7 +5102,7 @@ class LauncherActivity :
                 }
             }
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
-                viewModel.appCatalog().openAppInfo(pkg, member.className, member.userSerial)
+                openAppInfo(pkg, member.className, member.userSerial)
             }
         }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
@@ -5897,6 +5981,15 @@ class LauncherActivity :
     private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem) {
         if (binding.root.getTag(R.id.tag_item_id) != item.id) return
         binding.icon.setImageDrawable(itemIcon(item) {})
+        // Nebula: a badge moving redraws through here, so the spoken count follows it.
+        binding.root.contentDescription = itemDescription(item)
+    }
+
+    // Nebula: what the icon actually is, with its badge count; the label may be hidden.
+    private fun itemDescription(item: LauncherItem): String {
+        val label = viewModel.overrideFor(item)?.customLabel ?: item.label
+        val name = if (item.itemType == ItemType.FOLDER) folderDescription(label) else label
+        return resources.withBadgeCount(name, itemIcons.badgeCount(item))
     }
 
     override fun viewForItem(item: LauncherItem): View {
@@ -5941,7 +6034,6 @@ class LauncherActivity :
             val box = desktopIconBoxPx(prefs) * iconSpan(item)
             iconBinding.icon.updateLayoutParams { width = box; height = box }
         }
-        val displayLabel = override?.customLabel ?: item.label
         iconBinding.label.text = override?.customLabel ?: item.shownLabel
         LabelStyler.apply(
             iconBinding.label, prefs, onWallpaper = true,
@@ -5950,11 +6042,7 @@ class LauncherActivity :
         )
         iconBinding.label.visibility = if (labelVisible) View.VISIBLE else View.GONE
         if (!inDock) iconBinding.root.setTag(R.id.tag_icon_fit, desktopIconFit(iconBinding, prefs))
-        // Announce what the icon actually is; the label may be hidden.
-        iconBinding.root.contentDescription = when (item.itemType) {
-            ItemType.FOLDER -> folderDescription(displayLabel)
-            else -> displayLabel
-        }
+        iconBinding.root.contentDescription = itemDescription(item)
         iconBinding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         // The workspace adapter tags its children the same way; the dock has
         // no adapter, and the settle reveal looks items up by this tag.
@@ -6539,6 +6627,9 @@ class LauncherActivity :
 
         // Settings' Add card → Widget: pick and bind one onto a new feed card.
         const val EXTRA_ADD_FEED_WIDGET = "extra_add_feed_widget"
+
+        // Nebula: where an intent many apps answer resolves (the chooser).
+        private const val CHOOSER_PACKAGE = "android"
 
         // Same vertical bias the gesture detector uses for swipe-up/down.
         private const val DRAWER_PULL_BIAS = 1.2f

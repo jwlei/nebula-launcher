@@ -50,6 +50,9 @@ object WidgetPickerSheet {
         val binding = SheetWidgetPickerBinding.inflate(LayoutInflater.from(readableContext(activity, surface)))
         val dialog = BottomSheetDialog(activity)
         OpenDialogs.track(dialog)
+        // Nebula: the list's height fitted to the window (SheetFit).
+        binding.widgetPickerRecycler.layoutParams.height =
+            SheetFit.listHeightPx(activity, binding.widgetPickerRecycler.layoutParams.height)
         dialog.setContentView(binding.root)
         (binding.root.background?.mutate() as? android.graphics.drawable.GradientDrawable)?.setColor(surface)
         dialog.window?.let { window ->

@@ -307,8 +307,6 @@
     <string name="drawer_dock_full">Skuffedokken er full</string>
     <string name="settings_group_surfaces">Flater</string>
     <string name="launcher_settings">Startskjerminnstillinger</string>
-    <string name="section_launcher_settings_subtitle">Utseende på Innstillinger, animasjoner, språk og omstart</string>
-    <string name="needs_animations_launcher">Animasjoner er av, under Startskjerminnstillinger</string>
     <string name="needs_two_line_labels_icons">Etiketter på én linje er på, under Ikoner og etiketter</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>

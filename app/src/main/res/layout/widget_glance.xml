@@ -4,6 +4,7 @@
      GlanceWidgetProvider sets. Straight on the wallpaper unless its settings
      give it the panel, so with a shadow to read on any. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widgetGlanceRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -24,19 +25,36 @@
         android:textColor="@color/widgetText"
         android:textSize="22sp" />
 
-    <TextView
-        android:id="@+id/widgetGlanceLine"
+    <!-- Its icon apart from its text, so the icon takes the text's colour
+         (a RemoteViews can't tint a TextView's drawable): pale on the
+         wallpaper, dark on a light panel. -->
+    <LinearLayout
+        android:id="@+id/widgetGlanceRow"
+        tools:ignore="UseCompoundDrawables"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xs"
-        android:drawablePadding="@dimen/space_xs"
-        android:ellipsize="end"
         android:gravity="center_vertical"
-        android:maxLines="1"
-        android:shadowColor="@color/widgetTextShadow"
-        android:shadowDy="1"
-        android:shadowRadius="4"
-        android:textColor="@color/widgetTextSecondary"
-        android:textSize="14sp"
-        android:visibility="gone" />
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/widgetGlanceIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/widgetGlanceLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="@color/widgetTextShadow"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="@color/widgetTextSecondary"
+            android:textSize="14sp" />
+    </LinearLayout>
 </LinearLayout>

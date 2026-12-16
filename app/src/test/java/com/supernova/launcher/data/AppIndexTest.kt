@@ -48,6 +48,21 @@ class AppIndexTest {
         assertEquals(listOf("A", "Z", "Æ", "Ø", "Å"), keys(labels, norwegian))
     }
 
+    // Nebula: as the letter column files them, not one entry per character.
+    @Test
+    fun `names the letter column files together share its entry`() {
+        val column = mapOf("\u5fae\u4fe1" to "W", "\u738b\u8005" to "W", "Maps" to "M")
+        val groups = AppIndex.group(
+            listOf("\u5fae\u4fe1", "Maps", "\u738b\u8005"), english, letterOf = column::getValue
+        ) { it }
+        assertEquals(listOf("M" to listOf("Maps"), "W" to listOf("\u5fae\u4fe1", "\u738b\u8005")), groups)
+    }
+
+    @Test
+    fun `a column letter that only repeats the first keeps the index's own`() {
+        assertEquals("E", AppIndex.keyOf("\u00c9clair", english) { it.take(1) })
+    }
+
     @Test
     fun `a blank name goes under other`() {
         assertEquals(AppIndex.OTHER, AppIndex.keyOf(" ", english))
