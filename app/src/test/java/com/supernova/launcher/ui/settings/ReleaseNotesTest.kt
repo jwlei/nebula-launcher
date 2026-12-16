@@ -118,6 +118,6 @@ class ReleaseNotesTest {
     private companion object {
         const val SUPERNOVAS = 100
         const val LONGEST = 80
-        const val MOST = 5
+        const val MOST = 15
     }
 }

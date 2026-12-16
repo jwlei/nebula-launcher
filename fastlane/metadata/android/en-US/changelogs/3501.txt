@@ -1,15 +1,28 @@
 Added:
 - A dock in the app drawer, shared by every tab or one per tab
-- Support for screen readers
+- Apps, folders, shortcuts and widgets in the drawer dock
+- Custom order: arrange the app drawer by drag, with Undo
 - A style for each folder: colors, columns, rows and how it opens
+- Folders that open on the row above or below, or centred
+- Widget stacks from the widget picker, and scaling for any widget
+- Clock styles and date formats
+- Widget precision: widgets snap to parts of a cell
 - Swipe left, swipe right and double tap actions on single icons
 - Wallpaper gradients on every surface, in any direction
+- Glass as a background for search bars and the folder window
+- Each search bar has its own Search the web
+- Lock home screen and Lock app drawer buttons in Settings
+- Your own font file in every font picker
+- Support for screen readers
 
 Fixed:
 - Calendar widget events open again on newer Android versions
 - A tap on a widget's date opens today, not the day it was drawn
 - A private app's shortcuts and notifications stay behind its lock
+- Private apps no longer show in the Hidden apps and Badged apps lists
 - Widget styles are kept in backups and on a new phone
+- A gradient picked for dark or light mode shows in that mode
+- No title in Settings is cut off
 - The flashlight toggle keeps its state when the light won't switch
 
 Adjusted:
@@ -17,3 +30,7 @@ Adjusted:
 - New default color scheme
 - Improved blur to better reflect what's directly behind
 - Improved widget settings screen with live preview
+- UI improvements to menus, the Edit sheet and settings previews
+- Settings search finds options inside dialogs
+- The dock's corner radius goes all the way to a pill
+- Backups, exported icons and the crash log are named Nebula

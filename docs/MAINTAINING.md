@@ -230,9 +230,10 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    entries and note files dev releases on that version left.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
      release's notes, which the APK carries, in up to three parts: `Added:`,
-     `Fixed:` and `Adjusted:`, each a line of its own over up to five `- `
+     `Fixed:` and `Adjusted:`, each a line of its own over up to fifteen `- `
      lines of a few words, no numbers or where a setting moved; a part with
-     nothing in it is left out (`ReleaseNotesTest` checks it). Said as what
+     nothing in it is left out. Everything a user would notice gets a line:
+     go through every commit since the last public release (`ReleaseNotesTest` checks it). Said as what
      Nebula does now, not as what it has in place of Supernova's.
      Settings > About > What's new lists every release on the installed
      Supernova version together, part by part (`ReleaseNotes`), so each file
