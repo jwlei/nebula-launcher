@@ -22,15 +22,15 @@ See it moving on the [Nebula page](https://www.jleiros.com/nebula/), with
 every preset, layout and icon pack.
 
 <p align="center">
-  <a href="https://www.jleiros.com/nebula/#index"><img src="docs/gallery/search-by-index.webp" alt="Search by index: tapping S, M, G and B shows each letter's apps" width="200"></a>
+  <a href="https://www.jleiros.com/nebula/#widgets"><img src="docs/gallery/widgets.webp" alt="Frosted blur with Clock, Battery and At a glance widgets on panels that match the dock" width="200"></a>
   <a href="https://www.jleiros.com/nebula/#material"><img src="docs/gallery/material-you.webp" alt="Material You: the launcher and themed icons recolor as the wallpaper changes" width="200"></a>
-  <img src="docs/gallery/home-deep-space.webp" alt="Home screen in the Nebula deep space preset" width="200">
-  <img src="docs/gallery/drawer-deep-space.webp" alt="App drawer with the alphabet bar" width="200">
+  <a href="https://www.jleiros.com/nebula/#find"><img src="docs/gallery/search-by-index.webp" alt="Search by index: tapping S, M, G and B shows each letter's apps" width="200"></a>
+  <img src="docs/gallery/drawer-dock.webp" alt="The drawer dock holding the Games folder and four apps" width="200">
 </p>
 <p align="center">
-  <img src="docs/gallery/layout-packed.webp" alt="A packed six-column layout with a pill dock" width="160">
-  <img src="docs/gallery/themed-icons.webp" alt="Themed icons in the wallpaper's color" width="160">
-  <img src="docs/gallery/icon-pack-lines.webp" alt="The Lines icon pack" width="160">
+  <img src="docs/gallery/soft-blur.webp" alt="Soft blur: the wallpaper itself softened behind the home screen" width="160">
+  <img src="docs/gallery/gradient-drawer.webp" alt="The app drawer filled with a gradient from the wallpaper" width="160">
+  <img src="docs/gallery/color-order.webp" alt="The drawer in a custom order, sorted by icon color" width="160">
   <img src="docs/gallery/a-z-list.webp" alt="The A-Z list launcher style" width="160">
 </p>
 
