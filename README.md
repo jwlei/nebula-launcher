@@ -106,8 +106,14 @@ Everything else comes from Supernova: see its
 
 Releases marked Pre-release are test builds from the `dev` branch.
 
-Nebula starts empty. To bring your Supernova setup across, export a backup
-in Supernova (Settings > Backup) and import it in Nebula.
+Nebula starts empty. To bring your setup across, export a backup from your
+launcher and import it in Nebula (Settings > Backup > Import backup):
+
+- **Supernova:** the whole backup (Settings > Backup in Supernova)
+- **Nova Launcher, Lawnchair and Smart Launcher:** pick what to bring: the home
+  screen and dock, the drawer's tabs and folders, and app names
+
+Other launchers' backups can't be read.
 
 ## Supernova
 

@@ -52,7 +52,7 @@
 <p><b>Yours to keep</b></p>
 <ul>
 <li>Back up and restore your whole setup to a file</li>
-<li>Import backups from Supernova by tanujnotes, or parts of another launcher's</li>
+<li>Import backups from Supernova by tanujnotes, or the parts you pick from Nova Launcher, Lawnchair or Smart Launcher</li>
 <li>In ten languages</li>
 </ul>
 
