@@ -106,7 +106,7 @@ class HiddenAppsPage(
         0,
         onClick = {},
         titleText = context.getString(text),
-        look = SettingItem.RowLook(tappable = false, end = 0)
+        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE, end = 0)
     )
 
     private fun label(lasts: UnlockLasts): Int = when (lasts) {

@@ -92,6 +92,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // group labels and accordion toggles aren't settings.
                         if (item.title == 0) continue
                         if (item is SettingItem.Header || item is SettingItem.Accordion) continue
+                        if (item is SettingItem.Row && item.look.label) continue
                         // A row's inner controls are listed under their own
                         // names but lead to the row that holds them; the
                         // row's description is the row's own, not theirs.

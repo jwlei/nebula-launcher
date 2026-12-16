@@ -6,6 +6,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerBarPlacement
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.IndexButtonPlace
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SearchBarPlacement
@@ -43,10 +44,10 @@ class SubPageLinks(
         val tabs = DrawerSearchRow.besideTabs(it)
         when {
             !DrawerSearchRow.hasIndex(it) -> off()
-            field == DrawerIndexButton.START -> on(R.string.index_button_left_of_search)
-            field == DrawerIndexButton.END -> on(R.string.index_button_right_of_search)
-            tabs == DrawerIndexButton.START -> on(R.string.index_button_left_of_tabs)
-            else -> on(R.string.index_button_right_of_tabs)
+            field == DrawerIndexButton.START -> on(IndexPlaceRow.label(IndexButtonPlace.BAR_START))
+            field == DrawerIndexButton.END -> on(IndexPlaceRow.label(IndexButtonPlace.BAR_END))
+            tabs == DrawerIndexButton.START -> on(IndexPlaceRow.label(IndexButtonPlace.TABS_START))
+            else -> on(IndexPlaceRow.label(IndexButtonPlace.TABS_END))
         }
     }
 

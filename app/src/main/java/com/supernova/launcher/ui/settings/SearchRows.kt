@@ -40,11 +40,11 @@ object SearchRows {
     }
 
     fun index(viewModel: LauncherViewModel) = SettingItem.Toggle(
-        R.string.index_shown,
+        R.string.index_in_drawer,
         get = DrawerSearchRow::hasIndex,
         set = { on -> viewModel.save(DrawerSearchRow.withIndex(viewModel.state.value.prefs, on)) },
         subtitle = R.string.index_shown_summary
-    )
+    ).searchableBy(R.string.index_in_drawer_keywords)
 
     // Private keyboard mode said the other way round, as what it allows: on,
     // the keyboard learns from searches and Nebula may keep them
@@ -70,4 +70,4 @@ object SearchRows {
 }
 
 // A row about the button, greyed while it is off.
-fun SettingItem.waitsOnIndex(): SettingItem = waitsOn(R.string.index_shown) { !DrawerSearchRow.hasIndex(it) }
+fun SettingItem.waitsOnIndex(): SettingItem = waitsOn(R.string.index_in_drawer) { !DrawerSearchRow.hasIndex(it) }

@@ -1513,7 +1513,7 @@ class SettingsActivity : AppCompatActivity() {
                     0,
                     onClick = {},
                     titleText = getString(R.string.settings_search_no_matches, query.trim()),
-                    look = SettingItem.RowLook(tappable = false)
+                    look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
                 )
             )
         }

@@ -426,7 +426,6 @@
     <string name="border_sides_bottom">Bottom only</string>
     <string name="border_sides_top_bottom">Top and bottom</string>
     <string name="border_sides_left_right">Left and right</string>
-    <string name="dock_bg_pill">Pill shape</string>
     <string name="blur_panel_title">Blur panel</string>
     <string name="blur_panel_description">A blank panel of blurred wallpaper to set behind other widgets</string>
     <string name="blur_panel_corners">Corners</string>
@@ -732,7 +731,6 @@
     <string name="dock_enabled">Show dock</string>
     <string name="dock_pages">Dock pages</string>
     <string name="dock_bg_style">Dock background</string>
-    <string name="dock_bg_radius">Background radius</string>
     <string name="dock_labels">Icon labels</string>
     <string name="dock_icon_scale">Icon size</string>
     <!-- The dock's background. -->

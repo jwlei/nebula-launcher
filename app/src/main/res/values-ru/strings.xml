@@ -635,7 +635,6 @@
     <string name="dock_enabled">Показывать док-панель</string>
     <string name="dock_pages">Страницы док-панели</string>
     <string name="dock_bg_style">Фон док-панели</string>
-    <string name="dock_bg_radius">Радиус углов фона</string>
     <string name="dock_labels">Подписи иконок</string>
     <string name="dock_icon_scale">Размер иконок</string>
     <string name="dock_bg_none">Нет</string>

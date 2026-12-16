@@ -760,11 +760,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val accentTint = binding.groupRowIcon.imageTintList
 
         fun bind(item: SettingItem.Row, prefs: LauncherPrefs, nest: Nest?) {
-            if (item.titleText != null) {
-                binding.settingTitle.text = item.titleText
-            } else {
-                binding.settingTitle.setText(item.title)
-            }
+            bindTitle(item)
             val density = binding.root.resources.displayMetrics.density
             bindIcon(item.look)
             bindEnd(item.look)
@@ -798,6 +794,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.root.isEnabled = blocked == null
             if (waitsFor != null) {
                 binding.root.setOnClickListener { onShowRow(waitsFor) }
+            } else if (item.look.folds) {
+                binding.root.setOnClickListener { if (nest?.opens == true) onToggleNest(item) }
             } else if (item.look.tappable) {
                 binding.root.setOnClickListener {
                     onTap(it)
@@ -819,6 +817,17 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             }
             FoldEnd(binding.groupRowChevron, binding.groupRowFold)
                 .bind(item, nest) { onToggleNest(item) }
+        }
+
+        private fun bindTitle(item: SettingItem.Row) {
+            if (item.titleText != null) {
+                binding.settingTitle.text = item.titleText
+            } else {
+                binding.settingTitle.setText(item.title)
+            }
+            // A block's label inside a fold reads as a label, not a setting.
+            val color = if (item.look.label) R.color.settingsTextSecondary else R.color.settingsText
+            binding.settingTitle.setTextColor(binding.root.context.getColor(color))
         }
 
         private fun bindEnd(look: SettingItem.RowLook) {

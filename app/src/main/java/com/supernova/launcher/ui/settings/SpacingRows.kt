@@ -8,7 +8,6 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockFrame
-import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -21,7 +20,7 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
     // The icons' room.
-    fun dock(): List<SettingItem> = listOf(
+    fun dockIcons(): List<SettingItem> = listOf(
         row(
             R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
             { it.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
@@ -34,12 +33,14 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         row(
             R.string.margin_side, 0..DOCK_MARGIN_MAX, DockFrame::iconSide,
             pinned(SurfaceSpacing::withDockSideMargin)
-        ).waitsOn(R.string.dock_bg_style) { it.dockBgStyle == DockBgStyle.NONE },
-        row(
-            R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
-            SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
-        ).waitsOnFloatingDock()
+        ).waitsOn(R.string.dock_bg_style) { it.dockBgStyle == DockBgStyle.NONE }
     )
+
+    // The dock's gap to the screen's bottom.
+    fun dockBottomMargin(): SettingItem = row(
+        R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
+        SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
+    ).waitsOnFloatingDock()
 
     // The background's own room, apart from the icons' (DockFrame): its gap
     // to the screen's sides, 0 for edge to edge, and how far it reaches over
@@ -58,11 +59,6 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingBottom = dp) })
         )
     )
-
-    // The pill's corners, in place of the Background radius while it is on.
-    fun dockPill(): SettingItem = row(
-        R.string.dock_pill_radius, 0..DockPill.FULL_DP, DockPill::ownRadiusDp, DockPill::withRadius
-    ) { dp -> if (dp == DockPill.FULL_DP) context.getString(R.string.dock_pill_full) else inDp(dp) }
 
     fun index(): List<SettingItem> = listOf(
         row(

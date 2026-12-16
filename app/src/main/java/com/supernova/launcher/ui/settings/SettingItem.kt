@@ -208,7 +208,7 @@ sealed class SettingItem {
     // action that runs on the tap; a warning (a card that needs access),
     // which tints the tile; and a status that reads as good news (a granted
     // permission), which colours the value under the title when it holds.
-    // A notice (tappable = false) only explains; it takes no taps.
+    // A notice (role NOTICE) only explains; it takes no taps.
     class RowLook(
         @DrawableRes val icon: Int = 0,
         val swatch: ((LauncherPrefs) -> Int?)? = null,
@@ -217,8 +217,18 @@ sealed class SettingItem {
         @DrawableRes val end: Int = com.supernova.launcher.R.drawable.ic_settings_chevron,
         val warn: Boolean = false,
         val positive: (() -> Boolean)? = null,
-        val tappable: Boolean = true
-    )
+        val role: RowRole = RowRole.PLAIN
+    ) {
+        val tappable: Boolean get() = role == RowRole.PLAIN || role == RowRole.FOLD
+        val folds: Boolean get() = role == RowRole.FOLD
+        val label: Boolean get() = role == RowRole.LABEL
+    }
+
+    // What a tap on a row does. NOTICE only explains and takes no taps.
+    // Nebula (I1), a fold's rows (SettingsFold): FOLD, its head, opens and
+    // closes its rows on a tap anywhere on it; LABEL names a block inside a
+    // fold, takes no taps and is no search result of its own.
+    enum class RowRole { PLAIN, NOTICE, FOLD, LABEL }
 
     // An entry on the root list: a leading icon, a larger title,
     // and its description always under the title (never a value pill).

@@ -690,53 +690,15 @@ object SettingsCatalogue {
                     get = { it.dockBgStyle != DockBgStyle.NONE },
                     set = { viewModel.set(Pref.dockBgStyle, if (it) DockBgStyle.ROUNDED else DockBgStyle.NONE) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
-                // Nebula: fully round ends (DockPill), in place of the radius.
-                SettingItem.Toggle(
-                    R.string.dock_bg_pill,
-                    get = { it.dockBgPill && it.dockBgStyle != DockBgStyle.SQUARE },
-                    set = { on ->
-                        viewModel.setAll(
-                            listOf(
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgPill, on),
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
-                            )
-                        )
-                    }
-                ).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SettingItem.Slider(
-                    R.string.dock_bg_radius,
-                    min = 0, max = 24,
-                    get = { if (it.dockBgStyle == DockBgStyle.SQUARE) 0 else it.dockBgRadius },
-                    // A square dock from before the switch becomes a rounded
-                    // one at the radius picked.
-                    set = {
-                        viewModel.setAll(
-                            listOf(
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgRadius, it),
-                                com.supernova.launcher.data.PrefWrite(Pref.dockBgStyle, DockBgStyle.ROUNDED)
-                            )
-                        )
-                    },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(dockBgRadius = v, dockBgStyle = DockBgStyle.ROUNDED) }
-                ).hiddenWhen { dockBgHidden(it) ?: needsOff(R.string.dock_bg_pill, it.dockBgPill) }
-                    .waitsOn(R.string.dock_enabled, dockOff).nested(),
-                SpacingRows(context, viewModel).dockPill()
-                    .hiddenWhen { dockBgHidden(it) ?: needsOn(R.string.dock_bg_pill, !it.dockBgPill) }
+                // Nebula (H1): one Corner radius, ending at Full, the pill.
+                DockCornerRow.row(context, viewModel).hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_bg_behind_nav,
                     get = { it.dockBgBehindNav },
                     set = { viewModel.set(Pref.dockBgBehindNav, it) }
                 ).hiddenWhen(dockBgHidden).blockedWhen(barUnderDock).waitsOn(R.string.dock_enabled, dockOff).nested(),
-            ) + SpacingRows(context, viewModel).dockBackground().mapIndexed { index, row ->
-                // Behind the navigation bar the background runs to the
-                // screen's sides and bottom; its top still has room to give.
-                val underNav = index != 1 // all but the top padding
-                row.hiddenWhen {
-                    dockBgHidden(it) ?: needsOff(R.string.dock_bg_behind_nav, underNav && it.dockBgBehindNav)
-                }.waitsOn(R.string.dock_enabled, dockOff).nested()
-            } + listOf(
+            ) + listOf(
                 // Last of the background's rows, after its shape, as on the
                 // other pages: the outline goes round whatever shape it has.
                 BorderSettings.toggle(viewModel, SurfaceId.DOCK)
@@ -808,16 +770,10 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
             ) + labelOverrideItems(context, viewModel, actions, LabelContext.DOCK) {
                     needsOn(R.string.dock_labels, !it.dockLabels)
-                }.map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
-                SettingItem.Slider(
-                    R.string.dock_padding_h,
-                    min = 0, max = 48,
-                    step = 2,
-                    get = { it.dockPaddingH },
-                    set = { viewModel.set(Pref.dockPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
-                ).waitsOn(R.string.dock_enabled, dockOff)
-            ) + SpacingRows(context, viewModel).dock().map { it.waitsOn(R.string.dock_enabled, dockOff) } + listOf(
+                }.map { it.waitsOn(R.string.dock_enabled, dockOff) } +
+                DockSpacingFold.rows(context, viewModel, dockBgHidden)
+                    .map { it.waitsOn(R.string.dock_enabled, dockOff) } +
+                listOf(
                 SettingItem.Accordion(R.string.advanced),
                 SettingItem.Toggle(
                     R.string.dock_infinite_scroll,
@@ -1374,15 +1330,6 @@ object SettingsCatalogue {
                 SearchRows.drawerBar(viewModel),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions.offerUndo),
                 drawerBarPlacement(R.string.search_bar_placement).waitsOnDrawerField(),
-                // Nebula: Search by index's button beside the bar, in place
-                // of beside the tabs.
-                rows.choice(
-                    R.string.index_button_side, DrawerIndexButton.entries,
-                    { SearchBarPrefs.drawerBar(it).indexButton },
-                    { if (it == DrawerIndexButton.OFF) R.string.index_button_by_tabs else EnumLabels.of(it) }
-                ) { side -> rows.editDrawerBar { it.copy(indexButton = side) } }
-                    .blockedWhen { R.string.index_button_off.takeUnless { _ -> DrawerSearchRow.hasIndex(it) } }
-                    .waitsOnDrawerField(),
                 SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR),
                 SettingItem.Toggle(
                     R.string.drawer_search_global,
@@ -1428,23 +1375,8 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
                 SearchRows.index(viewModel),
-                // Its side of the tab bar, unless the search bar has it.
-                rows.choice(
-                    R.string.index_button_side, INDEX_SIDES,
-                    { it.drawerIndexButton.side },
-                    {
-                        if (it == DrawerIndexButton.START) {
-                            R.string.index_button_tabs_start
-                        } else {
-                            R.string.index_button_tabs_end
-                        }
-                    }
-                ) { viewModel.set(Pref.drawerIndexButton, it) }
-                    .blockedWhen {
-                        R.string.index_button_in_bar.takeIf { _ ->
-                            DrawerSearchRow.besideField(it) != DrawerIndexButton.OFF
-                        }
-                    }.waitsOnIndex(),
+                // Nebula (H3): one placement, by the tab bar or the search bar.
+                IndexPlaceRow.row(context, viewModel, actions.pickChoice),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
@@ -2211,7 +2143,7 @@ object SettingsCatalogue {
                     onClick = {},
                     visibleIf = { it.infiniteScroll },
                     titleText = context.getString(R.string.gesture_left_right_conflict),
-                    look = SettingItem.RowLook(tappable = false)
+                    look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE)
                 ),
                 rows.gestureRow(Gesture.DOUBLE_TAP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
@@ -2605,7 +2537,6 @@ private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch, Int> = 
 )
 
 // Nebula: the Search by index button's sides of the tab bar.
-private val INDEX_SIDES = listOf(DrawerIndexButton.START, DrawerIndexButton.END)
 
 // Nebula: the letter column's own rows, there only with that style.
 private val alphabetHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->

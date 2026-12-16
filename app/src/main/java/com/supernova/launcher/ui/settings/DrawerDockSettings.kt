@@ -34,12 +34,17 @@ class DrawerDockSettings(
             SettingItem.Header(R.string.group_appearance),
             SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK),
             toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) },
-            toggle(R.string.dock_bg_pill, { it.pill }) { copy(pill = it) }.hiddenWhen(noBackground).nested(),
-            slider(R.string.dock_bg_radius, RADIUS_MAX, { it.radiusDp }) { copy(radiusDp = it) }
-                .hiddenWhen { prefs ->
-                    noBackground(prefs) ?: SettingItem.HiddenBy(R.string.dock_bg_pill, SettingItem.HiddenBy.Needs.OFF)
-                        .takeIf { dock(prefs).pill }
-                }.nested(),
+            // Nebula (H1): one Corner radius, ending at Full, the pill.
+            SettingItem.Slider(
+                R.string.style_corner_radius, min = 0, max = RADIUS_FULL,
+                get = { corner(dock(it)) },
+                set = { v -> write { withCorner(v) } },
+                display = { v ->
+                    if (v >= RADIUS_FULL) context.getString(R.string.dock_corner_full)
+                    else context.getString(R.string.padding_dp_value, v)
+                },
+                preview = { prefs, v -> prefs.withDock { withCorner(v) } }
+            ).searchableBy(R.string.dock_corner_keywords).hiddenWhen(noBackground).nested(),
             slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
                 .hiddenWhen(noBackground).nested(),
             BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK)
@@ -88,6 +93,11 @@ class DrawerDockSettings(
 
     private fun dock(prefs: LauncherPrefs): DrawerDock = DrawerExtras.of(prefs).dock
 
+    // The one bar's value: Full for a pill, else its radius.
+    private fun corner(dock: DrawerDock): Int = DrawerDockCorner.of(dock)
+
+    private fun DrawerDock.withCorner(dp: Int): DrawerDock = DrawerDockCorner.with(this, dp)
+
     // The prefs with the dock changed, for the preview while a bar moves.
     private fun LauncherPrefs.withDock(change: DrawerDock.() -> DrawerDock): LauncherPrefs {
         val extras = DrawerExtras.of(this)
@@ -99,11 +109,24 @@ class DrawerDockSettings(
         viewModel.set(Pref.drawerExtras, extras.copy(dock = extras.dock.change()).encode())
     }
 
-    private companion object {
+    internal companion object {
         const val RADIUS_MAX = 24
+
+        // The bar's end, Full: the pill, past any radius it keeps.
+        const val RADIUS_FULL = RADIUS_MAX + 1
         const val ROOM_MAX = 32
         const val SCALE_MIN = 50
         const val SCALE_MAX = 150
         const val SCALE_STEP = 5
     }
+}
+
+// Nebula (H1): the drawer dock's one Corner radius: Full is the pill,
+// anything less a radius, as the home dock's (DockPill.cornerDp).
+internal object DrawerDockCorner {
+    fun of(dock: DrawerDock): Int =
+        if (dock.pill) DrawerDockSettings.RADIUS_FULL else dock.radiusDp.coerceIn(0, DrawerDockSettings.RADIUS_MAX)
+
+    fun with(dock: DrawerDock, dp: Int): DrawerDock =
+        if (dp >= DrawerDockSettings.RADIUS_FULL) dock.copy(pill = true) else dock.copy(pill = false, radiusDp = dp)
 }

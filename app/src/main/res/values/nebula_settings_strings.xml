@@ -75,7 +75,6 @@
     <!-- First on each search bar's page: the bar on or off. -->
     <string name="search_bar_shown">Enable search bar</string>
     <!-- Search by index's page: first its switch, then where its button is. -->
-    <string name="index_shown">Enable Search by index</string>
     <string name="index_shown_summary">Its button in the app drawer. Off, a gesture or Pull to search set to it still opens it.</string>
     <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
     <string name="launcher_styles">Launcher styles</string>
@@ -191,11 +190,6 @@
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
-    <string name="index_button_by_tabs">By the tab bar</string>
-    <string name="index_button_tabs_start">Left of the tab bar</string>
-    <string name="index_button_tabs_end">Right of the tab bar</string>
-    <string name="index_button_in_bar">Beside the search bar, set in Drawer search bar</string>
-    <string name="index_button_off">Turn on Search by index first</string>
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>
     <string name="index_numbers_together">Numbers under one #</string>
@@ -221,8 +215,6 @@
     <string name="index_preview_letters">Index list</string>
     <string name="index_preview_apps">App list</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
-    <string name="dock_pill_radius">Pill radius</string>
-    <string name="dock_pill_full">Full</string>
     <!-- Room in and around a surface. -->
     <string name="dock_padding_top">Top padding</string>
     <string name="dock_padding_bottom">Bottom padding</string>
@@ -392,10 +384,6 @@
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>
     <string name="permission_asks_reset_done">Explanations will show again</string>
     <string name="state_on_with">On · %1$s</string>
-    <string name="index_button_left_of_search">Left of search bar</string>
-    <string name="index_button_right_of_search">Right of search bar</string>
-    <string name="index_button_left_of_tabs">Left of tab bar</string>
-    <string name="index_button_right_of_tabs">Right of tab bar</string>
     <string name="drawer_dock_per_tab_state">one per tab</string>
     <string name="drawer_dock_shared_state">shared</string>
     <string name="feed_search_bar">Feed search bar</string>
@@ -456,4 +444,19 @@
     <!-- G4: the Feed's background, as a surface's. -->
     <string name="feed_background">Background</string>
     <string name="feed_background_keywords" translatable="false">shade color, background blur, feed blur</string>
+    <!-- H1: one dock corner radius. -->
+    <string name="dock_corner_full">Full (pill)</string>
+    <string name="dock_corner_keywords" translatable="false">pill shape, pill radius, background radius, rounded</string>
+    <!-- H2: the dock's Padding & margins fold. -->
+    <string name="dock_spacing_icons">Icons</string>
+    <string name="dock_spacing_background">Background</string>
+    <!-- H3: one Index button placement. -->
+    <string name="index_place_tabs_start">Left of the tab bar</string>
+    <string name="index_place_tabs_end">Right of the tab bar</string>
+    <string name="index_place_bar_start">Left of the search bar</string>
+    <string name="index_place_bar_end">Right of the search bar</string>
+    <string name="index_place_needs_bar">Needs the drawer search bar</string>
+    <string name="index_place_keywords" translatable="false">index button side, beside search bar, beside tabs</string>
+    <string name="index_in_drawer">Index button in app drawer</string>
+    <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
 </resources>

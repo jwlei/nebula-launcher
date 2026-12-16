@@ -618,7 +618,6 @@
     <string name="dock_enabled">Mostrar el dock</string>
     <string name="dock_pages">Páginas del dock</string>
     <string name="dock_bg_style">Fondo del dock</string>
-    <string name="dock_bg_radius">Radio del fondo</string>
     <string name="dock_labels">Etiquetas de los iconos</string>
     <string name="dock_icon_scale">Tamaño de los iconos</string>
     <string name="dock_bg_none">Ninguno</string>

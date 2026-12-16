@@ -139,7 +139,8 @@ object Pref {
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_PRECISION_MAX = 8
     private const val WIDGET_RADIUS_MAX = 32
-    private const val DOCK_BG_RADIUS_MAX = 24
+    // Below the dock's Full (DockPill.FULL_DP), which is the pill.
+    private const val DOCK_BG_RADIUS_MAX = 39
     private const val LABEL_SIZE_MIN = 9
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439

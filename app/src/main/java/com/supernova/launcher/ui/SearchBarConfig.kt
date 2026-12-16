@@ -128,6 +128,9 @@ data class DrawerSearchBarConfig(
     // Nebula: the side of the field the Search by index button sits on
     // (DrawerIndexButton), or OFF for beside the tabs (DrawerSearchRow).
     val indexButton: DrawerIndexButton = DrawerIndexButton.OFF,
+    // Nebula (H3): the button's one place, beside the tabs or this bar; null
+    // until set, read from indexButton and drawerIndexButton (DrawerSearchRow).
+    val indexPlace: IndexButtonPlace? = null,
     // Nebula (D1): its own Search the web, as the desktop bar's.
     val web: Boolean? = null
 ) {
