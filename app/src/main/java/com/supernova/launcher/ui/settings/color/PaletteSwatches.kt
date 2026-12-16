@@ -71,7 +71,6 @@ internal class PaletteSwatches(
             gradientRow.onChange = value
         }
 
-    private val wallpaper: List<Int> by lazy { WallpaperGradient.colors(context) }
 
     fun render(recent: List<Int>) {
         page.removeAllViews()
@@ -135,22 +134,36 @@ internal class PaletteSwatches(
             GradientRow.open = true
             onPick(spec, color)
         }
-        val gradients = if (offersGradient) gradientRow.swatches(isSelected, pickGradient) else emptyList()
-        if (wallpaper.isEmpty() && gradients.isEmpty()) return
+        // C2: a row per colour family, its colours then its gradients.
+        val rows = WallpaperGradient.families(context).mapNotNull { family ->
+            val solids = family.solids.map(::fixed)
+            val gradients =
+                if (offersGradient) gradientRow.swatches(family.gradients, isSelected, pickGradient) else emptyList()
+            if (solids.isEmpty() && gradients.isEmpty()) null else Triple(family, solids, gradients)
+        }
+        if (rows.isEmpty()) return
         page.addView(label(R.string.color_wallpaper))
-        if (wallpaper.isNotEmpty()) page.addView(row(wallpaper.map(::fixed)))
-        if (gradients.isNotEmpty()) page.addView(row(gradients))
+        rows.forEach { (family, solids, gradients) ->
+            page.addView(WallpaperRows.familyLabel(context, family.color, ROW_PAD_DP))
+            val gradientsFrom = solids.size.takeIf { it > 0 && gradients.isNotEmpty() }
+            page.addView(row(solids + gradients, gradientsFrom))
+        }
         gradientRow.drawer(isSelected, ::row, ::label)?.let(page::addView)
     }
 
-    private fun row(swatches: List<Swatch>): android.view.View {
+    // gradientsFrom: where a family's gradients start, a hairline before
+    // them so they read apart from its colours.
+    private fun row(swatches: List<Swatch>, gradientsFrom: Int? = null): android.view.View {
         val size = context.dp(SWATCH_DP)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, context.dp(ROW_PAD_DP), 0, context.dp(ROW_PAD_DP))
         }
-        swatches.forEach { swatch ->
+        swatches.forEachIndexed { index, swatch ->
+            if (index == gradientsFrom) {
+                row.addView(WallpaperRows.divider(context, SWATCH_DP - ROW_PAD_DP * 2, SWATCH_GAP_DP))
+            }
             row.addView(view(swatch), LinearLayout.LayoutParams(size, size).apply {
                 marginEnd = context.dp(SWATCH_GAP_DP)
             })
@@ -179,6 +192,11 @@ internal class PaletteSwatches(
         }
         return ImageView(context).apply {
             contentDescription = swatch.name
+            // C2: a gradient wears a mark at its corner.
+            if (swatch.ends != null) {
+                setImageResource(R.drawable.ic_swatch_gradient_mark)
+                scaleType = ImageView.ScaleType.FIT_XY
+            }
             isSelected = selected
             background = if (selected) {
                 val inset = context.dp(RING_INSET_DP)

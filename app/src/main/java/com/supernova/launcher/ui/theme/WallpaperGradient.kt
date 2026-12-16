@@ -30,15 +30,17 @@ object WallpaperGradient {
         found = null
     }
 
-    // The colours offered beside the gradients: the wallpaper's own, then
-    // each made vivid (WallpaperGradients.vivid), none where it gives none.
-    fun colors(context: Context): List<Int> {
-        val own = wallpaperColors(context)
-        return own + own.map { WallpaperGradients.vivid(it, VIVID_LIGHT) }
-    }
-
     // How many there are: at least one.
     fun count(context: Context): Int = pairs(context).size
+
+    // Nebula (C2): the wallpaper's colours as the gradients are made from
+    // them, grouped by colour family (WallpaperFamilies); with no colours
+    // read, the gradients' stand-in colour, without solids.
+    fun families(context: Context): List<WallpaperFamilies.Family> {
+        val own = wallpaperColors(context)
+        val vivid = { color: Int -> WallpaperGradients.vivid(color, VIVID_LIGHT) }
+        return WallpaperFamilies.of(own.ifEmpty { listOf(FALLBACK) }, if (own.isEmpty()) null else vivid)
+    }
 
     // One, by its place (the first for a place past the end: a wallpaper
     // with fewer colours than the one it was picked on), its two ends solid,
@@ -143,7 +145,7 @@ object WallpaperGradients {
     }
 
     // Hue (degrees), saturation and lightness (0 to 1).
-    private fun hslOf(color: Int): Triple<Float, Float, Float> {
+    internal fun hslOf(color: Int): Triple<Float, Float, Float> {
         val r = (color shr RED and BYTE) / MAX
         val g = (color shr GREEN and BYTE) / MAX
         val b = (color and BYTE) / MAX

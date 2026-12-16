@@ -741,7 +741,6 @@
     <string name="color_paste_none">No color to paste</string>
     <!-- Palette tab headings. -->
     <string name="color_wallpaper">Wallpaper</string>
-    <string name="color_wallpaper_gradient">Wallpaper gradient %1$d</string>
     <string name="color_gradient_brightness">Brightness</string>
     <string name="color_gradient_direction">Direction</string>
     <string name="color_gradient_settings">Gradient</string>

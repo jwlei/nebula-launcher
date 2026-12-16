@@ -29,13 +29,16 @@ internal class GradientRow(private val context: Context) {
 
     private val count: Int get() = WallpaperGradient.count(context)
 
+    // C2: those at the places given (a colour family's), each named by its
+    // colours for a screen reader.
     fun swatches(
+        places: List<Int>,
         isSelected: (ColorSpec) -> Boolean,
         onPick: (ColorSpec, Int) -> Unit
-    ): List<PaletteSwatches.Swatch> = (0 until count).map { index ->
+    ): List<PaletteSwatches.Swatch> = places.filter { it < count }.map { index ->
         val spec = spec(index)
         val ends = WallpaperGradient.ends(context, GradientPick(index, light))
-        val name = context.getString(R.string.color_wallpaper_gradient, index + 1)
+        val name = ColorNames.gradient(context, ends[0], ends[1])
         PaletteSwatches.Swatch(ends[0], name, { isSelected(spec) }, { onPick(spec, ends[0]) }, ends, direction)
     }
 
