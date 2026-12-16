@@ -37,17 +37,39 @@ class HomeListPage(
             SettingItem.Header(R.string.mode_pieces) + restore
     )
 
+    // C3: the labels' font, or any font, Custom always among them.
+    private fun font(): SettingItem {
+        val fonts = listOf<LabelFont?>(null) + CustomFont.offered
+        val current = { prefs: com.supernova.launcher.data.LauncherPrefs ->
+            of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName)
+        }
+        val name = { font: LabelFont? ->
+            font?.let { CustomFont.label(context, it) } ?: context.getString(R.string.list_font_labels)
+        }
+        return SettingItem.Row(
+            R.string.label_font,
+            subtitle = { name(current(it)) },
+            onClick = {
+                val now = current(viewModel.state.value.prefs)
+                actions.pickChoice(
+                    Choice(R.string.label_font, fonts.map(name), fonts.indexOf(now), onPick = { index ->
+                        val font = fonts[index]
+                        CustomFont.pick(context, actions, font, now) {
+                            items.edit { copy(font = font?.name.orEmpty()) }
+                        }
+                    })
+                )
+            }
+        )
+    }
+
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
         // Nebula (I1): its room, folded; each list's space between apps is
         // in its own row look (rows).
         SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, of(it).marginSide) },
         items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) }.nested(),
-        items.choice(
-            R.string.label_font, listOf<LabelFont?>(null) + OwnFont.offered(),
-            { prefs -> of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName) },
-            { font -> font?.let { EnumLabels.of(it) } ?: R.string.list_font_labels }
-        ) { items.edit { copy(font = it?.name.orEmpty()) } },
+        font(),
         items.toggle(R.string.label_shadow, { it.textShadow }) { copy(textShadow = it) },
         SettingItem.Toggle(
             R.string.list_dock,

@@ -37,10 +37,6 @@ object OwnFont {
     // Null with no file, or one that can't be read any more. Every label asks.
     fun typeface(): Typeface? = kept ?: file?.let(::read).also { kept = it }
 
-    // The fonts to pick from: this one once there is a file.
-    fun offered(isSet: Boolean = this.isSet): List<LabelFont> =
-        LabelFont.entries.filter { it != LabelFont.OWN || isSet }
-
     // False for a file that isn't a font, which leaves the one before in place.
     // Off the main thread.
     fun save(context: Context, uri: Uri): Boolean = runLogged("read font file") {

@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Context
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -24,12 +23,21 @@ class OwnFontPicker(
         uri?.let(::use)
     }
 
+    // What to do once the picked file reads as a font (C3: set Custom).
+    private var then: () -> Unit = {}
+
     // Any file: few file apps know a font's type, and would grey it out. One
     // that isn't a font is turned down when it is read.
-    fun pick() = picker.launch(arrayOf("*/*"))
+    fun pick(then: () -> Unit = {}) {
+        this.then = then
+        picker.launch(arrayOf("*/*"))
+    }
 
+    // Every place that had Custom goes back to the default font (C3).
     fun remove() {
         OwnFont.remove()
+        val model = viewModel()
+        model.setAll(CustomFont.resetWrites(model.state.value.prefs))
         changed()
     }
 
@@ -37,6 +45,8 @@ class OwnFontPicker(
         activity.lifecycleScope.launch {
             if (withContext(Dispatchers.IO) { OwnFont.save(activity, uri) }) {
                 changed()
+                then().also { then = {} }
+                Toast.makeText(activity, R.string.font_custom_set, Toast.LENGTH_LONG).show()
             } else {
                 Toast.makeText(activity, R.string.font_file_unusable, Toast.LENGTH_LONG).show()
             }
@@ -48,23 +58,5 @@ class OwnFontPicker(
     private fun changed() {
         viewModel().clearIconCache()
         onChanged()
-    }
-
-    companion object {
-        // The file behind "Your font file" in the font pickers.
-        fun row(context: Context, actions: SettingsCatalogue.Actions) = SettingItem.Row(
-            R.string.font_file,
-            subtitle = { OwnFont.name ?: context.getString(R.string.font_file_summary) },
-            onClick = {
-                if (OwnFont.isSet) {
-                    val labels = listOf(R.string.font_file_replace, R.string.font_file_remove).map(context::getString)
-                    actions.pickChoice(
-                        Choice(R.string.font_file, labels, selected = -1, { actions.changeFontFile(it == 1) })
-                    )
-                } else {
-                    actions.changeFontFile(false)
-                }
-            }
-        )
     }
 }

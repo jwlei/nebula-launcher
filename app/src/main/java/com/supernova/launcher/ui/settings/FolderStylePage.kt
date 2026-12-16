@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
 internal class FolderStylePage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    actions: SettingsCatalogue.Actions,
+    private val actions: SettingsCatalogue.Actions,
     val target: FolderTarget,
     private val resets: SettingsResets
 ) {
@@ -101,14 +101,15 @@ internal class FolderStylePage(
         val labelsOff: (LauncherPrefs) -> SettingItem.HiddenBy? = {
             needsOn(R.string.folder_labels, !(rows.look().labels ?: it.folderLabels))
         }
-        val fontName: (LabelFont) -> String = { context.getString(EnumLabels.of(it)) }
+        val fontName: (LabelFont) -> String = { CustomFont.label(context, it) }
         return listOf(
             rows.slider(R.string.label_size, LABEL_SIZES, label({ it.size }) { o, v -> o.copy(size = v) }, {
                 page(it).size ?: it.labelSize
             }) { context.getString(R.string.label_size_value, it) },
             rows.choice(
-                R.string.label_font, OwnFont.offered(), fontName,
+                R.string.label_font, CustomFont.offered, fontName,
                 label({ o -> o.font?.let(LabelFont::fromName) }) { o, v -> o.copy(font = v?.name) }
+                    .gated { chosen, current, set -> CustomFont.pick(context, actions, chosen, current, set) }
             ) { fontName(page(it).font?.let(LabelFont::fromName) ?: it.labelFont) },
             rows.toggle(R.string.label_shadow, label({ it.shadow }) { o, v -> o.copy(shadow = v) }) {
                 page(it).shadow ?: it.labelShadow

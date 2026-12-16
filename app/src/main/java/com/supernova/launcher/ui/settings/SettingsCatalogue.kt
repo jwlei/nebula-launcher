@@ -115,8 +115,9 @@ object SettingsCatalogue {
         val editHiddenApps: () -> Unit = {},
         // Nebula: the Private apps (ui/AppLock), past the phone's lock.
         val editLockedApps: () -> Unit = {},
-        // Nebula: the labels' own font file (OwnFontPicker): picked, or removed.
-        val changeFontFile: (remove: Boolean) -> Unit = {},
+        // Nebula: the labels' own font file (OwnFontPicker): picked, then
+        // what to do once it reads as a font, or removed.
+        val changeFontFile: (remove: Boolean, then: () -> Unit) -> Unit = { _, _ -> },
         val editSearchChips: () -> Unit = {},
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
@@ -317,10 +318,11 @@ object SettingsCatalogue {
             }
         ).foundByOldName(chip)
 
+        // C3: every font, Custom always among them (CustomFont).
         fun fontPick(current: LabelFont, onPick: (LabelFont) -> Unit) = pick(
-            R.string.label_font, OwnFont.offered(), OwnFont.offered().indexOf(current),
-            { context.getString(EnumLabels.of(it)) }, onPick
-        )
+            R.string.label_font, CustomFont.offered, CustomFont.offered.indexOf(current),
+            { CustomFont.label(context, it) }
+        ) { font -> CustomFont.pick(context, actions, font, current) { onPick(font) } }
     }
 
     // The accent: its dot on the row; the colour picker on a tap, with the
@@ -1858,7 +1860,7 @@ object SettingsCatalogue {
                     size = { it.labelSize },
                     setSize = { viewModel.set(Pref.labelSize, it) },
                     sizeDisplay = { context.getString(R.string.label_size_value, it) },
-                    font = { context.getString(EnumLabels.of(it.labelFont)) },
+                    font = { CustomFont.label(context, it.labelFont) },
                     pickFont = {
                         rows.fontPick(viewModel.state.value.prefs.labelFont) {
                             viewModel.set(Pref.labelFont, it)
@@ -1874,7 +1876,6 @@ object SettingsCatalogue {
                         R.string.label_shadow, R.string.label_single_line
                     )
                 ),
-                OwnFontPicker.row(context, actions),
                 // What applies to every icon wherever it is.
                 SettingItem.Header(R.string.group_icons),
                 SettingItem.Toggle(
@@ -2502,7 +2503,7 @@ object SettingsCatalogue {
             SettingItem.Row(
                 R.string.label_font,
                 subtitle = {
-                    context.getString(EnumLabels.of(override(it).font?.let(LabelFont::fromName) ?: it.labelFont))
+                    CustomFont.label(context, override(it).font?.let(LabelFont::fromName) ?: it.labelFont)
                 },
                 onClick = {
                     val prefs = viewModel.state.value.prefs

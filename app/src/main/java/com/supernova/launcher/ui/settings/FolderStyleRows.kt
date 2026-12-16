@@ -22,7 +22,14 @@ internal class FolderStyleRows(
 ) {
     // One setting of a folder's own: what it has (null follows), and the
     // look with another value (null to follow again).
-    class Own<T>(val get: (FolderLook) -> T?, val put: (FolderLook, T?) -> FolderLook)
+    // gate: what runs a pick (chosen, what was in force, the write), for one
+    // that asks first (C3: Custom picks its file).
+    class Own<T>(val get: (FolderLook) -> T?, val put: (FolderLook, T?) -> FolderLook) {
+        var gate: (T?, T?, () -> Unit) -> Unit = { _, _, write -> write() }
+            private set
+
+        fun gated(gate: (T?, T?, () -> Unit) -> Unit): Own<T> = apply { this.gate = gate }
+    }
 
     private val follow: String = context.getString(R.string.folder_look_follow)
 
@@ -89,7 +96,10 @@ internal class FolderStyleRows(
                         Choice(
                             title, listOf(follow) + values.map(label),
                             if (current == null) 0 else values.indexOf(current) + 1,
-                            onPick = { write(own.put(look(), if (it == 0) null else values[it - 1])) }
+                            onPick = {
+                                val chosen = if (it == 0) null else values[it - 1]
+                                own.gate(chosen, current) { write(own.put(look(), chosen)) }
+                            }
                         )
                     )
                 }

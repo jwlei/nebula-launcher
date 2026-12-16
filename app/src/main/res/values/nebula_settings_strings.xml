@@ -254,9 +254,6 @@
     <string name="search_phone_settings_summary">Find pages of Android\'s settings, such as Bluetooth</string>
 
     <!-- A font file of one's own for labels (ui/OwnFont). -->
-    <string name="font_own">Your font file</string>
-    <string name="font_file">Font file</string>
-    <string name="font_file_summary">Add a .ttf or .otf file, then pick it under Font</string>
     <string name="font_file_replace">Pick another file</string>
     <string name="font_file_remove">Remove</string>
     <string name="font_file_unusable">That file can\'t be used as a font</string>
@@ -554,4 +551,8 @@
     <string name="color_name_grey">Grey</string>
     <string name="color_gradient_a11y">Gradient: %1$s to %2$s</string>
     <string name="color_gradient_shade_a11y">Gradient: %1$s, dark to light</string>
+    <!-- C3: the font file as every font picker's Custom. -->
+    <string name="font_custom">Custom</string>
+    <string name="font_custom_named">Custom · %1$s</string>
+    <string name="font_custom_set">Custom font set. The file stays on this phone: backups leave it out.</string>
 </resources>
