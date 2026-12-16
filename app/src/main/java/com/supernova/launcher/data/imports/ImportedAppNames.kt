@@ -4,7 +4,7 @@ import com.supernova.launcher.data.AppOverride
 
 // Nebula: the names apps were given in another launcher, as Nebula's own
 // custom names.
-internal object AppNames {
+internal object ImportedAppNames {
 
     private const val APPS = "draweritem"
 

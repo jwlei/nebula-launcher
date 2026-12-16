@@ -1158,12 +1158,12 @@ class LauncherRepository(private val context: Context) {
         val pick = picked.pick
         val current = modelFlow.first()
         val names = if (pick.names) {
-            com.supernova.launcher.data.imports.AppNames.keyed(layout.names, phone)
+            com.supernova.launcher.data.imports.ImportedAppNames.keyed(layout.names, phone)
         } else {
             emptyMap()
         }
         val named = current.copy(
-            appOverrides = com.supernova.launcher.data.imports.AppNames.applied(current.appOverrides, names)
+            appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
         val brought = ImportResult(
             0, 0, 0,
