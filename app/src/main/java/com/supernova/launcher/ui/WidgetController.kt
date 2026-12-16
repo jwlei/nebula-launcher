@@ -598,8 +598,8 @@ class WidgetController(
                 previewScale(it)
             }
             // Its own steps for moves and resizes (WidgetUnits); Default
-            // follows Widget precision, named in brackets. One for a stack.
-            val setting = viewModel.state.value.prefs.widgetPrecision
+            // follows Widget precision, its step in brackets. One for a stack.
+            val prefs = viewModel.state.value.prefs
             val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
             rows.addChoice(
                 R.string.widget_precision_own,
@@ -607,10 +607,10 @@ class WidgetController(
                 precision,
                 label = { level ->
                     if (level == 0) {
-                        val followed = WidgetPrecisionText.name(activity, setting)
+                        val followed = WidgetPrecisionText.step(activity, prefs, prefs.widgetPrecision)
                         activity.getString(R.string.widget_precision_default, followed)
                     } else {
-                        WidgetUnits.fraction(level)
+                        WidgetPrecisionText.step(activity, prefs, level)
                     }
                 }
             ) { precision = it }

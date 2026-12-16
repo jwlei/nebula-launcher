@@ -18,15 +18,12 @@ internal class WidgetsPage(
     fun section(): SettingsSection = SettingsSection(
         R.string.widgets_page,
         listOf(
-            SettingItem.Preview(PreviewKind.HOME),
-            // The steps widgets move and resize in (WidgetUnits); the picker
-            // says what each comes to on this grid.
+            SettingItem.Preview(PreviewKind.WIDGETS),
+            // The steps widgets move and resize in (WidgetUnits), each named
+            // by the step it snaps to.
             rows.choiceText(
                 R.string.widget_precision, WidgetPrecisionText.LEVELS, { it.widgetPrecision },
-                label = { level ->
-                    val prefs = viewModel.state.value.prefs
-                    "${WidgetPrecisionText.name(context, level)} · ${WidgetPrecisionText.result(context, prefs, level)}"
-                },
+                label = { level -> WidgetPrecisionText.name(context, viewModel.state.value.prefs, level) },
                 subtitle = { summary(it) }
             ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords),
             // Nebula (I1): folded. The per-widget sheet calls it Margin:
@@ -55,9 +52,7 @@ internal class WidgetsPage(
         )
     )
 
-    // The precision and what it comes to: the row's value, and its link's
-    // state on Home screen.
-    fun summary(prefs: LauncherPrefs): CharSequence =
-        "${WidgetPrecisionText.name(context, prefs.widgetPrecision)} · " +
-            WidgetPrecisionText.result(context, prefs, prefs.widgetPrecision)
+    // What the precision does: the row's value, and its link's state on
+    // Home screen.
+    fun summary(prefs: LauncherPrefs): CharSequence = WidgetPrecisionText.summary(context, prefs)
 }

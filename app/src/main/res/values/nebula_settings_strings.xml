@@ -396,12 +396,14 @@
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
     <string name="widget_precision">Widget precision</string>
-    <string name="widget_precision_keywords">subgrid half cells fine grid steps</string>
+    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap</string>
     <string name="widget_precision_own">Precision</string>
     <string name="widget_precision_default">Default (%1$s)</string>
-    <string name="widget_precision_same_as_icons">Same as icons</string>
-    <string name="widget_precision_whole_cells">Whole cells</string>
-    <string name="widget_precision_result" tools:ignore="PluralsCandidate">%1$s across · %2$s down — %3$d × %4$d on your %5$d × %6$d grid</string>
+    <string name="widget_precision_same_as_icons">Same as icons (%1$s)</string>
+    <string name="widget_precision_whole_cells">whole cells</string>
+    <string name="widget_precision_of_a_cell">%1$s of a cell</string>
+    <string name="widget_precision_summary">Widgets snap to %1$s</string>
+    <string name="widget_precision_summary_icons">Widgets snap to %1$s, like icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
     <string name="folder_style_custom">Custom</string>

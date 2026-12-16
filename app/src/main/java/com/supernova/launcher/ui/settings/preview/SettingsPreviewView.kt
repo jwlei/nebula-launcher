@@ -114,6 +114,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // What it shows, kept as a changed setting builds it anew.
     private val indexPage = IndexPreviewPage()
     private var indexChips: IndexPreviewChips? = null
+    // Nebula: the Widgets page's grid and sample widget.
+    private var widgetGrid: WidgetGridPreview? = null
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
@@ -176,49 +178,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     fun bind(kind: PreviewKind, prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         this.kind = kind
         removeAllViews()
-        // The pinned card reuses this view across pages.
-        background = null
-        wallpaper = null
-        homeScrims = false
-        blurs.clear()
-        stageMap = null
-        iconViews.clear()
-        labelViews.clear()
-        slotViews.clear()
-        surfaceBg = null
-        dockBar = null
-        themeSamples = null
-        indexPreview = null
-        indexChips = null
-        listPreview = null
-        folderCard = null
-        folderCardBg = null
-        folderTitleView = null
-        searchRows.clear()
-        searchFillsScreen = false
-        searchAppsSecondRow = null
-        searchBar = null
-        searchBarSurface = null
-        drawerField = null
-        drawerFieldPill = null
-        drawerFieldIcon = null
-        drawerItems = null
-        drawerTabsView = null
-        listIconViews.clear()
-        homeRow = null
-        dockSquareBottom = false
-        folderCells.clear()
-        folderColumnCount = 0
-        folderNameRow = null
-        folderCountView = null
-        badgeIcon = null
-        badgeRaw = null
-        swipeIcon = null
+        forget()
         keepsLargestIconRoom = kind == PreviewKind.DRAWER || kind == PreviewKind.DOCK
 
         when (kind) {
             PreviewKind.ICON_ROW -> buildIconRow(prefs, viewModel)
             PreviewKind.HOME -> buildHome(prefs, viewModel)
+            PreviewKind.WIDGETS -> buildWidgets(prefs)
             PreviewKind.DOCK -> buildDock(prefs, viewModel)
             PreviewKind.FOLDER -> buildFolder(prefs, viewModel)
             PreviewKind.DRAWER -> buildDrawer(prefs, viewModel)
@@ -244,8 +210,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val map = when (kind) {
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
-            PreviewKind.HOME, PreviewKind.FOLDER, PreviewKind.THEME, PreviewKind.ICON_ROW,
-            PreviewKind.LIST -> StageMap.CENTER
+            PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
+            PreviewKind.ICON_ROW, PreviewKind.LIST -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -259,9 +225,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             else -> return
         }
         stageMap = map
-        // The Home preview's own background already draws the picture, and
-        // the Theme preview's box its own.
-        if (kind != PreviewKind.HOME && kind != PreviewKind.THEME) {
+        // The Home and Widgets previews' own background already draws the
+        // picture, and the Theme preview's box its own.
+        if (kind != PreviewKind.HOME && kind != PreviewKind.WIDGETS && kind != PreviewKind.THEME) {
             wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
                 SurfaceId.HOME, clearToo = true, unblurred = true
             ).apply {
@@ -290,6 +256,49 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
+    // The pinned card reuses this view across pages: everything the last
+    // page's preview held goes.
+    private fun forget() {
+        background = null
+        wallpaper = null
+        homeScrims = false
+        blurs.clear()
+        stageMap = null
+        iconViews.clear()
+        labelViews.clear()
+        slotViews.clear()
+        surfaceBg = null
+        dockBar = null
+        themeSamples = null
+        indexPreview = null
+        indexChips = null
+        listPreview = null
+        widgetGrid = null
+        folderCard = null
+        folderCardBg = null
+        folderTitleView = null
+        searchRows.clear()
+        searchFillsScreen = false
+        searchAppsSecondRow = null
+        searchBar = null
+        searchBarSurface = null
+        drawerField = null
+        drawerFieldPill = null
+        drawerFieldIcon = null
+        drawerItems = null
+        drawerTabsView = null
+        listIconViews.clear()
+        homeRow = null
+        dockSquareBottom = false
+        folderCells.clear()
+        folderColumnCount = 0
+        folderNameRow = null
+        folderCountView = null
+        badgeIcon = null
+        badgeRaw = null
+        swipeIcon = null
+    }
+
     fun tick(prefs: LauncherPrefs) {
         when (kind) {
             PreviewKind.ICON_ROW -> {
@@ -297,14 +306,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
             }
-            PreviewKind.HOME -> {
-                // Its background's opacity, as the slider moves.
-                com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
-                    wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
-                )
-                styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
-                fitHomeIcons(prefs)
-            }
+            PreviewKind.HOME, PreviewKind.WIDGETS -> tickHome(prefs)
             PreviewKind.DOCK -> tickDock(prefs)
             PreviewKind.FOLDER -> tickFolder(prefs)
             PreviewKind.DRAWER -> tickDrawer(prefs)
@@ -340,6 +342,21 @@ class SettingsPreviewView @JvmOverloads constructor(
             null -> Unit
         }
         tickBlurs(prefs)
+    }
+
+    // The Home strip, or the Widgets page's grid, on the home screen's
+    // background, its opacity following the slider.
+    private fun tickHome(prefs: LauncherPrefs) {
+        com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
+            wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
+        )
+        val grid = widgetGrid
+        if (grid != null) {
+            grid.show(prefs)
+            return
+        }
+        styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
+        fitHomeIcons(prefs)
     }
 
     // Nebula: background as a surface that draws the blurred wallpaper
@@ -860,6 +877,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
             addView(indicator, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_INDICATOR_DP), Gravity.BOTTOM))
         }
+    }
+
+    // Nebula: the Widgets page's grid and sample widget on the home
+    // screen's wallpaper, as the Home preview stands on it.
+    private fun buildWidgets(prefs: LauncherPrefs) {
+        wallpaper = com.supernova.launcher.ui.backdrop.BackdropDrawable(
+            SurfaceId.HOME, clearToo = true, unblurred = true
+        ).apply {
+            setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
+            blurs += this to SurfaceId.HOME
+        }
+        val grid = WidgetGridPreview(context).also { widgetGrid = it }
+        addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
     private fun homeColumns(prefs: LauncherPrefs): Int = prefs.gridCols.coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
