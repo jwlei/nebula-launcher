@@ -734,7 +734,6 @@
     <string name="style_tab">Тема</string>
     <string name="palette_system">Системная</string>
     <string name="palette_wallpaper">По обоям</string>
-    <string name="palette_custom">Своя</string>
     <string name="palette_seed_title">Цвет своей палитры</string>
     <string name="style_popup">Контекстное меню</string>
     <string name="style_cards">Карточки</string>

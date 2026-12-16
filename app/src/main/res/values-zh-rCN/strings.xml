@@ -683,7 +683,6 @@
     <string name="style_tab">主题</string>
     <string name="palette_system">系统</string>
     <string name="palette_wallpaper">壁纸</string>
-    <string name="palette_custom">自定义</string>
     <string name="palette_seed_title">自定义调色板颜色</string>
     <string name="style_popup">长按菜单</string>
     <string name="style_cards">卡片</string>

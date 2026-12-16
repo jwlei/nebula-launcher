@@ -734,7 +734,6 @@
     <string name="style_tab">Motyw</string>
     <string name="palette_system">Systemowa</string>
     <string name="palette_wallpaper">Tapeta</string>
-    <string name="palette_custom">Niestandardowa</string>
     <string name="palette_seed_title">Kolor niestandardowej palety</string>
     <string name="style_popup">Menu podręczne</string>
     <string name="style_cards">Karty</string>

@@ -700,7 +700,6 @@
     <string name="style_tab">Design</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Hintergrundbild</string>
-    <string name="palette_custom">Eigene</string>
     <string name="palette_seed_title">Farbe der eigenen Palette</string>
     <string name="style_popup">Kontextmenü</string>
     <string name="style_cards">Karten</string>

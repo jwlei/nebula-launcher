@@ -717,7 +717,6 @@
     <string name="style_tab">Tema</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Fondo de pantalla</string>
-    <string name="palette_custom">Personalizada</string>
     <string name="palette_seed_title">Color de la paleta personalizada</string>
     <string name="style_popup">Menú contextual</string>
     <string name="style_cards">Tarjetas</string>

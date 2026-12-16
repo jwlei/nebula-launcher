@@ -877,7 +877,6 @@
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
-    <string name="palette_custom">Custom</string>
     <string name="palette_seed_title">Palette color</string>
     <string name="style_popup">Popup menu</string>
     <string name="style_cards">Cards</string>

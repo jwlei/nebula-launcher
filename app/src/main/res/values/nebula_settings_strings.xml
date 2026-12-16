@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: text for the settings pages' own changes, kept apart from
      strings.xml so an upstream sync doesn't conflict on them. -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <!-- The App drawer page's groups after Layout. -->
     <string name="group_drawer_opening">Opening and search</string>
     <string name="group_icons_labels">Icons and labels</string>
@@ -377,7 +377,7 @@
     <string name="widgets_page">Widgets</string>
     <string name="hidden_private_apps">Hidden &amp; private apps</string>
     <string name="section_hidden_private_subtitle">Apps kept out of the drawer and search</string>
-    <string name="hidden_private_count">%1$d hidden · %2$d private</string>
+    <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d hidden · %2$d private</string>
     <string name="choose_hidden_apps">Choose hidden apps</string>
     <string name="hidden_apps_in_search">Find hidden apps in search</string>
     <string name="index_show_hidden">Show hidden apps in Search by index</string>
@@ -401,7 +401,7 @@
     <string name="widget_precision_default">Default (%1$s)</string>
     <string name="widget_precision_same_as_icons">Same as icons</string>
     <string name="widget_precision_whole_cells">Whole cells</string>
-    <string name="widget_precision_result">%1$s across · %2$s down — %3$d × %4$d on your %5$d × %6$d grid</string>
+    <string name="widget_precision_result" tools:ignore="PluralsCandidate">%1$s across · %2$s down — %3$d × %4$d on your %5$d × %6$d grid</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
     <string name="folder_style_custom">Custom</string>

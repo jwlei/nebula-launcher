@@ -717,7 +717,6 @@
     <string name="style_tab">Tema</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Sfondo</string>
-    <string name="palette_custom">Personalizzata</string>
     <string name="palette_seed_title">Colore della tavolozza personalizzata</string>
     <string name="style_popup">Menu contestuale</string>
     <string name="style_cards">Card</string>
