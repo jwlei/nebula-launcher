@@ -1,0 +1,34 @@
+Added:
+- Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
+- My themes: save your look under a name, switch, share or import it
+- Screen layouts (beta): own home screens for unfolded and landscape
+- Norwegian (Bokmål)
+- A folder's own border color, or copy one from another surface
+- Undo after a preset, a theme or Reset all colors
+- Changed settings: every setting you changed in one list
+- Open a web address in the app that handles it, from search
+- Search finds Chinese and Japanese app names by their sound
+- Arrow keys and D-pad move through search results
+- The Media widget resumes the last player and shows a progress bar
+- A +n button in the drawer dock lists what doesn't fit
+- A padlock on private apps while unlocked, and Lock now
+- Live thumbnails of every page in the page overview
+- One-time tips for gestures
+
+Fixed:
+- Private apps lock again when the screen turns off or you leave
+- Widgets in the drawer dock are no longer removed at start-up
+- A theme or backup from a newer version no longer loses your themes
+- Dragged sliders and colors are saved when TalkBack moves them
+- Widget alarms and event days follow your time zone
+- Restoring a large or broken backup no longer stops partway
+- Folders keep their border color in dark mode and with Material You
+
+Adjusted:
+- Screen readers announce the drawer, search, feed and folders
+- Badge counts are read out on home and dock icons
+- Right-to-left languages: the feed and letter column on the right side
+- Pickers and onboarding fit small and large screens
+- Animations have their own settings page
+- Own widgets take the system colors in other launchers
+- Languages still being translated are marked partial

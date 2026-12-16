@@ -10,6 +10,7 @@
 <li>Borders per side, any color and opacity, gradients from your wallpaper</li>
 <li>Material You: your wallpaper's colors across the whole launcher, or any color you pick</li>
 <li>Icon packs, icon shapes, tinted icons and your own font for app names</li>
+<li>My themes: save a whole look under a name and switch between them</li>
 <li>Set up in six taps, each choice previewed on your wallpaper</li>
 </ul>
 
@@ -35,7 +36,7 @@
 <li>Adjustable grid, icon size, labels and margins</li>
 <li>A dock with up to three rows, as a pill, rounded or square</li>
 <li>A dock in the app drawer too, shared by every tab or one per tab</li>
-<li>Widget stacks, and Clock and Calendar widgets</li>
+<li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame and Screen time widgets</li>
 <li>Folders that each look, lay out and open their own way</li>
 <li>Tabs, a Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
@@ -45,7 +46,7 @@
 <ul>
 <li>Search by index: tap a letter to see only the apps that start with it</li>
 <li>An alphabet bar in the drawer, on either side</li>
-<li>Search that also opens settings pages, sets timers and alarms and creates events</li>
+<li>Search that opens a web address in its app, finds Chinese and Japanese app names by their sound, also opens settings pages, sets timers and alarms and creates events</li>
 </ul>
 
 <p><b>Yours to keep</b></p>
@@ -58,6 +59,6 @@
 <p>Nebula is built on Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher. It takes in every update from there, adds its own, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>
 
 <p><b>Permissions</b></p>
-<p>Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and the media card. The accessibility service or device admin is used for gestures that lock the screen or open recents and quick settings, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.</p>
+<p>Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen or open recents and quick settings, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.</p>
 
 <p>Source, issues and the privacy policy: https://github.com/jwlei/nebula-launcher</p>

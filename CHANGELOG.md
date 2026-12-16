@@ -7,6 +7,56 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.3 (2026-12-16)
+
+Added:
+- Five new widgets, each set from its own Style screen: Media player, Battery, At a glance, Photo frame and Screen time
+- My themes: save your look under a name, switch between themes, update one to your current look, share it or bring one in from a file
+- Screen layouts (beta, in Labs): the unfolded screen and landscape each get a home screen of their own
+- Norwegian (Bokmål): every text in the app, and a Norwegian store listing
+- A folder's own border color, for both light and dark mode, or copied from another surface's border
+- Undo after a preset, a theme or Reset all colors
+- Changed settings: every setting you have changed from its default, in one list
+- Search offers to open a web address in the installed app that handles it
+- Search finds Chinese and Japanese app names by their pinyin or romaji (Android 10 and later)
+- Arrow keys and a D-pad move through search results, and Enter opens the one in focus
+- The Media widget resumes the app that last played, and shows a progress bar
+- A +n button in the drawer dock lists the entries its columns can't show
+- Private apps show a padlock while unlocked, and the Private apps card has Lock now
+- The page overview shows a live thumbnail of every page
+- One-time tips for the swipe up, swipe down and feed gestures
+- Saving a theme under a name that is taken warns before it replaces it
+
+Fixed:
+- Private apps lock again when the screen turns off or you leave Nebula, and App info and widget settings stay behind the lock
+- Widgets in the drawer dock are no longer removed at start-up
+- Drawer dock entries that don't fit its columns are kept, not lost
+- A theme or backup made by a newer version no longer loses the themes this version can read, and an unreadable themes file is kept aside
+- Moving a slider with TalkBack or the keyboard is saved once it rests
+- Folders keep their border color in dark mode and under Material You
+- The At a glance, Photo frame and Screen time widgets change over at your local midnight and on their own schedule each
+- Calendar events show on the right day in every time zone, and At a glance says Tomorrow for tomorrow's
+- Restoring a large backup or many themes is bounded, and a broken one stops cleanly
+- Search results no longer jump while slow results arrive, and a fast typist no longer sees stale ones
+- Dragging in the drawer's custom order follows the right app after the list changes
+- Uninstalled apps are removed from every screen layout, and the dock regrids on every screen
+- Hex colors, percentages and the color picker's pending pick survive a screen rotation
+- Only Nebula itself can ask the home screen to change the wallpaper or add a feed widget
+
+Adjusted:
+- Screen readers announce the app drawer, search, feed, folders and edit mode as they open
+- Badge counts are read out on home and dock icons, and play and pause buttons say which they are
+- The color picker's hue bar and color square can be used with a screen reader
+- Right-to-left languages: the feed slides in from the right and the letter column keeps clear of the list
+- The widget list, icon picker and onboarding fit small phones, landscape and tablets
+- Label shadows scale with the screen, and appear by themselves for light labels on a light wallpaper
+- Animations share one set of speeds, and have their own settings page
+- The Widgets sheets and icon picker share one header and search field
+- Nebula's own widgets take the system's colors when placed in another launcher
+- Languages still being translated are marked partial in the language picker
+- Undo bars sit above the settings tabs
+- Unused cached icons are cleared after 30 days
+
 ### 0.3.5.2 (2026-12-16)
 
 Added:
