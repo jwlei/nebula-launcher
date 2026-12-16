@@ -34,6 +34,7 @@ Fixed:
 - A theme or backup made by a newer version no longer loses the themes this version can read, and an unreadable themes file is kept aside
 - Moving a slider with TalkBack or the keyboard is saved once it rests
 - Folders keep their border color in dark mode and under Material You
+- Event times in the Calendar and At a glance widgets and alarm times in search follow the language picked in Nebula
 - The At a glance, Photo frame and Screen time widgets change over at your local midnight and on their own schedule each
 - Calendar events show on the right day in every time zone, and At a glance says Tomorrow for tomorrow's
 - Restoring a large backup or many themes is bounded, and a broken one stops cleanly
@@ -51,11 +52,13 @@ Adjusted:
 - The widget list, icon picker and onboarding fit small phones, landscape and tablets
 - Label shadows scale with the screen, and appear by themselves for light labels on a light wallpaper
 - Animations share one set of speeds, and have their own settings page
+- My themes and the first run's Pick a theme show each look large, in a carousel to swipe through
 - The Widgets sheets and icon picker share one header and search field
 - Nebula's own widgets take the system's colors when placed in another launcher
 - Languages still being translated are marked partial in the language picker
 - Undo bars sit above the settings tabs
 - Unused cached icons are cleared after 30 days
+- The README and store listing name the launchers a backup can be imported from: Supernova, Nova Launcher, Lawnchair and Smart Launcher
 
 ### 0.3.5.2 (2026-12-16)
 

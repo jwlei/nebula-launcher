@@ -23,6 +23,7 @@ Fixed:
 - Widget alarms and event days follow your time zone
 - Restoring a large or broken backup no longer stops partway
 - Folders keep their border color in dark mode and with Material You
+- Widget event times and search's alarm times use Nebula's language
 
 Adjusted:
 - Screen readers announce the drawer, search, feed and folders
@@ -30,5 +31,6 @@ Adjusted:
 - Right-to-left languages: the feed and letter column on the right side
 - Pickers and onboarding fit small and large screens
 - Animations have their own settings page
+- Themes to pick from are shown large, in a carousel to swipe through
 - Own widgets take the system colors in other launchers
 - Languages still being translated are marked partial
