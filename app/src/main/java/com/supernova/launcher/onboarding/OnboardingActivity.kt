@@ -466,10 +466,6 @@ class OnboardingActivity : AppCompatActivity() {
         liveText = null
         val options = binding.onboardingOptions
         options.removeAllViews()
-        // Nebula: the themes' carousel wants room; every other step its own.
-        options.layoutParams = options.layoutParams.apply {
-            height = if (step == STEP_PRESET) presetOptionsHeight() else dp(OPTIONS_DP)
-        }
         val content: View = when (step) {
             STEP_LOOK -> buildLooks()
             STEP_PRESET -> buildPresets()
@@ -480,10 +476,8 @@ class OnboardingActivity : AppCompatActivity() {
             STEP_NAMES -> buildNames()
             else -> buildDone()
         }
-        val height =
-            if (step == STEP_PRESET) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
         options.addView(content, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, height, Gravity.CENTER_VERTICAL
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL
         ))
     }
 
@@ -555,11 +549,8 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
-        return PresetStep.build(this, tiles, prefs, presetOptionsHeight()) { choose(ColorPresets.writes(prefs, it)) }
+        return PresetStep.build(this, tiles, prefs) { choose(ColorPresets.writes(prefs, it)) }
     }
-
-    private fun presetOptionsHeight() =
-        maxOf(dp(OPTIONS_DP), (resources.displayMetrics.heightPixels * PresetStep.OPTIONS_SHARE).toInt())
 
     // Colour -------------------------------------------------------------
 
@@ -855,8 +846,6 @@ class OnboardingActivity : AppCompatActivity() {
 
         private const val LOOK_COLUMNS = 3
         private const val LOOK_TILE_DP = 94
-        // The options' height, as activity_onboarding gives it; Pick a theme's is taller.
-        private const val OPTIONS_DP = 196
 
         private const val COLOR_COLUMNS = 6
         private const val OPAQUE_ALPHA = 255
