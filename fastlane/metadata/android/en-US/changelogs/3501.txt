@@ -1,7 +1,19 @@
+Added:
 - A dock in the app drawer, shared by every tab or one per tab
-- A Style screen for every widget: color, blur, corners, scale and Clock styles
-- Wallpaper gradients on every surface, in any direction
-- Folders with their own settings, colors and way of opening
+- Support for screen readers
+- A style for each folder: colors, columns, rows and how it opens
 - Swipe left, swipe right and double tap actions on single icons
+- Wallpaper gradients on every surface, in any direction
 
-Smaller improvements and fixes.
+Fixed:
+- Calendar widget events open again on newer Android versions
+- A tap on a widget's date opens today, not the day it was drawn
+- A private app's shortcuts and notifications stay behind its lock
+- Widget styles are kept in backups and on a new phone
+- The flashlight toggle keeps its state when the light won't switch
+
+Adjusted:
+- Improved settings layout
+- New default color scheme
+- Improved blur to better reflect what's directly behind
+- Improved widget settings screen with live preview
