@@ -72,6 +72,9 @@ class SupernovaApp : Application() {
         val fallback = Thread.getDefaultUncaughtExceptionHandler()
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             runCatching {
+                // Nebula: a crash that repeats (a widget's update, every half
+                // hour) would otherwise fill the storage: the oldest half goes.
+                trimCrashLog(crashLog(this@SupernovaApp))
                 crashLog(this@SupernovaApp).appendText(
                     "\n$CRASH_ENTRY${java.time.Instant.now()} ===\n" +
                         "Version: ${versionLabel(this@SupernovaApp)}\n" +
@@ -93,6 +96,21 @@ class SupernovaApp : Application() {
         // only way a tester's stack traces get back to the developer.
         fun crashLog(context: android.content.Context): File =
             File(context.filesDir, "supernova_crash.log")
+
+        private const val CRASH_LOG_MAX_BYTES = 512 * 1024L
+
+        // Past its size, the log keeps its newer half, from the first crash
+        // in it (or, with none there, the first caught failure).
+        internal fun trimmedCrashLog(text: String): String {
+            val half = text.substring(text.length / 2)
+            val entry = half.indexOf("\n$CRASH_ENTRY").takeIf { it >= 0 }
+                ?: half.indexOf("\n${Diagnostics.CAUGHT_ENTRY}")
+            return if (entry < 0) "" else half.substring(entry)
+        }
+
+        private fun trimCrashLog(log: File) {
+            if (log.length() > CRASH_LOG_MAX_BYTES) log.writeText(trimmedCrashLog(log.readText()))
+        }
 
         fun crashCount(context: android.content.Context): Int = runCatching {
             crashLog(context).takeIf { it.exists() }
