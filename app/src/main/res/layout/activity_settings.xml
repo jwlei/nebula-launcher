@@ -260,28 +260,6 @@
                         android:textSize="@dimen/text_body" />
                 </LinearLayout>
             </FrameLayout>
-
-            <!-- Nebula: lock or unlock the home screen's layout and the
-                 drawer's order, under the search pill (RootLocks). -->
-            <LinearLayout
-                android:id="@+id/rootLocks"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:paddingHorizontal="@dimen/settings_gutter"
-                android:paddingBottom="@dimen/space_sm"
-                android:visibility="gone">
-
-                <TextView
-                    android:id="@+id/lockHome"
-                    style="@style/SettingsLockButton"
-                    android:layout_marginEnd="@dimen/space_xs" />
-
-                <TextView
-                    android:id="@+id/lockDrawer"
-                    style="@style/SettingsLockButton"
-                    android:layout_marginStart="@dimen/space_xs" />
-            </LinearLayout>
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout

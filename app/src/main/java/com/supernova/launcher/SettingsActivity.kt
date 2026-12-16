@@ -121,7 +121,6 @@ class SettingsActivity : AppCompatActivity() {
             photoPickCallback = null
         }
     private lateinit var adapter: SettingsAdapter
-    private lateinit var rootLocks: com.supernova.launcher.ui.settings.RootLocks
 
     // The settings row last tapped, and so what a choice menu opens under.
     // The card list the catalogue was last built from; a change rebuilds the
@@ -579,7 +578,6 @@ class SettingsActivity : AppCompatActivity() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(dy)
         })
         adapter = SettingsAdapter(previews)
-        rootLocks = com.supernova.launcher.ui.settings.RootLocks(binding.lockHome, binding.lockDrawer, viewModel)
         adapter.onRowTapped = { menuAnchor = it }
         adapter.onShowRow = ::showRow
         resets = com.supernova.launcher.ui.settings.SettingsResets(
@@ -898,7 +896,6 @@ class SettingsActivity : AppCompatActivity() {
                         if (!searchActive) render()
                     }
                     animateRows(state.prefs)
-                    rootLocks.render(state.prefs)
                     adapter.updatePrefs(state.prefs)
                     groupsPane?.refresh()
                     bindPreviewPane(currentSection)
@@ -1249,6 +1246,7 @@ class SettingsActivity : AppCompatActivity() {
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
+            add(com.supernova.launcher.ui.settings.LockButtons(viewModel))
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
             // always in Launcher settings.
@@ -1348,7 +1346,6 @@ class SettingsActivity : AppCompatActivity() {
         binding.rootTitle.isVisible = root
         binding.rootTitle.setText(if (currentTab == Tab.STYLE) R.string.style_tab else R.string.settings)
         binding.rootSearch.isVisible = root
-        binding.rootLocks.isVisible = root && currentTab == Tab.SETTINGS
         binding.settingsToolbar.isVisible = !root
         // The Settings/Style tabs belong to the two root lists; a section
         // page gives their room to its list, and Back leads to them (#283).

@@ -9,7 +9,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 // layout (desktopLocked) and its relock (desktopAutoRelock), which edit
 // mode's panel had alone (EditLockedPanel), and the drawer's order
 // (DrawerExtras.locked). The main list's Lock home and Lock drawer
-// (RootLocks) stay as shortcuts to the same values.
+// (LockButtons) stay as shortcuts to the same values.
 internal object LockRows {
 
     fun home(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(

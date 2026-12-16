@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: lock or unlock the home screen's layout and the drawer's order,
+     the first row of Settings' main list (LockButtons). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/settings_gutter"
+    android:paddingBottom="@dimen/space_sm">
+
+    <TextView
+        android:id="@+id/lockHome"
+        style="@style/SettingsLockButton"
+        android:layout_marginEnd="@dimen/space_xs" />
+
+    <TextView
+        android:id="@+id/lockDrawer"
+        style="@style/SettingsLockButton"
+        android:layout_marginStart="@dimen/space_xs" />
+</LinearLayout>
