@@ -844,7 +844,11 @@ data class BackupPayload(
     val version: Int = 1,
     val exportedAtEpochMs: Long,
     val model: LauncherModel,
-    val prefs: LauncherPrefs
+    val prefs: LauncherPrefs,
+    // Nebula: each widget's own look and Clock style, by its place in the
+    // layout: they are kept by widget id, which no other phone shares
+    // (widget/KeptLooks).
+    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap()
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

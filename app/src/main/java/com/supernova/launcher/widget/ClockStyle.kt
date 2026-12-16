@@ -87,6 +87,14 @@ object ClockStyles {
     fun remove(context: Context, widgetIds: IntArray) =
         store(context).edit { widgetIds.forEach { remove(it.toString()) } }
 
+    // Every style kept, by widget id: what a backup carries (KeptLooks). A
+    // Clock never styled has none.
+    fun stored(context: Context): Map<Int, ClockStyle> =
+        store(context).all.mapNotNull { (key, value) ->
+            val id = key.toIntOrNull() ?: return@mapNotNull null
+            (value as? String)?.let { id to decode(it) }
+        }.toMap()
+
     internal fun encode(style: ClockStyle): String = json.encodeToString(ClockStyle.serializer(), style)
 
     // The default for none, and for anything that can't be read.

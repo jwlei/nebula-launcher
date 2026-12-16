@@ -99,18 +99,29 @@ object BlurPanels {
 
     fun isPanel(provider: String?): Boolean = provider?.substringAfter('/') == PROVIDER_CLASS
 
+    // The widgets the host has, once it has said (WidgetController's
+    // start-up sweep); null before, when every look counts. A look left by a
+    // widget that went before looks were taken with it (KeptLooks.forget)
+    // is not one that blurs anything.
+    var live: Set<Int>? = null
+
     // Whether any panel blurs, so the wallpaper's picture is wanted
     // (Backdrop.wanted). False until load.
-    val anyBlur: Boolean get() = cache?.values?.any { it.blur > 0 } == true
+    val anyBlur: Boolean
+        get() = cache?.any { (id, config) -> config.blur > 0 && live?.contains(id) != false } == true
 
-    fun load(context: Context) {
-        if (cache != null) return
-        val stored = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).all
-        cache = stored.mapNotNull { (key, value) ->
+    // The looks as stored, read without the ones on screen being touched:
+    // for a backup, which reads them off the main thread (KeptLooks).
+    fun stored(context: Context): Map<Int, BlurPanelConfig> =
+        context.getSharedPreferences(FILE, Context.MODE_PRIVATE).all.mapNotNull { (key, value) ->
             val id = key.toIntOrNull() ?: return@mapNotNull null
             val config = runCatching { json.decodeFromString<BlurPanelConfig>(value as String) }.getOrNull()
             config?.let { id to it }
-        }.toMap(mutableMapOf())
+        }.toMap()
+
+    fun load(context: Context) {
+        if (cache != null) return
+        cache = stored(context).toMutableMap()
     }
 
     fun of(context: Context, id: Int): BlurPanelConfig {
@@ -128,6 +139,7 @@ object BlurPanels {
         load(context)
         val clean = config.bounded()
         cache?.set(id, clean)
+        live = live?.plus(id)
         if (persist) {
             context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit {
                 putString(id.toString(), json.encodeToString(BlurPanelConfig.serializer(), clean))

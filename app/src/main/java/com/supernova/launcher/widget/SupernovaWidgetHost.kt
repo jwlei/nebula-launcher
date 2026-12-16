@@ -32,6 +32,15 @@ class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context
         // host addressed by this same id.
         const val HOST_ID = 0xBEE
     }
+
+    // Nebula: an id just given out is no widget's yet, so a look kept under
+    // it isn't its own: one Android's restore brought from another phone,
+    // where the id was another widget's (KeptLooks).
+    private val app = context.applicationContext
+
+    override fun allocateAppWidgetId(): Int =
+        super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
+
     override fun onCreateView(
         context: Context,
         appWidgetId: Int,

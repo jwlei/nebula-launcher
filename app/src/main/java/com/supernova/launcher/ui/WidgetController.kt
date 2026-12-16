@@ -128,6 +128,8 @@ class WidgetController(
         appWidgetHost.deleteAppWidgetId(id)
         lastReportedSizes.remove(id)
         widgetHostViews.remove(id)
+        // Nebula: its look goes with it (another app's widget tells no one).
+        com.supernova.launcher.widget.KeptLooks.forget(activity, listOf(id))
     }
 
     // One host view per card widget, reused on every bind. The feed rebinds
@@ -350,18 +352,31 @@ class WidgetController(
                     it !in referenced && it != pendingWidget?.widgetId && it !in reboundIds &&
                         !viewModel.isSearchBarWidgetCommittedHere(it)
                 }
+                // Nebula: with the looks they had (KeptLooks), unless the
+                // looks are still under another phone's ids, waiting to move.
+                .also { gone ->
+                    if (WidgetHostRestore.pending(activity).isEmpty()) {
+                        com.supernova.launcher.widget.KeptLooks.forget(activity, gone)
+                    }
+                }
                 .forEach {
                     appWidgetHost.deleteAppWidgetId(it)
                     widgetHostViews.remove(it)
                     cardWidgetViews.remove(it)
                 }
+            // Nebula: only a widget the host still has can blur anything.
+            com.supernova.launcher.widget.BlurPanels.live = appWidgetHost.appWidgetIds.toSet()
         }
     }
 
     private suspend fun adoptHostRestoredIds() {
         val oldToNew = WidgetHostRestore.pending(activity)
         if (oldToNew.isEmpty()) return
-        if (viewModel.adoptRestoredWidgetIds(oldToNew)) WidgetHostRestore.clear(activity)
+        if (viewModel.adoptRestoredWidgetIds(oldToNew)) {
+            // Nebula: the looks and Clock styles follow their widgets' new ids.
+            com.supernova.launcher.widget.KeptLooks.moved(activity, oldToNew)
+            WidgetHostRestore.clear(activity)
+        }
     }
 
     // The resize frame's share of a touch, ahead of the swipe trackers. A press
@@ -922,7 +937,7 @@ class WidgetController(
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 if (widget.appWidgetId == null) {
                     rebindSilently(rebindKey(item.id, index), widget.provider, widget.userSerial) {
-                        viewModel.setWidgetId(item.id, index, it)
+                        boundAgain(item.id, index, it)
                     }
                 }
             }
@@ -936,6 +951,13 @@ class WidgetController(
     }
 
     private fun rebindKey(itemId: String, index: Int) = "$itemId#$index"
+
+    // Nebula: a restored widget has an id again, and with it the look its
+    // backup kept for it (KeptLooks).
+    private fun boundAgain(itemId: String, index: Int, widgetId: Int) {
+        viewModel.setWidgetId(itemId, index, widgetId)
+        com.supernova.launcher.widget.KeptLooks.adopt(activity, itemId, index, widgetId)
+    }
 
     private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
         val info = if (rebindsTried.add(key)) installedProvider(provider, userSerial) else null
@@ -1247,7 +1269,7 @@ class WidgetController(
                     stackStyle = if (target.asStack) com.supernova.launcher.data.StackStyle() else null
                 )
             }
-            is Target.Restored -> viewModel.setWidgetId(target.itemId, target.index, pending.widgetId)
+            is Target.Restored -> boundAgain(target.itemId, target.index, pending.widgetId)
             is Target.Stack -> {
                 val added = StackedWidget(
                     pending.widgetId, info.provider.flattenToString(),

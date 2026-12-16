@@ -1031,7 +1031,8 @@ class LauncherRepository(private val context: Context) {
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = LauncherPreferences.decode(values)
+            prefs = LauncherPreferences.decode(values),
+            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model))
         )
         return json.encodeToString(payload)
     }
@@ -1233,7 +1234,13 @@ class LauncherRepository(private val context: Context) {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
 
-        if (!preview) applyRestore(validated, restoredPrefs, snapshotFirst)
+        if (!preview) {
+            applyRestore(validated, restoredPrefs, snapshotFirst)
+            // Nebula: the widgets' looks and Clock styles the backup kept.
+            com.supernova.launcher.widget.KeptLooks.restored(
+                context, LauncherModes.itemsOf(validated), payload.widgetLooks
+            )
+        }
 
         return ImportResult(
             restored = validated.items.size,
