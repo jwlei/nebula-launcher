@@ -24,12 +24,13 @@ class IndexAppsRows(
 
     private val items = IndexAppItems(context, viewModel, pickChoice)
 
+    // On Hidden & private apps, among the other places hidden apps show.
     fun alwaysHidden(): SettingItem = SettingItem.Toggle(
-        R.string.index_always_hidden,
+        R.string.index_show_hidden,
         subtitle = R.string.index_always_hidden_summary,
         get = SurfaceSpacing::alwaysFindsHidden,
         set = { on -> viewModel.editIndexRoom { it.copy(alwaysHidden = on) } }
-    )
+    ).searchableBy(R.string.index_always_hidden)
 
     // labels: the rows that customize the labels, as every page has them.
     fun rows(labels: List<SettingItem>): List<SettingItem> = listOf(
@@ -83,7 +84,7 @@ class IndexAppsRows(
         get = { IndexApps.stored(it).evenRows },
         set = { on -> items.edit { copy(evenRows = on) } }
     ).hiddenWhen { labelsHidden(it) ?: notGrid(it) }.nested().blockedWhen {
-        R.string.needs_two_line_labels.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
+        R.string.needs_two_line_labels_icons.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
     }
 
     // What hides the rows about the labels: a list always shows its own.

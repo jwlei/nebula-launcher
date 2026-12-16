@@ -725,7 +725,6 @@
     <string name="dock_overlay_summary">Le dock se superpose à l’écran d’accueil au lieu d’être en dessous</string>
     <string name="dock_auto_close">Fermer automatiquement</string>
     <string name="dock_remember_position">Mémoriser la position</string>
-    <string name="settings_group_screens">Disposition</string>
     <string name="settings_group_customize">Personnalisation</string>
     <string name="style_group_theme">Toutes les surfaces</string>
     <string name="general_panels">Panneaux</string>
@@ -861,8 +860,6 @@
     <string name="needs_swipe_up_drawer">Nécessite « Balayage vers le haut » réglé sur l’ouverture du tiroir d’applications, dans Gestes</string>
     <string name="needs_dock">Nécessite le dock, dans Dock</string>
     <string name="needs_badges">Nécessite les pastilles de notification, dans Icônes et libellés</string>
-    <string name="needs_two_line_labels">« Libellés sur une seule ligne » est activé, dans Écran d’accueil</string>
-    <string name="needs_animations">Les animations sont désactivées, dans Écran d’accueil</string>
     <string name="needs_phone_animations">Les animations sont désactivées dans les paramètres du téléphone</string>
     <string name="infinite_scroll_summary">Balayez au-delà de la dernière page pour atteindre la première ; désactive les gestes de balayage gauche/droite</string>
     <string name="settings_search_no_matches">Aucun paramètre ne correspond à « %1$s »</string>

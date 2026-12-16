@@ -742,7 +742,6 @@
     <string name="dock_overlay_summary">Dock nakłada się na ekran główny, zamiast zajmować miejsce pod nim</string>
     <string name="dock_auto_close">Automatyczne zamykanie</string>
     <string name="dock_remember_position">Zapamiętaj pozycję</string>
-    <string name="settings_group_screens">Układ</string>
     <string name="settings_group_customize">Dostosowywanie</string>
     <string name="style_group_theme">Wszystkie powierzchnie</string>
     <string name="general_panels">Panele</string>
@@ -879,8 +878,6 @@
     <string name="needs_swipe_up_drawer">Wymaga akcji „Otwórz menu aplikacji” dla gestu „Przesunięcie w górę” (strona Gesty)</string>
     <string name="needs_dock">Wymaga docku (strona Dock)</string>
     <string name="needs_badges">Wymaga plakietek powiadomień (strona Ikony i etykiety)</string>
-    <string name="needs_two_line_labels">Włączono etykiety jednowierszowe (strona Ekran główny)</string>
-    <string name="needs_animations">Animacje są wyłączone (strona Ekran główny)</string>
     <string name="needs_phone_animations">Animacje są wyłączone w ustawieniach telefonu</string>
     <string name="infinite_scroll_summary">Przesuń za ostatnią stronę, aby wrócić na pierwszą; wyłącza gesty przesunięcia w lewo i w prawo</string>
     <string name="settings_search_no_matches">Brak ustawień pasujących do „%1$s”</string>

@@ -691,7 +691,6 @@
     <string name="dock_overlay_summary">Dock 栏叠在主屏幕上，而不是排在主屏幕下方</string>
     <string name="dock_auto_close">自动关闭</string>
     <string name="dock_remember_position">记住位置</string>
-    <string name="settings_group_screens">布局</string>
     <string name="settings_group_customize">个性化</string>
     <string name="style_group_theme">所有界面元素</string>
     <string name="general_panels">面板</string>
@@ -825,8 +824,6 @@
     <string name="needs_swipe_up_drawer">需要在“手势”中将“上滑”设为“打开应用抽屉”</string>
     <string name="needs_dock">需要在“Dock 栏”中开启“显示 Dock 栏”</string>
     <string name="needs_badges">需要在“图标与名称”中开启“通知角标”</string>
-    <string name="needs_two_line_labels">“主屏幕”中已开启“名称单行显示”</string>
-    <string name="needs_animations">“主屏幕”中已停用动画</string>
     <string name="needs_phone_animations">手机设置中已关闭动画</string>
     <string name="infinite_scroll_summary">滑过最后一页即可回到第一页；左滑/右滑手势会停用</string>
     <string name="settings_search_no_matches">没有与“%1$s”匹配的设置</string>

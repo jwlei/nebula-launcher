@@ -83,6 +83,7 @@ class IndexMenu(
 
     // The panel closed. The hidden ones are its host's to put away.
     fun reset() {
+        if (lockedShown) button?.post { AppLock.closed() }
         lockedShown = false
     }
 

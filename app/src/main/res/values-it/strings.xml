@@ -725,7 +725,6 @@
     <string name="dock_overlay_summary">Il dock si sovrappone alla schermata Home invece di stare sotto di essa</string>
     <string name="dock_auto_close">Chiudi automaticamente</string>
     <string name="dock_remember_position">Ricorda la posizione</string>
-    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Personalizzazione</string>
     <string name="style_group_theme">Tutte le superfici</string>
     <string name="general_panels">Pannelli</string>
@@ -861,8 +860,6 @@
     <string name="needs_swipe_up_drawer">Richiede “Scorri verso l’alto” impostato su “Apri il cassetto delle app”, in “Gesti”</string>
     <string name="needs_dock">Richiede “Mostra dock”, in “Dock”</string>
     <string name="needs_badges">Richiede “Badge di notifica”, in “Icone ed etichette”</string>
-    <string name="needs_two_line_labels">L’opzione “Etichette su una riga” è attiva, in “Schermata Home”</string>
-    <string name="needs_animations">Le animazioni sono disattivate, in “Schermata Home”</string>
     <string name="needs_phone_animations">Le animazioni sono disattivate nelle impostazioni del telefono</string>
     <string name="infinite_scroll_summary">Scorri oltre l’ultima pagina per raggiungere la prima; i gesti verso sinistra e destra vengono disattivati</string>
     <string name="settings_search_no_matches">Nessuna impostazione corrisponde a “%1$s”</string>

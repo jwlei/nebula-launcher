@@ -195,7 +195,6 @@
     <string name="index_button_tabs_end">Right of the tab bar</string>
     <string name="index_button_in_bar">Beside the search bar, set in Drawer search bar</string>
     <string name="index_button_off">Turn on Search by index first</string>
-    <string name="index_page_summary">The app drawer as a button for each first letter your apps start with</string>
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>
     <string name="index_numbers_together">Numbers under one #</string>
@@ -368,7 +367,6 @@
     <string name="preview_auto_collapse">Collapse previews on scroll</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
     <string name="drawer_dock">Drawer dock</string>
-    <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
     <string name="drawer_dock_enabled">Show the drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
     <string name="drawer_dock_padding">Padding</string>
@@ -380,5 +378,45 @@
     <string name="drawer_dock_remove">Remove from drawer dock</string>
     <string name="drawer_dock_move">Move to drawer dock</string>
     <string name="drawer_dock_move_back">Move back to the drawer</string>
+    <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
+    <!-- Settings clean-up: navigation (A1, A2, A3, B1, B2, E1) -->
+    <string name="settings_group_surfaces">Surfaces</string>
+    <string name="launcher_settings">Launcher settings</string>
+    <string name="section_launcher_settings_subtitle">Settings look, animations, language and restart</string>
+    <string name="needs_animations_launcher">Animations are off, in Launcher settings</string>
+    <string name="needs_two_line_labels_icons">Single-line labels are on, in Icons &amp; labels</string>
+    <string name="app_language_keywords" translatable="false">language</string>
+    <string name="permission_asks_reset">Show permission explanations again</string>
+    <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>
+    <string name="permission_asks_reset_done">Explanations will show again</string>
+    <string name="state_on_with">On · %1$s</string>
+    <string name="index_button_left_of_search">Left of search bar</string>
+    <string name="index_button_right_of_search">Right of search bar</string>
+    <string name="index_button_left_of_tabs">Left of tab bar</string>
+    <string name="index_button_right_of_tabs">Right of tab bar</string>
+    <string name="drawer_dock_per_tab_state">one per tab</string>
+    <string name="drawer_dock_shared_state">shared</string>
+    <string name="feed_search_bar">Feed search bar</string>
+    <string name="group_size_labels">Size &amp; labels</string>
+    <string name="widgets_page">Widgets</string>
+    <string name="widgets_page_state">Margin %1$d dp</string>
+    <string name="hidden_private_apps">Hidden &amp; private apps</string>
+    <string name="section_hidden_private_subtitle">Apps kept out of the drawer and search</string>
+    <string name="hidden_private_count">%1$d hidden · %2$d private</string>
+    <string name="choose_hidden_apps">Choose hidden apps</string>
+    <string name="hidden_apps_in_search">Find hidden apps in search</string>
+    <string name="index_show_hidden">Show hidden apps in Search by index</string>
+    <string name="hidden_apps_note">Hidden apps leave the app drawer and stay installed. Anyone who opens these settings can see and show them.</string>
+    <string name="no_screen_lock">No screen lock</string>
+    <string name="choose_private_apps">Choose private apps</string>
+    <string name="private_apps_in_search">Show \"Private apps\" in search</string>
+    <string name="private_apps_in_search_summary">Search for Private apps to open them, after your phone\'s lock</string>
+    <string name="unlock_lasts">Unlock lasts</string>
+    <string name="unlock_lasts_leave_home">Until you leave home</string>
+    <string name="unlock_lasts_minute">1 minute</string>
+    <string name="unlock_lasts_five_minutes">5 minutes</string>
+    <string name="unlock_lasts_every_time">Ask every time</string>
+    <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them.</string>
+    <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
 </resources>

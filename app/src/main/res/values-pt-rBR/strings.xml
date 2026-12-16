@@ -725,7 +725,6 @@
     <string name="dock_overlay_summary">O dock fica sobre a tela inicial, e não abaixo dela</string>
     <string name="dock_auto_close">Fechar automaticamente</string>
     <string name="dock_remember_position">Lembrar posição</string>
-    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Personalização</string>
     <string name="style_group_theme">Todas as superfícies</string>
     <string name="general_panels">Painéis</string>
@@ -861,8 +860,6 @@
     <string name="needs_swipe_up_drawer">Requer que Deslizar para cima abra a gaveta de apps, em Gestos</string>
     <string name="needs_dock">Requer o dock, em Dock</string>
     <string name="needs_badges">Requer Emblemas de notificação, em Ícones e rótulos</string>
-    <string name="needs_two_line_labels">Os rótulos em uma linha estão ativados, em Tela inicial</string>
-    <string name="needs_animations">As animações estão desativadas, em Tela inicial</string>
     <string name="needs_phone_animations">As animações estão desativadas nas configurações do celular</string>
     <string name="infinite_scroll_summary">Deslize além da última página para voltar à primeira. Desativa os gestos de deslizar para a esquerda/direita</string>
     <string name="settings_search_no_matches">Nenhuma configuração encontrada para “%1$s”</string>

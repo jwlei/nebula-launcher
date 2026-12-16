@@ -24,8 +24,18 @@ class LockedAppsSearchProvider(
     }
 
     companion object {
+        // The row's name, or null for no row: only with its switch on
+        // (Hidden & private apps, off unless turned on) and apps to open.
+        fun shownAs(name: String, inSearch: Boolean, anyApps: Boolean): String? = name.takeIf { inSearch && anyApps }
+
         fun of(context: Context, viewModel: LauncherViewModel) = LockedAppsSearchProvider(
-            label = { context.getString(R.string.locked_apps).takeIf { viewModel.lockedAppsForCard().isNotEmpty() } },
+            label = {
+                shownAs(
+                    context.getString(R.string.locked_apps),
+                    viewModel.state.value.prefs.privateAppsInSearch,
+                    viewModel.lockedAppsForCard().isNotEmpty()
+                )
+            },
             icon = {
                 AppCompatResources.getDrawable(context, R.drawable.ic_action_lock)
                     ?.let(viewModel.appCatalog()::renderActionTile)

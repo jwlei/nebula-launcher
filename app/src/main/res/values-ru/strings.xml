@@ -742,7 +742,6 @@
     <string name="dock_overlay_summary">Док-панель лежит поверх главного экрана, а не ниже него</string>
     <string name="dock_auto_close">Закрывать автоматически</string>
     <string name="dock_remember_position">Запоминать позицию</string>
-    <string name="settings_group_screens">Компоновка</string>
     <string name="settings_group_customize">Персонализация</string>
     <string name="style_group_theme">Все поверхности</string>
     <string name="general_panels">Панели</string>
@@ -879,8 +878,6 @@
     <string name="needs_swipe_up_drawer">Нужно, чтобы «Свайп вверх» открывал меню приложений (раздел «Жесты»)</string>
     <string name="needs_dock">Нужна док-панель (раздел «Док-панель»)</string>
     <string name="needs_badges">Нужны бейджи уведомлений (раздел «Иконки и подписи»)</string>
-    <string name="needs_two_line_labels">Включены «Подписи в одну строку» (раздел «Главный экран»)</string>
-    <string name="needs_animations">Анимации отключены (раздел «Главный экран»)</string>
     <string name="needs_phone_animations">Анимации отключены в настройках телефона</string>
     <string name="infinite_scroll_summary">После последней страницы свайп открывает первую; жесты свайпа влево и вправо отключаются</string>
     <string name="settings_search_no_matches">Нет настроек по запросу «%1$s»</string>

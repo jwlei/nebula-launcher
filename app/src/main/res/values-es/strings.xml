@@ -725,7 +725,6 @@
     <string name="dock_overlay_summary">El dock se muestra sobre la pantalla de inicio, no debajo de ella</string>
     <string name="dock_auto_close">Cerrar automáticamente</string>
     <string name="dock_remember_position">Recordar posición</string>
-    <string name="settings_group_screens">Diseño</string>
     <string name="settings_group_customize">Personalización</string>
     <string name="style_group_theme">Todas las superficies</string>
     <string name="general_panels">Paneles</string>
@@ -861,8 +860,6 @@
     <string name="needs_swipe_up_drawer">Requiere que “Deslizar hacia arriba” abra el cajón de aplicaciones, en Gestos</string>
     <string name="needs_dock">Requiere mostrar el dock, en Dock</string>
     <string name="needs_badges">Requiere las insignias de notificación, en Iconos y etiquetas</string>
-    <string name="needs_two_line_labels">Desactiva “Etiquetas en una sola línea”, en Pantalla de inicio</string>
-    <string name="needs_animations">Las animaciones están desactivadas, en Pantalla de inicio</string>
     <string name="needs_phone_animations">Las animaciones están desactivadas en los ajustes del teléfono</string>
     <string name="infinite_scroll_summary">Tras la última página vuelve la primera; los gestos de deslizar a la izquierda o la derecha dejan de funcionar</string>
     <string name="settings_search_no_matches">Ningún ajuste coincide con “%1$s”</string>

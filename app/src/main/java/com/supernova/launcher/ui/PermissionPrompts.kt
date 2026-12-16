@@ -107,6 +107,12 @@ object PermissionPrompts {
 
     private const val ASKED_PREFS = "permission_asks"
 
+    // Nebula: every explanation shows again before its next ask (Launcher
+    // settings).
+    fun forgetAsked(context: android.content.Context) {
+        context.getSharedPreferences(ASKED_PREFS, android.content.Context.MODE_PRIVATE).edit { clear() }
+    }
+
     // The disclosure store policy asks for before the system screen: what
     // the service does and doesn't do, and an explicit Agree. Every way into
     // the accessibility settings goes through here while the service is off.

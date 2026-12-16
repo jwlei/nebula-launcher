@@ -58,13 +58,6 @@ object SearchRows {
             PrefWrite(Pref.drawerSearchShow, row.drawerSearchShow)
         )
     )
-
-    // Search by index's page, from the App drawer and Search pages.
-    fun indexLink(context: Context, actions: SettingsCatalogue.Actions) = SettingItem.Row(
-        R.string.action_index_search,
-        subtitle = { context.getString(R.string.index_page_summary) },
-        onClick = { actions.openSection(R.string.action_index_search) }
-    )
 }
 
 // A row about the button, greyed while it is off.

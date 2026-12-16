@@ -65,15 +65,6 @@ class DrawerDockSettings(
         ).map { if (it.title == R.string.drawer_dock_enabled) it else it.waitsOn(R.string.drawer_dock_enabled, off) }
     )
 
-    // Its row on the App drawer page, saying whether it is on.
-    fun link(): SettingItem = SettingItem.Row(
-        R.string.drawer_dock,
-        subtitle = { prefs ->
-            context.getString(if (dock(prefs).enabled) R.string.drawer_dock_summary else R.string.mode_off)
-        },
-        onClick = { actions.openSection(R.string.drawer_dock) }
-    )
-
     private fun toggle(
         title: Int,
         get: (DrawerDock) -> Boolean,

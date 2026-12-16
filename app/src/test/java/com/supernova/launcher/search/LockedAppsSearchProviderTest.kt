@@ -16,6 +16,13 @@ class LockedAppsSearchProviderTest {
     }
 
     @Test
+    fun onlyWithItsSwitchOnAndAppsToOpen() {
+        assertEquals("Private apps", LockedAppsSearchProvider.shownAs("Private apps", inSearch = true, anyApps = true))
+        assertEquals(null, LockedAppsSearchProvider.shownAs("Private apps", inSearch = false, anyApps = true))
+        assertEquals(null, LockedAppsSearchProvider.shownAs("Private apps", inSearch = true, anyApps = false))
+    }
+
+    @Test
     fun noRowWithoutAny() {
         assertTrue(LockedAppsSearchProvider(label = { null }, icon = { null }).search("private").isEmpty())
     }

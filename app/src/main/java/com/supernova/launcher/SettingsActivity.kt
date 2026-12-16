@@ -698,6 +698,12 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             restartLauncher = ::confirmRestart,
+            pickLanguage = ::chooseLanguage,
+            openDefaultLauncher = ::openDefaultLauncher,
+            resetPermissionAsks = {
+                com.supernova.launcher.ui.PermissionPrompts.forgetAsked(this)
+                Toast.makeText(this, R.string.permission_asks_reset_done, Toast.LENGTH_SHORT).show()
+            },
             showCrashLog = ::showCrashLog,
             onBadgesEnabled = {
                 com.supernova.launcher.ui.PermissionPrompts
@@ -1031,8 +1037,8 @@ class SettingsActivity : AppCompatActivity() {
         R.string.drawer_groups to R.string.settings_section_drawer,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
-        // Nebula: Settings' own look, opened from the Theme page.
-        R.string.settings_look to R.string.style_tab
+        // Nebula: the home screen's widgets.
+        R.string.widgets_page to R.string.settings_section_home
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1201,29 +1207,32 @@ class SettingsActivity : AppCompatActivity() {
     // (a new one) joins the last card, so it is never lost from the list.
     private fun buildRootItems(shown: List<SettingsSection>): List<SettingItem> {
         val groups = listOf(
-            R.string.settings_group_screens to listOf(
+            R.string.settings_group_surfaces to listOf(
                 R.string.settings_section_home, R.string.settings_section_dock, R.string.settings_section_drawer,
-                R.string.settings_section_folders, R.string.group_popup, R.string.settings_section_feed
+                R.string.settings_section_folders, R.string.settings_section_feed, R.string.group_popup
             ),
             R.string.settings_group_customize to listOf(
-                R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search
+                R.string.settings_section_icons, R.string.gestures, R.string.settings_section_search,
+                R.string.hidden_private_apps
             ),
             R.string.settings_group_app to listOf(
-                R.string.about, R.string.settings_section_backup, R.string.permissions, R.string.labs
+                R.string.launcher_settings, R.string.settings_section_backup, R.string.permissions, R.string.labs,
+                R.string.about
             )
         )
         val grouped = groups.flatMap { it.second }.toSet()
         val unplaced = shown.filter { it.title !in grouped }
         return buildList {
             add(blurWarning())
+            // Nebula: only while another launcher is the default; it is
+            // always in Launcher settings.
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,
                     icon = R.drawable.ic_settings_default,
                     subtitle = { defaultLauncherLabel() },
-                    onClick = {
-                        if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
-                    }
+                    onClick = ::openDefaultLauncher,
+                    visibleIf = { isHomeRoleNeeded() }
                 )
             )
             // Nebula: the home screen's style, then the card of the one picked.
@@ -1249,35 +1258,31 @@ class SettingsActivity : AppCompatActivity() {
                         )
                     )
                 }
-                // Language heads the App card (#462): a choice of its own,
-                // not a section; Android 12 and older only.
-                if (label == R.string.settings_group_app && AppLanguage.offered) add(languageLink())
                 members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
-            add(restartLink())
         }
     }
 
-    // Last in the App card, under Labs (#293): a launcher is hard to
-    // restart from outside, so the root list offers it directly.
-    private fun restartLink(): SettingItem.SectionLink =
-        SettingItem.SectionLink(
-            R.string.restart_link,
-            icon = R.drawable.ic_settings_restart,
-            subtitle = { getString(R.string.restart_supernova_subtitle) },
-            onClick = ::confirmRestart
-        )
+    private fun openDefaultLauncher() {
+        if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
+    }
 
     // Supernova's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
-    // Android 13 and later have this in the phone's own app settings.
-    private fun languageLink(): SettingItem.SectionLink =
-        SettingItem.SectionLink(
-            R.string.app_language,
-            icon = R.drawable.ic_settings_language,
-            subtitle = { AppLanguage.current()?.let(AppLanguage::nameOf) ?: getString(R.string.app_language_system) },
-            onClick = ::pickLanguage
-        )
+    // Nebula: Android 13 and later keep it in the phone's settings for the
+    // app, which the row opens there.
+    private fun chooseLanguage() {
+        if (AppLanguage.offered) {
+            pickLanguage()
+            return
+        }
+        runLogged("open the app's language settings") {
+            startActivity(
+                Intent(android.provider.Settings.ACTION_APP_LOCALE_SETTINGS)
+                    .setData(android.net.Uri.fromParts("package", packageName, null))
+            )
+        }
+    }
 
     private fun pickLanguage() {
         val languages = AppLanguage.LANGUAGES
@@ -1289,22 +1294,6 @@ class SettingsActivity : AppCompatActivity() {
         showChoice(R.string.app_language, labels, selected) { which ->
             AppLanguage.set(this, languages.getOrNull(which - 1)?.tag)
         }
-    }
-
-    // Language is on the root list, outside the catalogue the search index
-    // reads, so it is matched here. The English word finds it too, in
-    // whatever language the app is showing.
-    private fun languageHit(query: String): SettingItem.Row? {
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
-        val title = getString(R.string.app_language)
-        val haystack = "${title.lowercase()} language"
-        if (!AppLanguage.offered || words.isEmpty() || !words.all { haystack.contains(it) }) return null
-        return SettingItem.Row(
-            R.string.app_language,
-            subtitle = { getString(R.string.settings) },
-            onClick = { navigateTo(0, R.string.app_language) },
-            titleText = title
-        )
     }
 
     private fun sectionLink(s: SettingsSection): SettingItem.SectionLink =
@@ -1489,7 +1478,7 @@ class SettingsActivity : AppCompatActivity() {
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
         // Nebula: Launcher style is on the main list too.
         val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
-        val onMainList = listOfNotNull(languageHit(query), style)
+        val onMainList = listOfNotNull(style)
         // A query that finds nothing says so, rather than leave a blank list.
         if (found.isEmpty() && onMainList.isEmpty() && query.isNotBlank()) {
             return listOf(
@@ -2980,7 +2969,10 @@ class SettingsActivity : AppCompatActivity() {
             R.string.settings_section_backup to (R.drawable.ic_settings_backup to R.string.section_backup_subtitle),
             R.string.about to (R.drawable.ic_settings_about to R.string.section_about_subtitle),
             R.string.labs to (R.drawable.ic_settings_labs to R.string.section_labs_subtitle),
-            R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle)
+            R.string.permissions to (R.drawable.ic_settings_permissions to R.string.section_permissions_subtitle),
+            R.string.launcher_settings to
+                (R.drawable.ic_settings_launcher to R.string.section_launcher_settings_subtitle),
+            R.string.hidden_private_apps to (R.drawable.ic_settings_private to R.string.section_hidden_private_subtitle)
         )
 
         private const val STATE_TAB = "settings_tab"

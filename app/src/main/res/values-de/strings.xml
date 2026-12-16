@@ -708,7 +708,6 @@
     <string name="dock_overlay_summary">Das Dock liegt über dem Startbildschirm statt darunter</string>
     <string name="dock_auto_close">Automatisch schließen</string>
     <string name="dock_remember_position">Position merken</string>
-    <string name="settings_group_screens">Layout</string>
     <string name="settings_group_customize">Anpassen</string>
     <string name="style_group_theme">Alle Oberflächen</string>
     <string name="general_panels">Leisten</string>
@@ -843,8 +842,6 @@
     <string name="needs_swipe_up_drawer">„Nach oben wischen“ muss unter „Gesten“ auf „App-Drawer öffnen“ eingestellt sein</string>
     <string name="needs_dock">Erfordert das Dock (unter „Dock“)</string>
     <string name="needs_badges">Erfordert Benachrichtigungs-Badges (unter „Icons &amp; Beschriftungen“)</string>
-    <string name="needs_two_line_labels">„Einzeilige Beschriftungen“ ist an (unter „Startbildschirm“)</string>
-    <string name="needs_animations">Animationen sind deaktiviert (unter „Startbildschirm“)</string>
     <string name="needs_phone_animations">Animationen sind in den Einstellungen deines Geräts deaktiviert</string>
     <string name="infinite_scroll_summary">Von der letzten Seite weiter zur ersten wischen; schaltet die Gesten „Nach links/rechts wischen“ aus</string>
     <string name="settings_search_no_matches">Keine Einstellungen für „%1$s“ gefunden</string>

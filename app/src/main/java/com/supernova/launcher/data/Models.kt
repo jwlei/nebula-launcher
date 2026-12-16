@@ -218,8 +218,11 @@ data class LauncherPrefs(
     // Empty = badges on every app; else only these "userSerial/pkg/cls" keys.
     val badgeApps: Set<String> = emptySet(),
     val hiddenApps: Set<String> = emptySet(),
-    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps.
+    // Nebula: apps behind the phone's lock (ui/AppLock), keyed as hiddenApps;
+    // whether search has a row that opens them, and how long an unlock holds.
     val lockedApps: Set<String> = emptySet(),
+    val privateAppsInSearch: Boolean = false,
+    val unlockLasts: UnlockLasts = UnlockLasts.MINUTE,
     val gestureBindings: Set<String> = emptySet(),
     // Drawer tabs as "Name|key1,key2,..." entries; the All tab is implicit.
     val drawerGroups: Set<String> = emptySet(),

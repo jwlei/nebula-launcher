@@ -32,6 +32,22 @@ open class SettingEnumSerializer<E : Enum<E>>(
         ?: fallback
 }
 
+// Nebula: how long the phone's lock, passed for the private apps, holds
+// (AppLock). Leaving the home screen ends it whichever is picked; Ask every
+// time ends it too as soon as what it opened closes.
+@kotlinx.serialization.Serializable(with = UnlockLasts.Names::class)
+enum class UnlockLasts(val holdsMs: Long) {
+    LEAVE_HOME(Long.MAX_VALUE),
+    MINUTE(MINUTE_MS),
+    FIVE_MINUTES(FIVE_MINUTES_MS),
+    EVERY_TIME(Long.MAX_VALUE);
+
+    object Names : SettingEnumSerializer<UnlockLasts>("UnlockLasts", entries, MINUTE)
+}
+
+private const val MINUTE_MS = 60_000L
+private const val FIVE_MINUTES_MS = 300_000L
+
 // How the device is locked by the Lock screen action.
 @kotlinx.serialization.Serializable(with = LockMethod.Names::class)
 enum class LockMethod {
