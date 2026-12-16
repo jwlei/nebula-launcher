@@ -1,9 +1,11 @@
 package com.supernova.launcher.ui.settings
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,15 +15,19 @@ import android.widget.TextView
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaAccessibilityService
+import com.supernova.launcher.databinding.SheetSampleCarouselBinding
 import com.supernova.launcher.databinding.SheetSamplesBinding
+import com.supernova.launcher.ui.AppTraySheet
 import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.dp
 
 // Nebula: looks to pick from, each drawn as it would be, in a card on a
 // sheet in the settings colours, as the app and widget pickers are
-// (PickerLook). A tap picks and closes.
-class SampleSheet(private val look: PickerLook, private val columns: Int, private val sampleHeightDp: Int) {
+// (PickerLook). A tap picks and closes. showCarousel lays them out a page
+// tall instead, one large sample at a time; columns and sample height are
+// the grid's only.
+class SampleSheet(private val look: PickerLook, private val columns: Int = 1, private val sampleHeightDp: Int = 0) {
 
     // onHold: what a long press does, for a sample with more to it than a pick.
     class Sample(
@@ -48,7 +54,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
             val row = LinearLayout(context)
             repeat(columns) { column ->
                 val tile = tiles.getOrNull(column)?.let { sample ->
-                    tile(sample, onHeld = sheet::dismiss) {
+                    tile(sample, sampleHeight(), onHeld = sheet::dismiss) {
                         sheet.dismiss()
                         sample.onPick()
                     }
@@ -62,15 +68,50 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
         sheet.show()
     }
 
-    private fun tile(sample: Sample, onHeld: () -> Unit, onClick: () -> Unit): View = LinearLayout(context).apply {
+    // Nebula: the same samples a whole page tall, each as large as the page
+    // allows, swiped through one at a time and opened on the one chosen.
+    fun showCarousel(title: String, about: String, samples: List<Sample>) {
+        val binding = SheetSampleCarouselBinding.inflate(LayoutInflater.from(context))
+        val sheet = Sheets.open(context)
+        binding.carouselTitle.text = title
+        binding.carouselAbout.text = about
+        binding.carouselBlurNote.isVisible = !SupernovaAccessibilityService.isEnabled(context)
+        binding.carouselTitle.setTextColor(look.ink)
+        binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
+        listOf(binding.carouselAbout, binding.carouselBlurNote).forEach { it.setTextColor(look.muted) }
+        val tiles = samples.map { sample ->
+            // The preview takes what the label leaves of the page's height.
+            val preview = LinearLayout.LayoutParams(MATCH, 0, 1f)
+            tile(sample, preview, onHeld = sheet::dismiss, labelSp = CAROUSEL_NAME_SP) {
+                sheet.dismiss()
+                sample.onPick()
+            }
+        }
+        SampleCarousel.attach(binding.carouselList, tiles, samples.indexOfFirst { it.chosen })
+        sheet.setContentView(binding.root)
+        look.sheet(sheet)
+        Sheets.fullPage(sheet)
+        AppTraySheet.fillBars(sheet, look)
+        sheet.show()
+    }
+
+    private fun sampleHeight() = LinearLayout.LayoutParams(MATCH, context.dp(sampleHeightDp))
+
+    private fun tile(
+        sample: Sample,
+        preview: LinearLayout.LayoutParams,
+        onHeld: () -> Unit,
+        labelSp: Float = NAME_SP,
+        onClick: () -> Unit
+    ): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         val pad = context.dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
         background = look.plate(if (sample.chosen) look.tinted else Color.TRANSPARENT, RADIUS_DP).also { plate ->
             if (sample.chosen) plate.setStroke(context.dp(RING_DP), look.accent)
         }
-        addView(sample.view, LinearLayout.LayoutParams(MATCH, context.dp(sampleHeightDp)))
-        addView(label(sample.name), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = pad })
+        addView(sample.view, preview)
+        addView(label(sample.name, labelSp), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = pad })
         isSelected = sample.chosen
         contentDescription =
             if (sample.chosen) context.getString(R.string.onboarding_selected, sample.name) else sample.name
@@ -78,6 +119,11 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
     }.also { tile ->
         sample.onHold?.let { hold ->
             tile.setOnLongClickListener {
+                // Here, while the tile is on screen: the framework's own buzz
+                // comes after this returns, when onHeld has closed the sheet
+                // and taken the tile off the window, and a detached view
+                // gives none.
+                tile.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                 onHeld()
                 hold()
                 true
@@ -85,9 +131,9 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
         }
     }
 
-    private fun label(name: String) = TextView(context).apply {
+    private fun label(name: String, sp: Float) = TextView(context).apply {
         text = name
-        textSize = NAME_SP
+        textSize = sp
         gravity = Gravity.CENTER_HORIZONTAL
         maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
@@ -103,5 +149,6 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
         const val RADIUS_DP = 18
         const val RING_DP = 2
         const val NAME_SP = 13f
+        const val CAROUSEL_NAME_SP = 16f
     }
 }

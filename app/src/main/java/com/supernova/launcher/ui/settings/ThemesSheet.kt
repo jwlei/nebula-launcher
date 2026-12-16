@@ -22,7 +22,7 @@ import com.supernova.launcher.ui.theme.ThemeFile
 import com.supernova.launcher.ui.theme.ThemeFiles
 
 // Nebula: My themes, the looks the user saved (SavedThemes), each drawn as
-// it would look, the one worn now ringed. A tap wears one; a hold updates,
+// it would look, large, in a page-tall carousel, the one worn now ringed. A tap wears one; a hold updates,
 // shares, exports, renames or deletes it. The first tile saves the look in use, the
 // last brings one in from a file.
 class ThemesSheet(
@@ -65,7 +65,7 @@ class ThemesSheet(
         val bring = SampleSheet.Sample(activity.getString(R.string.theme_import_tile), glyph(look, IMPORT_GLYPH)) {
             host.pickImport()
         }
-        SampleSheet(look, COLUMNS, SAMPLE_HEIGHT_DP).show(
+        SampleSheet(look).showCarousel(
             activity.getString(R.string.themes), activity.getString(R.string.themes_about), listOf(save) + saved + bring
         )
     }
@@ -161,9 +161,7 @@ class ThemesSheet(
     }
 
     private companion object {
-        const val COLUMNS = 3
-        const val SAMPLE_HEIGHT_DP = 150
-        const val GLYPH_SP = 34f
+        const val GLYPH_SP = 56f
         const val GLYPH_RADIUS_DP = 10
         const val SAVE_GLYPH = "+"
         const val IMPORT_GLYPH = "↓"

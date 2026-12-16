@@ -37,7 +37,7 @@ object AppTraySheet {
 
     // The page's colour behind the system bars too, where the launcher would
     // show, with bar icons that read on it.
-    private fun fillBars(dialog: BottomSheetDialog, look: PickerLook) {
+    fun fillBars(dialog: BottomSheetDialog, look: PickerLook) {
         dialog.findViewById<View>(com.google.android.material.R.id.container)?.setBackgroundColor(look.page)
         val window = dialog.window ?: return
         window.statusBarColor = look.page

@@ -579,7 +579,7 @@
     <!-- My themes: the user's own saved looks (ThemesSheet), under Presets. -->
     <string name="themes">My themes</string>
     <string name="themes_summary">Save your look, switch between looks, share one as a file</string>
-    <string name="themes_about">Tap a theme to wear it. Hold one to share, rename or delete it. A theme is the colors, opacity, blur, glass and borders: your layout, grid and apps stay as they are. A look saved nowhere else goes to Automatic backups before a theme replaces it.</string>
+    <string name="themes_about">Tap a theme to wear it, hold it for more. Only colors and glass change: your layout and apps stay.</string>
     <string name="theme_save_tile">Save this look</string>
     <string name="theme_import_tile">Import from a file</string>
     <string name="theme_default_name">My theme</string>
