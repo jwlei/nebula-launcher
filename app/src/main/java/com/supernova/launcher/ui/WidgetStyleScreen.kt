@@ -40,6 +40,7 @@ class WidgetStyleScreen(
             if (widgetId != null && clock) {
                 add(ClockSection(activity, widgetId))
             }
+            widgetId?.let { OwnWidgetSections.of(activity, shown.widgetProvider, it) }?.let(::add)
             (widgetView as? WidgetStackView)?.takeIf { WidgetStacks.isStack(item) }?.let {
                 add(StackSection(activity, viewModel, widgets, item, it))
             }

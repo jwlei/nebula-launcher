@@ -5,11 +5,13 @@
         <!-- Nebula: widget looks and Clock styles (widget/KeptLooks.moved). -->
         <include domain="sharedpref" path="nebula_blur_panels.xml" />
         <include domain="sharedpref" path="nebula_clock_styles.xml" />
+        <include domain="sharedpref" path="nebula_widget_settings.xml" />
     </cloud-backup>
     <device-transfer>
         <include domain="file" path="datastore/supernova_store.preferences_pb" />
         <!-- Nebula: widget looks and Clock styles (widget/KeptLooks.moved). -->
         <include domain="sharedpref" path="nebula_blur_panels.xml" />
         <include domain="sharedpref" path="nebula_clock_styles.xml" />
+        <include domain="sharedpref" path="nebula_widget_settings.xml" />
     </device-transfer>
 </data-extraction-rules>

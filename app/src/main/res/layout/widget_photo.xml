@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Photo frame widget (widget/own/PhotoWidgetProvider): the
+     picture, already cropped and shaped, or a line to tap while it has none. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetPhotoRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widgetPhotoImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/widget_photo_title"
+        android:scaleType="fitCenter"
+        android:visibility="gone" />
+
+    <TextView
+        android:id="@+id/widgetPhotoEmpty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_widget_panel"
+        android:gravity="center"
+        android:padding="@dimen/widget_padding"
+        android:text="@string/widget_photo_choose"
+        android:textColor="@color/widgetText"
+        android:textSize="14sp" />
+</FrameLayout>

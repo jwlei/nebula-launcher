@@ -6,4 +6,5 @@
          two follow (widget/KeptLooks.moved). -->
     <include domain="sharedpref" path="nebula_blur_panels.xml" />
     <include domain="sharedpref" path="nebula_clock_styles.xml" />
+    <include domain="sharedpref" path="nebula_widget_settings.xml" />
 </full-backup-content>

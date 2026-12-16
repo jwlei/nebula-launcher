@@ -71,7 +71,8 @@ every preset, layout and icon pack.
 
 - **Widget stacks.** Swipe between up to four widgets in one spot, with
   their own direction, dots, background and turning by itself.
-- **New widgets.** Clock, Calendar and a blurred background panel. The
+- **New widgets.** Clock, Calendar, Media player, Battery, At a glance,
+  Photo frame, Screen time and a blurred background panel. The
   Clock's font, size, alignment, opacity and gradient are yours to set.
 - **Widget style.** One screen for every widget, previewed on your
   wallpaper: color and blur behind it or on it, corners, padding, margin and

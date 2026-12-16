@@ -29,6 +29,7 @@ object WidgetTheme {
         store.edit { putString(KEY, next) }
         ClockWidgetProvider.updateAll(context)
         CalendarWidgetProvider.refreshAll(context)
+        com.supernova.launcher.widget.own.OwnWidgets.redrawAll(context)
     }
 
     private fun stored(context: Context): MaterialSurfaces.WidgetColors? =

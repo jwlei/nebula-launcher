@@ -1,6 +1,6 @@
 # Privacy policy
 
-Effective 14 December 2026. Applies to the Nebula launcher app
+Effective 16 December 2026. Applies to the Nebula launcher app
 (`com.jwlei.nebula`), as released at
 https://github.com/jwlei/nebula-launcher. Nebula is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova); this policy covers
@@ -21,8 +21,10 @@ most are off until you turn the feature on.
 | --- | --- | --- |
 | Installed apps (`QUERY_ALL_PACKAGES`) | Showing your apps in the drawer, on the home screen and in search, and the Activities picker | Granted at install; a launcher needs it to work |
 | Contacts (`READ_CONTACTS`) | Contacts in search results and the feed's contacts card | Only when you turn on contact search or that card |
-| Calendar (`READ_CALENDAR`) | The feed's upcoming events card, and the Calendar widget | Only when you add that card, or tap the Calendar widget to show your events |
-| Notification access | Notification badges, notifications in an app's long-press menu, and the feed's media card | Only when you turn on one of these |
+| Calendar (`READ_CALENDAR`) | The feed's upcoming events card, and the Calendar and At a glance widgets | Only when you add that card, tap the Calendar widget to show your events, or switch on events for At a glance |
+| Notification access | Notification badges, notifications in an app's long-press menu, the feed's media card, and what is playing in the Media player and At a glance widgets | Only when you turn on one of these |
+| Usage access (`PACKAGE_USAGE_STATS`) | The Screen time widget's count of today's time in each app. It is counted again each time the widget is drawn and never saved | Only if you add that widget and switch the access on in Android's settings |
+| Photos you pick | The Photo frame widget. Android's photo picker hands Nebula only the pictures you pick; Nebula has no access to your gallery | Only when you choose photos for that widget |
 | Accessibility service | Locking the screen, opening Recent apps and Quick settings, taking a screenshot and opening the power menu from a gesture, and taking a picture of your wallpaper for blur (below). It reads no screen content and nothing you type | Only after you agree in Nebula's dialog and switch it on in Android's settings |
 | Device admin (force lock only) | Locking the screen from a gesture, as an alternative to the accessibility service. It can't wipe data or change passwords | Only if you choose this lock method |
 | Phone (`CALL_PHONE`) | Direct dial shortcuts placed on the home screen | The first time you tap one |
@@ -51,7 +53,8 @@ it. That copy stays in memory, is never saved, and goes with the menu.
 ## What Nebula stores locally
 
 Your layout, settings, icons, folders, drawer groups, Blur panel widget
-settings, recent colours from the colour picker, the wallpaper picture for
+settings, your other widgets' settings, the shrunk copies of the photos you
+picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
 deletes them.

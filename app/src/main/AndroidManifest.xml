@@ -12,6 +12,12 @@
     <!-- Private space apps (Android 15+), shown while this is the default
          home app. -->
     <uses-permission android:name="android.permission.ACCESS_HIDDEN_PROFILES" />
+    <!-- Nebula: the Screen time widget's count of today's time in apps
+         (widget/own/ScreenTime). Off until it is switched on for Nebula in
+         Android's Usage access settings, which the widget's tap opens. -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
     <!-- Runtime-gated; requested from the Search settings section and only
          used by the contacts search provider (and the feed's starred
          contacts card). -->
@@ -383,6 +389,82 @@
             android:noHistory="true"
             android:taskAffinity="${applicationId}.widgettap"
             android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- Nebula: its own widgets beside the Clock and Calendar
+             (widget/own): Media player, Battery, At a glance, Photo frame
+             and Screen time, and the Photo frame's way to the photo picker. -->
+        <receiver
+            android:name="com.supernova.launcher.widget.own.MediaWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_media_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_media_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.supernova.launcher.widget.own.BatteryWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_battery_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_battery_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.supernova.launcher.widget.own.GlanceWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_glance_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_glance_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.supernova.launcher.widget.own.PhotoWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_photo_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_photo_info" />
+        </receiver>
+
+        <activity
+            android:name="com.supernova.launcher.widget.own.PhotoPickActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.photowidget"
+            android:theme="@style/Theme.Supernova.Transparent" />
+
+        <receiver
+            android:name="com.supernova.launcher.widget.own.ScreenTimeWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_screen_time_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_screen_time_info" />
+        </receiver>
 
         <!-- Device admin (force-lock only) backing the device-admin screen
              lock method, as an alternative to the accessibility service. -->

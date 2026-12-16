@@ -6,13 +6,21 @@ import android.os.Looper
 import androidx.core.content.edit
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WidgetStacks
+import com.supernova.launcher.widget.own.OwnWidgets
+import com.supernova.launcher.widget.own.PhotoStore
+import com.supernova.launcher.widget.own.WidgetSettings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // Nebula: what a backup keeps of one widget: its look (BlurPanels) and, for a
 // Clock, its style (ClockStyles).
 @Serializable
-data class KeptLook(val look: BlurPanelConfig? = null, val clock: ClockStyle? = null)
+data class KeptLook(
+    val look: BlurPanelConfig? = null,
+    val clock: ClockStyle? = null,
+    // One of Nebula's other widgets' settings, as stored (own/WidgetSettings).
+    val settings: String? = null
+)
 
 // Nebula: a widget's look and a Clock's style are kept by widget id, and the
 // id is the phone's: a backup read on another phone, or after the widget went,
@@ -35,19 +43,20 @@ object KeptLooks {
     fun collect(context: Context, items: List<LauncherItem>): Map<String, KeptLook> {
         val looks = BlurPanels.stored(context)
         val clocks = ClockStyles.stored(context)
-        return collect(items, looks::get, clocks::get)
+        return collect(items, looks::get, clocks::get, WidgetSettings.stored(context)::get)
     }
 
     internal fun collect(
         items: List<LauncherItem>,
         look: (Int) -> BlurPanelConfig?,
-        clock: (Int) -> ClockStyle?
+        clock: (Int) -> ClockStyle?,
+        settings: (Int) -> String? = { null }
     ): Map<String, KeptLook> = buildMap {
         items.forEach { item ->
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 val id = widget.appWidgetId ?: return@forEachIndexed
-                val kept = KeptLook(look(id), clock(id))
-                if (kept.look != null || kept.clock != null) put(key(item.id, index), kept)
+                val kept = KeptLook(look(id), clock(id), settings(id))
+                if (kept != KeptLook()) put(key(item.id, index), kept)
             }
         }
     }
@@ -98,6 +107,10 @@ object KeptLooks {
         kept.clock?.let { ClockStyles.save(context, widgetId, it) }
         kept.look?.let { BlurPanels.save(context, widgetId, it) }
         if (kept.clock != null) ClockWidgetProvider.update(context, widgetId)
+        kept.settings?.let {
+            WidgetSettings.save(context, widgetId, it)
+            OwnWidgets.redrawAll(context)
+        }
     }
 
     // Android's own restore (a new phone, a cloud backup) brought the stores
@@ -111,6 +124,10 @@ object KeptLooks {
         ClockStyles.remove(context, clocks.keys.toIntArray())
         moved(clocks, oldToNew).forEach { (id, style) -> ClockStyles.save(context, id, style) }
         ClockWidgetProvider.updateAll(context)
+        val settings = WidgetSettings.stored(context)
+        WidgetSettings.remove(context, settings.keys.toIntArray())
+        moved(settings, oldToNew).forEach { (id, raw) -> WidgetSettings.save(context, id, raw) }
+        OwnWidgets.redrawAll(context)
     }
 
     // What was kept under an old id is kept under its new one. All at once:
@@ -131,5 +148,7 @@ object KeptLooks {
         val ids = widgetIds.toIntArray()
         BlurPanels.remove(context, ids)
         ClockStyles.remove(context, ids)
+        WidgetSettings.remove(context, ids)
+        PhotoStore.remove(context, ids)
     }
 }

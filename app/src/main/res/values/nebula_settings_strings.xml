@@ -606,4 +606,71 @@
     <string name="screen_restart_q">Start this home screen again?</string>
     <string name="screen_restart_message">Everything on this screen\'s home screen is replaced by a copy of the main one. The main home screen stays as it is.</string>
     <string name="screen_restart_do">Start again</string>
+
+    <!-- Nebula's own widgets (widget/own): their names in the widget picker,
+         what they say, and their sections of the Style screen. -->
+    <string name="widget_panel">Panel behind it</string>
+    <string name="widget_duration_h_min">%1$d h %2$d min</string>
+    <string name="widget_duration_min">%1$d min</string>
+
+    <string name="widget_media_title">Media player</string>
+    <string name="widget_media_description">What is playing, with play, previous and next</string>
+    <string name="widget_media_nothing">Nothing playing</string>
+    <string name="widget_media_allow">Tap to allow notification access, which shows what is playing</string>
+    <string name="widget_media_play">Play or pause</string>
+    <string name="widget_media_previous">Previous</string>
+    <string name="widget_media_next">Next</string>
+    <string name="widget_media_art">Picture</string>
+    <string name="widget_media_art_thumbnail">Beside the title</string>
+    <string name="widget_media_art_background">As the background</string>
+    <string name="widget_media_art_hidden">Hidden</string>
+    <string name="widget_media_skip">Previous and next buttons</string>
+
+    <string name="widget_battery_title">Battery</string>
+    <string name="widget_battery_description">The phone\'s battery as a ring, a bar or a number</string>
+    <string name="widget_battery_style">Shown as</string>
+    <string name="widget_battery_ring">Ring</string>
+    <string name="widget_battery_bar">Bar</string>
+    <string name="widget_battery_number">Number</string>
+    <string name="widget_battery_detail">Charging and low battery line</string>
+    <string name="widget_battery_charging">Charging</string>
+    <string name="widget_battery_charging_left">Charging, %1$s left</string>
+    <string name="widget_battery_full">Full</string>
+    <string name="widget_battery_low">Low battery</string>
+
+    <string name="widget_glance_title">At a glance</string>
+    <string name="widget_glance_description">The date, and your next event, alarm or what is playing</string>
+    <string name="widget_glance_events">Calendar events</string>
+    <string name="widget_glance_alarm">Next alarm</string>
+    <string name="widget_glance_media">What is playing</string>
+    <string name="widget_glance_battery">Low battery and charging</string>
+    <string name="widget_glance_battery_low">Battery at %1$d%%</string>
+    <string name="widget_glance_charging">Charging, %1$d%%</string>
+    <string name="widget_glance_event">Event</string>
+    <string name="widget_glance_between">" · "</string>
+
+    <string name="widget_photo_title">Photo frame</string>
+    <string name="widget_photo_description">A photo of yours, or a few that take turns</string>
+    <string name="widget_photo_choose">Tap to choose photos</string>
+    <string name="widget_photo_pick">Choose photos</string>
+    <string name="widget_photo_failed">Those pictures couldn\'t be read</string>
+    <string name="widget_photo_shape">Shape</string>
+    <string name="widget_photo_rounded">Rounded</string>
+    <string name="widget_photo_square">Square corners</string>
+    <string name="widget_photo_circle">Circle</string>
+    <string name="widget_photo_every">Next photo</string>
+    <string name="widget_photo_every_never">Only on a tap</string>
+    <string name="widget_photo_every_half_hour">Every 30 min</string>
+    <string name="widget_photo_every_hour">Every hour</string>
+    <string name="widget_photo_every_day">Every day</string>
+    <string name="widget_photo_tap">A tap</string>
+    <string name="widget_photo_tap_next">Shows the next photo</string>
+    <string name="widget_photo_tap_choose">Chooses photos</string>
+    <string name="widget_photo_tap_nothing">Does nothing</string>
+
+    <string name="widget_screen_time_title">Screen time</string>
+    <string name="widget_screen_time_description">Today\'s time in apps, and the apps it went to</string>
+    <string name="widget_screen_time_today">Screen time today</string>
+    <string name="widget_screen_time_allow">Tap to allow usage access, which counts your time in apps</string>
+    <string name="widget_screen_time_apps">Apps listed</string>
 </resources>
