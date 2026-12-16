@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<!-- "internett" is spelled with a small i in Norwegian; lint's word list says otherwise. -->
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="phone_settings">Telefoninnstillinger</string>
     <string name="phone_wifi">Wi-Fi</string>
-    <string name="phone_wifi_words">wifi, trådløst, nettverk, internett</string>
+    <string name="phone_wifi_words" tools:ignore="Typos">wifi, trådløst, nettverk, internett</string>
     <string name="phone_bluetooth">Bluetooth</string>
     <string name="phone_bluetooth_words">hodetelefoner, øretelefoner, koble til, enheter</string>
     <string name="phone_mobile">Mobilnettverk</string>
@@ -12,7 +13,7 @@
     <string name="phone_data">Databruk</string>
     <string name="phone_data_words">mobildata, trafikk</string>
     <string name="phone_hotspot">Wi-Fi-sone og internettdeling</string>
-    <string name="phone_hotspot_words">hotspot, del internett</string>
+    <string name="phone_hotspot_words" tools:ignore="Typos">hotspot, del internett</string>
     <string name="phone_airplane">Flymodus</string>
     <string name="phone_airplane_words">fly</string>
     <string name="phone_vpn">VPN</string>
