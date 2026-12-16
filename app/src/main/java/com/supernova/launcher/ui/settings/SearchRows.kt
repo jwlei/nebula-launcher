@@ -7,17 +7,26 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerSearchRow
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchOrigin
+import com.supernova.launcher.ui.WebSearch
 
 // Nebula's rows for search.
 object SearchRows {
 
-    // Web search, one switch for every search: on the Search page and on both
-    // bars' pages, where people look for it.
-    fun web(viewModel: LauncherViewModel) = SettingItem.Toggle(
-        R.string.search_web,
+    // Nebula (D1): web search for the searches no bar starts (a gesture,
+    // the Home button, a shortcut), on the Search page. Each bar has its own.
+    fun otherWeb(viewModel: LauncherViewModel) = SettingItem.Toggle(
+        R.string.search_web_other,
         get = { it.searchWeb },
-        set = { viewModel.set(Pref.searchWeb, it) }
-    )
+        set = { viewModel.setAll(WebSearch.otherWrites(viewModel.state.value.prefs, it)) }
+    ).searchableBy(R.string.search_web_keywords)
+
+    // A bar's own Search the web, on its page.
+    fun barWeb(viewModel: LauncherViewModel, origin: SearchOrigin) = SettingItem.Toggle(
+        R.string.search_web_bar,
+        get = { WebSearch.on(it, origin) },
+        set = { viewModel.setAll(WebSearch.barWrites(viewModel.state.value.prefs, origin, it)) }
+    ).searchableBy(R.string.search_web_keywords)
 
     // A bar on or off (SearchBarSwitch), at the top of its page, over whose
     // theme it wears; the rows under it wait on it.

@@ -68,7 +68,9 @@
     <!-- %1$s: light or dark, as Same as the launcher. -->
     <string name="settings_own_colors">Background, text and accent</string>
     <!-- Search and both search bars' pages: web results in search at all. -->
-    <string name="search_web">Web search</string>
+    <string name="search_web_other">Web search for other searches</string>
+    <string name="search_web_bar">Search the web</string>
+    <string name="search_web_keywords" translatable="false">web search, internet, google</string>
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
     <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->

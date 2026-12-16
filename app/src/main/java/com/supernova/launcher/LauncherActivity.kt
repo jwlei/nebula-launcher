@@ -379,7 +379,7 @@ class LauncherActivity :
         override fun editFavorites() = showFavorites()
         override fun widgetView(id: Int): View? = widgets.favoriteWidgetView(id)
         override fun addWidget(missing: com.supernova.launcher.modes.FavoriteWidget?) = widgets.addFavorite(missing)
-        override fun openSearch() = search.open()
+        override fun openSearch() = search.open(com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR)
         override fun openDrawer() = this@LauncherActivity.openDrawer()
         override fun indexList(width: () -> Int) = drawer.IndexAppList(width)
     }
@@ -675,13 +675,18 @@ class LauncherActivity :
         if (it.resultCode != RESULT_OK || said == null) return@registerForActivityResult
         if (::drawer.isInitialized && drawer.isVisible) hideDrawer()
         if (feed.isOpen) feed.setBehindSearch(true)
-        search.open(said)
+        search.open(said, voiceOrigin)
     }
 
-    override fun startVoiceSearch() {
+    // Nebula (D1): the bar whose mic was tapped, whose Search the web the
+    // words are searched by.
+    private var voiceOrigin = com.supernova.launcher.ui.SearchOrigin.OTHER
+
+    override fun startVoiceSearch(origin: com.supernova.launcher.ui.SearchOrigin) {
+        voiceOrigin = origin
         // No recognizer to answer: the phone's own voice search instead.
         if (runCatching { voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent()) }.isFailure &&
-            viewModel.state.value.prefs.searchWeb
+            com.supernova.launcher.ui.WebSearch.on(viewModel.state.value.prefs, origin)
         ) {
             com.supernova.launcher.ui.VoiceSearch.webSearch(this)
         }
@@ -1906,7 +1911,7 @@ class LauncherActivity :
             // this only runs on a user tap.
             onGlobalSearch = {
                 hideDrawer()
-                search.open()
+                search.open(com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR)
             },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
@@ -2052,7 +2057,11 @@ class LauncherActivity :
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
         binding.desktopSearchBar.onTap = {
-            if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) search.open() else openDrawer(forSearch = true)
+            if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) {
+                search.open(com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR)
+            } else {
+                openDrawer(forSearch = true)
+            }
         }
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
@@ -2100,7 +2109,7 @@ class LauncherActivity :
             host = object : FeedController.Host {
                 override fun onOpenSearch() {
                     feed.setBehindSearch(true)
-                    search.open()
+                    search.open(com.supernova.launcher.ui.SearchOrigin.FEED_BAR)
                 }
 
                 override fun requestCalendarPermission() {

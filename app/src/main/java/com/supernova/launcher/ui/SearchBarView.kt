@@ -90,10 +90,14 @@ class SearchBarView @JvmOverloads constructor(
     // list of stores is styled as a popup).
     var prefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
 
+    // Nebula (D1): the bar it is, for its mic's Search the web: the home
+    // screen's, unless the Feed's says.
+    var origin: SearchOrigin = SearchOrigin.DESKTOP_BAR
+
     private fun addChip(chip: SearchBarChip, color: Int) {
         lateinit var view: View
         view = SearchBarButtons.view(context, chip, color) {
-            if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
+            if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke(), origin)
         }
         view.tag = CHIP_TAG
         val size = dp(SearchBarButtons.BUTTON_DP)

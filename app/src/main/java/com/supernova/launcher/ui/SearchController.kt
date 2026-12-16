@@ -128,8 +128,16 @@ class SearchController(
 
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
+
+        // Nebula (D1): where this session started, for its Search the web.
+        var origin: SearchOrigin = SearchOrigin.OTHER
+
+        // The prefs this session reads: its origin's web switch in place.
+        fun prefs(): com.supernova.launcher.data.LauncherPrefs =
+            WebSearch.session(viewModel.state.value.prefs, origin)
+
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
-        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
+        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null) { origin }
         val adapter: SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
                 viewModel.state.value.pausedApps
@@ -163,6 +171,7 @@ class SearchController(
             onEmptyQuery = { it.adapter.clear() }
         )
         surface.adapter.showNoMatches = false
+        surface.origin = SearchOrigin.DRAWER_BAR
         drawerSurface = surface
         return object : DrawerSearch {
             override fun query(text: String) = onQueryChanged(surface, text)
@@ -226,15 +235,17 @@ class SearchController(
 
     // A pinned recent search lands here: open as usual, then type the query in
     // so the results are already on screen.
-    fun open(query: String) {
-        open()
+    fun open(query: String, origin: SearchOrigin = SearchOrigin.OTHER) {
+        open(origin)
         val ui = ensureInflated()
         ui.searchInput.setText(query)
         ui.searchInput.setSelection(query.length)
     }
 
-    fun open() {
+    // origin: what opened it (D1), whose Search the web it follows.
+    fun open(origin: SearchOrigin = SearchOrigin.OTHER) {
         val ui = ensureInflated()
+        if (!isOpen) overlaySurface?.origin = origin
         applyStyle(ui)
         applyImeOptions(ui)
         if (isOpen) {
@@ -407,7 +418,7 @@ class SearchController(
         return ui
     }
 
-    private fun buildOrchestrator(hasCards: Boolean): SearchOrchestrator {
+    private fun buildOrchestrator(hasCards: Boolean, origin: () -> SearchOrigin): SearchOrchestrator {
         val context = binding.root.context
         val immediate = listOf(
             MathSearchProvider(),
@@ -445,12 +456,12 @@ class SearchController(
             immediateProviders = immediate,
             asyncProviders = async,
             scope = scope,
-            isEnabled = { id -> providerEnabled(id, hasCards) }
+            isEnabled = { id -> providerEnabled(id, hasCards, origin()) }
         )
     }
 
-    private fun providerEnabled(id: String, hasCards: Boolean): Boolean {
-        val prefs = viewModel.state.value.prefs
+    private fun providerEnabled(id: String, hasCards: Boolean, origin: SearchOrigin): Boolean {
+        val prefs = WebSearch.session(viewModel.state.value.prefs, origin)
         return when (id) {
             MathSearchProvider.ID -> prefs.searchCalculator
             QuickActionProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
@@ -482,7 +493,7 @@ class SearchController(
     }
 
     private fun submitResults(surface: Surface, query: String) {
-        val prefs = viewModel.state.value.prefs
+        val prefs = surface.prefs()
         surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
@@ -583,7 +594,7 @@ class SearchController(
                 surface.dismiss()
             }
             else -> {
-                val prefs = viewModel.state.value.prefs
+                val prefs = surface.prefs()
                 if (!prefs.searchWeb) return
                 val engine = com.supernova.launcher.search.WebEngine.of(prefs)
                 if (onOpenUri(engine.searchUrl(query), null)) surface.dismiss()
@@ -690,7 +701,7 @@ class SearchController(
         val surface = overlaySurface ?: return
         styleSurface(surface)
         surface.adapter.submitZeroState(
-            prefs, shortcuts, frequent, allApps, folders, queries
+            surface.prefs(), shortcuts, frequent, allApps, folders, queries
         )
     }
 

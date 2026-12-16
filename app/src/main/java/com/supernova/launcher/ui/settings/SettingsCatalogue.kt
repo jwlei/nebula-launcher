@@ -414,7 +414,8 @@ object SettingsCatalogue {
     // doesn't apply to the choice made, or only refines a switch that is
     // off, is hidden instead (hiddenWhen) (#406).
     private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
-    private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
+    // Nebula (D1): the engine and its chips matter while any search reaches the web.
+    private val webSearchOff: (LauncherPrefs) -> Boolean = { !com.supernova.launcher.ui.WebSearch.anyOn(it) }
 
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
@@ -1214,7 +1215,7 @@ object SettingsCatalogue {
                 subPages.index(),
                 hiddenApps.link(),
                 SettingItem.Header(R.string.group_providers),
-                SearchRows.web(viewModel),
+                SearchRows.otherWeb(viewModel),
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
@@ -1226,14 +1227,14 @@ object SettingsCatalogue {
                     } else {
                         viewModel.set(Pref.searchWebProvider, it)
                     }
-                }.waitsOn(R.string.search_web, webSearchOff),
+                }.waitsOn(R.string.search_web_other, webSearchOff),
                 SettingItem.Row(
                     R.string.search_web_custom_url,
                     subtitle = { it.searchWebCustomUrl },
                     onClick = { actions.editSearchUrl(false) }
                 ).hiddenWhen {
                     dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
-                }.waitsOn(R.string.search_web, webSearchOff),
+                }.waitsOn(R.string.search_web_other, webSearchOff),
                 SettingItem.Toggle(
                     R.string.search_contacts,
                     get = { it.searchContacts },
@@ -1275,7 +1276,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editSearchChips
-                ).waitsOn(R.string.search_web, webSearchOff),
+                ).waitsOn(R.string.search_web_other, webSearchOff),
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(
@@ -1329,7 +1330,7 @@ object SettingsCatalogue {
                 },
                 SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions.offerUndo),
                 desktopBarPlacement(R.string.search_bar_placement).waitsOnDesktopBar(),
-                SearchRows.web(viewModel),
+                SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).waitsOnDesktopBar(),
                 SettingItem.Slider(
@@ -1388,7 +1389,7 @@ object SettingsCatalogue {
                 ) { side -> rows.editDrawerBar { it.copy(indexButton = side) } }
                     .blockedWhen { R.string.index_button_off.takeUnless { _ -> DrawerSearchRow.hasIndex(it) } }
                     .waitsOnDrawerField(),
-                SearchRows.web(viewModel),
+                SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR),
                 SettingItem.Toggle(
                     R.string.drawer_search_global,
                     get = { SearchBarPrefs.drawerBar(it).globalOnTap },
@@ -1579,6 +1580,10 @@ object SettingsCatalogue {
                         get = { it.feedShowSearch },
                         set = { viewModel.set(Pref.feedShowSearch, it) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
+                )
+                add(
+                    SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.FEED_BAR)
+                        .hiddenWhen { needsOn(R.string.feed_show_search, !it.feedShowSearch) }.nested()
                 )
                 // Nebula: one Appearance group (P4), as the other screen pages
                 // have: the shade and blur over the wallpaper, then the cards'.

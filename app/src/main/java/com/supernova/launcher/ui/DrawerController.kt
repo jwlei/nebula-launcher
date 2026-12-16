@@ -3533,7 +3533,7 @@ class DrawerController(
         actionButtons.forEach { button ->
             lateinit var view: View
             view = SearchBarButtons.view(context, button, color) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs, SearchOrigin.DRAWER_BAR)
             }
             view.tag = actionTag
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()

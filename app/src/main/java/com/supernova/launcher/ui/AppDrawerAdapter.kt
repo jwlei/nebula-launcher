@@ -251,8 +251,11 @@ class AppDrawerAdapter(
     fun setDisplay(
         iconScale: Float,
         showLabels: Boolean,
-        prefs: com.supernova.launcher.data.LauncherPrefs? = null
+        stored: com.supernova.launcher.data.LauncherPrefs? = null
     ): Boolean {
+        // Nebula (D1): the drawer's filter searches the web by the drawer
+        // bar's own switch.
+        val prefs = stored?.let { WebSearch.session(it, SearchOrigin.DRAWER_BAR) }
         val labelStyleChanged = prefs != null && (
             labelPrefs?.labelSize != prefs.labelSize ||
                 labelPrefs?.labelColor != prefs.labelColor ||

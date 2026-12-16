@@ -127,4 +127,20 @@ class SearchBarConfigTest {
         val off = SearchBarConfig(drawer = DrawerSearchBarConfig(hint = false))
         assertEquals(false, SearchBarConfig.decode(off.encode()).drawer.hint)
     }
+
+    // D1: each bar's own web search, kept in the bar's section; none set
+    // follows the Search page's.
+    @Test
+    fun eachBarsWebSearchSurvivesTheStore() {
+        val config = SearchBarConfig(
+            desktop = DesktopSearchBarConfig(web = false),
+            drawer = DrawerSearchBarConfig(web = true),
+            feed = FeedSearchBarConfig(web = false)
+        )
+        assertEquals(config, SearchBarConfig.decode(config.encode()))
+        val old = SearchBarConfig.decode("""{"drawer":{"placement":"BOTTOM"}}""")
+        assertEquals(null, old.desktop.web)
+        assertEquals(null, old.drawer.web)
+        assertEquals(null, old.feed.web)
+    }
 }
