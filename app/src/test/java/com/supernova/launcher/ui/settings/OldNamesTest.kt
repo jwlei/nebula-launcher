@@ -24,4 +24,13 @@ class OldNamesTest {
 
         assertEquals(listOf(R.string.glass_keywords, R.string.index_place_keywords), row.keywords)
     }
+
+    // K1: a dialog's settings are found by their own names, at its row.
+    @Test
+    fun aDialogsSettingsAreFoundAtItsRow() {
+        val row = SettingItem.Row(R.string.folder_icon_appearance, onClick = {})
+            .findsInside(R.string.folder_icon_shape, R.string.folder_plate_color)
+
+        assertEquals(listOf(R.string.folder_icon_shape, R.string.folder_plate_color), row.searchTitles)
+    }
 }

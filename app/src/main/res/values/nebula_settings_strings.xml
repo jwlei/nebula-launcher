@@ -532,4 +532,12 @@
     <string name="was_drawer_page_transition" translatable="false">Page transition effect</string>
     <string name="was_status_dock_shade" translatable="false">Show shadow</string>
     <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
+    <!-- K1: the locks as rows. -->
+    <string name="lock_home_layout">Lock home screen layout</string>
+    <string name="lock_home_layout_summary">Icons and widgets stay put; a long press on the padlock unlocks</string>
+    <string name="lock_home_layout_keywords" translatable="false">lock layout, lock home</string>
+    <string name="lock_drawer_order">Lock drawer order</string>
+    <string name="lock_drawer_order_summary">Apps stay where they are in the app drawer</string>
+    <string name="lock_drawer_order_keywords" translatable="false">lock drawer</string>
+    <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Lock home screen layout)</string>
 </resources>

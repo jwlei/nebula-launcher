@@ -657,8 +657,10 @@ object SettingsCatalogue {
                 ).nested(),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
-                // Nebula: Lock layout isn't here: it is the button in edit
-                // mode (a long press on the home screen), and the padlock unlocks.
+                // Nebula (K1): the layout's lock, as edit mode's button and
+                // the main list's Lock home have it, and its relock.
+                LockRows.home(viewModel),
+                LockRows.relock(viewModel),
                 SettingItem.Toggle(
                     R.string.drop_targets,
                     get = { it.dropTargets },
@@ -841,6 +843,8 @@ object SettingsCatalogue {
                     R.string.drawer_sort, DrawerSort.entries,
                     { it.drawerSort }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.drawerSort, it) },
+                // Nebula (K1): as the main list's Lock drawer.
+                LockRows.drawer(viewModel),
                 SettingItem.Toggle(
                     R.string.drawer_sort_buttons,
                     get = { it.drawerSortButtons },
@@ -1818,6 +1822,9 @@ object SettingsCatalogue {
                 SettingItem.Row(
                     R.string.folder_icon_appearance,
                     onClick = actions.editFolderIcon
+                ).findsInside(
+                    R.string.folder_icon_shape, R.string.folder_icon_outline,
+                    R.string.folder_match_window_color, R.string.folder_plate_color
                 ),
                 SettingItem.Toggle(
                     R.string.folder_badges,

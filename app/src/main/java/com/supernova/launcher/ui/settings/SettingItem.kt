@@ -21,7 +21,13 @@ sealed class SettingItem {
 
     // More names the settings search finds this row by: the controls a
     // row holds inside itself, which have no row of their own to match.
-    open val searchTitles: List<Int> get() = emptyList()
+    open val searchTitles: List<Int> get() = innerTitles
+
+    // Nebula (K1): the settings inside the dialog a row opens, each found by
+    // its own name and leading to the row.
+    private var innerTitles: List<Int> = emptyList()
+
+    fun findsInside(vararg titles: Int): SettingItem = apply { innerTitles = titles.toList() }
 
     // Why the row can't do anything now, or null while it can: a row whose
     // effect waits on a setting elsewhere stays listed, greyed, with a line
