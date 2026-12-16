@@ -34,8 +34,10 @@
 <ul>
 <li>Adjustable grid, icon size, labels and margins</li>
 <li>A dock with up to three rows, as a pill, rounded or square</li>
+<li>A dock in the app drawer too, shared by every tab or one per tab</li>
 <li>Widget stacks, and Clock and Calendar widgets</li>
-<li>Folders, tabs, a Work tab and hidden apps</li>
+<li>Folders that each look, lay out and open their own way</li>
+<li>Tabs, a Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
 </ul>
 
