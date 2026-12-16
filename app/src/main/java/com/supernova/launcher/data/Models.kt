@@ -192,6 +192,19 @@ data class LauncherModel(
     // Nebula: the launcher mode the items and pages above are for (modes/
     // LauncherModes), "" for the grid, and the other modes' by name.
     val mode: String = "",
+    val layouts: Map<String, HomeLayout> = emptyMap(),
+    // Nebula: the screen all of that is for (modes/ScreenLayouts), "" for
+    // the main one, and the other screens' home screens by key.
+    val screen: String = "",
+    val screens: Map<String, ScreenLayout> = emptyMap()
+)
+
+// Nebula: one screen's home screens while another screen shows: the mode it
+// was left in, that mode's layout and its other modes'.
+@Serializable
+data class ScreenLayout(
+    val mode: String = "",
+    val home: HomeLayout = HomeLayout(),
     val layouts: Map<String, HomeLayout> = emptyMap()
 )
 
@@ -848,7 +861,10 @@ data class BackupPayload(
     // Nebula: each widget's own look and Clock style, by its place in the
     // layout: they are kept by widget id, which no other phone shares
     // (widget/KeptLooks).
-    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap()
+    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap(),
+    // Nebula: the user's saved themes (ui/theme/SavedThemes), which are a
+    // file of their own and no setting.
+    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList()
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

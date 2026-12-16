@@ -208,6 +208,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel })
     private val ownFont =
         com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
 
@@ -697,6 +698,8 @@ class SettingsActivity : AppCompatActivity() {
             resetToDefaults = ::confirmResetToDefaults,
             resetColors = ::confirmResetColors,
             openPresets = ::showPresets,
+            openThemes = ::showThemes,
+            restartScreen = ::confirmRestartScreen,
             editFavorites = { com.supernova.launcher.modes.FavoritesSheet(this, viewModel).show() },
             quickStart = {
                 // Re-run mode: the wizard skips its gate writes and just
@@ -2491,6 +2494,8 @@ class SettingsActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun showThemes() = themes.show()
+
     private fun showPresets() {
         val prefs = viewModel.state.value.prefs
         com.supernova.launcher.ui.settings.PresetSheet(this, prefs) { preset ->
@@ -2503,6 +2508,16 @@ class SettingsActivity : AppCompatActivity() {
                 Toast.makeText(applicationContext, done, Toast.LENGTH_LONG).show()
             }
         }.show()
+    }
+
+    // Nebula: a screen's own home screen replaced by a copy of the main one.
+    private fun confirmRestartScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.screen_restart_q)
+            .setMessage(R.string.screen_restart_message)
+            .setPositiveButton(R.string.screen_restart_do) { _, _ -> viewModel.restartScreen(kind) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     // Nebula: the snapshot is the way back: Settings starts again for a new

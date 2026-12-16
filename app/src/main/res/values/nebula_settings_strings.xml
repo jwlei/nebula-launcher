@@ -564,4 +564,46 @@
     <string name="font_custom">Custom</string>
     <string name="font_custom_named">Custom · %1$s</string>
     <string name="font_custom_set">Custom font set. The file stays on this phone: backups leave it out.</string>
+
+    <!-- My themes: the user's own saved looks (ThemesSheet), under Presets. -->
+    <string name="themes">My themes</string>
+    <string name="themes_summary">Save your look, switch between looks, share one as a file</string>
+    <string name="themes_about">Tap a theme to wear it. Hold one to share, rename or delete it. A theme is the colors, opacity, blur, glass and borders: your layout, grid and apps stay as they are. A look saved nowhere else goes to Automatic backups before a theme replaces it.</string>
+    <string name="theme_save_tile">Save this look</string>
+    <string name="theme_import_tile">Import from a file</string>
+    <string name="theme_default_name">My theme</string>
+    <string name="theme_name_title">Name this theme</string>
+    <string name="theme_name_hint">Name</string>
+    <string name="theme_name_empty">Give it a name</string>
+    <string name="theme_name_taken">Another theme has that name</string>
+    <string name="theme_applied">%1$s is on. Change any part of it here.</string>
+    <string name="theme_share">Share</string>
+    <string name="theme_share_title">Share theme</string>
+    <string name="theme_export">Save as a file</string>
+    <string name="theme_rename">Rename</string>
+    <string name="theme_delete">Delete</string>
+    <string name="theme_delete_q">Delete %1$s?</string>
+    <string name="theme_delete_message">The theme is removed from My themes. The look on your home screen stays as it is.</string>
+    <string name="theme_exported">Theme saved to the file</string>
+    <string name="theme_imported">%1$s added to My themes</string>
+    <string name="theme_not_a_theme">That file is not a Nebula theme</string>
+
+    <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
+    <string name="screen_layouts">Screen layouts (beta)</string>
+    <string name="screen_wide_use">Own home screen when unfolded</string>
+    <string name="screen_wide_summary">A foldable\'s inner screen, or a tablet, gets a home screen of its own. It starts as a copy of yours, and its widgets may need setting up again.</string>
+    <string name="screen_wide_columns">Unfolded: columns</string>
+    <string name="screen_wide_rows">Unfolded: rows</string>
+    <string name="screen_wide_dock">Unfolded: dock icons</string>
+    <string name="screen_wide_restart">Unfolded: start again</string>
+    <string name="screen_landscape_use">Own home screen in landscape</string>
+    <string name="screen_landscape_summary">Held sideways, the phone gets a home screen of its own. Needs Screen orientation set to rotate. It starts as a copy of yours, and its widgets may need setting up again.</string>
+    <string name="screen_landscape_columns">Landscape: columns</string>
+    <string name="screen_landscape_rows">Landscape: rows</string>
+    <string name="screen_landscape_dock">Landscape: dock icons</string>
+    <string name="screen_landscape_restart">Landscape: start again</string>
+    <string name="screen_restart_summary">Replace it with a copy of the main home screen</string>
+    <string name="screen_restart_q">Start this home screen again?</string>
+    <string name="screen_restart_message">Everything on this screen\'s home screen is replaced by a copy of the main one. The main home screen stays as it is.</string>
+    <string name="screen_restart_do">Start again</string>
 </resources>

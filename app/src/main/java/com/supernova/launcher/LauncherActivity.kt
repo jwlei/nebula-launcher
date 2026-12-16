@@ -421,6 +421,23 @@ class LauncherActivity :
         return waits
     }
 
+    // The screen whose home screen was last asked of the layout, until the
+    // layout has it.
+    private var screenAsked: com.supernova.launcher.modes.ScreenKind? = null
+
+    // Nebula: the screen the launcher is on (unfolded, or held sideways) has
+    // its own home screen brought in here (ScreenLayouts). True while it is
+    // on its way.
+    private fun awaitsScreen(state: LauncherUiState): Boolean {
+        val screens = com.supernova.launcher.modes.ScreenLayouts
+        val kind = screens.kind(state.prefs, com.supernova.launcher.data.DeviceProfile.isWide(this), isLandscape)
+        val shown = screens.screenOf(state.model)
+        val waits = kind != shown && kind != screenAsked
+        if (waits) lifecycleScope.launch { viewModel.showScreen(kind) }
+        screenAsked = kind.takeIf { it != shown }
+        return waits
+    }
+
     private val launchStartMs = SystemClock.elapsedRealtime()
 
     private lateinit var editMode: com.supernova.launcher.ui.HomeEditController
@@ -961,6 +978,7 @@ class LauncherActivity :
         if (!moved) return
         folderPopup.onScreenChanged()
         relayoutForConfiguration()
+        viewModel.state.value.takeIf { it.loaded }?.let(::awaitsScreen)
     }
 
     private fun rememberConfiguration(config: Configuration) {
@@ -2326,6 +2344,7 @@ class LauncherActivity :
                     // The stateIn placeholder would paint an empty workspace
                     // for one frame before the real layout decodes.
                     if (!state.loaded) return@collect
+                    if (awaitsScreen(state)) return@collect
                     if (awaitsMode(state)) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)

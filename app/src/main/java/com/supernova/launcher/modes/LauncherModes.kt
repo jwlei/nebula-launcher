@@ -67,10 +67,15 @@ object LauncherModes {
     }
 
     // An edit for every home screen: an app uninstalled, widget ids restored.
+    // The screens that wait have theirs too (ScreenLayouts).
     fun onEvery(model: LauncherModel, edit: (LauncherModel) -> LauncherModel): LauncherModel =
-        edit(model).copy(layouts = model.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() })
+        edit(model).copy(
+            layouts = model.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() },
+            screens = ScreenLayouts.onWaiting(model, edit)
+        )
 
-    fun itemsOf(model: LauncherModel): List<LauncherItem> = model.items + model.layouts.values.flatMap { it.items }
+    fun itemsOf(model: LauncherModel): List<LauncherItem> =
+        model.items + model.layouts.values.flatMap { it.items } + ScreenLayouts.waitingItems(model)
 
     // The pieces of the mode showing that were taken off, where they first
     // were, on the first page. Over what is there now, if it must be: a

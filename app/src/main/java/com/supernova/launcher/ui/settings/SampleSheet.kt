@@ -23,7 +23,14 @@ import com.supernova.launcher.ui.dp
 // (PickerLook). A tap picks and closes.
 class SampleSheet(private val look: PickerLook, private val columns: Int, private val sampleHeightDp: Int) {
 
-    class Sample(val name: String, val view: View, val chosen: Boolean = false, val onPick: () -> Unit)
+    // onHold: what a long press does, for a sample with more to it than a pick.
+    class Sample(
+        val name: String,
+        val view: View,
+        val chosen: Boolean = false,
+        val onHold: (() -> Unit)? = null,
+        val onPick: () -> Unit
+    )
 
     private val context: Context = look.context
 
@@ -41,7 +48,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
             val row = LinearLayout(context)
             repeat(columns) { column ->
                 val tile = tiles.getOrNull(column)?.let { sample ->
-                    tile(sample) {
+                    tile(sample, onHeld = sheet::dismiss) {
                         sheet.dismiss()
                         sample.onPick()
                     }
@@ -55,7 +62,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
         sheet.show()
     }
 
-    private fun tile(sample: Sample, onClick: () -> Unit): View = LinearLayout(context).apply {
+    private fun tile(sample: Sample, onHeld: () -> Unit, onClick: () -> Unit): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         val pad = context.dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
@@ -68,6 +75,14 @@ class SampleSheet(private val look: PickerLook, private val columns: Int, privat
         contentDescription =
             if (sample.chosen) context.getString(R.string.onboarding_selected, sample.name) else sample.name
         setOnClickListener { onClick() }
+    }.also { tile ->
+        sample.onHold?.let { hold ->
+            tile.setOnLongClickListener {
+                onHeld()
+                hold()
+                true
+            }
+        }
     }
 
     private fun label(name: String) = TextView(context).apply {

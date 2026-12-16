@@ -1,0 +1,119 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPreferences
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.modes.Favorite
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.SearchBarConfig
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// A theme is a look and nothing else: worn, it brings every colour it was
+// saved with and leaves the rest of the phone's settings alone.
+class ThemeFilesTest {
+
+    private val red = ColorSpec(fixed = "#FF800000")
+
+    private fun worn(prefs: LauncherPrefs, theme: ThemeFile) =
+        LauncherPreferences.applied(prefs, ThemeFiles.writes(prefs, theme))
+
+    private fun styled(prefs: LauncherPrefs = LauncherPrefs()): LauncherPrefs {
+        val preset = ColorPreset.entries.first { it.look != null }
+        val look = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
+        val config = StyleConfig.decode(look.styleConfig)
+            .with(SurfaceId.DOCK, SurfaceStyle(surface = red, alpha = 0.4f, borderWidth = 2))
+        val listed = HomeScreens.withList(look.copy(styleConfig = config.encode())) {
+            copy(letters = letters.copy(color = "#FF112233"))
+        }
+        return listed.copy(labelColor = "#FF445566", dockBgOpacity = 0.55f, dockBgStyle = DockBgStyle.ROUNDED)
+    }
+
+    @Test
+    fun aSavedLookIsWornAgainAsItWas() {
+        val look = styled()
+        val theme = ThemeFiles.of(look, "  Dusk  ")
+        assertEquals("Dusk", theme.name)
+
+        val again = worn(LauncherPrefs(), ThemeFiles.decode(ThemeFiles.encode(theme))!!)
+        assertEquals(look, again)
+        assertTrue(ThemeFiles.sameLook(theme, ThemeFiles.of(again, "Another name")))
+    }
+
+    // The layout, the grid, spacing and whatever names an app stay.
+    @Test
+    fun wearingAThemeLeavesEverythingButTheLook() {
+        val spaced = StyleConfig(spacing = mapOf(SurfaceId.DOCK to Spacing(pillRadius = 12)))
+        val mine = HomeScreens.withList(
+            LauncherPrefs(gridCols = 7, gridRows = 4, iconPack = "com.pack", styleConfig = spaced.encode())
+        ) { copy(favorites = listOf(Favorite(app = "com.bank/Main")), marginSide = 30) }
+
+        val theme = ThemeFiles.of(styled(), "Dusk")
+        val after = worn(mine, theme)
+
+        assertEquals(listOf(7, 4, "com.pack"), listOf(after.gridCols, after.gridRows, after.iconPack))
+        assertEquals(spaced.spacing, StyleConfig.decode(after.styleConfig).spacing)
+        val list = HomeScreens.list(after)
+        assertEquals(listOf(Favorite(app = "com.bank/Main")), list.favorites)
+        assertEquals(30, list.marginSide)
+        assertEquals("#FF112233", list.letters.color)
+        assertEquals("#FF445566", after.labelColor)
+        assertEquals(
+            SearchBarConfig.decode(mine.searchBarConfig).desktop.placement,
+            SearchBarConfig.decode(after.searchBarConfig).desktop.placement
+        )
+    }
+
+    // A file holds no app, no layout and no spacing: it can be handed on.
+    @Test
+    fun aThemeFileHoldsOnlyTheLook() {
+        val mine = HomeScreens.withList(styled(LauncherPrefs(iconPack = "com.pack"))) {
+            copy(favorites = listOf(Favorite(app = "com.bank/Main")))
+        }
+        val file = ThemeFiles.encode(ThemeFiles.of(mine, "Dusk"))
+
+        assertFalse(file.contains("com.bank"))
+        assertFalse(file.contains("com.pack"))
+        assertFalse(file.contains("spacing"))
+        assertTrue(ThemeFiles.specs.none { it == Pref.styleConfig || it == Pref.homeScreens })
+        assertTrue(Pref.labelColor in ThemeFiles.specs && Pref.dockBgStyle in ThemeFiles.specs)
+    }
+
+    @Test
+    fun whatIsNotAThemeIsNotRead() {
+        assertNull(ThemeFiles.decode("not json"))
+        assertNull(ThemeFiles.decode("{}"))
+        assertNull(ThemeFiles.decode("""{"version":2,"model":{},"prefs":{}}"""))
+        assertNull(ThemeFiles.decode("""{"nebulaTheme":${ThemeFiles.FORMAT + 1},"name":"Later"}"""))
+        assertEquals("Dusk", ThemeFiles.decode("""{"nebulaTheme":1,"name":" Dusk ","unknown":true}""")!!.name)
+    }
+
+    // A value of the wrong type, a choice that doesn't exist, a setting a
+    // theme has no business with: each is left as the phone has it.
+    @Test
+    fun aFilesBadValuesAreLeftOut() {
+        val mine = LauncherPrefs(gridCols = 7, labelColor = "#FF445566", dockBgOpacity = 0.55f)
+        val theme = ThemeFile(
+            nebulaTheme = 1,
+            prefs = mapOf(
+                "gridCols" to JsonPrimitive(2),
+                "labelColor" to JsonPrimitive(12),
+                "dockBgOpacity" to JsonPrimitive("many"),
+                "dockBgStyle" to JsonPrimitive("NO_SUCH_STYLE"),
+                "badgeColor" to JsonPrimitive("x".repeat(500))
+            )
+        )
+        val after = worn(mine, theme)
+
+        assertEquals(7, after.gridCols)
+        assertEquals("#FF445566", after.labelColor)
+        assertEquals(0.55f, after.dockBgOpacity)
+        assertEquals(mine.dockBgStyle, after.dockBgStyle)
+        assertEquals(mine.badgeColor, after.badgeColor)
+    }
+}

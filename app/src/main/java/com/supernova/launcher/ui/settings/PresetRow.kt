@@ -14,4 +14,12 @@ object PresetRow {
         onClick = onClick,
         look = SettingItem.RowLook(R.drawable.ic_style_preset)
     ).describedBy(R.string.presets_summary).leadingCard()
+
+    // My themes, under it: the looks the user saved (ThemesSheet).
+    fun themes(context: Context, onClick: () -> Unit): SettingItem = SettingItem.Row(
+        R.string.themes,
+        subtitle = { context.getString(R.string.themes_summary) },
+        onClick = onClick,
+        look = SettingItem.RowLook(R.drawable.ic_style_preset)
+    ).describedBy(R.string.themes_summary)
 }

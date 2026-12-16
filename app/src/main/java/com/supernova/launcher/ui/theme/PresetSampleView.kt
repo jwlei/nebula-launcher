@@ -15,11 +15,13 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 @SuppressLint("ViewConstructor") // Only ever made here, never from a layout.
 internal class PresetSampleView(
     context: Context,
-    prefs: LauncherPrefs,
-    preset: ColorPreset
+    // The settings drawn: a preset's, or a saved theme's (ThemesSheet).
+    private val worn: LauncherPrefs
 ) : View(context) {
 
-    private val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
+    constructor(context: Context, prefs: LauncherPrefs, preset: ColorPreset) :
+        this(context, LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset)))
+
     private val painter = SamplePainter(this)
     private val icons = PresetSampleIcons(GlassPrefs.icons(worn))
     private val panel = plate(SurfaceId.DRAWER, PANEL_RADIUS)

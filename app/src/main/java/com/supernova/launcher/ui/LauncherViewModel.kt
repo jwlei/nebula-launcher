@@ -132,8 +132,15 @@ class LauncherViewModel(
     // time Settings opened.
     private val placeholderState = LauncherUiState(prefs = onScreen(preferences.latest ?: LauncherPrefs()))
 
-    private fun onScreen(prefs: LauncherPrefs): LauncherPrefs =
-        if (home) com.supernova.launcher.modes.HomeScreens.onHome(prefs) else prefs
+    // screen: the one whose layout the model shows, whose own grid and dock
+    // the home screen then draws (ScreenLayouts.onScreen).
+    private fun onScreen(prefs: LauncherPrefs, screen: String = ""): LauncherPrefs = if (home) {
+        com.supernova.launcher.modes.ScreenLayouts.onScreen(
+            com.supernova.launcher.modes.HomeScreens.onHome(prefs), screen
+        )
+    } else {
+        prefs
+    }
 
     val state = combine(
         repository.modelFlow,
@@ -144,7 +151,7 @@ class LauncherViewModel(
     ) { model, prefs, (apps, privateSpace, pausedApps), page, generation ->
         LauncherUiState(
             model = model,
-            prefs = onScreen(prefs),
+            prefs = onScreen(prefs, model.screen),
             apps = apps,
             privateSpace = privateSpace,
             pausedApps = pausedApps,
@@ -1090,6 +1097,21 @@ class LauncherViewModel(
         repository.showMode(mode, pieceRoom(prefs))
     }
 
+    // Nebula: the home screen of the screen the launcher is on now.
+    suspend fun showScreen(kind: com.supernova.launcher.modes.ScreenKind) = repository.showScreen(kind)
+
+    // Whether a screen has a home screen of its own, and its grid and dock.
+    fun editScreens(
+        change: com.supernova.launcher.modes.ScreenSettings.() -> com.supernova.launcher.modes.ScreenSettings
+    ) = persist {
+        gestureEdits.withLock {
+            val changed = com.supernova.launcher.modes.ScreenSettings.edited(preferences.snapshot(), change)
+            preferences.set(Pref.homeScreens, changed.homeScreens)
+        }
+    }
+
+    fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) = persist { repository.restartScreen(kind) }
+
     fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
 
     // The A-Z list's letters on the left or right: where they lie now, and
@@ -1995,6 +2017,14 @@ class LauncherViewModel(
         val presets = com.supernova.launcher.ui.theme.ColorPresets
         if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
         setAll(presets.writes(state.value.prefs, preset))
+        return true
+    }
+
+    // Nebula: one of the user's own themes (ThemeFiles). snapshot: the look
+    // in use is saved nowhere else, so it goes to Automatic backups first.
+    suspend fun applyTheme(theme: com.supernova.launcher.ui.theme.ThemeFile, snapshot: Boolean): Boolean {
+        if (snapshot && !repository.writeAutoBackup()) return false
+        setAll(com.supernova.launcher.ui.theme.ThemeFiles.writes(state.value.prefs, theme))
         return true
     }
 

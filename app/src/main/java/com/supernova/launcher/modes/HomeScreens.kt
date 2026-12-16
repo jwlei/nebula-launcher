@@ -16,7 +16,10 @@ data class HomeScreens(
     val mode: LauncherMode = LauncherMode.GRID,
     val list: HomeList = HomeList(),
     // A mode's own, by its name (StyleGestures).
-    val gestures: Map<String, ModeGestures> = emptyMap()
+    val gestures: Map<String, ModeGestures> = emptyMap(),
+    // The screens with a home screen of their own, and their grids
+    // (ScreenLayouts).
+    val screens: ScreenSettings = ScreenSettings()
 ) {
     fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 

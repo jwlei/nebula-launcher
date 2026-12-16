@@ -793,6 +793,16 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> LauncherModes.switched(current, mode, room) }
     }
 
+    // Nebula: the home screen of another screen (ScreenLayouts).
+    suspend fun showScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        mutate { current -> com.supernova.launcher.modes.ScreenLayouts.switched(current, kind, ::id) }
+    }
+
+    // That screen's home screen as a new copy of the main one.
+    suspend fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        mutate { current -> com.supernova.launcher.modes.ScreenLayouts.startedAgain(current, kind, ::id) }
+    }
+
     suspend fun restorePieces(room: PieceRoom) {
         mutate { current -> LauncherModes.withPieces(current, room) }
     }
@@ -1032,7 +1042,8 @@ class LauncherRepository(private val context: Context) {
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
             prefs = LauncherPreferences.decode(values),
-            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model))
+            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model)),
+            themes = com.supernova.launcher.ui.theme.SavedThemes(context).all()
         )
         return json.encodeToString(payload)
     }
@@ -1240,6 +1251,9 @@ class LauncherRepository(private val context: Context) {
             com.supernova.launcher.widget.KeptLooks.restored(
                 context, LauncherModes.itemsOf(validated), payload.widgetLooks
             )
+            // Nebula: its saved themes, beside the ones here.
+            val themes = com.supernova.launcher.ui.theme.SavedThemes(context)
+            runLogged("restore saved themes") { payload.themes.forEach(themes::add) }
         }
 
         return ImportResult(

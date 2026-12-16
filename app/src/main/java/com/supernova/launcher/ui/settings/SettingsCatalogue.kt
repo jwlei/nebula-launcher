@@ -149,6 +149,11 @@ object SettingsCatalogue {
         val editFavorites: () -> Unit = {},
         // Nebula: the presets' gallery (PresetSheet).
         val openPresets: () -> Unit = {},
+        // Nebula: the user's own themes (ThemesSheet).
+        val openThemes: () -> Unit = {},
+        // Nebula: a screen's home screen copied from the main one again
+        // (ScreenLayoutRows), asked first.
+        val restartScreen: (com.supernova.launcher.modes.ScreenKind) -> Unit = {},
         val quickStart: () -> Unit = {},
         val restartLauncher: () -> Unit = {},
         // Nebula: Launcher settings' rows (LauncherSettingsPage): the app's
@@ -2323,7 +2328,7 @@ object SettingsCatalogue {
         // Labs: switches for unusual setups and icon theme makers.
         SettingsSection(
             R.string.labs,
-            stylePage.labs() + listOf(
+            stylePage.labs() + ScreenLayoutRows(context, viewModel, actions.restartScreen).labs() + listOf(
                 SettingItem.Header(R.string.labs_tools),
                 SettingItem.Toggle(
                     R.string.labs_show_component,
@@ -2423,7 +2428,8 @@ object SettingsCatalogue {
             // colours, which the cards under them start from, a card per
             // kind of surface, then the home screen and Settings.
             listOf(SettingItem.Preview(PreviewKind.THEME, onSample = actions.openGeneralPicker)) +
-                PresetRow.row(context, actions.openPresets) + mode + launcher + cards.general() + cards.others() +
+                PresetRow.row(context, actions.openPresets) + PresetRow.themes(context, actions.openThemes) +
+                mode + launcher + cards.general() + cards.others() +
                 SettingItem.Row(
                     R.string.reset_colors,
                     subtitle = { context.getString(R.string.reset_colors_own_summary) },
