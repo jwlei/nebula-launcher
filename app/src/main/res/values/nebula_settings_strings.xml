@@ -278,6 +278,10 @@
     <string name="stack_auto_turn">Turn by itself</string>
     <string name="stack_auto_turn_off">Off</string>
     <string name="stack_auto_turn_s">Every %1$d s</string>
+    <!-- What a screen reader says of a stack, and its two actions. -->
+    <string name="stack_position">Widget stack, %1$d of %2$d</string>
+    <string name="stack_next">Next widget</string>
+    <string name="stack_previous">Previous widget</string>
 
     <!-- Any widget's Style screen (ui/WidgetStyleScreen): its own section,
          its look (WidgetLooks) and its layout. -->
@@ -465,6 +469,8 @@
     <string name="letters_hide">Hide letters until used</string>
     <string name="letters_bubble">Show the letter beside your finger</string>
     <string name="letters_side">Side of the screen</string>
+    <!-- What a screen reader says of the drawer's letter column: the letter the list is at. -->
+    <string name="letters_at">Letters: %1$s</string>
     <string name="search_bar_show">Show search bar</string>
     <string name="feed_search_show">Show search bar</string>
     <string name="drawer_dock_show">Show drawer dock</string>

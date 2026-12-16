@@ -4,14 +4,18 @@ import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.Typeface
+import android.os.Bundle
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 
 // Nebula: the drawer's letter column, the fast scroller's other style
 // (DrawerScrollStyle.ALPHABET). The letters the list has apps under ("#"
@@ -23,6 +27,9 @@ import androidx.recyclerview.widget.RecyclerView
 // highlight colour, while it scrolls too. As AlphabetLook sets: hidden
 // until touched, a tick per letter, and the letter in a circle beside the
 // finger, as the scrollbar's bubble.
+// A view's touch, drawing and screen reader overrides make up most of its
+// functions.
+@Suppress("TooManyFunctions")
 class AlphabetScrollerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
@@ -62,6 +69,22 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // drawer's own size, the rest are left out, and the first stands out, as
     // with the list at its top.
     var cropped = false
+        set(value) {
+            field = value
+            // A picture of the column, not one to use.
+            importantForAccessibility =
+                if (value) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
+        }
+
+    // The letter a screen reader last stepped to (-1: none since the list
+    // was last scrolled): the list's end can stop short of a late letter,
+    // and the next step goes on from the letter asked for, not from the row
+    // the list came to rest on.
+    private var stepped = -1
+
+    init {
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
+    }
 
     // How far in from the edge the letters' centre line runs.
     var edgeDp = EDGE_DP
@@ -116,6 +139,11 @@ class AlphabetScrollerView @JvmOverloads constructor(
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (!touching) followList()
+            }
+
+            // The list was scrolled by hand (a letter's jump leaves it idle).
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) stepped = -1
             }
         })
         // The list's letters change as it fills and refilters; every layout
@@ -245,9 +273,67 @@ class AlphabetScrollerView @JvmOverloads constructor(
         if (index == touched) return
         touched = index
         if (look.haptics) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-        val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return
+        goTo(index, y)
+    }
+
+    // The list at that letter's apps; y: how far down the view the letter is.
+    private fun goTo(index: Int, y: Float): Boolean {
+        val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return false
         onLetter?.invoke(section.label, y)
         list?.jumpToRowOf(section.position)
+        return true
+    }
+
+    // For a screen reader the column is one control, "Letters: M", that its
+    // scroll actions move a letter at a time (TalkBack: a swipe up or down,
+    // or the volume keys), since a finger sliding down it isn't to be had.
+    // It is its strip only: the rest of the view lies over the list, whose
+    // rows are the list's to read out.
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        if (letters.isEmpty()) return
+        val at = if (stepped >= 0) stepped else current
+        info.className = android.widget.SeekBar::class.java.name
+        info.contentDescription = letters.getOrNull(at)
+            ?.let { context.getString(R.string.letters_at, it) } ?: context.getString(R.string.piece_letters)
+        if (at < letters.lastIndex) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (at > 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+        val onScreen = IntArray(2).also(::getLocationOnScreen)
+        val (top, bottom) = column
+        info.setBoundsInScreen(
+            Rect(
+                onScreen[0] + strip.start.toInt(), onScreen[1] + top.toInt(),
+                onScreen[0] + strip.endInclusive.toInt(), onScreen[1] + bottom.toInt()
+            )
+        )
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean = when (action) {
+        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> stepBy(1)
+        AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> stepBy(-1)
+        else -> super.performAccessibilityAction(action, arguments)
+    }
+
+    private fun stepBy(by: Int): Boolean {
+        val from = if (stepped >= 0) stepped else current
+        val next = AlphabetMath.step(from, by, letters.size)
+        val (top, bottom) = column
+        if (next == from || !goTo(next, top + (bottom - top) * (next + HALF) / letters.size)) return false
+        stepped = next
+        current = next
+        invalidate()
+        announceForAccessibility(letters[next])
+        return true
+    }
+
+    // Explore by touch finds the column on its strip; off it, a finger is on
+    // the list under the rest of the view.
+    override fun onHoverEvent(event: MotionEvent): Boolean {
+        if (event.x in strip) return super.onHoverEvent(event)
+        val left = MotionEvent.obtain(event).apply { action = MotionEvent.ACTION_HOVER_EXIT }
+        super.onHoverEvent(left)
+        left.recycle()
+        return false
     }
 
     private fun animateSwell(target: Float) {

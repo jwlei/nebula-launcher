@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
+import com.supernova.launcher.R
 import com.supernova.launcher.data.StackStyle
 import android.view.MotionEvent
 import android.view.VelocityTracker
@@ -18,6 +19,7 @@ import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.core.graphics.withClip
+import androidx.core.view.ViewCompat
 import androidx.core.view.isInvisible
 import kotlin.math.abs
 import kotlin.math.sign
@@ -64,6 +66,26 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 
     init {
         setWillNotDraw(false)
+        // For a screen reader, which has no swipe to give the stack: the
+        // other widgets are a "Next widget" or "Previous widget" away, in
+        // the actions of the stack ("Widget stack, 2 of 3").
+        ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_next)) { _, _ -> turnBy(NEXT) }
+        ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_previous)) { _, _ -> turnBy(-NEXT) }
+    }
+
+    // As a swipe that way would turn it. dx: NEXT for the next one.
+    private fun turnBy(dx: Float): Boolean {
+        if (!idle || pages.size < 2) return false
+        removeCallbacks(autoTurn)
+        offset = dx
+        finish(turn = true)
+        scheduleAutoTurn()
+        return true
+    }
+
+    private fun describe() {
+        contentDescription =
+            if (pages.size > 1) context.getString(R.string.stack_position, shown + 1, pages.size) else null
     }
 
     // Its look and layout. panelColor: the widgets' panel colour, drawn at
@@ -95,6 +117,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         }
         shown = index.coerceIn(0, pages.lastIndex)
         place(0f)
+        describe()
     }
 
     // A long press took the stream: what follows is a drag, not a swipe.
@@ -182,7 +205,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 
     private fun turnByItself() {
         if (idle && isShown && pages.size > 1) {
-            offset = -1f
+            offset = NEXT
             finish(turn = true)
         }
         scheduleAutoTurn()
@@ -200,6 +223,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
                     settling = null
                     shown = next
                     place(0f)
+                    describe()
                     if (turn) onShown(next)
                 }
             })
@@ -259,6 +283,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         const val MS_PER_S = 1000
         const val FLING_TIMES = 4
         const val ALPHA_MAX = 255
+        // The start of a swipe to the next widget: a hair to the left.
+        const val NEXT = -1f
     }
 }
 
