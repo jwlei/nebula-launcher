@@ -4,6 +4,7 @@ import com.supernova.launcher.data.HomeLayout
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 
 // GRID is the home screen with its dock and the app drawer. The others are
@@ -81,7 +82,7 @@ object LauncherModes {
         val missing = PiecePlaces.first(modeOf(model), room).filterNot { it.homePiece in held }
         val placed = missing.fold(model) { current, piece ->
             val area = WorkspaceGeometry.itemRect(piece, cols, rows)
-            val spot = if (piece.halfCells || WorkspaceGeometry.isAreaFree(current, 0, area, cols, rows)) {
+            val spot = if (WidgetUnits.fine(piece) || WorkspaceGeometry.isAreaFree(current, 0, area, cols, rows)) {
                 null
             } else {
                 WorkspaceGeometry.findFreeCell(current, 0, piece.spanX, piece.spanY, cols, rows)

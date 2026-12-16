@@ -104,7 +104,6 @@
     <string name="dock_count">Plätze im Dock</string>
     <string name="show_labels">Icon-Beschriftungen anzeigen</string>
     <string name="wallpaper_scroll">Hintergrundbild mit den Seiten scrollen</string>
-    <string name="subgrid">Feineres Raster (halbe Zellen)</string>
     <string name="badges">Benachrichtigungs-Badges</string>
     <string name="badges_need_access_summary">Tippen und zulassen, damit Badges angezeigt werden</string>
     <string name="popup_needs_access_summary">Tippen und zulassen, damit das Menü Benachrichtigungen anzeigen kann</string>

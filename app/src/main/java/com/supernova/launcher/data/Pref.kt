@@ -137,6 +137,7 @@ object Pref {
     const val ALPHABET_HEIGHT_MAX = 100
     private const val DOCK_MARGIN_MAX = 48
     private const val WIDGET_PADDING_MAX = 24
+    private const val WIDGET_PRECISION_MAX = 8
     private const val WIDGET_RADIUS_MAX = 32
     private const val DOCK_BG_RADIUS_MAX = 24
     private const val LABEL_SIZE_MIN = 9
@@ -221,6 +222,7 @@ object Pref {
     val widgetOverlap = bool("widget_overlap")
     val overlapWhenPlacing = bool("overlap_when_placing")
     val widgetPadding = int("widget_padding", 0..WIDGET_PADDING_MAX)
+    val widgetPrecision = int("widget_precision", 0..WIDGET_PRECISION_MAX)
     val drawerStyle = choice("drawer_style", DrawerStyle.entries)
     val drawerColumns = int("drawer_columns", 0..GridLimits.DRAWER_COLUMNS_BIG)
     val drawerRows = int("drawer_rows", 0..GridLimits.DRAWER_ROWS_BIG)

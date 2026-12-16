@@ -510,7 +510,7 @@ object SettingsCatalogue {
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
-        val widgetsPage = WidgetsPage(context, viewModel)
+        val widgetsPage = WidgetsPage(context, viewModel, rows)
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
         val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)

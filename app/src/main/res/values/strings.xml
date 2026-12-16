@@ -117,7 +117,6 @@
     <string name="dock_count">Dock slots</string>
     <string name="show_labels">Show icon labels</string>
     <string name="wallpaper_scroll">Scroll wallpaper with pages</string>
-    <string name="subgrid">Subgrid positioning (half cells)</string>
     <string name="badges">Notification badges</string>
     <string name="badges_need_access_summary">Tap to grant it, so badges can show</string>
     <string name="popup_needs_access_summary">Tap to grant it, so the menu can list notifications</string>

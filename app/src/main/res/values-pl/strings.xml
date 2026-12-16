@@ -116,7 +116,6 @@
     <string name="dock_count">Miejsca w docku</string>
     <string name="show_labels">Pokazuj etykiety ikon</string>
     <string name="wallpaper_scroll">Przewijaj tapetę wraz ze stronami</string>
-    <string name="subgrid">Pozycjonowanie podsiatki (pół komórki)</string>
     <string name="badges">Plakietki powiadomień</string>
     <string name="badges_need_access_summary">Dotknij, aby przyznać dostęp i widzieć plakietki</string>
     <string name="popup_needs_access_summary">Dotknij, aby przyznać dostęp i widzieć powiadomienia w menu</string>

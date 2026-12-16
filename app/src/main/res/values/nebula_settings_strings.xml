@@ -400,7 +400,6 @@
     <string name="feed_search_bar">Feed search bar</string>
     <string name="group_size_labels">Size &amp; labels</string>
     <string name="widgets_page">Widgets</string>
-    <string name="widgets_page_state">Margin %1$d dp</string>
     <string name="hidden_private_apps">Hidden &amp; private apps</string>
     <string name="section_hidden_private_subtitle">Apps kept out of the drawer and search</string>
     <string name="hidden_private_count">%1$d hidden · %2$d private</string>
@@ -419,4 +418,13 @@
     <string name="unlock_lasts_every_time">Ask every time</string>
     <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them.</string>
     <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
+    <!-- Widget precision (B3) -->
+    <string name="icons_between_cells">Icons between cells</string>
+    <string name="widget_precision">Widget precision</string>
+    <string name="widget_precision_keywords">subgrid half cells fine grid steps</string>
+    <string name="widget_precision_own">Precision</string>
+    <string name="widget_precision_default">Default (%1$s)</string>
+    <string name="widget_precision_same_as_icons">Same as icons</string>
+    <string name="widget_precision_whole_cells">Whole cells</string>
+    <string name="widget_precision_result">%1$s across · %2$s down — %3$d × %4$d on your %5$d × %6$d grid</string>
 </resources>

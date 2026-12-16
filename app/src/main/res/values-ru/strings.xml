@@ -116,7 +116,6 @@
     <string name="dock_count">Места в док-панели</string>
     <string name="show_labels">Показывать подписи иконок</string>
     <string name="wallpaper_scroll">Прокрутка обоев со страницами</string>
-    <string name="subgrid">Размещение по половинам ячеек</string>
     <string name="badges">Бейджи уведомлений</string>
     <string name="badges_need_access_summary">Нажмите, чтобы разрешить доступ: он нужен для показа бейджей</string>
     <string name="popup_needs_access_summary">Нажмите, чтобы разрешить доступ: он нужен для списка уведомлений в меню</string>

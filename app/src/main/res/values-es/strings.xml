@@ -110,7 +110,6 @@
     <string name="dock_count">Espacios del dock</string>
     <string name="show_labels">Mostrar etiquetas de los iconos</string>
     <string name="wallpaper_scroll">Mover el fondo de pantalla con las páginas</string>
-    <string name="subgrid">Colocación en medias celdas (subcuadrícula)</string>
     <string name="badges">Insignias de notificación</string>
     <string name="badges_need_access_summary">Toca para concederlo y que se muestren las insignias</string>
     <string name="popup_needs_access_summary">Toca para concederlo y que el menú muestre las notificaciones</string>

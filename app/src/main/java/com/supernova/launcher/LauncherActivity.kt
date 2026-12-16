@@ -454,6 +454,7 @@ class LauncherActivity :
             this, viewModel,
             object : com.supernova.launcher.ui.WorkspaceDrops.Host {
                 override fun forEachWorkspaceIcon(action: (Int, View) -> Unit) = drag.forEachWorkspaceIcon(action)
+                override fun cellSizePx(): Pair<Int, Int> = currentCellSizePx()
                 override fun shortcutItem(shortcut: DragPayload.DrawerShortcut) =
                     this@LauncherActivity.shortcutItem(shortcut)
                 override fun bindWidget(

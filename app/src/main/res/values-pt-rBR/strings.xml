@@ -110,7 +110,6 @@
     <string name="dock_count">Espaços no dock</string>
     <string name="show_labels">Mostrar rótulos dos ícones</string>
     <string name="wallpaper_scroll">Rolar papel de parede com as páginas</string>
-    <string name="subgrid">Posicionar em meias células (subgrade)</string>
     <string name="badges">Emblemas de notificação</string>
     <string name="badges_need_access_summary">Toque para permitir e mostrar os emblemas</string>
     <string name="popup_needs_access_summary">Toque para permitir e mostrar as notificações no menu</string>

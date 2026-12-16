@@ -24,7 +24,14 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
     // (rawX, rawY) and the cells of `target` outlined (null for none). The
     // grid lives in the page, around the canvas, so it slides away with the
     // page on a flip.
-    fun show(canvas: ViewGroup, target: WorkspaceGeometry.CellRect?, rawX: Float, rawY: Float) {
+    // `fine`: a widget's steps, drawn as faint lines between the cells.
+    fun show(
+        canvas: ViewGroup,
+        target: WorkspaceGeometry.CellRect?,
+        rawX: Float,
+        rawY: Float,
+        fine: com.supernova.launcher.data.WidgetUnits.Steps? = null
+    ) {
         val page = canvas.parent as? ViewGroup ?: return hide(animate = true)
         if (page !== this.page) hide(animate = true)
         this.page = page
@@ -43,7 +50,7 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
             page.findViewById<DragGridView>(id)?.update(
                 prefs.gridCols, prefs.gridRows, gridRect,
                 (rawX - pageLocation[0]) / scale.x, (rawY - pageLocation[1]) / scale.y,
-                target, slideMs, fadeMs
+                target, slideMs, fadeMs, fine
             )
         }
     }

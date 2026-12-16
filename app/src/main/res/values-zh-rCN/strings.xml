@@ -98,7 +98,6 @@
     <string name="dock_count">Dock 栏图标数</string>
     <string name="show_labels">显示图标名称</string>
     <string name="wallpaper_scroll">壁纸随页面滚动</string>
-    <string name="subgrid">子网格定位（半格）</string>
     <string name="badges">通知角标</string>
     <string name="badges_need_access_summary">点按以授予权限，角标才能显示</string>
     <string name="popup_needs_access_summary">点按以授予权限，菜单才能列出通知</string>

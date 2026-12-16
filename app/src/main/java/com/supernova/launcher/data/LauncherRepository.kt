@@ -566,14 +566,14 @@ class LauncherRepository(private val context: Context) {
     // moves along with the span when resizing from the top or left edge.
     // False when the resize was refused (nothing saved), so the caller can
     // put the widget and its frame back.
-    // rect is in cells, on half cells with the subgrid on.
+    // rect is in cells, on the widget's steps (WidgetUnits).
     suspend fun resizeWidget(itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean {
         var saved = false
         mutateFitted(cols, rows) { current ->
             val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
                 ?: return@mutateFitted current
-            val width = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
-            val height = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
+            val width = (rect.right - rect.left).coerceIn(WidgetUnits.MIN_SPAN, cols.toFloat())
+            val height = (rect.bottom - rect.top).coerceIn(WidgetUnits.MIN_SPAN, rows.toFloat())
             val left = rect.left.coerceIn(0f, cols - width)
             val top = rect.top.coerceIn(0f, rows - height)
             val area = WorkspaceGeometry.CellRect(left, top, left + width, top + height)
@@ -607,6 +607,10 @@ class LauncherRepository(private val context: Context) {
     // Nebula: the widget's content zoom (WidgetScale); null is 100 %.
     suspend fun setWidgetScale(itemId: String, percent: Int?) =
         editWidget(itemId) { it.copy(widgetScale = WidgetScale.stored(percent)) }
+
+    // Nebula: a widget's own precision, null to follow Widget precision.
+    suspend fun setWidgetPrecision(itemId: String, level: Int?) =
+        editWidget(itemId) { it.copy(widgetPrecision = level?.takeIf { l -> l in WidgetUnits.LEVELS && l > 1 }) }
 
     // Nebula: a stack's look and layout.
     suspend fun setStackStyle(itemId: String, style: StackStyle) =
@@ -1520,7 +1524,7 @@ class LauncherRepository(private val context: Context) {
             val updated = current.copy(
                 items = current.items.map { item ->
                     val m = byId[item.id] ?: return@map item
-                    if (item.itemType == ItemType.WIDGET && item.halfCells) {
+                    if (WidgetUnits.fine(item)) {
                         return@map WorkspaceGeometry.widgetOn(
                             item, WorkspaceGeometry.displaced(WorkspaceGeometry.itemRect(item, cols, rows), m)
                         )
@@ -1816,8 +1820,6 @@ class LauncherRepository(private val context: Context) {
 
         private const val AUTO_BACKUP_KEEP = 5
         private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
-        // The narrowest a widget resizes to: half a cell, on the subgrid.
-        private const val MIN_WIDGET_SPAN = 0.5f
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

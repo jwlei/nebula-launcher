@@ -358,7 +358,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val items = pageItems
             .sortedBy { it.id }
             .joinToString(";") {
-                "${it.id}:${it.cellX},${it.cellY},${it.spanX},${it.spanY},${it.halfCells}," +
+                "${it.id}:${it.cellX},${it.cellY},${it.spanX},${it.spanY},${it.unitsX}/${it.unitsY}," +
                     "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
@@ -549,7 +549,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                         // no size at all. The provider hears the first size
                         // here, and any later one through the canvas (see
                         // init).
-                        // In cells, half ones included (subgrid placement).
+                        // In cells, parts of one included (widget precision).
                         val rect = WorkspaceGeometry.itemRect(item, cols, rows)
                         val spanX = (rect.right - rect.left).coerceIn(MIN_WIDGET_SPAN, cols.toFloat())
                         val spanY = (rect.bottom - rect.top).coerceIn(MIN_WIDGET_SPAN, rows.toFloat())
@@ -632,8 +632,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     }
 
     private companion object {
-        const val MIN_WIDGET_SPAN = 0.5f
         const val TYPE_PAGE = 0
         const val TYPE_ADD_PAGE = 1
+        const val MIN_WIDGET_SPAN = com.supernova.launcher.data.WidgetUnits.MIN_SPAN
     }
 }

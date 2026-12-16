@@ -110,7 +110,6 @@
     <string name="dock_count">Posti nel dock</string>
     <string name="show_labels">Mostra etichette delle icone</string>
     <string name="wallpaper_scroll">Scorri lo sfondo con le pagine</string>
-    <string name="subgrid">Posizionamento su sottogriglia (mezze celle)</string>
     <string name="badges">Badge di notifica</string>
     <string name="badges_need_access_summary">Tocca per concederlo e visualizzare i badge</string>
     <string name="popup_needs_access_summary">Tocca per concederlo e vedere le notifiche nel menu</string>

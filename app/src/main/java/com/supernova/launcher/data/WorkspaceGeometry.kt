@@ -38,10 +38,9 @@ object WorkspaceGeometry {
     )
 
     fun itemRect(item: LauncherItem, cols: Int, rows: Int): CellRect {
-        return if (item.itemType == ItemType.WIDGET && item.halfCells) {
-            CellRect(
-                item.cellX / 2f, item.cellY / 2f, (item.cellX + item.spanX) / 2f, (item.cellY + item.spanY) / 2f
-            )
+        return if (WidgetUnits.fine(item)) {
+            val (x, y) = WidgetUnits.of(item).let { it.x.toFloat() to it.y.toFloat() }
+            CellRect(item.cellX / x, item.cellY / y, (item.cellX + item.spanX) / x, (item.cellY + item.spanY) / y)
         } else if (item.itemType == ItemType.WIDGET || item.workspaceX == null || item.workspaceY == null) {
             cellRect(item.cellX, item.cellY, item.spanX, item.spanY)
         } else {
@@ -293,29 +292,38 @@ object WorkspaceGeometry {
 
     data class ResizeRoom(val left: Int, val top: Int, val right: Int, val bottom: Int)
 
-    // A widget on `rect` (in cells): whole cells where every edge is on one,
-    // half cells (halfCells) where any edge falls between two.
+    // A widget on `rect` (in cells), per axis on the fewest steps per cell
+    // that put both its edges on a step (WidgetUnits): whole cells where
+    // every edge is on one. Halves either way are halves both ways, which
+    // builds from before the steps read too (halfCells).
     fun widgetOn(item: LauncherItem, rect: CellRect): LauncherItem {
-        val units = listOf(rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top)
-            .map { (it * 2).roundToInt() }
-        val half = units.any { it % 2 != 0 }
-        val cells = if (half) units else units.map { it / 2 }
-        val (x, y, w) = cells
-        return item.copy(cellX = x, cellY = y, spanX = max(1, w), spanY = max(1, cells.last()), halfCells = half)
+        val fitted = WidgetUnits.Steps(
+            WidgetUnits.levelFor(rect.left, rect.right), WidgetUnits.levelFor(rect.top, rect.bottom)
+        )
+        val steps = if (fitted.fine && fitted.x <= 2 && fitted.y <= 2) WidgetUnits.HALVES else fitted
+        val left = (rect.left * steps.x).roundToInt()
+        val top = (rect.top * steps.y).roundToInt()
+        val right = (rect.right * steps.x).roundToInt()
+        val bottom = (rect.bottom * steps.y).roundToInt()
+        return WidgetUnits.withSteps(
+            item.copy(cellX = left, cellY = top, spanX = max(1, right - left), spanY = max(1, bottom - top)), steps
+        )
     }
 
-    // resizeRoom in steps of `step` cells (a half with the subgrid on): how
-    // many free steps lie beyond each edge of `rect` before another item or
-    // the grid edge.
+    // resizeRoom in the widget's precision `steps` per cell, across and
+    // down: how many free steps lie beyond each edge of `rect` before
+    // another item or the grid edge.
     fun resizeRoom(
         model: LauncherModel,
         page: Int,
         itemId: String,
         rect: CellRect,
-        step: Float,
+        steps: WidgetUnits.Steps,
         cols: Int,
         rows: Int
     ): ResizeRoom {
+        val stepX = 1f / steps.x
+        val stepY = 1f / steps.y
         val exclude = setOf(itemId)
         fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude)
         fun count(next: (Int) -> CellRect): Int {
@@ -325,13 +333,13 @@ object WorkspaceGeometry {
         }
         // isAreaFree already refuses an area past the grid edge.
         return ResizeRoom(
-            left = count { n -> CellRect(rect.left - (n + 1) * step, rect.top, rect.left - n * step, rect.bottom) },
-            top = count { n -> CellRect(rect.left, rect.top - (n + 1) * step, rect.right, rect.top - n * step) },
+            left = count { n -> CellRect(rect.left - (n + 1) * stepX, rect.top, rect.left - n * stepX, rect.bottom) },
+            top = count { n -> CellRect(rect.left, rect.top - (n + 1) * stepY, rect.right, rect.top - n * stepY) },
             right = count { n ->
-                CellRect(rect.right + n * step, rect.top, rect.right + (n + 1) * step, rect.bottom)
+                CellRect(rect.right + n * stepX, rect.top, rect.right + (n + 1) * stepX, rect.bottom)
             },
             bottom = count { n ->
-                CellRect(rect.left, rect.bottom + n * step, rect.right, rect.bottom + (n + 1) * step)
+                CellRect(rect.left, rect.bottom + n * stepY, rect.right, rect.bottom + (n + 1) * stepY)
             }
         )
     }
@@ -367,7 +375,7 @@ object WorkspaceGeometry {
         return ResizeRoom(left, top, right, bottom)
     }
 
-    // The whole cells an item's rect needs: a widget on half cells rounds up.
+    // The whole cells an item's rect needs: a widget on finer steps rounds up.
     fun wholeSpans(rect: CellRect): Pair<Int, Int> =
         max(1, ceil(rect.right - rect.left - EPSILON).toInt()) to max(1, ceil(rect.bottom - rect.top - EPSILON).toInt())
 
@@ -544,9 +552,9 @@ object WorkspaceGeometry {
             val from = rects.getValue(b.id)
             val cx = (from.left + from.right) / 2f
             val cy = (from.top + from.bottom) / 2f
-            // A widget on half cells moves as the whole cells it needs, from
-            // its top-left cell (see displaced).
-            val half = b.itemType == ItemType.WIDGET && b.halfCells
+            // A widget on steps finer than a cell moves as the whole cells it
+            // needs, from its top-left cell (see displaced).
+            val half = WidgetUnits.fine(b)
             val (spanX, spanY) = if (half) wholeSpans(from) else b.spanX to b.spanY
             val originX = if (half) floor(from.left + EPSILON).toInt() else b.cellX
             val originY = if (half) floor(from.top + EPSILON).toInt() else b.cellY

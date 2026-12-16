@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
 import java.util.UUID
@@ -192,8 +193,9 @@ internal object LayoutConverter {
             // which it is resized in (#536).
             if (!whole) halfCells = true
             val unit = if (whole) 2 else 1
-            return made.copy(
-                cellX = x / unit, cellY = y / unit, spanX = w / unit, spanY = h / unit, halfCells = !whole
+            return WidgetUnits.withSteps(
+                made.copy(cellX = x / unit, cellY = y / unit, spanX = w / unit, spanY = h / unit),
+                WidgetUnits.Steps(2 / unit, 2 / unit)
             )
         }
 

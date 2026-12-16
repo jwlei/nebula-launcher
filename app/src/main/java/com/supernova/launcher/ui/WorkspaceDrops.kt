@@ -39,6 +39,9 @@ class WorkspaceDrops(
     interface Host {
         fun forEachWorkspaceIcon(action: (Int, View) -> Unit)
 
+        // A desktop cell's size: its shape sets widget precision's step down.
+        fun cellSizePx(): Pair<Int, Int>
+
         // Pinned to this launcher on the way.
         fun shortcutItem(shortcut: DragPayload.DrawerShortcut): ShortcutItem
 
@@ -223,9 +226,9 @@ class WorkspaceDrops(
     }
 
     // Where a placed widget dropped here lands, in cells, keeping its size:
-    // its top-left on the hovered cell, or with subgrid positioning on the
-    // nearest half cell. rawCellX is the drop point, half a cell in from the
-    // picture's top-left.
+    // its top-left on the hovered cell, or with a widget precision finer
+    // than whole cells on the nearest step of it (WidgetUnits). rawCellX is
+    // the drop point, half a cell in from the picture's top-left.
     private fun widgetDropRect(
         item: LauncherItem,
         cellX: Int,
@@ -237,14 +240,23 @@ class WorkspaceDrops(
         val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
         val width = rect.right - rect.left
         val height = rect.bottom - rect.top
-        fun anchor(cell: Int, raw: Float, size: Float, count: Int): Float {
+        val steps = widgetSteps(item)
+        fun anchor(cell: Int, raw: Float, size: Float, count: Int, units: Int): Float {
             val most = (count - size).coerceAtLeast(0f)
-            val start = if (prefs.subgrid) ((raw - HALF_CELL) * 2).roundToInt() / 2f else cell.toFloat()
+            val start = if (units > 1) ((raw - HALF_CELL) * units).roundToInt() / units.toFloat() else cell.toFloat()
             return start.coerceIn(0f, most)
         }
-        val left = anchor(cellX, rawCellX, width, prefs.gridCols)
-        val top = anchor(cellY, rawCellY, height, prefs.gridRows)
+        val left = anchor(cellX, rawCellX, width, prefs.gridCols, steps.x)
+        val top = anchor(cellY, rawCellY, height, prefs.gridRows, steps.y)
         return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
+    }
+
+    // The steps a widget moves in, on the cells as they are now.
+    fun widgetSteps(item: LauncherItem): com.supernova.launcher.data.WidgetUnits.Steps {
+        val (cellWidth, cellHeight) = host.cellSizePx()
+        return com.supernova.launcher.data.WidgetUnits.forWidget(
+            item, viewModel.state.value.prefs, cellWidth.toFloat(), cellHeight.toFloat()
+        )
     }
 
     // Whether a drop that can't push its neighbours aside still has a free

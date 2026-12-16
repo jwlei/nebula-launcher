@@ -43,6 +43,9 @@ class BackupRoundTripTest {
         iconShape = IconShape.HEXAGON,
         iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
         subgrid = true,
+        widgetPrecision = 4,
+        privateAppsInSearch = true,
+        unlockLasts = UnlockLasts.FIVE_MINUTES,
         badges = true,
         badgeStyle = "DYNAMIC",
         badgeApps = setOf("0/com.a/com.a.Main"),
@@ -205,7 +208,7 @@ class BackupRoundTripTest {
                 spanY = 2,
                 appWidgetId = 42,
                 widgetProvider = "com.w/com.w.Provider",
-                widgetPadding = 12
+                widgetPadding = 12, unitsX = 4, unitsY = 6, widgetPrecision = 8
             ),
             // A launcher-action item and an activity item exercise the new
             // intentUri/iconBase64 fields through the backup round-trip.

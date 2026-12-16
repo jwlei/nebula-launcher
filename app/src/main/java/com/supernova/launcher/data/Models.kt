@@ -96,10 +96,17 @@ data class LauncherItem(
     // widget lays itself out in its box divided by this, then is drawn
     // enlarged to fill it. Null: 100.
     val widgetScale: Int? = null,
-    // Widgets only: cellX/cellY/spanX/spanY count half cells, for a widget
-    // placed or sized with subgrid positioning on. WorkspaceGeometry.itemRect
-    // reads it; nothing else should use those four fields raw.
+    // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
+    // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
+    // 8. WorkspaceGeometry.itemRect reads them; nothing else should use
+    // those four fields raw. halfCells is what builds before them read: it
+    // is written for halves both ways (WidgetUnits.withSteps).
+    val unitsX: Int = 1,
+    val unitsY: Int = 1,
     val halfCells: Boolean = false,
+    // Nebula, widgets only: its own Widget precision, steps per cell across;
+    // null follows the setting.
+    val widgetPrecision: Int? = null,
     // Custom icon override for folders: a drawable inside an icon pack.
     val customIconPack: String? = null,
     val customIconName: String? = null,
@@ -166,7 +173,7 @@ data class AppOverride(
             iconVariant == null
 }
 
-const val CURRENT_MODEL_VERSION = 6
+const val CURRENT_MODEL_VERSION = 7
 
 @Serializable
 data class LauncherModel(
@@ -270,6 +277,9 @@ data class LauncherPrefs(
     val overlapWhenPlacing: Boolean = false,
     // Inset in dp applied inside each widget's cell-derived frame.
     val widgetPadding: Int = 0,
+    // Nebula: Widget precision, steps per cell across for widgets
+    // (WidgetUnits); 0 is Same as icons.
+    val widgetPrecision: Int = WidgetUnits.SAME_AS_ICONS,
     val drawerStyle: DrawerStyle = DrawerStyle.VERTICAL_GRID,
     // 0 = derive from screen width (the pre-setting behavior).
     val drawerColumns: Int = 0,

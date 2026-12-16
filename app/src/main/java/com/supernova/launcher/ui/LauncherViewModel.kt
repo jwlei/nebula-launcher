@@ -820,6 +820,8 @@ class LauncherViewModel(
     // Nebula: null goes back to 100 %.
     fun setWidgetScale(itemId: String, percent: Int?) = persist { repository.setWidgetScale(itemId, percent) }
 
+    fun setWidgetPrecision(itemId: String, level: Int?) = persist { repository.setWidgetPrecision(itemId, level) }
+
     fun setStackStyle(itemId: String, style: com.supernova.launcher.data.StackStyle) =
         persist { repository.setStackStyle(itemId, style) }
 

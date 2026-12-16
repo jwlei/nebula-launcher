@@ -2,6 +2,7 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.WidgetUnits
 
 // What the pieces are laid out in, and how.
 class PieceRoom(
@@ -41,7 +42,7 @@ internal object PiecePlaces {
                 if (rows % 2 == 0) {
                     piece(HomePiece.INDEX, 0, rows / 2, cols, rows / 2)
                 } else {
-                    piece(HomePiece.INDEX, 0, rows, cols * 2, rows).copy(halfCells = true)
+                    WidgetUnits.withSteps(piece(HomePiece.INDEX, 0, rows, cols * 2, rows), WidgetUnits.Steps(2, 2))
                 }
             )
         }
@@ -59,7 +60,7 @@ internal object PiecePlaces {
     }
 
     // The grid's width in the cells the item is counted in.
-    private fun widthOf(item: LauncherItem, cols: Int): Int = if (item.halfCells) cols * 2 else cols
+    private fun widthOf(item: LauncherItem, cols: Int): Int = cols * WidgetUnits.of(item).x
 
     private const val LIST_TOP = 3
 }

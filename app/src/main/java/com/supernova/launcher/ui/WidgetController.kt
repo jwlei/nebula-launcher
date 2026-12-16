@@ -34,6 +34,7 @@ import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.StackedWidget
 import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetStacks
+import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
@@ -418,7 +419,7 @@ class WidgetController(
     // the outline and the frame standing on it move as one.
     private fun showResizeGrid(frame: WidgetResizeFrame, ev: MotionEvent) {
         val canvas = frame.parent as? ViewGroup ?: return resizeGrid.hide(animate = true)
-        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY)
+        resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
     }
 
     // True while the widget under the finger is handling this gesture itself.
@@ -567,8 +568,10 @@ class WidgetController(
         private val originalInset = params?.inset
         private val originalMargin = viewModel.widgetPaddingDp(item)
         private val originalScale = WidgetScale.percent(item)
+        private val originalPrecision = item.widgetPrecision
         private var margin = originalMargin
         private var scale = originalScale
+        private var precision = originalPrecision
         private val hosts = WidgetStacks.ids(item).mapNotNull { id ->
             (widgetHostViews[id] as? com.supernova.launcher.widget.SupernovaWidgetHostView)?.let { id to it }
         }
@@ -594,6 +597,23 @@ class WidgetController(
                 scale = it
                 previewScale(it)
             }
+            // Its own steps for moves and resizes (WidgetUnits); Default
+            // follows Widget precision, named in brackets. One for a stack.
+            val setting = viewModel.state.value.prefs.widgetPrecision
+            val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
+            rows.addChoice(
+                R.string.widget_precision_own,
+                levels.map { it to (it ?: 0) },
+                precision,
+                label = { level ->
+                    if (level == 0) {
+                        val followed = WidgetPrecisionText.name(activity, setting)
+                        activity.getString(R.string.widget_precision_default, followed)
+                    } else {
+                        WidgetUnits.fraction(level)
+                    }
+                }
+            ) { precision = it }
         }
 
         private fun previewMargin(dp: Int) {
@@ -607,6 +627,7 @@ class WidgetController(
         override fun save() {
             if (margin != originalMargin) viewModel.setWidgetPadding(item.id, margin)
             if (scale != originalScale) viewModel.setWidgetScale(item.id, scale)
+            if (precision != originalPrecision) viewModel.setWidgetPrecision(item.id, precision)
         }
 
         override fun reset() {
@@ -614,6 +635,7 @@ class WidgetController(
             previewScale(WidgetScale.NONE)
             viewModel.setWidgetPadding(item.id, null)
             viewModel.setWidgetScale(item.id, null)
+            viewModel.setWidgetPrecision(item.id, null)
         }
 
         override fun cancel() {
@@ -625,6 +647,9 @@ class WidgetController(
         }
     }
 
+    // The open frame's steps, for the grid's fine lines; null on whole cells.
+    private var resizeSteps: WidgetUnits.Steps? = null
+
     // Overlays a draggable resize frame on top of the widget's host view; the
     // frame snaps to whole cells and commits the span on release. It stays up
     // for the next drag, through the commit's rebind (onPageBound), until a
@@ -632,18 +657,19 @@ class WidgetController(
     // press takes it down.
     fun showResizeFrame(item: LauncherItem, widgetView: View) {
         dismissResizeFrame()
-        // Subgrid positioning resizes in half cells; the frame counts in
-        // those steps. So does a widget that sits on half cells with it off
-        // (placed while it was on, or imported): a frame in whole cells was
-        // rounded off the widget, half a cell into its neighbour, and found
-        // no room to grow (#536).
+        // The frame counts in the widget's precision steps, never coarser
+        // than the ones it sits on (WidgetResizeUnits, #536).
         val shown = viewModel.state.value
-        val onHalfCells = shown.model.items.firstOrNull { it.id == item.id }?.halfCells ?: item.halfCells
-        val units = WidgetResizeUnits.of(shown.prefs.subgrid, onHalfCells)
-        fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
-            cellX / units.toFloat(), cellY / units.toFloat(),
-            (cellX + spanX) / units.toFloat(), (cellY + spanY) / units.toFloat()
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val units = WidgetResizeUnits.of(
+            shown.model.items.firstOrNull { it.id == item.id } ?: item, shown.prefs,
+            cellWidth.toFloat(), cellHeight.toFloat()
         )
+        fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
+            cellX / units.x.toFloat(), cellY / units.y.toFloat(),
+            (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
+        )
+        resizeSteps = units.takeIf { it.fine }
         val frame = WidgetResizeFrame(
             context = activity,
             itemId = item.id,
@@ -651,7 +677,7 @@ class WidgetController(
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 WorkspaceGeometry.resizeRoom(
-                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), 1f / units,
+                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), units,
                     state.prefs.gridCols, state.prefs.gridRows
                 )
             },

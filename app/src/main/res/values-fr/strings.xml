@@ -110,7 +110,6 @@
     <string name="dock_count">Emplacements du dock</string>
     <string name="show_labels">Afficher les libellés des icônes</string>
     <string name="wallpaper_scroll">Faire défiler le fond d’écran avec les pages</string>
-    <string name="subgrid">Positionnement sur une sous-grille (demi-cellules)</string>
     <string name="badges">Pastilles de notification</string>
     <string name="badges_need_access_summary">Appuyez pour l’autoriser, afin d’afficher les pastilles</string>
     <string name="popup_needs_access_summary">Appuyez pour l’autoriser, afin que le menu liste les notifications</string>
