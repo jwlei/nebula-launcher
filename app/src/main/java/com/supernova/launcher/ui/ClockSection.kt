@@ -32,6 +32,17 @@ class ClockSection(private val activity: AppCompatActivity, private val widgetId
             ),
             style.date
         ) { apply(style.copy(date = it)) }
+        // Each style named by today's date in it, as the widget will show it.
+        val today = System.currentTimeMillis()
+        rows.addChoice(
+            R.string.clock_date_style,
+            ClockStyle.DateStyle.entries.map { it to it.ordinal },
+            style.dateStyle,
+            label = { ordinal ->
+                val pattern = ClockWidgetProvider.datePattern(ClockStyle.DateStyle.entries[ordinal])
+                android.text.format.DateFormat.format(pattern, today).toString()
+            }
+        ) { apply(style.copy(dateStyle = it)) }
         rows.addChoice(
             R.string.clock_align,
             listOf(

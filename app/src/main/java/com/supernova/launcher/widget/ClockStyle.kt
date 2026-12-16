@@ -12,6 +12,8 @@ import kotlinx.serialization.json.Json
 @Serializable
 data class ClockStyle(
     val date: DatePlace = DatePlace.BELOW,
+    // How the date reads, in the phone's language.
+    val dateStyle: DateStyle = DateStyle.FULL,
     val align: Align = Align.CENTER,
     val showAlarm: Boolean = true,
     val font: Font = Font.REGULAR,
@@ -25,6 +27,18 @@ data class ClockStyle(
     val size: Int = FIT_SIZE
 ) {
     enum class DatePlace { BELOW, ABOVE, HIDDEN }
+
+    // What the date shows, as a skeleton: the fields, which the language
+    // puts in its own order and spelling (DateFormat.getBestDateTimePattern),
+    // so "Wednesday, December 16" reads "onsdag 16. desember" in Norwegian.
+    enum class DateStyle(val skeleton: String) {
+        FULL("EEEEMMMMd"),
+        SHORT("EEEMMMd"),
+        DAY_MONTH("MMMMd"),
+        WEEKDAY("EEEE"),
+        NUMERIC("EEEdM"),
+        WITH_YEAR("EEEEMMMMdy")
+    }
 
     enum class Align { START, CENTER, END }
 

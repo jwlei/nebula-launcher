@@ -17,9 +17,9 @@ import java.util.Locale
 
 // Nebula: the Clock widget: the time, the date, and the next alarm when one
 // is set. The time and date are TextClocks, which the host keeps ticking;
-// this only sets the date's pattern for the language, the alarm line, the
-// text sizes for the widget's size and the taps. A tap on the time opens the
-// clock app's alarms, one on the date the calendar.
+// this only sets the date's pattern (its style, in the language), the alarm
+// line, the text sizes for the widget's size and the taps. A tap on the time
+// opens the clock app's alarms, one on the date the calendar.
 class ClockWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
@@ -77,7 +77,7 @@ class ClockWidgetProvider : AppWidgetProvider() {
         private fun update(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val style = ClockStyles.of(context, appWidgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_clock)
-            val datePattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEMMMMd")
+            val datePattern = datePattern(style.dateStyle)
             val shownDate = when (style.date) {
                 ClockStyle.DatePlace.BELOW -> R.id.widgetClockDate
                 ClockStyle.DatePlace.ABOVE -> R.id.widgetClockDateAbove
@@ -122,6 +122,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widgetClockDateAbove, calendar)
             manager.updateAppWidget(appWidgetId, views)
         }
+
+        // The date's pattern for `dateStyle` in the phone's language: the
+        // widget's TextClocks and the Style screen's examples both read it.
+        fun datePattern(dateStyle: ClockStyle.DateStyle): String =
+            DateFormat.getBestDateTimePattern(Locale.getDefault(), dateStyle.skeleton)
 
         private fun gravityOf(align: ClockStyle.Align): Int = when (align) {
             ClockStyle.Align.START -> android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL

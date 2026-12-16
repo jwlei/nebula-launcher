@@ -8,7 +8,8 @@ class ClockStylesTest {
     @Test
     fun aStyleComesBackAsItWasStored() {
         val style = ClockStyle(
-            date = ClockStyle.DatePlace.ABOVE, align = ClockStyle.Align.START, font = ClockStyle.Font.THIN,
+            date = ClockStyle.DatePlace.ABOVE, dateStyle = ClockStyle.DateStyle.NUMERIC,
+            align = ClockStyle.Align.START, font = ClockStyle.Font.THIN,
             tight = true, gradient = true, opacity = 60, shadow = false, size = 150, showAlarm = false
         )
         assertEquals(style, ClockStyles.decode(ClockStyles.encode(style)))
@@ -19,6 +20,14 @@ class ClockStylesTest {
         assertEquals(ClockStyle(), ClockStyles.decode(null))
         assertEquals(ClockStyle(), ClockStyles.decode("{not json"))
         assertEquals(ClockStyle(), ClockStyles.decode("""{"font":"COMIC"}"""))
+    }
+
+    // A style stored before there was a date format keeps the full date.
+    @Test
+    fun anOlderStyleKeepsTheFullDate() {
+        val read = ClockStyles.decode("""{"date":"ABOVE","font":"THIN"}""")
+        assertEquals(ClockStyle.DateStyle.FULL, read.dateStyle)
+        assertEquals(ClockStyle.DatePlace.ABOVE, read.date)
     }
 
     @Test
