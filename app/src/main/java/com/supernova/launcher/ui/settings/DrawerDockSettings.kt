@@ -45,8 +45,6 @@ class DrawerDockSettings(
                 },
                 preview = { prefs, v -> prefs.withDock { withCorner(v) } }
             ).searchableBy(R.string.dock_corner_keywords).hiddenWhen(noBackground).nested(),
-            slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
-                .hiddenWhen(noBackground).nested(),
             BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK)
                 .hiddenWhen(noBackground).nested(),
             BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
@@ -56,8 +54,15 @@ class DrawerDockSettings(
             BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, noBackground, borderColor)
                 .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
             SettingItem.Header(R.string.group_layout),
-            slider(R.string.drawer_dock_margin_h, ROOM_MAX, { it.marginHDp }) { copy(marginHDp = it) },
-            slider(R.string.drawer_dock_margin_v, ROOM_MAX, { it.marginVDp }) { copy(marginVDp = it) },
+            // Nebula (I1): its room, folded; the padding is the background's.
+            SettingsFold.head(R.string.padding_margins) {
+                val dock = dock(it)
+                SettingsFold.dp(context, dock.paddingDp, dock.marginHDp, dock.marginVDp)
+            },
+            slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
+                .hiddenWhen(noBackground).nested(),
+            slider(R.string.drawer_dock_margin_h, ROOM_MAX, { it.marginHDp }) { copy(marginHDp = it) }.nested(),
+            slider(R.string.drawer_dock_margin_v, ROOM_MAX, { it.marginVDp }) { copy(marginVDp = it) }.nested(),
             SettingItem.Slider(
                 R.string.drawer_dock_icon_scale,
                 min = SCALE_MIN, max = SCALE_MAX, step = SCALE_STEP,

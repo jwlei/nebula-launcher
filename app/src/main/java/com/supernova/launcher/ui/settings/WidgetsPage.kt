@@ -29,14 +29,16 @@ internal class WidgetsPage(
                 },
                 subtitle = { summary(it) }
             ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords),
-            // The per-widget sheet calls it Margin: the same here.
+            // Nebula (I1): folded. The per-widget sheet calls it Margin:
+            // the same here.
+            SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, it.widgetPadding) },
             SettingItem.Slider(
                 R.string.widget_margin,
                 min = 0, max = 24,
                 get = { it.widgetPadding },
                 set = { viewModel.set(Pref.widgetPadding, it) },
                 display = { context.getString(R.string.padding_dp_value, it) }
-            ).searchableBy(R.string.widget_padding),
+            ).searchableBy(R.string.widget_padding).nested(),
             SettingItem.Slider(
                 R.string.widget_corner_radius,
                 min = 0, max = 32,

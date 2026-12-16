@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings
 
+import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -18,7 +19,16 @@ internal object SettingsFold {
         rows: List<SettingItem>,
         visibleIf: (LauncherPrefs) -> Boolean = { true }
     ): List<SettingItem> =
-        listOf(head(title, summary, visibleIf)) + rows.map { it.nested(it.nestLevel.coerceAtLeast(1)) }
+        listOf(head(title, visibleIf, summary)) + rows.map { it.nested(it.nestLevel + 1) }
+
+    // A fold of switches, its summary the names of those on ("Date,
+    // Settings"), or Off.
+    fun ofSwitches(context: Context, @StringRes title: Int, rows: List<SettingItem>): List<SettingItem> =
+        of(title, summary = { prefs ->
+            rows.filterIsInstance<SettingItem.Toggle>().filter { it.shownIn(prefs) && it.get(prefs) }
+                .joinToString(", ") { context.getString(it.title) }
+                .ifEmpty { context.getString(com.supernova.launcher.R.string.mode_off) }
+        }, rows = rows)
 
     // A block's name inside a fold ("Icons", "Background"), over the rows
     // after it; a label only, not a row a search lands on.
@@ -28,11 +38,12 @@ internal object SettingsFold {
             look = SettingItem.RowLook(end = 0, role = SettingItem.RowRole.LABEL)
         ).nested()
 
-    private fun head(
+    // The head alone, for a page that nests its rows itself (.nested()).
+    fun head(
         @StringRes title: Int,
-        summary: (LauncherPrefs) -> CharSequence?,
-        visibleIf: (LauncherPrefs) -> Boolean
-    ) =
+        visibleIf: (LauncherPrefs) -> Boolean = { true },
+        summary: (LauncherPrefs) -> CharSequence?
+    ): SettingItem =
         SettingItem.Row(
             title, subtitle = summary, onClick = {}, visibleIf = visibleIf,
             look = SettingItem.RowLook(end = 0, role = SettingItem.RowRole.FOLD)

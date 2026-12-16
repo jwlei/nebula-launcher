@@ -39,7 +39,10 @@ class HomeListPage(
 
     private fun layout(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_layout),
-        items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) },
+        // Nebula (I1): its room, folded; each list's space between apps is
+        // in its own row look (rows).
+        SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, of(it).marginSide) },
+        items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) }.nested(),
         items.choice(
             R.string.label_font, listOf<LabelFont?>(null) + OwnFont.offered(),
             { prefs -> of(prefs).font.takeIf { it.isNotEmpty() }?.let(LabelFont::fromName) },
@@ -95,7 +98,8 @@ class HomeListPage(
     // How an app's row looks, the same for the favorites and all apps.
     private fun rows(get: (HomeList) -> AppRowLook, put: HomeList.(AppRowLook) -> HomeList): List<SettingItem> {
         fun HomeList.with(change: AppRowLook.() -> AppRowLook) = put(get(this).change())
-        return listOf(
+        // Nebula (I2): folded, under the list's own rows.
+        return SettingsFold.of(R.string.list_app_look, summary = { null }, rows = listOf(
             items.toggle(R.string.list_icons, { get(it).icons }) { on -> with { copy(icons = on) } },
             items.dp(R.string.icon_size, ICON_SIZES, { get(it).iconSize }) { v -> with { copy(iconSize = v) } }
                 .waitsOn(R.string.list_icons) { !get(of(it)).icons },
@@ -105,7 +109,7 @@ class HomeListPage(
                 .waitsOn(R.string.list_names) { !get(of(it)).showsNames },
             items.color(R.string.list_color, { get(it).color }) { v -> with { copy(color = v) } },
             items.dp(R.string.list_row_gap, 0..ROW_GAP_MAX, { get(it).gap }) { v -> with { copy(gap = v) } }
-        )
+        ))
     }
 
     private fun letters(): List<SettingItem> {

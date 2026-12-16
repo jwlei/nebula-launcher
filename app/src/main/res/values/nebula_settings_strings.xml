@@ -459,4 +459,9 @@
     <string name="index_place_keywords" translatable="false">index button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Index button in app drawer</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
+    <!-- I2: more folds. -->
+    <string name="system_bars_fold">Status &amp; navigation bars</string>
+    <string name="search_also_finds">Also finds</string>
+    <string name="search_also_finds_value">%1$d of %2$d on</string>
+    <string name="list_app_look">How apps look</string>
 </resources>

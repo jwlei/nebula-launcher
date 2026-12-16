@@ -17,6 +17,16 @@ object SearchFindsRows {
         viewModel, R.string.search_phone_settings, R.string.search_phone_settings_summary, { it.phoneSettings }
     ) { copy(phoneSettings = it) }
 
+    // Nebula (I2): the Also finds fold's value: how many of its kinds are on.
+    fun summary(context: android.content.Context, prefs: com.supernova.launcher.data.LauncherPrefs): String {
+        val finds = SearchBarConfig.decode(prefs.searchBarConfig).finds
+        val on = listOf(
+            prefs.searchContacts, prefs.searchShortcuts, prefs.searchFolders, prefs.searchCards,
+            prefs.searchCalculator, finds.actions, finds.phoneSettings
+        )
+        return context.getString(R.string.search_also_finds_value, on.count { it }, on.size)
+    }
+
     private fun finds(
         viewModel: LauncherViewModel,
         title: Int,

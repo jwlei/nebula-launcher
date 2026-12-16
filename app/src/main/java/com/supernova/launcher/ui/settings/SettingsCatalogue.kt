@@ -566,33 +566,34 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.autoAddApps, it) }
                 ),
                 SettingItem.Header(R.string.group_system),
-                // Notification bar / system chrome group (Part E).
+                // Notification bar / system chrome group (Part E), one fold (I2).
+                SettingsFold.head(R.string.system_bars_fold) { null },
                 SettingItem.Toggle(
                     R.string.hide_status_bar,
                     get = { it.hideStatusBar },
                     set = { viewModel.set(Pref.hideStatusBar, it) }
-                ),
+                ).nested(),
                 rows.choice(
                     R.string.status_bar_icons, StatusBarIcons.entries,
                     { it.darkStatusIcons }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.darkStatusIcons, it) }.waitsOn(R.string.hide_status_bar) {
                     // The navigation buttons can take this color too.
                     statusBarOff(it) && it.navBarButtons != NavBarButtons.STATUS_BAR
-                },
+                }.nested(),
                 rows.choice(
                     R.string.nav_bar_buttons, NavBarButtons.entries,
                     { it.navBarButtons }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.navBarButtons, it) },
+                ) { viewModel.set(Pref.navBarButtons, it) }.nested(),
                 SettingItem.Toggle(
                     R.string.transparent_status,
                     get = { it.transparentStatus },
                     set = { viewModel.set(Pref.transparentStatus, it) }
-                ).waitsOn(R.string.hide_status_bar, statusBarOff),
+                ).waitsOn(R.string.hide_status_bar, statusBarOff).nested(),
                 SettingItem.Toggle(
                     R.string.transparent_nav,
                     get = { it.transparentNav },
                     set = { viewModel.set(Pref.transparentNav, it) }
-                ),
+                ).nested(),
                 rows.choice(
                     R.string.home_orientation, com.supernova.launcher.ui.HomeOrientation.entries,
                     { com.supernova.launcher.ui.HomeOrientation.fromPrefs(it) },
@@ -612,17 +613,18 @@ object SettingsCatalogue {
                     R.string.page_indicator_look, IndicatorStyle.entries - IndicatorStyle.NONE,
                     { it.pageIndicatorStyle }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.pageIndicatorStyle, it) }.waitsOn(R.string.page_indicator, indicatorOff)
-                    .searchableBy(R.string.page_indicator),
+                    .searchableBy(R.string.page_indicator).nested(),
                 // Default follows the labels' color.
                 rows.color(
                     R.string.page_indicator_color, { it.pageIndicatorColor }
-                ) { viewModel.set(Pref.pageIndicatorColor, it) }.waitsOn(R.string.page_indicator, indicatorOff),
+                ) { viewModel.set(Pref.pageIndicatorColor, it) }
+                    .waitsOn(R.string.page_indicator, indicatorOff).nested(),
                 SettingItem.Toggle(
                     R.string.page_indicator_auto_hide,
                     get = { it.pageIndicatorAutoHide },
                     set = { viewModel.set(Pref.pageIndicatorAutoHide, it) },
                     subtitle = R.string.page_indicator_auto_hide_summary
-                ).waitsOn(R.string.page_indicator, indicatorOff),
+                ).waitsOn(R.string.page_indicator, indicatorOff).nested(),
                 SettingItem.Toggle(
                     R.string.infinite_scroll,
                     get = { it.infiniteScroll },
@@ -635,20 +637,24 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
                     subtitle = R.string.remove_empty_pages_one_summary
                 ),
+                // Nebula (I1): the page's room, folded.
+                SettingsFold.head(R.string.padding_margins) {
+                    SettingsFold.dp(context, it.desktopPaddingH, it.desktopPaddingV)
+                },
                 SettingItem.Slider(
                     R.string.desktop_padding_h,
                     min = 0, max = 48,
                     get = { it.desktopPaddingH },
                     set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.desktopPaddingV) },
                     display = { context.getString(R.string.padding_dp_value, it) }
-                ),
+                ).nested(),
                 SettingItem.Slider(
                     R.string.desktop_padding_v,
                     min = 0, max = 48,
                     get = { it.desktopPaddingV },
                     set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.desktopPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
-                ),
+                ).nested(),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
                 // Nebula: Lock layout isn't here: it is the button in edit
@@ -938,6 +944,11 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
                     note = { fitHint.drawer(it) }
                 ).hiddenWhen { needsOff(R.string.dock_match_desktop, it.drawerMatchDesktop) }.nested(),
+                // Nebula (I1): the drawer's room, folded mid-group: the rows
+                // after it are the group's again.
+                SettingsFold.head(R.string.padding_margins) {
+                    SettingsFold.dp(context, it.drawerPaddingH, it.drawerPaddingV)
+                },
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
                     min = 0, max = 48,
@@ -946,7 +957,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(drawerPaddingH = v) }
-                ),
+                ).nested(),
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
                     min = 0, max = 48,
@@ -954,7 +965,7 @@ object SettingsCatalogue {
                     get = { it.drawerPaddingV },
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.drawer_labels,
                     get = { it.drawerLabels },
@@ -1057,22 +1068,22 @@ object SettingsCatalogue {
                             bar
                         }
                     }
-                ) { viewModel.set(Pref.drawerTabBar, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+                ) { viewModel.set(Pref.drawerTabBar, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
                 rows.choice(
                     R.string.drawer_tab_style, DrawerTabStyle.entries,
                     { it.drawerTabStyle }, { EnumLabels.of(it) },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
-                ) { viewModel.set(Pref.drawerTabStyle, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+                ) { viewModel.set(Pref.drawerTabStyle, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
                 rows.choice(
                     R.string.drawer_tab_content, DrawerTabContent.entries,
                     { it.drawerTabContent }, { EnumLabels.of(it) },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
-                ) { viewModel.set(Pref.drawerTabContent, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+                ) { viewModel.set(Pref.drawerTabContent, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
                 rows.choice(
                     R.string.drawer_tab_align, DrawerTabAlign.entries,
                     { it.drawerTabAlign }, { EnumLabels.of(it) },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() || viewModel.hasWorkApps() }
-                ) { viewModel.set(Pref.drawerTabAlign, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
+                ) { viewModel.set(Pref.drawerTabAlign, it) }.waitsOn(R.string.drawer_tab_bar_shown, tabsOff).nested(),
                 SettingItem.Toggle(
                     R.string.drawer_work_tab,
                     get = { it.drawerWorkTab },
@@ -1191,6 +1202,9 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
                 }.waitsOn(R.string.search_web_other, webSearchOff),
+                // Nebula (I2): what else a search finds, folded; the web's
+                // rows stay in view.
+                SettingsFold.head(R.string.search_also_finds) { prefs -> SearchFindsRows.summary(context, prefs) },
                 SettingItem.Toggle(
                     R.string.search_contacts,
                     get = { it.searchContacts },
@@ -1198,29 +1212,29 @@ object SettingsCatalogue {
                         viewModel.set(Pref.searchContacts, enabled)
                         if (enabled) actions.onSearchContactsEnabled()
                     }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.search_shortcuts,
                     get = { it.searchShortcuts },
                     set = { viewModel.set(Pref.searchShortcuts, it) }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.search_folders,
                     get = { it.searchFolders },
                     set = { viewModel.set(Pref.searchFolders, it) }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.search_cards,
                     get = { it.searchCards },
                     set = { viewModel.set(Pref.searchCards, it) }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.search_calculator,
                     get = { it.searchCalculator },
                     set = { viewModel.set(Pref.searchCalculator, it) }
-                ),
-                SearchFindsRows.quickActions(viewModel),
-                SearchFindsRows.phoneSettings(viewModel),
+                ).nested(),
+                SearchFindsRows.quickActions(viewModel).nested(),
+                SearchFindsRows.phoneSettings(viewModel).nested(),
                 SettingItem.Row(
                     R.string.search_chips,
                     subtitle = {
@@ -1297,7 +1311,10 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
                 ).waitsOnDesktopBar(),
-                SpacingRows(context, viewModel).homeBar().waitsOnDesktopBar()
+                SettingsFold.head(R.string.padding_margins) {
+                    SettingsFold.dp(context, com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(it))
+                }.waitsOnDesktopBar(),
+                SpacingRows(context, viewModel).homeBar().waitsOnDesktopBar().nested()
             ) + listOf(
                 // Glass takes the place of wireframe and shadow; they keep
                 // their settings, out of sight, while it is on.
@@ -1316,10 +1333,13 @@ object SettingsCatalogue {
                     R.string.search_bar_hint_text,
                     get = { SearchBarPrefs.desktopBar(it).hint },
                     set = { on -> rows.editDesktopBar { it.copy(hint = on) } }
-                ).waitsOnDesktopBar(),
-                SettingItem.Header(R.string.search_bar_chips)
-                // The same buttons as the drawer field's, in the same order.
-            ) + SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() }
+                ).waitsOnDesktopBar()
+                // The same buttons as the drawer field's, in the same order,
+                // folded (I2).
+            ) + SettingsFold.ofSwitches(
+                context, R.string.search_bar_chips,
+                SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() }
+            )
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1362,9 +1382,12 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.drawerBar(it).hint },
                     set = { on -> rows.editDrawerBar { it.copy(hint = on) } }
                 ).waitsOnDrawerField(),
-                // The buttons inside the field, at its right end; gone with it.
-                SettingItem.Header(R.string.search_bar_chips),
-            ) + SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
+                // The buttons inside the field, at its right end; gone with
+                // it. Folded (I2).
+            ) + SettingsFold.ofSwitches(
+                context, R.string.search_bar_chips,
+                SearchBarButtons.ROWS.map { drawerButton(viewModel, it) }
+            )
         ),
         // Nebula: Search by index's own page, opened from the App drawer and
         // Search pages: its button in the drawer, and the panel however it
@@ -1453,9 +1476,18 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
                 )
-            ) + SpacingRows(context, viewModel).index() + listOf(
-                // A letter's apps: their room, then how they are set out.
-                SettingItem.Header(R.string.index_apps),
+            ) + SettingsFold.of(
+                R.string.padding_margins,
+                summary = {
+                    val room = com.supernova.launcher.ui.theme.SurfaceSpacing.index(it)
+                    SettingsFold.dp(context, room.gap, room.side, room.foot)
+                },
+                rows = SpacingRows(context, viewModel).index()
+            ) + SettingsFold.of(
+                // A letter's apps: their room, then how they are set out,
+                // folded (I2).
+                R.string.index_apps, summary = { null },
+                rows = listOf(
                 SettingItem.Toggle(
                     R.string.index_fixed_size,
                     subtitle = R.string.index_fixed_size_summary,
@@ -1467,8 +1499,9 @@ object SettingsCatalogue {
                     { SurfaceSpacing.index(it).fill }, { EnumLabels.of(it) }
                 ) { fill -> viewModel.editIndexRoom { it.copy(fill = fill) } }
                     .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize }
-            ) + indexApps.rows(
-                labelOverrideItems(context, viewModel, actions, LabelContext.INDEX, indexApps::labelsHidden)
+                ) + indexApps.rows(
+                    labelOverrideItems(context, viewModel, actions, LabelContext.INDEX, indexApps::labelsHidden)
+                )
             ) + SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
         ),
         // Feed: the page and how it opens, the search bar, then every card
@@ -1537,8 +1570,12 @@ object SettingsCatalogue {
                     }.ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 // The feed bar's own buttons; gone with the bar.
-                add(SettingItem.Header(R.string.search_bar_chips))
-                SearchBarButtons.ROWS.forEach { add(feedBarButton(viewModel, it)) }
+                addAll(
+                    SettingsFold.ofSwitches(
+                        context, R.string.search_bar_chips,
+                        SearchBarButtons.ROWS.map { feedBarButton(viewModel, it) }
+                    )
+                )
                 add(SettingItem.Header(R.string.settings_section_cards))
                 viewModel.feedCards().forEach { card ->
                     add(
@@ -1660,6 +1697,10 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
                 ),
+                // Nebula (I1): the card's room, folded.
+                SettingsFold.head(R.string.padding_margins) {
+                    SettingsFold.dp(context, it.folderPaddingH, it.folderPaddingV, it.folderMarginH, it.folderMarginV)
+                },
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
                     // Below 0 draws the card in closer to the icons.
@@ -1669,7 +1710,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderPaddingH = v) }
-                ),
+                ).nested(),
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
                     min = Pref.PADDING_MIN, max = 48,
@@ -1678,7 +1719,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderPaddingV = v) }
-                ),
+                ).nested(),
                 // Nebula: the card's edge to its content, apart from the gap
                 // between icons that the padding sets.
                 SettingItem.Slider(
@@ -1689,7 +1730,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderMarginH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderMarginH = v) }
-                ),
+                ).nested(),
                 SettingItem.Slider(
                     R.string.folder_margin_v,
                     min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
@@ -1698,7 +1739,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderMarginV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderMarginV = v) }
-                ),
+                ).nested(),
                 SettingItem.Toggle(
                     R.string.dock_match_desktop,
                     get = { it.folderMatchDesktop },
@@ -1949,13 +1990,13 @@ object SettingsCatalogue {
                         if (enabled) actions.onBadgesEnabled()
                     }
                 ),
-                rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badges },
+                rows.needsNotificationAccess(R.string.badges_need_access_summary) { it.badges }.nested(),
                 rows.choice(
                     R.string.badge_style, listOf(BadgeStyle.DYNAMIC, BadgeStyle.DOTS, BadgeStyle.NUMERIC),
                     { BadgeStyle.effective(it) }, { EnumLabels.of(it) }
                 ) { style ->
                     viewModel.set(Pref.badgeStyle, style.name)
-                }.waitsOn(R.string.badges, badgesOff),
+                }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Row(
                     R.string.badged_apps,
                     // An empty store means every app.
@@ -1968,7 +2009,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editBadgedApps
-                ).waitsOn(R.string.badges, badgesOff),
+                ).waitsOn(R.string.badges, badgesOff).nested(),
                 rows.color(
                     R.string.badge_color, { it.badgeColor },
                     // Unset, Dots take the app icon's color.
@@ -1984,13 +2025,13 @@ object SettingsCatalogue {
                     default = com.supernova.launcher.ui.BadgeDrawable.DEFAULT_BADGE_COLOR
                 ) { viewModel.set(Pref.badgeColor, it) }.hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) == BadgeStyle.DYNAMIC)
-                }.waitsOn(R.string.badges, badgesOff),
+                }.waitsOn(R.string.badges, badgesOff).nested(),
                 // Numeric dots' own look, laid out under the style.
                 rows.color(
                     R.string.badge_text_color, { it.badgeTextColor }
                 ) { viewModel.set(Pref.badgeTextColor, it) }.hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
-                }.waitsOn(R.string.badges, badgesOff),
+                }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Slider(
                     R.string.badge_corner_radius,
                     min = 0, max = com.supernova.launcher.data.BadgeLimits.CORNER_ROUND,
@@ -2001,22 +2042,22 @@ object SettingsCatalogue {
                     preview = { prefs, value -> prefs.copy(badgeCornerRadius = value) }
                 ).hiddenWhen {
                     dependsOn(R.string.badge_style, BadgeStyle.effective(it) != BadgeStyle.NUMERIC)
-                }.waitsOn(R.string.badges, badgesOff),
+                }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Toggle(
                     R.string.badge_outline,
                     get = { it.badgeOutline },
                     set = { viewModel.set(Pref.badgeOutline, it) }
-                ).waitsOn(R.string.badges, badgesOff),
+                ).waitsOn(R.string.badges, badgesOff).nested(),
                 rows.choice(
                     R.string.badge_position, BadgePosition.entries,
                     { it.badgePosition }, { EnumLabels.of(it) }
-                ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff),
+                ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Toggle(
                     R.string.badge_on_corner,
                     get = { it.badgeOnCorner },
                     set = { viewModel.set(Pref.badgeOnCorner, it) },
                     subtitle = R.string.badge_on_corner_summary
-                ).waitsOn(R.string.badges, badgesOff),
+                ).waitsOn(R.string.badges, badgesOff).nested(),
                 SettingItem.Slider(
                     R.string.badge_size,
                     min = 60, max = 160,
@@ -2025,7 +2066,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.badgeScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(badgeScale = v / 100f) }
-                ).waitsOn(R.string.badges, badgesOff),
+                ).waitsOn(R.string.badges, badgesOff).nested(),
                 // Test notification badge: a badge to look at without
                 // waiting for a message.
                 SettingItem.Row(
@@ -2148,13 +2189,14 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.DOUBLE_TAP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
-                SettingItem.Header(R.string.group_two_fingers),
-                rows.gestureRow(Gesture.PINCH_IN),
-                rows.gestureRow(Gesture.PINCH_OUT),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW),
+                // Nebula (I2): the two-finger gestures, folded.
+                SettingsFold.head(R.string.group_two_fingers) { null },
+                rows.gestureRow(Gesture.PINCH_IN).nested(),
+                rows.gestureRow(Gesture.PINCH_OUT).nested(),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP).nested(),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN).nested(),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW).nested(),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW).nested(),
                 // The Home button pressed while home shows.
                 SettingItem.Header(R.string.group_home_button),
                 SettingItem.Row(
