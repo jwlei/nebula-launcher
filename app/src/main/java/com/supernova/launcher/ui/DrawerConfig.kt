@@ -161,11 +161,12 @@ enum class IndexTileShape {
 // type in, or Search by index.
 @kotlinx.serialization.Serializable(with = DrawerPullSearch.Names::class)
 enum class DrawerPullSearch {
+    OFF,
     TYPE,
     INDEX;
 
     // Its name in the store and in a backup, read back leniently.
-    object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, TYPE)
+    object Names : SettingEnumSerializer<DrawerPullSearch>("DrawerPullSearch", entries, OFF)
 }
 
 // Nebula: what the drawer's fast scroller is: the scrollbar, or a column of

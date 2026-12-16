@@ -422,7 +422,7 @@ object SettingsCatalogue {
     // Home's Infinite scroll, on its own page, stands in for swipe left and right.
     // Nebula: the Home button's action in the style on the home screen.
     private val homeButton: (LauncherPrefs) -> GestureBinding = { prefs ->
-        HomeScreens.onHome(prefs).let { HomeButtonAction.effective(it.homeButtonAction, it.homeSearch) }
+        HomeScreens.onHome(prefs).let { HomeButtonAction.effective(it.homeButtonAction) }
     }
 
     private val infiniteScrollHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
@@ -1050,17 +1050,10 @@ object SettingsCatalogue {
                 },
                 // Off, or what the pull opens: search to type in, or Search by index.
                 rows.choiceText(
-                    R.string.drawer_pull_to_search, PULL_OPTIONS,
-                    { prefs -> prefs.drawerPullSearch.takeIf { prefs.drawerPullToSearch } },
+                    R.string.drawer_pull_to_search, com.supernova.launcher.ui.DrawerPullSearch.entries,
+                    { it.drawerPullSearch },
                     { context.getString(PULL_LABELS.getValue(it)) }
-                ) { pick ->
-                    viewModel.setAll(
-                        listOfNotNull(
-                            com.supernova.launcher.data.PrefWrite(Pref.drawerPullToSearch, pick != null),
-                            pick?.let { com.supernova.launcher.data.PrefWrite(Pref.drawerPullSearch, it) }
-                        )
-                    )
-                },
+                ) { viewModel.set(Pref.drawerPullSearch, it) },
                 barPageLink(R.string.drawer_search_bar) {
                     drawerBarSummary(it)
                 },
@@ -2188,9 +2181,6 @@ object SettingsCatalogue {
                     { BadgeStyle.effective(it) }, { EnumLabels.of(it) }
                 ) { style ->
                     viewModel.set(Pref.badgeStyle, style.name)
-                    // Keep the legacy pref in sync so old builds and backups still
-                    // derive the same style.
-                    viewModel.set(Pref.badgeCounts, style == BadgeStyle.NUMERIC)
                 }.waitsOn(R.string.badges, badgesOff),
                 SettingItem.Row(
                     R.string.badged_apps,
@@ -2394,8 +2384,6 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW),
                 // The Home button pressed while home shows.
                 SettingItem.Header(R.string.group_home_button),
-                // Supersedes the legacy homeSearch toggle; the pref remains
-                // underneath as the "" fallback.
                 SettingItem.Row(
                     R.string.home_button_action,
                     subtitle = {
@@ -2771,12 +2759,8 @@ private fun needsOff(@StringRes setting: Int, set: Boolean, @StringRes page: Int
 private fun dependsOn(@StringRes setting: Int, unmet: Boolean) =
     SettingItem.HiddenBy(setting, SettingItem.HiddenBy.Needs.OTHER).takeIf { unmet }
 
-// Nebula: Pull to search's choices, Off (null) first.
-private val PULL_OPTIONS: List<com.supernova.launcher.ui.DrawerPullSearch?> =
-    listOf(null) + com.supernova.launcher.ui.DrawerPullSearch.entries
-
-private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch?, Int> = mapOf(
-    null to R.string.mode_off,
+private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch, Int> = mapOf(
+    com.supernova.launcher.ui.DrawerPullSearch.OFF to R.string.mode_off,
     com.supernova.launcher.ui.DrawerPullSearch.TYPE to R.string.pull_search_type,
     com.supernova.launcher.ui.DrawerPullSearch.INDEX to R.string.action_index_search
 )

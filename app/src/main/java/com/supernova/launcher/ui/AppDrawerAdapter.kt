@@ -266,7 +266,6 @@ class AppDrawerAdapter(
                 // The drawer surface's text color, picked or with no label
                 // color set, is the labels'.
                 labelPrefs?.styleConfig != prefs.styleConfig ||
-                labelPrefs?.drawerBgColor != prefs.drawerBgColor ||
                 labelPrefs?.paletteSource != prefs.paletteSource ||
                 labelPrefs?.paletteSeed != prefs.paletteSeed
             )
@@ -277,7 +276,6 @@ class AppDrawerAdapter(
         val badgeStyleChanged = prefs != null && (
             labelPrefs?.badges != prefs.badges ||
                 labelPrefs?.badgeStyle != prefs.badgeStyle ||
-                labelPrefs?.badgeCounts != prefs.badgeCounts ||
                 labelPrefs?.badgeApps != prefs.badgeApps ||
                 labelPrefs?.badgeColor != prefs.badgeColor ||
                 labelPrefs?.badgePosition != prefs.badgePosition ||

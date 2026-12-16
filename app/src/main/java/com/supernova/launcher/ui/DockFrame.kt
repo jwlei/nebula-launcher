@@ -53,10 +53,10 @@ object DockFrame {
     }
 
     // The icons' gap to the screen's sides, in dp, under a background. Until
-    // the background has a margin of its own the old inset switch stands
-    // in: off, the background ran edge to edge and its icons with it.
+    // the background has a margin of its own it runs edge to edge, its icons
+    // with it (the old inset switch on was carried in as that margin).
     fun iconSide(prefs: LauncherPrefs): Int =
-        if (own(prefs).bgMarginSide == null && !prefs.dockBgPadding) 0 else prefs.dockMargin
+        if (own(prefs).bgMarginSide == null) 0 else prefs.dockMargin
 
     fun bgSide(prefs: LauncherPrefs): Int =
         (own(prefs).bgMarginSide ?: iconSide(prefs)).coerceIn(0, SurfaceSpacing.MARGIN_MAX)

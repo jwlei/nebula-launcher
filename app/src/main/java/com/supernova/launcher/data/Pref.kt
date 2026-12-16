@@ -143,9 +143,6 @@ object Pref {
     private const val LABEL_SIZE_MAX = 18
     private const val DAY_LAST_MINUTE = 1439
 
-    // The feed's rows of shortcuts.
-    private const val FEED_SHORTCUT_ROWS_MAX = 3
-
     // Dock pages; the settings slider reads it too.
     const val DOCK_PAGES_MAX = 5
 
@@ -181,7 +178,6 @@ object Pref {
     val dockCount = int("dock_count", DOCK_COUNT_MIN..GridLimits.DOCK_BIG)
     val iconScale = float("icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
     val showLabels = bool("show_labels")
-    val wallpaperScroll = bool("wallpaper_scroll")
     val wallpaperScrollMode = text("wallpaper_scroll_mode")
     val iconPack = text("icon_pack")
     val scrollEffect = choice("scroll_effect", ScrollEffect.entries)
@@ -189,7 +185,6 @@ object Pref {
     val iconShapeCustom = text("icon_shape_custom")
     val subgrid = bool("subgrid")
     val badges = bool("badges")
-    val badgeCounts = bool("badge_counts")
     val badgeStyle = text("badge_style")
     val badgeApps = textSet("badge_apps")
     val hiddenApps = textSet("hidden_apps")
@@ -219,7 +214,6 @@ object Pref {
     // sides and bottom.
     val dockMargin = int("dock_margin", 0..DOCK_MARGIN_MAX)
     val dockBgBehindNav = bool("dock_bg_behind_nav")
-    val dockBgPadding = bool("dock_bg_padding")
     val dockLabels = bool("dock_labels")
     val dockIconScale = float("dock_icon_scale", ICON_SCALE_MIN..ICON_SCALE_MAX)
     val widgetOverlap = bool("widget_overlap")
@@ -262,7 +256,6 @@ object Pref {
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
-    val drawerPullToSearch = bool("drawer_pull_to_search")
     val drawerPullSearch = choice("drawer_pull_search", com.supernova.launcher.ui.DrawerPullSearch.entries)
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")
     val drawerSwipeHaptic = bool("drawer_swipe_haptic")
@@ -276,7 +269,6 @@ object Pref {
     val drawerAlphabetHaptic = bool("drawer_alphabet_haptic")
     val drawerAlphabetBubble = bool("drawer_alphabet_bubble")
     val drawerActionButtons = text("drawer_action_buttons")
-    val drawerIsolateTabs = bool("drawer_isolate_tabs")
     val drawerSort = choice("drawer_sort", DrawerSort.entries)
     val drawerSortButtons = bool("drawer_sort_buttons")
     val drawerWorkTab = bool("drawer_work_tab")
@@ -288,7 +280,6 @@ object Pref {
     val labelShadow = bool("label_shadow")
     val drawerLabels = bool("drawer_labels")
     val folderLabels = bool("folder_labels")
-    val iconNormalize = bool("icon_normalize")
     val reshapeLegacy = text("reshape_legacy")
     val iconNormalization = bool("icon_normalization")
     val iconShadow = bool("icon_shadow")
@@ -342,7 +333,6 @@ object Pref {
     val folderPlateColor = text("folder_plate_color")
     val folderBadges = bool("folder_badges")
     val themeMode = choice("theme_mode", ThemeMode.entries)
-    // Nebula: Settings light or dark, apart from the launcher if wanted.
     // Nebula: Settings' colours (SettingsColors).
     val settingsColors = choice("settings_colors", com.supernova.launcher.ui.theme.SettingsColors.entries)
     val themeScheduleStart = int("theme_schedule_start", 0..DAY_LAST_MINUTE)
@@ -350,8 +340,6 @@ object Pref {
     val accentColor = choice("accent_color", AccentColor.entries)
     // Nebula: the Custom accent's colour, "#RRGGBB" (AccentColor.CUSTOM).
     val accentCustom = text("accent_custom")
-    val drawerBgColor = text("drawer_bg_color")
-    val folderBgColor = text("folder_bg_color")
     val paletteSource = choice("palette_source", PaletteSourceMode.entries)
     val paletteSeed = text("palette_seed")
     val styleConfig = text("style_config")
@@ -391,11 +379,9 @@ object Pref {
     val searchRecentApps = bool("search_recent_apps")
     val searchPrivateKeyboard = bool("search_private_keyboard")
     val searchWindowHint = bool("search_window_hint")
-    val searchQueryShortcuts = bool("search_query_shortcuts")
     val searchBarWidgetId = int("search_bar_widget_id")
     val searchBarWidgetProvider = text("search_bar_widget_provider")
     val searchChips = text("search_chips")
-    val homeSearch = bool("home_search")
     val homeButtonAction = text("home_button_action")
     val homeButtonOnMainPage = bool("home_button_on_main_page")
     val homeReturnToDefaultPage = bool("home_return_to_default_page")
@@ -417,7 +403,6 @@ object Pref {
     val transparentNav = bool("transparent_nav")
     val navBarButtons = choice("nav_bar_buttons", NavBarButtons.entries)
     val transparentStatus = bool("transparent_status")
-    val homeRotation = bool("home_rotation")
     val homeOrientation = text("home_orientation")
     val feedEnabled = bool("feed_enabled")
     val feedEdgeSwipe = bool("feed_edge_swipe")
@@ -425,13 +410,9 @@ object Pref {
     val feedBgBlur = int("feed_bg_blur", 0..BG_BLUR_MAX)
     val feedShadeColor = text("feed_shade_color")
     val feedBarButtons = text("feed_bar_buttons")
-    val feedShowFrequent = bool("feed_show_frequent")
-    val feedShowShortcuts = bool("feed_show_shortcuts")
     val feedShowMedia = bool("feed_show_media")
     val feedShowCalendar = bool("feed_show_calendar")
     val feedShowContacts = bool("feed_show_contacts")
-    val feedShortcutRows = int("feed_shortcut_rows", 1..FEED_SHORTCUT_ROWS_MAX)
-    val labsEnabled = bool("labs_enabled")
     val labsShowComponent = bool("labs_show_component")
     val labsExportPng = bool("labs_export_png")
     val labsBigGrid = bool("labs_big_grid")

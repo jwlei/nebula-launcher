@@ -88,8 +88,7 @@ enum class GestureAction {
 
 // The home-button re-press action. Stored in the homeButtonAction pref as a
 // gesture's binding is, without the gesture: a GestureAction name, with the
-// target of an app or shortcut to open after it (#394); "" derives from the legacy homeSearch boolean so
-// pre-phase-4 configurations keep behaving identically.
+// target of an app or shortcut to open after it (#394); "" for nothing.
 object HomeButtonAction {
 
     // The launcher actions its picker offers: the gestures' own, the first
@@ -107,9 +106,10 @@ object HomeButtonAction {
         first + GestureDefaults.pickerActions.filterNot { it in first || it in needsAccessibility }
     }
 
-    fun effective(homeButtonAction: String, homeSearch: Boolean): GestureBinding =
+    // "" is Nothing; the old Home-opens-search flag was carried in (RetiredPrefs).
+    fun effective(homeButtonAction: String): GestureBinding =
         if (homeButtonAction.isEmpty()) {
-            GestureBinding(if (homeSearch) GestureAction.OPEN_SEARCH else GestureAction.NONE)
+            GestureBinding(GestureAction.NONE)
         } else {
             GestureDefaults.decodeBinding(homeButtonAction)
         }

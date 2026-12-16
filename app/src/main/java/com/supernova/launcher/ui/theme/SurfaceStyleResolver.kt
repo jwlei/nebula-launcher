@@ -75,8 +75,6 @@ object Styles {
         // Nebula: Settings colors (SettingsColors).
         val settingsColors: String,
         val accent: String,
-        val drawerBgColor: String,
-        val folderBgColor: String,
         val drawerAlpha: Float,
         val dockAlpha: Float,
         val themedIcons: Boolean,
@@ -93,7 +91,7 @@ object Styles {
                 Key(
                     prefs.styleConfig, prefs.paletteSource.name, prefs.paletteSeed, night,
                     prefs.settingsColors.name,
-                    AccentTheme.accentKey(prefs), prefs.drawerBgColor, prefs.folderBgColor, prefs.drawerBgOpacity,
+                    AccentTheme.accentKey(prefs), prefs.drawerBgOpacity,
                     prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context)
                 )
@@ -205,13 +203,13 @@ object Styles {
         }
 
         val drawerLegacy = LabelStyler.parseColor(
-            prefs.drawerBgColor, context.getColor(R.color.drawerBackground)
+            config.baseColors[SurfaceId.DRAWER].orEmpty(), context.getColor(R.color.drawerBackground)
         )
         // The FOLDER surface colors the folder *window*, so its default is the
         // opaque theme surface; the translucent preview-plate default lives in
         // the plate drawable itself (folderMatchWindowColor pulls this color in
         // explicitly).
-        val folderLegacy = LabelStyler.parseColor(prefs.folderBgColor, themeSurface)
+        val folderLegacy = LabelStyler.parseColor(config.baseColors[SurfaceId.FOLDER].orEmpty(), themeSurface)
         val folderText = folderText(styles.getValue(SurfaceId.FOLDER), palette, folderLegacy, themeText, onWallpaper)
 
         val readable = { base: Int, alpha: Float -> drawerText(base, alpha, onWallpaper) }
@@ -331,7 +329,7 @@ object Styles {
 
     private fun paletteFor(context: Context, prefs: LauncherPrefs, key: Key): TonalPalette {
         val paletteKey = key.copy(
-            config = "", drawerBgColor = "", folderBgColor = "", drawerAlpha = 0f, dockAlpha = 0f,
+            config = "", drawerAlpha = 0f, dockAlpha = 0f,
             themedIcons = false, bars = ""
         )
         cachedPalette?.let { if (paletteKey == cachedPaletteKey) return it }

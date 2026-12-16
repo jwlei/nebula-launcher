@@ -64,20 +64,19 @@ class GestureBindingCodecTest {
     @Test
     fun theHomeButtonOpensTheAppItWasGiven() {
         val app = GestureBinding(GestureAction.LAUNCH_APP, payload = "com.a/com.a.Main@10", label = "Work: 100%")
-        assertEquals(app, HomeButtonAction.effective(GestureDefaults.encodeBinding(app), homeSearch = false))
+        assertEquals(app, HomeButtonAction.effective(GestureDefaults.encodeBinding(app)))
         val intent = GestureBinding(GestureAction.LAUNCH_INTENT, payload = "intent:tel:555#Intent;end", label = "Mom")
-        assertEquals(intent, HomeButtonAction.effective(GestureDefaults.encodeBinding(intent), homeSearch = false))
+        assertEquals(intent, HomeButtonAction.effective(GestureDefaults.encodeBinding(intent)))
     }
 
-    // Stores from before it could: an action's name alone, or nothing but
-    // the old search switch.
+    // Stores from before it could: an action's name alone. The old search
+    // switch is carried in as the store opens (RetiredPrefsTest).
     @Test
     fun theHomeButtonsOldValuesStillRead() {
         assertEquals("OPEN_DRAWER", GestureDefaults.encodeBinding(GestureBinding(GestureAction.OPEN_DRAWER)))
-        assertEquals(GestureBinding(GestureAction.OPEN_DRAWER), HomeButtonAction.effective("OPEN_DRAWER", true))
-        assertEquals(GestureBinding(GestureAction.OPEN_SEARCH), HomeButtonAction.effective("", true))
-        assertEquals(GestureBinding(GestureAction.NONE), HomeButtonAction.effective("", false))
-        assertEquals(GestureBinding(GestureAction.NONE), HomeButtonAction.effective("LAUNCH_APP", false))
+        assertEquals(GestureBinding(GestureAction.OPEN_DRAWER), HomeButtonAction.effective("OPEN_DRAWER"))
+        assertEquals(GestureBinding(GestureAction.NONE), HomeButtonAction.effective(""))
+        assertEquals(GestureBinding(GestureAction.NONE), HomeButtonAction.effective("LAUNCH_APP"))
     }
 
     @Test

@@ -31,10 +31,10 @@ enum class ReshapeLegacy {
     ON;
 
     companion object {
-        // "" derives from the legacy iconNormalize flag.
-        fun fromPrefs(prefs: LauncherPrefs): ReshapeLegacy =
-            entries.firstOrNull { it.name.equals(prefs.reshapeLegacy, ignoreCase = true) }
-                ?: if (prefs.iconNormalize) AUTO else OFF
+        fun named(name: String): ReshapeLegacy? = entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+
+        // "" is OFF; the old normalize flag was carried in (RetiredPrefs).
+        fun fromPrefs(prefs: LauncherPrefs): ReshapeLegacy = named(prefs.reshapeLegacy) ?: OFF
     }
 }
 

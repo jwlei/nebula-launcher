@@ -1260,9 +1260,6 @@ class LauncherViewModel(
     fun setHomeButton(binding: GestureBinding) =
         editGestures({ prefs, mode -> StyleGestures.withHome(prefs, mode, binding) }) {
             preferences.set(Pref.homeButtonAction, GestureDefaults.encodeBinding(binding))
-            // Mirror the legacy pref so old builds and backups derive the same
-            // behavior, like badgeStyle keeps badgeCounts in sync.
-            preferences.set(Pref.homeSearch, binding.action == GestureAction.OPEN_SEARCH)
         }
 
     fun setHomeOnMainPage(on: Boolean) =
@@ -1561,13 +1558,10 @@ class LauncherViewModel(
         drawerGroups().filter { it.type == DrawerGroupType.FOLDER }
 
     // Whether a group's apps leave the All/Personal list: the group's own
-    // Keep apps in main app tab choice, else the old rule - a folder's apps
-    // always left, a tab's only with the old global Isolate tabs switch on.
+    // Keep apps in main app tab choice, else a folder's apps leave and a
+    // tab's stay (the old Isolate tabs switch was carried in, RetiredPrefs).
     fun leavesMainList(group: DrawerGroup): Boolean =
-        group.keepInMain?.not() ?: when (group.type) {
-            DrawerGroupType.FOLDER -> true
-            DrawerGroupType.TAB -> state.value.prefs.drawerIsolateTabs
-        }
+        group.keepInMain?.not() ?: (group.type == DrawerGroupType.FOLDER)
 
     // Every key a TAB-type group takes out of the All/Personal list: its
     // apps', and its drawer folders' (TabFolders).

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -63,13 +64,13 @@ class DockFrameTest {
         assertEquals(listOf(0, 4, 16, 16, 0), bare.all())
     }
 
-    // The old inset switch stands in until the background has a margin of
-    // its own: off, background and icons ran edge to edge; on, both took it.
+    // Until the background has a margin of its own, background and icons
+    // run edge to edge; with one, the icons take the side margin.
     @Test
-    fun theBackgroundFollowsTheOldSwitchUntilSet() {
-        val off = LauncherPrefs(dockMargin = 20, dockBgPadding = false)
+    fun theBackgroundRunsEdgeToEdgeUntilSet() {
+        val off = LauncherPrefs(dockMargin = 20)
         assertEquals(listOf(0, 0), listOf(DockFrame.iconSide(off), DockFrame.bgSide(off)))
-        val on = off.copy(dockBgPadding = true)
+        val on = SurfaceSpacing.with(off, SurfaceId.DOCK) { it.copy(bgMarginSide = 20) }
         assertEquals(listOf(20, 20), listOf(DockFrame.iconSide(on), DockFrame.bgSide(on)))
         // And hugs the icons' padding, counted from its 8dp.
         val padded = on.copy(dockPaddingV = 4)
@@ -80,7 +81,7 @@ class DockFrameTest {
     // icons' bars no longer drag the background.
     @Test
     fun pinningKeepsTheDockAsItWasAndThenApart() {
-        val legacy = LauncherPrefs(dockMargin = 20, dockPaddingV = 4, dockBgPadding = false)
+        val legacy = LauncherPrefs(dockMargin = 20, dockPaddingV = 4)
         val pinned = DockFrame.pin(legacy)
         assertEquals(0, DockFrame.iconSide(pinned))
         assertEquals(listOf(0, 12), listOf(DockFrame.bgSide(pinned), DockFrame.bgTop(pinned)))

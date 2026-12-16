@@ -736,7 +736,7 @@ class DrawerController(
         }
     }
 
-    // drawerPullToSearch pref: dragging on past the end of the list opens the
+    // drawerPullSearch pref: dragging on past the end of the list opens the
     // global search overlay. Observe-only like the tab swipe: the anchor is
     // taken the moment the list stops being able to scroll further, so only
     // the genuine overscroll distance counts.
@@ -2210,7 +2210,7 @@ class DrawerController(
     fun onState(state: LauncherUiState) {
         applyStyle(state.prefs)
         applyImeOptions(state.prefs)
-        pullToSearch = state.prefs.drawerPullToSearch
+        pullToSearch = state.prefs.drawerPullSearch != com.supernova.launcher.ui.DrawerPullSearch.OFF
         pullOpensIndex = state.prefs.drawerPullSearch == com.supernova.launcher.ui.DrawerPullSearch.INDEX
         val drawerScale = drawnIconScale(state.prefs)
         lastDisplay = Triple(drawerScale, state.prefs.drawerLabels, state.prefs)
@@ -2971,7 +2971,7 @@ class DrawerController(
             prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
             prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labelConfig, prefs.drawerLabels,
-            prefs.badges, prefs.badgeStyle, prefs.badgeCounts, prefs.badgeApps,
+            prefs.badges, prefs.badgeStyle, prefs.badgeApps,
             prefs.badgeColor, prefs.badgePosition, prefs.badgeScale, prefs.badgeTextColor,
             prefs.badgeCornerRadius, prefs.badgeOutline, prefs.badgeOnCorner
         ).joinToString("/")
@@ -3207,7 +3207,7 @@ class DrawerController(
             prefs.drawerStyle, prefs.drawerColumns, prefs.drawerRows,
             prefs.drawerColumnsLand, prefs.drawerRowsLand,
             prefs.drawerBgOpacity,
-            prefs.drawerFastScroller, prefs.drawerBgColor,
+            prefs.drawerFastScroller,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             // Nebula: set on its own, it changes nothing else here.
             prefs.drawerBgBlur,
@@ -3447,9 +3447,7 @@ class DrawerController(
     // (surface) as well as with the prefs.
     private fun paintSheet(prefs: LauncherPrefs) {
         // Mutate the shape's color rather than replacing the background, so
-        // bg_drawer's 24dp top corners survive. The resolved DRAWER surface
-        // reproduces the legacy drawerBgColor/drawerBgOpacity pair when no
-        // style override exists.
+        // bg_drawer's 24dp top corners survive.
         val resolved = Styles.resolve(context, prefs).of(surface)
         // Nebula: or the wallpaper gradient picked for it.
         com.supernova.launcher.ui.theme.SurfaceGradients.fill(

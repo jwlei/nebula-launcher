@@ -41,7 +41,7 @@ object StyleGestures {
         return when {
             own.isNotEmpty() -> GestureDefaults.decodeBinding(own)
             mode == LauncherMode.LIST -> GestureBinding(GestureAction.NONE)
-            else -> HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch)
+            else -> HomeButtonAction.effective(prefs.homeButtonAction)
         }
     }
 

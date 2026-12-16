@@ -1107,7 +1107,15 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        return restore(withRetiredFolderSort(raw, current), isInstalled, widgetBound, snapshotFirst, preview)
+        val carried = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        return restore(carried, isInstalled, widgetBound, snapshotFirst, preview)
+    }
+
+    // Nebula: what a backup held in settings since retired, in the ones
+    // that replaced them (RetiredPrefs).
+    private fun withRetiredPrefs(raw: String, payload: BackupPayload): BackupPayload {
+        val prefs = runCatching { json.parseToJsonElement(raw).jsonObject["prefs"]?.jsonObject }.getOrNull()
+        return payload.copy(prefs = RetiredPrefs.carried(payload.prefs, RetiredPrefs.fromBackup(prefs)))
     }
 
     // A backup from before the folder A-Z setting was retired, taken with it

@@ -131,7 +131,11 @@ data class StyleConfig(
     // Nebula: the surfaces that blur the wallpaper alone (Blur what's
     // behind off), where they would blur the icons and the drawer behind
     // them too (BehindSurface): a folder's card, the popup menu.
-    val wallpaperBlurOnly: Set<SurfaceId> = emptySet()
+    val wallpaperBlurOnly: Set<SurfaceId> = emptySet(),
+    // Nebula: a surface's colour while no style colours it, as "#AARRGGBB":
+    // the drawer's and the folder's from before the style engine, which
+    // were prefs of their own (RetiredPrefs).
+    val baseColors: Map<SurfaceId, String> = emptyMap()
 ) {
 
     // The surface's own style, as its page edits it.

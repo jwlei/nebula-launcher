@@ -37,7 +37,6 @@ class BackupRoundTripTest {
         dockCount = 4,
         iconScale = 1.25f,
         showLabels = false,
-        wallpaperScroll = false,
         wallpaperScrollMode = "REVERSE",
         iconPack = "com.example.iconpack",
         scrollEffect = ScrollEffect.CUBE,
@@ -45,7 +44,6 @@ class BackupRoundTripTest {
         iconShapeCustom = """{"radii":[10,20,30,40],"cuts":["ROUND","CUT","SQUIRCLE","ROUND"]}""",
         subgrid = true,
         badges = true,
-        badgeCounts = true,
         badgeStyle = "DYNAMIC",
         badgeApps = setOf("0/com.a/com.a.Main"),
         iconShadow = true,
@@ -110,7 +108,6 @@ class BackupRoundTripTest {
         searchRecentApps = false,
         searchPrivateKeyboard = true,
         searchWindowHint = false,
-        homeSearch = true,
         homeButtonAction = "EXPAND_NOTIFICATIONS",
         searchBarConfig = """{"desktop":{"placement":"DOCK_ABOVE","chips":["VOICE","DATE"]}}""",
         popupNotifications = false,
@@ -128,19 +125,17 @@ class BackupRoundTripTest {
         darkStatusIcons = StatusBarIcons.LIGHT,
         navBarButtons = NavBarButtons.DARK,
         transparentNav = false,
-        homeRotation = true,
         homeOrientation = "LANDSCAPE",
         themeScheduleStart = 1200,
         themeScheduleEnd = 360,
         overlapWhenPlacing = true,
         reshapeLegacy = "ON",
-        drawerPullToSearch = true,
+        drawerPullSearch = com.supernova.launcher.ui.DrawerPullSearch.INDEX,
         drawerSwipeIndicator = true,
         drawerSwipeHaptic = false,
         drawerScrubberColor = "#FF00FF00",
         drawerActionButtons = "DATE,SETTINGS",
         feedBarButtons = "VOICE",
-        drawerIsolateTabs = true,
         folderPrioritizeFirst = true,
         folderIconScale = 1.3f,
         folderMatchDesktop = true,
@@ -150,13 +145,9 @@ class BackupRoundTripTest {
         feedEnabled = true,
         feedEdgeSwipe = false,
         feedShowSearch = false,
-        feedShowFrequent = false,
-        feedShowShortcuts = true,
         feedShowMedia = false,
         feedShowCalendar = true,
         feedShowContacts = true,
-        feedShortcutRows = 3,
-        labsEnabled = true,
         labsShowComponent = true,
         labsExportPng = true,
         labsBigGrid = true
@@ -350,13 +341,13 @@ class BackupRoundTripTest {
         assertEquals(4, target[Pref.dockCount.key])
         assertEquals(1.25f, target[Pref.iconScale.key])
         assertEquals(false, target[Pref.showLabels.key])
-        assertEquals(false, target[Pref.wallpaperScroll.key])
+        assertEquals("REVERSE", target[Pref.wallpaperScrollMode.key])
         assertEquals("com.example.iconpack", target[Pref.iconPack.key])
         assertEquals("CUBE", target[Pref.scrollEffect.key])
         assertEquals("HEXAGON", target[Pref.iconShape.key])
         assertEquals(true, target[Pref.subgrid.key])
         assertEquals(true, target[Pref.badges.key])
-        assertEquals(true, target[Pref.badgeCounts.key])
+        assertEquals("DYNAMIC", target[Pref.badgeStyle.key])
         assertEquals(prefs.hiddenApps, target[Pref.hiddenApps.key])
         assertEquals(prefs.gestureBindings, target[Pref.gestureBindings.key])
         assertEquals(prefs.drawerGroups, target[Pref.drawerGroups.key])

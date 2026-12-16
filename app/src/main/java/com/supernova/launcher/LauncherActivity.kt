@@ -2453,7 +2453,7 @@ class LauncherActivity :
         applyBarIcons(prefs)
         val key = listOf(
             prefs.hideStatusBar, prefs.transparentNav,
-            prefs.transparentStatus, prefs.homeRotation,
+            prefs.transparentStatus,
             prefs.homeOrientation
         )
         if (appliedSystemChrome == key) return
@@ -2957,7 +2957,7 @@ class LauncherActivity :
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
             prefs.dockPaddingH, prefs.dockPaddingV,
-            prefs.dockBgBehindNav, prefs.dockBgPadding, prefs.dockMargin,
+            prefs.dockBgBehindNav,
             // What a landscape dock's width is worked out from.
             prefs.dockCount, prefs.iconScale, prefs.dockIconScale, prefs.dockMatchDesktop,
             swipeArrowWanted(prefs), prefs.labelColor,
@@ -3494,8 +3494,7 @@ class LauncherActivity :
         if (onHome && !promptClosed) showMainDockPage(animate = scroll)
         // The double-home action: pressing home when there was nothing to
         // close and nowhere to scroll runs the configured action instead of
-        // no-opping. homeButtonAction supersedes the legacy homeSearch flag
-        // ("" derives from it), and dispatch reuses the gesture action path.
+        // no-opping; dispatch reuses the gesture action path.
         // Three things have to hold for the press to count as that second
         // press: the launcher was already what the user was looking at (a
         // press made in another app is how you GET home, not a press on it),
@@ -3504,7 +3503,7 @@ class LauncherActivity :
         val prefs = viewModel.state.value.prefs
         val reachedHome = wasOnDefaultPage || !prefs.homeButtonOnMainPage
         if (onHome && reachedHome && !closed && !drag.isActive) {
-            actions.run(HomeButtonAction.effective(prefs.homeButtonAction, prefs.homeSearch))
+            actions.run(HomeButtonAction.effective(prefs.homeButtonAction))
         }
     }
 
