@@ -81,11 +81,16 @@ class BackupTransfer(
         PickedBackup.Own(file.readText()) to name
     }
 
-    // Nebula: another launcher's backup asks what to bring over first.
+    // Nebula: another launcher's backup asks what to bring over first; one
+    // with nothing this phone can use says so rather than list nothing.
     private fun read(read: suspend () -> Pair<PickedBackup, String?>) = reading(
         {
             val (picked, name) = read()
-            Triple(picked, name, (picked as? PickedBackup.Other)?.let { viewModel().importOffer(it) })
+            val offer = (picked as? PickedBackup.Other)?.let { viewModel().importOffer(it) }
+            if (offer?.isEmpty == true) {
+                throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
+            }
+            Triple(picked, name, offer)
         }
     ) { (picked, name, offer) ->
         if (offer == null) {

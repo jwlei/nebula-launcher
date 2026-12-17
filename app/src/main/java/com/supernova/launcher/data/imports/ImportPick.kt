@@ -20,6 +20,9 @@ internal class PickedLayout(val layout: ForeignLayout, val pick: ImportPick)
 // the apps installed here, and one left with none isn't offered.
 internal class ImportOffer(val home: Boolean, val tabs: Int, val names: Int, val folders: List<Folder>) {
 
+    // Nothing this phone can use: no checklist to tick.
+    val isEmpty: Boolean get() = !home && tabs == 0 && names == 0 && folders.isEmpty()
+
     class Folder(val id: Long, val title: String, val apps: Int)
 
     companion object {

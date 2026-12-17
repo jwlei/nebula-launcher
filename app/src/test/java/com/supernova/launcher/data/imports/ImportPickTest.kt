@@ -92,4 +92,12 @@ class ImportPickTest {
         assertEquals(1, offer.folders.single().apps)
         assertTrue(!offer.home && offer.tabs == 0)
     }
+
+    @Test
+    fun `a backup with nothing this phone can use offers nothing`() {
+        fun offer(vararg groups: ForeignGroup) =
+            ImportOffer.of(ForeignLayout(emptyList(), ForeignGrid(), groups = groups.toList()), phone)
+        assertTrue(offer(folder(1, "Gone", "com.gone")).isEmpty)
+        assertTrue(!offer(folder(2, "Media", "com.a")).isEmpty)
+    }
 }
