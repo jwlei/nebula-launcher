@@ -1241,21 +1241,30 @@ class SettingsActivity : AppCompatActivity() {
 
         // Search mode replaces whatever list was showing with flat results;
         // the rows are plain Rows, so the ordinary adapter renders them. Each
-        // new query starts its results from the top.
+        // new query starts its results from the top; Nebula: the same one
+        // rendered again (a resume, a switch flipped in them) keeps their place.
         if (searchActive) {
             if (!listsResults) places.leave(shownPage.toString())
             listsResults = true
             // Results span every section, so a section's pinned preview goes.
             bindPreviewPane(section)
             adapter.submit(searchResultItems(), viewModel.state.value.prefs)
-            binding.settingsRecycler.scrollToPosition(0)
+            // Nebula: only a new query goes back to the top.
+            val input = if (section == null) binding.rootSearchInput else binding.settingsSearchInput
+            val query = input.text?.toString().orEmpty()
+            if (query != resultsQuery) binding.settingsRecycler.scrollToPosition(0)
+            resultsQuery = query
             return
         }
         showPageRows(section)
         // Out of search: the page as it was under the results.
         if (listsResults) places.back(shownPage.toString())
         listsResults = false
+        resultsQuery = null
     }
+
+    // Nebula: the query the results show now, null out of search.
+    private var resultsQuery: String? = null
 
     private fun showPageRows(section: SettingsSection?) {
         if (currentTab == Tab.STYLE) {
