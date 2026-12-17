@@ -9,8 +9,10 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -38,8 +40,10 @@ import com.supernova.launcher.R
 // home screen is hidden while it is up, so the wallpaper shows through the
 // top of this window; the widget itself takes each change where it stands,
 // and its picture is taken again a few times a second, so what shows is
-// the widget as it will be. The picture stays put while the rows scroll
-// (pinned, the default) or scrolls away under them; the choice is kept.
+// the widget as it will be; while a row is touched, and for a moment after,
+// it is taken at every frame, so a slider's change shows under the finger.
+// The picture stays put while the rows scroll (pinned, the default) or
+// scrolls away under them; the choice is kept.
 class WidgetOptionsScreen(
     private val activity: AppCompatActivity,
     private val title: CharSequence,
@@ -68,6 +72,19 @@ class WidgetOptionsScreen(
         }
     }
 
+    // Until when the picture is taken at every frame, and whether that is
+    // under way: a touch on the rows starts it or keeps it going.
+    private var busyUntil = 0L
+    private var framing = false
+    private val frame = object : Runnable {
+        override fun run() {
+            framing = showing && SystemClock.uptimeMillis() < busyUntil
+            if (!framing) return
+            capture()
+            snapshot.postOnAnimation(this)
+        }
+    }
+
     private var save: () -> Unit = {}
 
     // As Save: what a row of a setting's own (a picker's Done) can ask for.
@@ -81,7 +98,7 @@ class WidgetOptionsScreen(
         // Nebula: Back and the arrow cancel the dialog; Home only dismisses it.
         var cancelled = false
         dialog.setOnCancelListener { cancelled = true }
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        val root = root()
         save = {
             committed = true
             onSave()
@@ -134,6 +151,24 @@ class WidgetOptionsScreen(
         home?.visibility = View.INVISIBLE
         showing = true
         refresh.run()
+    }
+
+    // The window's column, which sees every touch on its rows on the way
+    // down to them.
+    private fun root(): LinearLayout = object : LinearLayout(activity) {
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            touched()
+            return super.dispatchTouchEvent(ev)
+        }
+    }.apply { orientation = LinearLayout.VERTICAL }
+
+    // A change may reach the widget a frame or two after the touch that
+    // made it (a widget drawn by its app), so the frames go on a moment.
+    private fun touched() {
+        busyUntil = SystemClock.uptimeMillis() + BUSY_MS
+        if (framing || !showing) return
+        framing = true
+        snapshot.postOnAnimation(frame)
     }
 
     private fun fullScreen(window: android.view.Window) {
@@ -255,6 +290,7 @@ class WidgetOptionsScreen(
         private const val PIN_INSET_DP = 8
         private const val PREVIEW_OF_SCREEN = 0.34f
         private const val REFRESH_MS = 250L
+        private const val BUSY_MS = 400L
         private const val BAR_SHADE = 0x66000000
         private const val FILE = "nebula_widget_options"
         private const val KEY_PINNED = "preview_pinned"
