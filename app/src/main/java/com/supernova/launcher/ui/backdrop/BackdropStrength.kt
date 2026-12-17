@@ -6,6 +6,8 @@ import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.shownAs
+import com.supernova.launcher.ui.theme.source
 
 // Nebula: which pref holds each surface's blur, in tenths of a dp (0 = off). The drawer
 // has its own, drawerBgBlur, which blurs through the window (WindowBlur)
@@ -22,7 +24,8 @@ object BackdropStrength {
     // How strongly the surface draws the picture itself: none for the
     // drawer dock while it is the drawer's, whose blur is the window's.
     fun picture(prefs: LauncherPrefs, surface: SurfaceId): Int {
-        val follows = surface == SurfaceId.DRAWER_DOCK && !StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+        val config = StyleConfig.decode(prefs.styleConfig)
+        val follows = surface == SurfaceId.DRAWER_DOCK && !config.isOwn(surface) && config.shownAs(surface) == null
         return if (follows) 0 else of(prefs, surface)
     }
 
@@ -30,7 +33,7 @@ object BackdropStrength {
     // surface follows it and it sets one, else the surface's own.
     fun of(prefs: LauncherPrefs, surface: SurfaceId): Int {
         val config = StyleConfig.decode(prefs.styleConfig)
-        surface.follows?.let { if (!config.isOwn(surface)) return of(prefs, it) }
+        config.source(surface)?.let { if (!config.isOwn(surface)) return of(prefs, it) }
         val general = SurfaceGroup.of(surface)
             ?.takeIf { !config.isOwn(surface) }
             ?.let { config.generalFor(it).blur }

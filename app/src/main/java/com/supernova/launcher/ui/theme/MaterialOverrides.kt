@@ -7,8 +7,8 @@ import com.supernova.launcher.data.LauncherPrefs
 // time: a folder with its own background keeps Material's accent. They are
 // kept apart from the surfaces' own styles (StyleConfig.over), so switching
 // Material You on still takes over what was picked before it, and switching
-// it off still brings that back. Only a surface with a style of its own has
-// any; a kind's general style is what Material You stands in for.
+// it off still brings that back. A kind's are worn by each of its surfaces
+// that has no style of its own; one that has, wears its own.
 object MaterialOverrides {
 
     // The style a surface is drawn with, as its style sets it: with Material
@@ -29,6 +29,20 @@ object MaterialOverrides {
         val colors = tinted(BLANK, style)
         val over = if (colors.isEmpty()) config.over - id else config.over + (id to colors)
         return config.with(id, tinted(style, config.styleFor(id))).copy(over = over)
+    }
+
+    // A kind's general style as its sheet edits it, and put back, the same
+    // way: with Material You on, its colours are those picked over it.
+    fun editedGeneral(config: StyleConfig, group: SurfaceGroup): SurfaceStyle {
+        val style = config.generalFor(group)
+        return if (config.material) tinted(style, config.generalOver[group] ?: BLANK) else style
+    }
+
+    fun withEditedGeneral(config: StyleConfig, group: SurfaceGroup, style: SurfaceStyle): StyleConfig {
+        if (!config.material) return config.withGeneral(group, style)
+        val colors = tinted(BLANK, style)
+        val over = if (colors.isEmpty()) config.generalOver - group else config.generalOver + (group to colors)
+        return config.withGeneral(group, tinted(style, config.generalFor(group))).copy(generalOver = over)
     }
 
     // Whether the surface wears a colour of its own over Material You, in
@@ -53,19 +67,20 @@ object MaterialOverrides {
     private fun applies(config: StyleConfig, id: SurfaceId): Boolean =
         config.material && SurfaceGroup.of(id.follows ?: id) != null
 
-    // Its own, or those of the surface it follows.
+    // Its own, those of the surface it follows, or its kind's.
     private fun picked(config: StyleConfig, id: SurfaceId): SurfaceStyle = when {
         config.isOwn(id) -> config.over[id]
-        id.follows != null -> picked(config, id.follows)
-        else -> null
+        config.source(id) != null -> picked(config, requireNotNull(config.source(id)))
+        else -> SurfaceGroup.of(id)?.let(config.generalOver::get)
     } ?: BLANK
 
-    // style with the colours of another, and nothing else of it.
-    private fun tinted(style: SurfaceStyle, colors: SurfaceStyle): SurfaceStyle = style.copy(
-        surface = colors.surface, text = colors.text, accent = colors.accent,
-        textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor,
-        night = colors.night
-    )
-
-    private val BLANK = SurfaceStyle()
 }
+
+// style with the colours of another, and nothing else of it.
+private fun tinted(style: SurfaceStyle, colors: SurfaceStyle): SurfaceStyle = style.copy(
+    surface = colors.surface, text = colors.text, accent = colors.accent,
+    textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, borderColor = colors.borderColor,
+    night = colors.night
+)
+
+private val BLANK = SurfaceStyle()

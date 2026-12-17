@@ -56,9 +56,7 @@
     <!-- Under a surface's Colors row, in its color sheet and under a border's color while a Color palette is on. -->
     <string name="material_colors_row">Colors from the color palette, until you pick one here</string>
     <string name="material_colors_yours">Your colors, over the color palette</string>
-    <string name="material_sheet_note">The color palette sets the colors; opacity and blur are yours to set here. To pick a color for one of these surfaces, open its page and turn on Own style.</string>
     <string name="material_sheet_pick">A color you pick here is used instead of the color palette\'s. Default goes back to it.</string>
-    <string name="material_sets_color">The color palette sets this</string>
     <!-- The Color palette that leaves Nebula's colors, and those picked, as they are. -->
     <!-- Settings' own look, a page opened from the Theme page. -->
     <string name="settings_look">Settings look</string>
@@ -234,6 +232,7 @@
     <string name="dock_bg_padding_top">Background top padding</string>
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
+    <string name="surface_same_as">Same as %1$s</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
     <string name="style_copy">Copy from</string>

@@ -52,6 +52,22 @@ class ColorPresetsTest {
         assertFalse(ColorPresets.isUntouched(changed))
     }
 
+    // Any colour can be changed over any preset, Material You's too: the
+    // look is then the user's own.
+    @Test
+    fun aColourPickedOverAnyPresetMakesItCustom() {
+        val red = ColorSpec(fixed = "#FF800000")
+        for (preset in ColorPreset.entries) {
+            val worn = LauncherPrefs().wearing(preset)
+            val config = worn.styles()
+            val bars = MaterialOverrides.editedGeneral(config, SurfaceGroup.BARS)
+            val picked = MaterialOverrides.withEditedGeneral(config, SurfaceGroup.BARS, bars.copy(surface = red))
+            assertNull(ColorPresets.of(picked), "$preset")
+            val drawn = MaterialSurfaces.drawn(picked, worn.copy(styleConfig = picked.encode()), night = false)
+            assertEquals(red, drawn.getValue(SurfaceId.SEARCH_BAR).surface, "$preset")
+        }
+    }
+
     @Test
     fun aPresetShowsOnSurfacesThatHadTheirOwnStyle() {
         val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"))

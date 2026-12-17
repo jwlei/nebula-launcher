@@ -103,7 +103,7 @@ object StylePickerSheet {
         // Nebula: the colours are the mode's the sheet is open in (ModeColors).
         val night = ThemedColors.isNight(context)
         val openedWhole = own?.let { it.opened ?: ownStart(context, prefs, config, surfaceId) }
-            ?: group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
+            ?: group?.let { MaterialOverrides.editedGeneral(config, it) } ?: MaterialOverrides.edited(config, surfaceId)
         var style = openedWhole.inMode(night)
         var slot = Slot.SURFACE
 
@@ -112,7 +112,8 @@ object StylePickerSheet {
         fun stored(into: StyleConfig): StyleConfig {
             val whole = openedWhole.editedIn(night, style)
             if (own != null) return MaterialOverrides.withEdited(into.withOwn(surfaceId, true), surfaceId, whole)
-            return group?.let { into.withGeneral(it, whole) } ?: MaterialOverrides.withEdited(into, surfaceId, whole)
+            return group?.let { MaterialOverrides.withEditedGeneral(into, it, whole) }
+                ?: MaterialOverrides.withEdited(into, surfaceId, whole)
         }
 
         // A general style keeps its opacity in the style, as most surfaces do.
@@ -448,7 +449,7 @@ object StylePickerSheet {
         }
         // Nebula: another surface's colours, opacity and blur on this one.
         val copyFrom = binding.colorPanel.findViewById<android.view.View>(R.id.colorCopyFrom)
-        val copies = StyleCopy.offeredFor(surfaceId) && !(group != null && config.material)
+        val copies = StyleCopy.offeredFor(surfaceId)
         copyFrom.visibility = if (copies) android.view.View.VISIBLE else android.view.View.GONE
         copyFrom.setOnClickListener {
             val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
@@ -485,15 +486,10 @@ object StylePickerSheet {
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
         if (glass) backdrop.blurShown = false
-        // Nebula: Material You has a kind's colours, the opacity and blur
-        // still its own to set; on one surface, a colour picked wins over it.
+        // Nebula: a colour picked wins over Material You, for a kind as for
+        // one surface (MaterialOverrides); Default goes back to it.
         if (config.material && StyleCopy.inPalette(surfaceId)) {
-            panel.colorsLocked = group != null
-            if (group != null) {
-                listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }
-            }
-            val note = if (group != null) R.string.material_sheet_note else R.string.material_sheet_pick
-            binding.styleGlassNote.setText(note)
+            binding.styleGlassNote.setText(R.string.material_sheet_pick)
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
         renderSlotButtons()

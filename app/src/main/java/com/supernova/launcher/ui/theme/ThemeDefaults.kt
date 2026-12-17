@@ -17,7 +17,8 @@ object ThemeDefaults {
         if (isThemed(id)) MaterialOverrides.worn(styles(config), id) else SurfaceStyle()
 
     // A kind's general style, blank for none.
-    fun general(config: StyleConfig, group: SurfaceGroup): SurfaceStyle = styles(config).generalFor(group)
+    fun general(config: StyleConfig, group: SurfaceGroup): SurfaceStyle =
+        MaterialOverrides.editedGeneral(styles(config), group)
 
     // In tenths of a dp; kept apart from the style for most (BackdropStrength).
     fun blur(config: StyleConfig, id: SurfaceId): Int =

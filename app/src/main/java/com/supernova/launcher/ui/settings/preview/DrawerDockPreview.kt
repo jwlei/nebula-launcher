@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
@@ -38,6 +39,10 @@ internal class DrawerDockPreview(
         if (dock.background) {
             val plain = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
             panel.background = blurred(plain)
+            SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
+        } else if (look.outline.widthDp > 0) {
+            // A border with no background, round a clear shape.
+            panel.background = SurfaceShapes.background(Color.TRANSPARENT, null, radius(dock))
             SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
         }
     }

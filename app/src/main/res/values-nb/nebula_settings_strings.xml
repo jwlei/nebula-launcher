@@ -37,9 +37,7 @@
     <string name="material_surfaces">Material You</string>
     <string name="material_colors_row">Farger fra fargepaletten, til du velger en her</string>
     <string name="material_colors_yours">Dine farger, over fargepaletten</string>
-    <string name="material_sheet_note">Fargepaletten bestemmer fargene; opasitet og uskarphet bestemmer du her. For å velge en farge til en av disse flatene, åpne siden dens og slå på Egen stil.</string>
     <string name="material_sheet_pick">En farge du velger her, brukes i stedet for fargepalettens. Standard går tilbake til den.</string>
-    <string name="material_sets_color">Fargepaletten bestemmer dette</string>
     <string name="settings_look">Utseende på Innstillinger</string>
     <string name="settings_own_colors">Bakgrunn, tekst og aksent</string>
     <string name="search_web_other">Nettsøk for andre søk</string>
@@ -194,6 +192,7 @@
     <string name="dock_bg_margin_side">Sidemarg for bakgrunnen</string>
     <string name="dock_bg_padding_top">Avstand øverst i bakgrunnen</string>
     <string name="dock_bg_padding_bottom">Avstand nederst i bakgrunnen</string>
+    <string name="surface_same_as">Samme som %1$s</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>
     <string name="style_copy">Kopier fra</string>
     <string name="style_copy_about">Tar med fargene, opasiteten og uskarpheten. Kantlinjen blir som den er.</string>

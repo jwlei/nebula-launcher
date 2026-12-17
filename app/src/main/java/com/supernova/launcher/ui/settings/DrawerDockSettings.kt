@@ -30,7 +30,7 @@ class DrawerDockSettings(
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
                 copy(perTab = it)
             }.waitsOn(R.string.drawer_dock_show, off),
-            SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK, actions.offerUndo),
+            SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK, actions),
             SettingItem.Header(R.string.group_appearance),
             SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK),
             toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) },
@@ -44,14 +44,14 @@ class DrawerDockSettings(
                     else context.getString(R.string.padding_dp_value, v)
                 },
                 preview = { prefs, v -> prefs.withDock { withCorner(v) } }
-            ).searchableBy(R.string.dock_corner_keywords).hiddenWhen(noBackground).nested(),
-            BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK)
-                .hiddenWhen(noBackground).nested(),
+            ).searchableBy(R.string.dock_corner_keywords).nested(),
+            // Its border shows with no background too, round the same shape.
+            BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK).nested(),
             BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
-                .ownOnly(SurfaceId.DRAWER_DOCK).hiddenWhen(noBackground).nested(),
+                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
             BorderSettings.sides(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
-                .ownOnly(SurfaceId.DRAWER_DOCK).hiddenWhen(noBackground).nested(),
-            BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, noBackground, borderColor)
+                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
+            BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, row = borderColor)
                 .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
             SettingItem.Header(R.string.group_layout),
             // Nebula (I1): its room, folded; the padding is the background's.

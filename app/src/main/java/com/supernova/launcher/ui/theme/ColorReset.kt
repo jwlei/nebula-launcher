@@ -85,6 +85,8 @@ fun StyleConfig.withoutColors(): StyleConfig {
         material = false,
         over = emptyMap(),
         folderIconOver = null,
+        generalOver = emptyMap(),
+        sameAs = emptyMap(),
         preset = null,
         baseColors = emptyMap()
     )

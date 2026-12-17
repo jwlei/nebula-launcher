@@ -53,6 +53,14 @@ private inline fun ownOr(
     own: (SurfaceId) -> ResolvedSurface
 ): ResolvedSurface = if (config.isOwn(id)) own(id) else followed
 
+// Nebula: a surface picked to be drawn as another (StyleConfig.sameAs)
+// takes that one's look whole, its defaults too: the drawer dock as the
+// home dock has the dock's colour and opacity, not the drawer's.
+private fun drawnAs(made: Map<SurfaceId, ResolvedSurface>, config: StyleConfig): Map<SurfaceId, ResolvedSurface> =
+    made.mapValues { (id, own) ->
+        generateSequence(config.shownAs(id)) { config.shownAs(it) }.lastOrNull()?.let(made::getValue) ?: own
+    }
+
 private fun drawerAlpha(styles: Map<SurfaceId, SurfaceStyle>, prefs: LauncherPrefs): Float =
     styles.getValue(SurfaceId.DRAWER).alpha ?: prefs.drawerBgOpacity
 
@@ -242,34 +250,33 @@ object Styles {
         val window = popup.takeIf { styles.getValue(SurfaceId.POPUP).surface != null }
         val settings = SettingsColors.scheme(context, prefs) { SettingsColors.themed(context, palette, config, window) }
 
-        val resolvedStyles = ResolvedStyles(
-            mapOf(
-                SurfaceId.DRAWER to drawer,
-                SurfaceId.INDEX to index,
-                // Nebula: a menu's plate, as Windows and menus are coloured.
-                SurfaceId.INDEX_TILE to plate(SurfaceId.INDEX_TILE, themeSurface, themeText, accent),
-                SurfaceId.LETTERS to plate(SurfaceId.LETTERS, themeSurface, themeText, accent),
-                SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
-                // As the dock, until a style says otherwise.
-                SurfaceId.LIST_PANEL to resolved(
-                    SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity, textFor = readable
-                ),
-                SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
-                SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
-                SurfaceId.DRAWER_DOCK to ownOr(config, SurfaceId.DRAWER_DOCK, drawer) {
-                    resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
-                },
-                SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
-                SurfaceId.POPUP to popup,
-                SurfaceId.CARDS to cards,
-                SurfaceId.SEARCH_BAR to resolved(
-                    SurfaceId.SEARCH_BAR, themeSurface, themeText, null
-                ),
-                // Nebula: the Settings colors' own page and text, worked out
-                // here so a context without their override agrees.
-                SurfaceId.SETTINGS to resolved(SurfaceId.SETTINGS, settings.page, settings.ink, null),
-                SurfaceId.HOME to resolved(SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null)
+        val made = mapOf(
+            SurfaceId.DRAWER to drawer,
+            SurfaceId.INDEX to index,
+            // Nebula: a menu's plate, as Windows and menus are coloured.
+            SurfaceId.INDEX_TILE to plate(SurfaceId.INDEX_TILE, themeSurface, themeText, accent),
+            SurfaceId.LETTERS to plate(SurfaceId.LETTERS, themeSurface, themeText, accent),
+            SurfaceId.LIST_APPS to plate(SurfaceId.LIST_APPS, themeSurface, themeText, accent),
+            // As the dock, until a style says otherwise.
+            SurfaceId.LIST_PANEL to resolved(
+                SurfaceId.LIST_PANEL, DOCK_BASE, onWallpaper, prefs.dockBgOpacity, textFor = readable
             ),
+            SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
+            SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
+            SurfaceId.DRAWER_DOCK to ownOr(config, SurfaceId.DRAWER_DOCK, drawer) {
+                resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
+            },
+            SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
+            SurfaceId.POPUP to popup,
+            SurfaceId.CARDS to cards,
+            SurfaceId.SEARCH_BAR to resolved(SurfaceId.SEARCH_BAR, themeSurface, themeText, null),
+            // Nebula: the Settings colors' own page and text, worked out
+            // here so a context without their override agrees.
+            SurfaceId.SETTINGS to resolved(SurfaceId.SETTINGS, settings.page, settings.ink, null),
+            SurfaceId.HOME to resolved(SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null)
+        )
+        val resolvedStyles = ResolvedStyles(
+            drawnAs(made, config),
             widget = MaterialSurfaces.widgetFor(config, palette, night),
             indexField = field(index),
             settings = settings

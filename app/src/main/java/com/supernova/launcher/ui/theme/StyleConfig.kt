@@ -121,6 +121,13 @@ data class StyleConfig(
     // (MaterialOverrides): a surface's, and a folder icon's ("#AARRGGBB").
     val over: Map<SurfaceId, SurfaceStyle> = emptyMap(),
     val folderIconOver: String? = null,
+    // Nebula: and a kind's, worn by each of its surfaces that has no style
+    // of its own: the search bars' together, one bar overriding them.
+    val generalOver: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
+    // Nebula: a surface picked to be drawn as another while it has no style
+    // of its own, in place of its kind's (the Own style row's Same as): the
+    // drawer dock as the home dock.
+    val sameAs: Map<SurfaceId, SurfaceId> = emptyMap(),
     // Nebula: room in and around surfaces, where a pref doesn't hold it
     // (SurfaceSpacing). Their shape, not their theme: set whichever style
     // colours them.
@@ -150,7 +157,7 @@ data class StyleConfig(
     // surface it follows' or its kind's general one. Null for one that
     // follows nothing.
     private fun followed(id: SurfaceId): SurfaceStyle? =
-        id.follows?.let(::effective) ?: SurfaceGroup.of(id)?.let(::generalFor)
+        source(id)?.let(::effective) ?: SurfaceGroup.of(id)?.let(::generalFor)
 
     // One that follows nothing (the home screen, Settings) is always its own.
     fun isOwn(id: SurfaceId): Boolean = followed(id) == null || (own?.contains(id) ?: (id in surfaces))
@@ -165,7 +172,7 @@ data class StyleConfig(
         val starts = on && (if (fresh) !isOwn(id) else id !in surfaces)
         val seeded = if (starts) with(id, startOf(id, before, styleFor(id).cornerRadii)) else this
         // With the colours the followed surface has over Material You too.
-        val tint = id.follows?.takeIf { starts && (fresh || id !in over) && isOwn(it) }?.let(over::get)
+        val tint = source(id)?.takeIf { starts && (fresh || id !in over) && isOwn(it) }?.let(over::get)
         val tints = when {
             tint != null -> over + (id to tint)
             starts && fresh -> over - id

@@ -48,7 +48,8 @@ internal object PlainLook {
         }
         return config.copy(
             surfaces = kept.toMap(), general = emptyMap(), own = null,
-            material = false, over = emptyMap(), folderIconOver = null, preset = null
+            material = false, over = emptyMap(), folderIconOver = null, generalOver = emptyMap(),
+            sameAs = emptyMap(), preset = null
         )
     }
 

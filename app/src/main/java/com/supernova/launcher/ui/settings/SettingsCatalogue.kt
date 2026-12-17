@@ -730,7 +730,7 @@ object SettingsCatalogue {
                         if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
                     }
                 ),
-                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions),
                 SettingItem.Header(R.string.group_appearance),
                 // Colors first: the background switch opens the block under it.
                 SurfaceRows.colors(context, actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
@@ -860,7 +860,7 @@ object SettingsCatalogue {
                 subPages.drawerDock(),
                 subPages.drawerGroups(),
                 hiddenApps.link(),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER, actions),
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
@@ -1359,7 +1359,7 @@ object SettingsCatalogue {
                 SearchRows.shown({ SearchBarPrefs.desktopBar(it).isShown }) { on ->
                     rows.editDesktopBar { it.withShown(on) }
                 },
-                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions),
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar(),
                 SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR),
                 SettingItem.Header(R.string.group_appearance),
@@ -1409,7 +1409,7 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions),
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
                 SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR),
                 SettingItem.Toggle(
@@ -1461,7 +1461,7 @@ object SettingsCatalogue {
                 SearchRows.index(viewModel),
                 // Nebula (H3): one placement, by the tab bar or the search bar.
                 IndexPlaceRow.row(context, viewModel, actions.pickChoice),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
                 BorderSettings.toggle(viewModel, SurfaceId.INDEX).ownOnly(SurfaceId.INDEX),
@@ -1480,7 +1480,7 @@ object SettingsCatalogue {
                 // The letters' buttons: coloured as Windows and menus until
                 // they have a style of their own.
                 SettingItem.Header(R.string.index_tiles),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
                     .waitsOn(R.string.index_tile_style) {
                         it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
@@ -1583,7 +1583,7 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedEnabled, it) }
                     )
                 )
-                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions.offerUndo))
+                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions))
                 add(
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
@@ -1698,7 +1698,7 @@ object SettingsCatalogue {
             R.string.settings_section_folders,
             listOf(
                 SettingItem.Preview(PreviewKind.FOLDER),
-                SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
                 SettingItem.Slider(
@@ -2198,7 +2198,7 @@ object SettingsCatalogue {
             R.string.group_popup,
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
-                SurfaceRows.own(context, viewModel, SurfaceId.POPUP, actions.offerUndo),
+                SurfaceRows.own(context, viewModel, SurfaceId.POPUP, actions),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),

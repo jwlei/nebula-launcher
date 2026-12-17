@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
@@ -13,12 +14,13 @@ import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.SurfaceShapes
+import com.supernova.launcher.ui.theme.shownAs
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
@@ -150,21 +152,25 @@ class DrawerDockRow(private val context: Context) {
         place(dock)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         textColor = resolved.text
-        view.background = if (dock.background) {
-            val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
-            SurfaceShapes.background(resolved.surface, null, radius, SurfaceId.DRAWER_DOCK)
-        } else {
-            null
+        val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
+        // With no background, a clear one of the same shape, for a border.
+        val outlined = resolved.outline.widthDp > 0
+        view.background = when {
+            dock.background -> SurfaceShapes.background(resolved.surface, null, radius, SurfaceId.DRAWER_DOCK)
+            outlined -> SurfaceShapes.background(Color.TRANSPARENT, null, radius)
+            else -> null
         }
-        val own = StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.DRAWER_DOCK)
-        if (dock.background) {
+        val config = StyleConfig.decode(prefs.styleConfig)
+        // Drawn as another surface, it draws that one's blur as its own.
+        val own = config.isOwn(SurfaceId.DRAWER_DOCK) || config.shownAs(SurfaceId.DRAWER_DOCK) != null
+        if (dock.background || outlined) {
             SurfaceBorder.apply(view, resolved.outline, context.resources.displayMetrics.density)
-            // Its own blur, the wallpaper's picture behind it; the drawer's
-            // shows through it until it has a style of its own.
-            if (own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         } else {
             view.foreground = null
         }
+        // Its own blur, the wallpaper's picture behind it; the drawer's
+        // shows through it until it has a style of its own.
+        if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
         if (fullKey == shownKey) {
             notifySpace()

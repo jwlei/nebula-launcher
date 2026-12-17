@@ -14,8 +14,9 @@ import com.supernova.launcher.ui.theme.StyleConfig
 // Nebula: the Theme page's Color palette, the one choice of what colours the
 // launcher: Default, Nebula's own colours (null), or the tones of the phone's palette
 // (System), the wallpaper's or a picked colour on every surface
-// (MaterialSurfaces). With Default, the palette stored last stays what
-// themed icons and the colour picker's tones are drawn from.
+// (MaterialSurfaces). Default is the same however it is reached: the
+// palette goes back to a fresh install's too, which themed icons and the
+// colour picker's tones are drawn from, rather than the one picked last.
 object PaletteRow {
 
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
@@ -43,9 +44,9 @@ object PaletteRow {
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
-        return listOfNotNull(
+        return listOf(
             PrefWrite(Pref.styleConfig, styles.encode()),
-            choice?.let { PrefWrite(Pref.paletteSource, it) }
+            PrefWrite(Pref.paletteSource, choice ?: LauncherPrefs().paletteSource)
         )
     }
 }
