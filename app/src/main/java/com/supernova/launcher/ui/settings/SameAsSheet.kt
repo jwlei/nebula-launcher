@@ -8,6 +8,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSamplePlace
 import com.supernova.launcher.ui.theme.SurfaceSampleView
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.leadsTo
@@ -38,7 +39,7 @@ class SameAsSheet(private val context: Context, private val prefs: LauncherPrefs
                     chosen = picked == other
                 ) { onPick(other) }
             }
-        SampleSheet(PickerLook.of(context, prefs), COLUMNS, SAMPLE_HEIGHT_DP).show(
+        SampleSheet(PickerLook.of(context, prefs), COLUMNS, SurfaceSamplePlace.HEIGHT_DP).show(
             context.getString(R.string.surface_same_as_row),
             context.getString(R.string.surface_same_as_about),
             listOf(own) + others,
@@ -48,6 +49,5 @@ class SameAsSheet(private val context: Context, private val prefs: LauncherPrefs
 
     private companion object {
         const val COLUMNS = 2
-        const val SAMPLE_HEIGHT_DP = 96
     }
 }

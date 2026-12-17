@@ -598,6 +598,18 @@
     <string name="themes_about">Tap a theme, then Set theme to wear it. Hold it for more. Only colors and glass change: your layout and apps stay.</string>
     <string name="sample_in_use">In use</string>
     <string name="sample_in_use_named">%1$s, in use</string>
+    <!-- Words on the small pictures of one part of the launcher (Same look as, Copy from): app names, and the drawer's tabs. Keep each to one short word. -->
+    <string-array name="sample_apps">
+        <item>Mail</item>
+        <item>Maps</item>
+        <item>Music</item>
+        <item>Photos</item>
+    </string-array>
+    <string-array name="sample_tabs">
+        <item>Main</item>
+        <item>Work</item>
+        <item>Games</item>
+    </string-array>
     <string name="theme_save_tile">Save this look</string>
     <string name="theme_set">Set theme</string>
     <string name="theme_set_q">Set %1$s?</string>

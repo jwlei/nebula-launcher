@@ -482,6 +482,17 @@
     <string name="themes_about">Trykk på et tema, så Bruk tema for å ta det i bruk. Hold på det for mer. Bare farger og glass endres: oppsettet og appene dine blir som de er.</string>
     <string name="sample_in_use">I bruk</string>
     <string name="sample_in_use_named">%1$s, i bruk</string>
+    <string-array name="sample_apps">
+        <item>E-post</item>
+        <item>Kart</item>
+        <item>Musikk</item>
+        <item>Bilder</item>
+    </string-array>
+    <string-array name="sample_tabs">
+        <item>Hoved</item>
+        <item>Jobb</item>
+        <item>Spill</item>
+    </string-array>
     <string name="theme_save_tile">Lagre dette utseendet</string>
     <string name="theme_set">Bruk tema</string>
     <string name="theme_set_q">Bruke %1$s?</string>
