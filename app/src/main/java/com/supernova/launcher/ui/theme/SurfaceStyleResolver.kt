@@ -30,7 +30,10 @@ class ResolvedStyles(
     private val surfaces: Map<SurfaceId, ResolvedSurface>,
     // Nebula: the widgets' colours while Material You is on, else null.
     val widget: MaterialSurfaces.WidgetColors? = null,
-    private val indexField: ResolvedSurface = surfaces.getValue(SurfaceId.DRAWER_SEARCH_BAR)
+    private val indexField: ResolvedSurface = surfaces.getValue(SurfaceId.DRAWER_SEARCH_BAR),
+    // Nebula: the settings pages' colours (SettingsColors.scheme), Theme's
+    // worked out from these styles.
+    val settings: SettingsColors.Scheme? = null
 ) {
     fun of(id: SurfaceId): ResolvedSurface = surfaces.getValue(id)
 
@@ -234,6 +237,10 @@ object Styles {
         fun plate(id: SurfaceId, surface: Int, text: Int, tint: Int) =
             resolved(id, surface, text, null, tint, plateText(styles.getValue(id), onWallpaper))
         val cards = plate(SurfaceId.CARDS, popup.surface, popup.text, popup.accent)
+        // Nebula: Settings' colours; Theme's are Material's tones while those
+        // are on, else Windows and menus once a style colours them.
+        val window = popup.takeIf { styles.getValue(SurfaceId.POPUP).surface != null }
+        val settings = SettingsColors.scheme(context, prefs) { SettingsColors.themed(context, palette, config, window) }
 
         val resolvedStyles = ResolvedStyles(
             mapOf(
@@ -260,13 +267,12 @@ object Styles {
                 ),
                 // Nebula: the Settings colors' own page and text, worked out
                 // here so a context without their override agrees.
-                SurfaceId.SETTINGS to SettingsColors.scheme(context, prefs).let { own ->
-                    resolved(SurfaceId.SETTINGS, own.page, own.ink, null)
-                },
+                SurfaceId.SETTINGS to resolved(SurfaceId.SETTINGS, settings.page, settings.ink, null),
                 SurfaceId.HOME to resolved(SurfaceId.HOME, android.graphics.Color.TRANSPARENT, onWallpaper, null)
             ),
             widget = MaterialSurfaces.widgetFor(config, palette, night),
-            indexField = field(index)
+            indexField = field(index),
+            settings = settings
         )
         cachedKey = key
         cachedStyles = resolvedStyles

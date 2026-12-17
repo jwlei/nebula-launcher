@@ -528,6 +528,8 @@
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
     <string name="settings_palette">Settings palette</string>
+    <string name="settings_colors_theme">Follow the theme</string>
+    <string name="settings_colors_black">Black in dark mode</string>
     <string name="was_old_style_icons" translatable="false">Reshape legacy icons</string>
     <string name="was_fit_large_icons" translatable="false">Normalize icon size</string>
     <string name="was_drawer_swipe_vibrate" translatable="false">Haptic feedback</string>

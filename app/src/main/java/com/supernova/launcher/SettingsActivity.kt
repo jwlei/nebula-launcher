@@ -955,10 +955,12 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // Nebula: the Settings colors the page was made with (SettingsColors);
-    // they are laid on in onCreate, so a change recreates it.
+    // they are laid on in onCreate, so a change recreates it. The colours
+    // themselves, as Theme's change with the launcher's look.
     private var appliedColors = ""
 
-    private fun colorsKey(prefs: LauncherPrefs) = prefs.settingsColors.name
+    private fun colorsKey(prefs: LauncherPrefs) =
+        com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs).toString()
 
     // The SETTINGS surface falls back to the settings page colour when
     // unstyled. The pages' cards stand out from it (SettingsColors.cardOn).

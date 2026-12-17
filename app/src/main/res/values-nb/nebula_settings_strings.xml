@@ -436,6 +436,8 @@
     <string name="old_style_as_is">Som de er</string>
     <string name="index_button_shadow">Knappeskygge</string>
     <string name="settings_palette">Palett for Innstillinger</string>
+    <string name="settings_colors_theme">Følg temaet</string>
+    <string name="settings_colors_black">Svart i mørk modus</string>
     <string name="old_style_icons_all_themed">Brukes ikke mens alle ikoner er temaikoner</string>
     <string name="lock_home_layout">Lås oppsettet på startskjermen</string>
     <string name="lock_home_layout_summary">Ikoner og moduler blir der de er; trykk lenge på hengelåsen for å låse opp</string>

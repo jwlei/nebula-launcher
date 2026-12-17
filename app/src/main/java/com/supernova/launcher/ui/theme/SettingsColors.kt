@@ -5,18 +5,25 @@ import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
+import kotlin.math.roundToInt
 
-// Nebula: the settings pages' colours: Nebula's own (DEFAULT), or the phone's
-// Material You tones (SYSTEM). A page colour picked when there was one
-// (CUSTOM) reads as Nebula's own: the Settings style's background is for that.
-// AccentTheme lays them over the settings colour resources when Settings
-// opens, so the page, cards, tab bar, sheets and text all take them.
+// Nebula: the settings pages' colours: the launcher's own look (THEME), Nebula's
+// fixed colours (NEBULA, offered as Default), those on black in dark mode
+// (BLACK), or the phone's Material You tones (SYSTEM). AccentTheme lays them
+// over the settings colour resources when Settings opens, so the page, cards,
+// tab bar, sheets and text all take them.
 @kotlinx.serialization.Serializable(with = SettingsColors.Names::class)
 enum class SettingsColors {
-    DEFAULT,
+    THEME,
+    NEBULA,
+    BLACK,
     SYSTEM;
 
-    object Names : SettingEnumSerializer<SettingsColors>("SettingsColors", entries, DEFAULT)
+    // "DEFAULT" was Nebula's own before Theme came: those move to Theme once,
+    // as a page colour from before (CUSTOM) does. Nebula's own is NEBULA now.
+    object Names : SettingEnumSerializer<SettingsColors>(
+        "SettingsColors", entries, THEME, aliases = mapOf("DEFAULT" to THEME)
+    )
 
     // What the settings pages are drawn with, in the mode they are in.
     data class Scheme(val page: Int, val card: Int, val ink: Int, val inkSecondary: Int, val divider: Int)
@@ -33,7 +40,7 @@ enum class SettingsColors {
         private const val DARK_INK = 90
         private const val DARK_MUTED = 80
         private const val DARK_LINE = 30
-        private const val BLACK = 0
+        private const val BLACK_TONE = 0
         private const val DARK_BASE = 10
         private const val DARK_RAISED = 20
         private const val DARK_PAGE = 0.6f
@@ -42,13 +49,72 @@ enum class SettingsColors {
         private const val HALF = 0.5
         private const val CARD_LIFT_LIGHT = 0.7f
         private const val CARD_LIFT_DARK = 0.06f
+        // Contrast.tone's middle (0 black to 100 white).
+        private const val MID_TONE = 50.0
+        private const val LIGHT_PAGE_STEP = 0.04f
+        private const val MUTED_STEP = 0.35f
+        private const val LINE_STEP = 0.85f
+        private const val WHITE = -1
+        private const val BLACK_PAGE = 0xFF000000.toInt()
+        private const val BLACK_CARD = 0xFF141414.toInt()
+        private const val BLACK_LINE = 0xFF2A2A2A.toInt()
+        private const val CHANNEL = 0xFF
+        private const val RED = 16
+        private const val GREEN = 8
 
-        fun scheme(context: Context, prefs: LauncherPrefs): Scheme {
-            if (prefs.settingsColors == DEFAULT) return base(context)
-            val palette = PaletteFactory.resolve(
-                context, PaletteSourceMode.SYSTEM, "", AccentTheme.color(context, prefs)
+        // Theme's comes from the launcher's resolved styles (Styles works it
+        // out with them, through `themed`, so it never asks itself).
+        fun scheme(
+            context: Context,
+            prefs: LauncherPrefs,
+            themed: () -> Scheme = { Styles.resolve(context, prefs).settings ?: base(context) }
+        ): Scheme = when (prefs.settingsColors) {
+            THEME -> themed()
+            NEBULA -> base(context)
+            BLACK -> if (ThemedColors.isNight(context)) onBlack(base(context)) else base(context)
+            SYSTEM -> fromPalette(
+                PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, "", AccentTheme.color(context, prefs)),
+                ThemedColors.isNight(context)
             )
-            return fromPalette(palette, ThemedColors.isNight(context))
+        }
+
+        // Theme: the launcher's Material tones while those are on, else its
+        // Windows and menus colour as drawn, else (nothing styles those)
+        // Nebula's own.
+        fun themed(context: Context, palette: TonalPalette, config: StyleConfig, window: ResolvedSurface?): Scheme =
+            when {
+                config.material -> fromPalette(palette, ThemedColors.isNight(context))
+                window != null -> fromWindow(window.surface, window.text)
+                else -> base(context)
+            }
+
+        // A page in the window's colour, made solid (Settings can't be see-
+        // through), with cards lifted from it and its text in two strengths.
+        // A light page steps a touch toward the text, so white cards show.
+        fun fromWindow(window: Int, text: Int): Scheme {
+            val surface = window or OPAQUE
+            val ink = text or OPAQUE
+            val light = Contrast.tone(surface) > MID_TONE
+            return Scheme(
+                page = if (light) mix(surface, ink, LIGHT_PAGE_STEP) else surface,
+                card = mix(surface, WHITE, if (light) CARD_LIFT_LIGHT else CARD_LIFT_DARK),
+                ink = ink,
+                inkSecondary = mix(ink, surface, MUTED_STEP),
+                divider = mix(ink, surface, LINE_STEP)
+            )
+        }
+
+        // Nebula's own on a black page, its cards a near-black step up.
+        fun onBlack(own: Scheme): Scheme = own.copy(page = BLACK_PAGE, card = BLACK_CARD, divider = BLACK_LINE)
+
+        // a toward b by t, channel by channel, opaque.
+        private fun mix(a: Int, b: Int, t: Float): Int {
+            fun channel(shift: Int): Int {
+                val from = a shr shift and CHANNEL
+                val to = b shr shift and CHANNEL
+                return (from + (to - from) * t).roundToInt() shl shift
+            }
+            return OPAQUE or channel(RED) or channel(GREEN) or channel(0)
         }
 
         // Nebula's own, from the base colours, which nothing overrides.
@@ -68,7 +134,7 @@ enum class SettingsColors {
             fun variant(tone: Int) = palette.tone(PaletteRole.NEUTRAL_VARIANT, tone)
             return if (night) {
                 Scheme(
-                    page = ColorUtils.blendARGB(neutral(BLACK), neutral(DARK_BASE), DARK_PAGE),
+                    page = ColorUtils.blendARGB(neutral(BLACK_TONE), neutral(DARK_BASE), DARK_PAGE),
                     card = ColorUtils.blendARGB(neutral(DARK_BASE), neutral(DARK_RAISED), DARK_CARD),
                     ink = neutral(DARK_INK),
                     inkSecondary = variant(DARK_MUTED),
