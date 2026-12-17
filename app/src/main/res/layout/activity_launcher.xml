@@ -628,6 +628,23 @@
             android:inputType="text"
             android:saveEnabled="false" />
 
+        <!-- Nebula: Widgets / Shortcuts; shown when both have anything. -->
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/editWidgetTabs"
+            style="@style/SheetTabs"
+            android:visibility="gone">
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/edit_widgets_title" />
+
+            <com.google.android.material.tabs.TabItem
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/picker_tab_shortcuts" />
+        </com.google.android.material.tabs.TabLayout>
+
         <!-- A search that found nothing says so. -->
         <TextView
             android:id="@+id/editWidgetNoMatches"

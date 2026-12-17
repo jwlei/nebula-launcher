@@ -49,7 +49,17 @@ internal object SettingsFold {
             look = SettingItem.RowLook(end = 0, role = SettingItem.RowRole.FOLD)
         )
 
-    // The summary's values, in dp, joined as "8 · 4 · 4 dp".
+    // The summary's values, each under its name: "Side 8 · Top 4 · Bottom 4".
+    fun named(context: Context, vararg values: Pair<Int, Int>): String =
+        values.joinToString(" · ") { (name, value) ->
+            context.getString(com.supernova.launcher.R.string.fold_named_value, context.getString(name), value)
+        }
+
+    // Two of them across and down under one name: "Padding 8 × 4".
+    fun pair(context: Context, @StringRes name: Int, across: Int, down: Int): String =
+        context.getString(com.supernova.launcher.R.string.fold_pair_value, context.getString(name), across, down)
+
+    // One value alone, which its row names.
     fun dp(context: android.content.Context, vararg values: Int): String =
         context.getString(com.supernova.launcher.R.string.padding_dp_value, values.last()).let { last ->
             (values.dropLast(1).map(Int::toString) + last).joinToString(" · ")

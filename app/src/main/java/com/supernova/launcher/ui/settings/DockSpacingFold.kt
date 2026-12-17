@@ -20,7 +20,6 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 internal object DockSpacingFold {
 
     private const val PADDING_H_MAX = 48
-    private const val PADDING_H_STEP = 2
 
     fun rows(
         context: Context,
@@ -52,17 +51,16 @@ internal object DockSpacingFold {
     private fun paddingH(context: Context, viewModel: LauncherViewModel): SettingItem = SettingItem.Slider(
         R.string.dock_padding_h,
         min = 0, max = PADDING_H_MAX,
-        step = PADDING_H_STEP,
         get = { it.dockPaddingH },
         set = { viewModel.set(Pref.dockPaddingH, it) },
         display = { context.getString(R.string.padding_dp_value, it) }
     )
 
     // The icons' side, top and bottom, as the fold's closed value.
-    private fun summary(context: Context, prefs: LauncherPrefs): String = SettingsFold.dp(
+    private fun summary(context: Context, prefs: LauncherPrefs): String = SettingsFold.named(
         context,
-        prefs.dockPaddingH + DockFrame.iconSide(prefs),
-        prefs.dockPaddingV,
-        SurfaceSpacing.dockBottomPadding(prefs)
+        R.string.spacing_side to prefs.dockPaddingH + DockFrame.iconSide(prefs),
+        R.string.tab_bar_top to prefs.dockPaddingV,
+        R.string.tab_bar_bottom to SurfaceSpacing.dockBottomPadding(prefs)
     )
 }

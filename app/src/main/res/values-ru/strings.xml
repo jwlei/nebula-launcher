@@ -1080,6 +1080,7 @@
     </plurals>
     <string name="edit_widgets_title">Виджеты</string>
     <string name="search_widgets_hint">Поиск виджетов</string>
+    <string name="search_shortcuts_hint">Поиск ярлыков</string>
     <string name="edit_home_page">Главная страница</string>
     <string name="edit_make_home_page">Сделать главной страницей</string>
     <string name="edit_home_page_set">Назначена главной страницей</string>

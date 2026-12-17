@@ -9,6 +9,7 @@
     android:minResizeWidth="110dp"
     android:minResizeHeight="40dp"
     android:previewImage="@drawable/preview_widget_screen_time"
+    android:previewLayout="@layout/widget_screen_time_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="3"
     android:targetCellHeight="2"

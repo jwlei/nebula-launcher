@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_preview_battery_level">76 %</string>
+    <string name="widget_preview_screen_total">2 t 14 min</string>
+    <string name="widget_preview_screen_app1">Nettleser</string>
+    <string name="widget_preview_screen_app2">Meldinger</string>
+    <string name="widget_preview_screen_app3">Musikk</string>
+    <string name="widget_preview_event1">Lunsj med Sam</string>
+    <string name="widget_preview_event2">Løpeklubb</string>
+    <string name="widget_preview_event2_when">I morgen, 18:00</string>
+</resources>

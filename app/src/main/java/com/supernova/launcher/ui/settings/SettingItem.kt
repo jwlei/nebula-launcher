@@ -165,7 +165,6 @@ sealed class SettingItem {
         @StringRes override val title: Int,
         val min: Int,
         val max: Int,
-        val step: Int = 1,
         val get: (LauncherPrefs) -> Int,
         val set: (Int) -> Unit,
         val display: (Int) -> String,

@@ -1060,6 +1060,7 @@
     </plurals>
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Buscar widgets</string>
+    <string name="search_shortcuts_hint">Buscar accesos directos</string>
     <string name="edit_home_page">Página principal</string>
     <string name="edit_make_home_page">Usar como página principal</string>
     <string name="edit_home_page_set">Establecida como página principal</string>

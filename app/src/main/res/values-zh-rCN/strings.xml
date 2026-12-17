@@ -1020,6 +1020,7 @@
     </plurals>
     <string name="edit_widgets_title">微件</string>
     <string name="search_widgets_hint">搜索微件</string>
+    <string name="search_shortcuts_hint">搜索快捷方式</string>
     <string name="edit_home_page">主页</string>
     <string name="edit_make_home_page">设为主页</string>
     <string name="edit_home_page_set">已设为主页</string>

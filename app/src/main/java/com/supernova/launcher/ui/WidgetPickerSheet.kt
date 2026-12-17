@@ -74,6 +74,7 @@ object WidgetPickerSheet {
             }
         )
         dress(binding, look, adapter)
+        WidgetPickerTabs(binding.widgetPickerTabs, binding.widgetSearch, adapter).paint(look)
         binding.widgetPickerRecycler.layoutManager = LinearLayoutManager(activity)
         binding.widgetPickerRecycler.adapter = adapter
         binding.widgetPickerRecycler.itemAnimator = null

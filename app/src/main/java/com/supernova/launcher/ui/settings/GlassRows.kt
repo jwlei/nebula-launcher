@@ -38,7 +38,6 @@ internal class GlassRows(private val context: Context, private val actions: Sett
         val frost = SettingItem.Slider(
             R.string.glass_frost,
             min = 0, max = PaneGlass.FROST_MAX,
-            step = PaneGlass.FROST_STEP,
             get = { PaneGlass.of(pane.stored(it))?.frost ?: pane.stored(it).frost },
             set = { edit(frost = it) },
             display = { frostLabel(it) },

@@ -85,6 +85,11 @@ class FolderPopup(private val context: Context) {
         // The glass's Background blur in percent (GlassPrefs.folderBlur): what
         // lies behind the card, blurred, where the phone blurs. 0 = none.
         blurPercent: Int = 0,
+        // Nebula: what lies behind the folder (FolderBehind): its shade in
+        // percent as stored (folderDim), and its blur in percent
+        // (folderBehindBlur). The defaults leave both as they always were.
+        behindDim: Int = FolderBehind.DIM_AUTO,
+        behindBlur: Int = 0,
         // Animations.enabled: false skips the open/close transition.
         animate: Boolean = true,
         // Duration multiplier from the animation-speed pref.
@@ -314,7 +319,12 @@ class FolderPopup(private val context: Context) {
         }
         // The root always fills the window so the card can expand from the
         // icon underneath it; WINDOW mode just keeps the scrim transparent.
-        if (immersive) binding.folderScrim.setBackgroundColor(IMMERSIVE_SCRIM)
+        // Nebula: a full-screen card's shade is the scrim's, which runs under
+        // the bars already; a window card's is a window under it, with the
+        // blur for either (FolderBehind).
+        val dim = FolderBehind.dimFor(behindDim, immersive)
+        binding.folderScrim.setBackgroundColor(FolderBehind.shade(if (immersive) dim else 0))
+        val behind = FolderBehind.of(context, if (immersive) 0 else dim, behindBlur)
         binding.folderCard.layoutParams = FrameLayout.LayoutParams(
             if (immersive) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -415,6 +425,7 @@ class FolderPopup(private val context: Context) {
             closing = true
             // Gone before the card is far from where it opened.
             blur?.fadeOut(if (animate) (FolderReveal.CLOSE_MS * speed * BLUR_OUT).toLong() else 0L)
+            behind?.fadeOut(if (animate) (FolderReveal.CLOSE_MS * speed).toLong() else 0L)
             // Touches elsewhere still reach the window while it collapses,
             // as outside ones; they are no business of a closed card's.
             popup.setTouchInterceptor(null)
@@ -435,6 +446,7 @@ class FolderPopup(private val context: Context) {
                 binding.root.alpha = 1f
                 coverBlur()
                 blur?.fadeIn(0L, 0L)
+                behind?.fadeIn(0L)
                 return
             }
             val opening = FolderReveal(binding.folderCard, anchor, cornerPx)
@@ -448,6 +460,7 @@ class FolderPopup(private val context: Context) {
                 binding.root.animate().alpha(1f).setInterpolator(Motion.OUT)
                     .setDuration((SCRIM_MS * speed).toLong()).start()
                 val openMs = (FolderReveal.OPEN_MS * speed).toLong()
+                behind?.fadeIn(openMs)
                 opening.open(openMs) {
                     coverBlur()
                     clearKeyboard()
@@ -494,14 +507,15 @@ class FolderPopup(private val context: Context) {
         // It follows the card when the card resizes (apps taken out) or the
         // window moves (a full-screen card going under the bars).
         binding.folderCard.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> coverBlur() }
-        if (blur != null) {
+        if (blur != null || behind != null) {
             binding.root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = Unit
 
-                // However the card's window goes, the blur's goes with it.
+                // However the card's window goes, the windows under it go too.
                 override fun onViewDetachedFromWindow(v: View) {
                     v.removeOnAttachStateChangeListener(this)
-                    blur.dismiss()
+                    blur?.dismiss()
+                    behind?.dismiss()
                 }
             })
         }
@@ -514,11 +528,14 @@ class FolderPopup(private val context: Context) {
                 listOf(it), anchor, context as? android.app.Activity
             )
         }
-        // The blur's window first, so the card's lies over it.
-        blur?.show()
+        // What lies behind first, then the glass's blur, so the card's
+        // window lies over both.
         try {
+            behind?.show()
+            blur?.show()
             popup.showAtLocation(anchor, Gravity.CENTER, 0, 0)
         } catch (e: WindowManager.BadTokenException) {
+            behind?.dismiss()
             blur?.dismiss()
             throw e
         }
@@ -677,9 +694,6 @@ class FolderPopup(private val context: Context) {
         // 4x3, 25 apps 5x5. Past what the screen fits, as many as fit.
         fun autoColumns(count: Int, fits: Int): Int =
             ceil(sqrt(count.toDouble())).toInt().coerceAtLeast(2).coerceAtMost(fits.coerceAtLeast(MIN_AUTO_COLUMNS))
-
-        // 70%-black dim behind the immersive card (#B3000000).
-        private const val IMMERSIVE_SCRIM = -0x4D000000
 
         // Member tile width at the base icon size: the 48dp icon plus room
         // for a one-line 12sp label.

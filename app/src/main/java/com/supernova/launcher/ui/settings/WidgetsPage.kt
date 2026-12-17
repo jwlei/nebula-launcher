@@ -39,7 +39,6 @@ internal class WidgetsPage(
             SettingItem.Slider(
                 R.string.widget_corner_radius,
                 min = 0, max = 32,
-                step = 2,
                 get = { it.widgetCornerRadius },
                 set = { viewModel.set(Pref.widgetCornerRadius, it) },
                 display = { context.getString(R.string.padding_dp_value, it) }

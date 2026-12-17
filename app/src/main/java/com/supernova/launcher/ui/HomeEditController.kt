@@ -78,7 +78,9 @@ class HomeEditController(
     // lock changes with edit mode open (the padlock, or Unlock on the
     // "locked" message) the sheet turns at its peek, as if it had been
     // that way when edit mode opened.
-    val lockedPanel = EditLockedPanel(binding, viewModel, isOpen = { isOpen }) {
+    val lockedPanel = EditLockedPanel(
+        binding, viewModel, isOpen = { isOpen }, tabsWanted = { widgetTabs.wanted }
+    ) {
         overlay?.let { EditLockChip.show(it.editChipLock, viewModel.state.value.prefs.desktopLocked) }
         fitSheetHeight()
         val instant = !Animations.enabled(viewModel.state.value.prefs)
@@ -93,6 +95,9 @@ class HomeEditController(
         onDragWidget = { info, preview -> host.dragWidget(info, preview) },
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
+
+    private val widgetTabs: WidgetPickerTabs =
+        WidgetPickerTabs(binding.editWidgetTabs, binding.editWidgetSearch, adapter) { !lockedPanel.isShown }
 
     // Edge-to-edge: the widget sheet runs under the navigation bar (enter()
     // paints the bar with the sheet's own surface), so only its list pads out.
@@ -303,6 +308,7 @@ class HomeEditController(
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
         val ink = WidgetPickerSheet.readableContext(activity, surface)
         paintWidgetSheetInk(binding, adapter, ink, look)
+        widgetTabs.paint(look)
         lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
