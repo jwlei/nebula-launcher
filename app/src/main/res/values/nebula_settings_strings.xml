@@ -596,6 +596,8 @@
     <string name="themes">My themes</string>
     <string name="themes_summary">Save your look, switch between looks, share one as a file</string>
     <string name="themes_about">Tap a theme, then Set theme to wear it. Hold it for more. Only colors and glass change: your layout and apps stay.</string>
+    <string name="sample_in_use">In use</string>
+    <string name="sample_in_use_named">%1$s, in use</string>
     <string name="theme_save_tile">Save this look</string>
     <string name="theme_set">Set theme</string>
     <string name="theme_set_q">Set %1$s?</string>

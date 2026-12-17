@@ -101,7 +101,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         tiles = samples.mapIndexed { index, sample ->
             // The preview takes what the label leaves of the page's height.
             val preview = LinearLayout.LayoutParams(MATCH, 0, 1f)
-            tile(sample, preview, onHeld = sheet::dismiss, labelSp = CAROUSEL_NAME_SP) {
+            tile(sample, preview, onHeld = sheet::dismiss, inUse = sample.chosen) {
                 if (apply != null && !sample.direct) {
                     pick.tap(index)
                     SampleCarousel.centre(list, index)
@@ -135,34 +135,41 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
     private fun showPick(button: View, tiles: List<Pair<Sample, View>>, pick: SamplePick) {
         button.isEnabled = pick.made
         button.alpha = if (pick.made) 1f else APPLY_WAITING_ALPHA
-        tiles.forEachIndexed { index, (sample, tile) -> tile.background = plate(sample, picked = index == pick.index) }
+        tiles.forEachIndexed { index, (sample, tile) -> tile.background = plate(sample, ring = index == pick.index) }
     }
 
-    // A tile's plate: tinted for the look worn now, ringed for that one and
-    // for the one picked.
-    private fun plate(sample: Sample, picked: Boolean = false) =
+    // A tile's plate: tinted for the look in use, ringed for the one a tap
+    // takes. In the grid those are one, a tap there picking and closing; in
+    // the carousel the ring is the pick's alone, and the look in use says so
+    // under its name (tile's inUse), so the two are told apart.
+    private fun plate(sample: Sample, ring: Boolean) =
         look.plate(if (sample.chosen) look.tinted else Color.TRANSPARENT, RADIUS_DP).also { plate ->
-            if (sample.chosen || picked) plate.setStroke(context.dp(RING_DP), look.accent)
+            if (ring) plate.setStroke(context.dp(RING_DP), look.accent)
         }
 
     private fun sampleHeight() = LinearLayout.LayoutParams(MATCH, context.dp(sampleHeightDp))
 
+    // inUse: a carousel's tile, and whether its look is the one in use;
+    // null in the grid.
     private fun tile(
         sample: Sample,
         preview: LinearLayout.LayoutParams,
         onHeld: () -> Unit,
-        labelSp: Float = NAME_SP,
+        inUse: Boolean? = null,
         onClick: () -> Unit
     ): View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         val pad = context.dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
-        background = plate(sample)
+        background = plate(sample, ring = inUse == null && sample.chosen)
         addView(sample.view, preview)
+        val labelSp = if (inUse == null) NAME_SP else CAROUSEL_NAME_SP
         addView(label(sample.name, labelSp), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = pad })
+        // On every tile, shown or not, so the samples stay one size.
+        inUse?.let { addView(inUseNote(shown = it), LinearLayout.LayoutParams(MATCH, WRAP)) }
         isSelected = sample.chosen
-        contentDescription =
-            if (sample.chosen) context.getString(R.string.onboarding_selected, sample.name) else sample.name
+        val state = if (inUse == null) R.string.onboarding_selected else R.string.sample_in_use_named
+        contentDescription = if (sample.chosen) context.getString(state, sample.name) else sample.name
         setOnClickListener { onClick() }
     }.also { tile ->
         sample.onHold?.let { hold ->
@@ -177,6 +184,15 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
                 true
             }
         }
+    }
+
+    private fun inUseNote(shown: Boolean) = TextView(context).apply {
+        setText(R.string.sample_in_use)
+        textSize = IN_USE_SP
+        gravity = Gravity.CENTER_HORIZONTAL
+        setTextColor(look.accent)
+        visibility = if (shown) View.VISIBLE else View.INVISIBLE
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
     private fun label(name: String, sp: Float) = TextView(context).apply {
@@ -200,5 +216,6 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         const val CAROUSEL_NAME_SP = 16f
         const val APPLY_RADIUS_DP = 26
         const val APPLY_WAITING_ALPHA = 0.38f
+        const val IN_USE_SP = 13f
     }
 }
