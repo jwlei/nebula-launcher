@@ -181,6 +181,17 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         }
     }
 
+    // Nebula: auto-turn takes up again when a gesture ends, however it ends:
+    // a tap the widget under the finger kept, or a swipe the drawer or the
+    // pager took away, never reaches onTouchEvent's lift.
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        val handled = super.dispatchTouchEvent(ev)
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+            scheduleAutoTurn()
+        }
+        return handled
+    }
+
     @SuppressLint("ClickableViewAccessibility")
     override fun onTouchEvent(ev: MotionEvent): Boolean {
         track(ev)
