@@ -963,8 +963,6 @@
     <string name="onboarding_privacy_link"><u>Datenschutzerklärung</u></string>
     <string name="onboarding_previous">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_look_title">Womit möchtest du anfangen?</string>
-    <string name="onboarding_look_summary">Einmal tippen, und der ganze Bildschirm sieht anders aus. Den Feinschliff machst du in den nächsten Schritten.</string>
     <string name="onboarding_look_classic">Klassisch</string>
     <string name="onboarding_look_glass">Glas</string>
     <string name="onboarding_look_quiet">Dezent</string>

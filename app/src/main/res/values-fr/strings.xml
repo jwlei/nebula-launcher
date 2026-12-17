@@ -982,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Politique de confidentialité</u></string>
     <string name="onboarding_previous">Précédent</string>
     <string name="onboarding_skip">Ignorer</string>
-    <string name="onboarding_look_title">Choisissez un point de départ</string>
-    <string name="onboarding_look_summary">Un appui suffit à restyler tout l’écran. Affinez-le aux étapes suivantes.</string>
     <string name="onboarding_look_classic">Classique</string>
     <string name="onboarding_look_glass">Verre</string>
     <string name="onboarding_look_quiet">Sobre</string>

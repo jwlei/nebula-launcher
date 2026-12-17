@@ -982,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Política de privacidade</u></string>
     <string name="onboarding_previous">Voltar</string>
     <string name="onboarding_skip">Pular</string>
-    <string name="onboarding_look_title">Escolha um ponto de partida</string>
-    <string name="onboarding_look_summary">Um toque muda o visual da tela inteira. Ajuste os detalhes nas próximas etapas.</string>
     <string name="onboarding_look_classic">Clássico</string>
     <string name="onboarding_look_glass">Vidro</string>
     <string name="onboarding_look_quiet">Discreto</string>

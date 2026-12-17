@@ -10,8 +10,10 @@ import com.supernova.launcher.onboarding.OnboardingChoices.Finish
 import com.supernova.launcher.onboarding.OnboardingChoices.Look
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
@@ -60,6 +62,26 @@ class WizardMaterialsTest {
         val styles = StyleConfig.decode(system.with(writes).styleConfig)
         assertFalse(styles.material)
         assertEquals(ThemedColors.bar(night = true), styles.styleFor(SurfaceId.SEARCH_BAR))
+    }
+
+    // The preset step's Shuffle: a preset, and over it a look drawn from
+    // the finishes that preset leaves.
+    @Test
+    fun aShuffleStartsOnAPresetAndDrawsTheRestOverIt() {
+        val fresh = LauncherPrefs()
+        val mark = PrefWrite(com.supernova.launcher.data.Pref.showLabels, false)
+        for (seed in 0 until SEEDS) {
+            var seen: Pair<LauncherPrefs, List<Finish>>? = null
+            val writes = PresetStep.shuffleWrites(fresh, blurs = true, Random(seed)) { worn, finishes ->
+                seen = worn to finishes
+                listOf(mark)
+            }
+            val (worn, finishes) = seen!!
+            assertEquals(PresetStep.finishes(worn, blurs = true), finishes, "seed $seed")
+            assertEquals(mark, writes.last(), "seed $seed")
+            assertEquals(worn, fresh.with(writes.dropLast(1)), "seed $seed")
+            assertTrue(ColorPreset.entries.any { worn == fresh.with(PresetPick.writes(fresh, it)) }, "seed $seed")
+        }
     }
 
     @Test
@@ -112,4 +134,8 @@ class WizardMaterialsTest {
     }
 
     private fun LauncherPrefs.with(writes: List<PrefWrite<*>>) = LauncherPreferences.applied(this, writes)
+
+    private companion object {
+        const val SEEDS = 20
+    }
 }

@@ -1001,8 +1001,6 @@
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
-    <string name="onboarding_look_title">С чего начнём?</string>
-    <string name="onboarding_look_summary">Одно нажатие меняет весь экран. Детали — на следующих шагах.</string>
     <string name="onboarding_look_classic">Классика</string>
     <string name="onboarding_look_glass">Стекло</string>
     <string name="onboarding_look_quiet">Спокойно</string>

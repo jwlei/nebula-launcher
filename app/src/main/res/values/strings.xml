@@ -1225,8 +1225,6 @@
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_look_title">Pick a starting point</string>
-    <string name="onboarding_look_summary">One tap restyles the whole screen. Refine it on the next steps.</string>
     <!-- Ready-made looks for the home screen. -->
     <string name="onboarding_look_classic">Classic</string>
     <string name="onboarding_look_glass">Glass</string>

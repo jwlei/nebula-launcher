@@ -982,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Informativa sulla privacy</u></string>
     <string name="onboarding_previous">Indietro</string>
     <string name="onboarding_skip">Salta</string>
-    <string name="onboarding_look_title">Scegli un punto di partenza</string>
-    <string name="onboarding_look_summary">Un tocco cambia lo stile di tutta la schermata. Potrai perfezionarlo nei prossimi passaggi.</string>
     <string name="onboarding_look_classic">Classico</string>
     <string name="onboarding_look_glass">Vetro</string>
     <string name="onboarding_look_quiet">Sobrio</string>

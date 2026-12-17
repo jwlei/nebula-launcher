@@ -1096,8 +1096,6 @@
     <string name="onboarding_privacy_link"><u>Personvernerklæring</u></string>
     <string name="onboarding_previous">Forrige</string>
     <string name="onboarding_skip">Hopp over</string>
-    <string name="onboarding_look_title">Velg et utgangspunkt</string>
-    <string name="onboarding_look_summary">Ett trykk gir hele skjermen ny stil. Finjuster i de neste stegene.</string>
     <string name="onboarding_look_classic">Klassisk</string>
     <string name="onboarding_look_glass">Glass</string>
     <string name="onboarding_look_quiet">Rolig</string>

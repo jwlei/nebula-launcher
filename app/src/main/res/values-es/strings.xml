@@ -982,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Política de privacidad</u></string>
     <string name="onboarding_previous">Anterior</string>
     <string name="onboarding_skip">Omitir</string>
-    <string name="onboarding_look_title">Elige un punto de partida</string>
-    <string name="onboarding_look_summary">Un toque cambia el estilo de toda la pantalla. Afínalo en los pasos siguientes.</string>
     <string name="onboarding_look_classic">Clásico</string>
     <string name="onboarding_look_glass">Cristal</string>
     <string name="onboarding_look_quiet">Discreto</string>

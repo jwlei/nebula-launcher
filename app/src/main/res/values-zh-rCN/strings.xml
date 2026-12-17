@@ -944,8 +944,6 @@
     <string name="onboarding_privacy_link"><u>隐私政策</u></string>
     <string name="onboarding_previous">上一步</string>
     <string name="onboarding_skip">跳过</string>
-    <string name="onboarding_look_title">选择起始外观</string>
-    <string name="onboarding_look_summary">点按一下即可改变整个屏幕的风格，接下来还可以细调。</string>
     <string name="onboarding_look_classic">经典</string>
     <string name="onboarding_look_glass">玻璃</string>
     <string name="onboarding_look_quiet">素雅</string>

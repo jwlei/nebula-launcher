@@ -49,6 +49,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.ColorPreset
+import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
@@ -74,7 +75,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 // The first-run wizard. A welcome page (the import line, Design my home
-// screen, the privacy policy), then six choices - a starting look, a colour, the
+// screen, the privacy policy), then six choices - a preset, a colour, the
 // icons' shape and finish, how much a page holds, and the app names - each
 // a few tiles under a live preview of the home screen over the real
 // wallpaper, and last the finished home with Set as my home screen. Every
@@ -100,8 +101,8 @@ class OnboardingActivity : AppCompatActivity() {
 
     private var step = STEP_WELCOME
 
-    // The look step's Shuffle was the last pick there, so it, not a look,
-    // shows as chosen.
+    // The preset step's Shuffle was the last pick there, so it, not a
+    // preset, shows as chosen.
     private var shuffled = false
 
     // The current step's tiles.
@@ -152,7 +153,7 @@ class OnboardingActivity : AppCompatActivity() {
         setUpPreview()
 
         listOf(binding.onboardingWelcome.welcomeGetStarted, binding.onboardingNext).forEach(PressScale::attach)
-        binding.onboardingWelcome.welcomeGetStarted.setOnClickListener { goTo(STEP_LOOK) }
+        binding.onboardingWelcome.welcomeGetStarted.setOnClickListener { goTo(STEP_PRESET) }
         binding.onboardingWelcome.welcomeImport.setOnClickListener { backup.pickImportFile() }
         binding.onboardingWelcome.welcomePrivacy.setOnClickListener {
             AboutLinks.open(this, getString(R.string.about_privacy_url))
@@ -420,7 +421,6 @@ class OnboardingActivity : AppCompatActivity() {
         val base = prefs
         val night = night()
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.offered(blurs).map { it.writes(base, profile, night) }
             STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
             STEP_PRESET -> ColorPreset.entries.map { PresetPick.writes(base, it) }
             STEP_FINISH -> PresetStep.finishes(base, blurs).map { it.writes(base, night) }
@@ -507,7 +507,6 @@ class OnboardingActivity : AppCompatActivity() {
         val options = binding.onboardingOptions
         options.removeAllViews()
         val content: View = when (step) {
-            STEP_LOOK -> buildLooks()
             STEP_PRESET -> buildPresets()
             STEP_COLOR -> buildColors()
             STEP_SHAPE -> buildShapes()
@@ -563,34 +562,25 @@ class OnboardingActivity : AppCompatActivity() {
         if (drawn == null) drawNow(expected)
     }
 
-    // Look ---------------------------------------------------------------
-
-    private fun buildLooks(): View {
-        setTexts(R.string.onboarding_look_title, getString(R.string.onboarding_look_summary))
-        val views = OnboardingChoices.Look.offered(blurs).map { look ->
-            val minis = LookSamples.icons(this, look)
-            tiles.tile(getString(look.labelRes), minis, LOOK_TILE_DP, { !shuffled && look.matches(it, profile) }) {
-                shuffled = false
-                choose(look.writes(prefs, profile, night()))
-            }
-        }
-        // Nebula: Shuffle is a tile among them, four shapes on it, so the
-        // looks have room for one more.
-        val label = getString(R.string.onboarding_shuffle)
-        val sample = LookSamples.shuffle(this)
-        val shuffle = tiles.tile(label, sample, LOOK_TILE_DP, { shuffled }, showLabel = false, again = true) {
-            shuffled = true
-            val finishes = OnboardingChoices.Finish.offered(blurs)
-            choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default, finishes))
-        }
-        return tiles.grid(LOOK_COLUMNS, views + shuffle)
-    }
-
     // Preset -------------------------------------------------------------
 
+    // Nebula: the first choice, where Supernova has its starting looks
+    // (OnboardingChoices.Look, kept for its merges and its tests): a look
+    // set the material a preset then set again, and Settings has no look to
+    // go back to. Shuffle, the looks' last tile, is the presets' last.
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
-        return PresetStep.build(this, tiles, prefs) { choose(PresetPick.writes(prefs, it)) }
+        val shuffle = PresetStep.Shuffle(getString(R.string.onboarding_shuffle), { shuffled }) {
+            shuffled = true
+            val now = night()
+            choose(PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
+                OnboardingChoices.shuffleWrites(worn, profile, now, accents, Random.Default, finishes)
+            })
+        }
+        return PresetStep.build(this, tiles, prefs, shuffle) {
+            shuffled = false
+            choose(PresetPick.writes(prefs, it))
+        }
     }
 
     // Colour -------------------------------------------------------------
@@ -786,8 +776,10 @@ class OnboardingActivity : AppCompatActivity() {
         setOnClickListener { finishOnboarding() }
     }
 
-    // What the steps came to: shape, finish, colour, grid and lettering.
+    // What the steps came to: preset, shape, finish, colour, grid and
+    // lettering.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
+        ColorPresets.of(prefs)?.let { getString(it.label) },
         getString(EnumLabels.of(prefs.iconShape)),
         OnboardingChoices.Finish.of(prefs)?.let { getString(it.labelRes) },
         colourName(prefs),
@@ -853,15 +845,14 @@ class OnboardingActivity : AppCompatActivity() {
         private const val KEY_CHANGED = "rerun_changed"
 
         private const val STEP_WELCOME = 0
-        private const val STEP_LOOK = 1
-        private const val STEP_PRESET = 2
-        private const val STEP_COLOR = 3
-        private const val STEP_SHAPE = 4
-        private const val STEP_FINISH = 5
-        private const val STEP_DENSITY = 6
-        private const val STEP_NAMES = 7
-        private const val STEP_DONE = 8
-        private const val CHOICE_STEPS = 7
+        private const val STEP_PRESET = 1
+        private const val STEP_COLOR = 2
+        private const val STEP_SHAPE = 3
+        private const val STEP_FINISH = 4
+        private const val STEP_DENSITY = 5
+        private const val STEP_NAMES = 6
+        private const val STEP_DONE = 7
+        private const val CHOICE_STEPS = 6
 
         // The steps that look closely at the icons in the dock.
         // Nebula: the names step too, over the page's last rows: with the
@@ -887,9 +878,6 @@ class OnboardingActivity : AppCompatActivity() {
         private const val NAME_SP = 14f
         private const val QUIET_SP = 13f
         private const val TOUCH_DP = 48
-
-        private const val LOOK_COLUMNS = 3
-        private const val LOOK_TILE_DP = 94
 
         private const val COLOR_COLUMNS = 6
         private const val OPAQUE_ALPHA = 255
