@@ -801,8 +801,11 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> com.supernova.launcher.modes.ScreenLayouts.switched(current, kind, ::id) }
     }
 
-    // That screen's home screen as a new copy of the main one.
+    // That screen's home screen as a new copy of the main one. The layout it
+    // replaces goes to Automatic backups first, as before a reset; nothing
+    // is replaced when that snapshot couldn't be saved.
     suspend fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        check(writeAutoBackup()) { "couldn't save the layout before starting the screen again" }
         mutate { current -> com.supernova.launcher.modes.ScreenLayouts.startedAgain(current, kind, ::id) }
     }
 
