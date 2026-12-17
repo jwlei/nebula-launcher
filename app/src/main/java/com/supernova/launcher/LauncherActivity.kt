@@ -1169,8 +1169,8 @@ class LauncherActivity :
     // written silently and control falls through to the normal home-role
     // prompt. Items the wizard planted itself as it opened don't count. Until
     // the wizard finishes or is skipped (both write the flag), this re-checks
-    // on every launcher create, so pressing Home mid-wizard isn't a trap: it
-    // simply re-opens next launch.
+    // on every launcher create, and on Home (reopenFirstRun), so pressing
+    // Home mid-wizard isn't a trap: it opens again on the step it was left on.
     private fun maybeShowOnboarding() {
         if (startedAsHome()) {
             // The first run that just made this the home app finishes from
@@ -1186,13 +1186,31 @@ class LauncherActivity :
                 if (predates || viewModel.homePromptShown()) {
                     viewModel.markOnboardingDone()
                 } else {
-                    startActivity(
-                        Intent(this@LauncherActivity, com.supernova.launcher.onboarding.OnboardingActivity::class.java)
-                    )
+                    openFirstRun()
                     return@launch
                 }
             }
             maybePromptDefaultHome()
+        }
+    }
+
+    // Nebula: whether this screen opened the first run, which a Home press
+    // then closes: until it has finished, the press opens it again on the
+    // step it was left on (OnboardingResume), not a home screen half set up.
+    private var firstRunOpened = false
+
+    private suspend fun openFirstRun() {
+        firstRunOpened = true
+        val step = viewModel.onboardingStep()
+        val run = Intent(this, com.supernova.launcher.onboarding.OnboardingActivity::class.java)
+        if (step != null) run.putExtra(com.supernova.launcher.onboarding.OnboardingResume.EXTRA_STEP, step)
+        startActivity(run)
+    }
+
+    private fun reopenFirstRun() {
+        if (!firstRunOpened) return
+        lifecycleScope.launch {
+            if (viewModel.onboardingDone()) firstRunOpened = false else openFirstRun()
         }
     }
 
@@ -3599,6 +3617,7 @@ class LauncherActivity :
             cards.addWidget()
             return
         }
+        reopenFirstRun()
         // Home press re-delivers MAIN/HOME to the singleTask instance: drawer
         // and menus close. cameFromBackground separates the two presses that
         // land here: one made on the home screen itself, and one made in another

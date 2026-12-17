@@ -1982,6 +1982,14 @@ class LauncherViewModel(
 
     suspend fun markOnboardingComplete() = preferences.markOnboardingComplete()
 
+    // Nebula: the step a first run was left on, kept until it finishes, so
+    // the home screen opens it there again (OnboardingResume).
+    suspend fun onboardingStep(): Int? = preferences.onboardingStep()
+
+    fun keepOnboardingStep(step: Int) {
+        viewModelScope.launch { preferences.keepOnboardingStep(step) }
+    }
+
     // Grandfathering check for the onboarding gate: any persisted layout item
     // marks this install as pre-onboarding. Reads the store directly because
     // the state snapshot may not have loaded yet at activity onCreate.

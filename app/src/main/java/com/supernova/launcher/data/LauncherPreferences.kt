@@ -366,6 +366,13 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit {
             it[StoreKeys.onboardingDone] = true
             it[StoreKeys.homePromptShown] = true
+            // Nebula: a finished first run is never opened again on a step.
+            it.remove(StoreKeys.onboardingStep)
         }
     }
+
+    // Nebula: the step a first run was left on (OnboardingResume), or null.
+    suspend fun onboardingStep(): Int? = context.supernovaStore.data.first()[StoreKeys.onboardingStep]
+
+    suspend fun keepOnboardingStep(step: Int) = put(StoreKeys.onboardingStep, step)
 }

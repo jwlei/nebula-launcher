@@ -141,7 +141,7 @@ class OnboardingActivity : AppCompatActivity() {
         AccentTheme.apply(this, viewModel.state.value.prefs)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
+        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: openingStep()
         shuffled = savedInstanceState?.getBoolean(KEY_SHUFFLED, false) ?: false
         setUpWindow()
         setUpPreview()
@@ -218,6 +218,12 @@ class OnboardingActivity : AppCompatActivity() {
             }
         }
     }
+
+    // Nebula: a first run the home screen opened again starts on the step it
+    // was left on, as a rotation's saved step does (OnboardingResume).
+    private fun openingStep(): Int = OnboardingResume.openingStep(
+        intent.getIntExtra(OnboardingResume.EXTRA_STEP, STEP_WELCOME), isRerun, STEP_WELCOME..STEP_DONE
+    )
 
     private fun chooseStart() = choose(OnboardingChoices.start(prefs, wallpaperColors?.first, accents, profile))
 
@@ -431,6 +437,9 @@ class OnboardingActivity : AppCompatActivity() {
     private fun goTo(target: Int) {
         if (target !in STEP_WELCOME..STEP_DONE || target == step) return
         step = target
+        // Nebula: kept until the first run finishes, for the home screen to
+        // open it here again should it be left (OnboardingResume).
+        if (!isRerun) viewModel.keepOnboardingStep(target)
         showStep(animate = true)
     }
 
