@@ -238,7 +238,7 @@ class WidgetOptionsScreen(
         val drawn = runCatching {
             if (host != null) host.drawContentTo(Canvas(content)) else widgetView.draw(Canvas(content))
         }.isSuccess
-        if (drawn) snapshot.show(back, content, cell, host?.contentBlurPx ?: 0f)
+        if (drawn) snapshot.show(back, content, cell, host?.let { WidgetSnapshotView.Effects(it) })
     }
 
     private fun reused(bitmap: Bitmap?, width: Int, height: Int): Bitmap =
@@ -291,20 +291,49 @@ class WidgetSnapshotView(context: Context) : FrameLayout(context) {
         addView(front, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    fun show(background: Bitmap?, content: Bitmap, cell: Size, contentBlurPx: Float) {
+    // What the host does to the widget past its pictures: the content's
+    // blur and shadow, and the shadow under its background and its corners.
+    class Effects(host: com.supernova.launcher.widget.SupernovaWidgetHostView) {
+        val blurPx = host.contentBlurPx
+        val contentShadow = host.contentShadow
+        val backShadow = host.backShadow
+        val cornerPx = host.lookCornerPx ?: 0f
+    }
+
+    private var effects: Effects? = null
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }
+    private val shadowBox = RectF()
+
+    fun show(background: Bitmap?, content: Bitmap, cell: Size, effects: Effects?) {
         pictureSize = Size(content.width, content.height)
         this.cell = Size(maxOf(cell.width, content.width, 1), maxOf(cell.height, content.height, 1))
+        this.effects = effects
         back.bitmap = background
         front.bitmap = content
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            val radius = contentBlurPx * fit()
+            val scale = fit()
             front.setRenderEffect(
-                radius.takeIf { it > 0f }?.let {
-                    android.graphics.RenderEffect.createBlurEffect(it, it, android.graphics.Shader.TileMode.CLAMP)
-                }
+                com.supernova.launcher.widget.ContentEffects.of(
+                    null, effects?.contentShadow, (effects?.blurPx ?: 0f) * scale,
+                    resources.displayMetrics.density * scale
+                )
             )
         }
         layoutLayers()
+    }
+
+    // The background's shadow, as the outline's lift casts it: about as
+    // blurred as it is high, and dropped half that.
+    private fun drawBackShadow(canvas: Canvas) {
+        val shadow = effects?.backShadow ?: return
+        val scale = fit()
+        val lift = shadow.liftPx(resources.displayMetrics.density) * scale
+        shadowPaint.setShadowLayer(lift, 0f, lift / 2f, shadow.argb())
+        val left = box.centerX() - pictureSize.width * scale / 2f
+        val top = box.centerY() - pictureSize.height * scale / 2f
+        shadowBox.set(left, top, left + pictureSize.width * scale, top + pictureSize.height * scale)
+        val corner = (effects?.cornerPx ?: 0f) * scale
+        canvas.drawRoundRect(shadowBox, corner, corner, shadowPaint)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -332,6 +361,7 @@ class WidgetSnapshotView(context: Context) : FrameLayout(context) {
 
     override fun onDraw(canvas: Canvas) {
         if (pictureSize.width > 0) canvas.drawRoundRect(box, context.dp(CORNER_DP), context.dp(CORNER_DP), outline)
+        drawBackShadow(canvas)
     }
 
     // One picture, drawn at the place and size the snapshot gives it.

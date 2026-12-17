@@ -193,9 +193,35 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
             tintPaint.colorFilter = value?.let {
                 android.graphics.PorterDuffColorFilter(it, android.graphics.PorterDuff.Mode.SRC_ATOP)
             }
+            applyContentBlur()
             invalidate()
         }
     private val tintPaint = android.graphics.Paint()
+
+    // And its shadow under the content (ContentEffects), from Android 12;
+    // the tint then goes in the same effect, so the shadow keeps its colour.
+    var contentShadow: WidgetShadow? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            applyContentBlur()
+            invalidate()
+        }
+
+    // And its shadow under the background: the look's outline lifted, its
+    // shadow in the shadow's colour.
+    var backShadow: WidgetShadow? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            elevation = value?.liftPx(resources.displayMetrics.density) ?: 0f
+            val color = value?.argb() ?: android.graphics.Color.BLACK
+            outlineSpotShadowColor = color
+            outlineAmbientShadowColor = color
+        }
+
+    private val tintInEffect: Boolean
+        get() = contentShadow != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
 
     // And its blur on the content, in px: Android 12's RenderEffect on each
     // child, so the background stays sharp. None before Android 12.
@@ -216,17 +242,17 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
 
     private fun applyContentBlur() {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) return
-        val effect = contentBlurPx.takeIf { it > 0f }?.let {
-            android.graphics.RenderEffect.createBlurEffect(it, it, android.graphics.Shader.TileMode.CLAMP)
-        }
+        val effect = ContentEffects.of(
+            contentTint.takeIf { tintInEffect }, contentShadow, contentBlurPx, resources.displayMetrics.density
+        )
         for (index in 0 until childCount) getChildAt(index).setRenderEffect(effect)
     }
 
     override fun dispatchDraw(canvas: android.graphics.Canvas) {
-        if (contentTint == null) {
-            super.dispatchDraw(canvas)
-            return
-        }
+        if (contentTint == null || tintInEffect) super.dispatchDraw(canvas) else drawTinted(canvas)
+    }
+
+    private fun drawTinted(canvas: android.graphics.Canvas) {
         val saved = canvas.saveLayer(0f, 0f, width.toFloat(), height.toFloat(), tintPaint)
         super.dispatchDraw(canvas)
         canvas.restoreToCount(saved)
@@ -239,7 +265,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         background?.draw(canvas)
     }
 
-    fun drawContentTo(canvas: android.graphics.Canvas) = dispatchDraw(canvas)
+    fun drawContentTo(canvas: android.graphics.Canvas) =
+        if (contentTint == null) super.dispatchDraw(canvas) else drawTinted(canvas)
 
     var cornerRadiusPx: Float = 0f
         set(value) {

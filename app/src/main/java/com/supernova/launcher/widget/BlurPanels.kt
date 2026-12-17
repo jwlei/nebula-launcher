@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.view.View
 import androidx.core.content.edit
+import com.supernova.launcher.ui.theme.HexColor
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.util.Collections
@@ -36,8 +37,19 @@ data class BlurPanelConfig(
     // A Clock's text as a wallpaper gradient, over contentColor (its alpha
     // the text's); a Clock takes contentColor as its text's colour, where
     // other widgets wear it as a tint (ClockDecor).
-    val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null
+    val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null,
+    // Nebula: a shadow under the content (a Clock's text, else the whole
+    // content from Android 12) and one under the background.
+    val contentShadow: WidgetShadow = WidgetShadow(),
+    val backShadow: WidgetShadow = WidgetShadow(),
+    // The background, and a Clock's text, in the theme's colours as they are
+    // when drawn (WidgetLooks.worn), not in color and contentColor.
+    val followStyle: Boolean = false
 ) {
+    // Whether there is a background for its shadow to fall from.
+    fun castsShadow(): Boolean =
+        backShadow.shown && (followStyle || blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0)
+
     // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
         if (gradient) {
@@ -67,6 +79,7 @@ data class BlurPanelConfig(
         fun plain(cornerDp: Int) = BlurPanelConfig(color = CLEAR, blur = 0, cornerDp = cornerDp)
 
         private const val CLEAR = "#00000000"
+        private const val ALPHA_SHIFT = 24
     }
 
     // Brought inside the ranges (a look stored by an older build, an edit).
@@ -76,7 +89,9 @@ data class BlurPanelConfig(
         marginXDp = marginXDp.coerceIn(0, MARGIN_MAX_DP),
         marginYDp = marginYDp.coerceIn(0, MARGIN_MAX_DP),
         paddingDp = paddingDp.coerceIn(0, PADDING_MAX_DP),
-        contentBlur = contentBlur.coerceIn(0, BLUR_MAX)
+        contentBlur = contentBlur.coerceIn(0, BLUR_MAX),
+        contentShadow = contentShadow.bounded(),
+        backShadow = backShadow.bounded()
     )
 }
 
@@ -163,8 +178,10 @@ object BlurPanels {
         drawn[view] = id
     }
 
-    private fun redraw(id: Int) {
-        val views = synchronized(drawn) { drawn.filterValues { it == id }.keys.toList() }
+    // One widget's views, or with no id every one (the theme a look may
+    // follow changed: WidgetLooks.follow).
+    fun redraw(id: Int? = null) {
+        val views = synchronized(drawn) { drawn.filterValues { id == null || it == id }.keys.toList() }
         views.forEach { view ->
             if (view is SupernovaWidgetHostView) {
                 WidgetLooks.apply(view)

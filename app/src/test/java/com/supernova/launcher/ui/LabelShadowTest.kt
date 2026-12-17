@@ -65,4 +65,13 @@ class LabelShadowTest {
         assertEquals(0xFF112233.toInt(), LabelShadow.lookOf("#FF112233", 50).color)
         assertEquals(100, LabelShadow.lookOf("", 400).strength)
     }
+
+    // Nebula: a shadow fades with a see-through text (a Clock at low
+    // opacity), its colour kept; past the ends it is held in.
+    @Test
+    fun aShadowFadesWithItsText() {
+        assertEquals(0x4C112233, LabelShadow.faded(0x99112233.toInt(), 0.5f))
+        assertEquals(0x99112233.toInt(), LabelShadow.faded(0x99112233.toInt(), 2f))
+        assertEquals(0x00112233, LabelShadow.faded(0x99112233.toInt(), 0f))
+    }
 }

@@ -52,15 +52,28 @@ object LabelShadow {
         Look(com.supernova.launcher.ui.theme.HexColor.parse(color), strength.coerceIn(0, MAX_STRENGTH))
 
     // A shadow under a text: the place's own size and colour, as strong as
-    // picked and in the colour picked, if one is. None at strength 0.
-    fun layer(view: TextView, radius: Float, drop: Float, color: Int) {
+    // picked and in the colour picked, if one is. None at strength 0. fade:
+    // how much of it shows, for a text drawn see-through (a Clock's opacity),
+    // since a shadow's own alpha does not follow the text's.
+    fun layer(view: TextView, radius: Float, drop: Float, color: Int, fade: Float = 1f) {
         val now = look
         val size = radius(radius, now.strength)
-        if (size <= 0f) view.setShadowLayer(0f, 0f, 0f, 0) else view.setShadowLayer(size, 0f, drop, now.color ?: color)
+        if (size <= 0f) {
+            view.setShadowLayer(0f, 0f, 0f, 0)
+        } else {
+            view.setShadowLayer(size, 0f, drop, faded(now.color ?: color, fade))
+        }
     }
 
     // Twice the place's own radius at full strength, its own at 50.
-    internal fun radius(own: Float, strength: Int): Float = own * strength / DEFAULT_STRENGTH
+    fun radius(own: Float, strength: Int): Float = own * strength / DEFAULT_STRENGTH
+
+    // The colour with its alpha taken down to fade (0-1) of itself.
+    fun faded(color: Int, fade: Float): Int =
+        (((color ushr ALPHA_SHIFT) * fade.coerceIn(0f, 1f)).toInt() shl ALPHA_SHIFT) or (color and RGB)
+
+    private const val ALPHA_SHIFT = 24
+    private const val RGB = 0x00FFFFFF
 
     fun apply(view: TextView, override: Boolean?, pref: Boolean, onWallpaper: Boolean) {
         val lightText = ColorUtils.calculateLuminance(view.currentTextColor) > LIGHT_TEXT

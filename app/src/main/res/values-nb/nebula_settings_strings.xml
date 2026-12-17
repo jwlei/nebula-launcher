@@ -127,7 +127,7 @@
     <string name="presets">Forhåndsvalg</string>
     <string name="presets_summary">Ferdige utseender å starte fra</string>
     <string name="preset_custom">Egendefinert</string>
-    <string name="presets_about">Et forhåndsvalg er hele utseendet: alle farger, all opasitet og uskarphet du har angitt, erstattes, og Egen stil slås av overalt. Endre hva som helst etterpå på Tema-siden. Ditt eget lagres under Automatiske sikkerhetskopier før et forhåndsvalg erstatter det.</string>
+    <string name="presets_about">Endrer hele utseendet, ment som et utgangspunkt du kan tilpasse som du vil</string>
     <string name="presets_blur_note">Uskarphet bak dokken, menyer og søkefelt trenger tilgjengelighetstjenesten til Nebula. Innstillinger viser hvordan du slår den på.</string>
     <string name="preset_applied">%1$s er på. Endre hvilken som helst del av det her.</string>
     <string name="preset_failed">Ingenting ble endret: utseendet ditt kunne ikke lagres først</string>
@@ -236,6 +236,9 @@
     <string name="widget_look_background">Bakgrunn</string>
     <string name="widget_look_content">Innhold</string>
     <string name="widget_look_blur">Uskarphet</string>
+    <string name="widget_look_follow">Følg temaet</string>
+    <string name="widget_look_back_shadow">Bakgrunnsskygge</string>
+    <string name="widget_look_content_shadow">Innholdsskygge</string>
     <string name="widget_layout">Oppsett</string>
     <string name="widget_margin">Marg</string>
     <string name="widget_scale">Skala</string>

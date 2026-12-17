@@ -108,11 +108,14 @@ class ClockWidgetProvider : AppWidgetProvider() {
             views.setTextViewCompoundDrawablesRelative(R.id.widgetClockAlarm, R.drawable.ic_widget_alarm, 0, 0, 0)
 
             val text = WidgetTheme.onWallpaper(context)
-            val main = ClockDecor.withOpacity(text.main, style.opacity)
+            // Nebula: the look's text colour, as ClockDecor puts it on.
+            val main = ClockDecor.textColor(context, appWidgetId, text.main, style.opacity)
             views.setTextColor(R.id.widgetClockTime, main)
             views.setTextColor(R.id.widgetClockDate, main)
             views.setTextColor(R.id.widgetClockDateAbove, main)
-            views.setTextColor(R.id.widgetClockAlarm, ClockDecor.withOpacity(text.secondary, style.opacity))
+            views.setTextColor(
+                R.id.widgetClockAlarm, ClockDecor.textColor(context, appWidgetId, text.secondary, style.opacity)
+            )
 
             val alarms = WidgetIntents.activity(context, REQUEST_ALARMS, Intent(AlarmClock.ACTION_SHOW_ALARMS))
             views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)

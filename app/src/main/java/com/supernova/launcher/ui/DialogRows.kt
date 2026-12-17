@@ -6,8 +6,8 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.core.view.setPadding
-import com.google.android.material.chip.Chip
-import com.google.android.material.chip.ChipGroup
+import com.supernova.launcher.R
+import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
 import com.supernova.launcher.databinding.ItemSettingSliderBinding
 
 // A stepped slider: its title, range, step and how a value reads.
@@ -24,8 +24,9 @@ class DialogRows(private val activity: AppCompatActivity) {
         setPadding(activity.dp(SIDE_DP), 0, activity.dp(SIDE_DP), activity.dp(SIDE_DP))
     }
 
-    // A heading and one chip per choice, one of them always picked. Each
-    // choice is its value and the label's string (label turns it to text).
+    // A row with its title and the picked choice, a tap away from a menu of
+    // them all (ChoiceMenu, as Settings' rows). Each choice is its value and
+    // the label's string (label turns it to text).
     fun <T> addChoice(
         title: Int,
         choices: List<Pair<T, Int>>,
@@ -33,21 +34,32 @@ class DialogRows(private val activity: AppCompatActivity) {
         label: (Int) -> String = { activity.getString(it) },
         onPick: (T) -> Unit
     ) {
-        addHeading(title)
-        val group = ChipGroup(activity).apply {
-            isSingleSelection = true
-            isSelectionRequired = true
+        val row = ItemSettingGroupRowBinding.inflate(activity.layoutInflater, column, false)
+        val labels = choices.map { (_, text) -> label(text) }
+        var picked = choices.indexOfFirst { it.first == current }.coerceAtLeast(0)
+        row.groupRowIcon.visibility = android.view.View.GONE
+        row.settingTitle.setText(title)
+        row.groupRowValue.visibility = android.view.View.VISIBLE
+        row.groupRowValue.text = labels.getOrNull(picked)
+        row.groupRowChevron.setImageResource(R.drawable.ic_chevron_down)
+        row.root.setOnClickListener { anchor ->
+            ChoiceMenu.show(anchor, 0f, menuSurface(), labels, picked, alignToAnchorEnd = true) { index ->
+                if (index == picked) return@show
+                picked = index
+                row.groupRowValue.text = labels[index]
+                onPick(choices[index].first)
+            }
         }
-        choices.forEach { (value, text) ->
-            group.addView(Chip(activity).apply {
-                this.text = label(text)
-                isCheckable = true
-                isChecked = value == current
-                setOnClickListener { if (isChecked) onPick(value) }
-            })
-        }
-        column.addView(group)
+        column.addView(row.root)
     }
+
+    // The menu in the card's colours, which are the theme's here.
+    private fun menuSurface() = com.supernova.launcher.ui.theme.ResolvedSurface(
+        activity.getColor(R.color.surface),
+        activity.getColor(R.color.settingsText),
+        com.supernova.launcher.ui.theme.CustomAccent.of(column),
+        cornerRadiiDp = null
+    )
 
     // SwitchCompat, as the rest of the app: the launcher's theme is Material
     // Components, and Material 3's MaterialSwitch throws on being built in it.
@@ -120,17 +132,8 @@ class DialogRows(private val activity: AppCompatActivity) {
         }
     }
 
-    private fun addHeading(title: Int) {
-        column.addView(TextView(activity).apply {
-            setText(title)
-            setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Subtitle2)
-            setPadding(0, activity.dp(GAP_DP), 0, 0)
-        })
-    }
-
     private companion object {
         const val SIDE_DP = 20
-        const val GAP_DP = 12
         const val SECTION_GAP_DP = 20
     }
 }
