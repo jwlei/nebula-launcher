@@ -1416,13 +1416,15 @@ class DrawerController(
                 selectedTab = tab.tag
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
-                if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
                     adapter.filter(query)
                     syncPages()
                 }
+                // Nebula: the paged style's first page too, once the pages are
+                // cut: its pager kept the page the last tab was left on.
+                if (!sameTab) scrollToStart()
                 if (slide) slideInTab(direction)
             }
 
