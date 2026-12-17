@@ -5685,7 +5685,13 @@ class LauncherActivity :
                 val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
                 val dock = extras.dock.withRemoved(drawer.dockTab, key)
                 viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
-                com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(widgets::removeDrawerDockWidget)
+                com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let { id ->
+                    if (viewModel.state.value.prefs.undoRemove) {
+                        offerDrawerDockWidgetUndo(id, extras.dock)
+                    } else {
+                        widgets.removeDrawerDockWidget(id)
+                    }
+                }
             }
             drag.activeItemPopup = menu
             menu.show(view, menuTouchX)
@@ -5693,6 +5699,25 @@ class LauncherActivity :
         }
 
         override fun addMenu(view: View) = showDrawerDockAddMenu(view)
+    }
+
+    // Nebula: a widget taken off the drawer dock, with the Undo bar a home
+    // item has (removeItemWithUndo): Undo puts the dock back as it was, and
+    // the widget's id goes back to the system only once the bar is gone
+    // without it. Raised over the drawer it was removed from.
+    private fun offerDrawerDockWidgetUndo(appWidgetId: Int, before: com.supernova.launcher.data.DrawerDock) {
+        Snackbar.make(binding.root, R.string.item_removed, UNDO_DURATION_MS)
+            .setAction(R.string.undo) {
+                val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, now.copy(dock = before).encode())
+            }
+            .addCallback(object : Snackbar.Callback() {
+                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                    if (event != DISMISS_EVENT_ACTION) widgets.removeDrawerDockWidget(appWidgetId)
+                }
+            })
+            .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
+            .show()
     }
 
     // Nebula: what can go on the drawer dock besides an app or folder from
