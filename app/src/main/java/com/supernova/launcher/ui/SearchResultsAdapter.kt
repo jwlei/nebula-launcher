@@ -211,6 +211,10 @@ class SearchResultsAdapter(
     // straight to "Search with".
     var showNoMatches = true
 
+    // Nebula: false while slower providers may still add rows (a contact, a
+    // setting): "No matches" waits for them rather than flashing.
+    var settled = true
+
     // oneRowApps: the app tiles are capped to a single grid row.
     fun submitResults(
         results: List<SearchResult>,
@@ -239,7 +243,9 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         // Nebula: with web search off, in the drawer too: nothing else would show.
-        if (rows.isEmpty() && (showNoMatches || !prefs.searchWeb)) rows.add(Row.Header(R.string.search_no_matches))
+        if (rows.isEmpty() && settled && (showNoMatches || !prefs.searchWeb)) {
+            rows.add(Row.Header(R.string.search_no_matches))
+        }
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
         // Only Google has a mark among them, so another engine keeps its row.

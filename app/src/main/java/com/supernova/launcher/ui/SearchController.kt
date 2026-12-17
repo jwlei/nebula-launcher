@@ -129,6 +129,10 @@ class SearchController(
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
 
+        // Nebula: the query an Enter is waiting on, until the slower
+        // providers answer it (SearchOrchestrator.enterWaits).
+        var enterQuery: String? = null
+
         // The prefs this session reads: the same for every search.
         fun prefs(): com.supernova.launcher.data.LauncherPrefs = viewModel.state.value.prefs
 
@@ -284,6 +288,7 @@ class SearchController(
         if (!isOpen) return
         isOpen = false
         overlaySurface?.topHitShortcuts?.clear()
+        overlaySurface?.enterQuery = null
         onHidden()
         val ui = overlay ?: return
         overlaySurface?.orchestrator?.cancel()
@@ -463,6 +468,7 @@ class SearchController(
     }
 
     private fun onQueryChanged(surface: Surface, query: String) {
+        if (surface.enterQuery != query.trim()) surface.enterQuery = null
         if (query.isBlank()) {
             surface.orchestrator.cancel()
             surface.topHitShortcuts.clear()
@@ -475,12 +481,16 @@ class SearchController(
                 surface.lastResults = results
                 submitResults(surface, query.trim())
                 showCompletion(surface, query, results)
+                // Nebula: an Enter that waited for the slower providers.
+                if (surface.orchestrator.settled && surface.enterQuery == query.trim()) onSearchAction(surface)
             }
         }
     }
 
     private fun submitResults(surface: Surface, query: String) {
         val prefs = surface.prefs()
+        // Nebula: "No matches" waits until the slower providers have answered.
+        surface.adapter.settled = surface.orchestrator.settled
         surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
@@ -563,7 +573,13 @@ class SearchController(
     // drawer's enter-to-launch feel, extended.
     private fun onSearchAction(surface: Surface) {
         val query = surface.input.text?.toString().orEmpty().trim()
-        if (query.isEmpty()) return
+        // Nebula: with nothing to open yet and the slower providers still to
+        // answer, Enter waits for them (a contact, a setting, a shortcut)
+        // rather than searching the web; the results callback runs it again.
+        val waits = query.isNotEmpty() &&
+            SearchOrchestrator.enterWaits(surface.lastResults, surface.orchestrator.settled)
+        surface.enterQuery = if (waits) query else null
+        if (query.isEmpty() || waits) return
         when (val first = SearchResult.firstOpenable(surface.lastResults)) {
             is SearchResult.App -> {
                 onLaunchApp(null, first.app)

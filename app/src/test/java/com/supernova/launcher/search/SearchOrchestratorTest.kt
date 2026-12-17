@@ -7,6 +7,7 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -240,5 +241,57 @@ class SearchOrchestratorTest {
         advanceUntilIdle()
 
         assertEquals(listOf("ab"), queries)
+    }
+
+    // Nebula: the list says when the slower providers have answered, and is
+    // delivered again then though they found nothing, so "No matches" can
+    // show only once it holds.
+    @Test
+    fun settledOnceTheSlowTierHasAnswered() = runTest {
+        val async = FakeProvider("contacts") { emptyList() }
+        val subject = orchestrator(this, emptyList(), listOf(async))
+
+        val settledAtDelivery = mutableListOf<Boolean>()
+        subject.search("jo") { settledAtDelivery.add(subject.settled) }
+        advanceUntilIdle()
+
+        assertEquals(listOf(false, true), settledAtDelivery)
+    }
+
+    @Test
+    fun withNoSlowProviderTheFirstDeliveryIsSettled() = runTest {
+        val web = FakeProvider("web") { listOf(webResult(it)) }
+        val subject = orchestrator(this, listOf(web), emptyList())
+
+        val settledAtDelivery = mutableListOf<Boolean>()
+        subject.search("q") { settledAtDelivery.add(subject.settled) }
+        advanceUntilIdle()
+
+        assertEquals(listOf(true), settledAtDelivery)
+    }
+
+    @Test
+    fun aNewQueryIsUnsettledUntilItsOwnSlowPass() = runTest {
+        val async = FakeProvider("contacts") { emptyList() }
+        val subject = orchestrator(this, emptyList(), listOf(async))
+
+        subject.search("j") { }
+        advanceUntilIdle()
+        assertTrue(subject.settled)
+        subject.search("jo") { }
+        assertFalse(subject.settled)
+        subject.cancel()
+        assertTrue(subject.settled)
+    }
+
+    // Nebula: Enter waits for the slow tier only while nothing it could open
+    // is in, so a quick Enter opens the contact about to show.
+    @Test
+    fun enterWaitsOnlyWhileNothingToOpenIsIn() {
+        val onlyWeb = listOf<SearchResult>(webResult("jo"))
+        val app = SearchResult.App(com.supernova.launcher.data.LaunchableApp("com.a", "com.a.M", "Jot"))
+        assertTrue(SearchOrchestrator.enterWaits(onlyWeb, settled = false))
+        assertFalse(SearchOrchestrator.enterWaits(onlyWeb, settled = true))
+        assertFalse(SearchOrchestrator.enterWaits(listOf(app) + onlyWeb, settled = false))
     }
 }

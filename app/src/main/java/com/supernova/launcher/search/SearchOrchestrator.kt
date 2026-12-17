@@ -31,6 +31,12 @@ class SearchOrchestrator(
     private var asyncJob: Job? = null
     private var generation = 0
 
+    // Nebula: false while the slow tier is still to answer the latest query.
+    // Until then what Enter opens can change, and nothing found is not yet
+    // "No matches". Read on the main thread, as the results are delivered.
+    var settled = true
+        private set
+
     // Must be called from the main thread (the generation guard relies on
     // callbacks and searches sharing the main dispatcher).
     fun search(query: String, onResults: (List<SearchResult>) -> Unit) {
@@ -39,6 +45,8 @@ class SearchOrchestrator(
         val startedGeneration = generation
 
         val trimmed = query.trim()
+        val active = if (trimmed.isEmpty()) emptyList() else asyncProviders.filter { isEnabled(it.id) }
+        settled = active.isEmpty()
         if (trimmed.isEmpty()) {
             onResults(emptyList())
             return
@@ -47,7 +55,6 @@ class SearchOrchestrator(
         val immediate = collect(immediateProviders, trimmed)
         onResults(sectioned(immediate))
 
-        val active = asyncProviders.filter { isEnabled(it.id) }
         if (active.isEmpty()) return
         asyncJob = scope.launch(backgroundDispatcher) {
             // Nebula: the slow tier waits for typing to pause, and a new
@@ -58,9 +65,10 @@ class SearchOrchestrator(
                 runLogged("search provider") { provider.search(trimmed) }.getOrDefault(emptyList())
             }
             ensureActive()
-            if (async.isEmpty()) return@launch
+            // Nebula: delivered even when it adds nothing, as the settled list.
             withContext(mainDispatcher) {
                 if (generation == startedGeneration) {
+                    settled = true
                     onResults(sectioned(immediate + async))
                 }
             }
@@ -72,6 +80,7 @@ class SearchOrchestrator(
         asyncJob = null
         // Orphans any async pass already past its ensureActive check.
         generation++
+        settled = true
     }
 
     private fun collect(providers: List<SearchProvider>, query: String): List<SearchResult> =
@@ -100,5 +109,12 @@ class SearchOrchestrator(
     companion object {
         // Shorter than a pause between words, longer than one between keys.
         internal const val SLOW_SETTLE_MS = 120L
+
+        // Nebula: Enter waits for the slow tier only while nothing it could
+        // open is in yet. What that tier adds (a page of settings, a
+        // shortcut, a contact) ranks below anything the fast tier opens
+        // (SearchResult.firstOpenable), so it can't change Enter's pick then.
+        fun enterWaits(results: List<SearchResult>, settled: Boolean): Boolean =
+            !settled && SearchResult.firstOpenable(results) == null
     }
 }
