@@ -162,8 +162,9 @@ internal object OnboardingChoices {
         }
 
         companion object {
-            fun of(prefs: LauncherPrefs): Names =
-                if (!prefs.showLabels) HIDDEN else entries.first { it.font == prefs.labelFont }
+            // Null for a lettering no tile offers: the user's own font file.
+            fun of(prefs: LauncherPrefs): Names? =
+                if (!prefs.showLabels) HIDDEN else entries.firstOrNull { it.font == prefs.labelFont }
         }
     }
 

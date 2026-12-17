@@ -752,7 +752,7 @@ class OnboardingActivity : AppCompatActivity() {
         OnboardingChoices.Finish.of(prefs)?.let { getString(it.labelRes) },
         colourName(prefs),
         OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) },
-        getString(OnboardingChoices.Names.of(prefs).labelRes)
+        OnboardingChoices.Names.of(prefs)?.let { getString(it.labelRes) }
     ).joinToString(SUMMARY_SEPARATOR)
 
     // Home role and finishing ---------------------------------------------
