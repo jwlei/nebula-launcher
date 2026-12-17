@@ -31,7 +31,9 @@ object ColorPresets {
         val own = if (theme == null) {
             PlainLook.writes(under, corners)
         } else {
-            val worn = theme.copy(style = theme.style.copy(preset = preset.name))
+            val folder = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii
+            val styles = FolderCorners.carried(theme.style.copy(preset = preset.name), folder, corners)
+            val worn = theme.copy(style = styles)
             ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
         }
         val set = own.map { it.spec }.toSet()
@@ -59,8 +61,10 @@ object ColorPresets {
     }
 
     // Two looks' styles as they are told apart: not by an accent, the
-    // spacing, which is no look, or the name of the preset they came from.
-    private fun StyleConfig.compared(): StyleConfig = withoutAccents().copy(preset = null, spacing = emptyMap())
+    // spacing or a folder's corners, which are no look, or the name of the
+    // preset they came from.
+    private fun StyleConfig.compared(): StyleConfig =
+        FolderCorners.without(withoutAccents()).copy(preset = null, spacing = emptyMap())
 
     // The config once the launcher's accent or palette is picked over a
     // preset: the preset stays, and gives up the accent it brought.

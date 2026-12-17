@@ -211,6 +211,32 @@ class ColorPresetsTest {
         }
     }
 
+    // A folder's corners are its shape, not a look: changed over any preset,
+    // the preset is still the one worn, and they stay through Reset all
+    // colors and the next preset.
+    @Test
+    fun aFolderCornerStaysThroughResetAllColorsAndAnotherPreset() {
+        val corners = List(4) { 9f }
+        for (preset in ColorPreset.entries) {
+            val worn = LauncherPrefs().wearing(preset)
+            val config = worn.styles()
+            val cornered = worn.copy(
+                styleConfig = config.with(
+                    SurfaceId.FOLDER, config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = corners)
+                ).encode()
+            )
+            assertEquals(preset, ColorPresets.of(cornered), "$preset")
+
+            val reset = LauncherPreferences.applied(cornered, ColorReset.writes(cornered))
+            assertEquals(corners, reset.styles().styleFor(SurfaceId.FOLDER).cornerRadii, "$preset")
+            assertEquals(preset, ColorPresets.of(reset), "$preset")
+            for (next in ColorPreset.entries) {
+                val after = cornered.wearing(next).styles()
+                assertEquals(corners, after.styleFor(SurfaceId.FOLDER).cornerRadii, "$preset to $next")
+            }
+        }
+    }
+
     @Test
     fun blurredMaterialIsAThirdBlurredAndHalfClear() {
         val prefs = LauncherPrefs(folderGlass = IconGlass.CLEAR).wearing(ColorPreset.MATERIAL_HAZE)
