@@ -18,6 +18,10 @@ object Calculator {
         return evaluateExpression(text)
     }
 
+    // Nebula: what a tap on the result copies: the answer alone, without the
+    // "=" and what led to it ("42" of "= 42", "7.46 mi" of "12 km = 7.46 mi").
+    fun answer(display: String): String = display.substringAfterLast("= ")
+
     // ------------------------------------------------------------- numbers
 
     private val numberRun = Regex("""\d[\d.,]*""")

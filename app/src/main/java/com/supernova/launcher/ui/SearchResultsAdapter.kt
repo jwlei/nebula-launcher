@@ -243,7 +243,8 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         // Nebula: with web search off, in the drawer too: nothing else would show.
-        if (rows.isEmpty() && settled && (showNoMatches || !prefs.searchWeb)) {
+        val saysSo = showNoMatches || !prefs.searchWeb
+        if (rows.isEmpty() && settled && saysSo) {
             rows.add(Row.Header(R.string.search_no_matches))
         }
         // Every query ends with the providers; the web engine leads them.
@@ -593,7 +594,10 @@ class SearchResultsAdapter(
                 )
                 binding.calcResult.setTextColor(cardTextColor)
             }
-            binding.root.setOnClickListener { callbacks.onCopyCalculation(result.display) }
+            // Nebula: the answer alone, not its "=" (Calculator.answer).
+            binding.root.setOnClickListener {
+                callbacks.onCopyCalculation(com.supernova.launcher.search.Calculator.answer(result.display))
+            }
         }
     }
 
