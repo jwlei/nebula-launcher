@@ -40,10 +40,18 @@ object PermissionPrompts {
             openNotificationAccess(activity)
             return
         }
+        restrictedHelp(activity, R.string.notification_access_title, R.string.notification_access_restricted) {
+            openNotificationAccess(activity)
+        }
+    }
+
+    // Nebula: the help itself, Open settings running open. The accessibility
+    // switch is restricted the same way (explainAccessibility).
+    private fun restrictedHelp(activity: Activity, @StringRes title: Int, @StringRes message: Int, open: () -> Unit) {
         MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.notification_access_title)
-            .setMessage(R.string.notification_access_restricted)
-            .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccess(activity) }
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(R.string.open_settings) { _, _ -> open() }
             .setNeutralButton(R.string.app_info) { _, _ ->
                 runLogged("open app info") {
                     activity.startActivity(
@@ -120,7 +128,18 @@ object PermissionPrompts {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.nebula_accessibility_needed_message)
-            .setPositiveButton(R.string.accessibility_agree) { _, _ -> openAccessibilitySettings(activity) }
+            .setPositiveButton(R.string.accessibility_agree) { _, _ ->
+                // Nebula: an install from outside the Play Store gets the
+                // greyed-out switch's help first, as notification access does.
+                if (mayBeRestricted(activity)) {
+                    val help = R.string.nebula_accessibility_restricted
+                    restrictedHelp(activity, R.string.permission_accessibility, help) {
+                        openAccessibilitySettings(activity)
+                    }
+                } else {
+                    openAccessibilitySettings(activity)
+                }
+            }
             .setNegativeButton(R.string.accessibility_decline, null)
             .show()
     }
