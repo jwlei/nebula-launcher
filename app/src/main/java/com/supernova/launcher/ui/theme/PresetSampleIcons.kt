@@ -7,29 +7,35 @@ import android.graphics.RectF
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.data.PaneGlass
 
-// Nebula: the apps on a preset's small screen (PresetSampleView), in their
-// own colours or on the glass the preset gives them.
+// Nebula: the apps on a small picture of the launcher (PresetSampleView,
+// SurfaceSampleView), in their own colours or on the glass the look gives
+// them.
 internal class PresetSampleIcons(private val glass: PaneGlass?) {
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
+    private val spot = RectF()
 
     // A row along the panel's foot; name draws the line under each.
     fun draw(canvas: Canvas, panel: RectF, dp: (Float) -> Float, name: (Float, Float, Float) -> Unit) {
         val size = dp(ICON)
-        val slot = panel.width() / APPS.size
+        val slot = panel.width() / ROW
         val top = panel.bottom - dp(ICON_FOOT) - size
-        paint.strokeWidth = dp(RIM_WIDTH)
-        APPS.forEachIndexed { index, color ->
+        repeat(ROW) { index ->
             val center = panel.left + slot * (index + HALF)
-            box.set(center - size / 2, top, center + size / 2, top + size)
-            icon(canvas, color)
+            spot.set(center - size / 2, top, center + size / 2, top + size)
+            icon(canvas, spot, index)
             val length = size * NAME_SHARE
             name(center - length / 2, top + size + dp(NAME_GAP), length)
         }
     }
 
-    private fun icon(canvas: Canvas, color: Int) {
+    // One app filling at, the index-th of the sample's apps (their colours
+    // go round).
+    fun icon(canvas: Canvas, at: RectF, index: Int) {
+        box.set(at)
+        paint.strokeWidth = box.width() * RIM_SHARE
+        val color = APPS[index % APPS.size]
         if (glass == null) {
             plate(canvas, color)
         } else {
@@ -60,7 +66,12 @@ internal class PresetSampleIcons(private val glass: PaneGlass?) {
         const val VEIL_CLEAR = 0x26
         const val VEIL_FROST = 0x50
         const val RIM = 0x99FFFFFF.toInt()
-        const val RIM_WIDTH = 0.75f
-        val APPS = intArrayOf(0xFF2EAD5B.toInt(), 0xFF2F7DE1.toInt(), 0xFFD98A1F.toInt(), 0xFFD8503F.toInt())
+        // The rim's width, of the icon's.
+        const val RIM_SHARE = 0.05f
+        const val ROW = 4
+        val APPS = intArrayOf(
+            0xFF2EAD5B.toInt(), 0xFF2F7DE1.toInt(), 0xFFD98A1F.toInt(), 0xFFD8503F.toInt(),
+            0xFF8E5BD9.toInt(), 0xFF1FA3A3.toInt(), 0xFFD94F8C.toInt(), 0xFF5F6B7A.toInt()
+        )
     }
 }
