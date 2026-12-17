@@ -70,6 +70,10 @@ class ColorSheet(
     // unless the setting says otherwise) until the opacity moves.
     private var opacityMoved = false
     private var onPick: (String) -> Unit = {}
+    // Nebula: the value last picked and the blur as saved, for Revert.
+    private var picked = setting.current
+    private var blurNow = setting.blur?.start
+    private var blurRow: com.supernova.launcher.ui.settings.color.PickerRows.Seek? = null
     private val panel = ColorPickerPanel(context, binding.colorPanel, palette, this, opacityStep).apply {
         isSelected = { spec -> rgb != null && specColor(spec) == rgb }
     }
@@ -80,10 +84,17 @@ class ColorSheet(
         this.onPick = { value ->
             onPick(value)
             preview?.picked(value)
-            binding.styleRevert.visibility = if (value != setting.current) View.VISIBLE else View.INVISIBLE
+            picked = value
+            showRevert()
         }
         openOn(setting.current)
         binding.styleRevert.setOnClickListener {
+            // Nebula: the blur the sheet opened on too.
+            setting.blur?.takeIf { it.start != blurNow }?.let { blur ->
+                blur.save(blur.start)
+                blurNow = blur.start
+                blurRow?.show(BackdropSettings.percent(blur.start))
+            }
             openOn(setting.current)
             // The stored text itself: a percent can't carry every alpha back.
             this.onPick(setting.current)
@@ -107,7 +118,13 @@ class ColorSheet(
         }
         renderStrip()
         panel.show(rgb ?: defaultColor, opacity)
-        setting.blur?.let { addBlurRow(context, binding, it) }
+        blurRow = setting.blur?.let { blur ->
+            addBlurRow(context, binding, blur) { strength ->
+                blur.save(strength)
+                blurNow = strength
+                showRevert()
+            }
+        }
         copyFrom(binding, setting.copyFrom) { value ->
             openOn(value)
             this.onPick(value)
@@ -119,6 +136,13 @@ class ColorSheet(
         preview?.open(binding.stripSurface, dialog, setting.current)
         dialog.setOnDismissListener { panel.remember() }
         dialog.show()
+    }
+
+    // Nebula (E3): Revert shows once the colour or the blur is no longer the
+    // one the sheet opened on.
+    private fun showRevert() {
+        val moved = picked != setting.current || blurNow != setting.blur?.start
+        binding.styleRevert.visibility = if (moved) View.VISIBLE else View.INVISIBLE
     }
 
     // The picked colour and its opacity as a stored value has them ("" is
@@ -187,17 +211,23 @@ class ColorSheet(
     }
 }
 
-// Nebula (G4): the blur's bar under the opacity's, written as a drag ends.
-private fun addBlurRow(context: Context, binding: SheetStylePickerBinding, blur: ColorPick.Blur) {
-    val anchor = binding.colorPanel.findViewById<View>(R.id.colorOpacityLine) ?: return
+// Nebula (G4): the blur's bar under the opacity's, saved as a drag ends.
+private fun addBlurRow(
+    context: Context,
+    binding: SheetStylePickerBinding,
+    blur: ColorPick.Blur,
+    saved: (Int) -> Unit
+): com.supernova.launcher.ui.settings.color.PickerRows.Seek? {
+    val anchor = binding.colorPanel.findViewById<View>(R.id.colorOpacityLine) ?: return null
     val range = com.supernova.launcher.ui.settings.color.PickerRows.Range(
         R.string.backdrop_style, BackdropSettings.FULL_PERCENT, BackdropSettings.percent(blur.start)
     )
     val row = com.supernova.launcher.ui.settings.color.PickerRows.seek(
         context, range, label = { BackdropSettings.label(context, BackdropSettings.strength(it)) }
-    ) { percent, live -> if (!live) blur.save(BackdropSettings.strength(percent)) }
+    ) { percent, live -> if (!live) saved(BackdropSettings.strength(percent)) }
     val parent = anchor.parent as android.view.ViewGroup
     parent.addView(row.view, parent.indexOfChild(anchor) + 1)
+    return row
 }
 
 // Nebula: the panel's Copy from button, for a setting that offers colours to
