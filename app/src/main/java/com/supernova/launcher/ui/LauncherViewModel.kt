@@ -192,17 +192,31 @@ class LauncherViewModel(
     // Several settings in one write (the first run's looks). With replant,
     // the planted first-run layout is built again for the grid they set.
     fun setAll(writes: List<com.supernova.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
-        preferences.setAll(writes)
-        if (replant) {
-            val prefs = preferences.snapshot()
-            val items = withContext(Dispatchers.Default) {
-                DefaultLayoutBuilder.buildItems(
-                    getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount
-                )
+        if (replant) replantFor(writes) else preferences.setAll(writes)
+    }
+
+    // Nebula: one grid change at a time, as the planting is (seedDefaultLayout):
+    // of two quick taps, the first's layout could land after the second's
+    // and stay under its grid. And only over the layout still as planted for
+    // the grid before, so a first run opened again keeps what was arranged
+    // since (PlantedLayout).
+    private val replanting = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun replantFor(writes: List<com.supernova.launcher.data.PrefWrite<*>>) {
+        replanting.withLock {
+            val before = preferences.snapshot()
+            preferences.setAll(writes)
+            val after = preferences.snapshot()
+            val current = repository.modelFlow.first().items
+            val planted = withContext(Dispatchers.Default) {
+                com.supernova.launcher.onboarding.PlantedLayout.isPlanted(current, defaultItems(before))
             }
-            repository.replantDefaultLayout(items)
+            if (planted) repository.replantDefaultLayout(withContext(Dispatchers.Default) { defaultItems(after) })
         }
     }
+
+    private fun defaultItems(prefs: LauncherPrefs): List<LauncherItem> =
+        DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
 
     private var appliedIconPack: String? = null
     private var appliedIconShape: IconShape? = null
@@ -1985,16 +1999,18 @@ class LauncherViewModel(
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
     // first smart folders come with it, the small ones only.
+    // Nebula: under the replant's lock, so it is planted for the grid a
+    // choice made meanwhile set, or planted again for it after.
     suspend fun seedDefaultLayout() {
-        if (!preferences.claimDefaultLayoutSeed()) return
-        if (repository.modelFlow.first().items.isNotEmpty()) return
-        val prefs = preferences.snapshot()
-        val items = withContext(Dispatchers.Default) {
-            DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
+        replanting.withLock {
+            if (!preferences.claimDefaultLayoutSeed()) return@withLock
+            if (repository.modelFlow.first().items.isNotEmpty()) return@withLock
+            val prefs = preferences.snapshot()
+            val items = withContext(Dispatchers.Default) { defaultItems(prefs) }
+            repository.seedDefaultLayout(items)
+            placeDefaultSearchBar()
+            if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
         }
-        repository.seedDefaultLayout(items)
-        placeDefaultSearchBar()
-        if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
     }
 
     // The default home-screen bar: the pill under the dock
