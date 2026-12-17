@@ -4201,14 +4201,23 @@ class LauncherActivity :
             }
             return
         }
-        if (PopupExtraRow.LOCK !in extras || viewModel.isAppHidden(app)) return
-        menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock) {
-            com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
-            source?.dismiss()
-            Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
-                .setAction(R.string.locked_apps_open) { openLockedApps(null) }
-                .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
-                .show()
+        // Not for an app in Android's private space: its own tab is the
+        // only place it shows, so it would vanish from every private list.
+        if (PopupExtraRow.LOCK !in extras || viewModel.isAppHidden(app) || app.privateSpace) return
+        // With no screen lock there is nothing to keep it behind: the app
+        // could not be opened again. The dimmed row says why instead.
+        val noLock = !com.supernova.launcher.ui.AppLock.hasScreenLock(this)
+        menu.addRow(getString(R.string.lock_app), R.drawable.ic_menu_lock, dimmed = noLock) {
+            if (noLock) {
+                Toast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
+            } else {
+                com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
+                source?.dismiss()
+                Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
+                    .setAction(R.string.locked_apps_open) { openLockedApps(null) }
+                    .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
+                    .show()
+            }
         }
     }
 
