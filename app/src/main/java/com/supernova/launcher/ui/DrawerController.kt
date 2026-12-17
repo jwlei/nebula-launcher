@@ -7,6 +7,7 @@ import com.supernova.launcher.data.Pref as Prefs
 import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
@@ -3471,9 +3472,14 @@ class DrawerController(
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
             binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )
-        // Elevation shadow under a translucent sheet reads as muddy.
-        binding.drawerSheet.elevation =
-            if (resolved.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
+        // Elevation shadow under a translucent sheet reads as muddy, so it
+        // goes, but not the elevation: touches go to the highest view first,
+        // and at 0 the home search bar's shadow (4dp) put it over the sheet,
+        // taking the taps on the drawer dock above it.
+        val shadow = if (resolved.surface ushr 24 < 250) Color.TRANSPARENT else Color.BLACK
+        binding.drawerSheet.elevation = SHEET_ELEVATION_DP * context.resources.displayMetrics.density
+        binding.drawerSheet.outlineAmbientShadowColor = shadow
+        binding.drawerSheet.outlineSpotShadowColor = shadow
         wallpaperBlur.setStrength(
             com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
             opaque = resolved.surface ushr 24 == 0xFF
@@ -4103,6 +4109,7 @@ class DrawerController(
         const val OVER_DRAWER_ELEVATION_DP = 18f
         // How long a press waits for a tab swipe's settle, at most.
         const val TAB_HURRY_MS = 80L
+        const val SHEET_ELEVATION_DP = 12f
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         // The letter column's room beside the list, and a percent as a share.
