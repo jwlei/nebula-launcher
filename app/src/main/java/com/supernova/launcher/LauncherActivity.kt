@@ -4247,8 +4247,12 @@ class LauncherActivity :
             } else {
                 com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
                 source?.dismiss()
+                // Undo takes it out again, as the Hide bar's does, so a
+                // mistaken tap needs no trip to Private apps.
                 Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
-                    .setAction(R.string.locked_apps_open) { openLockedApps(null) }
+                    .setAction(R.string.undo) {
+                        com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
+                    }
                     .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
                     .show()
             }

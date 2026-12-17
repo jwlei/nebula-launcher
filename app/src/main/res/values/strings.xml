@@ -1045,7 +1045,6 @@
     <string name="locked_apps_remove">Remove from private apps</string>
     <string name="lock_app">Make private</string>
     <string name="app_locked">%1$s is now in Private apps</string>
-    <string name="locked_apps_open">Open</string>
     <string name="action_locked_apps">Private apps</string>
     <!-- Nebula: the Clock and Calendar widgets. -->
     <string name="widget_clock_title">Clock</string>

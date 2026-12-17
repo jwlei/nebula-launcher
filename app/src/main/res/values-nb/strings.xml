@@ -935,7 +935,6 @@
     <string name="locked_apps_remove">Fjern fra private apper</string>
     <string name="lock_app">Gjør privat</string>
     <string name="app_locked">%1$s er nå i Private apper</string>
-    <string name="locked_apps_open">Åpne</string>
     <string name="action_locked_apps">Private apper</string>
     <string name="widget_clock_title">Klokke</string>
     <string name="widget_clock_description">Klokkeslettet, datoen og neste alarm</string>
