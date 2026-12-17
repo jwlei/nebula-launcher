@@ -9,6 +9,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
@@ -41,7 +42,10 @@ class StyleSheetBackdrop(
     class StyleBlur(val start: Int, val save: (Int) -> Unit)
 
     private val pref = BackdropStrength.pref(surface)
-    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null)
+    // The drawer's blur is the window's (WindowBlur): no Blur bar, and none
+    // shown on the sample, where the phone can't blur behind a window.
+    private val drawerUnblurred = surface == SurfaceId.DRAWER && !general && !WindowBlur.isSupported(context)
+    private val blurs = Backdrop.supported() && (styleBlur != null || pref != null) && !drawerUnblurred
     private var blur = stored()
     private val openedBlur = blur
     // The Blur row, once placed under Opacity (placeBlur), and its bar.
@@ -78,6 +82,7 @@ class StyleSheetBackdrop(
     // Revert: the blur the sheet opened on. One kept in the style is
     // stored with the rest of it, by the sheet.
     fun revertBlur() {
+        if (drawerUnblurred) return
         blurRow?.show(BackdropSettings.percent(openedBlur))
         show(openedBlur)
         if (styleBlur == null) save()
@@ -109,7 +114,7 @@ class StyleSheetBackdrop(
     fun decorate() {
         val plain = binding.stripSurface.background as? GradientDrawable
         if (plain != null) binding.stripSurface.background = stage.backdrop(BackdropDrawable.from(plain, surface))
-        show(blur)
+        show(if (drawerUnblurred) 0 else blur)
         window?.refresh()
     }
 
