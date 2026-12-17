@@ -78,11 +78,14 @@ internal object OnboardingChoices {
             val icons = pane(GlassPrefs.iconStored(prefs))
             var styles = StyleConfig.decode(prefs.styleConfig)
             for (bar in BAR_SURFACES) {
+                // Nebula: the tint is the bar's own style, also where the
+                // config names the surfaces with one (a preset's does).
                 styles = when {
-                    themed -> styles.with(bar, ThemedColors.bar(night))
+                    themed -> styles.with(bar, ThemedColors.bar(night)).let { it.copy(own = it.own?.plus(bar)) }
                     // Only the tint this step put there comes off; a style
                     // set in the Style tab stays.
-                    styles.styleFor(bar) in ThemedColors.TINTED_BARS -> styles.with(bar, SurfaceStyle())
+                    styles.styleFor(bar) in ThemedColors.TINTED_BARS ->
+                        styles.with(bar, SurfaceStyle()).let { it.copy(own = it.own?.minus(bar)) }
                     else -> styles
                 }
             }

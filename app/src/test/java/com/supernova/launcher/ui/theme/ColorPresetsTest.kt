@@ -128,8 +128,28 @@ class ColorPresetsTest {
 
         assertEquals(picked, back)
         assertEquals(PlainLook.theme.style.general, back.styles().general)
-        // But for its name, kept so its bars stay its own (PlainLook.isPicked).
-        assertEquals(StyleConfig.EMPTY, back.styles().copy(preset = null, general = emptyMap(), spacing = emptyMap()))
+        // But for its name, kept so its bars stay its own (PlainLook.isPicked),
+        // and no surface with a style of its own.
+        assertEquals(
+            StyleConfig.EMPTY.copy(own = emptySet()),
+            back.styles().copy(preset = null, general = emptyMap(), spacing = emptyMap())
+        )
+    }
+
+    // A folder's corners are its shape: set over Nebula, they leave Folders
+    // on the Windows style, and Reset all colors keeps them.
+    @Test
+    fun aFolderCornerOverNebulaLeavesFoldersOnTheirKindsStyle() {
+        val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
+        val config = picked.styles()
+        val corners = List(4) { 9f }
+        val cornered = config.with(SurfaceId.FOLDER, config.styleFor(SurfaceId.FOLDER).copy(cornerRadii = corners))
+        assertFalse(cornered.isOwn(SurfaceId.FOLDER))
+
+        val prefs = picked.copy(styleConfig = cornered.encode())
+        val reset = LauncherPreferences.applied(prefs, ColorReset.writes(prefs)).styles()
+        assertFalse(reset.isOwn(SurfaceId.FOLDER))
+        assertEquals(corners, reset.styleFor(SurfaceId.FOLDER).cornerRadii)
     }
 
     @Test

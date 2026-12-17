@@ -1,5 +1,6 @@
 package com.supernova.launcher.onboarding
 
+import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPreferences
@@ -14,7 +15,9 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemedColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class TintedFinishTest {
 
@@ -45,6 +48,24 @@ class TintedFinishTest {
 
         val own = SurfaceStyle(surface = ColorSpec(fixed = "#FF102030"))
         assertEquals(own, afterOriginal(own).styleFor(SurfaceId.SEARCH_BAR))
+    }
+
+    // Over the first run's start (the Nebula preset, whose surfaces have no
+    // style of their own) the tint is the bars' own, so it shows.
+    @Test
+    fun tintedBarsOverTheFirstRunsStartAreTheirOwn() {
+        val fresh = LauncherPrefs()
+        val started = LauncherPreferences.applied(
+            fresh, OnboardingChoices.start(fresh, null, emptyMap(), DeviceProfile.PHONE)
+        )
+        val tinted = applied(OnboardingChoices.Finish.TINTED, started)
+        val styles = StyleConfig.decode(tinted.styleConfig)
+        assertTrue(styles.isOwn(SurfaceId.SEARCH_BAR))
+        assertEquals(ThemedColors.bar(night = false), styles.effective(SurfaceId.SEARCH_BAR))
+
+        val original = StyleConfig.decode(applied(OnboardingChoices.Finish.ORIGINAL, tinted).styleConfig)
+        assertFalse(original.isOwn(SurfaceId.SEARCH_BAR))
+        assertEquals(StyleConfig.decode(started.styleConfig), original)
     }
 
     @Test

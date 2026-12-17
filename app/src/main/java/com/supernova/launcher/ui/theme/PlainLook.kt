@@ -52,8 +52,12 @@ internal object PlainLook {
                 else -> null
             }
         }
+        // Only the tinted bars draw with a style of their own: null here
+        // would make one of each surface stored, the folder whose corners
+        // were set too, and Windows would stop reaching it.
+        val own = kept.filter { (_, style) -> style in ThemedColors.TINTED_BARS }.map { it.first }.toSet()
         return config.copy(
-            surfaces = kept.toMap(), general = emptyMap(), own = null,
+            surfaces = kept.toMap(), general = emptyMap(), own = own,
             material = false, over = emptyMap(), folderIconOver = null, generalOver = emptyMap(),
             sameAs = emptyMap(), preset = ColorPreset.DEFAULT.name
         )
