@@ -4070,7 +4070,11 @@ class LauncherActivity :
         // market:// page any store can take, so the row names no store.
         if (PopupExtraRow.PLAY_STORE in extras) {
             menu.addRow(getString(R.string.popup_row_store), R.drawable.ic_menu_store) {
-                openPlayStore(app.packageName)
+                // The store page's Open button starts the app, so a private
+                // app's asks for the unlock first, as App info does.
+                val open = { openPlayStore(app.packageName) }
+                val lock = com.supernova.launcher.ui.PackageLock
+                if (!lock.guard(this, viewModel, app.userSerial, app.packageName, open)) open()
             }
         }
         if (PopupExtraRow.CLOSE_APP in extras) {
