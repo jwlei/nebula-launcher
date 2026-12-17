@@ -99,7 +99,7 @@
     "prefs": {
         "paletteSource": "SYSTEM",
         "paletteSeed": "",
-        "accentColor": "BLUE",
+        "accentColor": "SYSTEM",
         "accentCustom": "",
         "settingsColors": "THEME",
         "folderPlateColor": "",

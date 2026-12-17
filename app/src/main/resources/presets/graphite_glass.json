@@ -10,9 +10,6 @@
                 "text": {
                     "fixed": "#F2F2F2"
                 },
-                "accent": {
-                    "fixed": "#D6D6D6"
-                },
                 "alpha": 0.74
             }
         },
@@ -23,9 +20,6 @@
                 },
                 "text": {
                     "fixed": "#F2F2F2"
-                },
-                "accent": {
-                    "fixed": "#D6D6D6"
                 },
                 "alpha": 0.42,
                 "borderWidth": 1,
@@ -39,9 +33,6 @@
                 "text": {
                     "fixed": "#F2F2F2"
                 },
-                "accent": {
-                    "fixed": "#D6D6D6"
-                },
                 "alpha": 0.84,
                 "borderWidth": 1,
                 "borderColor": "#33FFFFFF",
@@ -53,9 +44,6 @@
                 },
                 "text": {
                     "fixed": "#F2F2F2"
-                },
-                "accent": {
-                    "fixed": "#D6D6D6"
                 },
                 "alpha": 0.62,
                 "borderWidth": 1,
@@ -71,7 +59,7 @@
     "prefs": {
         "paletteSource": "SYSTEM",
         "paletteSeed": "",
-        "accentColor": "BLUE",
+        "accentColor": "SYSTEM",
         "accentCustom": "",
         "settingsColors": "THEME",
         "folderPlateColor": "",
