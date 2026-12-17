@@ -134,6 +134,7 @@ conflict on the next merge.
 | Private apps: a padlock while unlocked, Lock now; App info and widget settings behind the lock | `ui/LockBadge.kt`, `ItemIcons.withBadge`, `LockedAppsCard`; `LauncherActivity.openAppInfo`, `LiveDragController`, `modes/ListTouches.kt`, `WidgetController.openWidgetSettings` |
 | TalkBack: panes named, badge counts spoken, the colour square's actions | `ui/PaneTitles.kt`, `ui/IconDescriptions.kt`, `ui/settings/color/PlaneStep.kt` (tested) |
 | Label shadow in dp, and on by itself for light labels on a light wallpaper | `ui/LabelShadow.kt` (tested), one call in `LabelStyler` |
+| A folder's or shortcut's own icon with Reshape off keeps the icons' drop shadow | `IconRenderer.renderRaw`, through `AppCatalog.renderRawIcon` from `ItemIcons.customFolderIcon` |
 | Right to left: the feed from the right, the letter column on its side | `ui/FeedSide.kt` (tested), `FeedController`, `DrawerController.placeFastScroller` |
 | Picker sheets sized to the window | `ui/SheetFit.kt` (tested), `WidgetPickerSheet`, `AppEditSheet` |
 | My themes as a carousel of large tiles, a tap looking and Set theme under them wearing the one in the middle once asked, as presets do; Save and Bring in still run on a tap (`Sample.direct`) | `ui/settings/SampleCarousel.kt`, `SampleSheet.showCarousel`, `ThemesSheet` |
