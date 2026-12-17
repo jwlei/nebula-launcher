@@ -261,8 +261,14 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     // The widget's background alone, and its content alone (tinted, zoomed,
     // not blurred), into a canvas the view's size: the options screen's
     // preview draws the two apart, to blur only the content.
+    // Nebula: with the bounds a draw on screen would give it
+    // (View.drawBackground). There is none while the options screen hides
+    // the home screen, so a look first put on there drew nothing, and a
+    // margin changed there kept the old size, until Save.
     fun drawBackgroundTo(canvas: android.graphics.Canvas) {
-        background?.draw(canvas)
+        val drawn = background ?: return
+        drawn.setBounds(0, 0, width, height)
+        drawn.draw(canvas)
     }
 
     fun drawContentTo(canvas: android.graphics.Canvas) =
