@@ -1016,7 +1016,6 @@ class DrawerController(
         val roomLeft = if (prefs.drawerScrollSide == DrawerScrollSide.LEFT) letterRoom else 0
         val roomRight = letterRoom - roomLeft
         val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
-        val sheet = binding.drawerSheet
         // With nothing above it, the list runs up under the status bar and
         // comes to rest below it, as at the bottom (#513). Anything above the
         // list keeps the sheet's own room for the bar.
@@ -1053,14 +1052,22 @@ class DrawerController(
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
         clipListAtDock(listInset)
+        padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
+        padFoot(rowOnNavBar, footOverKeyboard)
+    }
+
+    // Nebula: the scrollbar and the letters stop above a dock, as the list's
+    // rows do. above, below: what the list keeps clear at each end.
+    private fun padScrollers(above: Int, below: Int) {
         for (scroller in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
-            scroller.setPadding(
-                0,
-                context.dp(12) + topPad + listTopInset,
-                0,
-                context.dp(12) + listInset + bottomPad
-            )
+            scroller.setPadding(0, context.dp(12) + above, 0, context.dp(12) + below)
         }
+    }
+
+    // The search row, the tab bar and the dock, each clear of the
+    // navigation bar where it is the one resting on it.
+    private fun padFoot(rowOnNavBar: Boolean, footOverKeyboard: Boolean) {
+        val sheet = binding.drawerSheet
         // The 56dp field: 16dp over it, 12dp under it.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
