@@ -12,6 +12,14 @@ internal object AccentFold {
     fun fold(text: String): String =
         if (text.all { it.code < ASCII_END }) text else String(CharArray(text.length) { plain(text[it]) })
 
+    // Whether label begins with what was typed, accents and case aside, as
+    // the search matches it: "musi" begins Música. Letter for letter, so the
+    // rest of the name is label.substring(query.length), in its own letters.
+    fun startsWith(label: String, query: String): Boolean = fold(label).startsWith(fold(query), ignoreCase = true)
+
+    // The same with more of the name to come: what a completion shows.
+    fun goesOn(label: String, query: String): Boolean = label.length > query.length && startsWith(label, query)
+
     private fun plain(c: Char): Char =
         if (c.code < ASCII_END || c.isSurrogate()) c else ContactRanking.fold(c.toString()).singleOrNull() ?: c
 
