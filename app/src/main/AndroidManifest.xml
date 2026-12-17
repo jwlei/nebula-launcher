@@ -104,7 +104,7 @@
         android:icon="@mipmap/ic_nebula"
         android:label="@string/app_label"
         android:roundIcon="@mipmap/ic_nebula"
-        android:supportsRtl="true"
+        android:supportsRtl="false"
         android:theme="@style/Theme.Supernova">
 
         <!-- First-run wizard. Mirrors SettingsActivity's declaration, plus:
