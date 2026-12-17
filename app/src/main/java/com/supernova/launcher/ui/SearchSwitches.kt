@@ -11,8 +11,8 @@ import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.SiteAppProvider
 import com.supernova.launcher.search.WebSearchProvider
 
-// Nebula: which search providers run, by the settings of the search they run
-// in (WebSearch.session); out of SearchController, which is big enough.
+// Nebula: which search providers run, by the Search page's settings, the
+// same for every search; out of SearchController, which is big enough.
 internal object SearchSwitches {
 
     fun on(id: String, prefs: LauncherPrefs, hasCards: Boolean): Boolean = when (id) {

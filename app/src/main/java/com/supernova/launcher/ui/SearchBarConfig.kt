@@ -65,10 +65,7 @@ data class DesktopSearchBarConfig(
     // How frosted, 0 (clear) to 100 (frosted).
     val glassFrost: Int = 0,
     // The colour over the glass as ARGB hex, its opacity in it; "" = none.
-    val glassTint: String = "",
-    // Nebula (D1): its own Search the web; null for the Search page's
-    // (searchWeb), as it was before each bar had one.
-    val web: Boolean? = null
+    val glassTint: String = ""
 ) {
     // Its Glass setting, as PaneGlass reads and edits it.
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
@@ -102,9 +99,6 @@ data class DrawerSearchBarConfig(
     // Whether the drawer's search field is shown at all. Kept alongside
     // placement for compat; HIDDEN placement and enabled=false mean the same.
     val enabled: Boolean = true,
-    // Tapping the drawer field opens the global overlay instead of focusing
-    // the local filter.
-    val globalOnTap: Boolean = false,
     // DrawerBarPlacement name; "" derives from enabled (TOP or HIDDEN).
     val placement: String = "",
     // Nebula: as the home bar's.
@@ -130,9 +124,7 @@ data class DrawerSearchBarConfig(
     val indexButton: DrawerIndexButton = DrawerIndexButton.OFF,
     // Nebula (H3): the button's one place, beside the tabs or this bar; null
     // until set, read from indexButton and drawerIndexButton (DrawerSearchRow).
-    val indexPlace: IndexButtonPlace? = null,
-    // Nebula (D1): its own Search the web, as the desktop bar's.
-    val web: Boolean? = null
+    val indexPlace: IndexButtonPlace? = null
 ) {
     val glassStored: PaneGlass.Stored get() = PaneGlass.Stored(IconGlass.fromName(glass), glassFrost, glassTint)
 
@@ -168,24 +160,17 @@ data class SearchFinds(
     val phoneSettings: Boolean = true
 )
 
-// Nebula (D1): the Feed's search bar, which takes the desktop bar's look:
-// only what is its own.
-@Serializable
-data class FeedSearchBarConfig(
-    // Its own Search the web; null for the Search page's (searchWeb).
-    val web: Boolean? = null
-)
-
 // The whole search-bar document behind the searchBarConfig pref. "" decodes to
-// the defaults: no desktop bar, and a drawer field that is visible, locally
-// filtering, and drawn as a filled pill.
+// the defaults: no desktop bar, and a drawer field that is visible and drawn
+// as a filled pill. Nebula: only how each bar looks and where it sits: every
+// search behaves the same, by the Search page's settings, whichever bar or
+// gesture starts it (SearchUnify carried the per-bar switches over).
 @Serializable
 data class SearchBarConfig(
     val desktop: DesktopSearchBarConfig = DesktopSearchBarConfig(),
     val drawer: DrawerSearchBarConfig = DrawerSearchBarConfig(),
     // Nebula: here as LauncherPrefs takes no more fields.
-    val finds: SearchFinds = SearchFinds(),
-    val feed: FeedSearchBarConfig = FeedSearchBarConfig()
+    val finds: SearchFinds = SearchFinds()
 ) {
 
     fun encode(): String = if (this == DEFAULT) "" else json.encodeToString(serializer(), this)

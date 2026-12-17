@@ -63,7 +63,6 @@
     <!-- %1$s: light or dark, as Same as the launcher. -->
     <string name="settings_own_colors">Background, text and accent</string>
     <!-- Search and both search bars' pages: web results in search at all. -->
-    <string name="search_web_other">Web search for other searches</string>
     <string name="search_web_bar">Search the web</string>
     <string name="search_web_keywords" translatable="false">web search, internet, google</string>
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
@@ -596,10 +595,10 @@
     <string name="themes">My themes</string>
     <string name="themes_summary">Save your look, switch between looks, share one as a file</string>
     <string name="themes_about">Tap a theme to wear it, hold it for more. Only colors and glass change: your layout and apps stay.</string>
+    <string name="theme_save_tile">Save this look</string>
     <string name="theme_set">Set theme</string>
     <string name="theme_set_q">Set %1$s?</string>
     <string name="theme_set_message">Every color, opacity, blur and corner in the launcher is set to this theme\'s, in place of the ones you picked. You can undo it right after.</string>
-    <string name="theme_save_tile">Save this look</string>
     <string name="theme_import_tile">Import from a file</string>
     <string name="theme_default_name">My theme</string>
     <string name="theme_name_title">Name this theme</string>

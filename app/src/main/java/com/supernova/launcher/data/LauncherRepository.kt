@@ -1150,7 +1150,9 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        val carried = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        // Each bar's own search behaviour, folded into one (SearchUnify).
+        val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
         return restore(carried, isInstalled, widgetBound, snapshotFirst, preview)
     }
 

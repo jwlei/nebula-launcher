@@ -880,9 +880,6 @@
     <string name="search_bar_chip_voice">Talesøk</string>
     <string name="search_bar_chip_assistant">Assistent</string>
     <string name="search_bar_chip_date">Dato</string>
-    <string name="drawer_search_global">Søk i skuffen åpner globalt søk</string>
-    <string name="drawer_keyboard_turns_off_global">Dette slår også av «Søk i skuffen åpner globalt søk», så du kan skrive i skuffens eget søkefelt. Slår du det på igjen, åpnes ikke lenger tastaturet med skuffen.</string>
-    <string name="turn_on">Slå på</string>
     <string name="search_web_for">Søk etter «%2$s» med %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Appsnarvei</string>

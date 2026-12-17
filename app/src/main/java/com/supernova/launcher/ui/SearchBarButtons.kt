@@ -114,10 +114,10 @@ object SearchBarButtons {
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.
-    fun run(anchor: View, chip: SearchBarChip, prefs: LauncherPrefs?, origin: SearchOrigin = SearchOrigin.OTHER) {
+    fun run(anchor: View, chip: SearchBarChip, prefs: LauncherPrefs?) {
         val context = anchor.context
         when (chip) {
-            SearchBarChip.VOICE -> VoiceSearch.start(context, origin)
+            SearchBarChip.VOICE -> VoiceSearch.start(context)
             // Same as the ASSISTANT gesture action.
             SearchBarChip.ASSISTANT -> AssistantLaunch.start(context)
             // The documented "open calendar at a day" deep link.

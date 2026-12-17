@@ -392,7 +392,7 @@ class LauncherActivity :
         override fun editFavorites() = showFavorites()
         override fun widgetView(id: Int): View? = widgets.favoriteWidgetView(id)
         override fun addWidget(missing: com.supernova.launcher.modes.FavoriteWidget?) = widgets.addFavorite(missing)
-        override fun openSearch() = search.open(com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR)
+        override fun openSearch() = search.open()
         override fun openDrawer() = this@LauncherActivity.openDrawer()
         override fun indexList(width: () -> Int) = drawer.IndexAppList(width)
     }
@@ -705,18 +705,13 @@ class LauncherActivity :
         if (it.resultCode != RESULT_OK || said == null) return@registerForActivityResult
         if (::drawer.isInitialized && drawer.isVisible) hideDrawer()
         if (feed.isOpen) feed.setBehindSearch(true)
-        search.open(said, voiceOrigin)
+        search.open(said)
     }
 
-    // Nebula (D1): the bar whose mic was tapped, whose Search the web the
-    // words are searched by.
-    private var voiceOrigin = com.supernova.launcher.ui.SearchOrigin.OTHER
-
-    override fun startVoiceSearch(origin: com.supernova.launcher.ui.SearchOrigin) {
-        voiceOrigin = origin
+    override fun startVoiceSearch() {
         // No recognizer to answer: the phone's own voice search instead.
         if (runCatching { voiceSearchLauncher.launch(com.supernova.launcher.ui.VoiceSearch.listenIntent()) }.isFailure &&
-            com.supernova.launcher.ui.WebSearch.on(viewModel.state.value.prefs, origin)
+            viewModel.state.value.prefs.searchWeb
         ) {
             com.supernova.launcher.ui.VoiceSearch.webSearch(this)
         }
@@ -1215,6 +1210,11 @@ class LauncherActivity :
 
     private val wallpaperColorsListener =
         WallpaperManager.OnColorsChangedListener { colors, which ->
+            if (which and WallpaperManager.FLAG_SYSTEM != 0) {
+                if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
+                handledWallpaperColors = colors
+                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
+                com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's accent moved with it: the theme's
                 // accent is laid on at creation, so only a recreate wears it.
                 val accent = AccentTheme.accentKey(viewModel.state.value.prefs, this)
@@ -1223,11 +1223,6 @@ class LauncherActivity :
                     recreate()
                     return@OnColorsChangedListener
                 }
-            if (which and WallpaperManager.FLAG_SYSTEM != 0) {
-                if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
-                handledWallpaperColors = colors
-                if (colors != null) com.supernova.launcher.ui.WallpaperStatusIcons.announced = colors
-                com.supernova.launcher.ui.theme.Styles.onWallpaperChanged()
                 // A Wallpaper palette's themed icons: nothing recreates the
                 // activity for that one.
                 viewModel.refreshThemedIcons()
@@ -1991,7 +1986,7 @@ class LauncherActivity :
             // this only runs on a user tap.
             onGlobalSearch = {
                 hideDrawer()
-                search.open(com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR)
+                search.open()
             },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
@@ -2138,7 +2133,7 @@ class LauncherActivity :
         // bar opens the search window then too (#520).
         binding.desktopSearchBar.onTap = {
             if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) {
-                search.open(com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR)
+                search.open()
             } else {
                 openDrawer(forSearch = true)
             }
@@ -2189,7 +2184,7 @@ class LauncherActivity :
             host = object : FeedController.Host {
                 override fun onOpenSearch() {
                     feed.setBehindSearch(true)
-                    search.open(com.supernova.launcher.ui.SearchOrigin.FEED_BAR)
+                    search.open()
                 }
 
                 override fun requestCalendarPermission() {
@@ -6131,14 +6126,11 @@ class LauncherActivity :
     }
 
     // Whether the home search bar opens the search window rather than the
-    // drawer: in Window style, or where the drawer's field can't be typed
-    // in (hidden, or handing its taps to the search window) (#520).
-    private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean {
-        val drawerBar = SearchBarConfig.decode(prefs.searchBarConfig).drawer
-        val drawerTypable = !drawerBar.globalOnTap &&
-            com.supernova.launcher.ui.DrawerSearchRow.hasField(prefs)
-        return prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW || !drawerTypable
-    }
+    // drawer: in Window style, or where the drawer has no field to type in
+    // (#520).
+    private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean =
+        prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW ||
+            !com.supernova.launcher.ui.DrawerSearchRow.hasField(prefs)
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.
     private fun showWallpaperSources() {

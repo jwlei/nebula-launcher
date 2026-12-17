@@ -647,7 +647,6 @@ class SettingsActivity : AppCompatActivity() {
             pickIconShape = ::showIconShapePicker,
             resetCustomIcons = ::confirmResetCustomIcons,
             resetHiddenLabels = ::confirmResetHiddenLabels,
-            confirmDrawerKeyboard = ::confirmDrawerKeyboard,
             exportIcons = { exportIconsLauncher.launch(com.supernova.launcher.ui.ExportNames.ICONS) },
             managePermission = ::manageLabsPermission,
             clearIconCache = {
@@ -2565,27 +2564,6 @@ class SettingsActivity : AppCompatActivity() {
                 start, length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
             )
         }
-    }
-
-    // Show keyboard turned on while the drawer field opens global search:
-    // that field takes no typing, so the keyboard needs it back as the
-    // drawer's own (#482). Cancel puts the switch back.
-    private fun confirmDrawerKeyboard() {
-        var confirmed = false
-        MaterialAlertDialogBuilder(this)
-            .setTitle(R.string.drawer_auto_keyboard)
-            .setMessage(R.string.drawer_keyboard_turns_off_global)
-            .setPositiveButton(R.string.turn_on) { _, _ ->
-                confirmed = true
-                val prefs = viewModel.state.value.prefs
-                val bar = com.supernova.launcher.ui.settings.SearchBarPrefs
-                    .withDrawerBar(prefs) { it.copy(globalOnTap = false) }
-                viewModel.set(Pref.searchBarConfig, bar.searchBarConfig)
-                viewModel.set(Pref.drawerAutoKeyboard, true)
-            }
-            .setNegativeButton(R.string.cancel, null)
-            .setOnDismissListener { if (!confirmed) render() }
-            .show()
     }
 
     private fun confirmResetHiddenLabels() {

@@ -215,7 +215,6 @@ class DrawerController(
         binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd
     )
 
-    private var searchGlobalOnTap = false
     // BOTTOM placement: the IME would cover the field (the window never
     // resizes), so while it is up the sheet pads clear of it and the row
     // rests on the keyboard, with the list ending above the row. Below API 30
@@ -1280,18 +1279,11 @@ class DrawerController(
             updateFastScrollerVisibility()
             updateFrequentRow()
         }
-        // Global-on-tap mode makes the field non-focusable, so the tap never
-        // reaches the IME; the click routes to the global overlay instead.
-        binding.drawerSearch.setOnClickListener {
-            if (searchGlobalOnTap) onGlobalSearch()
-        }
         // The field is one text line tall inside the 56dp pill, so a tap on
         // the pill around it, or on the magnifier, landed on nothing and
         // brought no keyboard (#169). The whole pill answers like the field.
         // The pill's buttons take their own taps.
-        binding.drawerSearchField.setOnClickListener {
-            if (searchGlobalOnTap) onGlobalSearch() else showKeyboard()
-        }
+        binding.drawerSearchField.setOnClickListener { showKeyboard() }
         // A long press on the pill, or on the field while it is empty, opens
         // the bar's menu (#217). With text in the field the press stays the
         // system's: word selection, copy, cut.
@@ -1597,7 +1589,7 @@ class DrawerController(
     private fun focusOnOpen(prefs: LauncherPrefs, forSearch: Boolean) {
         val wanted = (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
-        if (searchFieldVisible && !searchGlobalOnTap && wanted) {
+        if (searchFieldVisible && wanted) {
             binding.drawerSearch.requestFocus()
             showKeyboard()
         }
@@ -2083,7 +2075,7 @@ class DrawerController(
     // the field (#165). So it waits for window focus if there is none, and
     // retries a few frames apart until the field is the one being served.
     private fun showKeyboard() {
-        if (!searchFieldVisible || searchGlobalOnTap) return
+        if (!searchFieldVisible) return
         if (!binding.drawerSearch.hasFocus()) binding.drawerSearch.requestFocus()
         cancelKeyboardRequest()
         keyboardTriesLeft = KEYBOARD_TRIES
@@ -2165,9 +2157,8 @@ class DrawerController(
         binding.drawerSearch.removeCallbacks(keyboardCheck)
     }
 
-    // The field takes typing (not hidden, not handing taps to the global
-    // search): the bar menu offers Paste only then.
-    val searchTypable: Boolean get() = searchFieldVisible && !searchGlobalOnTap
+    // The field takes typing (not hidden): the bar menu offers Paste only then.
+    val searchTypable: Boolean get() = searchFieldVisible
 
     // The bar menu's Paste: the text into the field as one line, the
     // keyboard up to go on typing.
@@ -2196,7 +2187,7 @@ class DrawerController(
     }
 
     fun focusSearch() {
-        if (searchFieldVisible && !searchGlobalOnTap) binding.drawerSearch.requestFocus()
+        if (searchFieldVisible) binding.drawerSearch.requestFocus()
     }
 
     // The private keyboard setting covers the drawer's own field too, not
@@ -3258,7 +3249,6 @@ class DrawerController(
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
-        searchGlobalOnTap = searchConfig.globalOnTap
         // Hidden, the bar takes its whole row with it: the row's own padding
         // stayed behind as a strip the list couldn't use (#513).
         binding.drawerSearchRow.visibility =
@@ -3345,12 +3335,6 @@ class DrawerController(
             tabIndicatorColor = resolvedForBar.accent
             tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
         }
-
-        // Focusability is the pre-IME interception point: a non-focusable
-        // EditText delivers a plain click and never starts an input connection.
-        binding.drawerSearch.isFocusable = !searchGlobalOnTap
-        binding.drawerSearch.isFocusableInTouchMode = !searchGlobalOnTap
-        binding.drawerSearch.isCursorVisible = !searchGlobalOnTap
 
         applyInsetPadding()
 
@@ -3554,7 +3538,7 @@ class DrawerController(
         actionButtons.forEach { button ->
             lateinit var view: View
             view = SearchBarButtons.view(context, button, color) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs, SearchOrigin.DRAWER_BAR)
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
             }
             view.tag = actionTag
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()

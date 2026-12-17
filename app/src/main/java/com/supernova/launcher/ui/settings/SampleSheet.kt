@@ -73,13 +73,13 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
             binding.samplesGrid.addView(row)
         }
         sheet.setContentView(binding.root)
-        look.sheet(sheet)
-        sheet.show()
-    }
         if (fullPage) {
             binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
             Sheets.fullPage(sheet)
         }
+        look.sheet(sheet)
+        sheet.show()
+    }
 
     // Nebula: the same samples a whole page tall, each as large as the page
     // allows, swiped through one at a time and opened on the one chosen. With

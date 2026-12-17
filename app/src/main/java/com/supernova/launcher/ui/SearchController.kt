@@ -129,15 +129,11 @@ class SearchController(
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
 
-        // Nebula (D1): where this session started, for its Search the web.
-        var origin: SearchOrigin = SearchOrigin.OTHER
-
-        // The prefs this session reads: its origin's web switch in place.
-        fun prefs(): com.supernova.launcher.data.LauncherPrefs =
-            WebSearch.session(viewModel.state.value.prefs, origin)
+        // The prefs this session reads: the same for every search.
+        fun prefs(): com.supernova.launcher.data.LauncherPrefs = viewModel.state.value.prefs
 
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
-        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null) { origin }
+        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
         val adapter: SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
                 viewModel.state.value.pausedApps
@@ -171,7 +167,6 @@ class SearchController(
             onEmptyQuery = { it.adapter.clear() }
         )
         surface.adapter.showNoMatches = false
-        surface.origin = SearchOrigin.DRAWER_BAR
         drawerSurface = surface
         return object : DrawerSearch {
             override fun query(text: String) = onQueryChanged(surface, text)
@@ -236,17 +231,15 @@ class SearchController(
 
     // A pinned recent search lands here: open as usual, then type the query in
     // so the results are already on screen.
-    fun open(query: String, origin: SearchOrigin = SearchOrigin.OTHER) {
-        open(origin)
+    fun open(query: String) {
+        open()
         val ui = ensureInflated()
         ui.searchInput.setText(query)
         ui.searchInput.setSelection(query.length)
     }
 
-    // origin: what opened it (D1), whose Search the web it follows.
-    fun open(origin: SearchOrigin = SearchOrigin.OTHER) {
+    fun open() {
         val ui = ensureInflated()
-        if (!isOpen) overlaySurface?.origin = origin
         applyStyle(ui)
         applyImeOptions(ui)
         if (isOpen) {
@@ -423,7 +416,7 @@ class SearchController(
         return ui
     }
 
-    private fun buildOrchestrator(hasCards: Boolean, origin: () -> SearchOrigin): SearchOrchestrator {
+    private fun buildOrchestrator(hasCards: Boolean): SearchOrchestrator {
         val context = binding.root.context
         val immediate = listOf(
             MathSearchProvider(),
@@ -464,7 +457,7 @@ class SearchController(
             asyncProviders = async,
             scope = scope,
             isEnabled = { id ->
-                SearchSwitches.on(id, WebSearch.session(viewModel.state.value.prefs, origin()), hasCards)
+                SearchSwitches.on(id, viewModel.state.value.prefs, hasCards)
             }
         )
     }

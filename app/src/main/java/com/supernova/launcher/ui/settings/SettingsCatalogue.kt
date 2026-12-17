@@ -122,7 +122,6 @@ object SettingsCatalogue {
         val pickDrawerGrid: () -> Unit = {},
         // Show keyboard turned on while the drawer field opens global
         // search: asks to turn that off (#482).
-        val confirmDrawerKeyboard: () -> Unit = {},
         val editFolderIcon: () -> Unit = {},
         val editBadgedApps: () -> Unit = {},
         val postTestBadge: () -> Unit = {},
@@ -423,8 +422,8 @@ object SettingsCatalogue {
     // dock's too, so its rows go by that switch while the list is on.
     private val dockOn: (LauncherPrefs) -> Boolean = { HomeScreens.onHome(it).dockEnabled }
     private val dockOff: (LauncherPrefs) -> Boolean = { !dockOn(it) }
-    // Nebula (D1): the engine and its chips matter while any search reaches the web.
-    private val webSearchOff: (LauncherPrefs) -> Boolean = { !com.supernova.launcher.ui.WebSearch.anyOn(it) }
+    // The engine and its chips matter while search reaches the web.
+    private val webSearchOff: (LauncherPrefs) -> Boolean = { !it.searchWeb }
 
     private val feedOff: (LauncherPrefs) -> Boolean = { !it.feedEnabled }
     private val badgesOff: (LauncherPrefs) -> Boolean = { !it.badges }
@@ -716,7 +715,6 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = dockOn),
                 // The page's own switch first, then whose style it has.
                 SettingItem.Toggle(
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DOCK),
                     R.string.dock_enabled,
                     get = dockOn,
                     set = { on ->
@@ -725,6 +723,7 @@ object SettingsCatalogue {
                     }
                 ),
                 SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DOCK),
                 SettingItem.Header(R.string.group_appearance),
                 // Colors first: the background switch opens the block under it.
                 SurfaceRows.colors(context, actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
@@ -847,7 +846,6 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_drawer,
             listOf(
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER),
                 SettingItem.Preview(PreviewKind.DRAWER),
                 // Nebula: its pages, first (A3).
                 subPages.drawerBar(),
@@ -856,6 +854,7 @@ object SettingsCatalogue {
                 subPages.drawerGroups(),
                 hiddenApps.link(),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER),
                 SettingItem.Header(R.string.group_appearance),
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
@@ -933,21 +932,10 @@ object SettingsCatalogue {
                 ),
                 // How the drawer opens, and searching from it.
                 SettingItem.Header(R.string.group_drawer_opening),
-                // A field that hands its taps to global search takes no
-                // typing, so no keyboard comes with the drawer: the switch
-                // reads off then. Turning it on asks to make the field the
-                // drawer's own again (#482).
                 SettingItem.Toggle(
                     R.string.drawer_auto_keyboard,
-                    get = { it.drawerAutoKeyboard && !SearchBarPrefs.drawerBar(it).globalOnTap },
-                    set = { on ->
-                        val global = SearchBarPrefs.drawerBar(viewModel.state.value.prefs).globalOnTap
-                        if (on && global) {
-                            actions.confirmDrawerKeyboard()
-                        } else {
-                            viewModel.set(Pref.drawerAutoKeyboard, on)
-                        }
-                    }
+                    get = { it.drawerAutoKeyboard },
+                    set = { viewModel.set(Pref.drawerAutoKeyboard, it) }
                 ).blockedWhen {
                     R.string.needs_drawer_search_bar.takeUnless { _ -> DrawerSearchRow.hasField(it) }
                 },
@@ -1238,7 +1226,7 @@ object SettingsCatalogue {
                 subPages.index(),
                 hiddenApps.link(),
                 SettingItem.Header(R.string.group_providers),
-                SearchRows.otherWeb(viewModel),
+                SearchRows.web(viewModel),
                 // Custom asks for its URL first, and stays as it was on Cancel.
                 rows.choiceText(
                     R.string.search_web_provider, WebProvider.entries,
@@ -1250,14 +1238,14 @@ object SettingsCatalogue {
                     } else {
                         viewModel.set(Pref.searchWebProvider, it)
                     }
-                }.waitsOn(R.string.search_web_other, webSearchOff),
+                }.waitsOn(R.string.search_web_bar, webSearchOff),
                 SettingItem.Row(
                     R.string.search_web_custom_url,
                     subtitle = { it.searchWebCustomUrl },
                     onClick = { actions.editSearchUrl(false) }
                 ).hiddenWhen {
                     dependsOn(R.string.search_web_provider, it.searchWebProvider != WebProvider.CUSTOM)
-                }.waitsOn(R.string.search_web_other, webSearchOff),
+                }.waitsOn(R.string.search_web_bar, webSearchOff),
                 // Nebula (I2): what else a search finds, folded; the web's
                 // rows stay in view.
                 SettingsFold.head(R.string.search_also_finds) { prefs -> SearchFindsRows.summary(context, prefs) },
@@ -1302,7 +1290,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.editSearchChips
-                ).waitsOn(R.string.search_web_other, webSearchOff),
+                ).waitsOn(R.string.search_web_bar, webSearchOff),
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(
@@ -1336,7 +1324,6 @@ object SettingsCatalogue {
                     R.string.search_contact_cards,
                     get = { it.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.SEARCH_BAR),
                 ).hiddenWhen { needsOn(R.string.search_contacts, !it.searchContacts) },
                 SearchRows.keyboardLearns(viewModel),
                 SearchRows.recentSearches(viewModel)
@@ -1356,8 +1343,8 @@ object SettingsCatalogue {
                     rows.editDesktopBar { it.withShown(on) }
                 },
                 SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.SEARCH_BAR),
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar(),
-                SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DESKTOP_BAR),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).searchableBy(R.string.glass_keywords)
                     .waitsOnDesktopBar(),
@@ -1386,7 +1373,6 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.desktopBar(it).shadow },
                     set = { on -> rows.editDesktopBar { it.copy(shadow = on) } }
                 ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
                 SettingItem.Toggle(
                     R.string.search_bar_hint,
                     get = { SearchBarPrefs.desktopBar(it).hint },
@@ -1407,13 +1393,8 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
                 SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
-                SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.DRAWER_BAR),
-                SettingItem.Toggle(
-                    R.string.drawer_search_global,
-                    get = { SearchBarPrefs.drawerBar(it).globalOnTap },
-                    set = { on -> rows.editDrawerBar { it.copy(globalOnTap = on) } }
-                ).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).searchableBy(R.string.glass_keywords)
                     .waitsOnDrawerField()
@@ -1433,7 +1414,6 @@ object SettingsCatalogue {
                     },
                     set = { v -> rows.editDrawerBar { it.copy(radius = v) } },
                     display = { context.getString(R.string.padding_dp_value, it) },
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX),
                     preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Toggle(
@@ -1453,7 +1433,6 @@ object SettingsCatalogue {
         // opens (that button, a gesture, pull to search), so how the panel
         // looks doesn't wait on the button's switch.
         SettingsSection(
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE),
             R.string.action_index_search,
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
@@ -1461,6 +1440,7 @@ object SettingsCatalogue {
                 // Nebula (H3): one placement, by the tab bar or the search bar.
                 IndexPlaceRow.row(context, viewModel, actions.pickChoice),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
                 BorderSettings.toggle(viewModel, SurfaceId.INDEX).ownOnly(SurfaceId.INDEX),
@@ -1480,6 +1460,7 @@ object SettingsCatalogue {
                 // they have a style of their own.
                 SettingItem.Header(R.string.index_tiles),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
                     .waitsOn(R.string.index_tile_style) {
                         it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
@@ -1557,7 +1538,6 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editIndexRoom { it.copy(fixedSize = on) } }
                 ),
                 rows.choice(
-                add(SurfaceRows.sameAs(context, viewModel, SurfaceId.CARDS))
                     R.string.index_fill, com.supernova.launcher.ui.IndexFill.entries,
                     { SurfaceSpacing.index(it).fill }, { EnumLabels.of(it) }
                 ) { fill -> viewModel.editIndexRoom { it.copy(fill = fill) } }
@@ -1584,6 +1564,7 @@ object SettingsCatalogue {
                     )
                 )
                 add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions))
+                add(SurfaceRows.sameAs(context, viewModel, SurfaceId.CARDS))
                 add(
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
@@ -1597,10 +1578,6 @@ object SettingsCatalogue {
                         get = { it.feedShowSearch },
                         set = { viewModel.set(Pref.feedShowSearch, it) }
                     ).waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
-                    SearchRows.barWeb(viewModel, com.supernova.launcher.ui.SearchOrigin.FEED_BAR)
-                        .hiddenWhen { needsOn(R.string.feed_search_show, !it.feedShowSearch) }.nested()
                 )
                 // Nebula: one Appearance group (P4), as the other screen pages
                 // have: the shade and blur over the wallpaper, then the cards'.
@@ -1669,7 +1646,6 @@ object SettingsCatalogue {
                     }
                 )
                 add(
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.FOLDER),
                     SettingItem.Toggle(
                         R.string.feed_calendar_title,
                         subtitle = R.string.feed_show_calendar,
@@ -1700,6 +1676,7 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.FOLDER),
                 SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.FOLDER),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
                 SettingItem.Slider(
@@ -2170,7 +2147,6 @@ object SettingsCatalogue {
                     R.string.badge_position, BadgePosition.entries,
                     { it.badgePosition }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff).nested(),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Toggle(
                     R.string.badge_on_corner,
                     get = { it.badgeOnCorner },
@@ -2201,6 +2177,7 @@ object SettingsCatalogue {
             listOf(
                 SettingItem.Preview(PreviewKind.ICON_ROW),
                 SurfaceRows.own(context, viewModel, SurfaceId.POPUP, actions),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.POPUP),
                 BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),

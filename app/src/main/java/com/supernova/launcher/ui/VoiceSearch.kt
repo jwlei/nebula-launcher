@@ -14,12 +14,11 @@ object VoiceSearch {
 
     // The launcher: it takes the recognizer's answer back and searches it.
     interface Host {
-        fun startVoiceSearch(origin: SearchOrigin)
+        fun startVoiceSearch()
     }
 
-    // origin: the bar whose mic it is (D1).
-    fun start(context: Context, origin: SearchOrigin = SearchOrigin.OTHER) {
-        host(context)?.startVoiceSearch(origin) ?: webSearch(context)
+    fun start(context: Context) {
+        host(context)?.startVoiceSearch() ?: webSearch(context)
     }
 
     // The voice web search of whichever app offers one.

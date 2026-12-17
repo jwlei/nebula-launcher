@@ -71,7 +71,7 @@ class SearchBarConfigTest {
                 shadow = true,
                 chips = listOf("VOICE", "DATE")
             ),
-            drawer = DrawerSearchBarConfig(enabled = false, globalOnTap = true)
+            drawer = DrawerSearchBarConfig(enabled = false, placement = "BOTTOM")
         )
         assertEquals(config, SearchBarConfig.decode(config.encode()))
     }
@@ -137,19 +137,15 @@ class SearchBarConfigTest {
         assertEquals(false, SearchBarConfig.decode(off.encode()).drawer.hint)
     }
 
-    // D1: each bar's own web search, kept in the bar's section; none set
-    // follows the Search page's.
+    // A config from when each bar had its own search behaviour still reads,
+    // its look kept (SearchUnify carries the behaviour).
     @Test
-    fun eachBarsWebSearchSurvivesTheStore() {
-        val config = SearchBarConfig(
-            desktop = DesktopSearchBarConfig(web = false),
-            drawer = DrawerSearchBarConfig(web = true),
-            feed = FeedSearchBarConfig(web = false)
+    fun aBarsOldSearchBehaviourIsReadPast() {
+        val old = SearchBarConfig.decode(
+            """{"desktop":{"web":false,"radius":12},"drawer":{"web":true,"globalOnTap":true,"placement":"BOTTOM"},""" +
+                """"feed":{"web":false}}"""
         )
-        assertEquals(config, SearchBarConfig.decode(config.encode()))
-        val old = SearchBarConfig.decode("""{"drawer":{"placement":"BOTTOM"}}""")
-        assertEquals(null, old.desktop.web)
-        assertEquals(null, old.drawer.web)
-        assertEquals(null, old.feed.web)
+        assertEquals(12, old.desktop.radius)
+        assertEquals("BOTTOM", old.drawer.placement)
     }
 }

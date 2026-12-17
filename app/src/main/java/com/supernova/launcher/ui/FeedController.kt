@@ -639,7 +639,6 @@ class FeedController(
         list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
-        pane.feedSearchBar.origin = SearchOrigin.FEED_BAR
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
         // The feed's Settings button opens the Feed page.
         pane.feedSearchBar.onChip = { chip ->
