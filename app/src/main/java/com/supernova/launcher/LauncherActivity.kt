@@ -1918,6 +1918,10 @@ class LauncherActivity :
             })
         }
         binding.workspacePager.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+            // Nebula: what was last read out. Infinite scroll's jump back to
+            // the middle copy selects the same page again, which said it twice.
+            private var spoken: String? = null
+
             override fun onPageSelected(position: Int) {
                 if (::editMode.isInitialized && editMode.isOpen) editMode.onPageChanged()
                 val pages = workspaceAdapter.realPageCount
@@ -1932,9 +1936,9 @@ class LauncherActivity :
                     val framePage = viewModel.state.value.model.items.firstOrNull { it.id == frame.itemId }?.page
                     if (addPage || framePage != page) widgets.dismissResizeFrame()
                 }
-                binding.workspacePager.announceForAccessibility(
-                    if (addPage) getString(R.string.add_page) else getString(R.string.page_desc, page + 1, pages)
-                )
+                val said = if (addPage) getString(R.string.add_page) else getString(R.string.page_desc, page + 1, pages)
+                if (said != spoken) binding.workspacePager.announceForAccessibility(said)
+                spoken = said
             }
 
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {
