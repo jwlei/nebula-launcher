@@ -269,15 +269,22 @@ internal object OnboardingChoices {
     // all colors goes back to it. The wallpaper's colours are worked out on
     // the preset worn: the style config is one stored value, and one from
     // before it would undo it (SystemColour.material).
+    // The accent follows the phone's own where it has one (Android 12 on,
+    // where it comes of the wallpaper too); before that, the accent
+    // closest to the wallpaper.
     fun start(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
         accents: Map<AccentColor, Int>,
-        profile: DeviceProfile
+        profile: DeviceProfile,
+        systemAccent: Boolean = AccentColor.SYSTEM in AccentColor.offered()
     ): List<PrefWrite<*>> {
         val nebula = PresetPick.writes(prefs, ColorPreset.DEFAULT)
         val worn = LauncherPreferences.applied(prefs, nebula)
-        return nebula + wallpaperWrites(worn, wallpaperColor, accents) + Density.ROOMY.writes(profile)
+        val colours = wallpaperWrites(worn, wallpaperColor, accents).map {
+            if (systemAccent && it.spec == Pref.accentColor) PrefWrite(Pref.accentColor, AccentColor.SYSTEM) else it
+        }
+        return nebula + colours + Density.ROOMY.writes(profile)
     }
 
     // The wallpaper's colours for the palette, and the accent closest to

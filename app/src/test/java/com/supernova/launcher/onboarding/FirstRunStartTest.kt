@@ -49,6 +49,18 @@ class FirstRunStartTest {
         assertEquals(OnboardingChoices.Density.ROOMY, OnboardingChoices.Density.of(started, DeviceProfile.PHONE))
     }
 
+    // Where the phone has an accent of its own (Android 12 on) the start
+    // follows it; before that it is the accent closest to the wallpaper.
+    @Test
+    fun itsAccentFollowsThePhonesWhereThePhoneHasOne() {
+        val with = OnboardingChoices.start(fresh, null, accents, DeviceProfile.PHONE, systemAccent = true)
+        val without = OnboardingChoices.start(fresh, null, accents, DeviceProfile.PHONE, systemAccent = false)
+
+        assertEquals(AccentColor.SYSTEM, LauncherPreferences.applied(fresh, with).accentColor)
+        assertEquals(AccentColor.BLUE, LauncherPreferences.applied(fresh, without).accentColor)
+        assertEquals(PaletteSourceMode.WALLPAPER, LauncherPreferences.applied(fresh, with).paletteSource)
+    }
+
     @Test
     fun resetAllColorsGoesBackToNebulaAndNotToAPlainInstall() {
         val reset = LauncherPreferences.applied(started, ColorReset.writes(started))
