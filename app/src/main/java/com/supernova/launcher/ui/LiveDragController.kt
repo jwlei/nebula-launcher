@@ -1174,7 +1174,16 @@ class LiveDragController(
         val payload = activeDragPayload ?: return
         // A page mid-flip has no stable cells; the next move after it settles
         // previews again.
-        if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) return
+        if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
+            // Nebula: so does a finger held still. The page watch re-hovers a
+            // page that moved since its last hover, and the new page settles
+            // where the old one was hovered, so it never counted as moved and
+            // showed no outline. Forgotten, and a frame asked for, the watch
+            // hovers it again until the flip is done.
+            hoveredPageLocation.fill(Int.MIN_VALUE)
+            target.canvas.postInvalidateOnAnimation()
+            return
+        }
         val point = dropPointOnCanvas(target.canvas, payload) ?: return
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
