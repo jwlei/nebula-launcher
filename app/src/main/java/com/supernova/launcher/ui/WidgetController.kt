@@ -950,8 +950,10 @@ class WidgetController(
     // Widgets and cards a restore left without a live id get a new one where
     // that takes no asking: the bind permission held, no setup screen needed.
     // The rest wait on their placeholder's tap. Once per item a session, as a
-    // refused bind stays refused.
+    // refused bind stays refused (Nebula: one whose app was missing, again
+    // when the apps change).
     fun rebindRestoredWidgets(model: LauncherModel) {
+        retryWhereAppsChanged()
         model.items.forEach { item ->
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 if (widget.appWidgetId == null) {
@@ -979,7 +981,7 @@ class WidgetController(
     }
 
     private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
-        val info = if (rebindsTried.add(key)) installedProvider(provider, userSerial) else null
+        val info = if (rebindsTried.add(key)) providerOrMissing(key, provider, userSerial) else null
         if (info == null || WidgetFeatures.needsSetup(info)) return
         val widgetId = appWidgetHost.allocateAppWidgetId()
         // Not swept away before the model has it.
@@ -988,6 +990,32 @@ class WidgetController(
             appWidgetManager.bindAppWidgetIdIfAllowed(widgetId, info.profile, info.provider, null)
         }.getOrDefault(false)
         if (bound) onBound(widgetId) else appWidgetHost.deleteAppWidgetId(widgetId)
+    }
+
+    // Nebula: tries made while the widget's app was not installed, and the
+    // app list they were made against. A new list (an app installed since)
+    // has them tried again, rather than only at the next start.
+    private val triedWithoutApp = HashSet<String>()
+    private var appsTriedAgainst: List<com.supernova.launcher.data.LaunchableApp>? = null
+
+    private fun retryWhereAppsChanged() {
+        val apps = viewModel.state.value.apps
+        if (apps !== appsTriedAgainst) rebindsTried -= triedWithoutApp
+        appsTriedAgainst = apps
+    }
+
+    // The provider, or null with the key kept for the next app list. One
+    // whose app has come since has its page drawn again: its placeholder
+    // then offers the tap that finishes a widget with a setup screen.
+    private fun providerOrMissing(key: String, provider: String?, userSerial: Long): AppWidgetProviderInfo? {
+        val info = installedProvider(provider, userSerial)
+        if (info == null) {
+            triedWithoutApp += key
+        } else if (triedWithoutApp.remove(key)) {
+            val itemId = key.substringBefore('#')
+            host.workspaceAdapter.invalidatePagesWith { it.id == itemId }
+        }
+        return info
     }
 
 
