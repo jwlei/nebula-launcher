@@ -457,7 +457,8 @@ object StylePickerSheet {
                 binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity()) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity() && !ownPref }
-                style = look.onto(style).copy(alpha = alpha)
+                val copied = if (surfaceId == SurfaceId.HOME) look.ontoFill(style) else look.onto(style)
+                style = copied.copy(alpha = alpha)
                 if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
                 persist()
                 backdrop.takeBlur(look.blur)
@@ -487,7 +488,7 @@ object StylePickerSheet {
         if (glass) backdrop.blurShown = false
         // Nebula: Material You has a kind's colours, the opacity and blur
         // still its own to set; on one surface, a colour picked wins over it.
-        if (config.material && StyleCopy.offeredFor(surfaceId)) {
+        if (config.material && StyleCopy.inPalette(surfaceId)) {
             panel.colorsLocked = group != null
             if (group != null) {
                 listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }

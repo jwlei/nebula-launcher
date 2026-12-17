@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -24,7 +25,9 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 internal class DrawerDockPreview(
     private val panel: LinearLayout,
     private val labels: List<TextView>,
-    prefs: LauncherPrefs
+    prefs: LauncherPrefs,
+    // The panel's background made one that draws the dock's own blur.
+    blurred: (Drawable) -> Drawable
 ) {
     private val context = panel.context
     private val text = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text
@@ -33,7 +36,8 @@ internal class DrawerDockPreview(
         val dock = dock(prefs)
         val look = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         if (dock.background) {
-            panel.background = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
+            val plain = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
+            panel.background = blurred(plain)
             SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
         }
     }

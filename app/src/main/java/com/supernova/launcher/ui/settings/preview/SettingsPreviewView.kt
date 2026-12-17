@@ -368,7 +368,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickBlurs(prefs: LauncherPrefs) {
         blurs.forEach { (drawable, surface) ->
-            drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface)
+            drawable.strength = com.supernova.launcher.ui.backdrop.BackdropStrength.picture(prefs, surface)
         }
         stageMap?.let { listPreview?.standOn(screen, it) }
         (searchBar?.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.let { bar ->
@@ -1666,7 +1666,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             drawerDockIcons += iconViews.last()
         }
         repeat(columns - row.childCount) { row.addView(android.widget.Space(context), slotParams()) }
-        drawerDock = DrawerDockPreview(row, labelViews.drop(labelsBefore), prefs)
+        drawerDock = DrawerDockPreview(row, labelViews.drop(labelsBefore), prefs) { blurred(it, SurfaceId.DRAWER_DOCK) }
         return row
     }
 

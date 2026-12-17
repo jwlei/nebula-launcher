@@ -187,4 +187,20 @@ class GeneralStyleTest {
         val own = config.withOwn(SurfaceId.LIST_APPS, true).with(SurfaceId.LIST_APPS, style("#FF000009"))
         assertEquals(listOf("#FF000001", "#FF000009", "#FF000003"), colors(own))
     }
+
+    // Nebula: the drawer dock lies on the drawer, whose window blur shows
+    // through it: it draws the wallpaper's picture itself only once it has
+    // its own style, and starts that with none.
+    @Test
+    fun theDrawerDockBlursThePictureOnlyUnderItsOwnStyle() {
+        val following = LauncherPrefs(drawerBgBlur = 60)
+        assertEquals(60, BackdropStrength.of(following, SurfaceId.DRAWER_DOCK))
+        assertEquals(0, BackdropStrength.picture(following, SurfaceId.DRAWER_DOCK))
+
+        val own = following.copy(styleConfig = StyleConfig.EMPTY.withOwn(SurfaceId.DRAWER_DOCK, true).encode())
+        assertEquals(0, BackdropStrength.picture(own, SurfaceId.DRAWER_DOCK))
+        val set = BackdropStrength.with(own, SurfaceId.DRAWER_DOCK, 35)
+        assertEquals(35, BackdropStrength.picture(set, SurfaceId.DRAWER_DOCK))
+        assertEquals(60, BackdropStrength.of(set, SurfaceId.DRAWER))
+    }
 }

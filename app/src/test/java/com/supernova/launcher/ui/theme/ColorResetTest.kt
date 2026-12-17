@@ -103,4 +103,30 @@ class ColorResetTest {
 
         assertEquals(SurfaceStyle(), cleared(tint).styleFor(SurfaceId.HOME))
     }
+
+    // Nebula: the reset goes back to the preset picked last, what was
+    // changed of it since undone; with none, to Nebula's own. Nothing that
+    // is no colour moves: labels stay shown or hidden.
+    @Test
+    fun theResetGoesBackToThePresetPickedAndLeavesTheLabelsAsTheyAre() {
+        val applied = com.supernova.launcher.data.LauncherPreferences::applied
+        val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.PURE_BLACK))
+        val changed = worn.copy(
+            popupBgBlur = 40, labelColor = "#FFFF0000", showLabels = false, drawerLabels = false,
+            styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
+        )
+        val reset = applied(changed, ColorReset.writes(changed))
+
+        assertEquals(ColorPreset.PURE_BLACK, ColorPresets.of(reset))
+        assertEquals(worn.styleConfig, reset.styleConfig)
+        assertEquals(worn.popupBgBlur, reset.popupBgBlur)
+        assertEquals(LauncherPrefs().labelColor, reset.labelColor)
+        assertEquals(false, reset.showLabels)
+        assertEquals(false, reset.drawerLabels)
+
+        val plain = LauncherPrefs(popupBgBlur = 40, showLabels = false)
+        val bare = applied(plain, ColorReset.writes(plain))
+        assertEquals(LauncherPrefs().popupBgBlur, bare.popupBgBlur)
+        assertEquals(false, bare.showLabels)
+    }
 }

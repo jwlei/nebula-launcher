@@ -16,8 +16,15 @@ object BackdropStrength {
     val surfaces = listOf(
         SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
         SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE, SurfaceId.LETTERS,
-        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     )
+
+    // How strongly the surface draws the picture itself: none for the
+    // drawer dock while it is the drawer's, whose blur is the window's.
+    fun picture(prefs: LauncherPrefs, surface: SurfaceId): Int {
+        val follows = surface == SurfaceId.DRAWER_DOCK && !StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+        return if (follows) 0 else of(prefs, surface)
+    }
 
     // What the surface is drawn with: the general style's blur while the
     // surface follows it and it sets one, else the surface's own.
@@ -102,7 +109,8 @@ object BackdropStrength {
         SurfaceId.CARDS -> prefs.copy(cardsBgBlur = value)
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
-        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS ->
+        SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS,
+        SurfaceId.DRAWER_DOCK ->
             StyleConfig.decode(prefs.styleConfig).let {
                 prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
             }

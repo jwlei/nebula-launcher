@@ -25,8 +25,9 @@ enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = 
     LETTERS(blurInStyle = true),
     LIST_PANEL(blurInStyle = true),
     LIST_APPS(blurInStyle = true),
-    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its own.
-    DRAWER_DOCK(follows = DRAWER)
+    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its
+    // own; then its blur is the wallpaper's picture behind it, in its style.
+    DRAWER_DOCK(follows = DRAWER, blurInStyle = true)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
@@ -219,6 +220,8 @@ data class StyleConfig(
 // Nebula: what a surface's own style starts as: the one it followed, its blur
 // left to the pref where it has one, a folder's corners its own.
 private fun startOf(id: SurfaceId, before: SurfaceStyle, ownCorners: List<Float>?): SurfaceStyle {
-    val start = if (id.blurInStyle) before else before.copy(blur = null)
+    // The drawer dock starts with none: it lies on the drawer, whose blur
+    // already shows through it.
+    val start = if (id.blurInStyle && id != SurfaceId.DRAWER_DOCK) before else before.copy(blur = null)
     return if (id == SurfaceId.FOLDER) start.copy(cornerRadii = ownCorners) else start
 }

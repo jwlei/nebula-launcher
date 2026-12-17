@@ -84,7 +84,29 @@ class ColorPresetsTest {
         // Nor does a surface overridden meanwhile leave it behind.
         val over = soft.copy(styleConfig = soft.styles().withOwn(SurfaceId.DOCK, true).encode())
         assertEquals(0, over.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
-        assertEquals(50, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        // A preset is the whole look: a blur set by hand goes with the rest.
+        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+    }
+
+    // Nebula: a preset is written over a reset, so nothing set by hand
+    // stands out of it: a surface's own blur and opacity, a label colour,
+    // a surface with a style of its own.
+    @Test
+    fun aPresetLeavesNothingSetByHandStanding() {
+        val styles = LauncherPrefs().styles().withOwn(SurfaceId.DRAWER_DOCK, true).withOwn(SurfaceId.POPUP, true)
+        val mine = LauncherPrefs(
+            styleConfig = styles.encode(), popupBgBlur = 40, dockBgOpacity = 0.12f, labelColor = "#FFFF0000",
+            showLabels = false
+        )
+        val worn = mine.wearing(ColorPreset.PURE_BLACK)
+        val plain = LauncherPrefs()
+        assertEquals(plain.popupBgBlur, worn.popupBgBlur)
+        assertEquals(plain.dockBgOpacity, worn.dockBgOpacity)
+        assertEquals(plain.labelColor, worn.labelColor)
+        assertEquals(false, worn.styles().isOwn(SurfaceId.DRAWER_DOCK))
+        assertEquals(false, worn.styles().isOwn(SurfaceId.POPUP))
+        // What is no colour stays.
+        assertEquals(false, worn.showLabels)
     }
 
     // Tone 20 is at most #30 a channel as a grey; white reads 4.5:1 on it

@@ -67,7 +67,7 @@ object BackdropStore {
     // The blurs the surfaces are set to in prefs, for the worker to make
     // ahead of a new picture so the surfaces don't blink as it lands.
     fun sizes(prefs: com.supernova.launcher.data.LauncherPrefs, density: Float): Set<BlurSize> =
-        BackdropStrength.surfaces.map { BackdropStrength.of(prefs, it) }
+        BackdropStrength.surfaces.map { BackdropStrength.picture(prefs, it) }
             .filter { it > 0 }
             .flatMapTo(mutableSetOf()) { BlurLadder.of(it, density) }
 

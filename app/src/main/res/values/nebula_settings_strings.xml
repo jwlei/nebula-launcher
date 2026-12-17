@@ -157,7 +157,7 @@
     <string name="presets">Presets</string>
     <string name="presets_summary">Ready-made looks to start from</string>
     <string name="preset_custom">Custom</string>
-    <string name="presets_about">Each one is a starting point: change any color, opacity, blur or border afterwards on the Theme page. Yours is saved to Automatic backups before a preset replaces it.</string>
+    <string name="presets_about">A preset is the whole look: every color, opacity and blur you set is replaced, and Override theme is switched off everywhere. Change any of it afterwards on the Theme page. Yours is saved to Automatic backups before a preset replaces it.</string>
     <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
     <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
@@ -176,7 +176,7 @@
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
-    <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. General borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->

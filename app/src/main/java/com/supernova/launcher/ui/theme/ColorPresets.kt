@@ -11,17 +11,26 @@ import com.supernova.launcher.ui.SearchBarConfig
 
 // Nebula: a preset (ColorPreset) as settings. It is written as the general
 // styles the Theme page edits (StyleConfig.general), so each part of it can
-// be changed there afterwards. Surfaces with a style of their own follow it
-// again; only the drawer is given one, where it is more solid than the dock.
-// Light or dark mode, the grid, shapes and sizes stay the user's.
+// be changed there afterwards. It is written over a reset (ColorReset.toPlain):
+// every colour, opacity and blur set by hand goes, and surfaces with a style
+// of their own follow it again; only the drawer is given one, where it is
+// more solid than the dock. Light or dark mode, the grid, shapes and sizes
+// stay the user's.
 object ColorPresets {
 
     private val plain = LauncherPrefs()
 
     fun writes(prefs: LauncherPrefs, preset: ColorPreset): List<PrefWrite<*>> {
+        val own = own(prefs, preset)
+        val set = own.map { it.spec }.toSet()
+        return ColorReset.toPlain(prefs).filterNot { it.spec in set } + own
+    }
+
+    // What the preset itself sets, over the reset.
+    private fun own(prefs: LauncherPrefs, preset: ColorPreset): List<PrefWrite<*>> {
         val look = preset.look
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+        val config = StyleConfig.decode(prefs.styleConfig).withoutColors()
+        val bars = ColorReset.withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig))
         val unglazed = bars.copy(
             desktop = bars.desktop.withGlass(off(bars.desktop.glassStored)),
             drawer = bars.drawer.withGlass(off(bars.drawer.glassStored))
@@ -33,7 +42,9 @@ object ColorPresets {
             PrefWrite(Pref.folderGlass, IconGlass.OFF),
             PrefWrite(Pref.drawerBgBlur, look?.blur ?: plain.drawerBgBlur),
             PrefWrite(Pref.dockBgStyle, dockBackground(prefs, preset)),
-            PrefWrite(Pref.homeBgBlur, homeBlur(prefs, preset))
+            // A preset that softens the wallpaper blurs the home screen;
+            // any other leaves it with none, as the reset under it does.
+            PrefWrite(Pref.homeBgBlur, preset.homeBlur.takeIf { it > 0 } ?: plain.homeBgBlur)
         ) + GlassPrefs.iconWrites(
             look?.icons?.let { PaneGlass.Stored(IconGlass.CLEAR, it.frost, it.tint) }
                 ?: off(GlassPrefs.iconStored(prefs))
@@ -92,18 +103,6 @@ object ColorPresets {
             preset.look != null -> prefs.dockBgStyle.takeIf { it != DockBgStyle.NONE } ?: DockBgStyle.ROUNDED
             current?.look != null && prefs.dockBgStyle == DockBgStyle.ROUNDED -> plain.dockBgStyle
             else -> prefs.dockBgStyle
-        }
-    }
-
-    // A preset that softens the wallpaper sets the home screen's blur; the
-    // next one takes off what it gave, not a blur set by hand.
-    private fun homeBlur(prefs: LauncherPrefs, preset: ColorPreset): Int {
-        val wanted = preset.homeBlur
-        val given = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.homeBlur ?: 0
-        return when {
-            wanted > 0 -> wanted
-            given > 0 && prefs.homeBgBlur == given -> plain.homeBgBlur
-            else -> prefs.homeBgBlur
         }
     }
 

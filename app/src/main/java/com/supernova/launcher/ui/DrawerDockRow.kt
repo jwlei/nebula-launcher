@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
@@ -155,12 +156,15 @@ class DrawerDockRow(private val context: Context) {
         } else {
             null
         }
+        val own = StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.DRAWER_DOCK)
         if (dock.background) {
             SurfaceBorder.apply(view, resolved.outline, context.resources.displayMetrics.density)
+            // Its own blur, the wallpaper's picture behind it; the drawer's
+            // shows through it until it has a style of its own.
+            if (own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         } else {
             view.foreground = null
         }
-        val own = StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
         if (fullKey == shownKey) {
             notifySpace()

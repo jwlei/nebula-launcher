@@ -129,7 +129,7 @@
     <string name="presets">Forhåndsvalg</string>
     <string name="presets_summary">Ferdige utseender å starte fra</string>
     <string name="preset_custom">Egendefinert</string>
-    <string name="presets_about">Hvert av dem er et utgangspunkt: endre farge, opasitet, uskarphet eller kantlinje etterpå på Tema-siden. Ditt eget lagres under Automatiske sikkerhetskopier før et forhåndsvalg erstatter det.</string>
+    <string name="presets_about">Et forhåndsvalg er hele utseendet: alle farger, all opasitet og uskarphet du har angitt, erstattes, og Egen stil slås av overalt. Endre hva som helst etterpå på Tema-siden. Ditt eget lagres under Automatiske sikkerhetskopier før et forhåndsvalg erstatter det.</string>
     <string name="presets_blur_note">Uskarphet bak dokken, menyer og søkefelt trenger tilgjengelighetstjenesten til Nebula. Innstillinger viser hvordan du slår den på.</string>
     <string name="preset_applied">%1$s er på. Endre hvilken som helst del av det her.</string>
     <string name="preset_failed">Ingenting ble endret: utseendet ditt kunne ikke lagres først</string>
@@ -147,7 +147,7 @@
     <string name="onboarding_preset_title">Velg et tema</string>
     <string name="onboarding_preset_summary">Bare en start: endre farge, uskarphet eller kantlinje senere i Innstillinger, under Tema.</string>
     <string name="reset_colors">Tilbakestill alle farger</string>
-    <string name="reset_colors_message">Alle farger du har valgt, går tilbake til Nebulas egne: flater, aksent, etiketter, merker, glassfarger og Innstillinger. Opasitet og uskarphet går også tilbake til standard.\n\nEgen stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Generelle kantlinjer, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
+    <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgen stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
     <string name="reset_colors_failed">Ingenting ble tilbakestilt: øyeblikksbildet kunne ikke lagres</string>
     <string name="index_tiles">Bokstavknapper</string>
