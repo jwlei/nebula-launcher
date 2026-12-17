@@ -324,12 +324,20 @@ class SearchController(
     private fun windowMode(): Boolean =
         viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
 
+    // Nebula: the floating window's gap above or below it. A short window (a
+    // phone on its side) keeps both small: the full gaps, and the keyboard,
+    // left its list less than a row.
+    private fun windowGapDp(full: Float): Float =
+        if (binding.root.resources.configuration.screenHeightDp < SHORT_WINDOW_DP) WINDOW_GAP_SHORT_DP else full
+
     // The window rotated or was resized. The tiles' columns follow the
     // drawer's, which follow the width, and a query's rows were cut to the
     // old count, so a surface showing results runs its query again.
     fun onWindowResized() {
         overlaySurface?.appliedStyle = null
         drawerSurface?.appliedStyle = null
+        // Nebula: the window's gaps follow the height (windowGapDp).
+        overlay?.let(::applyStyle)
         refresh()
     }
 
@@ -732,11 +740,11 @@ class SearchController(
         val density = view.resources.displayMetrics.density
         val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
         if (windowMode()) {
-            val panelTop = (WINDOW_TOP_DP * density).toInt()
+            val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
             val top = (bars.top - panelTop).coerceAtLeast(0)
             view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
             val reserve = maxOf(
-                (WINDOW_BOTTOM_DP * density).toInt(),
+                (windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(),
                 imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
             )
             val pill = (WINDOW_PILL_DP * density).toInt()
@@ -765,7 +773,7 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint, prefs.drawerBgOpacity
+            prefs.searchWindowHint, prefs.drawerBgOpacity, windowGapDp(WINDOW_TOP_DP)
         )
         if (key == appliedStyle) return
         appliedStyle = key
@@ -784,8 +792,8 @@ class SearchController(
             val side = if (windowMode) binding.root.dp(14f).toInt() else 0
             params.leftMargin = side
             params.rightMargin = side
-            params.topMargin = if (windowMode) binding.root.dp(WINDOW_TOP_DP).toInt() else 0
-            params.bottomMargin = if (windowMode) binding.root.dp(WINDOW_BOTTOM_DP).toInt() else 0
+            params.topMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_TOP_DP)).toInt() else 0
+            params.bottomMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_BOTTOM_DP)).toInt() else 0
             // The floating card wraps its list; the full-screen sheet fills
             // the window.
             params.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
@@ -878,6 +886,9 @@ class SearchController(
         const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
+        // A window under this tall (dp) takes the small gap on both sides.
+        const val SHORT_WINDOW_DP = 480
+        const val WINDOW_GAP_SHORT_DP = 16f
         const val RESULTS_FOOT_DP = 24f
         const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3
