@@ -15,12 +15,12 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
 
     private val pm: PackageManager get() = context.packageManager
 
-    // Apps that open any web page; asked once per search window.
-    private val browsers: Set<String> by lazy { handlers(ANY_PAGE) }
-
+    // The apps that open any web page are asked each time, with the site's:
+    // kept from the first search, a browser installed since was taken for
+    // the site's own app ("Open in" the new browser).
     override fun search(query: String): List<SearchResult> {
         val url = QuickActions.site(query.trim())?.takeIf { it.startsWith("https://") }
-        val app = url?.let { pick(handlers(it), browsers, context.packageName) }
+        val app = url?.let { pick(handlers(it), handlers(ANY_PAGE), context.packageName) }
         return listOfNotNull(app?.let { row(url, it) })
     }
 
