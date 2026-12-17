@@ -756,7 +756,11 @@ class SettingsActivity : AppCompatActivity() {
                 if (checkSelfPermission(android.Manifest.permission.READ_CONTACTS) !=
                     android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) {
-                    requestContactsPermission.launch(android.Manifest.permission.READ_CONTACTS)
+                    // Nebula: App info once Android no longer asks (askRuntime).
+                    val permission = android.Manifest.permission.READ_CONTACTS
+                    com.supernova.launcher.ui.PermissionPrompts.askRuntime(this, permission) {
+                        requestContactsPermission.launch(permission)
+                    }
                 }
             },
             editPopupRows = ::showPopupRowsDialog,
@@ -1058,19 +1062,23 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
 
+    // Nebula: once Android no longer shows its dialog, askRuntime opens App
+    // info instead, where the permission can still be allowed.
     private fun requestFeedCalendarIfNeeded() {
-        if (checkSelfPermission(android.Manifest.permission.READ_CALENDAR) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            requestFeedCalendarPermission.launch(android.Manifest.permission.READ_CALENDAR)
+        val permission = android.Manifest.permission.READ_CALENDAR
+        if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            com.supernova.launcher.ui.PermissionPrompts.askRuntime(this, permission) {
+                requestFeedCalendarPermission.launch(permission)
+            }
         }
     }
 
     private fun requestFeedContactsIfNeeded() {
-        if (checkSelfPermission(android.Manifest.permission.READ_CONTACTS) !=
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        ) {
-            requestFeedContactsPermission.launch(android.Manifest.permission.READ_CONTACTS)
+        val permission = android.Manifest.permission.READ_CONTACTS
+        if (checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            com.supernova.launcher.ui.PermissionPrompts.askRuntime(this, permission) {
+                requestFeedContactsPermission.launch(permission)
+            }
         }
     }
 
