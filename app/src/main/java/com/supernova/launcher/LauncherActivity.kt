@@ -4325,7 +4325,8 @@ class LauncherActivity :
         addFavoriteRow(menu, app)
         // Nebula: every place it can go in one Add to row, which opens them.
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
-            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer).app(menu, app, this)
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
+                .app(menu, app, this)
             if (!homeClosed) {
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
                     placeTapped(viewModel.state.value.currentPage) { spot ->
@@ -4433,7 +4434,8 @@ class LauncherActivity :
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
-            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer).folder(menu, group, this)
+            com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
+                .folder(menu, group, this)
             addGroupToHomeRow(this, group, apps)
         }
         // A drawer folder lists its apps in the drawer's order, so it has no
@@ -5797,13 +5799,7 @@ class LauncherActivity :
                 val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
                 val dock = extras.dock.withRemoved(drawer.dockTab, key)
                 viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
-                com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let { id ->
-                    if (viewModel.state.value.prefs.undoRemove) {
-                        offerDrawerDockWidgetUndo(id, extras.dock)
-                    } else {
-                        widgets.removeDrawerDockWidget(id)
-                    }
-                }
+                offerDrawerDockUndo(extras.dock, com.supernova.launcher.data.DrawerDock.widgetOf(key))
             }
             drag.activeItemPopup = menu
             menu.show(view, menuTouchX)
@@ -5813,11 +5809,17 @@ class LauncherActivity :
         override fun addMenu(view: View) = showDrawerDockAddMenu(view)
     }
 
-    // Nebula: a widget taken off the drawer dock, with the Undo bar a home
-    // item has (removeItemWithUndo): Undo puts the dock back as it was, and
-    // the widget's id goes back to the system only once the bar is gone
-    // without it. Raised over the drawer it was removed from.
-    private fun offerDrawerDockWidgetUndo(appWidgetId: Int, before: com.supernova.launcher.data.DrawerDock) {
+    // Nebula: an entry taken off the drawer dock (an app, a folder, a
+    // shortcut or a widget), with the Undo bar a home item has
+    // (removeItemWithUndo): Undo puts the dock back as it was, before. A
+    // widget's id goes back to the system only once the bar is gone without
+    // it, or at once with Undo turned off. Raised over the drawer it was
+    // removed from.
+    private fun offerDrawerDockUndo(before: com.supernova.launcher.data.DrawerDock, appWidgetId: Int? = null) {
+        if (!viewModel.state.value.prefs.undoRemove) {
+            appWidgetId?.let { widgets.removeDrawerDockWidget(it) }
+            return
+        }
         Snackbar.make(binding.root, R.string.item_removed, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
                 val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
@@ -5825,7 +5827,7 @@ class LauncherActivity :
             }
             .addCallback(object : Snackbar.Callback() {
                 override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                    if (event != DISMISS_EVENT_ACTION) widgets.removeDrawerDockWidget(appWidgetId)
+                    if (event != DISMISS_EVENT_ACTION) appWidgetId?.let { widgets.removeDrawerDockWidget(it) }
                 }
             })
             .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
