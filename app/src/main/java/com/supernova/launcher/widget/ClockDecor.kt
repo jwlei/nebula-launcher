@@ -63,7 +63,7 @@ object ClockDecor {
         lines.forEach { line ->
             val size = line.textSize
             if (style.shadow) {
-                line.setShadowLayer(size * SHADOW_RADIUS, 0f, size * SHADOW_DROP, SHADOW)
+                com.supernova.launcher.ui.LabelShadow.layer(line, size * SHADOW_RADIUS, size * SHADOW_DROP, SHADOW)
             } else {
                 line.setShadowLayer(0f, 0f, 0f, 0)
             }

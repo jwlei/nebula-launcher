@@ -715,4 +715,6 @@
     <string name="color_plane_less_saturated">Less saturated</string>
     <string name="color_plane_brighter">Brighter</string>
     <string name="color_plane_darker">Darker</string>
+    <string name="label_shadow_color">Shadow color</string>
+    <string name="label_shadow_strength">Shadow strength</string>
 </resources>

@@ -1961,6 +1961,17 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Header(R.string.group_label_rows),
                 rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
+                // Nebula: every text shadow's colour and strength (LabelShadow).
+                rows.color(R.string.label_shadow_color, { it.labelShadowColor }) {
+                    viewModel.set(Pref.labelShadowColor, it)
+                },
+                SettingItem.Slider(
+                    R.string.label_shadow_strength,
+                    min = 0, max = com.supernova.launcher.ui.LabelShadow.MAX_STRENGTH,
+                    get = { it.labelShadowStrength },
+                    set = { viewModel.set(Pref.labelShadowStrength, it) },
+                    display = { context.getString(R.string.opacity_percent, it) }
+                ),
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
                     R.string.reset_hidden_labels,

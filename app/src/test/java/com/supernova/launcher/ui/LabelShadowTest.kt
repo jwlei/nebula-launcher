@@ -53,4 +53,16 @@ class LabelShadowTest {
         LabelShadow.shows(null, pref = false, onWallpaper = false, lightText = true) { reads++; true }
         assertEquals(0, reads)
     }
+
+    // Nebula: the strength picked scales each place's own shadow, 50 as it
+    // always was and 0 none; a colour picked replaces the place's own.
+    @Test
+    fun theStrengthScalesAPlacesOwnShadowAndAColourReplacesIts() {
+        assertEquals(3f, LabelShadow.radius(3f, 50))
+        assertEquals(6f, LabelShadow.radius(3f, 100))
+        assertEquals(0f, LabelShadow.radius(3f, 0))
+        assertEquals(null, LabelShadow.lookOf("", 50).color)
+        assertEquals(0xFF112233.toInt(), LabelShadow.lookOf("#FF112233", 50).color)
+        assertEquals(100, LabelShadow.lookOf("", 400).strength)
+    }
 }

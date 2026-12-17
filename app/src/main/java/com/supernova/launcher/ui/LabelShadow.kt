@@ -20,6 +20,8 @@ object LabelShadow {
     private const val COLOR = 0xB3000000.toInt()
     // Text above this luminance is light; it is the shadow's only use.
     private const val LIGHT_TEXT = 0.5
+    const val DEFAULT_STRENGTH = 50
+    const val MAX_STRENGTH = 100
 
     // The wallpaper's lightness, read once per wallpaper: every label bind
     // asks, and the system read is a binder call. A new announcement
@@ -29,10 +31,41 @@ object LabelShadow {
     @Volatile
     private var light: Boolean? = null
 
+    // The colour and strength picked for every text shadow (Labels page):
+    // followed from the settings as they change, for the places that draw
+    // one without the prefs at hand.
+    class Look(val color: Int?, val strength: Int)
+
+    @Volatile
+    var look = Look(null, DEFAULT_STRENGTH)
+        private set
+    private var followed: Pair<String, Int>? = null
+
+    fun follow(prefs: com.supernova.launcher.data.LauncherPrefs) {
+        val key = prefs.labelShadowColor to prefs.labelShadowStrength
+        if (key == followed) return
+        followed = key
+        look = lookOf(prefs.labelShadowColor, prefs.labelShadowStrength)
+    }
+
+    internal fun lookOf(color: String, strength: Int) =
+        Look(com.supernova.launcher.ui.theme.HexColor.parse(color), strength.coerceIn(0, MAX_STRENGTH))
+
+    // A shadow under a text: the place's own size and colour, as strong as
+    // picked and in the colour picked, if one is. None at strength 0.
+    fun layer(view: TextView, radius: Float, drop: Float, color: Int) {
+        val now = look
+        val size = radius(radius, now.strength)
+        if (size <= 0f) view.setShadowLayer(0f, 0f, 0f, 0) else view.setShadowLayer(size, 0f, drop, now.color ?: color)
+    }
+
+    // Twice the place's own radius at full strength, its own at 50.
+    internal fun radius(own: Float, strength: Int): Float = own * strength / DEFAULT_STRENGTH
+
     fun apply(view: TextView, override: Boolean?, pref: Boolean, onWallpaper: Boolean) {
         val lightText = ColorUtils.calculateLuminance(view.currentTextColor) > LIGHT_TEXT
         if (shows(override, pref, onWallpaper, lightText) { lightWallpaper(view.context) }) {
-            view.setShadowLayer(view.dp(RADIUS_DP), 0f, view.dp(DROP_DP), COLOR)
+            layer(view, view.dp(RADIUS_DP), view.dp(DROP_DP), COLOR)
         } else {
             view.setShadowLayer(0f, 0f, 0f, 0)
         }

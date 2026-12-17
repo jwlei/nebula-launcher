@@ -128,6 +128,7 @@ object Pref {
     private const val BADGE_SCALE_MIN = 0.6f
     private const val BADGE_SCALE_MAX = 1.6f
     private const val DOCK_COUNT_MIN = 3
+    private const val SHADOW_STRENGTH_MAX = 100
     private const val DESKTOP_PADDING_MAX = 48
     // Nebula: padding below 0 draws a background in closer to what it holds
     // (dock, folders), down to none at all.
@@ -283,6 +284,8 @@ object Pref {
     val labelConfig = text("label_config")
     val labelColor = text("label_color")
     val labelShadow = bool("label_shadow")
+    val labelShadowColor = text("label_shadow_color")
+    val labelShadowStrength = int("label_shadow_strength", 0..SHADOW_STRENGTH_MAX)
     val drawerLabels = bool("drawer_labels")
     val folderLabels = bool("folder_labels")
     val reshapeLegacy = text("reshape_legacy")

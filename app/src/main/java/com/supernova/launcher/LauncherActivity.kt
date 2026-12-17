@@ -2437,6 +2437,7 @@ class LauncherActivity :
                     com.supernova.launcher.ui.AppLock.lasts = state.prefs.unlockLasts
                     feed.onPrefs(state.prefs)
                     com.supernova.launcher.ui.backdrop.Backdrop.update(state.prefs)
+                    com.supernova.launcher.ui.LabelShadow.follow(state.prefs)
                     com.supernova.launcher.widget.WidgetTheme.sync(this@LauncherActivity, state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: its sheet follows (#539).

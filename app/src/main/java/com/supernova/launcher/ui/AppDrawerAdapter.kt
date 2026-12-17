@@ -260,6 +260,8 @@ class AppDrawerAdapter(
             labelPrefs?.labelSize != prefs.labelSize ||
                 labelPrefs?.labelColor != prefs.labelColor ||
                 labelPrefs?.labelShadow != prefs.labelShadow ||
+                labelPrefs?.labelShadowColor != prefs.labelShadowColor ||
+                labelPrefs?.labelShadowStrength != prefs.labelShadowStrength ||
                 labelPrefs?.labelFont != prefs.labelFont ||
                 labelPrefs?.searchWeb != prefs.searchWeb ||
                 labelPrefs?.labelSingleLine != prefs.labelSingleLine ||

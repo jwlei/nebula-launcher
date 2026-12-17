@@ -38,6 +38,8 @@ object ColorReset {
         PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
         PrefWrite(Pref.labelColor, plain.labelColor),
+        PrefWrite(Pref.labelShadowColor, plain.labelShadowColor),
+        PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),
         PrefWrite(Pref.badgeColor, plain.badgeColor),
         PrefWrite(Pref.badgeTextColor, plain.badgeTextColor),
         PrefWrite(Pref.pageIndicatorColor, plain.pageIndicatorColor),

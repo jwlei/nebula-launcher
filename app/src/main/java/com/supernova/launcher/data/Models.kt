@@ -418,6 +418,11 @@ data class LauncherPrefs(
     // "" = default white; else #AARRGGBB.
     val labelColor: String = "",
     val labelShadow: Boolean = false,
+    // Nebula: the shadow under text drawn on the wallpaper (LabelShadow):
+    // its colour, "" for each place's own dark one, and how strong, 50 as
+    // it always was.
+    val labelShadowColor: String = "",
+    val labelShadowStrength: Int = 50,
     val drawerLabels: Boolean = true,
     val folderLabels: Boolean = true,
     // ReshapeLegacy name (OFF/AUTO/ON); "" is OFF. ON additionally bakes a

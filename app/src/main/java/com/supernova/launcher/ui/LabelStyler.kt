@@ -89,6 +89,7 @@ object LabelStyler {
         applyLines(view, prefs, context, inGrid)
         // Nebula: dp-sized, and automatic for light labels on a light
         // wallpaper while the pref is off (LabelShadow).
+        LabelShadow.follow(prefs)
         LabelShadow.apply(view, override.shadow, prefs.labelShadow, onWallpaper && look == null)
     }
 

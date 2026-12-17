@@ -2983,6 +2983,7 @@ class DrawerController(
     private fun styleKey(prefs: LauncherPrefs): String =
         listOf(
             prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
+            prefs.labelShadowColor, prefs.labelShadowStrength,
             prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labelConfig, prefs.drawerLabels,
             prefs.badges, prefs.badgeStyle, prefs.badgeApps,
