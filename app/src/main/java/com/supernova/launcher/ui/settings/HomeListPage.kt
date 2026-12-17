@@ -284,13 +284,13 @@ private class HomeListItems(
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions),
-        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_PANEL),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_PANEL, R.string.surface_same_as_list_panel),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SettingItem.Header(R.string.list_container),
         toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
         SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions),
-        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_APPS),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_APPS, R.string.surface_same_as_list_container),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
             .waitsOn(R.string.list_container_show) { !of(it).container }
     )

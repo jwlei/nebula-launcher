@@ -87,8 +87,15 @@ object SurfaceRows {
 
     // Under Own style: its own style, or another surface's look, which it
     // then follows (StyleConfig.sameAs), picked on a page of previews.
-    fun sameAs(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem = SettingItem.Row(
-        R.string.surface_same_as_row,
+    // title: the row's own on a page with two, which the settings search
+    // tells apart by it.
+    fun sameAs(
+        context: Context,
+        viewModel: LauncherViewModel,
+        surface: SurfaceId,
+        @StringRes title: Int = R.string.surface_same_as_row
+    ): SettingItem = SettingItem.Row(
+        title,
         subtitle = { prefs ->
             StyleConfig.decode(prefs.styleConfig).shownAs(surface)?.let { context.getString(EnumLabels.of(it)) }
                 ?: context.getString(R.string.surface_same_as_none)

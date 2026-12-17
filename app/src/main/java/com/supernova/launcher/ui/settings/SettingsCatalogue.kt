@@ -1460,7 +1460,7 @@ object SettingsCatalogue {
                 // they have a style of their own.
                 SettingItem.Header(R.string.index_tiles),
                 SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE, R.string.surface_same_as_index_tiles),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
                     .waitsOn(R.string.index_tile_style) {
                         it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED

@@ -187,6 +187,9 @@
     <string name="dock_bg_padding_top">Avstand øverst i bakgrunnen</string>
     <string name="dock_bg_padding_bottom">Avstand nederst i bakgrunnen</string>
     <string name="surface_same_as_row">Samme utseende som</string>
+    <string name="surface_same_as_list_panel">Hele listen ser ut som</string>
+    <string name="surface_same_as_list_container">Appbeholderen ser ut som</string>
+    <string name="surface_same_as_index_tiles">Knappene ser ut som</string>
     <string name="surface_same_as_none">Sin egen stil</string>
     <string name="surface_same_as_about">Utseendet til en annen del av launcheren, vist her slik denne ville hatt det. Den følger den andre når du endrer den.</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>

@@ -228,6 +228,10 @@
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
     <string name="surface_same_as_row">Same look as</string>
+    <!-- The same row where one page has two or more: whose look it sets, as each one's Own style switch says it. -->
+    <string name="surface_same_as_list_panel">Whole list looks the same as</string>
+    <string name="surface_same_as_list_container">App container looks the same as</string>
+    <string name="surface_same_as_index_tiles">Buttons look the same as</string>
     <string name="surface_same_as_none">Its own style</string>
     <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
