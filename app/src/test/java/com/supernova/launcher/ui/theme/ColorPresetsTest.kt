@@ -152,6 +152,18 @@ class ColorPresetsTest {
         assertEquals(corners, reset.styleFor(SurfaceId.FOLDER).cornerRadii)
     }
 
+    // A colour set by hand outside the styles (a label's, a badge's) is lost
+    // by the next preset too, so the look is no longer the preset's alone.
+    @Test
+    fun aLabelOrBadgeColourSetByHandIsNoLongerThePresetToTheLetter() {
+        for (preset in ColorPreset.entries) {
+            val worn = LauncherPrefs().wearing(preset)
+            assertTrue(ColorPresets.isUntouched(worn), "$preset")
+            assertFalse(ColorPresets.isUntouched(worn.copy(labelColor = "#FFFF0000")), "$preset")
+            assertFalse(ColorPresets.isUntouched(worn.copy(badgeColor = "#FF00FF00")), "$preset")
+        }
+    }
+
     @Test
     fun aChangedPresetIsTheUsersOwn() {
         val haze = LauncherPrefs().wearing(ColorPreset.MATERIAL_HAZE)

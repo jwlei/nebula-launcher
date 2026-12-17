@@ -65,10 +65,11 @@ class ThemeDefaultsTest {
     @Test
     fun aPresetFromBeforeIsStillKnown() {
         for (preset in ColorPreset.entries - ColorPreset.DEFAULT) {
-            val old = wearing(preset).styles().copy(preset = null)
+            val worn = wearing(preset)
+            val old = worn.styles().copy(preset = null)
             assertEquals(preset, ActingPreset.of(old.withOwn(SurfaceId.DOCK, true)))
             assertEquals(preset, ColorPresets.of(old))
-            assertTrue(ColorPresets.isUntouched(LauncherPrefs(styleConfig = old.encode())))
+            assertTrue(ColorPresets.isUntouched(worn.copy(styleConfig = old.encode())))
         }
     }
 

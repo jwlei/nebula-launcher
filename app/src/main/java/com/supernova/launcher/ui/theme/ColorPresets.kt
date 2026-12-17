@@ -53,11 +53,16 @@ object ColorPresets {
     }
 
     // A preset to the letter, its accent too: nothing to lose by another.
+    // The whole look is compared, as a saved theme holds it, so a label,
+    // badge or glass colour set by hand counts too: picking the preset
+    // again would change nothing.
     fun isUntouched(prefs: LauncherPrefs): Boolean {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val worn = of(config) ?: return false
-        val styled = worn.theme?.style?.copy(spacing = config.spacing, preset = worn.name)
-        return styled == null || styled == config.copy(preset = worn.name)
+        val worn = of(prefs) ?: return false
+        val again = LauncherPreferences.applied(prefs, writes(prefs, worn))
+        // Not by the preset's name: one picked before the name was kept is
+        // the same look.
+        val look = { of: LauncherPrefs -> ThemeFiles.of(of, "").let { it.copy(style = it.style.copy(preset = null)) } }
+        return ThemeFiles.sameLook(look(prefs), look(again))
     }
 
     // Two looks' styles as they are told apart: not by an accent, the
