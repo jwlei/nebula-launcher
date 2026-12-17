@@ -150,6 +150,7 @@ class HomeListPage(
             ),
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
             SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions),
+            SurfaceRows.sameAs(context, viewModel, SurfaceId.LETTERS),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
         )
     }
@@ -281,11 +282,13 @@ private class HomeListItems(
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_PANEL),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SettingItem.Header(R.string.list_container),
         toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
         SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_APPS),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
             .waitsOn(R.string.list_container_show) { !of(it).container }
     )

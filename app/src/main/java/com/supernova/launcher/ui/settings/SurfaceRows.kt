@@ -15,7 +15,6 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
-import com.supernova.launcher.ui.theme.leadsTo
 import com.supernova.launcher.ui.theme.shownAs
 import com.supernova.launcher.ui.theme.withSameAs
 
@@ -59,9 +58,7 @@ object SurfaceRows {
     // Nebula: first on a surface's page, and never greyed out, whatever else
     // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
     // one, set on the Theme page, or as the surface it follows (Search by
-    // index, the App drawer), set on that one's. A tap on the row offers a
-    // third: drawn as another surface (StyleConfig.sameAs), the drawer dock
-    // as the home dock.
+    // index, the App drawer), set on that one's.
     fun own(
         context: Context,
         viewModel: LauncherViewModel,
@@ -79,19 +76,8 @@ object SurfaceRows {
         return SettingItem.Toggle(
             ownTitle(surface),
             get = { isOwn(it, surface) },
-            set = { on ->
-                val prefs = viewModel.state.value.prefs
-                if (on) setHere(viewModel, surface, actions) else follow(viewModel, surface, null)
-            },
-            subtitleText = { prefs ->
-                val shownAs = StyleConfig.decode(prefs.styleConfig).shownAs(surface)
-                when {
-                    isOwn(prefs, surface) -> context.getString(on)
-                    shownAs != null -> sameAs(context, shownAs)
-                    else -> off
-                }
-            },
-            onOpen = { actions.pickChoice(choice(context, viewModel, surface, off, actions)) }
+            set = { on -> if (on) setHere(viewModel, surface, actions) else switchedOff(viewModel, surface) },
+            subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
         ).apply {
             reset?.let { whole ->
                 resettable(RowReset(whole.differs, ThemeDefaults::onto, whole.apply))
@@ -99,36 +85,21 @@ object SurfaceRows {
         }
     }
 
-    // What the surface is drawn with: as it follows by default, set here, or
-    // as any other surface but one that comes round to it.
-    private fun choice(
-        context: Context,
-        viewModel: LauncherViewModel,
-        surface: SurfaceId,
-        off: String,
-        actions: SettingsCatalogue.Actions
-    ): Choice {
-        val prefs = viewModel.state.value.prefs
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val others = SurfaceId.entries.filter {
-            it != surface && ThemeDefaults.isThemed(it) && !config.leadsTo(it, surface)
-        }
-        val selected = when {
-            config.isOwn(surface) -> 1
-            else -> config.shownAs(surface)?.let { others.indexOf(it) + 2 } ?: 0
-        }
-        val labels = listOf(off, context.getString(R.string.surface_own_style_on)) + others.map { sameAs(context, it) }
-        return Choice(ownTitle(surface), labels, selected, { picked ->
-            when (picked) {
-                0 -> follow(viewModel, surface, null)
-                1 -> if (!SurfaceRows.isOwn(viewModel.state.value.prefs, surface)) setHere(viewModel, surface, actions)
-                else -> follow(viewModel, surface, others[picked - 2])
+    // Under Own style: its own style, or another surface's look, which it
+    // then follows (StyleConfig.sameAs), picked on a page of previews.
+    fun sameAs(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem = SettingItem.Row(
+        R.string.surface_same_as_row,
+        subtitle = { prefs ->
+            StyleConfig.decode(prefs.styleConfig).shownAs(surface)?.let { context.getString(EnumLabels.of(it)) }
+                ?: context.getString(R.string.surface_same_as_none)
+        },
+        onClick = {
+            SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->
+                val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
+                viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, config.withSameAs(surface, target).encode())))
             }
-        })
-    }
-
-    private fun sameAs(context: Context, surface: SurfaceId): String =
-        context.getString(R.string.surface_same_as, context.getString(EnumLabels.of(surface)))
+        }
+    ).ownOnly(surface)
 
     // Its own style, started from what is drawn now; Undo brings back the
     // one it kept from before (OverrideStart).
@@ -138,11 +109,13 @@ object SurfaceRows {
         start.undo?.let(actions.offerUndo)
     }
 
-    // Drawn as another surface, or with null as it follows by default; its
-    // own style stays stored, for Undo to offer once it is set here again.
-    private fun follow(viewModel: LauncherViewModel, surface: SurfaceId, target: SurfaceId?) {
+    // Off, it is drawn with the style it follows again, and no longer as the
+    // surface picked; its own stays stored, for Undo to offer once it is on
+    // again (OverrideStart).
+    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) {
         val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, config.withSameAs(surface, target).encode())))
+        val off = config.withOwn(surface, false).let { it.copy(sameAs = it.sameAs - surface) }
+        viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, off.encode())))
     }
 
     // The switch, as the rows waiting on it name it.

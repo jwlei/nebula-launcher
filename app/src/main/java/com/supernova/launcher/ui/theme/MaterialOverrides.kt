@@ -69,8 +69,9 @@ object MaterialOverrides {
 
     // Its own, those of the surface it follows, or its kind's.
     private fun picked(config: StyleConfig, id: SurfaceId): SurfaceStyle = when {
+        config.shownAs(id) != null -> picked(config, requireNotNull(config.shownAs(id)))
         config.isOwn(id) -> config.over[id]
-        config.source(id) != null -> picked(config, requireNotNull(config.source(id)))
+        id.follows != null -> picked(config, id.follows)
         else -> SurfaceGroup.of(id)?.let(config.generalOver::get)
     } ?: BLANK
 

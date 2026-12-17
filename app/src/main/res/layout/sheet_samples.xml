@@ -14,15 +14,34 @@
 
         <include layout="@layout/sheet_handle" />
 
-        <TextView
-            android:id="@+id/samplesTitle"
+        <!-- The back arrow shows on a full page (Sheets.fullPage). -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:paddingHorizontal="@dimen/space_lg"
-            android:paddingVertical="@dimen/space_sm"
-            android:textSize="@dimen/text_headline"
-            android:textStyle="bold" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/sheetBack"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="@dimen/space_sm"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/back"
+                android:src="@drawable/ic_back"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/samplesTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:paddingHorizontal="@dimen/space_lg"
+                android:paddingVertical="@dimen/space_sm"
+                android:textSize="@dimen/text_headline"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/samplesAbout"

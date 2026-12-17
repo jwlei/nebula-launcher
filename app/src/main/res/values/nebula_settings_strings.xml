@@ -227,7 +227,9 @@
     <string name="dock_bg_padding_top">Background top padding</string>
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
-    <string name="surface_same_as">Same as %1$s</string>
+    <string name="surface_same_as_row">Same look as</string>
+    <string name="surface_same_as_none">Its own style</string>
+    <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
     <string name="style_copy">Copy from</string>

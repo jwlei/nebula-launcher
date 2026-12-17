@@ -723,6 +723,7 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = dockOn),
                 // The page's own switch first, then whose style it has.
                 SettingItem.Toggle(
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DOCK),
                     R.string.dock_enabled,
                     get = dockOn,
                     set = { on ->
@@ -853,6 +854,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_drawer,
             listOf(
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER),
                 SettingItem.Preview(PreviewKind.DRAWER),
                 // Nebula: its pages, first (A3).
                 subPages.drawerBar(),
@@ -1341,6 +1343,7 @@ object SettingsCatalogue {
                     R.string.search_contact_cards,
                     get = { it.searchContactCards },
                     set = { viewModel.set(Pref.searchContactCards, it) }
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.SEARCH_BAR),
                 ).hiddenWhen { needsOn(R.string.search_contacts, !it.searchContacts) },
                 SearchRows.keyboardLearns(viewModel),
                 SearchRows.recentSearches(viewModel)
@@ -1390,6 +1393,7 @@ object SettingsCatalogue {
                     get = { SearchBarPrefs.desktopBar(it).shadow },
                     set = { on -> rows.editDesktopBar { it.copy(shadow = on) } }
                 ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
                 SettingItem.Toggle(
                     R.string.search_bar_hint,
                     get = { SearchBarPrefs.desktopBar(it).hint },
@@ -1436,6 +1440,7 @@ object SettingsCatalogue {
                     },
                     set = { v -> rows.editDrawerBar { it.copy(radius = v) } },
                     display = { context.getString(R.string.padding_dp_value, it) },
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX),
                     preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
                 ).waitsOnDrawerField(),
                 SettingItem.Toggle(
@@ -1455,6 +1460,7 @@ object SettingsCatalogue {
         // opens (that button, a gesture, pull to search), so how the panel
         // looks doesn't wait on the button's switch.
         SettingsSection(
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE),
             R.string.action_index_search,
             listOf(
                 SettingItem.Preview(PreviewKind.INDEX),
@@ -1558,6 +1564,7 @@ object SettingsCatalogue {
                     set = { on -> viewModel.editIndexRoom { it.copy(fixedSize = on) } }
                 ),
                 rows.choice(
+                add(SurfaceRows.sameAs(context, viewModel, SurfaceId.CARDS))
                     R.string.index_fill, com.supernova.launcher.ui.IndexFill.entries,
                     { SurfaceSpacing.index(it).fill }, { EnumLabels.of(it) }
                 ) { fill -> viewModel.editIndexRoom { it.copy(fill = fill) } }
@@ -1669,6 +1676,7 @@ object SettingsCatalogue {
                     }
                 )
                 add(
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.FOLDER),
                     SettingItem.Toggle(
                         R.string.feed_calendar_title,
                         subtitle = R.string.feed_show_calendar,
@@ -2169,6 +2177,7 @@ object SettingsCatalogue {
                     R.string.badge_position, BadgePosition.entries,
                     { it.badgePosition }, { EnumLabels.of(it) }
                 ) { viewModel.set(Pref.badgePosition, it) }.waitsOn(R.string.badges, badgesOff).nested(),
+                SurfaceRows.sameAs(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Toggle(
                     R.string.badge_on_corner,
                     get = { it.badgeOnCorner },

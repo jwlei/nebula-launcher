@@ -45,7 +45,8 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
 
     private val context: Context = look.context
 
-    fun show(title: String, about: String, samples: List<Sample>) {
+    // fullPage: the whole screen tall, with a back arrow (Sheets.fullPage).
+    fun show(title: String, about: String, samples: List<Sample>, fullPage: Boolean = false) {
         val binding = SheetSamplesBinding.inflate(LayoutInflater.from(context))
         val sheet = Sheets.open(context)
         binding.samplesTitle.text = title
@@ -72,6 +73,10 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         look.sheet(sheet)
         sheet.show()
     }
+        if (fullPage) {
+            binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
+            Sheets.fullPage(sheet)
+        }
 
     // Nebula: the same samples a whole page tall, each as large as the page
     // allows, swiped through one at a time and opened on the one chosen. With

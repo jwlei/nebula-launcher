@@ -31,6 +31,7 @@ class DrawerDockSettings(
                 copy(perTab = it)
             }.waitsOn(R.string.drawer_dock_show, off),
             SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_DOCK, actions),
+            SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER_DOCK),
             SettingItem.Header(R.string.group_appearance),
             SurfaceRows.colors(context, actions, SurfaceId.DRAWER_DOCK),
             toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) },

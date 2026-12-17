@@ -20,7 +20,6 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
-import com.supernova.launcher.ui.theme.shownAs
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
@@ -161,8 +160,7 @@ class DrawerDockRow(private val context: Context) {
             else -> null
         }
         val config = StyleConfig.decode(prefs.styleConfig)
-        // Drawn as another surface, it draws that one's blur as its own.
-        val own = config.isOwn(SurfaceId.DRAWER_DOCK) || config.shownAs(SurfaceId.DRAWER_DOCK) != null
+        val own = config.isOwn(SurfaceId.DRAWER_DOCK)
         if (dock.background || outlined) {
             SurfaceBorder.apply(view, resolved.outline, context.resources.displayMetrics.density)
         } else {

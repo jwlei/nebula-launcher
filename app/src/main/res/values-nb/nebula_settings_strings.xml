@@ -186,7 +186,9 @@
     <string name="dock_bg_margin_side">Sidemarg for bakgrunnen</string>
     <string name="dock_bg_padding_top">Avstand øverst i bakgrunnen</string>
     <string name="dock_bg_padding_bottom">Avstand nederst i bakgrunnen</string>
-    <string name="surface_same_as">Samme som %1$s</string>
+    <string name="surface_same_as_row">Samme utseende som</string>
+    <string name="surface_same_as_none">Sin egen stil</string>
+    <string name="surface_same_as_about">Utseendet til en annen del av launcheren, vist her slik denne ville hatt det. Den følger den andre når du endrer den.</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>
     <string name="style_copy">Kopier fra</string>
     <string name="style_copy_about">Tar med fargene, opasiteten og uskarpheten. Kantlinjen blir som den er.</string>
