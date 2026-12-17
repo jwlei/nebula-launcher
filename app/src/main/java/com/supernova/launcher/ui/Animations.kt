@@ -202,9 +202,14 @@ enum class WallpaperScrollMode {
     }
 
     // Where across the wallpaper (0..1) the screen sits at this scroll
-    // position, in pages: a one-page home screen sits in the middle.
+    // position, in pages: a one-page home screen sits in the middle, and so
+    // does every page with the scrolling off (Nebula).
     fun offset(scrollPosition: Float, pages: Int): Float {
-        val forward = if (pages <= 1) ONE_PAGE_OFFSET else (scrollPosition / (pages - 1)).coerceIn(0f, 1f)
+        val forward = if (pages <= 1 || this == OFF) {
+            ONE_PAGE_OFFSET
+        } else {
+            (scrollPosition / (pages - 1)).coerceIn(0f, 1f)
+        }
         return if (this == REVERSE) 1f - forward else forward
     }
 }

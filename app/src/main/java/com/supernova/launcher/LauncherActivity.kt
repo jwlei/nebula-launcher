@@ -1077,7 +1077,9 @@ class LauncherActivity :
         // The wallpaper's scroll step is per-page across the new width.
         lastWallpaperPages = -1
         binding.workspacePager.post {
-            updateWallpaperOffset(binding.workspacePager.currentItem.toFloat())
+            // Nebula: the page, not the pager's position, which infinite scroll
+            // puts far past the last page.
+            updateWallpaperOffset(workspaceAdapter.realPage(binding.workspacePager.currentItem).toFloat())
         }
     }
 
@@ -1971,10 +1973,11 @@ class LauncherActivity :
     }
 
     // Parallax for live and static wallpapers: report our scroll position as a
-    // 0..1 offset so the wallpaper pans with the pages.
-    private fun updateWallpaperOffset(scrollPosition: Float) {
+    // 0..1 offset so the wallpaper pans with the pages. Nebula: once more
+    // when the mode changes, so Off puts the wallpaper back in the middle.
+    private fun updateWallpaperOffset(scrollPosition: Float, modeChanged: Boolean = false) {
         val mode = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs)
-        if (mode == WallpaperScrollMode.OFF) return
+        if (mode == WallpaperScrollMode.OFF && !modeChanged) return
         val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
         val offset = mode.offset(scrollPosition, pages)
@@ -2503,6 +2506,11 @@ class LauncherActivity :
                     pendingPageAfterRemoval?.let { pending ->
                         pendingPageAfterRemoval = null
                         if (workspaceAdapter.realPageCount == pending.pageCount) landOnPage(pending.page)
+                    }
+                    // Nebula: a new wallpaper scroll mode shows at once, not after the next swipe.
+                    if (last != null && last.prefs.wallpaperScrollMode != state.prefs.wallpaperScrollMode) {
+                        val page = workspaceAdapter.realPage(binding.workspacePager.currentItem)
+                        updateWallpaperOffset(page.toFloat(), modeChanged = true)
                     }
                     // Edit mode's Remove page follows the page emptying or filling.
                     if (::editMode.isInitialized) editMode.onPageChanged()
