@@ -20,6 +20,8 @@ import com.supernova.launcher.runLogged
 // The special-access grants a setting or a gesture depends on: why it is
 // wanted is said first, in a dialog, and only then is the user sent to the
 // system screen, with "Not now" to stay put.
+// Nebula: shown tracked (OpenDialogs), so a Home press takes them down with
+// the launcher's other dialogs instead of running its action behind them.
 object PermissionPrompts {
 
     fun explainNotificationAccess(activity: Activity, @StringRes message: Int) {
@@ -29,7 +31,7 @@ object PermissionPrompts {
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccessWithHelp(activity) }
             .setNegativeButton(R.string.not_now, null)
-            .show()
+            .showTracked()
     }
 
     // Android 13+ greys the switch out for apps installed outside the Play
@@ -61,7 +63,7 @@ object PermissionPrompts {
                 }
             }
             .setNegativeButton(R.string.not_now, null)
-            .show()
+            .showTracked()
     }
 
     private fun mayBeRestricted(context: Context): Boolean {
@@ -141,7 +143,7 @@ object PermissionPrompts {
                 }
             }
             .setNegativeButton(R.string.accessibility_decline, null)
-            .show()
+            .showTracked()
     }
 
     fun openAccessibilitySettings(activity: Activity) {

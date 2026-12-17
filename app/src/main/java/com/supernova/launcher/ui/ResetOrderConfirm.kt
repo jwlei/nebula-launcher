@@ -13,6 +13,6 @@ object ResetOrderConfirm {
             .setMessage(R.string.reset_order_message)
             .setPositiveButton(R.string.reset_order_confirm) { _, _ -> onReset() }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showTracked()
     }
 }
