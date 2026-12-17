@@ -2,12 +2,15 @@ package com.supernova.launcher.data.imports
 
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.TabFolders
 
 // Nebula: the picked part of another launcher's drawer tabs and folders in
 // the drawer's own. With the tabs, the drawer becomes that launcher's
 // (DrawerGroupConverter.merged); folders alone join the drawer as it is.
+// The smart folders stay, but for those the groups brought overlap
+// (withSmartKept).
 internal object DrawerImport {
 
     fun applied(
@@ -17,17 +20,45 @@ internal object DrawerImport {
         phone: LayoutConverter.Phone
     ): LauncherPrefs {
         val picked = groups?.filter { !it.folder || pick == null || it.id in pick.folders }
-        return when {
-            picked == null -> base
-            // Smart Folders go off, so no folder made here sorts the same
-            // apps a second time.
-            pick == null || pick.tabs -> base.copy(
-                smartFolders = false,
-                drawerGroups = DrawerGroupConverter.merged(picked, base.drawerGroups, phone)
-            )
-            picked.any { it.folder } -> base.copy(drawerGroups = withFolders(picked, base.drawerGroups, phone))
-            else -> base
+        val (smart, own) = base.drawerGroups.partition { DrawerGroup.decode(it)?.smart == true }
+        val made = when {
+            picked == null -> null
+            // merged would drop the smart folders: they are kept aside.
+            pick == null || pick.tabs -> DrawerGroupConverter.merged(picked, own.toSet(), phone) + smart
+            picked.any { it.folder } -> withFolders(picked, base.drawerGroups, phone)
+            else -> null
         }
+        return made?.let { withSmartKept(base, it) } ?: base
+    }
+
+    // [groups] with the smart folders the import leaves: one named as a
+    // group it brought goes, as a smart folder never shadows the user's
+    // group (LauncherPreferences.withSmartGroups), and a folder it brought
+    // takes its apps out of them, as the next pass would leave them out
+    // (LauncherViewModel.regenerateSmartFolders); one left with no app goes.
+    // Those that go are dismissed, as one the user deletes is, so no later
+    // pass brings them back.
+    private fun withSmartKept(base: LauncherPrefs, groups: Set<String>): LauncherPrefs {
+        val brought = (groups - base.drawerGroups).mapNotNull(DrawerGroup::decode).filterNot { it.smart }
+        val claimed = brought.filter { it.type == DrawerGroupType.FOLDER }.flatMap { it.members }.toSet()
+        val smart = groups.mapNotNull { encoded ->
+            DrawerGroup.decode(encoded)?.takeIf { it.smart }?.let { encoded to it }
+        }
+        val left = smart.associate { (encoded, group) ->
+            val apps = group.members - claimed
+            val named = brought.any { it.name.equals(group.name, ignoreCase = true) }
+            encoded to when {
+                named || apps.isEmpty() -> null
+                apps == group.members -> encoded
+                else -> group.copy(members = apps).encode()
+            }
+        }
+        val gone = smart.filter { (encoded, _) -> left[encoded] == null }
+            .map { (_, group) -> LauncherPreferences.smartKey(group) }
+        return base.copy(
+            drawerGroups = groups - left.keys + left.values.filterNotNull(),
+            smartFoldersDismissed = base.smartFoldersDismissed + gone
+        )
     }
 
     // The folders added to the stored groups, each in the tab of the same

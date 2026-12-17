@@ -301,6 +301,12 @@
     <string name="import_parts_q">Vil du importere disse?</string>
     <string name="import_parts">Importer</string>
     <string name="import_confirm_parts">Startskjermen og de andre innstillingene dine beholdes. Det nåværende oppsettet ditt lagres først under Automatiske sikkerhetskopier.</string>
+    <string name="import_confirm_other_changes">Dette erstatter startskjermen med oppsettet fra en annen startskjermapps sikkerhetskopi. For at det skal passe, endres også dette: %1$s. De andre innstillingene dine beholdes. Det nåværende oppsettet ditt lagres først under Automatiske sikkerhetskopier.</string>
+    <string name="import_change_style">startskjermstilen (Rutenett)</string>
+    <string name="import_change_home_grid">rutenettet på startskjermen</string>
+    <string name="import_change_dock">dokken</string>
+    <string name="import_change_drawer_grid">rutenettet i skuffen</string>
+    <string name="import_change_folders">utseendet på mapper</string>
     <string name="import_count_tabs">Faner i skuffen: %1$d.</string>
     <string name="import_count_folders">Mapper i skuffen: %1$d.</string>
     <string name="import_count_names">Appnavn: %1$d.</string>

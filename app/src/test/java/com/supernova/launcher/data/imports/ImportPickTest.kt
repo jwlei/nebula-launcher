@@ -59,6 +59,16 @@ class ImportPickTest {
     }
 
     @Test
+    fun `a picked folder takes its apps out of the smart folders, which stay`() {
+        val video = DrawerGroup(
+            "Video", setOf(key("com.a"), key("com.b")), 0, DrawerGroupType.FOLDER, smart = true, id = "video"
+        )
+        val after = import(listOf(video), listOf(folder(1, "Media", "com.a")), 1)
+        assertEquals(setOf(key("com.b")), after.single { it.smart }.members)
+        assertEquals(setOf(key("com.a")), after.single { it.name == "Media" }.members)
+    }
+
+    @Test
     fun `nothing picked changes nothing`() {
         val here = listOf(stored("Home", DrawerGroupType.FOLDER, key("com.bank")))
         assertEquals(here, import(here, listOf(folder(1, "Media", "com.a"))))

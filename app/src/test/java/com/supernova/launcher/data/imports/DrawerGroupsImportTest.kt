@@ -315,23 +315,61 @@ class DrawerGroupsImportTest {
         assertEquals(setOf("0/com.w/com.w.Main"), byName.getValue("Work").members)
     }
 
+    private fun smart(name: String, vararg packages: String) = DrawerGroup(
+        name,
+        packages.map { "0/$it/$it.Main" }.toSet(),
+        type = DrawerGroupType.FOLDER,
+        smart = true,
+        id = name.lowercase()
+    )
+
     @Test
-    fun importDropsSmartFoldersAndTurnsThemOff() {
+    fun importKeepsTheSmartFoldersItDoesNotOverlap() {
         val stored = setOf(
-            DrawerGroup("Photos", setOf("0/p/p.Main"), type = DrawerGroupType.FOLDER, smart = true).encode(),
+            smart("Photos", "p").encode(),
+            smart("Games", "com.g", "com.h").encode(),
+            smart("Social", "com.s").encode(),
+            smart("Tools", "com.t").encode(),
             DrawerGroup("Mine", setOf("0/x/x.Main")).encode()
         )
-        // Tables with nothing to bring count too: that drawer had none.
-        listOf(listOf(group(1, "Food", folder = true, "com.f")), emptyList()).forEach { groups ->
-            val prefs = LayoutConverter.convert(
-                ForeignLayout(emptyList(), ForeignGrid(), groups = groups),
-                LauncherPrefs(drawerGroups = stored),
-                phone
-            ).prefs
-            val names = prefs.drawerGroups.mapNotNull(DrawerGroup::decode).map { it.name }.toSet()
-            assertEquals(setOf("Mine") + groups.map { it.title }, names)
-            assertFalse(prefs.smartFolders)
-        }
+        val groups = listOf(
+            group(1, "Food", folder = true, "com.f"),
+            // Takes one of the Games folder's apps, and all of the Tools one's.
+            group(2, "Play", folder = true, "com.g", "com.t"),
+            // A tab of a smart folder's name, in another case.
+            group(3, "social", folder = false, "com.w")
+        )
+        val prefs = LayoutConverter.convert(
+            ForeignLayout(emptyList(), ForeignGrid(), groups = groups),
+            LauncherPrefs(drawerGroups = stored),
+            phone
+        ).prefs
+        val byName = prefs.drawerGroups.mapNotNull(DrawerGroup::decode).groupBy { it.name }
+        assertEquals(setOf("Photos", "Games", "Mine", "Food", "Play", "social"), byName.keys)
+        assertTrue(smart("Photos", "p").encode() in prefs.drawerGroups)
+        val games = byName.getValue("Games").single()
+        assertTrue(games.smart)
+        assertEquals(setOf("0/com.h/com.h.Main"), games.members)
+        // The ones that went stay gone when the smart folders are made again.
+        assertEquals(setOf("social", "tools"), prefs.smartFoldersDismissed)
+        assertTrue(prefs.smartFolders)
+    }
+
+    @Test
+    fun importOfNoGroupsKeepsEverySmartFolder() {
+        val stored = setOf(
+            smart("Photos", "p").encode(),
+            DrawerGroup("Mine", setOf("0/x/x.Main")).encode()
+        )
+        // Tables with nothing to bring: that drawer had none.
+        val prefs = LayoutConverter.convert(
+            ForeignLayout(emptyList(), ForeignGrid(), groups = emptyList()),
+            LauncherPrefs(drawerGroups = stored),
+            phone
+        ).prefs
+        assertEquals(stored, prefs.drawerGroups)
+        assertEquals(emptySet<String>(), prefs.smartFoldersDismissed)
+        assertTrue(prefs.smartFolders)
     }
 
     @Test

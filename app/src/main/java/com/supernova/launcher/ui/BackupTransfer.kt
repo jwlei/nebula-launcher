@@ -101,15 +101,15 @@ class BackupTransfer(
     }
 
     private fun preview(picked: PickedBackup, name: String?, pick: ImportPick?) = reading(
-        { viewModel().importPicked(picked, pick, preview = true).summary(activity.resources, preview = true) }
-    ) { summary ->
-        val effect = activity.getString(
-            when {
-                pick == null -> R.string.import_confirm_own
-                pick.home -> R.string.import_confirm_other
-                else -> R.string.import_confirm_parts
-            }
-        )
+        { viewModel().importPicked(picked, pick, preview = true) }
+    ) { result ->
+        val summary = result.summary(activity.resources, preview = true)
+        val effect = when {
+            pick == null -> activity.getString(R.string.import_confirm_own)
+            // Nebula: names the settings that change to fit the home screen.
+            pick.home -> ImportChangeText.confirm(activity.resources, result.changes)
+            else -> activity.getString(R.string.import_confirm_parts)
+        }
         val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
         MaterialAlertDialogBuilder(activity)
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)

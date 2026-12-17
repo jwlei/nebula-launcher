@@ -1107,7 +1107,10 @@ class LauncherRepository(private val context: Context) {
         val home: Boolean = true,
         val tabs: Int = 0,
         val folders: Int = 0,
-        val names: Int = 0
+        val names: Int = 0,
+        // Nebula: the settings another launcher's home screen changes to
+        // fit, named before it is confirmed (ImportChanges).
+        val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
     ) {
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
@@ -1236,6 +1239,7 @@ class LauncherRepository(private val context: Context) {
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
         return brought.copy(
+            changes = com.supernova.launcher.data.imports.ImportChanges.of(currentPrefs, payload.prefs, current.screen),
             restored = restored.restored,
             droppedMissingApps = restored.droppedMissingApps + converted.missing,
             widgetsNeedingRebind = restored.widgetsNeedingRebind,
