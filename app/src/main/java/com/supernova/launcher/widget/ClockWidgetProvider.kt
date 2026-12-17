@@ -51,14 +51,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_LOCALE_CHANGED
         )
 
-        // The time's size in sp for a widget this many dp tall and wide: it
-        // fills about half the height, and four digits fit the width.
+        // The time's size in dp for a widget this many dp tall and wide: it
+        // fills about half the height, and four digits fit the width. In dp,
+        // not sp: worked out from the widget's box, it must fit that box at
+        // any font size.
         private const val TIME_OF_HEIGHT = 0.5f
         private const val TIME_OF_WIDTH = 0.28f
-        private const val TIME_MIN_SP = 28f
-        private const val TIME_MAX_SP = 200f
+        private const val TIME_MIN_DP = 28f
+        private const val TIME_MAX_DP = 200f
         private const val DATE_OF_TIME = 0.28f
-        private const val DATE_MIN_SP = 12f
+        private const val DATE_MIN_DP = 12f
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -95,11 +97,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
             val fit = minOf(height * TIME_OF_HEIGHT, width * TIME_OF_WIDTH)
-            val time = (fit * style.size / ClockStyle.FIT_SIZE).coerceIn(TIME_MIN_SP, TIME_MAX_SP)
-            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_SP, time)
-            val dateSp = (fit * DATE_OF_TIME).coerceAtLeast(DATE_MIN_SP)
-            views.setTextViewTextSize(R.id.widgetClockDate, TypedValue.COMPLEX_UNIT_SP, dateSp)
-            views.setTextViewTextSize(R.id.widgetClockDateAbove, TypedValue.COMPLEX_UNIT_SP, dateSp)
+            val time = (fit * style.size / ClockStyle.FIT_SIZE).coerceIn(TIME_MIN_DP, TIME_MAX_DP)
+            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_DIP, time)
+            val dateDp = (fit * DATE_OF_TIME).coerceAtLeast(DATE_MIN_DP)
+            views.setTextViewTextSize(R.id.widgetClockDate, TypedValue.COMPLEX_UNIT_DIP, dateDp)
+            views.setTextViewTextSize(R.id.widgetClockDateAbove, TypedValue.COMPLEX_UNIT_DIP, dateDp)
 
             val alarm = nextAlarm(context)?.takeIf { style.showAlarm }
             views.setTextViewText(R.id.widgetClockAlarm, alarm.orEmpty())
