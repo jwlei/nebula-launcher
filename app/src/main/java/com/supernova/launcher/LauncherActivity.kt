@@ -1796,6 +1796,8 @@ class LauncherActivity :
         }
         drawerPullVelocity = null
         drawer.endPull(velocity, cancelled)
+        // Nebula: a pull is the swipe up its tip would tell of.
+        if (!cancelled) gestureHints.used(Gesture.SWIPE_UP)
     }
 
     // Whether a swipe from (x, y) may pull the feed in like a pager page:
@@ -2275,6 +2277,7 @@ class LauncherActivity :
             }
         )
         feed.wallpaperBlur = windowBlur.source()
+        feed.onPaneShown = { gestureHints.feedOpened() }
         feed.setStatusBarHidden = { hidden ->
             if (feedHidesStatusBar != hidden) {
                 feedHidesStatusBar = hidden

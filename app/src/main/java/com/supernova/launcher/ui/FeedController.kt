@@ -62,6 +62,10 @@ class FeedController(
     // chrome and puts it back. Set by the activity.
     var setStatusBarHidden: (Boolean) -> Unit = {}
 
+    // Nebula: the pane starting to show, opened or pulled in. Set by the
+    // activity, whose feed tip it makes needless (GestureHints).
+    var onPaneShown: () -> Unit = {}
+
     // The wallpaper's blur behind the page (feedBgBlur), following how far
     // it is in. Set by the activity, which owns the window.
     var wallpaperBlur: WindowBlur.Source? = null
@@ -450,6 +454,7 @@ class FeedController(
     private fun beginShown() {
         if (shown) return
         shown = true
+        onPaneShown()
         applyStyle()
         configureHeader()
         mediaSource.onShown()

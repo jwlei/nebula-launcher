@@ -68,6 +68,11 @@ class GestureHintStore(private val context: Context) {
         GestureHints.madeNeedless(gesture)?.takeIf { it.name !in seen }?.let(::remember)
     }
 
+    // The feed found, by whatever way it opened: its tip too.
+    fun feedOpened() {
+        if (GestureHint.FEED.name !in seen) remember(GestureHint.FEED)
+    }
+
     private fun remember(hint: GestureHint) {
         seen = seen + hint.name
         store.edit { putStringSet(SEEN, seen) }
