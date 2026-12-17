@@ -86,7 +86,15 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ): Boolean {
-        cancelReorderPreview(animate = false)
+        // Nebula: neighbours the preview moved aside for this spot stay there.
+        // An accepted drop's rebind puts them on those cells for good;
+        // reverted here first, they snapped back and then jumped. A refused
+        // drop is reverted by the controller (cancelReorderPreview). Reverted
+        // as before: a preview not yet shown for this spot, and a new widget
+        // or shortcut, whose flow may still be cancelled.
+        val keepPreview = pendingReorder == null &&
+            payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
+        if (keepPreview) reorderHoverKey = null else cancelReorderPreview(animate = false)
         if (viewModel.state.value.prefs.desktopLocked) return false
         val model = viewModel.state.value.model
         val prefs = viewModel.state.value.prefs
