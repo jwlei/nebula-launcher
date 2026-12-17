@@ -91,11 +91,14 @@ object ColorPresets {
             // Two modes that only differed by it are one again.
             .let { style -> if (style.inMode(true) == style.inMode(false)) style.copy(night = null) else style }
 
-    // Its general styles and the drawer a preset sets, without the accents.
+    // Its general styles, the drawer and Settings a preset sets, without
+    // the accents: Settings' own would keep its switches and sliders on the
+    // preset's colour.
     private fun StyleConfig.withoutAccents(): StyleConfig = copy(
         general = general.mapValues { (_, style) -> style.withoutAccent() },
         surfaces = surfaces.mapValues { (id, style) ->
-            if (id == SurfaceId.DRAWER && isOwn(id)) style.withoutAccent() else style
+            val recolors = (id == SurfaceId.DRAWER && isOwn(id)) || id == SurfaceId.SETTINGS
+            if (recolors) style.withoutAccent() else style
         }
     )
 }

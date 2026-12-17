@@ -93,6 +93,9 @@ class ColorPresetsTest {
             val accents = styles.general.values
                 .filterNot { it.accent.isDefault && it.night?.accent?.isDefault != false }
             assertEquals(emptyList(), accents, "$preset")
+            // Settings' switches and sliders too, where a preset colours them.
+            val settings = styles.styleFor(SurfaceId.SETTINGS)
+            assertTrue(settings.accent.isDefault && settings.night?.accent?.isDefault != false, "$preset")
             assertEquals(ColorPresets.recolored(worn.styles()), styles, "$preset")
             // The preset stays the one worn (none for Nebula's own).
             assertEquals(ActingPreset.of(worn.styles()), ActingPreset.of(styles), "$preset")
