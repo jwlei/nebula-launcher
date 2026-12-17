@@ -43,6 +43,15 @@ object SampleCarousel {
         .minByOrNull { abs(middleOf(it) - list.width / 2) }
         ?.let(list::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
 
+    // Tells of the tile in the middle each time the row comes to rest.
+    fun onSettled(list: RecyclerView, settled: (Int) -> Unit) {
+        list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) settled(centred(recyclerView))
+            }
+        })
+    }
+
     // Brings a tile in view to the middle, as a swipe to it would.
     fun centre(list: RecyclerView, position: Int) {
         (0 until list.childCount).map(list::getChildAt)

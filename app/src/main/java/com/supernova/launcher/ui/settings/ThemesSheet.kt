@@ -69,15 +69,11 @@ class ThemesSheet(
         val bring = SampleSheet.Sample(bringName, glyph(look, IMPORT_GLYPH), direct = true) { host.pickImport() }
         val all = listOf(save) + saved + bring
         val set = SampleSheet.Apply(activity.getString(R.string.theme_set)) { index, close ->
-            val sample = all[index]
-            val theme = themes.getOrNull(index - 1)
-            if (sample.direct || theme == null) {
-                close()
-                sample.onPick()
-            } else {
+            // Save and Import are never picked: a tap runs them.
+            themes.getOrNull(index - 1)?.let { theme ->
                 confirm(theme) {
                     close()
-                    sample.onPick()
+                    all[index].onPick()
                 }
             }
         }

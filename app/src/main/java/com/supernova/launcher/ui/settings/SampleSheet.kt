@@ -41,9 +41,9 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         val onPick: () -> Unit
     )
 
-    // A button under the carousel that takes the sample in the middle, in
-    // place of a tap picking: for a look that replaces the user's own, whose
-    // onApply asks first. close shuts the sheet.
+    // A button under the carousel that takes the sample tapped (SamplePick),
+    // in place of a tap picking: for a look that replaces the user's own,
+    // whose onApply asks first. close shuts the sheet.
     class Apply(val label: String, val onApply: (index: Int, close: () -> Unit) -> Unit)
 
     private val context: Context = look.context
@@ -83,7 +83,8 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
 
     // Nebula: the same samples a whole page tall, each as large as the page
     // allows, swiped through one at a time and opened on the one chosen. With
-    // apply, a tap only brings a sample to the middle; the button takes it.
+    // apply, a tap picks a sample and brings it to the middle, and the button,
+    // grey until then, takes it.
     fun showCarousel(title: String, about: String, samples: List<Sample>, apply: Apply? = null) {
         val binding = SheetSampleCarouselBinding.inflate(LayoutInflater.from(context))
         val sheet = Sheets.open(context)
@@ -94,12 +95,17 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
         listOf(binding.carouselAbout, binding.carouselBlurNote).forEach { it.setTextColor(look.muted) }
         val list = binding.carouselList
-        val tiles = samples.mapIndexed { index, sample ->
+        val pick = SamplePick()
+        lateinit var tiles: List<View>
+        val refresh = { showPick(binding.carouselApply, samples.zip(tiles), pick) }
+        tiles = samples.mapIndexed { index, sample ->
             // The preview takes what the label leaves of the page's height.
             val preview = LinearLayout.LayoutParams(MATCH, 0, 1f)
             tile(sample, preview, onHeld = sheet::dismiss, labelSp = CAROUSEL_NAME_SP) {
                 if (apply != null && !sample.direct) {
+                    pick.tap(index)
                     SampleCarousel.centre(list, index)
+                    refresh()
                 } else {
                     sheet.dismiss()
                     sample.onPick()
@@ -113,8 +119,10 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
             binding.carouselApply.background = look.plate(look.accent, APPLY_RADIUS_DP)
             binding.carouselApply.setTextColor(look.onAccent)
             binding.carouselApply.setOnClickListener {
-                SampleCarousel.centred(list).takeIf { it >= 0 }?.let { action.onApply(it, sheet::dismiss) }
+                pick.taken(SampleCarousel.centred(list))?.let { action.onApply(it, sheet::dismiss) }
             }
+            SampleCarousel.onSettled(list) { centred -> if (pick.settled(centred)) refresh() }
+            refresh()
         }
         sheet.setContentView(binding.root)
         look.sheet(sheet)
@@ -122,6 +130,20 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         AppTraySheet.fillBars(sheet, look)
         sheet.show()
     }
+
+    // The button dim and dead until a sample is picked, and that sample ringed.
+    private fun showPick(button: View, tiles: List<Pair<Sample, View>>, pick: SamplePick) {
+        button.isEnabled = pick.made
+        button.alpha = if (pick.made) 1f else APPLY_WAITING_ALPHA
+        tiles.forEachIndexed { index, (sample, tile) -> tile.background = plate(sample, picked = index == pick.index) }
+    }
+
+    // A tile's plate: tinted for the look worn now, ringed for that one and
+    // for the one picked.
+    private fun plate(sample: Sample, picked: Boolean = false) =
+        look.plate(if (sample.chosen) look.tinted else Color.TRANSPARENT, RADIUS_DP).also { plate ->
+            if (sample.chosen || picked) plate.setStroke(context.dp(RING_DP), look.accent)
+        }
 
     private fun sampleHeight() = LinearLayout.LayoutParams(MATCH, context.dp(sampleHeightDp))
 
@@ -135,9 +157,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         orientation = LinearLayout.VERTICAL
         val pad = context.dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
-        background = look.plate(if (sample.chosen) look.tinted else Color.TRANSPARENT, RADIUS_DP).also { plate ->
-            if (sample.chosen) plate.setStroke(context.dp(RING_DP), look.accent)
-        }
+        background = plate(sample)
         addView(sample.view, preview)
         addView(label(sample.name, labelSp), LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = pad })
         isSelected = sample.chosen
@@ -179,5 +199,6 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         const val NAME_SP = 13f
         const val CAROUSEL_NAME_SP = 16f
         const val APPLY_RADIUS_DP = 26
+        const val APPLY_WAITING_ALPHA = 0.38f
     }
 }

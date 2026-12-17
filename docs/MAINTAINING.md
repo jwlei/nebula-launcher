@@ -137,7 +137,7 @@ conflict on the next merge.
 | A folder's or shortcut's own icon with Reshape off keeps the icons' drop shadow | `IconRenderer.renderRaw`, through `AppCatalog.renderRawIcon` from `ItemIcons.customFolderIcon` |
 | Right to left: the feed from the right, the letter column on its side | `ui/FeedSide.kt` (tested), `FeedController`, `DrawerController.placeFastScroller` |
 | Picker sheets sized to the window | `ui/SheetFit.kt` (tested), `WidgetPickerSheet`, `AppEditSheet` |
-| My themes as a carousel of large tiles, a tap looking and Set theme under them wearing the one in the middle once asked, as presets do; Save and Bring in still run on a tap (`Sample.direct`) | `ui/settings/SampleCarousel.kt`, `SampleSheet.showCarousel`, `ThemesSheet` |
+| My themes as a carousel of large tiles, a tap picking one and Set theme under them, grey until then, wearing it once asked, as presets do; a swipe to another lets go of the pick; Save and Bring in still run on a tap (`Sample.direct`) | `ui/settings/SampleCarousel.kt`, `ui/settings/SamplePick.kt`, `SampleSheet.showCarousel`, `ThemesSheet` |
 | Motion's durations, short, medium and long | `ui/Motion.kt` (tested in `MotionTokensTest`) |
 | One-time tips for gestures | `ui/GestureHints.kt` (its own shared prefs; tested), `LauncherActivity.showGestureHintIfDue` |
 | Search: Open in an app for a site, pinyin and romaji, arrow keys through results, which providers run | `search/SiteAppProvider.kt`, `search/LabelReadings.kt` (tested), `ui/SearchKeys.kt`, `ui/SearchSwitches.kt` |

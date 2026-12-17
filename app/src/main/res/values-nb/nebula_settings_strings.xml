@@ -479,7 +479,7 @@
     <string name="section_animations_subtitle">Hastighet, åpning av apper, side- og skuffeoverganger</string>
     <string name="themes">Mine temaer</string>
     <string name="themes_summary">Lagre utseendet ditt, bytt mellom utseender, del ett som en fil</string>
-    <string name="themes_about">Trykk på et tema for å ta det i bruk, hold på det for mer. Bare farger og glass endres: oppsettet og appene dine blir som de er.</string>
+    <string name="themes_about">Trykk på et tema, så Bruk tema for å ta det i bruk. Hold på det for mer. Bare farger og glass endres: oppsettet og appene dine blir som de er.</string>
     <string name="theme_save_tile">Lagre dette utseendet</string>
     <string name="theme_set">Bruk tema</string>
     <string name="theme_set_q">Bruke %1$s?</string>

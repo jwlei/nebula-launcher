@@ -64,8 +64,9 @@
         android:clipToPadding="false"
         android:overScrollMode="never" />
 
-    <!-- Applies the sample in the middle, for looks that replace the user's
-         own (presets); gone where a tap picks (My themes). -->
+    <!-- Applies the sample tapped, for looks that replace the user's own
+         (presets, My themes); grey until one is tapped, gone where a tap
+         picks. -->
     <TextView
         android:id="@+id/carouselApply"
         android:layout_width="match_parent"

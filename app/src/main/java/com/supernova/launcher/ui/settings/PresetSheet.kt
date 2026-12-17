@@ -12,9 +12,9 @@ import com.supernova.launcher.ui.theme.PresetSampleView
 // Nebula: the presets, each drawn large as it would look on the wallpaper
 // (PresetSampleView), swiped through one at a time and opened on the one
 // worn now, ringed (SampleSheet.showCarousel, as My themes). A preset
-// replaces every colour picked, so a tap only looks: Apply preset, under
-// them, asks first, then wears the one in the middle, back on the Theme page
-// where every part of it can be changed.
+// replaces every colour picked, so a tap only picks one: Apply preset, under
+// them and grey until then, asks first, then wears it, back on the Theme
+// page where every part of it can be changed.
 class PresetSheet(
     private val activity: Activity,
     private val prefs: LauncherPrefs,
