@@ -16,6 +16,7 @@ import com.supernova.launcher.databinding.ItemFavoriteBinding
 import com.supernova.launcher.databinding.SheetFavoritesBinding
 import com.supernova.launcher.ui.AppChecklist
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.MoveActions
 import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
@@ -136,6 +137,8 @@ class FavoritesSheet(
                 if (event.actionMasked == MotionEvent.ACTION_DOWN) reorder.startDrag(holder)
                 false
             }
+            // The same moves for a screen reader, which cannot drag.
+            MoveActions.set(row.favoriteHandle) { delta -> move(holder.bindingAdapterPosition, delta) }
         }
 
         private fun bindWidget(holder: Holder, widget: FavoriteWidget) =
@@ -158,6 +161,14 @@ class FavoritesSheet(
             row.favoriteName.text = app?.label ?: activity.getString(R.string.list_favorite_gone)
             row.root.setOnClickListener(null)
             row.root.isClickable = false
+        }
+
+        private fun move(from: Int, delta: Int): Boolean {
+            val to = from + delta
+            if (from < 0 || to !in favorites.indices) return false
+            keep(Favorites.moved(favorites, from, to))
+            notifyItemMoved(from, to)
+            return true
         }
 
         private fun remove(at: Int) {

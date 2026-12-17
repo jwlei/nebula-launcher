@@ -24,6 +24,7 @@ import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.MoveActions
 import com.supernova.launcher.ui.dp
 import kotlin.math.roundToInt
 
@@ -55,7 +56,13 @@ internal class DockEntriesCard(
         val rows = keys.map { key -> entryRow(group.id, key) }
         rows.forEach(card::addView)
         rows.forEachIndexed { index, row ->
-            RowDrag(row, rows, index) { to -> move(group.id, keys[index], to) }.attach(row.getChildAt(0))
+            val handle = row.getChildAt(0)
+            RowDrag(row, rows, index) { to -> move(group.id, keys[index], to) }.attach(handle)
+            // The same moves for a screen reader, which cannot drag.
+            MoveActions.set(handle) { delta ->
+                val to = index + delta
+                (to in keys.indices).also { moves -> if (moves) move(group.id, keys[index], to) }
+            }
         }
         card.addView(addRow(group.id))
     }
