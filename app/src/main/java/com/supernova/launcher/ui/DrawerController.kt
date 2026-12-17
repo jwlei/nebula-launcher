@@ -3613,8 +3613,9 @@ class DrawerController(
         val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
-        // Nebula: the letter column stands in for the scrollbar.
-        val letters = prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET
+        // Nebula: the letter column stands in for the scrollbar, on a list
+        // in name order.
+        val letters = AlphabetLook.lettered(prefs)
         binding.drawerFastScroller.visibility = if (show && !letters) View.VISIBLE else View.GONE
         binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
         if (show && !letters) binding.drawerFastScroller.updateThumb()

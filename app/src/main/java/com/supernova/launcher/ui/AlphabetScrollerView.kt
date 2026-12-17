@@ -415,9 +415,16 @@ data class AlphabetLook(
         // The room the list leaves beside the letters, in dp: none while they
         // hide until touched, or aren't there.
         fun roomDp(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-            val shown = prefs.drawerFastScroller && prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
+            val shown = prefs.drawerFastScroller && lettered(prefs) &&
                 !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
             return if (shown) ROOM_DP else 0
         }
+
+        // The letter column picked, over a list in name order (or dragged
+        // into its own from there). Sorted by date or use, the list has no
+        // letters to go by, and the scrollbar stands in.
+        fun lettered(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean =
+            prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
+                (prefs.drawerSort.byName || prefs.drawerSort == DrawerSort.CUSTOM)
     }
 }
