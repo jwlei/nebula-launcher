@@ -412,6 +412,8 @@
     <!-- Nebula: Animations as a page of its own on the main list. -->
     <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
     <string name="needs_two_line_labels_icons">Single-line labels are on, in Icons and labels</string>
+    <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
+    <string name="needs_feed_off_swipe">The feed opens with this swipe while it is on, in Feed</string>
     <string name="app_language_keywords" translatable="false">language</string>
     <string name="permission_asks_reset">Show permission explanations again</string>
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>

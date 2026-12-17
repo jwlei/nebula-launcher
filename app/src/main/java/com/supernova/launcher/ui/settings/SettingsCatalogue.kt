@@ -2276,8 +2276,11 @@ object SettingsCatalogue {
                 // Every sideways swipe turns the page with infinite scroll
                 // on, so these never fire: one notice stands in for both
                 // rows (#122). Their bindings stay for when it's off.
-                rows.gestureRow(Gesture.SWIPE_LEFT).hiddenWhen(infiniteScrollHidden),
-                rows.gestureRow(Gesture.SWIPE_RIGHT).hiddenWhen(infiniteScrollHidden),
+                // Nebula: the one the feed opens with says so (FeedSwipe).
+                rows.gestureRow(Gesture.SWIPE_LEFT).hiddenWhen(infiniteScrollHidden)
+                    .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_LEFT)),
+                rows.gestureRow(Gesture.SWIPE_RIGHT).hiddenWhen(infiniteScrollHidden)
+                    .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_RIGHT)),
                 SettingItem.Row(
                     0,
                     subtitle = { context.getString(R.string.gesture_left_right_conflict_summary) },

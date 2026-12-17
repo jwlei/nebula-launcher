@@ -333,6 +333,7 @@
     <string name="settings_group_surfaces">Flater</string>
     <string name="launcher_settings">Innstillinger for Nebula</string>
     <string name="needs_two_line_labels_icons">Etiketter på én linje er på, under Ikoner og etiketter</string>
+    <string name="needs_feed_off_swipe">Feeden åpnes med dette sveipet mens den er på, under Feed</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
     <string name="permission_asks_reset_summary">Hver forklaring vises igjen før neste forespørsel</string>
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
