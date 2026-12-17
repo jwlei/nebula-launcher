@@ -13,7 +13,9 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
@@ -258,12 +260,21 @@ internal object OnboardingChoices {
     ) + SystemColour.material(prefs, on = false)
 
     // Where the first run starts: the wallpaper's colours and Roomy.
+    // Nebula: over its own preset as the theme step picks it (PresetPick),
+    // so a new install wears the look that step shows as chosen, and Reset
+    // all colors goes back to it. The wallpaper's colours are worked out on
+    // the preset worn: the style config is one stored value, and one from
+    // before it would undo it (SystemColour.material).
     fun start(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
         accents: Map<AccentColor, Int>,
         profile: DeviceProfile
-    ): List<PrefWrite<*>> = wallpaperWrites(prefs, wallpaperColor, accents) + Density.ROOMY.writes(profile)
+    ): List<PrefWrite<*>> {
+        val nebula = PresetPick.writes(prefs, ColorPreset.DEFAULT)
+        val worn = LauncherPreferences.applied(prefs, nebula)
+        return nebula + wallpaperWrites(worn, wallpaperColor, accents) + Density.ROOMY.writes(profile)
+    }
 
     // The wallpaper's colours for the palette, and the accent closest to
     // them for the controls.

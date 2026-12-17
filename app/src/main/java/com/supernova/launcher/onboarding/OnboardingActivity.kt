@@ -177,9 +177,10 @@ class OnboardingActivity : AppCompatActivity() {
             seedJob = lifecycleScope.launch {
                 withContext(NonCancellable) { viewModel.seedDefaultLayout() }
             }
-            // The first run starts on the wallpaper's colours and on Roomy, so
-            // those are the colour and density steps' picks until another is
-            // tapped. Once per run: a rotation keeps whatever was picked since.
+            // The first run starts on Nebula's own preset, the wallpaper's
+            // colours and Roomy, so those are the theme, colour and density
+            // steps' picks until another is tapped. Once per run: a rotation
+            // keeps whatever was picked since.
             if (savedInstanceState == null) chooseStart()
         }
         // The preview and the chosen tiles follow the settings and the layout
