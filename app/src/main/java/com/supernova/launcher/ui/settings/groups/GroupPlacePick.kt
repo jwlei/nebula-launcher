@@ -7,6 +7,7 @@ import com.supernova.launcher.data.FolderPlaces
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.ListWords
 import com.supernova.launcher.ui.PickSheet
 import com.supernova.launcher.ui.PickerLook
 
@@ -26,7 +27,8 @@ class GroupPlacePick(
         binding.groupPlaceValue.text = if (names.isEmpty()) {
             binding.root.context.getString(R.string.group_put_in_nowhere)
         } else {
-            names.joinToString(", ")
+            // Nebula: joined as the language joins a list.
+            ListWords.join(binding.root.context, names)
         }
     }
 
@@ -40,8 +42,9 @@ class GroupPlacePick(
         val labels = places.map { place ->
             val where = when {
                 place.type == DrawerGroupType.TAB -> context.getString(R.string.group_type_tab)
+                // Nebula: the paths joined as the language joins a list.
                 else -> FolderPlaces.paths(place, groups).takeIf { it.isNotEmpty() }
-                    ?.let { context.getString(R.string.group_folder_in, it.joinToString(", ")) }
+                    ?.let { context.getString(R.string.group_folder_in, ListWords.join(context, it)) }
                     ?: context.getString(R.string.folder)
             }
             "${place.name} · $where"

@@ -26,7 +26,8 @@ internal object SettingsFold {
     fun ofSwitches(context: Context, @StringRes title: Int, rows: List<SettingItem>): List<SettingItem> =
         of(title, summary = { prefs ->
             rows.filterIsInstance<SettingItem.Toggle>().filter { it.shownIn(prefs) && it.get(prefs) }
-                .joinToString(", ") { context.getString(it.title) }
+                .map { context.getString(it.title) }
+                .let { com.supernova.launcher.ui.ListWords.join(context, it) }
                 .ifEmpty { context.getString(com.supernova.launcher.R.string.mode_off) }
         }, rows = rows)
 

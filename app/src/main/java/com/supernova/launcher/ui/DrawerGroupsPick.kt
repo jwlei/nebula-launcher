@@ -80,7 +80,8 @@ class DrawerGroupsPick(
 
     private fun render(binding: SheetAppEditBinding) {
         val names = groups.indices.filter { ticks[it] }.map { groups[it].name }
+        // Nebula: joined as the language joins a list (ListWords).
         binding.drawerGroupsValue.text =
-            if (names.isEmpty()) context.getString(R.string.option_none) else names.joinToString(", ")
+            if (names.isEmpty()) context.getString(R.string.option_none) else ListWords.join(context, names)
     }
 }

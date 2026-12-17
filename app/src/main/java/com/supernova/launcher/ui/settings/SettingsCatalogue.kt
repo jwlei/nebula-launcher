@@ -1286,7 +1286,10 @@ object SettingsCatalogue {
                         if (chips.isEmpty()) {
                             context.getString(R.string.option_none)
                         } else {
-                            chips.joinToString(", ") { chip -> context.getString(EnumLabels.of(chip)) }
+                            // Nebula: joined as the language joins a list.
+                            com.supernova.launcher.ui.ListWords.join(
+                                context, chips.map { chip -> context.getString(EnumLabels.of(chip)) }
+                            )
                         }
                     },
                     onClick = actions.editSearchChips
@@ -2025,6 +2028,7 @@ object SettingsCatalogue {
                         if (count.total == 0) {
                             context.getString(R.string.reset_custom_icons_none)
                         } else {
+                            // Nebula: joined as the language joins a list (ListWords).
                             listOfNotNull(
                                 // The drawer's and those given to home screen copies.
                                 (count.apps + count.placedApps).takeIf { it > 0 }?.let {
@@ -2036,7 +2040,7 @@ object SettingsCatalogue {
                                 count.shortcuts.takeIf { it > 0 }?.let {
                                     context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
                                 }
-                            ).joinToString(", ")
+                            ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
                         }
                     },
                     onClick = actions.resetCustomIcons
@@ -2062,6 +2066,7 @@ object SettingsCatalogue {
                         if (count.total == 0) {
                             context.getString(R.string.reset_hidden_labels_none)
                         } else {
+                            // Nebula: joined as the language joins a list (ListWords).
                             listOfNotNull(
                                 count.apps.takeIf { it > 0 }?.let {
                                     context.resources.getQuantityString(R.plurals.custom_icon_apps, it, it)
@@ -2072,7 +2077,7 @@ object SettingsCatalogue {
                                 count.shortcuts.takeIf { it > 0 }?.let {
                                     context.resources.getQuantityString(R.plurals.custom_icon_shortcuts, it, it)
                                 }
-                            ).joinToString(", ")
+                            ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
                         }
                     },
                     onClick = actions.resetHiddenLabels
