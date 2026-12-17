@@ -172,19 +172,7 @@ class OnboardingActivity : AppCompatActivity() {
             binding.onboardingProgress.addView(View(this), params)
         }
         showStep(animate = false)
-
-        if (!isRerun) {
-            // The first run starts on Nebula's own preset, the wallpaper's
-            // colours and Roomy, so those are the theme, colour and density
-            // steps' picks until another is tapped. Nebula: once per install,
-            // before the layout's one planting: a run opened again (Home
-            // pressed part way, then the screen recreated) keeps whatever was
-            // picked and arranged since, as a rotation does.
-            seedJob = lifecycleScope.launch {
-                if (!viewModel.defaultLayoutSeeded()) chooseStart()
-                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
-            }
-        }
+        startRun(savedInstanceState)
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
         lifecycleScope.launch {
@@ -205,6 +193,25 @@ class OnboardingActivity : AppCompatActivity() {
                         binding.onboardingPreview.bind(prefs, model, icons + drawnIcons(prefs).orEmpty())
                         if (prefetchStep != step) startPrefetch()
                     }
+            }
+        }
+    }
+
+    private fun startRun(savedInstanceState: Bundle?) {
+        if (isRerun) {
+            // Nebula: each choice is saved as it is tapped, so Quick start
+            // keeps the setup it opened over in Automatic backups first.
+            if (savedInstanceState == null) viewModel.writeAutoBackupOnce()
+        } else {
+            // The first run starts on Nebula's own preset, the wallpaper's
+            // colours and Roomy, so those are the theme, colour and density
+            // steps' picks until another is tapped. Nebula: once per install,
+            // before the layout's one planting: a run opened again (Home
+            // pressed part way, then the screen recreated) keeps whatever was
+            // picked and arranged since, as a rotation does.
+            seedJob = lifecycleScope.launch {
+                if (!viewModel.defaultLayoutSeeded()) chooseStart()
+                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
             }
         }
     }

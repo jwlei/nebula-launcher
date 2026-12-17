@@ -29,7 +29,9 @@ internal object PresetStep {
             addView(row)
         }
         ColorPreset.entries.forEachIndexed { index, preset ->
-            val isChosen = { now: LauncherPrefs -> (ColorPresets.of(now) ?: ColorPreset.DEFAULT) == preset }
+            // None while the surfaces wear no preset: Quick start over a look
+            // of the user's own.
+            val isChosen = { now: LauncherPrefs -> ColorPresets.of(now) == preset }
             val sample = sample(context, tiles, PresetSampleView(context, prefs, preset))
             val tile = tiles.tile(context.getString(preset.label), sample, TILE_DP, isChosen) { onPick(preset) }
             val room = LinearLayout.LayoutParams(tiles.dp(WIDTH_DP), ViewGroup.LayoutParams.MATCH_PARENT)
