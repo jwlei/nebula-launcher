@@ -41,6 +41,11 @@ class LauncherRepository(private val context: Context) {
         encodeDefaults = true
     }
 
+    // Nebula: a backup from a newer build may hold a choice this one doesn't
+    // know (a new shape, style or effect): that setting falls back to its
+    // default rather than the whole file reading as no backup at all.
+    private val backupJson = Json(json) { coerceInputValues = true }
+
     // flowOn keeps the whole-document JSON decode off whichever thread
     // collects; the state combine reads through this. A stored layout this
     // build can't read shows as an empty one, but stays as it is (decode).
@@ -1136,7 +1141,7 @@ class LauncherRepository(private val context: Context) {
         snapshotFirst: Boolean = true,
         preview: Boolean = false
     ): ImportResult {
-        val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
+        val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
         val current = if (payload.version < BlurTenths.BACKUP_VERSION) {
