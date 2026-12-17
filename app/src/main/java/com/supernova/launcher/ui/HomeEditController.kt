@@ -358,12 +358,13 @@ class HomeEditController(
             binding.editWidgetSearch.clearFocus()
         }
         val prefs = viewModel.state.value.prefs
-        val fadeMs = Animations.duration(prefs, FADE_MS)
+        // Nebula: animate = false puts the page and the home chrome back at once too.
+        val fadeMs = if (animate) Animations.duration(prefs, FADE_MS) else 0L
         overlay?.root?.let { root ->
-            root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
+            root.fade(0f, fadeMs) { if (!isOpen) root.visibility = View.GONE }
         }
         host.setAddPageSlot(false)
-        val duration = Animations.duration(prefs, ZOOM_MS)
+        val duration = if (animate) Animations.duration(prefs, ZOOM_MS) else 0L
         binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
             .setInterpolator(Motion.OUT).start()
         fadeHomeChrome(1f, fadeMs)
