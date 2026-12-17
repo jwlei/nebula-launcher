@@ -179,7 +179,9 @@ class FeedController(
         ui?.root?.alpha = if (behind) 0f else 1f
     }
 
-    fun close() {
+    // Nebula: instant for a screen nobody is watching (the screen turning off,
+    // a return from an app), as the drawer and search go then.
+    fun close(instant: Boolean = false) {
         if (!isOpen && !dragging) return
         isOpen = false
         dragging = false
@@ -189,7 +191,7 @@ class FeedController(
         // Nebula: parked on the feed's own side.
         val width = paneWidth() * side
         pane.animate().cancel()
-        if (Animations.enabled(viewModel.state.value.prefs)) {
+        if (!instant && Animations.enabled(viewModel.state.value.prefs)) {
             val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
             // Said outright: the view's animator keeps whichever interpolator
             // it was last given, and that may be a swipe's settle.

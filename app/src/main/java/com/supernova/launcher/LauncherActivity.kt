@@ -3451,7 +3451,7 @@ class LauncherActivity :
         if (homePieces.home(animate, keepPage)) closed = true
         reopenDockIfAutoClosed()
         if (::feed.isInitialized && feed.isOpen) {
-            feed.close()
+            feed.close(instant = !animate)
             closed = true
         }
         // A drawer already sliding shut isn't closed by this press: its Home
