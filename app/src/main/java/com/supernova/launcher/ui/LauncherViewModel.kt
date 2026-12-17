@@ -1887,7 +1887,14 @@ class LauncherViewModel(
                 ) ?: return@forEach
                 byCategory.getOrPut(category) { mutableSetOf() }.add(key)
             }
-            byCategory.filterValues { it.size >= SMART_FOLDER_MIN_APPS }.map { (category, members) ->
+            // Nebula: the minimum is for making one; a smart folder already
+            // there stays with fewer (SmartFolderKeep).
+            val existing = drawerGroups().filter { it.smart }.mapTo(HashSet()) { LauncherPreferences.smartKey(it) }
+            byCategory.filter { (category, members) ->
+                com.supernova.launcher.data.SmartFolderKeep.keeps(
+                    members.size, category.key in existing, SMART_FOLDER_MIN_APPS
+                )
+            }.map { (category, members) ->
                 DrawerGroup(
                     name = smartFolderName(category),
                     members = members,
