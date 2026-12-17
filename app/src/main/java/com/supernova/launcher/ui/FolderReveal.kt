@@ -23,7 +23,7 @@ import kotlin.math.min
 // smallest of them, so the outline never cuts into what it ends as.
 class FolderReveal(private val card: ViewGroup, anchor: View, private val cornerPx: Float) {
 
-    private val restX = card.translationX
+    private var restX = card.translationX
     private var restY = card.translationY
 
     // The icon's centre, in the card's parent, and its size.
@@ -92,12 +92,15 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         }.start()
     }
 
-    // Back into the icon, from wherever the card is: still opening, or
-    // lifted clear of the keyboard. Not started.
+    // Back into the icon, from wherever the card is: still opening, lifted
+    // clear of the keyboard, or moved as it resized. Not started.
     fun close(durationMs: Long): Animator {
         running?.cancel()
-        // Only an open card is ever lifted.
-        if (progress >= 1f) restY = card.translationY
+        // Only an open card is ever lifted or moved.
+        if (progress >= 1f) {
+            restX = card.translationX
+            restY = card.translationY
+        }
         card.outlineProvider = outline
         card.clipToOutline = true
         return run(0f, durationMs, CLOSE) {}

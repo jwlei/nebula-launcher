@@ -444,8 +444,44 @@ class FolderPopup(private val context: Context) {
         // before that would flash.
         binding.root.alpha = 0f
 
+        // The icon's box in the window, taken as the card first opens: the
+        // icon stays where it is under the card, but may have been drawn
+        // again elsewhere by the time the card resizes.
+        var iconBox: FolderPlacement.Box? = null
+        // Open and at rest: from here a resize moves the card.
+        var settled = false
+        // A window card's left and resting top: on the row above or below
+        // its icon, or where the folder's own Edit puts it
+        // (FolderPlacement). Positioned via translation - a margin change
+        // here would need a second layout pass, and requestLayout from
+        // inside a layout listener is unreliable.
+        fun place(card: View) {
+            val rootAt = IntArray(2).also(binding.root::getLocationOnScreen)
+            // Wide enough for the card's own shadow to fade out inside
+            // the window rather than being cut off against its edge; a
+            // material shadow reaches about twice the card's elevation.
+            val margin = context.dp(CARD_MARGIN_DP)
+            // Its foot stays above the dock, when there is one.
+            val floor = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
+                ?: (binding.root.height - margin)
+            val room = FolderPlacement.Room(
+                binding.root.width, binding.root.height, margin, context.dp(ICON_GAP_DP), floor
+            )
+            val icon = iconBox ?: IntArray(2).also(anchor::getLocationOnScreen).let { anchorAt ->
+                FolderPlacement.Box(anchorAt[0] - rootAt[0], anchorAt[1] - rootAt[1], anchor.width, anchor.height)
+            }.also { iconBox = it }
+            val open = look.open?.takeUnless { it == com.supernova.launcher.data.FolderOpen.FULL_SCREEN }
+                ?: com.supernova.launcher.data.FolderOpen.WINDOW
+            val (left, top) = FolderPlacement.place(
+                open, look, room, FolderPlacement.Card(card.width, card.height), icon
+            )
+            card.translationX = left.toFloat()
+            restingY = top.toFloat()
+        }
+
         fun startExpand() {
             if (!animate) {
+                settled = true
                 binding.root.alpha = 1f
                 coverBlur()
                 blur?.fadeIn(0L, 0L)
@@ -465,6 +501,9 @@ class FolderPopup(private val context: Context) {
                 val openMs = (FolderReveal.OPEN_MS * speed).toLong()
                 behind?.fadeIn(openMs)
                 opening.open(openMs) {
+                    settled = true
+                    // Resized while it opened: where it rests now.
+                    if (!immersive) place(binding.folderCard)
                     coverBlur()
                     clearKeyboard()
                 }
@@ -476,33 +515,7 @@ class FolderPopup(private val context: Context) {
 
         binding.folderCard.doOnLayout { card ->
             if (!immersive) {
-                // On the row above or below its icon, or where the folder's
-                // own Edit puts it (FolderPlacement). Positioned via
-                // translation - a margin change here would need a second
-                // layout pass, and requestLayout from inside a layout
-                // listener is unreliable.
-                val anchorAt = IntArray(2).also(anchor::getLocationOnScreen)
-                val rootAt = IntArray(2).also(binding.root::getLocationOnScreen)
-                // Wide enough for the card's own shadow to fade out inside
-                // the window rather than being cut off against its edge; a
-                // material shadow reaches about twice the card's elevation.
-                val margin = context.dp(CARD_MARGIN_DP)
-                // Its foot stays above the dock, when there is one.
-                val floor = keepAboveScreenY?.let { y -> y - rootAt[1] - context.dp(DOCK_GAP_DP) }
-                    ?: (binding.root.height - margin)
-                val room = FolderPlacement.Room(
-                    binding.root.width, binding.root.height, margin, context.dp(ICON_GAP_DP), floor
-                )
-                val icon = FolderPlacement.Box(
-                    anchorAt[0] - rootAt[0], anchorAt[1] - rootAt[1], anchor.width, anchor.height
-                )
-                val open = look.open?.takeUnless { it == com.supernova.launcher.data.FolderOpen.FULL_SCREEN }
-                    ?: com.supernova.launcher.data.FolderOpen.WINDOW
-                val (left, top) = FolderPlacement.place(
-                    open, look, room, FolderPlacement.Card(card.width, card.height), icon
-                )
-                card.translationX = left.toFloat()
-                restingY = top.toFloat()
+                place(card)
                 card.translationY = restingY
             }
             startExpand()
@@ -510,6 +523,18 @@ class FolderPopup(private val context: Context) {
         // It follows the card when the card resizes (apps taken out) or the
         // window moves (a full-screen card going under the bars).
         binding.folderCard.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> coverBlur() }
+        // A window card that resizes once open (apps taken out or come in)
+        // rests again for its new size, moving there as it does for the
+        // keyboard: it kept its first top, so a card above its icon left a
+        // gap over it, or ran into the dock as it grew.
+        binding.folderCard.addOnLayoutChangeListener { card, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            val resized = bottom - top != oldBottom - oldTop && oldBottom > oldTop
+            val atRest = settled && !closing && reveal?.isRunning != true
+            if (!immersive && resized && atRest) {
+                place(card)
+                clearKeyboard()
+            }
+        }
         if (blur != null || behind != null) {
             binding.root.addOnAttachStateChangeListener(object : View.OnAttachStateChangeListener {
                 override fun onViewAttachedToWindow(v: View) = Unit
