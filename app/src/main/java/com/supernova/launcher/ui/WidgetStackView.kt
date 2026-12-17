@@ -61,7 +61,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private val panelPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val panelRect = RectF()
     private var panelRadius = 0f
-    private val vertical get() = style.vertical
+    // Turned by swipes up and down, not sideways.
+    val vertical: Boolean get() = style.vertical
 
     // Turned on by itself while in view, never under a finger.
     private val autoTurn = Runnable { turnByItself() }

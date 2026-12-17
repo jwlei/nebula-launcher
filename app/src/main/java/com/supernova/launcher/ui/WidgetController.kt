@@ -39,6 +39,7 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.FavoriteWidgets
+import com.supernova.launcher.modes.HomePieces
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
@@ -826,11 +827,24 @@ class WidgetController(
     // The place in its stack of the widget showing.
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
-    // Whether a press there, in the screen's coordinates, is on a stack: a
-    // sideways swipe is then its own. Not a stack of one, which has nothing
-    // to turn to.
-    fun stackAt(x: Float, y: Float): Boolean =
-        stackViews.values.any { it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt()) }
+    // Whether a press there, in the screen's coordinates, is on a stack that
+    // turns sideways: a sideways swipe is then its own.
+    fun stackAt(x: Float, y: Float): Boolean = stackClaims(x, y).sideways
+
+    // Nebula: the swipes a press there leaves to a stack, the ones along
+    // its axis: up and down for one that turns that way, kept from the
+    // drawer pull and the shade, else sideways. None for a stack of one,
+    // which has nothing to turn to.
+    fun stackClaims(x: Float, y: Float): HomePieces.Claims {
+        val stack = stackViews.values.firstOrNull {
+            it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt())
+        }
+        return when {
+            stack == null -> HomePieces.Claims()
+            stack.vertical -> HomePieces.Claims(up = true, down = true)
+            else -> HomePieces.Claims(sideways = true)
+        }
+    }
 
     fun addToStack(item: LauncherItem) = showPickerForCard { bind(it, Target.Stack(item.id)) }
 
