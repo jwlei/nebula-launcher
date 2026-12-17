@@ -161,6 +161,12 @@ class FeedAdapter(
             tintCard(binding.root)
             binding.mediaTitle.setTextColor(textColor)
             binding.mediaArtist.setTextColor(textColor)
+            // Nebula: the buttons wear the card's text colour, as the title
+            // does, rather than the theme's on whatever card colour was picked.
+            val tint = android.content.res.ColorStateList.valueOf(textColor)
+            for (button in listOf(binding.mediaPrev, binding.mediaPlayPause, binding.mediaNext)) {
+                androidx.core.widget.ImageViewCompat.setImageTintList(button, tint)
+            }
             binding.mediaTitle.text = state.title
             binding.mediaArtist.text = state.artist
             if (state.artwork != null) {
