@@ -59,7 +59,8 @@ class FeedAdapter(
         class Custom(val card: FeedCard) : Row(card.id)
         // No card at all: the page explains itself. readyMade holds the
         // order keys of the built-in cards that are turned off.
-        class Empty(val readyMade: List<String>) : Row(null)
+        // Nebula: quiet, those turned on with nothing to show.
+        class Empty(val readyMade: List<String>, val quiet: List<String> = emptyList()) : Row(null)
     }
 
     private val rows = ArrayList<Row>()
@@ -142,7 +143,7 @@ class FeedAdapter(
             is Row.CalendarRow -> (holder as CalendarHolder).bind(row.state)
             is Row.Contacts -> (holder as ContactsHolder).bind(row.state)
             is Row.Custom -> (holder as CustomHolder).bind(row.card)
-            is Row.Empty -> (holder as EmptyHolder).bind(row.readyMade)
+            is Row.Empty -> (holder as EmptyHolder).bind(row.readyMade, row.quiet)
         }
     }
 
@@ -321,7 +322,7 @@ class FeedAdapter(
     private inner class EmptyHolder(private val binding: ItemFeedEmptyBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(readyMade: List<String>) {
+        fun bind(readyMade: List<String>, quiet: List<String>) {
             val muted = (0xD9 shl 24) or (paneTextColor and 0xFFFFFF)
             binding.feedEmptyTitle.setTextColor(paneTextColor)
             binding.feedEmptyText.setTextColor(muted)
@@ -349,7 +350,15 @@ class FeedAdapter(
                 )
             }
             val any = flow.isNotEmpty()
-            binding.feedEmptyReadyLabel.visibility = if (any) View.VISIBLE else View.GONE
+            // Nebula: a ready-made card tapped on whose source turns out
+            // empty says so, where its button was.
+            val notes = quiet.mapNotNull { key ->
+                BUILT_IN_LABELS[key]?.let { context.getString(R.string.feed_ready_made_quiet, context.getString(it)) }
+            }
+            binding.feedEmptyQuiet.text = notes.joinToString("\n")
+            binding.feedEmptyQuiet.setTextColor(muted)
+            binding.feedEmptyQuiet.visibility = if (notes.isEmpty()) View.GONE else View.VISIBLE
+            binding.feedEmptyReadyLabel.visibility = if (any || notes.isNotEmpty()) View.VISIBLE else View.GONE
             flow.visibility = if (any) View.VISIBLE else View.GONE
         }
     }

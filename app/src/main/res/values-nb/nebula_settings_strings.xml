@@ -407,6 +407,7 @@
     <string name="letters_at">Bokstaver: %1$s</string>
     <string name="search_bar_show">Vis søkefeltet</string>
     <string name="feed_search_show">Vis søkefeltet</string>
+    <string name="feed_ready_made_quiet">%1$s: ingenting å vise ennå</string>
     <string name="drawer_dock_show">Vis skuffedokken</string>
     <string name="own_style_switch">Egen stil</string>
     <string name="list_panel_own_style">Egen stil for hele listen</string>

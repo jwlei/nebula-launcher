@@ -101,6 +101,18 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/space_ms" />
 
+    <!-- Nebula: ready-made cards that are on with nothing to show, one line
+         each, so a tapped one isn't simply gone. -->
+    <TextView
+        android:id="@+id/feedEmptyQuiet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:lineSpacingExtra="4sp"
+        android:paddingHorizontal="@dimen/space_ms"
+        android:textSize="@dimen/text_secondary"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/feedEmptySettings"
         android:layout_width="wrap_content"

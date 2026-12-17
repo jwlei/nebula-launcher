@@ -500,6 +500,9 @@
     <string name="letters_at">Letters: %1$s</string>
     <string name="search_bar_show">Show search bar</string>
     <string name="feed_search_show">Show search bar</string>
+    <!-- The empty feed: a ready-made card that is on, but has nothing to show
+         (nothing playing, no events, no starred contacts). %1$s is its name. -->
+    <string name="feed_ready_made_quiet">%1$s: nothing to show yet</string>
     <string name="drawer_dock_show">Show drawer dock</string>
     <string name="own_style_switch">Own style</string>
     <string name="list_panel_own_style">Own style for the whole list</string>

@@ -558,7 +558,7 @@ class FeedController(
         // ready-made cards that are off. With cards, the list is the cards
         // alone - Add card and Feed settings live on the Feed page, which
         // the search pill's own button opens.
-        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs)))
+        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs), readyMadeQuiet(prefs, builtIns.keys)))
         adapter.submit(rows)
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
@@ -577,6 +577,15 @@ class FeedController(
         FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
         FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
     )
+
+    // Nebula: the ready-made cards that are on but have nothing to show, so
+    // the empty page can say so. Calendar and contacts not yet read are left
+    // out: they are about to show or to join these.
+    private fun readyMadeQuiet(prefs: LauncherPrefs, shown: Set<String>): List<String> = listOfNotNull(
+        FeedOrder.MEDIA.takeIf { prefs.feedShowMedia },
+        FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar && calendarSource.state.value != null },
+        FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contactsSource.state.value != null }
+    ).filterNot { it in shown }
 
     // A ready-made card turned on from the empty page; calendar and contacts
     // ask for their access as they would from settings.
