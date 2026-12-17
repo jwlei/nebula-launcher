@@ -589,7 +589,8 @@ class SettingsActivity : AppCompatActivity() {
         ) { Animations.enabled(viewModel.state.value.prefs) }
         previews.onTouched = { previewFold.show() }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(dy)
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) =
+                previewFold.onScrolled(dy, atTop = !rv.canScrollVertically(-1))
         })
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }

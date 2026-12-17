@@ -13,8 +13,9 @@ import com.supernova.launcher.ui.dp
 // Nebula: the preview over a page's rows. It opens with the page, and its
 // chevron (bottom right) folds it up to a strip with the top of the preview
 // still in it, and opens it again. With Collapse previews on scroll on, a
-// scroll down the rows folds it too, unless its pin holds it open; opening
-// it again after a scroll folded it pins it, as that is asking to keep it.
+// scroll down the rows folds it too, unless its pin holds it open, and
+// scrolling back to the top opens it again; opening it by its chevron
+// after a scroll folded it pins it, as that is asking to keep it.
 // The pin shows only while the setting is on and the preview is open.
 class PreviewFold(
     private val pane: View,
@@ -53,10 +54,14 @@ class PreviewFold(
         showButtons()
     }
 
-    // The rows scrolled by dy (down positive).
-    fun onScrolled(dy: Int) {
+    // The rows scrolled by dy (down positive). atTop: back at their first
+    // row, where a preview the scroll folded opens again; one folded by its
+    // chevron stays as it was put.
+    fun onScrolled(dy: Int, atTop: Boolean) {
         val holds = !open || pinned || !autoCollapse(context)
         if (dy > 0 && !holds) fold(byScroll = true)
+        val back = dy < 0 && atTop
+        if (back && !open && foldedByScroll) unfold(byUser = false)
     }
 
     // A bar on the page moved: its preview shows what it does.
