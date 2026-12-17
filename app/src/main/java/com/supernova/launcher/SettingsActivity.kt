@@ -2595,7 +2595,7 @@ class SettingsActivity : AppCompatActivity() {
             looks.putOn(
                 getString(R.string.preset_applied, getString(preset.label)),
                 getString(R.string.preset_failed),
-                com.supernova.launcher.ui.theme.ColorPresets.writes(viewModel.state.value.prefs, preset)
+                com.supernova.launcher.ui.theme.PresetPick.writes(viewModel.state.value.prefs, preset)
             ) { viewModel.applyPreset(preset) }
         }.show()
     }

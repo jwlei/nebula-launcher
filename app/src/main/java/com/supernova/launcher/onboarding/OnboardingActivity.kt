@@ -48,7 +48,7 @@ import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.ColorPreset
-import com.supernova.launcher.ui.theme.ColorPresets
+import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
 import com.supernova.launcher.ui.WindowBlur
@@ -386,7 +386,7 @@ class OnboardingActivity : AppCompatActivity() {
         val options = when (step) {
             STEP_LOOK -> OnboardingChoices.Look.offered(blurs).map { it.writes(base, profile, night) }
             STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
-            STEP_PRESET -> ColorPreset.entries.map { ColorPresets.writes(base, it) }
+            STEP_PRESET -> ColorPreset.entries.map { PresetPick.writes(base, it) }
             STEP_FINISH -> PresetStep.finishes(base, blurs).map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
@@ -549,7 +549,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
-        return PresetStep.build(this, tiles, prefs) { choose(ColorPresets.writes(prefs, it)) }
+        return PresetStep.build(this, tiles, prefs) { choose(PresetPick.writes(prefs, it)) }
     }
 
     // Colour -------------------------------------------------------------

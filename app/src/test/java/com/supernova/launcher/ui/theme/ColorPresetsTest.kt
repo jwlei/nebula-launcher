@@ -22,6 +22,21 @@ class ColorPresetsTest {
 
     private fun LauncherPrefs.styles() = StyleConfig.decode(styleConfig)
 
+    // Nebula sets no colours for the search bars, so what it must do is take
+    // the last preset's off them: its style, its blur and its glass.
+    @Test
+    fun nebulaLeavesNothingOfThePresetBeforeItOnTheSearchBars() {
+        val fresh = LauncherPrefs().wearing(ColorPreset.DEFAULT)
+        for (before in ColorPreset.entries) {
+            val prefs = LauncherPrefs().wearing(before).wearing(ColorPreset.DEFAULT)
+            assertEquals(fresh.searchBarConfig, prefs.searchBarConfig, "$before")
+            for (bar in listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)) {
+                assertEquals(SurfaceStyle(), prefs.styles().effective(bar), "$before, $bar")
+                assertEquals(0, BackdropStrength.of(prefs, bar), "$before, $bar")
+            }
+        }
+    }
+
     // From every preset to every other: nothing of the last one is left.
     @Test
     fun whatIsPickedIsWhatShowsWhateverWasWornBefore() {

@@ -2022,7 +2022,7 @@ class LauncherViewModel(
     suspend fun applyPreset(preset: com.supernova.launcher.ui.theme.ColorPreset): Boolean {
         val presets = com.supernova.launcher.ui.theme.ColorPresets
         if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
-        return written(presets.writes(state.value.prefs, preset))
+        return written(com.supernova.launcher.ui.theme.PresetPick.writes(state.value.prefs, preset))
     }
 
     // Nebula: one of the user's own themes (ThemeFiles). snapshot: the look
