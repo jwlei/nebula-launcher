@@ -6658,6 +6658,8 @@ class LauncherActivity :
             page.itemsInert = { ::editMode.isInitialized && editMode.isOpen }
             page.onPageTap = { event -> sendWallpaperTap(page, event) }
             page.onRoomChanged = { onCanvasRoomChanged() }
+            // Nebula: the drawer, search and feed as TalkBack actions on the page.
+            com.supernova.launcher.ui.HomePageActions.attach(page, actions)
         }
         widgets.onPageBound(canvas)
     }
