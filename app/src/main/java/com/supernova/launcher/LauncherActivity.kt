@@ -2286,7 +2286,9 @@ class LauncherActivity :
                 !((::drawer.isInitialized && drawer.isVisible) ||
                     (::search.isInitialized && search.isOpen) ||
                     (::editMode.isInitialized && editMode.isOpen) ||
-                    feed.isOpen || desktopPreviews.isShowing)
+                    feed.isOpen || desktopPreviews.isShowing ||
+                    // Nebula: a List or Index letter, folder or the hidden apps, which Back closes.
+                    homePieces.canGoBack)
             }
         )
         // A launch from the drawer leaves it open behind the app (unless Close

@@ -183,6 +183,10 @@ class ListScreen(
             .setDuration(Animations.duration(viewModel.state.value.prefs, FADE_MS)).start()
     }
 
+    // Whether a letter's apps or a folder show, which Back closes. The side
+    // edges then go to Back rather than to flipping pages (HomeEdgeSwipes).
+    val opened: Boolean get() = (letter != null || openFolder != null) && list.isShown
+
     // A letter's apps, an open folder and a scrolled list each go first.
     // False when there was nothing to go back from.
     fun back(animate: Boolean = true): Boolean {

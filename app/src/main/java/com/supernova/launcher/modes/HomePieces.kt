@@ -87,6 +87,12 @@ class HomePieces(
     fun back(animate: Boolean = true): Boolean =
         mode == LauncherMode.INDEX && index.value.back() || listShows && listScreen.value.back(animate)
 
+    // Whether something is open that Back closes: a letter, a folder, or the
+    // Index's hidden apps. Not a scrolled list, so the side edges still flip
+    // pages over one.
+    val canGoBack: Boolean
+        get() = mode == LauncherMode.INDEX && index.value.canGoBack || listShows && listScreen.value.opened
+
     // A press of Home, or the launcher left for an app. True when going back
     // was all the press was for, so its action stays out of it. The favorites
     // are the list's home page: keepPage leaves it where it is, and with Only
