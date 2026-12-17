@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.PagerSnapHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.ui.dp
+import kotlin.math.abs
 
 // Nebula: looks to pick from, one large tile at a time in a row that settles
 // with a tile in the middle, its neighbours' edges showing at the sides:
@@ -36,6 +37,20 @@ object SampleCarousel {
             manager.scrollToPositionWithOffset(start.coerceIn(0, (tiles.size - 1).coerceAtLeast(0)), 0)
         }
     }
+
+    // The tile in the middle of the row now, or NO_POSITION before any shows.
+    fun centred(list: RecyclerView): Int = (0 until list.childCount).map(list::getChildAt)
+        .minByOrNull { abs(middleOf(it) - list.width / 2) }
+        ?.let(list::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
+
+    // Brings a tile in view to the middle, as a swipe to it would.
+    fun centre(list: RecyclerView, position: Int) {
+        (0 until list.childCount).map(list::getChildAt)
+            .firstOrNull { list.getChildAdapterPosition(it) == position }
+            ?.let { list.smoothScrollBy(middleOf(it) - list.width / 2, 0) }
+    }
+
+    private fun middleOf(view: View) = (view.left + view.right) / 2
 
     // Tiles built once; a holder only lends one its frame.
     private class TileAdapter(private val tiles: List<View>, private val width: () -> Int) :

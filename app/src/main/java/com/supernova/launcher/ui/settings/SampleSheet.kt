@@ -38,6 +38,11 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         val onPick: () -> Unit
     )
 
+    // A button under the carousel that takes the sample in the middle, in
+    // place of a tap picking: for a look that replaces the user's own, whose
+    // onApply asks first. close shuts the sheet.
+    class Apply(val label: String, val onApply: (index: Int, close: () -> Unit) -> Unit)
+
     private val context: Context = look.context
 
     fun show(title: String, about: String, samples: List<Sample>) {
@@ -69,8 +74,9 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
     }
 
     // Nebula: the same samples a whole page tall, each as large as the page
-    // allows, swiped through one at a time and opened on the one chosen.
-    fun showCarousel(title: String, about: String, samples: List<Sample>) {
+    // allows, swiped through one at a time and opened on the one chosen. With
+    // apply, a tap only brings a sample to the middle; the button takes it.
+    fun showCarousel(title: String, about: String, samples: List<Sample>, apply: Apply? = null) {
         val binding = SheetSampleCarouselBinding.inflate(LayoutInflater.from(context))
         val sheet = Sheets.open(context)
         binding.carouselTitle.text = title
@@ -79,15 +85,29 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         binding.carouselTitle.setTextColor(look.ink)
         binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
         listOf(binding.carouselAbout, binding.carouselBlurNote).forEach { it.setTextColor(look.muted) }
-        val tiles = samples.map { sample ->
+        val list = binding.carouselList
+        val tiles = samples.mapIndexed { index, sample ->
             // The preview takes what the label leaves of the page's height.
             val preview = LinearLayout.LayoutParams(MATCH, 0, 1f)
             tile(sample, preview, onHeld = sheet::dismiss, labelSp = CAROUSEL_NAME_SP) {
-                sheet.dismiss()
-                sample.onPick()
+                if (apply != null) {
+                    SampleCarousel.centre(list, index)
+                } else {
+                    sheet.dismiss()
+                    sample.onPick()
+                }
             }
         }
-        SampleCarousel.attach(binding.carouselList, tiles, samples.indexOfFirst { it.chosen })
+        SampleCarousel.attach(list, tiles, samples.indexOfFirst { it.chosen })
+        binding.carouselApply.isVisible = apply != null
+        apply?.let { action ->
+            binding.carouselApply.text = action.label
+            binding.carouselApply.background = look.plate(look.accent, APPLY_RADIUS_DP)
+            binding.carouselApply.setTextColor(look.onAccent)
+            binding.carouselApply.setOnClickListener {
+                SampleCarousel.centred(list).takeIf { it >= 0 }?.let { action.onApply(it, sheet::dismiss) }
+            }
+        }
         sheet.setContentView(binding.root)
         look.sheet(sheet)
         Sheets.fullPage(sheet)
@@ -150,5 +170,6 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         const val RING_DP = 2
         const val NAME_SP = 13f
         const val CAROUSEL_NAME_SP = 16f
+        const val APPLY_RADIUS_DP = 26
     }
 }
