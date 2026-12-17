@@ -1,9 +1,12 @@
 {
     "nebulaTheme": 1,
-    "name": "material_haze",
+    "name": "Material blur",
     "style": {
         "surfaces": {
             "DRAWER": {
+                "alpha": 0.6
+            },
+            "DRAWER_DOCK": {
                 "alpha": 0.6
             }
         },
@@ -63,5 +66,11 @@
         "iconGlass": "OFF",
         "iconGlassFrost": 0,
         "folderGlassFrost": 0
+    },
+    "corners": {
+        "dock": 15,
+        "drawerBar": 28,
+        "drawerDock": 0,
+        "drawerDockPanel": false
     }
 }

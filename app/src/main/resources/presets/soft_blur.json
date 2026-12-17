@@ -1,6 +1,6 @@
 {
     "nebulaTheme": 1,
-    "name": "soft_blur",
+    "name": "Clear blur",
     "style": {
         "surfaces": {
             "DRAWER": {
@@ -14,6 +14,23 @@
                 "night": {
                     "surface": {
                         "fixed": "#0F1217"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    }
+                }
+            },
+            "SEARCH_BAR": {
+                "surface": {
+                    "fixed": "#FFFFFF"
+                },
+                "text": {
+                    "fixed": "#11161D"
+                },
+                "alpha": 0.7,
+                "night": {
+                    "surface": {
+                        "fixed": "#151920"
                     },
                     "text": {
                         "fixed": "#FFFFFF"
@@ -34,7 +51,7 @@
                     "surface": {
                         "fixed": "#0F1217"
                     },
-                    "borderColor": "#24FFFFFF"
+                    "borderColor": "#1AFFFFFF"
                 }
             },
             "WINDOWS": {
@@ -106,7 +123,7 @@
         "dockBgBlur": 0,
         "folderBgBlur": 0,
         "popupBgBlur": 0,
-        "searchBarBgBlur": 0,
+        "searchBarBgBlur": 160,
         "drawerSearchBarBgBlur": 0,
         "homeBgBlur": 0,
         "cardsBgBlur": 0,
@@ -115,5 +132,11 @@
         "iconGlass": "OFF",
         "iconGlassFrost": 0,
         "folderGlassFrost": 0
+    },
+    "corners": {
+        "dock": 20,
+        "drawerBar": 28,
+        "drawerDock": 0,
+        "drawerDockPanel": false
     }
 }

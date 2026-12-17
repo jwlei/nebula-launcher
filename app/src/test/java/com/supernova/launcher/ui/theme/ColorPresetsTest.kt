@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.onboarding.OnboardingChoices
 import com.supernova.launcher.onboarding.SystemColour
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -116,13 +117,19 @@ class ColorPresetsTest {
         }
     }
 
+    // Nebula is the launcher as installed with its file's look over it
+    // (PlainLook): the kinds' general styles and nothing else in the
+    // styles, and the same whatever was worn before it.
     @Test
-    fun theDefaultIsNebulaAsInstalled() {
+    fun nebulaIsItsFileOverTheLauncherAsInstalled() {
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
+        val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
         val back = LauncherPrefs().wearing(ColorPreset.CLEAR_GLASS).wearing(ColorPreset.DEFAULT)
+
+        assertEquals(picked, back)
+        assertEquals(PlainLook.theme.style.general, back.styles().general)
         // But for its name, kept so its bars stay its own (PlainLook.isPicked).
-        assertEquals(StyleConfig.EMPTY, back.styles().copy(preset = null))
-        assertEquals(LauncherPrefs(), back.copy(styleConfig = ""))
+        assertEquals(StyleConfig.EMPTY, back.styles().copy(preset = null, general = emptyMap(), spacing = emptyMap()))
     }
 
     @Test
@@ -161,7 +168,27 @@ class ColorPresetsTest {
         val panels = prefs.styles().generalFor(SurfaceGroup.PANELS).surface
         assertEquals(panels, prefs.styles().effective(SurfaceId.DOCK).surface)
         assertNotEquals(red.surface, panels)
-        assertEquals(DockBgStyle.ROUNDED, prefs.dockBgStyle)
+        assertEquals(ColorPresets.onPlain(ColorPreset.BLACK_GRAPHITE).dockBgStyle, prefs.dockBgStyle)
+    }
+
+    // A preset's file may hold corners (the dock's, the drawer's search
+    // bar's), which are its look and come with a pick. Reset all colors
+    // promises to leave corners alone, so one changed since stays.
+    @Test
+    fun aPresetsCornersComeWithAPickAndStayThroughResetAllColors() {
+        val shaped = ColorPreset.entries.filter { (it.theme ?: PlainLook.theme).corners != null }
+        assertTrue(shaped.isNotEmpty())
+        for (preset in shaped) {
+            val corners = requireNotNull((preset.theme ?: PlainLook.theme).corners)
+            val worn = LauncherPrefs().wearing(preset)
+            assertEquals(corners.dock, DockPill.cornerDp(worn), "$preset")
+
+            val mine = if (corners.dock == 7) 8 else 7
+            val changed = LauncherPreferences.applied(worn, DockPill.cornerWrites(worn, mine))
+            val reset = LauncherPreferences.applied(changed, ColorReset.writes(changed))
+            assertEquals(mine, DockPill.cornerDp(reset), "$preset")
+            assertEquals(preset, ColorPresets.of(reset), "$preset")
+        }
     }
 
     @Test

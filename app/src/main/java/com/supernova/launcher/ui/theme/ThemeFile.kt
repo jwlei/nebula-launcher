@@ -153,9 +153,10 @@ object ThemeFiles {
     internal val specs: List<PrefSpec<*>> by lazy {
         val plain = LauncherPrefs()
         val glass = PaneGlass.Stored(IconGlass.OFF, 0, "")
-        val named = ColorReset.writes(plain) + ColorPresets.writes(plain, ColorPreset.entries.first()) +
-            GlassPrefs.folderWrites(glass) + GlassPrefs.iconWrites(glass)
-        named.map { it.spec }.distinct() - documents
+        // Named here rather than taken from a preset's writes, which are a
+        // theme's themselves (Nebula's too, PlainLook.writes) and read this.
+        val glazed = GlassPrefs.iconWrites(glass) + GlassPrefs.folderWrites(glass)
+        (ColorReset.toPlain(plain).map { it.spec } + PlainLook.specs + glazed.map { it.spec }).distinct() - documents
     }
 
     fun clean(name: String): String = name.trim().take(NAME_MAX)

@@ -1,0 +1,56 @@
+{
+    "nebulaTheme": 1,
+    "name": "Nebula",
+    "style": {
+        "general": {
+            "PANELS": {
+                "alpha": 0.85
+            }
+        },
+        "own": [],
+        "preset": "DEFAULT"
+    },
+    "prefs": {
+        "paletteSource": "SYSTEM",
+        "paletteSeed": "",
+        "accentColor": "INDIGO",
+        "accentCustom": "",
+        "settingsColors": "NEBULA",
+        "folderPlateColor": "",
+        "folderGlassTint": "",
+        "iconGlassTint": "",
+        "labelColor": "",
+        "labelShadowColor": "",
+        "labelShadowStrength": 50,
+        "badgeColor": "",
+        "badgeTextColor": "",
+        "pageIndicatorColor": "",
+        "drawerScrubberColor": "",
+        "drawerAlphabetColor": "",
+        "feedShadeColor": "",
+        "dockBgOpacity": 0.3,
+        "drawerBgOpacity": 0.64,
+        "folderGlassBlur": 0,
+        "folderBehindBlur": 0,
+        "feedBgBlur": 0,
+        "drawerBgBlur": 0,
+        "dockBgBlur": 0,
+        "folderBgBlur": 0,
+        "popupBgBlur": 0,
+        "searchBarBgBlur": 0,
+        "drawerSearchBarBgBlur": 0,
+        "homeBgBlur": 0,
+        "cardsBgBlur": 0,
+        "folderGlass": "OFF",
+        "dockBgStyle": "NONE",
+        "iconGlass": "OFF",
+        "iconGlassFrost": 0,
+        "folderGlassFrost": 0
+    },
+    "corners": {
+        "dock": 40,
+        "drawerBar": 28,
+        "drawerDock": 0,
+        "drawerDockPanel": false
+    }
+}

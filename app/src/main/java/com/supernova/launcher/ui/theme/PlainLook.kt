@@ -1,46 +1,38 @@
 package com.supernova.launcher.ui.theme
 
-import com.supernova.launcher.data.GlassPrefs
-import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
-import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.SearchBarConfig
 
-// Nebula: Default, the one preset with no file (ColorPreset.DEFAULT): what
-// it writes over the reset (ColorPresets.writes), and its styles.
+// Nebula: Nebula's own look (ColorPreset.DEFAULT). It is the launcher as
+// installed, with no style on any surface, and over that what its file sets
+// (resources/presets/nebula.json, a theme saved on a phone as the other
+// presets' are): the kinds' general styles, opacities, glass and corners.
+// It stays the one preset without a theme of its own (ColorPreset.theme),
+// which is how the rest of the code tells it from a preset that brings its
+// own colours: here is what it writes over the reset (ColorPresets.writes),
+// and its styles.
 internal object PlainLook {
 
-    private val plain = LauncherPrefs()
+    const val FILE = "nebula"
 
-    // Default: no style for any kind of surface, no glass, and the dock's
-    // background taken off again if a preset gave it one.
-    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val bars = ColorReset.withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig))
-        val unglazed = bars.copy(
-            desktop = bars.desktop.withGlass(off(bars.desktop.glassStored)),
-            drawer = bars.drawer.withGlass(off(bars.drawer.glassStored))
-        )
-        // The preset worn last, changed since or not: its dock goes with it.
-        val fromPreset = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.theme != null
-        val dock = prefs.dockBgStyle.takeUnless { fromPreset && it == DockBgStyle.ROUNDED }
-        return listOf(
-            styleWrite(prefs),
-            PrefWrite(Pref.searchBarConfig, unglazed.encode()),
-            PrefWrite(Pref.folderGlass, IconGlass.OFF),
-            PrefWrite(Pref.drawerBgBlur, plain.drawerBgBlur),
-            PrefWrite(Pref.dockBgStyle, dock ?: plain.dockBgStyle),
-            PrefWrite(Pref.homeBgBlur, plain.homeBgBlur),
-            PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity)
-        ) + GlassPrefs.iconWrites(off(GlassPrefs.iconStored(prefs)))
+    // What it sets over a fresh install, read once.
+    val theme: ThemeFile by lazy { PresetFiles.read(FILE) }
+
+    // The settings it writes that Reset all colors doesn't: a theme carries
+    // them too (ThemeFiles.specs).
+    val specs: List<PrefSpec<*>> = listOf(Pref.folderGlass, Pref.dockBgStyle)
+
+    // under: the settings once reset (ColorReset.toPlain). Its file's look,
+    // but the surfaces' styles: those are the plain ones (styles), so a
+    // folder's corners stay, with the file's general styles over them.
+    // corners: whether the file's corners come too (ColorPresets.writes).
+    fun writes(under: LauncherPrefs, corners: Boolean): List<PrefWrite<*>> {
+        val own = styles(StyleConfig.decode(under.styleConfig).withoutColors())
+        val worn = theme.copy(style = own.copy(general = theme.style.general))
+        return ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
     }
-
-    // The styles' own write, which Reset all colors takes alone once this
-    // preset was picked (ColorReset.writes), so it stays picked.
-    fun styleWrite(prefs: LauncherPrefs): PrefWrite<*> =
-        PrefWrite(Pref.styleConfig, styles(StyleConfig.decode(prefs.styleConfig).withoutColors()).encode())
 
     // Whether it was picked, rather than being what a phone starts with.
     // Picked, its search bars are its own and stay plain under Themed icons
@@ -48,8 +40,9 @@ internal object PlainLook {
     // has them.
     fun isPicked(config: StyleConfig): Boolean = config.preset == ColorPreset.DEFAULT.name
 
-    // No general style, and no surface with one of its own, but for the
-    // folder's corners and the first run's tinted bars, which are no theme.
+    // No surface with a style of its own, but for the folder's corners and
+    // the first run's tinted bars, which are no theme, and no general style:
+    // writes puts its file's over these.
     // Its name is kept as a preset's is (StyleConfig.preset): isPicked.
     fun styles(config: StyleConfig): StyleConfig {
         val kept = config.surfaces.mapNotNull { (id, style) ->
@@ -66,12 +59,13 @@ internal object PlainLook {
         )
     }
 
-    // Whether the surfaces wear it.
-    fun isWorn(config: StyleConfig): Boolean = !config.material &&
-        SurfaceId.entries.filter(ThemeDefaults::isThemed).all { id ->
-            val worn = config.effective(id).copy(cornerRadii = null)
+    // Whether the surfaces wear it: as it is picked, with its file's general
+    // styles, or as a phone starts, with none.
+    fun isWorn(config: StyleConfig): Boolean {
+        val bare = if (config.general == theme.style.general) config.copy(general = emptyMap()) else config
+        return !bare.material && SurfaceId.entries.filter(ThemeDefaults::isThemed).all { id ->
+            val worn = bare.effective(id).copy(cornerRadii = null)
             worn.isEmpty() || worn in ThemedColors.TINTED_BARS
         }
-
-    private fun off(stored: PaneGlass.Stored) = stored.copy(style = IconGlass.OFF)
+    }
 }

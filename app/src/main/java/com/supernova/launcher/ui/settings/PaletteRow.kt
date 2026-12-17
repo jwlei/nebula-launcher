@@ -7,6 +7,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.ColorPreset
+import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -46,16 +48,17 @@ object PaletteRow {
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
-        val plain = LauncherPrefs()
+        // Default is Nebula's own, as its preset gives it (its file's accent).
+        val nebula = ColorPresets.onPlain(ColorPreset.DEFAULT)
         val own = listOf(
             PrefWrite(Pref.styleConfig, styles.encode()),
-            PrefWrite(Pref.paletteSource, choice ?: plain.paletteSource)
+            PrefWrite(Pref.paletteSource, choice ?: nebula.paletteSource)
         )
         if (choice != null) return own
         return own + listOf(
-            PrefWrite(Pref.paletteSeed, plain.paletteSeed),
-            PrefWrite(Pref.accentColor, plain.accentColor),
-            PrefWrite(Pref.accentCustom, plain.accentCustom)
+            PrefWrite(Pref.paletteSeed, nebula.paletteSeed),
+            PrefWrite(Pref.accentColor, nebula.accentColor),
+            PrefWrite(Pref.accentCustom, nebula.accentCustom)
         )
     }
 }

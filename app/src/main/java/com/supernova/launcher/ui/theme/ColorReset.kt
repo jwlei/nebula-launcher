@@ -20,13 +20,9 @@ object ColorReset {
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
         val acting = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
-        return when {
-            acting == null -> toPlain(prefs)
-            // Nebula's own, picked: still picked after (PlainLook.isPicked).
-            acting.theme == null ->
-                toPlain(prefs).filterNot { it.spec == Pref.styleConfig } + PlainLook.styleWrite(prefs)
-            else -> ColorPresets.writes(prefs, acting)
-        }
+        // Nebula's own, picked, is a preset as the others are here: back to
+        // its look, and still picked after (PlainLook.isPicked).
+        return if (acting == null) toPlain(prefs) else ColorPresets.writes(prefs, acting, corners = false)
     }
 
     // Every colour, opacity and blur back to Nebula's own: what a preset is

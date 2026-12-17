@@ -1,7 +1,18 @@
 {
     "nebulaTheme": 1,
-    "name": "black_graphite",
+    "name": "Black and graphite",
     "style": {
+        "surfaces": {
+            "SETTINGS": {
+                "surface": {
+                    "role": "PRIMARY",
+                    "tone": 0
+                },
+                "accent": {
+                    "fixed": "#FF3D3D3D"
+                }
+            }
+        },
         "general": {
             "PANELS": {
                 "surface": {
@@ -9,9 +20,6 @@
                 },
                 "text": {
                     "fixed": "#F2F2F2"
-                },
-                "accent": {
-                    "fixed": "#D6D6D6"
                 },
                 "alpha": 1.0,
                 "blur": 0
@@ -22,9 +30,6 @@
                 },
                 "text": {
                     "fixed": "#F2F2F2"
-                },
-                "accent": {
-                    "fixed": "#D6D6D6"
                 },
                 "alpha": 1.0,
                 "borderWidth": 1,
@@ -38,9 +43,6 @@
                 "text": {
                     "fixed": "#F2F2F2"
                 },
-                "accent": {
-                    "fixed": "#D6D6D6"
-                },
                 "alpha": 1.0,
                 "borderWidth": 1,
                 "borderColor": "#FF34343A",
@@ -53,8 +55,8 @@
     "prefs": {
         "paletteSource": "SYSTEM",
         "paletteSeed": "",
-        "accentColor": "BLUE",
-        "accentCustom": "",
+        "accentColor": "CUSTOM",
+        "accentCustom": "#FFFFFF",
         "settingsColors": "THEME",
         "folderPlateColor": "",
         "folderGlassTint": "",
@@ -82,9 +84,15 @@
         "homeBgBlur": 0,
         "cardsBgBlur": 0,
         "folderGlass": "OFF",
-        "dockBgStyle": "ROUNDED",
+        "dockBgStyle": "NONE",
         "iconGlass": "OFF",
         "iconGlassFrost": 0,
         "folderGlassFrost": 0
+    },
+    "corners": {
+        "dock": 15,
+        "drawerBar": 28,
+        "drawerDock": 0,
+        "drawerDockPanel": false
     }
 }

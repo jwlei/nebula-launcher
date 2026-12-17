@@ -22,14 +22,17 @@ object ColorPresets {
 
     fun onPlain(preset: ColorPreset): LauncherPrefs = onPlain.getValue(preset)
 
-    fun writes(prefs: LauncherPrefs, preset: ColorPreset): List<PrefWrite<*>> {
+    // corners: whether its corners come with it (the docks', the search
+    // bars'). Not for Reset all colors, which leaves every corner as it is.
+    fun writes(prefs: LauncherPrefs, preset: ColorPreset, corners: Boolean = true): List<PrefWrite<*>> {
         val reset = ColorReset.toPlain(prefs)
+        val under = LauncherPreferences.applied(prefs, reset)
         val theme = preset.theme
         val own = if (theme == null) {
-            PlainLook.writes(prefs)
+            PlainLook.writes(under, corners)
         } else {
-            val under = LauncherPreferences.applied(prefs, reset)
-            ThemeFiles.writes(under, theme.copy(style = theme.style.copy(preset = preset.name)))
+            val worn = theme.copy(style = theme.style.copy(preset = preset.name))
+            ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
         }
         val set = own.map { it.spec }.toSet()
         return reset.filterNot { it.spec in set } + own
