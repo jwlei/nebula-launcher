@@ -12,6 +12,7 @@ import com.supernova.launcher.modes.LetterScroll
 import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
+import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -33,7 +34,7 @@ class HomeListPage(
         R.string.home_list,
         listOf(
             SettingItem.Preview(PreviewKind.LIST)
-        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes() +
+        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + search() + swipes() +
             SettingItem.Header(R.string.mode_pieces) + restore
     )
 
@@ -138,10 +139,21 @@ class HomeListPage(
         fun HomeList.with(change: LettersLook.() -> LettersLook) = copy(letters = letters.change())
         return listOf(
             SettingItem.Header(R.string.list_letters),
+            SettingItem.Toggle(
+                R.string.list_scrolls,
+                get = { !of(it).scrollLock },
+                set = { on -> items.edit { copy(scrollLock = !on) } },
+                subtitle = R.string.list_scrolls_summary
+            ),
+            // A locked list only snaps.
             items.choice(
                 R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
-            ) { items.edit { copy(letterScroll = it) } },
+            ) { items.edit { copy(letterScroll = it) } }.waitsOn(R.string.list_scrolls) { of(it).scrollLock },
             items.color(R.string.list_text_color, { it.letters.color }) { v -> with { copy(color = v) } },
+            items.color(R.string.list_mark_color, { it.letters.markColor }) { v -> with { copy(markColor = v) } },
+            items.dp(R.string.list_letters_width, LETTERS_WIDTH, { it.letters.width }) { v ->
+                with { copy(width = v) }
+            },
             items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
             items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
             items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
@@ -153,6 +165,21 @@ class HomeListPage(
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
             SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions.offerUndo),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
+        )
+    }
+
+    // The button under the letters: the LETTERS surface's colours unless it
+    // is given its own.
+    private fun search(): List<SettingItem> {
+        fun HomeList.with(change: SearchLook.() -> SearchLook) = copy(search = search.change())
+        fun SettingItem.whileShown() = waitsOn(R.string.list_search_show) { !of(it).search.shown }
+        return listOf(
+            SettingItem.Header(R.string.list_search),
+            items.toggle(R.string.list_search_show, { it.search.shown }) { on -> with { copy(shown = on) } },
+            items.color(R.string.list_search_color, { it.search.color }) { v -> with { copy(color = v) } }
+                .whileShown(),
+            items.color(R.string.list_search_icon_color, { it.search.iconColor }) { v -> with { copy(iconColor = v) } }
+                .whileShown()
         )
     }
 
@@ -172,6 +199,7 @@ class HomeListPage(
         val TEXT_SIZES = 10..40
         val ICON_SIZES = 20..72
         val COLUMNS = 2..8
+        val LETTERS_WIDTH = 32..120
     }
 }
 

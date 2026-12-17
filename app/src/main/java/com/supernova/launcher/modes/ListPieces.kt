@@ -3,6 +3,7 @@ package com.supernova.launcher.modes
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -44,7 +45,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private var under = 0
 
     // One column, or a letter's tiles in several with the rest across them.
-    private val lines = GridLayoutManager(context, 1).apply {
+    private val lines = LockableLines(context).apply {
         spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
             override fun getSpanSize(position: Int): Int =
                 if ((recycler.adapter as? HomeListAdapter)?.isApp(position) == true) 1 else spanCount
@@ -93,6 +94,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     fun wear(look: ListLook) {
         this.look = look
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
+        lines.locked = look.list.scrollLock
         (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
         backgrounds.wear(look)
         rest(lower, under)
@@ -135,7 +137,8 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     val firstShown: Int get() = lines.findFirstVisibleItemPosition()
 
     fun scrollTo(position: Int, smooth: Boolean) {
-        if (!smooth) {
+        // A locked list only jumps: a smooth scroll is a scroll all the same.
+        if (!smooth || lines.locked) {
             lines.scrollToPositionWithOffset(position, 0)
             return
         }
@@ -161,6 +164,13 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
     }
+}
+
+// No finger scrolls the rows while locked (HomeList.scrollLock). A jump to
+// a row still lands: it is a layout, not a scroll.
+private class LockableLines(context: Context) : GridLayoutManager(context, 1) {
+    var locked = false
+    override fun canScrollVertically(): Boolean = !locked && super.canScrollVertically()
 }
 
 // The rows fade out at the list's own edges. A view fades inside its padding,
@@ -208,7 +218,7 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         this.look = column
         val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
         val ink = LabelStyler.parseColor(column.color, if (column.plate) surface.text else look.ink)
-        letters.setColors(ink, surface.accent, surface.surface or OPAQUE)
+        letters.setColors(ink, LabelStyler.parseColor(column.markColor, surface.accent), surface.surface or OPAQUE)
         letters.sections = { sections.mapIndexed { index, label -> FastScrollMath.Section(label, index) } }
         plate.isVisible = column.plate && !column.autoHide && sections.isNotEmpty()
         plate.wearSurface(surface, SurfaceId.LETTERS, PLATE_WIDTH_DP / 2f)
@@ -257,10 +267,15 @@ class SearchPiece(context: Context) : HomePieceFrame(context) {
         addView(button, LayoutParams(dp(BUTTON_DP), dp(BUTTON_DP), Gravity.CENTER))
     }
 
-    fun wear(prefs: LauncherPrefs) {
+    // Drawn as the letters' plate is, unless the list gives it colours of
+    // its own.
+    fun wear(prefs: LauncherPrefs, look: SearchLook) {
         val surface = Styles.resolve(context, prefs).of(SurfaceId.LETTERS)
         button.wearSurface(surface, SurfaceId.LETTERS, BUTTON_DP / 2f)
-        button.setColorFilter(surface.text)
+        if (look.color.isNotEmpty()) {
+            (button.background as? GradientDrawable)?.setColor(LabelStyler.parseColor(look.color, surface.surface))
+        }
+        button.setColorFilter(LabelStyler.parseColor(look.iconColor, surface.text))
     }
 
     private companion object {

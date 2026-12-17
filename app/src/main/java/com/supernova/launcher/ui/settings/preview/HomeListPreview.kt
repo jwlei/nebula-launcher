@@ -6,7 +6,6 @@ import android.graphics.drawable.Drawable
 import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
-import android.view.Gravity
 import androidx.core.view.descendants
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
@@ -15,6 +14,7 @@ import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.HomeListAdapter
 import com.supernova.launcher.modes.LettersPiece
+import com.supernova.launcher.modes.ListFrame
 import com.supernova.launcher.modes.ListLook
 import com.supernova.launcher.modes.ListPiece
 import com.supernova.launcher.modes.ListRow
@@ -26,16 +26,16 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.dp
 
-// Nebula: the A-Z list's own pieces with the phone's own apps, side by side
-// as they first are, at the screen's width and shrunk into the settings
-// page's card. A picture: it takes no touch.
+// Nebula: the List launcher's frame with the phone's own apps, at the
+// screen's width and shrunk into the settings page's card. A picture: it
+// takes no touch.
 @SuppressLint("ViewConstructor") // Only ever made here, never from a layout.
 class HomeListPreview(context: Context, private val viewModel: LauncherViewModel) : FrameLayout(context) {
 
     private val list = ListPiece(context)
     private val letters = LettersPiece(context)
     private val search = SearchPiece(context)
-    private val screen = FrameLayout(context)
+    private val screen = ListFrame(context, list, letters, search)
     private val apps = viewModel.visibleApps()
     private val rows = ListRows(apps, LabelSections::of)
     private val adapter = HomeListAdapter(object : HomeListAdapter.Host {
@@ -53,10 +53,6 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         list.recycler.adapter = adapter
         list.backgrounds.spreadBehind(listOf(letters, search))
         list.favoritesShare = FAVORITES_SHARE
-        screen.clipChildren = false
-        // The list first, whichever side the letters are on: the background of
-        // all of it is the list's, and would cover what is under it.
-        for (piece in listOf(list, letters, search)) screen.addView(piece)
         addView(screen)
     }
 
@@ -65,10 +61,10 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         // Not filled until the list is first turned on.
         val shown = if (look.list.favorites == null) look.list.copy(favorites = sample()) else look.list
         adapter.show(rows.home(shown, openFolder = null), look, restyled = true)
+        screen.arrange(look.list)
         list.wear(look)
-        placeLetters(look.list.letters.onLeft)
         letters.wear(prefs, look, rows.letters)
-        search.wear(prefs)
+        search.wear(prefs, look.list.search)
     }
 
     // Its backgrounds' blur is of the picture the preview stands on, which
@@ -80,17 +76,6 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
             blur.stage = stage
             blur.stageMap = map
         }
-    }
-
-    private fun placeLetters(onLeft: Boolean) {
-        val lettersAt = if (onLeft) Gravity.START else Gravity.END
-        val listAt = if (onLeft) Gravity.END else Gravity.START
-        val wide = (resources.displayMetrics.widthPixels * LIST_SHARE).toInt()
-        val narrow = resources.displayMetrics.widthPixels - wide
-        list.layoutParams = LayoutParams(wide, LayoutParams.MATCH_PARENT, listAt)
-        letters.layoutParams = LayoutParams(narrow, LayoutParams.MATCH_PARENT, lettersAt)
-            .apply { bottomMargin = dp(SEARCH_DP) }
-        search.layoutParams = LayoutParams(narrow, dp(SEARCH_DP), lettersAt or Gravity.BOTTOM)
     }
 
     private fun sample(): List<Favorite> = apps.take(SAMPLE_FAVORITES).map { Favorite(app = AppKeys.of(it)) }
@@ -119,9 +104,7 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
         const val HEIGHT_DP = 300
         const val SCALE = 0.55f
         const val SAMPLE_FAVORITES = 4
-        // The list's part of the width, and the favorites' of its height.
-        const val LIST_SHARE = 0.8f
+        // The favorites' part of the shelf's height.
         const val FAVORITES_SHARE = 0.6f
-        const val SEARCH_DP = 72
     }
 }

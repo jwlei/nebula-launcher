@@ -1000,21 +1000,44 @@ class WidgetController(
         }
     }
 
+    // Nebula: what the picker offers that is no widget of its own. The
+    // Widget stack is never placed itself: its first widget is asked for,
+    // and placed as a stack where the stack was dropped. The List launcher
+    // is the List style's piece, with no id bound. False for any other.
+    private fun placedAsOwn(info: AppWidgetProviderInfo, target: Target): Boolean {
+        val stack = com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)
+        val list = com.supernova.launcher.widget.ListLauncherProvider.isList(activity, info)
+        val workspace = target as? Target.Workspace
+        when {
+            stack && workspace != null && !workspace.asStack -> {
+                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                showPickerForCard { bind(it, workspace.copy(asStack = true)) }
+            }
+            list && workspace != null -> placeListLauncher(info, workspace)
+        }
+        return stack || list
+    }
+
+    // Once on a home screen: its views are one of each.
+    private fun placeListLauncher(info: AppWidgetProviderInfo, target: Target.Workspace) {
+        val list = com.supernova.launcher.modes.HomePiece.LIST
+        if (viewModel.state.value.model.items.any { it.homePiece == list }) {
+            Toast.makeText(activity, R.string.list_launcher_there, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        viewModel.addListLauncher(target.page, target.cellX to target.cellY, spans, target.displace)
+    }
+
     // Widget-featured custom card: bind into the card instead of a cell.
     fun bindToCard(info: AppWidgetProviderInfo, cardId: String) {
         bind(info, Target.Card(cardId))
     }
 
     fun bind(info: AppWidgetProviderInfo, target: Target) {
-        // Nebula: the Widget stack is never placed itself: its first widget
-        // is asked for, and placed as a stack where the stack was dropped.
-        if (com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)) {
-            if (target is Target.Workspace && !target.asStack) {
-                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
-                showPickerForCard { bind(it, target.copy(asStack = true)) }
-            }
-            return
-        }
+        if (placedAsOwn(info, target)) return
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)

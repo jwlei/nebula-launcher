@@ -109,7 +109,11 @@ data class HomeList(
     val headers: Boolean = true,
     // How one letter's apps lead on to the next one's.
     val letterScroll: LetterScroll = LetterScroll.SNAP,
+    // The shelf stays put: no finger scrolls it, and the letters are the
+    // only way to the apps past what fits.
+    val scrollLock: Boolean = false,
     val letters: LettersLook = LettersLook(),
+    val search: SearchLook = SearchLook(),
     val swipeRight: RowSwipe = RowSwipe.MENU,
     val swipeLeft: RowSwipe = RowSwipe.NONE
 ) {
@@ -142,15 +146,28 @@ data class AppRowLook(
 
 @Serializable
 data class LettersLook(
-    // The side they were last put on (LauncherModes.withLettersOn); they can
-    // be dragged anywhere after.
+    // The side of the List launcher's frame they stand on (ListFrame).
     val onLeft: Boolean = false,
+    // Their column's width, in dp.
+    val width: Int = 64,
     val color: String = "",
+    // The letter a finger is on, and the bubble over it; "" for the
+    // LETTERS surface's accent.
+    val markColor: String = "",
     // A plate behind them, coloured as the LETTERS surface.
     val plate: Boolean = false,
     val autoHide: Boolean = false,
     val haptic: Boolean = true,
     val bubble: Boolean = false
+)
+
+// The round search button under the letters. Its colours are "" for the
+// LETTERS surface's.
+@Serializable
+data class SearchLook(
+    val shown: Boolean = true,
+    val color: String = "",
+    val iconColor: String = ""
 )
 
 // An app (its key, AppKeys), a widget, or a folder of apps by its name.

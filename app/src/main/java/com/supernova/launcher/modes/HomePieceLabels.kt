@@ -8,7 +8,7 @@ object HomePieceLabels {
 
     @StringRes
     fun of(piece: HomePiece): Int = when (piece) {
-        HomePiece.LIST -> R.string.home_list
+        HomePiece.LIST -> R.string.list_launcher
         HomePiece.LETTERS -> R.string.piece_letters
         HomePiece.SEARCH -> R.string.piece_search
         HomePiece.INDEX -> R.string.action_index_search

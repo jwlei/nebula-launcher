@@ -4208,7 +4208,7 @@ class LauncherActivity :
 
     // Nebula: with the A-Z list, on or off its favorites.
     private fun addFavoriteRow(menu: SupernovaPopupMenu, app: LaunchableApp) {
-        if (homePieces.mode != LauncherMode.LIST || app.privateSpace) return
+        if (!homePieces.listShows || app.privateSpace) return
         val favorite = com.supernova.launcher.modes.FavoriteStore.holds(viewModel, app)
         menu.addRow(
             getString(if (favorite) R.string.list_favorite_drop else R.string.list_favorite_add),

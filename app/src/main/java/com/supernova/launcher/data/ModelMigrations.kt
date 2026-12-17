@@ -17,7 +17,8 @@ object ModelMigrations {
         }
         // Again whatever the version: a build from before v7 that read this
         // store dropped the steps and wrote halfCells alone back.
-        return oneFullscreenCard(WidgetUnits.fromHalfCells(current))
+        // And the List launcher's pieces made one frame, from whatever build.
+        return com.supernova.launcher.modes.ListFrameMerge.merged(oneFullscreenCard(WidgetUnits.fromHalfCells(current)))
     }
 
     // One card at most is fullscreen: it takes the whole feed page, so a

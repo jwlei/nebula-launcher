@@ -54,10 +54,12 @@ object ColorReset {
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
     }
 
-    // The A-Z list's names and letters, in the labels' colour again.
+    // The A-Z list's names and letters in the labels' colour again, and its
+    // marked letter and search button in their surface's.
     private fun HomeList.withoutColors(): HomeList = copy(
         favoriteTiles = favoriteTiles.copy(color = ""), favoriteRows = favoriteRows.copy(color = ""),
-        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""), letters = letters.copy(color = "")
+        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""),
+        letters = letters.copy(color = "", markColor = ""), search = search.copy(color = "", iconColor = "")
     )
 
     internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(

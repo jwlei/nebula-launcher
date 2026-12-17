@@ -11,6 +11,7 @@ import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
 import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.util.UUID
@@ -809,12 +810,28 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> LauncherModes.withPieces(current, room) }
     }
 
-    suspend fun fillListDock() {
-        mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
+    // Nebula: the List launcher put on this home screen from the widget
+    // picker (ListLauncherProvider), as a piece. One a home screen: its views
+    // are one of each, so a second is refused (false).
+    suspend fun addListLauncher(
+        piece: LauncherItem,
+        cols: Int,
+        rows: Int,
+        displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    ): Boolean {
+        val list = HomePiece.LIST
+        var added = false
+        mutateFitted(cols, rows) { original ->
+            if (original.items.any { it.homePiece == list }) return@mutateFitted original
+            added = true
+            val current = applyDisplacement(original, displace, null, cols, rows) ?: original
+            current.copy(items = current.items + (resolvePlacement(current, piece, cols, rows) ?: piece))
+        }
+        return added
     }
 
-    suspend fun setLettersSide(left: Boolean, cols: Int) {
-        mutate { current -> LauncherModes.withLettersOn(current, left, cols) }
+    suspend fun fillListDock() {
+        mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
     }
 
     suspend fun setDefaultPage(page: Int) {

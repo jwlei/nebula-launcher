@@ -14,6 +14,9 @@ enum class LauncherMode { GRID, LIST, INDEX }
 
 // What a mode puts on its home screen: grid items moved, resized, padded and
 // removed as widgets are. They are stored as widgets with no widget id.
+// LIST is the List launcher's frame (ListFrame), on its style's home screen
+// or put on another's. LETTERS and SEARCH were pieces of their own before
+// it; kept only to be read, and merged into it (ListFrameMerge).
 enum class HomePiece(val mode: LauncherMode) {
     LIST(LauncherMode.LIST),
     LETTERS(LauncherMode.LIST),
@@ -98,12 +101,6 @@ object LauncherModes {
         }
         return placed
     }
-
-    // The A-Z list's letters on that side of the screen, with the list and
-    // the search button changing sides too. Widgets stay, and so does
-    // everything when the letters are there already, or were taken off.
-    fun withLettersOn(model: LauncherModel, left: Boolean, cols: Int): LauncherModel =
-        onEvery(model) { it.copy(items = PiecePlaces.withLettersOn(it.items, left, cols)) }
 }
 
 internal fun LauncherModel.layout() = HomeLayout(items, pageCount, defaultPage)

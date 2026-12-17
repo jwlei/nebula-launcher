@@ -1110,14 +1110,27 @@ class LauncherViewModel(
 
     fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
 
-    // The A-Z list's letters on the left or right: where they lie now, and
-    // where they first will on a list not shown yet.
+    // The List launcher on the home screen that shows, as a piece: cell and
+    // spans as x to y.
+    fun addListLauncher(
+        page: Int,
+        cell: Pair<Int, Int>,
+        spans: Pair<Int, Int>,
+        displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    ) = persist {
+        val prefs = state.value.prefs
+        val piece = com.supernova.launcher.modes.PiecePlaces.listLauncher(
+            page, cell, spans, pieceName(com.supernova.launcher.modes.HomePiece.LIST)
+        )
+        repository.addListLauncher(piece, prefs.gridCols, prefs.gridRows, displace)
+    }
+
+    // The List launcher's letters on the left or right of its frame.
     fun setLettersSide(left: Boolean) = persist {
         val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) {
             copy(letters = letters.copy(onLeft = left))
         }
         preferences.set(Pref.homeScreens, prefs.homeScreens)
-        repository.setLettersSide(left, prefs.gridCols)
     }
 
     // Nebula: the A-Z list's own dock, filled the first time before it shows.
@@ -1130,7 +1143,7 @@ class LauncherViewModel(
     private fun pieceRoom(prefs: LauncherPrefs): com.supernova.launcher.modes.PieceRoom {
         val list = com.supernova.launcher.modes.HomeScreens.list(prefs)
         return com.supernova.launcher.modes.PieceRoom(
-            prefs.gridCols, prefs.gridRows, list.letters.onLeft, list.dock,
+            prefs.gridCols, prefs.gridRows, list.dock,
             { java.util.UUID.randomUUID().toString() }, ::pieceName
         )
     }

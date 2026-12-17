@@ -15,8 +15,8 @@ import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.screenRect
 
-// Nebula: the A-Z list on the launcher: what its rows show, and the letters
-// and the search button that go with it.
+// Nebula: the List launcher on a home screen: what its shelf shows, and the
+// letters and the search button in its frame with it (ListFrame).
 class ListScreen(
     context: Context,
     private val viewModel: LauncherViewModel,
@@ -27,6 +27,7 @@ class ListScreen(
     val list = ListPiece(context)
     val letters = LettersPiece(context)
     val search = SearchPiece(context)
+    val frame = ListFrame(context, list, letters, search)
 
     private val listIcons = ListIcons(viewModel, icons)
     private val adapter: HomeListAdapter = HomeListAdapter(object : HomeListAdapter.Host {
@@ -65,7 +66,8 @@ class ListScreen(
         ListTouches(list, viewModel, host)
 
     private val settings: HomeList get() = HomeScreens.list(viewModel.state.value.prefs)
-    private val smooth: Boolean get() = settings.letterScroll == LetterScroll.SMOOTH
+    // A locked shelf only ever shows one letter at a time.
+    private val smooth: Boolean get() = settings.letterScroll == LetterScroll.SMOOTH && !settings.scrollLock
     private val animates: Boolean get() = Animations.enabled(viewModel.state.value.prefs)
 
     init {
@@ -108,9 +110,10 @@ class ListScreen(
         val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
             last.pausedApps != state.pausedApps
         val now = look?.takeUnless { restyled } ?: ListLook(list.context, state.prefs).also { look = it }
+        frame.arrange(now.list)
         list.wear(now)
         letters.wear(state.prefs, now, rows.letters)
-        search.wear(state.prefs)
+        search.wear(state.prefs, now.list.search)
         // Its last app was uninstalled, or hidden.
         if (letter != null && letter !in rows.letters) {
             letter = null
@@ -190,7 +193,8 @@ class ListScreen(
     }
 
     // Whether every app is in the list, which then stands in for the drawer.
-    val hasAllApps: Boolean get() = settings.allApps && list.isShown
+    // Not while it is locked: there is no scrolling down to them.
+    val hasAllApps: Boolean get() = settings.allApps && !settings.scrollLock && list.isShown
 
     fun showAllApps() {
         if (letter != null) showHome()
