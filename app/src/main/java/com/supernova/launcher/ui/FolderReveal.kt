@@ -46,7 +46,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // The icon alone, not its label or the rest of its cell. A folder
         // opened from somewhere else (a search result) comes out of the
         // middle of it, at an icon's size.
-        val icon: View? = anchor.findViewById(R.id.icon) ?: anchor.findViewById(R.id.appIcon)
+        val icon: View? = iconOf(anchor)
         val from = icon ?: anchor
         val at = IntArray(2).also(from::getLocationOnScreen)
         // Where the icon is when it isn't pushed in: its press is about its
@@ -159,6 +159,17 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         private const val CONTENTS_TO = 0.65f
 
         private fun mix(from: Float, to: Float, at: Float) = from + (to - from) * at
+
+        // An icon tile's own image: the anchor itself, or a child of it. A
+        // search through everything under it found, for an anchor that is a
+        // whole page (a folder opened from search, Private apps from a
+        // gesture), the first home icon on it, often off-screen.
+        private fun iconOf(anchor: View): View? =
+            if (anchor.id == R.id.icon || anchor.id == R.id.appIcon) {
+                anchor
+            } else {
+                (anchor as? ViewGroup)?.children?.firstOrNull { it.id == R.id.icon || it.id == R.id.appIcon }
+            }
 
         // Quick away, and one small step past the end (about 1.5%) before it
         // settles. Halfway by about a fifth of its time, so the growth shows.
