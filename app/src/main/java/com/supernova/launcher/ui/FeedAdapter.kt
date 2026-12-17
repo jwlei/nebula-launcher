@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.isNotEmpty
 import androidx.recyclerview.widget.RecyclerView
@@ -265,6 +264,9 @@ class FeedAdapter(
                     binding.contactsGrantButton.visibility = View.GONE
                     val context = binding.root.context
                     val size = dp(48)
+                    // Nebula: the row wraps, with the gap the tiles had.
+                    binding.contactsRow.horizontalGap = dp(CONTACT_GAP_DP)
+                    binding.contactsRow.verticalGap = dp(CONTACT_GAP_DP)
                     state.contacts.forEach { contact ->
                         val tile: View = if (contact.photo != null) {
                             ImageView(context).apply {
@@ -289,10 +291,7 @@ class FeedAdapter(
                         tile.foreground = PressScale.ripple(textColor, size / 2f)
                         PressScale.attach(tile)
                         tile.setOnClickListener { callbacks.onOpenContact(contact, it) }
-                        binding.contactsRow.addView(
-                            tile,
-                            LinearLayout.LayoutParams(size, size).apply { rightMargin = dp(10) }
-                        )
+                        binding.contactsRow.addView(tile, ViewGroup.LayoutParams(size, size))
                     }
                 }
             }
@@ -372,6 +371,7 @@ class FeedAdapter(
         private const val TYPE_CUSTOM = 3
         private const val TYPE_EMPTY = 5
         private const val EVENT_CORNER_DP = 8
+        private const val CONTACT_GAP_DP = 10
 
         // The ready-made cards as the empty page names them.
         val BUILT_IN_LABELS = mapOf(
