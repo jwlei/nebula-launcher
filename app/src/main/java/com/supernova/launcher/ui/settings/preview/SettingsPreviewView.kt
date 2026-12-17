@@ -1698,7 +1698,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val left = prefs.drawerScrollSide == com.supernova.launcher.ui.DrawerScrollSide.LEFT
         val edge = if (left) Gravity.START else Gravity.END
         val accent = LabelStyler.parseColor(prefs.drawerScrubberColor, resolved.accent)
-        if (prefs.drawerScrollStyle == com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET) {
+        // Sorted by date or use, the drawer has no letters to go by, and its
+        // scrollbar stands in for them here too.
+        if (com.supernova.launcher.ui.AlphabetLook.lettered(prefs)) {
             val column = com.supernova.launcher.ui.AlphabetScrollerView(context).apply {
                 onLeft = left
                 cropped = true
