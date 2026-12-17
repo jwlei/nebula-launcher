@@ -29,8 +29,8 @@ class DrawerReorderDrag(
     private val host: ViewGroup,
     // The drawer dock while it shows, to be dropped on.
     private val dock: () -> View?,
-    // Whether the launcher animates now.
-    motion: () -> Boolean,
+    // The way on to the home screen, at the list's top.
+    private val home: HomeDropMark,
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
@@ -45,7 +45,6 @@ class DrawerReorderDrag(
 
     private val context get() = list.context
     private val handler = Handler(Looper.getMainLooper())
-    private val home = HomeDropMark(host, list, motion)
     private var picture: BitmapDrawable? = null
     private var grabX = 0f
     private var grabY = 0f

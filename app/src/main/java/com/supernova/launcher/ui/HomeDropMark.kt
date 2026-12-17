@@ -32,8 +32,15 @@ import com.supernova.launcher.R
 // drag starts, and while the finger is on it a light fill spreads from its
 // middle for as long as the hold takes (the controller's exit delay), so the
 // wait reads as a wait. Drawn in the host's overlay, over everything and
-// touching nothing. motion: whether the launcher animates now.
-class HomeDropMark(private val host: ViewGroup, private val list: View, private val motion: () -> Boolean) {
+// touching nothing. motion: whether the launcher animates now. open: false
+// while nothing may go on to the home screen (a locked desktop): no plate
+// then, and nowhere that counts.
+class HomeDropMark(
+    private val host: ViewGroup,
+    private val list: View,
+    private val motion: () -> Boolean,
+    private val open: Boolean = true
+) {
 
     private val context get() = host.context
 
@@ -46,7 +53,7 @@ class HomeDropMark(private val host: ViewGroup, private val list: View, private 
 
     // Whether a finger at this height on the screen is where a hold takes
     // the icon home: on the plate, or anywhere above it.
-    fun holds(rawY: Float): Boolean = rawY < bottom()
+    fun holds(rawY: Float): Boolean = open && rawY < bottom()
 
     // The lower edge of that place, on the screen.
     fun bottom(): Int = top() + context.dp(ZONE_DP)
@@ -69,7 +76,7 @@ class HomeDropMark(private val host: ViewGroup, private val list: View, private 
         mark.setBounds(left, top, left + list.width - 2 * side, top + context.dp(ZONE_DP) - 2 * gap)
         armed = false
         mark.filled = 0f
-        if (shown) return
+        if (shown || !open) return
         shown = true
         host.overlay.add(mark)
         entering = play(ENTER_MS) { mark.entered = it }

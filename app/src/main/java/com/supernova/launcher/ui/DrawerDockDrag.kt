@@ -21,17 +21,15 @@ class DrawerDockDrag(
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
-    // row: the dock's cells; host: where the picture is drawn; list: the
-    // drawer's list, whose top is the way home; tabAt: the tab bar's tab
-    // under a point on the screen, with its bounds there; motion: whether
-    // the launcher animates now.
+    // row: the dock's cells; host: where the picture is drawn; tabAt: the
+    // tab bar's tab under a point on the screen, with its bounds there;
+    // home: the way on to the home screen, at the drawer list's top.
     class Parts(
         val row: View,
         val host: ViewGroup,
         val columns: Int,
-        val list: View,
         val tabAt: (Float, Float) -> Pair<Any, Rect>?,
-        val motion: () -> Boolean
+        val home: HomeDropMark
     )
 
     sealed class Drop {
@@ -44,7 +42,7 @@ class DrawerDockDrag(
     private val host get() = parts.host
     private val context get() = row.context
     private var picture: BitmapDrawable? = null
-    private val home = HomeDropMark(parts.host, parts.list, parts.motion)
+    private val home get() = parts.home
     private var held: View? = null
     private var from = 0
     private var grabX = 0f

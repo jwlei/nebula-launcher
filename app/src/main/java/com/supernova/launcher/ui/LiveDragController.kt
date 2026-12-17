@@ -284,7 +284,18 @@ class LiveDragController(
         val payload: DragPayload,
         // Null for one in this activity's own window (the drawer's list).
         val window: PopupWindow?
-    )
+    ) {
+        // Nebula: it ends in its window, never on the home screen (a locked
+        // desktop: armInPlaceDrag).
+        var stays = false
+    }
+
+    // Nebula: the item pressed while the desktop is locked, kept for a drag
+    // that stays in its own window (armInPlaceDrag), and whether the drag
+    // armed is such a one. The lock is the home screen's: the drawer's own
+    // order and its dock aren't on it.
+    private var lockedArm: Pair<View, DragPayload>? = null
+    private var pendingStays = false
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
     private var windowExitPending = false
@@ -458,11 +469,15 @@ class LiveDragController(
                         pendingDragWindow = null
                         val inWindow = pendingWindowDrag
                         pendingWindowDrag = null
+                        // Nebula: one that stays in its window never
+                        // becomes the home drag.
+                        val stays = pendingStays
+                        pendingStays = false
+                        val inPlace = beginWindowDrag(inWindow, anchor, payload, ev, window)
+                        windowDrag?.stays = stays
                         // No picture to lift (an icon not found in the
                         // view): the menu stays, as after a lift.
-                        if (beginWindowDrag(inWindow, anchor, payload, ev, window) ||
-                            beginLiveDrag(anchor, payload, ev, window)
-                        ) {
+                        if (inPlace || (!stays && beginLiveDrag(anchor, payload, ev, window))) {
                             // Not a menu the drag came out of: its window
                             // carries the rest of the gesture, and closes
                             // with the drop (releaseDragWindow).
@@ -547,7 +562,7 @@ class LiveDragController(
                 if (state.drag.move(rawX, rawY)) {
                     edgeFlipHandler.removeCallbacks(windowExit)
                     windowExitPending = false
-                } else if (!windowExitPending) {
+                } else if (!windowExitPending && !state.stays) {
                     windowExitPending = true
                     edgeFlipHandler.postDelayed(windowExit, WINDOW_EXIT_DELAY_MS)
                 }
@@ -563,7 +578,8 @@ class LiveDragController(
     // Let go over the window's own area, the drop is the window's; outside
     // it, the home screen takes it there and then.
     private fun releaseWindowDrag(state: WindowDragState, ev: MotionEvent, rawX: Float, rawY: Float) {
-        if (state.drag.move(rawX, rawY)) {
+        val inside = state.drag.move(rawX, rawY)
+        if (inside || state.stays) {
             endWindowDrag()
             state.drag.drop()
             return
@@ -638,6 +654,8 @@ class LiveDragController(
         menu: (() -> SupernovaPopupMenu)?
     ) {
         pendingWindowDrag = null
+        lockedArm = null
+        pendingStays = false
         activeItemPopup = menu?.invoke()
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
@@ -651,6 +669,7 @@ class LiveDragController(
             if (desktopLocked && draggable) {
                 lockedProbeX = pressRawX
                 lockedProbeY = pressRawY
+                lockedArm = anchor to payload
             }
             return
         }
@@ -672,6 +691,20 @@ class LiveDragController(
     // drawer's list rearranges under a held item (DrawerReorderDrag) until
     // it is held at the drawer's top, which carries it on to the home screen.
     fun armInPlaceDrag(drag: WindowDrag) {
+        // Nebula: under a locked desktop the press was left to its menu
+        // (arm). It may still move within its own window, so it is armed
+        // here after all, to stay there; no "locked" is said for that.
+        lockedArm?.let { held ->
+            lockedArm = null
+            lockedProbeX = Float.NaN
+            lockedProbeY = Float.NaN
+            pendingDrag = held
+            pendingDragWindow = null
+            pendingDragStartX = Float.NaN
+            pendingDragStartY = Float.NaN
+            pendingDragPointerId = -1
+            pendingStays = true
+        }
         if (pendingDrag != null && pendingDragWindow == null) pendingWindowDrag = drag
     }
 

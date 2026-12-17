@@ -2601,13 +2601,17 @@ class DrawerController(
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
         val list = binding.drawerRecycler
+        val root = binding.root as ViewGroup
         val motion = { Animations.enabled(viewModel.state.value.prefs) }
+        // Under a locked desktop the drawer still rearranges, but nothing
+        // goes on to the home screen: no way there is shown or taken.
+        val home = HomeDropMark(root, list, motion, open = !viewModel.state.value.prefs.desktopLocked)
         return when {
             !canReorder() -> null
             anchor.isDescendantOf(list) ->
-                DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, motion, ::onReorderDrop)
+                DrawerReorderDrag(list, adapter, root, { dockRow.view }, home, ::onReorderDrop)
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
-                DrawerDockDrag.Parts(dockRow.cellsRow, binding.root as ViewGroup, dockColumns(), list, ::tabAt, motion),
+                DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
                 ::onDockDrop
             )
             else -> null
