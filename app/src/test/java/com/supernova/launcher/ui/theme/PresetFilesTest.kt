@@ -26,6 +26,14 @@ class PresetFilesTest {
         assertEquals(ColorPreset.entries.mapNotNull { it.file }.toSet() + PlainLook.FILE, files)
     }
 
+    // One without corners of its own would keep the corners of whichever
+    // preset was worn before it.
+    @Test
+    fun everyPresetBringsItsCorners() {
+        assertNotNull(PlainLook.theme.corners)
+        for (preset in ColorPreset.entries - ColorPreset.DEFAULT) assertNotNull(preset.theme?.corners, "$preset")
+    }
+
     // Each is a look apart, or the Theme page couldn't tell which is worn.
     @Test
     fun noTwoPresetsAreOneLook() {

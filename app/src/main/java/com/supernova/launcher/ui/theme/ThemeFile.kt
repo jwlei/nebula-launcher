@@ -74,8 +74,16 @@ data class Corners(
     // home dock has a background is the file's dockBgStyle; its pill's own
     // radius goes with the spacing (ThemeFiles.writes).
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
-        val home = DockPill.cornerWrites(prefs, dock.coerceIn(0, DockPill.FULL_DP))
+        val set = DockPill.cornerWrites(prefs, dock.coerceIn(0, DockPill.FULL_DP))
             .filter { it.spec == Pref.dockBgPill || it.spec == Pref.dockBgRadius }
+        // A pill leaves the rounded dock's radius unread, and unwritten: back
+        // to the launcher's own, so a file gives the same settings whatever
+        // was worn before it.
+        val home = if (set.any { it.spec == Pref.dockBgRadius }) {
+            set
+        } else {
+            set + PrefWrite(Pref.dockBgRadius, LauncherPrefs().dockBgRadius)
+        }
         val extras = DrawerExtras.of(prefs)
         val drawer = extras.dock.copy(
             radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
