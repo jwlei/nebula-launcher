@@ -46,15 +46,21 @@ object ClockDecor {
     // update is applied off the main thread, after decorate may have run)
     // the colour holds.
     fun textColor(context: Context, widgetId: Int, own: Int, opacity: Int): Int =
-        withOpacity(chosenColor(lookOf(context, widgetId)) ?: own, opacity)
+        textColorOf(lookOf(context, widgetId), own, opacity)
+
+    // The Clock style's Opacity is the text's only one: the look's colour
+    // gives the colour alone, or the two opacities multiplied (50 % and
+    // 50 % drew 25 %, which neither bar said).
+    internal fun textColorOf(look: BlurPanelConfig?, own: Int, opacity: Int): Int =
+        withOpacity(chosenColor(look) ?: own, opacity)
 
     // The look as drawn: the theme's colours while it follows the style.
     private fun lookOf(context: Context, widgetId: Int): BlurPanelConfig? =
         BlurPanels.takeIf { it.has(context, widgetId) }?.of(context, widgetId)?.let { WidgetLooks.worn(context, it) }
 
-    // Null for none. A colour taken down to no opacity is the text unseen,
-    // not the widget's own colour back (a gradient at 0% showed whole).
-    internal fun chosenColor(look: BlurPanelConfig?): Int? = look?.contentColor?.let(HexColor::parse)
+    // The look's text colour, solid (its opacity is the Clock style's); null
+    // for none, which leaves the widget's own.
+    internal fun chosenColor(look: BlurPanelConfig?): Int? = look?.contentColor?.let(HexColor::parse)?.or(OPAQUE)
 
     fun isClock(context: Context, info: android.appwidget.AppWidgetProviderInfo?): Boolean =
         info?.provider?.packageName == context.packageName &&
@@ -76,8 +82,11 @@ object ClockDecor {
         // The look's content colour is the text's (WidgetLooks), at the
         // style's opacity; else the widget's own colour stays.
         val look = lookOf(content.context, widgetId)
-        val chosen = chosenColor(look)
-        if (chosen != null) lines.forEach { it.setTextColor(withOpacity(chosen, style.opacity)) }
+        if (chosenColor(look) != null) {
+            // Its own colour doesn't matter here: there is one picked.
+            val color = textColorOf(look, 0, style.opacity)
+            lines.forEach { it.setTextColor(color) }
+        }
         lines.forEach { shadow(it, look?.contentShadow?.takeIf(WidgetShadow::shown), style.shadow) }
         // The gradient on every line of the clock, each across its own
         // width: the wallpaper gradient picked as its colour, or with the

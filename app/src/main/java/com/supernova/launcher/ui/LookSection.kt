@@ -144,6 +144,8 @@ class LookSection(
         blurRow.isVisible = !onShadow
         strengthRow.isVisible = onShadow
         picker.offersGradient = target == Target.BACKGROUND || (target == Target.CONTENT && clock)
+        // A Clock's text has its opacity in the Clock section, once.
+        picker.opacityShown = !(target == Target.CONTENT && clock)
         val pick = targetPick()
         picker.gradientLight = pick?.light ?: WallpaperGradient.LIGHT_DEFAULT
         picker.gradientDirection = pick?.direction ?: GradientDirection.DEFAULT

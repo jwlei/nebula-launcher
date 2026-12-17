@@ -111,6 +111,17 @@ class WidgetLookTest {
         assertEquals(following, WidgetLooks.worn(following, null))
     }
 
+    // A Clock's text has one opacity, its style's: the look's colour is taken
+    // solid, so the two never multiply, and no look leaves its own colour.
+    @Test
+    fun aClocksTextTakesTheLooksColourAtItsStylesOpacityOnly() {
+        val red = BlurPanelConfig(contentColor = "#80FF0000")
+        assertEquals(0x7FFF0000, ClockDecor.textColorOf(red, own = -1, opacity = 50))
+        assertEquals(0xFFFF0000.toInt(), ClockDecor.chosenColor(BlurPanelConfig(contentColor = "#00FF0000")))
+        assertEquals(0x7FFFFFFF, ClockDecor.textColorOf(null, own = -1, opacity = 50))
+        assertNull(ClockDecor.chosenColor(BlurPanelConfig()))
+    }
+
     @Test
     fun aNewLookStartsClearWithTheWidgetsCorners() {
         val plain = BlurPanelConfig.plain(cornerDp = 18)

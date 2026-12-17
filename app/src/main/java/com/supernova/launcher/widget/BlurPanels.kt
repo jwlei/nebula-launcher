@@ -34,9 +34,9 @@ data class BlurPanelConfig(
     val gradientLight: Int = com.supernova.launcher.ui.theme.WallpaperGradient.LIGHT_DEFAULT,
     val gradientFlip: Boolean = false,
     val gradientAngle: Int = com.supernova.launcher.ui.theme.GradientDirection.DEFAULT,
-    // A Clock's text as a wallpaper gradient, over contentColor (its alpha
-    // the text's); a Clock takes contentColor as its text's colour, where
-    // other widgets wear it as a tint (ClockDecor).
+    // A Clock's text as a wallpaper gradient, over contentColor; a Clock
+    // takes contentColor as its text's colour (solid: its opacity is the
+    // Clock style's), where other widgets wear it as a tint (ClockDecor).
     val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null,
     // Nebula: a shadow under the content (a Clock's text, else the whole
     // content from Android 12) and one under the background.
