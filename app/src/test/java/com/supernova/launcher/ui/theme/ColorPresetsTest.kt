@@ -37,6 +37,38 @@ class ColorPresetsTest {
         }
     }
 
+    // What keeps its bars from the themed icons' colours (ThemedColors.barStyle).
+    @Test
+    fun nebulaPickedIsToldFromAPhoneThatNeverPickedAPreset() {
+        val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
+
+        assertFalse(PlainLook.isPicked(LauncherPrefs().styles()))
+        assertTrue(PlainLook.isPicked(picked.styles()))
+        // Both are Nebula on the Presets row.
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(picked))
+        // Another preset takes its place, and Nebula picked again is picked.
+        for (other in ColorPreset.entries.filter { it.theme != null }) {
+            assertFalse(PlainLook.isPicked(picked.wearing(other).styles()), "$other")
+            assertTrue(PlainLook.isPicked(picked.wearing(other).wearing(ColorPreset.DEFAULT).styles()), "$other")
+        }
+    }
+
+    @Test
+    fun resetAllColorsKeepsNebulaPickedAndAPhoneThatNeverPickedAsItWas() {
+        val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
+        val coloured = picked.copy(
+            styleConfig = picked.styles()
+                .withGeneral(SurfaceGroup.BARS, SurfaceStyle(surface = ColorSpec(fixed = "#FF102030"))).encode()
+        )
+
+        val reset = LauncherPreferences.applied(coloured, ColorReset.writes(coloured))
+        val never = LauncherPreferences.applied(LauncherPrefs(), ColorReset.writes(LauncherPrefs()))
+
+        assertEquals(picked.styleConfig, reset.styleConfig)
+        assertFalse(PlainLook.isPicked(never.styles()))
+    }
+
     // From every preset to every other: nothing of the last one is left.
     @Test
     fun whatIsPickedIsWhatShowsWhateverWasWornBefore() {
@@ -88,8 +120,9 @@ class ColorPresetsTest {
     fun theDefaultIsNebulaAsInstalled() {
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
         val back = LauncherPrefs().wearing(ColorPreset.CLEAR_GLASS).wearing(ColorPreset.DEFAULT)
-        assertEquals(StyleConfig.EMPTY, back.styles())
-        assertEquals(LauncherPrefs(), back)
+        // But for its name, kept so its bars stay its own (PlainLook.isPicked).
+        assertEquals(StyleConfig.EMPTY, back.styles().copy(preset = null))
+        assertEquals(LauncherPrefs(), back.copy(styleConfig = ""))
     }
 
     @Test

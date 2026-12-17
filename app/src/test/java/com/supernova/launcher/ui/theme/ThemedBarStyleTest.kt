@@ -15,6 +15,21 @@ class ThemedBarStyleTest {
         }
     }
 
+    // Once the Nebula preset was picked: its bars are its own.
+    @Test
+    fun aBarLeftPlainByAPresetStaysPlainAndOneTheSetupTintedStillFollows() {
+        for (night in listOf(false, true)) {
+            assertEquals(
+                SurfaceStyle(),
+                ThemedColors.barStyle(SurfaceStyle(), themedIcons = true, night, blankFollows = false)
+            )
+            for (tint in ThemedColors.TINTED_BARS) {
+                val bar = ThemedColors.barStyle(tint, themedIcons = true, night, blankFollows = false)
+                assertEquals(ThemedColors.bar(night), bar)
+            }
+        }
+    }
+
     @Test
     fun withoutThemedIconsNothingChanges() {
         assertEquals(SurfaceStyle(), ThemedColors.barStyle(SurfaceStyle(), themedIcons = false, night = true))

@@ -1,8 +1,9 @@
 package com.supernova.launcher.ui.theme
 
 // Nebula: the preset the theme was set from, whatever was changed of it
-// since (ColorPresets.of says whether it is still worn as it was). None for
-// Nebula's own look.
+// since (ColorPresets.of says whether it is still worn as it was). None on a
+// phone that never picked one; Nebula's own once that was picked
+// (PlainLook.isPicked).
 object ActingPreset {
 
     fun of(config: StyleConfig): ColorPreset? =

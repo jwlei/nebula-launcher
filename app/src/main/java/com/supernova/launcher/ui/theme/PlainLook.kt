@@ -27,7 +27,7 @@ internal object PlainLook {
         val fromPreset = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.theme != null
         val dock = prefs.dockBgStyle.takeUnless { fromPreset && it == DockBgStyle.ROUNDED }
         return listOf(
-            PrefWrite(Pref.styleConfig, styles(StyleConfig.decode(prefs.styleConfig).withoutColors()).encode()),
+            styleWrite(prefs),
             PrefWrite(Pref.searchBarConfig, unglazed.encode()),
             PrefWrite(Pref.folderGlass, IconGlass.OFF),
             PrefWrite(Pref.drawerBgBlur, plain.drawerBgBlur),
@@ -37,8 +37,20 @@ internal object PlainLook {
         ) + GlassPrefs.iconWrites(off(GlassPrefs.iconStored(prefs)))
     }
 
+    // The styles' own write, which Reset all colors takes alone once this
+    // preset was picked (ColorReset.writes), so it stays picked.
+    fun styleWrite(prefs: LauncherPrefs): PrefWrite<*> =
+        PrefWrite(Pref.styleConfig, styles(StyleConfig.decode(prefs.styleConfig).withoutColors()).encode())
+
+    // Whether it was picked, rather than being what a phone starts with.
+    // Picked, its search bars are its own and stay plain under Themed icons
+    // (ThemedColors.barStyle); never picked, they match the icons as upstream
+    // has them.
+    fun isPicked(config: StyleConfig): Boolean = config.preset == ColorPreset.DEFAULT.name
+
     // No general style, and no surface with one of its own, but for the
     // folder's corners and the first run's tinted bars, which are no theme.
+    // Its name is kept as a preset's is (StyleConfig.preset): isPicked.
     fun styles(config: StyleConfig): StyleConfig {
         val kept = config.surfaces.mapNotNull { (id, style) ->
             when {
@@ -50,7 +62,7 @@ internal object PlainLook {
         return config.copy(
             surfaces = kept.toMap(), general = emptyMap(), own = null,
             material = false, over = emptyMap(), folderIconOver = null, generalOver = emptyMap(),
-            sameAs = emptyMap(), preset = null
+            sameAs = emptyMap(), preset = ColorPreset.DEFAULT.name
         )
     }
 

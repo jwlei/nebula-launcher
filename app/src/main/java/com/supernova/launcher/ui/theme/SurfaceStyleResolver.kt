@@ -167,7 +167,8 @@ object Styles {
         // Nebula: through SurfaceGradients, which notes the surfaces whose
         // colour is a wallpaper gradient, in the mode showing, for their drawables.
         val config = SurfaceGradients.follow(context, prefs.styleConfig)
-        val styles = SurfaceGradients.noted(withThemedBars(MaterialSurfaces.drawn(config, prefs, night), prefs, night))
+        val drawn = MaterialSurfaces.drawn(config, prefs, night)
+        val styles = SurfaceGradients.noted(withThemedBars(drawn, prefs, night, !PlainLook.isPicked(config)))
         val accent = AccentTheme.color(context, prefs)
         val themeText = context.getColor(R.color.textPrimary)
         val onWallpaper = context.getColor(R.color.onWallpaper)
@@ -292,7 +293,8 @@ object Styles {
     private fun withThemedBars(
         styles: Map<SurfaceId, SurfaceStyle>,
         prefs: LauncherPrefs,
-        night: Boolean
+        night: Boolean,
+        blankFollows: Boolean
     ): Map<SurfaceId, SurfaceStyle> {
         if (!prefs.themedIcons || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return styles
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
@@ -301,7 +303,7 @@ object Styles {
             SurfaceId.DRAWER_SEARCH_BAR to bars.drawer.glass
         ).filter { (_, glass) -> IconGlass.fromName(glass) == IconGlass.OFF }
             .fold(styles) { all, (bar, _) ->
-                all + (bar to ThemedColors.barStyle(all.getValue(bar), themedIcons = true, night))
+                all + (bar to ThemedColors.barStyle(all.getValue(bar), themedIcons = true, night, blankFollows))
             }
     }
 

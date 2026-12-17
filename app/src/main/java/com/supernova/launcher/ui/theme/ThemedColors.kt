@@ -41,9 +41,13 @@ object ThemedColors {
     // setup's Tinted finish stored aren't its own: left as they were, they
     // stayed dark or light when the icons turned. Its opacity stays either
     // way.
-    fun barStyle(own: SurfaceStyle, themedIcons: Boolean, night: Boolean): SurfaceStyle {
+    // Nebula: blankFollows is off once the Nebula preset was picked
+    // (PlainLook.isPicked): a bar it left with no colours is Nebula's own
+    // then, as another preset's bar is that preset's, and only one the
+    // setup tinted still follows the icons.
+    fun barStyle(own: SurfaceStyle, themedIcons: Boolean, night: Boolean, blankFollows: Boolean = true): SurfaceStyle {
         val colors = SurfaceStyle(surface = own.surface, text = own.text, accent = own.accent)
-        val plain = colors.isEmpty() || colors in TINTED_BARS
+        val plain = (colors.isEmpty() && blankFollows) || colors in TINTED_BARS
         if (!themedIcons || !plain) return own
         val themed = bar(night)
         return own.copy(surface = themed.surface, text = themed.text, accent = themed.accent)

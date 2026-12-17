@@ -18,10 +18,16 @@ object ColorReset {
 
     private val plain = LauncherPrefs()
 
-    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> =
-        ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.takeIf { it.theme != null }
-            ?.let { ColorPresets.writes(prefs, it) }
-            ?: toPlain(prefs)
+    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val acting = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
+        return when {
+            acting == null -> toPlain(prefs)
+            // Nebula's own, picked: still picked after (PlainLook.isPicked).
+            acting.theme == null ->
+                toPlain(prefs).filterNot { it.spec == Pref.styleConfig } + PlainLook.styleWrite(prefs)
+            else -> ColorPresets.writes(prefs, acting)
+        }
+    }
 
     // Every colour, opacity and blur back to Nebula's own: what a preset is
     // then written over (ColorPresets.writes), so it shows everywhere.
