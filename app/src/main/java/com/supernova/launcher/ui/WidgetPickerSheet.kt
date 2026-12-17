@@ -24,6 +24,7 @@ import android.os.Build
 // The home edit mode hosts the same adapter in an in-activity sheet.
 object WidgetPickerSheet {
 
+    @Suppress("LongParameterList")
     fun show(
         activity: AppCompatActivity,
         cellWidthPx: Int,
@@ -40,7 +41,11 @@ object WidgetPickerSheet {
         onPicked: (AppWidgetProviderInfo) -> Unit,
         onPickShortcut: ((ShortcutTarget) -> Unit)? = null,
         // How the sheet draws its icons; the launcher's own customizations.
-        icons: WidgetPickerIcons = WidgetPickerIcons()
+        icons: WidgetPickerIcons = WidgetPickerIcons(),
+        // Nebula: non-null for a place that holds one widget (a stack, a
+        // feed card): widgets alone, the launcher's own among them, of those
+        // this lets through. No shortcuts.
+        widgetsOnly: ((AppWidgetProviderInfo) -> Boolean)? = null
     ) {
         // The settings pages' colours on the sheet (Nebula: PickerLook), and
         // the dialog's nav bar painted to match so the sheet appears to run
@@ -96,12 +101,12 @@ object WidgetPickerSheet {
             // row heads the list, so it shows at once while the apps load.
             val own = if (singleApp || filter != null) null
             else withContext(Dispatchers.Default) { WidgetPickerGroups.launcherGroup(
-                activity, icons, WidgetPickerGroups.CellGrid(cellWidthPx, cellHeightPx, cols, rows)
+                activity, icons, WidgetPickerGroups.CellGrid(cellWidthPx, cellHeightPx, cols, rows), widgetsOnly
             ) }
             own?.let { adapter.submit(listOf(it), expandAll = false) }
             val groups = withContext(Dispatchers.Default) {
                 listOfNotNull(own) + WidgetPickerGroups.build(
-                    activity, cellWidthPx, cellHeightPx, cols, rows, filterPackage, filter, icons
+                    activity, cellWidthPx, cellHeightPx, cols, rows, filterPackage, filter ?: widgetsOnly, icons
                 )
             }
             if (groups.isEmpty()) {

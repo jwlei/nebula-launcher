@@ -1151,13 +1151,21 @@ class WidgetController(
         runLogged("delete drawer dock widget") { appWidgetHost.deleteAppWidgetId(appWidgetId) }
     }
 
+    // Nebula: for a place that holds one widget (a feed card, a favorite, a
+    // stack and its first widget), so widgets alone: no shortcuts, and not
+    // the Widget stack or the List launcher, which are placed as pieces of
+    // their own.
     fun showPickerForCard(onPicked: (AppWidgetProviderInfo) -> Unit) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             prefs = prefs, onPicked = onPicked,
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel.appCatalog()),
+            widgetsOnly = { info ->
+                !com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info) &&
+                    !com.supernova.launcher.widget.ListLauncherProvider.isList(activity, info)
+            }
         )
     }
 
