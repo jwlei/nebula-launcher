@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -24,9 +25,24 @@ internal object SearchKeys {
         }
     }
 
-    // The first row on screen that takes focus, or the first tile of the grid.
+    // The keyboard's search key, and Enter on a hardware keyboard, which
+    // TextView hands over as IME_NULL on its press and again on its release:
+    // the press submits, and both are taken, or the release moved focus to
+    // the results instead of opening the first.
+    fun onEditorAction(actionId: Int, event: KeyEvent?, submit: () -> Unit): Boolean {
+        val search = actionId == EditorInfo.IME_ACTION_SEARCH
+        val enterKey = event?.keyCode == KeyEvent.KEYCODE_ENTER || event?.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+        val enter = actionId == EditorInfo.IME_NULL && enterKey
+        val pressed = event != null && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0
+        if (search || (enter && pressed)) submit()
+        return search || enter
+    }
+
+    // The first row on screen that takes focus, or the first tile of the
+    // grid. Not while the list is hidden: the drawer's field shows its own
+    // list until a query is typed.
     private fun focusFirst(results: RecyclerView): Boolean =
-        (0 until results.childCount).any { results.getChildAt(it).requestFocus(View.FOCUS_DOWN) }
+        results.isShown && (0 until results.childCount).any { results.getChildAt(it).requestFocus(View.FOCUS_DOWN) }
 
     private fun retype(input: EditText, event: KeyEvent): Boolean {
         input.requestFocus()

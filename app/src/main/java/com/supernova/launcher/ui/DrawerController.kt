@@ -1415,14 +1415,14 @@ class DrawerController(
                 }
             }
         })
-        binding.drawerSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+        // Nebula: a hardware keyboard's Enter too, and the arrow keys through
+        // the results, as in the search window (SearchKeys).
+        binding.drawerSearch.setOnEditorActionListener { _, actionId, event ->
+            SearchKeys.onEditorAction(actionId, event) {
                 externalSearch?.submit() ?: adapter.firstVisibleApp()?.let { onAppClick(null, it) }
-                true
-            } else {
-                false
             }
         }
+        SearchKeys.attach(binding.drawerSearch, binding.drawerSearchResults)
         indexButtons.forEach { button -> button.setOnClickListener { showIndexSearch() } }
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {

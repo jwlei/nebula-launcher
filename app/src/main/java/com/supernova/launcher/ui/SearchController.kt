@@ -408,13 +408,9 @@ class SearchController(
             val query = text?.toString().orEmpty()
             onQueryChanged(surface, query)
         }
-        ui.searchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                onSearchAction(surface)
-                true
-            } else {
-                false
-            }
+        // Nebula: a hardware keyboard's Enter too (SearchKeys).
+        ui.searchInput.setOnEditorActionListener { _, actionId, event ->
+            SearchKeys.onEditorAction(actionId, event) { onSearchAction(surface) }
         }
         // Nebula: arrow keys through the results, Enter on the focused one.
         SearchKeys.attach(ui.searchInput, ui.searchResults)
