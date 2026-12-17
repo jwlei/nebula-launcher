@@ -120,8 +120,6 @@ class BlurPanelSheet(
         change(config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB))), live)
     }
 
-    override fun onDone() = dialog.dismiss()
-
     private fun change(next: BlurPanelConfig, live: Boolean) {
         config = next
         BlurPanels.save(context, id, next, persist = !live)

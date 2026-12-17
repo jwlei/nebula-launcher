@@ -430,7 +430,6 @@
     <string name="lock_drawer_order_summary">Appene blir der de er i appskuffen</string>
     <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet på startskjermen)</string>
     <string name="index_columns">Knappekolonner</string>
-    <string name="color_family_mixed">Blandet</string>
     <string name="color_name_red">Rød</string>
     <string name="color_name_orange">Oransje</string>
     <string name="color_name_yellow">Gul</string>

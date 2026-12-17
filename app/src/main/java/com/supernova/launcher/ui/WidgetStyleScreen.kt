@@ -54,7 +54,7 @@ class WidgetStyleScreen(
                 activity, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(activity, prefs)
             )
             val widget = LookWidget(widgetId, panel, clock, prefs.widgetCornerRadius)
-            sections += LookSection(activity, widget, palette, screen::saveAndClose)
+            sections += LookSection(activity, widget, palette)
         }
         if (layout) sections += widgets.layoutSection(item, widgetView)
         sections.forEach { section ->

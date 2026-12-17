@@ -29,9 +29,7 @@ import kotlin.math.roundToInt
 class LookSection(
     private val activity: AppCompatActivity,
     widget: LookWidget,
-    private val palette: TonalPalette,
-    // The picker's Done: Save, and close.
-    private val onDone: () -> Unit
+    private val palette: TonalPalette
 ) : StyleSection, ColorPickerPanel.Listener {
 
     private val widgetId = widget.id
@@ -144,8 +142,6 @@ class LookSection(
     override fun onOpacity(percent: Int, live: Boolean) {
         change(withTarget(withAlpha((percent * OPAQUE / PERCENT.toFloat()).roundToInt(), targetColor()), targetPick()))
     }
-
-    override fun onDone() = onDone.invoke()
 
     // Shown on the widget now (a drag or not); written on Save.
     private fun change(next: BlurPanelConfig) {

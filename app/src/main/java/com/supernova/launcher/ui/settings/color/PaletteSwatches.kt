@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.PaletteRole
 import com.supernova.launcher.ui.theme.TonalPalette
 import com.supernova.launcher.ui.theme.ToneRamp
+import com.supernova.launcher.ui.theme.WallpaperFamilies
 import com.supernova.launcher.ui.theme.WallpaperGradient
 
 // Nebula: the picker's Palette tab: the wallpaper's own colours, the theme's
@@ -134,36 +135,29 @@ internal class PaletteSwatches(
             GradientRow.open = true
             onPick(spec, color)
         }
-        // C2: a row per colour family, its colours then its gradients.
-        val rows = WallpaperGradient.families(context).mapNotNull { family ->
-            val solids = family.solids.map(::fixed)
-            val gradients =
-                if (offersGradient) gradientRow.swatches(family.gradients, isSelected, pickGradient) else emptyList()
-            if (solids.isEmpty() && gradients.isEmpty()) null else Triple(family, solids, gradients)
+        // A row of its colours and a row of its gradients, in the families'
+        // order (round the colour wheel), those that look alike shown once.
+        val families = WallpaperGradient.families(context)
+        val solids = WallpaperFamilies.distinct(families.flatMap { it.solids }).map(::fixed)
+        val gradients = if (offersGradient) {
+            gradientRow.swatches(families.flatMap { it.gradients }, isSelected, pickGradient)
+        } else {
+            emptyList()
         }
-        if (rows.isEmpty()) return
+        if (solids.isEmpty() && gradients.isEmpty()) return
         page.addView(label(R.string.color_wallpaper))
-        rows.forEach { (family, solids, gradients) ->
-            page.addView(WallpaperRows.familyLabel(context, family.color, ROW_PAD_DP))
-            val gradientsFrom = solids.size.takeIf { it > 0 && gradients.isNotEmpty() }
-            page.addView(row(solids + gradients, gradientsFrom))
-        }
+        listOf(solids, gradients).filter { it.isNotEmpty() }.forEach { page.addView(row(it)) }
         gradientRow.drawer(isSelected, ::row, ::label)?.let(page::addView)
     }
 
-    // gradientsFrom: where a family's gradients start, a hairline before
-    // them so they read apart from its colours.
-    private fun row(swatches: List<Swatch>, gradientsFrom: Int? = null): android.view.View {
+    private fun row(swatches: List<Swatch>): android.view.View {
         val size = context.dp(SWATCH_DP)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, context.dp(ROW_PAD_DP), 0, context.dp(ROW_PAD_DP))
         }
-        swatches.forEachIndexed { index, swatch ->
-            if (index == gradientsFrom) {
-                row.addView(WallpaperRows.divider(context, SWATCH_DP - ROW_PAD_DP * 2, SWATCH_GAP_DP))
-            }
+        swatches.forEach { swatch ->
             row.addView(view(swatch), LinearLayout.LayoutParams(size, size).apply {
                 marginEnd = context.dp(SWATCH_GAP_DP)
             })
@@ -240,7 +234,7 @@ internal class PaletteSwatches(
         const val SWATCH_RADIUS_DP = 9
         const val SWATCH_GAP_DP = 8
         const val ROW_PAD_DP = 4
-        const val LABEL_TOP_DP = 14
+        const val LABEL_TOP_DP = 10
         const val LABEL_BOTTOM_DP = 4
         const val LABEL_SPACING = 0.08f
     }

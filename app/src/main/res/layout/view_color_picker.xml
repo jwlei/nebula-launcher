@@ -60,18 +60,6 @@
             android:scaleType="fitCenter"
             android:src="@drawable/ic_color_custom"
             app:tint="@color/textPrimary" />
-
-        <ImageButton
-            android:id="@+id/colorDone"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:layout_marginStart="@dimen/space_ms"
-            android:background="@drawable/bg_color_done"
-            android:contentDescription="@string/color_done"
-            android:padding="7dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_check"
-            app:tint="@color/onAccent" />
     </LinearLayout>
 
     <!-- Nebula: Opacity first, over either view (the swatches or the

@@ -310,7 +310,6 @@ object StylePickerSheet {
         panel = ColorPickerPanel(context, binding.colorPanel, palette, object : ColorPickerPanel.Listener {
             override fun onColor(spec: ColorSpec, live: Boolean) = onPick(spec, live)
             override fun onOpacity(percent: Int, live: Boolean) = applyOpacity(percent, live)
-            override fun onDone() = dialog.dismiss()
         })
         // Blur sits under the picker's Opacity.
         backdrop.placeBlur(binding.colorPanel.findViewById(R.id.colorOpacityLine))

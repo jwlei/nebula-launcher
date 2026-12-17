@@ -559,7 +559,6 @@
     <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Lock home screen layout)</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
-    <string name="color_family_mixed">Mixed</string>
     <string name="color_name_red">Red</string>
     <string name="color_name_orange">Orange</string>
     <string name="color_name_yellow">Yellow</string>

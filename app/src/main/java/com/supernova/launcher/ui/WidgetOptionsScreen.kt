@@ -71,7 +71,6 @@ class WidgetOptionsScreen(
     private var save: () -> Unit = {}
 
     // As Save: what a row of a setting's own (a picker's Done) can ask for.
-    fun saveAndClose() = save()
 
     // committed: Save or Default was tapped. Otherwise onCancel runs once
     // the window is gone by Back or the arrow, and onSave when anything

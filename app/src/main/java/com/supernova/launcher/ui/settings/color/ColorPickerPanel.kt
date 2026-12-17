@@ -40,8 +40,6 @@ class ColorPickerPanel(
         // The opacity, in percent, as the Opacity bar or a hex sets it.
         fun onOpacity(percent: Int, live: Boolean)
 
-        fun onDone()
-
         // One of the presets, by its key.
         fun onPreset(key: String) = Unit
     }
@@ -124,7 +122,6 @@ class ColorPickerPanel(
         }
         binding.colorSample.background = sample
         binding.colorCustom.setOnClickListener { showTab(palette = binding.colorPickerPage.isVisible) }
-        binding.colorDone.setOnClickListener { listener.onDone() }
         binding.colorPlane.onChange = { saturation, brightness, done ->
             hsv[1] = saturation
             hsv[2] = brightness

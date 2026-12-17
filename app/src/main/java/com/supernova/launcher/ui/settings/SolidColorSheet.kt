@@ -180,8 +180,6 @@ class SolidColorSheet(
 
     override fun onOpacity(percent: Int, live: Boolean) = Unit
 
-    override fun onDone() = dialog.dismiss()
-
     private fun colorOf(spec: ColorSpec): Int? = when {
         spec.fixed != null -> HexColor.parse(spec.fixed)?.or(OPAQUE)
         spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone) or OPAQUE

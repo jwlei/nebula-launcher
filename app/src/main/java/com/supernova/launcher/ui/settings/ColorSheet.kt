@@ -149,8 +149,6 @@ class ColorSheet(
         onPick(value())
     }
 
-    override fun onDone() = dialog.dismiss()
-
     // Default at its own opacity is stored as "": a percent can't carry
     // every alpha back exactly.
     private fun isDefault() = rgb == null && opacity == defaultOpacity

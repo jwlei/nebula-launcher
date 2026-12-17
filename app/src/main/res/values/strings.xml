@@ -731,7 +731,6 @@
          check that closes it, the square, its bars and the hex buttons. -->
     <string name="color_tab_picker">Picker</string>
     <string name="color_tab_palette">Palette</string>
-    <string name="color_done">Done</string>
     <string name="color_plane">Saturation and brightness</string>
     <string name="color_plane_state">Saturation %1$d%%, brightness %2$d%%</string>
     <string name="color_hue">Hue</string>

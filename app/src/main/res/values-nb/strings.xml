@@ -669,7 +669,6 @@
     <string name="color_hex">Heks</string>
     <string name="color_tab_picker">Velger</string>
     <string name="color_tab_palette">Palett</string>
-    <string name="color_done">Ferdig</string>
     <string name="color_plane">Metning og lysstyrke</string>
     <string name="color_plane_state">Metning %1$d %%, lysstyrke %2$d %%</string>
     <string name="color_hue">Fargetone</string>
