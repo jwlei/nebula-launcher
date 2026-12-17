@@ -19,7 +19,7 @@ object ColorReset {
     private val plain = LauncherPrefs()
 
     fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> =
-        ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.takeIf { it.look != null }
+        ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.takeIf { it.theme != null }
             ?.let { ColorPresets.writes(prefs, it) }
             ?: toPlain(prefs)
 

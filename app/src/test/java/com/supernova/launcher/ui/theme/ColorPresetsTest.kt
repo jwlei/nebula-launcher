@@ -28,7 +28,8 @@ class ColorPresetsTest {
             val prefs = LauncherPrefs().wearing(before).wearing(preset)
             assertEquals(preset, ColorPresets.of(prefs), "$before to $preset")
             assertTrue(ColorPresets.isUntouched(prefs), "$before to $preset")
-            assertEquals(preset.look?.icons?.frost, GlassPrefs.icons(prefs)?.frost, "$before to $preset")
+            val frost = GlassPrefs.icons(LauncherPrefs().wearing(preset))?.frost
+            assertEquals(frost, GlassPrefs.icons(prefs)?.frost, "$before to $preset")
         }
     }
 

@@ -1,0 +1,90 @@
+{
+    "nebulaTheme": 1,
+    "name": "smoked_glass",
+    "style": {
+        "surfaces": {
+            "DRAWER": {
+                "surface": {
+                    "fixed": "#0C0E16"
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "alpha": 0.75
+            }
+        },
+        "general": {
+            "PANELS": {
+                "surface": {
+                    "fixed": "#0C0E16"
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "alpha": 0.5,
+                "blur": 16
+            },
+            "WINDOWS": {
+                "surface": {
+                    "fixed": "#0C0E16"
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "alpha": 0.75,
+                "blur": 16
+            },
+            "BARS": {
+                "surface": {
+                    "fixed": "#0C0E16"
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "alpha": 0.55,
+                "blur": 16
+            }
+        },
+        "own": [
+            "DRAWER"
+        ],
+        "preset": "SMOKED_GLASS"
+    },
+    "prefs": {
+        "paletteSource": "SYSTEM",
+        "paletteSeed": "",
+        "accentColor": "BLUE",
+        "accentCustom": "",
+        "settingsColors": "THEME",
+        "folderPlateColor": "",
+        "folderGlassTint": "",
+        "iconGlassTint": "#800C0E16",
+        "labelColor": "",
+        "labelShadowColor": "",
+        "labelShadowStrength": 50,
+        "badgeColor": "",
+        "badgeTextColor": "",
+        "pageIndicatorColor": "",
+        "drawerScrubberColor": "",
+        "drawerAlphabetColor": "",
+        "feedShadeColor": "",
+        "dockBgOpacity": 0.3,
+        "drawerBgOpacity": 1.0,
+        "folderGlassBlur": 0,
+        "folderBehindBlur": 0,
+        "feedBgBlur": 0,
+        "drawerBgBlur": 16,
+        "dockBgBlur": 0,
+        "folderBgBlur": 0,
+        "popupBgBlur": 0,
+        "searchBarBgBlur": 0,
+        "drawerSearchBarBgBlur": 0,
+        "homeBgBlur": 0,
+        "cardsBgBlur": 0,
+        "folderGlass": "OFF",
+        "dockBgStyle": "ROUNDED",
+        "iconGlass": "CLEAR",
+        "iconGlassFrost": 15,
+        "folderGlassFrost": 0
+    }
+}

@@ -11,9 +11,8 @@ object ActingPreset {
     // One picked before its name was kept (StyleConfig.preset): told by its
     // general styles, while they stand.
     private fun fromBefore(config: StyleConfig): ColorPreset? = ColorPreset.entries.firstOrNull { preset ->
-        if (preset.look == null) return@firstOrNull false
-        val styled = PresetStyles.styled(config, preset)
-        listOf(styled, ColorPresets.recolored(styled))
+        val styles = preset.theme?.style ?: return@firstOrNull false
+        listOf(styles, ColorPresets.recolored(styles))
             .any { it.general == config.general && it.material == config.material }
     }
 }

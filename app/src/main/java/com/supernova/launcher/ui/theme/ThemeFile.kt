@@ -2,6 +2,8 @@ package com.supernova.launcher.ui.theme
 
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.supernova.launcher.data.ChoicePref
+import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPreferences
@@ -12,7 +14,11 @@ import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.StoredPref
 import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.DockPill
+import com.supernova.launcher.ui.DrawerSearchBarConfig
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.settings.DrawerDockSettings
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -21,10 +27,10 @@ import kotlinx.serialization.json.floatOrNull
 import kotlinx.serialization.json.intOrNull
 
 // Nebula: a look saved under a name, as a file that can be handed to someone
-// else: every colour, opacity, blur, glass and border, the palette and the
-// accent. What ColorReset resets and a preset writes, and no more: the
-// layout, grid, sizes, spacing, light or dark and everything that names an
-// app stay the phone's own, so a theme from anyone is safe to wear.
+// else: every colour, opacity, blur, glass, border and corner, the palette
+// and the accent. The presets are such files too (PresetFiles). The layout,
+// grid, sizes, spacing, light or dark and everything that names an app stay
+// the phone's own, so a theme from anyone is safe to wear.
 @Serializable
 data class ThemeFile(
     // The format's number, and what tells a theme from any other JSON file:
@@ -38,8 +44,58 @@ data class ThemeFile(
     val drawerBar: BarGlass = BarGlass(),
     val list: ListColors = ListColors(),
     // The plain settings, by LauncherPrefs field (ThemeFiles.specs).
-    val prefs: Map<String, JsonPrimitive> = emptyMap()
+    val prefs: Map<String, JsonPrimitive> = emptyMap(),
+    // The corners kept outside the style; null in a file from before they
+    // were a theme's, which leaves the phone's.
+    val corners: Corners? = null
 )
+
+// The docks' and the search bars' corners, which their own settings hold
+// rather than the style (a surface's corners are in style), and whether
+// the drawer's dock has a background: their shape, which is the look's.
+@Serializable
+data class Corners(
+    // DockPill.cornerDp: 0, square, to DockPill.FULL_DP, the pill.
+    val dock: Int = 0,
+    val homeBar: Int = DesktopSearchBarConfig.MAX_RADIUS,
+    // Null for the stock outlined box's.
+    val drawerBar: Int? = null,
+    val drawerDock: Int = DrawerDock.RADIUS_DEFAULT,
+    val drawerDockPill: Boolean = false,
+    val drawerDockPanel: Boolean = true
+) {
+    // The bars with these corners.
+    fun on(bars: SearchBarConfig) = bars.copy(
+        desktop = bars.desktop.copy(radius = homeBar.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS)),
+        drawer = bars.drawer.copy(radius = drawerBar?.coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS))
+    )
+
+    // The docks' corners and the drawer dock's background. Whether the
+    // home dock has a background is the file's dockBgStyle; its pill's own
+    // radius goes with the spacing (ThemeFiles.writes).
+    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val home = DockPill.cornerWrites(prefs, dock.coerceIn(0, DockPill.FULL_DP))
+            .filter { it.spec == Pref.dockBgPill || it.spec == Pref.dockBgRadius }
+        val extras = DrawerExtras.of(prefs)
+        val drawer = extras.dock.copy(
+            radiusDp = drawerDock.coerceIn(0, DrawerDockSettings.RADIUS_MAX),
+            pill = drawerDockPill,
+            background = drawerDockPanel
+        )
+        return home + PrefWrite(Pref.drawerExtras, extras.copy(dock = drawer).encode())
+    }
+
+    companion object {
+        fun of(prefs: LauncherPrefs): Corners {
+            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            val dock = DrawerExtras.of(prefs).dock
+            return Corners(
+                DockPill.cornerDp(prefs), bars.desktop.radius, bars.drawer.radius,
+                dock.radiusDp, dock.pill, dock.background
+            )
+        }
+    }
+}
 
 // A search bar's glass (PaneGlass.Stored).
 @Serializable
@@ -120,7 +176,8 @@ object ThemeFiles {
                 list.favoriteTiles.color, list.favoriteRows.color, list.appRows.color, list.tiles.color,
                 list.letters.color
             ),
-            prefs = specs.mapNotNull { spec -> primitive(spec.stored(stored))?.let { spec.field to it } }.toMap()
+            prefs = specs.mapNotNull { spec -> primitive(spec.stored(stored))?.let { spec.field to it } }.toMap(),
+            corners = Corners.of(prefs)
         )
     }
 
@@ -129,12 +186,17 @@ object ThemeFiles {
     // it is.
     fun writes(prefs: LauncherPrefs, theme: ThemeFile): List<PrefWrite<*>> {
         val stored = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, prefs) }
-        val spacing = StyleConfig.decode(prefs.styleConfig).spacing
+        val corners = theme.corners
+        // The pill's own radius is the dock's corner, kept with the spacing.
+        val spacing = StyleConfig.decode(
+            (if (corners == null) prefs else DockPill.withRadius(prefs, DockPill.FULL_DP)).styleConfig
+        ).spacing
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        val worn = bars.copy(
+        val glazed = bars.copy(
             desktop = bars.desktop.withGlass(theme.homeBar.stored()).copy(alpha = theme.homeBarAlpha.coerceIn(0f, 1f)),
             drawer = bars.drawer.withGlass(theme.drawerBar.stored())
         )
+        val worn = corners?.on(glazed) ?: glazed
         val colors = theme.list
         val listed = HomeScreens.withList(prefs) {
             copy(
@@ -149,7 +211,8 @@ object ThemeFiles {
             PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
             PrefWrite(Pref.homeScreens, listed.homeScreens)
-        ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } }
+        ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +
+            corners?.writes(prefs).orEmpty()
     }
 
     // Whether two themes are one look, whatever they are called.

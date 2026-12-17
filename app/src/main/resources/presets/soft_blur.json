@@ -1,0 +1,107 @@
+{
+    "nebulaTheme": 1,
+    "name": "soft_blur",
+    "style": {
+        "surfaces": {
+            "DRAWER": {
+                "surface": {
+                    "role": "PRIMARY",
+                    "tone": 20
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "accent": {
+                    "role": "PRIMARY",
+                    "tone": 90
+                },
+                "alpha": 0.7
+            }
+        },
+        "general": {
+            "PANELS": {
+                "surface": {
+                    "role": "PRIMARY",
+                    "tone": 70
+                },
+                "accent": {
+                    "role": "PRIMARY",
+                    "tone": 90
+                },
+                "alpha": 0.38,
+                "blur": 96
+            },
+            "WINDOWS": {
+                "surface": {
+                    "role": "PRIMARY",
+                    "tone": 20
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "accent": {
+                    "role": "PRIMARY",
+                    "tone": 90
+                },
+                "alpha": 0.7,
+                "blur": 96
+            },
+            "BARS": {
+                "surface": {
+                    "role": "PRIMARY",
+                    "tone": 70
+                },
+                "text": {
+                    "fixed": "#FFFFFF"
+                },
+                "accent": {
+                    "role": "PRIMARY",
+                    "tone": 90
+                },
+                "alpha": 0.38,
+                "blur": 96
+            }
+        },
+        "own": [
+            "DRAWER"
+        ],
+        "preset": "SOFT_BLUR"
+    },
+    "prefs": {
+        "paletteSource": "SYSTEM",
+        "paletteSeed": "",
+        "accentColor": "BLUE",
+        "accentCustom": "",
+        "settingsColors": "THEME",
+        "folderPlateColor": "",
+        "folderGlassTint": "",
+        "iconGlassTint": "",
+        "labelColor": "",
+        "labelShadowColor": "",
+        "labelShadowStrength": 50,
+        "badgeColor": "",
+        "badgeTextColor": "",
+        "pageIndicatorColor": "",
+        "drawerScrubberColor": "",
+        "drawerAlphabetColor": "",
+        "feedShadeColor": "",
+        "dockBgOpacity": 0.3,
+        "drawerBgOpacity": 1.0,
+        "folderGlassBlur": 0,
+        "folderBehindBlur": 0,
+        "feedBgBlur": 0,
+        "drawerBgBlur": 96,
+        "dockBgBlur": 0,
+        "folderBgBlur": 0,
+        "popupBgBlur": 0,
+        "searchBarBgBlur": 0,
+        "drawerSearchBarBgBlur": 0,
+        "homeBgBlur": 96,
+        "cardsBgBlur": 0,
+        "folderGlass": "OFF",
+        "dockBgStyle": "ROUNDED",
+        "iconGlass": "OFF",
+        "iconGlassFrost": 0,
+        "folderGlassFrost": 0
+    }
+}

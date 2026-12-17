@@ -1,11 +1,14 @@
 package com.supernova.launcher.ui.theme
 
+import com.supernova.launcher.data.DrawerDock
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.SearchBarConfig
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -24,7 +27,7 @@ class ThemeFilesTest {
         LauncherPreferences.applied(prefs, ThemeFiles.writes(prefs, theme))
 
     private fun styled(prefs: LauncherPrefs = LauncherPrefs()): LauncherPrefs {
-        val preset = ColorPreset.entries.first { it.look != null }
+        val preset = ColorPreset.entries.first { it.theme != null }
         val look = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
         val config = StyleConfig.decode(look.styleConfig)
             .with(SurfaceId.DOCK, SurfaceStyle(surface = red, alpha = 0.4f, borderWidth = 2))
@@ -48,7 +51,7 @@ class ThemeFilesTest {
     // The layout, the grid, spacing and whatever names an app stay.
     @Test
     fun wearingAThemeLeavesEverythingButTheLook() {
-        val spaced = StyleConfig(spacing = mapOf(SurfaceId.DOCK to Spacing(pillRadius = 12)))
+        val spaced = StyleConfig(spacing = mapOf(SurfaceId.DOCK to Spacing(marginSide = 12)))
         val mine = HomeScreens.withList(
             LauncherPrefs(gridCols = 7, gridRows = 4, iconPack = "com.pack", styleConfig = spaced.encode())
         ) { copy(favorites = listOf(Favorite(app = "com.bank/Main")), marginSide = 30) }
@@ -67,6 +70,41 @@ class ThemeFilesTest {
             SearchBarConfig.decode(mine.searchBarConfig).desktop.placement,
             SearchBarConfig.decode(after.searchBarConfig).desktop.placement
         )
+    }
+
+    // Corners are the look's: the docks' and the bars', and whether the
+    // drawer's dock has a background, go with a theme.
+    @Test
+    fun aThemeCarriesTheCorners() {
+        val bars = SearchBarConfig.decode(LauncherPrefs().searchBarConfig)
+        val dock = DrawerExtras().dock.copy(radiusDp = 6, background = false)
+        val shaped = styled().copy(
+            dockBgPill = false, dockBgRadius = 9,
+            searchBarConfig = bars.copy(
+                desktop = bars.desktop.copy(radius = 4), drawer = bars.drawer.copy(radius = 10)
+            ).encode(),
+            drawerExtras = DrawerExtras(dock = dock).encode()
+        )
+        val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(shaped, "Square")))!!
+
+        val after = worn(LauncherPrefs(), theme)
+        assertEquals(9, DockPill.cornerDp(after))
+        val worn = SearchBarConfig.decode(after.searchBarConfig)
+        assertEquals(listOf(4, 10), listOf(worn.desktop.radius, worn.drawer.radius))
+        val drawerDock = DrawerExtras.of(after).dock
+        assertEquals(listOf(6, false), listOf(drawerDock.radiusDp, drawerDock.background))
+        // The drawer dock's apps are the phone's.
+        val mine = DrawerExtras(dock = DrawerDock(entries = mapOf(DrawerDock.SHARED to listOf("com.bank"))))
+        val kept = worn(LauncherPrefs(drawerExtras = mine.encode()), theme)
+        assertEquals(mine.dock.entries, DrawerExtras.of(kept).dock.entries)
+    }
+
+    // A file from before corners were a theme's leaves the phone's.
+    @Test
+    fun aFileWithoutCornersLeavesThem() {
+        val mine = LauncherPrefs(dockBgPill = false, dockBgRadius = 3)
+        val theme = ThemeFiles.of(styled(), "Old").copy(corners = null)
+        assertEquals(3, DockPill.cornerDp(worn(mine, theme)))
     }
 
     // A file holds no app, no layout and no spacing: it can be handed on.

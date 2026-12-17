@@ -1,0 +1,119 @@
+{
+    "nebulaTheme": 1,
+    "name": "deep_space",
+    "style": {
+        "general": {
+            "PANELS": {
+                "surface": {
+                    "fixed": "#F1ECFF"
+                },
+                "text": {
+                    "fixed": "#160D38"
+                },
+                "accent": {
+                    "fixed": "#592ACB"
+                },
+                "alpha": 1.0,
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#0A081C"
+                    },
+                    "text": {
+                        "fixed": "#F1ECFF"
+                    },
+                    "accent": {
+                        "fixed": "#FF4AA2"
+                    }
+                }
+            },
+            "WINDOWS": {
+                "surface": {
+                    "fixed": "#FFFFFF"
+                },
+                "text": {
+                    "fixed": "#160D38"
+                },
+                "accent": {
+                    "fixed": "#592ACB"
+                },
+                "alpha": 1.0,
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#1D1347"
+                    },
+                    "text": {
+                        "fixed": "#F1ECFF"
+                    },
+                    "accent": {
+                        "fixed": "#FF4AA2"
+                    }
+                }
+            },
+            "BARS": {
+                "surface": {
+                    "fixed": "#E2D8FF"
+                },
+                "text": {
+                    "fixed": "#160D38"
+                },
+                "accent": {
+                    "fixed": "#592ACB"
+                },
+                "alpha": 1.0,
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#2A1C62"
+                    },
+                    "text": {
+                        "fixed": "#F1ECFF"
+                    },
+                    "accent": {
+                        "fixed": "#FF4AA2"
+                    }
+                }
+            }
+        },
+        "own": [],
+        "preset": "DEEP_SPACE"
+    },
+    "prefs": {
+        "paletteSource": "SYSTEM",
+        "paletteSeed": "",
+        "accentColor": "BLUE",
+        "accentCustom": "",
+        "settingsColors": "THEME",
+        "folderPlateColor": "",
+        "folderGlassTint": "",
+        "iconGlassTint": "",
+        "labelColor": "",
+        "labelShadowColor": "",
+        "labelShadowStrength": 50,
+        "badgeColor": "",
+        "badgeTextColor": "",
+        "pageIndicatorColor": "",
+        "drawerScrubberColor": "",
+        "drawerAlphabetColor": "",
+        "feedShadeColor": "",
+        "dockBgOpacity": 0.3,
+        "drawerBgOpacity": 1.0,
+        "folderGlassBlur": 0,
+        "folderBehindBlur": 0,
+        "feedBgBlur": 0,
+        "drawerBgBlur": 0,
+        "dockBgBlur": 0,
+        "folderBgBlur": 0,
+        "popupBgBlur": 0,
+        "searchBarBgBlur": 0,
+        "drawerSearchBarBgBlur": 0,
+        "homeBgBlur": 0,
+        "cardsBgBlur": 0,
+        "folderGlass": "OFF",
+        "dockBgStyle": "ROUNDED",
+        "iconGlass": "OFF",
+        "iconGlassFrost": 0,
+        "folderGlassFrost": 0
+    }
+}

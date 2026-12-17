@@ -6,6 +6,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
+import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.ColorPresets
@@ -49,7 +50,8 @@ internal object PresetStep {
     // The finishes offered after it. Blurred's drawer is only blurred while
     // no preset sets the drawer, but for one as frosted.
     fun finishes(prefs: LauncherPrefs, blurs: Boolean): List<OnboardingChoices.Finish> {
-        val look = ColorPresets.of(prefs)?.look
-        return OnboardingChoices.Finish.offered(blurs && (look == null || look.icons?.frost == BlurredFinish.FROST))
+        val worn = ColorPresets.of(prefs)?.takeIf { it.theme != null }
+        val frost = worn?.let { GlassPrefs.icons(ColorPresets.onPlain(it))?.frost }
+        return OnboardingChoices.Finish.offered(blurs && (worn == null || frost == BlurredFinish.FROST))
     }
 }

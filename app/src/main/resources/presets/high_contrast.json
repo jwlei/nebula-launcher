@@ -1,0 +1,155 @@
+{
+    "nebulaTheme": 1,
+    "name": "high_contrast",
+    "style": {
+        "surfaces": {
+            "DRAWER": {
+                "surface": {
+                    "fixed": "#FFFFFF"
+                },
+                "text": {
+                    "fixed": "#000000"
+                },
+                "accent": {
+                    "fixed": "#0033CC"
+                },
+                "alpha": 1.0,
+                "night": {
+                    "surface": {
+                        "fixed": "#000000"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    },
+                    "accent": {
+                        "fixed": "#FFD600"
+                    }
+                }
+            }
+        },
+        "general": {
+            "PANELS": {
+                "surface": {
+                    "fixed": "#FFFFFF"
+                },
+                "text": {
+                    "fixed": "#000000"
+                },
+                "accent": {
+                    "fixed": "#0033CC"
+                },
+                "alpha": 1.0,
+                "borderWidth": 2,
+                "borderColor": "#000000",
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#000000"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    },
+                    "accent": {
+                        "fixed": "#FFD600"
+                    },
+                    "borderColor": "#FFFFFF"
+                }
+            },
+            "WINDOWS": {
+                "surface": {
+                    "fixed": "#FFFFFF"
+                },
+                "text": {
+                    "fixed": "#000000"
+                },
+                "accent": {
+                    "fixed": "#0033CC"
+                },
+                "alpha": 1.0,
+                "borderWidth": 2,
+                "borderColor": "#000000",
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#000000"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    },
+                    "accent": {
+                        "fixed": "#FFD600"
+                    },
+                    "borderColor": "#FFFFFF"
+                }
+            },
+            "BARS": {
+                "surface": {
+                    "fixed": "#E6E6E6"
+                },
+                "text": {
+                    "fixed": "#000000"
+                },
+                "accent": {
+                    "fixed": "#0033CC"
+                },
+                "alpha": 1.0,
+                "borderWidth": 2,
+                "borderColor": "#000000",
+                "blur": 0,
+                "night": {
+                    "surface": {
+                        "fixed": "#262626"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    },
+                    "accent": {
+                        "fixed": "#FFD600"
+                    },
+                    "borderColor": "#FFFFFF"
+                }
+            }
+        },
+        "own": [
+            "DRAWER"
+        ],
+        "preset": "HIGH_CONTRAST"
+    },
+    "prefs": {
+        "paletteSource": "SYSTEM",
+        "paletteSeed": "",
+        "accentColor": "BLUE",
+        "accentCustom": "",
+        "settingsColors": "THEME",
+        "folderPlateColor": "",
+        "folderGlassTint": "",
+        "iconGlassTint": "",
+        "labelColor": "",
+        "labelShadowColor": "",
+        "labelShadowStrength": 50,
+        "badgeColor": "",
+        "badgeTextColor": "",
+        "pageIndicatorColor": "",
+        "drawerScrubberColor": "",
+        "drawerAlphabetColor": "",
+        "feedShadeColor": "",
+        "dockBgOpacity": 0.3,
+        "drawerBgOpacity": 1.0,
+        "folderGlassBlur": 0,
+        "folderBehindBlur": 0,
+        "feedBgBlur": 0,
+        "drawerBgBlur": 0,
+        "dockBgBlur": 0,
+        "folderBgBlur": 0,
+        "popupBgBlur": 0,
+        "searchBarBgBlur": 0,
+        "drawerSearchBarBgBlur": 0,
+        "homeBgBlur": 0,
+        "cardsBgBlur": 0,
+        "folderGlass": "OFF",
+        "dockBgStyle": "ROUNDED",
+        "iconGlass": "OFF",
+        "iconGlassFrost": 0,
+        "folderGlassFrost": 0
+    }
+}
