@@ -304,7 +304,7 @@ class SupernovaPopupMenu(
         notificationRows.add(row)
         if (onSwipeAway != null) {
             row.setOnTouchListener(
-                SwipeAwayTouch {
+                SwipeAwayTouch(speed) {
                     onSwipeAway()
                     removeNotificationRow(row)
                 }

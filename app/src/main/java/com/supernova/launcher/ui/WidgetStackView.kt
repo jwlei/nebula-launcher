@@ -67,6 +67,9 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     // Turned on by itself while in view, never under a finger.
     private val autoTurn = Runnable { turnByItself() }
 
+    // Animations.factor, read at each turn: 0 and a turn lands at once.
+    var speed: () -> Float = { 1f }
+
     init {
         setWillNotDraw(false)
         // For a screen reader, which has no swipe to give the stack: the
@@ -248,7 +251,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         swiping = false
         val next = if (turn) StackSwipe.neighbour(shown, pages.size, offset) else shown
         settling = ValueAnimator.ofFloat(offset, if (turn) sign(offset) * span() else 0f).apply {
-            duration = SETTLE_MS
+            duration = (SETTLE_MS * speed()).toLong()
             interpolator = DecelerateInterpolator()
             addUpdateListener { place(it.animatedValue as Float) }
             addListener(object : AnimatorListenerAdapter() {

@@ -73,7 +73,8 @@ class ListScreen(
     init {
         list.recycler.adapter = adapter
         list.backgrounds.spreadBehind(listOf(letters, search))
-        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction))
+        val speed = { Animations.factor(viewModel.state.value.prefs) }
+        list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed))
         list.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 // 0 for a jump to a letter, which is marked already.

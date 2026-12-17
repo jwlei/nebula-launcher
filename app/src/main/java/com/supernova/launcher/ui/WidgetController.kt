@@ -823,6 +823,7 @@ class WidgetController(
     fun styleStack(stack: WidgetStackView, style: com.supernova.launcher.data.StackStyle) {
         val corner = activity.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
         stack.apply(style, com.supernova.launcher.widget.WidgetTheme.panelColor(activity), corner)
+        stack.speed = { Animations.factor(viewModel.state.value.prefs) }
     }
 
     // The stack view showing this item, if it is one.

@@ -12,8 +12,9 @@ import kotlin.math.sign
 // goes (#424). Until the finger moves sideways past the touch slop the row
 // gets its own touches, so a tap still opens it and a vertical drag still
 // scrolls the menu. Past a third of the row's width, or flung that way, it
-// slides off and onGone runs; short of that it springs back.
-internal class SwipeAwayTouch(private val onGone: () -> Unit) : View.OnTouchListener {
+// slides off and onGone runs; short of that it springs back. speed:
+// Animations.factor, 0 and it goes or comes back at once.
+internal class SwipeAwayTouch(private val speed: Float, private val onGone: () -> Unit) : View.OnTouchListener {
 
     private var downX = 0f
     private var downY = 0f
@@ -76,11 +77,12 @@ internal class SwipeAwayTouch(private val onGone: () -> Unit) : View.OnTouchList
         val minFling = ViewConfiguration.get(view.context).scaledMinimumFlingVelocity * FLING_FACTOR
         val flung = abs(velocity) > minFling && sign(velocity) == sign(dx)
         val gone = released && dx != 0f && (abs(dx) > view.width / THIRD || flung)
+        val duration = (SETTLE_MS * speed).toLong()
         if (gone) {
-            view.animate().translationX(sign(dx) * view.width).alpha(0f).setDuration(SETTLE_MS)
+            view.animate().translationX(sign(dx) * view.width).alpha(0f).setDuration(duration)
                 .withEndAction(onGone)
         } else {
-            view.animate().translationX(0f).alpha(1f).setDuration(SETTLE_MS)
+            view.animate().translationX(0f).alpha(1f).setDuration(duration)
         }
     }
 
