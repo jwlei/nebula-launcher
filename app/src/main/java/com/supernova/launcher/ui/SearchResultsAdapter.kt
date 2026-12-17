@@ -601,9 +601,18 @@ class SearchResultsAdapter(
         private val binding: ItemSearchRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        // Nebula: the label as the layout makes it. A shortcut's row takes
+        // the labels' size, font and shadow; a row of another kind bound to
+        // this holder after it goes back to these.
+        private val labelSizePx = binding.resultLabel.textSize
+        private val labelTypeface: Typeface? = binding.resultLabel.typeface
+
         private fun reset(isFolder: Boolean = false) {
             // Hidden while it was dragged.
             binding.root.alpha = 1f
+            binding.resultLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, labelSizePx)
+            binding.resultLabel.typeface = labelTypeface
+            binding.resultLabel.setShadowLayer(0f, 0f, 0f, 0)
             // A folder doesn't ripple, here or as an icon. A row that stays
             // the same kind keeps a ripple under way.
             val ripples = binding.root.foreground is RippleDrawable
