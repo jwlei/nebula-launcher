@@ -454,7 +454,8 @@ class OnboardingActivity : AppCompatActivity() {
         binding.onboardingNext.setText(
             when {
                 step != STEP_DONE -> R.string.next
-                isRerun -> R.string.onboarding_done_rerun
+                // Nebula: Done too where Nebula is the home app already.
+                isRerun || !HomeRole.isNeeded(this) -> R.string.onboarding_done_rerun
                 else -> R.string.onboarding_set_home
             }
         )
