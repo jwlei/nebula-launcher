@@ -59,7 +59,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // Dots are colored with and what a picture-less Dynamic badge falls
         // back to. Before the first render the badge color stands in.
         val iconColor = viewModel.appCatalog().dominantColorFor(userSerial, packageName, className)
-        val face = if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC) {
+        // A private app's badge is a plain dot until the unlock: its picture
+        // can be a sender's face.
+        val locked = PackageLock.hides(prefs, userSerial, packageName)
+        val face = if (BadgeStyle.effective(prefs) == BadgeStyle.DYNAMIC && !locked) {
             target?.let(badges::face)?.let {
                 badgeFaces.bitmapFor(it, iconColor ?: BadgeDrawable.DEFAULT_BADGE_COLOR)
             }
