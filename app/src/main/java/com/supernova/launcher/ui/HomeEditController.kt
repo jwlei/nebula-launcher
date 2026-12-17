@@ -257,13 +257,11 @@ class HomeEditController(
         fitSheetHeight()
         behavior.peekHeight = peek
         val chips = ov.editChips
-        (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(12)
+        val chipParams = chips.layoutParams as FrameLayout.LayoutParams
+        chipParams.bottomMargin = peek + activity.dp(12)
         chips.requestLayout()
-        chips.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        val chipHeight = chips.measuredHeight.takeIf { it > 0 } ?: activity.dp(100)
+        val chipRoom = binding.root.width - chipParams.leftMargin - chipParams.rightMargin
+        val chipHeight = chips.measuredHeightWithin(chipRoom).takeIf { it > 0 } ?: activity.dp(100)
         refreshMarker()
 
         val pager = binding.workspacePager
@@ -427,6 +425,19 @@ class HomeEditController(
         const val FADE_MS = Motion.SHORT_MS
         const val LIGHT_SURFACE = 0.5
     }
+}
+
+// Nebula: measured at most as wide as it will be laid out, so labels that
+// wrap on a narrow screen or at a large font count in the height. Any width
+// while the room isn't known.
+private fun View.measuredHeightWithin(width: Int): Int {
+    val widthSpec = if (width > 0) {
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST)
+    } else {
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+    }
+    measure(widthSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+    return measuredHeight
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves
