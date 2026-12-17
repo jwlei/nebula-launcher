@@ -155,6 +155,7 @@
     <string name="preset_clear_blur">Klar uskarphet</string>
     <string name="onboarding_preset_title">Velg et forhåndsvalg</string>
     <string name="onboarding_preset_summary">Bare en start: endre farge, uskarphet eller kantlinje senere i Innstillinger, under Tema.</string>
+    <string name="onboarding_rerun_backup">Valgene dine er beholdt. Oppsettet ditt fra før Hurtigstart ligger under Automatiske sikkerhetskopier.</string>
     <string name="reset_colors">Tilbakestill alle farger</string>
     <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgen stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_colors_done">Fargene er tilbakestilt</string>

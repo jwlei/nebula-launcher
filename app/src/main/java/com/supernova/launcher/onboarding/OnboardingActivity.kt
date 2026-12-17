@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -133,6 +134,10 @@ class OnboardingActivity : AppCompatActivity() {
         rebindPreview()
     }
 
+    // Nebula: a Quick start had a choice tapped, and was left with Done.
+    private var rerunChanged = false
+    private var leftWithDone = false
+
     // The settings as the screen shows them.
     private val prefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
 
@@ -205,6 +210,7 @@ class OnboardingActivity : AppCompatActivity() {
             // Nebula: each choice is saved as it is tapped, so Quick start
             // keeps the setup it opened over in Automatic backups first.
             if (savedInstanceState == null) viewModel.writeAutoBackupOnce()
+            rerunChanged = savedInstanceState?.getBoolean(KEY_CHANGED) == true
         } else {
             // The first run starts on Nebula's own preset, the wallpaper's
             // colours and Roomy, so those are the theme, colour and density
@@ -232,6 +238,16 @@ class OnboardingActivity : AppCompatActivity() {
         outState.putInt(KEY_STEP, step)
         outState.putBoolean(KEY_SHUFFLED, shuffled)
         outState.putBoolean(KEY_ASKING, OnboardingHomeHandover.isWaiting(this))
+        outState.putBoolean(KEY_CHANGED, rerunChanged)
+    }
+
+    // Nebula: a Quick start left any way but Done (Back, the arrow) keeps
+    // what was tapped; one short line says where the setup from before is.
+    override fun finish() {
+        if (OnboardingResume.tellsOfBackup(isRerun, rerunChanged, leftWithDone)) {
+            Toast.makeText(applicationContext, R.string.onboarding_rerun_backup, Toast.LENGTH_LONG).show()
+        }
+        super.finish()
     }
 
     // Edge to edge: light system bar icons on the dark page, the pages clear
@@ -531,6 +547,7 @@ class OnboardingActivity : AppCompatActivity() {
                 it.spec == Pref.dockCount && it.value != current.dockCount
         }
         viewModel.setAll(writes, replant = gridMoves && !isRerun)
+        if (isRerun) rerunChanged = true
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
@@ -800,6 +817,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun finishOnboarding() {
+        leftWithDone = true
         if (isRerun) {
             finishRun()
             return
@@ -832,6 +850,7 @@ class OnboardingActivity : AppCompatActivity() {
         private const val KEY_STEP = "step"
         private const val KEY_SHUFFLED = "shuffled"
         private const val KEY_ASKING = "asking_home_role"
+        private const val KEY_CHANGED = "rerun_changed"
 
         private const val STEP_WELCOME = 0
         private const val STEP_LOOK = 1

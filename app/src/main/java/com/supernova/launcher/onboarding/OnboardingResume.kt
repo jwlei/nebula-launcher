@@ -13,4 +13,9 @@ internal object OnboardingResume {
     // handed to a first run, while it is a step at all; else the first.
     fun openingStep(handed: Int, rerun: Boolean, steps: IntRange): Int =
         if (!rerun && handed in steps) handed else steps.first
+
+    // A Quick start left without Done after a choice was tapped: the choices
+    // stay, and the person is told the setup from before is in Automatic
+    // backups, which the run wrote as it opened.
+    fun tellsOfBackup(rerun: Boolean, changed: Boolean, done: Boolean): Boolean = rerun && changed && !done
 }

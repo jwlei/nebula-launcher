@@ -186,6 +186,8 @@
     <string name="preset_clear_blur">Clear blur</string>
     <string name="onboarding_preset_title">Pick a preset</string>
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
+    <!-- Quick start left without Done after a choice was tapped: the choices stay, and the setup from before is in Automatic backups. -->
+    <string name="onboarding_rerun_backup">Your choices are kept. Your setup from before Quick start is under Automatic backups.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
     <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nOwn style is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
