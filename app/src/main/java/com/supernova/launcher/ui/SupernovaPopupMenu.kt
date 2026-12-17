@@ -691,28 +691,33 @@ class SupernovaPopupMenu(
         // which is what lets the menu land exactly where it was asked to.
         val edge = context.dp(8)
         val originX = touchX ?: (location[0] + anchor.width / 2f)
-        val room = edge..maxOf(edge, window.width - cardWidth - edge)
+        // The window runs under the system bars, whose buttons draw over
+        // anything there: a menu reaching into the navigation bar (one off
+        // the drawer's bottom tab bar) had its last row under them. Nebula:
+        // the status bar and a side navigation bar (landscape) too.
+        val bars = ViewCompat.getRootWindowInsets(anchor)
+            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            ?: androidx.core.graphics.Insets.NONE
+        val leftmost = bars.left + edge
+        val room = leftmost..maxOf(leftmost, window.width - bars.right - cardWidth - edge)
         // Nebula: moved over as far as the arrow needs to reach its target.
         val target = MenuArrow.target(location[0], anchor.width, cardWidth, touchX)
         val inset = bubble?.inset
         val cardLeft = MenuArrow.left(touchX?.toInt() ?: location[0], target, inset, room)
         val gap = context.dp(2)
-        // The window runs under the navigation bar, whose buttons draw over
-        // anything there: a menu reaching into it (one off the drawer's
-        // bottom tab bar) had its last row under them.
-        val navBar = androidx.core.view.ViewCompat.getRootWindowInsets(anchor)
-            ?.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
-        val spaceBelow = window.height - navBar - (location[1] + anchor.height)
-        val above = spaceBelow < measuredHeight + gap
-        // Too tall for either side, it lies over the anchor: no arrow.
-        val covers = above && location[1] - measuredHeight - gap < edge
-        val tip = inset?.takeUnless { covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
-        val cardHeight = if (tip != null) measuredHeight else measuredHeight - arrow
+        val usable = (bars.top + edge)..(window.height - bars.bottom)
+        val span = location[1]..(location[1] + anchor.height)
+        // Nebula: the side with room, the menu scrolling in it when it is
+        // taller (MenuSide). Over the anchor only when neither side has room
+        // for it: no arrow then.
+        val slot = MenuSide.of(span, usable, measuredHeight, gap, context.dp(MIN_SIDE_DP))
+        val above = slot.above
+        val tip = inset?.takeUnless { slot.covers }?.let { MenuArrow.tip(target, cardLeft, cardWidth, it) }
+        val cardHeight = minOf(if (tip != null) measuredHeight else measuredHeight - arrow, slot.room)
         bubble?.point(up = !above, tip)
         popup.width = cardWidth + pad * 2
         popup.height = cardHeight + pad * 2
-        val cardTop = (if (above) location[1] - cardHeight - gap else location[1] + anchor.height + gap)
-            .coerceAtLeast(edge)
+        val cardTop = MenuSide.top(slot, span, usable, cardHeight, gap)
         // The application window's token, never the anchor's own: a folder
         // card is itself a panel window, and the window manager refuses a
         // panel whose parent is another panel (BadTokenException on a member
@@ -731,7 +736,10 @@ class SupernovaPopupMenu(
         ) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
-        placed = Placement(cardLeft, cardTop, cardHeight, above, window.height)
+        // Nebula: a fold opened later grows it only as far as its side's
+        // room, then it scrolls, instead of pushing it off the screen.
+        val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
+        placed = Placement(cardLeft, cardTop, cardHeight, above, grow)
         foldChevrons.forEach { it.rotation = if (above) HALF_TURN else 0f }
         return this
     }
@@ -863,6 +871,9 @@ class SupernovaPopupMenu(
         private const val ACTION_ICONS_PER_ROW = 5
         private const val NOTIFICATION_ICON_DP = 18
         private const val DIMMED_ALPHA = 0.38f
+        // Nebula: the least room beside its anchor a menu opens in, scrolling;
+        // with less on both sides it lies over the anchor (MenuSide).
+        private const val MIN_SIDE_DP = 96
         // How far the shortcut card and tile groups sit in from the edge.
         private const val GROUP_INSET_DP = 8
         // Marks the rule or gap between groups, for removeNotificationRow.
