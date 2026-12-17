@@ -8,6 +8,7 @@ import android.widget.TextView
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FrequentAppsRowView
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -42,7 +43,8 @@ internal class DrawerDockPreview(
 
     fun tick(prefs: LauncherPrefs) {
         val dock = dock(prefs)
-        val pad = context.dp(dock.paddingDp)
+        // The dock's padding and the room its row of cells keeps itself.
+        val pad = context.dp(dock.paddingDp + FrequentAppsRowView.Room.VERTICAL_DP)
         panel.setPadding(0, pad, 0, pad)
         (panel.background as? GradientDrawable)?.cornerRadius = radius(dock)
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
