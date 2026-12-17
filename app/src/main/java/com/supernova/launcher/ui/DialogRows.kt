@@ -5,6 +5,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.core.view.ViewCompat
 import androidx.core.view.setPadding
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemSettingGroupRowBinding
@@ -97,10 +98,17 @@ class DialogRows(private val activity: AppCompatActivity) {
         val row = ItemSettingSliderBinding.inflate(activity.layoutInflater, column, false)
         var value = current
         fun render() {
-            row.settingValue.text = spec.format(value)
+            val shown = spec.format(value)
+            row.settingValue.text = shown
             row.settingSeek.progress = (value - range.first) / step
+            // Read out as the row shows it, not as a percent of the bar.
+            ViewCompat.setStateDescription(row.settingSeek, shown)
+            StepperSpeech.state(row.stepDown, row.stepUp, shown)
         }
-        row.settingTitle.text = label ?: activity.getString(spec.title)
+        val title = label ?: activity.getString(spec.title)
+        row.settingTitle.text = title
+        row.settingSeek.contentDescription = title
+        StepperSpeech.name(row.stepDown, row.stepUp, title)
         row.settingSeek.max = (range.last - range.first) / step
         row.settingSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {

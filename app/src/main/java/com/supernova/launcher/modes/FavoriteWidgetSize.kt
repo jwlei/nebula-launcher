@@ -6,6 +6,7 @@ import androidx.core.view.isVisible
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.DialogDesktopGridBinding
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 
 // How many rows and columns of the favorites a widget takes, on the grid
@@ -23,8 +24,8 @@ object FavoriteWidgetSize {
         fun set(cols: Int = now.cols, rows: Int = now.rows): Boolean {
             if (cols !in 1..MAX_COLS || rows !in 1..FavoriteWidgets.MAX_ROWS) return false
             now = now.copy(cols = cols, rows = rows)
-            binding.colsValue.text = "%d".format(cols)
-            binding.rowsValue.text = "%d".format(rows)
+            StepperSpeech.show(binding.colsValue, "%d".format(cols))
+            StepperSpeech.show(binding.rowsValue, "%d".format(rows))
             return true
         }
         set()
@@ -32,6 +33,7 @@ object FavoriteWidgetSize {
         Steppers.hold(binding.rowsDown, { set(rows = now.rows - 1) })
         Steppers.hold(binding.colsUp, { set(cols = now.cols + 1) })
         Steppers.hold(binding.colsDown, { set(cols = now.cols - 1) })
+        StepperSpeech.grid(binding)
         MaterialAlertDialogBuilder(activity)
             .setTitle(widget.label)
             .setView(binding.root)

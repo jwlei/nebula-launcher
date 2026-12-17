@@ -9,6 +9,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
@@ -351,6 +352,9 @@ object StylePickerSheet {
                 context.getString(R.string.style_min_contrast_value, value)
             }
             binding.contrastSeek.progress = value / CONTRAST_STEP
+            // Read out as the row shows it, on the bar and on its steppers.
+            androidx.core.view.ViewCompat.setStateDescription(binding.contrastSeek, binding.contrastValue.text)
+            StepperSpeech.state(binding.contrastDown, binding.contrastUp, binding.contrastValue.text)
         }
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
@@ -377,6 +381,7 @@ object StylePickerSheet {
             return true
         }
         nameSteppers(context, binding.contrastDown, binding.contrastUp, R.string.style_min_contrast)
+        binding.contrastSeek.contentDescription = context.getString(R.string.style_min_contrast)
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
 

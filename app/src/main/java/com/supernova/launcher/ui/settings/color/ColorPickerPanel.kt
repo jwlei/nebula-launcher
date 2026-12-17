@@ -8,6 +8,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.gradientPick
@@ -148,6 +149,7 @@ class ColorPickerPanel(
         }
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityDown, { step(-opacityStep) }, settle)
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityUp, { step(opacityStep) }, settle)
+        StepperSpeech.name(binding.colorOpacityDown, binding.colorOpacityUp, R.string.style_opacity)
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
@@ -222,6 +224,7 @@ class ColorPickerPanel(
         binding.colorOpacity.color = rgb
         binding.colorOpacity.show(opacity / FULL.toFloat())
         binding.colorOpacityValue.text = context.getString(R.string.opacity_percent, opacity)
+        StepperSpeech.state(binding.colorOpacityDown, binding.colorOpacityUp, binding.colorOpacityValue.text)
         sample.color = if (opacityShown) argb else rgb
         hexRow.show(hex())
         binding.colorHeaderHex.text = hex()

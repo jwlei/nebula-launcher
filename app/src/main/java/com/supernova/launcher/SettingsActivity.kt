@@ -61,6 +61,7 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
@@ -2074,10 +2075,15 @@ class SettingsActivity : AppCompatActivity() {
         val cutToggles = listOf(
             dialogBinding.tlCut, dialogBinding.trCut, dialogBinding.brCut, dialogBinding.blCut
         )
+        // Nebula: each corner's steppers are read out with its name, in spec order.
+        val cornerNames = listOf(
+            R.string.corner_top_left, R.string.corner_top_right,
+            R.string.corner_bottom_right, R.string.corner_bottom_left
+        )
 
         fun refresh() {
             values.forEachIndexed { index, view ->
-                view.text = getString(R.string.opacity_percent, radii[index])
+                StepperSpeech.show(view, getString(R.string.opacity_percent, radii[index]))
             }
             cutToggles.forEachIndexed { index, view ->
                 view.text = getString(EnumLabels.of(cuts[index]))
@@ -2096,6 +2102,8 @@ class SettingsActivity : AppCompatActivity() {
             }
             Steppers.hold(minus, { nudge(-RADIUS_STEP) })
             Steppers.hold(plus, { nudge(RADIUS_STEP) })
+            StepperSpeech.name(minus, plus, cornerNames[index])
+            StepperSpeech.live(values[index])
             cutToggles[index].setOnClickListener {
                 cuts[index] = CornerCut.entries[(cuts[index].ordinal + 1) % CornerCut.entries.size]
                 refresh()
@@ -2134,8 +2142,8 @@ class SettingsActivity : AppCompatActivity() {
         dialogBinding.gridPreview.cellColor = (0x30 shl 24) or (getColor(R.color.textPrimary) and 0xFFFFFF)
 
         fun refresh() {
-            dialogBinding.rowsValue.text = rows.toString()
-            dialogBinding.colsValue.text = cols.toString()
+            StepperSpeech.show(dialogBinding.rowsValue, rows.toString())
+            StepperSpeech.show(dialogBinding.colsValue, cols.toString())
             dialogBinding.gridPreview.set(rows, cols)
         }
         // A grid set while Big grid was on keeps its size as the cap, so "+"
@@ -2154,6 +2162,8 @@ class SettingsActivity : AppCompatActivity() {
         Steppers.hold(dialogBinding.rowsDown, { nudge(rows, -1, 2, mostRows) { rows = it } })
         Steppers.hold(dialogBinding.colsUp, { nudge(cols, 1, 2, mostCols) { cols = it } })
         Steppers.hold(dialogBinding.colsDown, { nudge(cols, -1, 2, mostCols) { cols = it } })
+        // Nebula: the steppers named for a screen reader, and their values spoken.
+        StepperSpeech.grid(dialogBinding)
         dialogBinding.subgridCheck.isChecked = prefs.subgrid
         dialogBinding.subgridToggle.setOnClickListener { dialogBinding.subgridCheck.toggle() }
         refresh()
@@ -2193,8 +2203,8 @@ class SettingsActivity : AppCompatActivity() {
 
         fun refresh() {
             val sideways = editing === landscape
-            dialogBinding.rowsValue.text = editing[0].takeIf { it > 0 }?.toString() ?: auto
-            dialogBinding.colsValue.text = editing[1].takeIf { it > 0 }?.toString() ?: auto
+            StepperSpeech.show(dialogBinding.rowsValue, editing[0].takeIf { it > 0 }?.toString() ?: auto)
+            StepperSpeech.show(dialogBinding.colsValue, editing[1].takeIf { it > 0 }?.toString() ?: auto)
             previewDrawerGrid(dialogBinding, editing[0], editing[1], sideways, boxSides)
             dialogBinding.gridNote.text = drawerGridNote(sideways)
         }
@@ -2216,6 +2226,8 @@ class SettingsActivity : AppCompatActivity() {
         Steppers.hold(dialogBinding.rowsDown, { nudge(0, -1, mostRows) })
         Steppers.hold(dialogBinding.colsUp, { nudge(1, 1, mostCols) })
         Steppers.hold(dialogBinding.colsDown, { nudge(1, -1, mostCols) })
+        // Nebula: the steppers named for a screen reader, and their values spoken.
+        StepperSpeech.grid(dialogBinding)
         dialogBinding.gridOrientation.visibility = View.VISIBLE
         dialogBinding.gridOrientation.check(
             if (editing === landscape) R.id.gridLandscape else R.id.gridPortrait

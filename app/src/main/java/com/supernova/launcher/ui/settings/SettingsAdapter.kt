@@ -21,6 +21,7 @@ import com.supernova.launcher.databinding.ItemSettingSectionBinding
 import com.supernova.launcher.databinding.ItemSettingSliderBinding
 import com.supernova.launcher.databinding.ItemSettingStyleTargetBinding
 import com.supernova.launcher.databinding.ItemSettingToggleBinding
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 
 // Renders SettingItems from the latest LauncherPrefs snapshot. Prefs updates
@@ -662,6 +663,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
             androidx.core.view.ViewCompat.setStateDescription(binding.settingSeek, item.display(current))
+            StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(current))
             binding.stepDown.contentDescription = binding.root.context.getString(R.string.a11y_decrease, title)
             binding.stepUp.contentDescription = binding.root.context.getString(R.string.a11y_increase, title)
             binding.settingSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -669,6 +671,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     val value = item.min + progress
                     binding.settingValue.text = item.display(value)
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
+                    // A stepper's tap lands here too: its new value is spoken from the stepper.
+                    StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(value))
                     if (!fromUser) return
                     previews.onTick(item, value)
                     // No finger on it: an assistive change, with no release to write it.
@@ -967,10 +971,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val size = item.size(prefs)
             if (!seek.isPressed) seek.progress = size - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(size)
+            StepperSpeech.name(binding.labelSizeDown, binding.labelSizeUp, R.string.label_size)
+            speakSize(item.sizeDisplay(size))
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val value = item.sizeMin + progress
                     binding.labelSizeValue.text = item.sizeDisplay(value)
+                    speakSize(item.sizeDisplay(value))
                     if (!fromUser) return
                     previews.onTick(item.previewSize, value)
                     if (!previews.isTracking) SliderCommit.later(seekBar) { item.setSize(value) }
@@ -1001,6 +1008,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelShadowCell.setOnClickListener { binding.labelShadowCheck.toggle() }
             bindCheck(binding.labelSingleLineCheck, item.singleLine(prefs), item.setSingleLine)
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
+        }
+
+        // The size read out as the row shows it, on the bar and on its
+        // steppers, rather than as a percent of the bar.
+        private fun speakSize(shown: String) {
+            androidx.core.view.ViewCompat.setStateDescription(binding.labelSizeSeek, shown)
+            StepperSpeech.state(binding.labelSizeDown, binding.labelSizeUp, shown)
         }
 
         // As a Slider row's steppers: the bar and value move on every step,
