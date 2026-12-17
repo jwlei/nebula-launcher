@@ -29,6 +29,8 @@ class DrawerReorderDrag(
     private val host: ViewGroup,
     // The drawer dock while it shows, to be dropped on.
     private val dock: () -> View?,
+    // Whether the launcher animates now.
+    motion: () -> Boolean,
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
@@ -43,7 +45,7 @@ class DrawerReorderDrag(
 
     private val context get() = list.context
     private val handler = Handler(Looper.getMainLooper())
-    private val home = HomeDropMark(host, list)
+    private val home = HomeDropMark(host, list, motion)
     private var picture: BitmapDrawable? = null
     private var grabX = 0f
     private var grabY = 0f
@@ -119,7 +121,7 @@ class DrawerReorderDrag(
         val listAt = IntArray(2).also(list::getLocationOnScreen)
         // At the drawer's top: on its way out to the home screen, once held
         // there (the controller's exit delay).
-        val atTop = rawY < listAt[1].coerceAtLeast(0) + context.dp(TOP_EDGE_DP)
+        val atTop = home.holds(rawY)
         overDock = !atTop && dockHit(rawX, rawY)
         home.armed(atTop)
         if (atTop || overDock) {
@@ -132,7 +134,7 @@ class DrawerReorderDrag(
         val edge = context.dp(SCROLL_EDGE_DP)
         val wanted = when {
             lastY > list.height - cut() - edge -> context.dp(SCROLL_STEP_DP)
-            rawY < listAt[1].coerceAtLeast(0) + context.dp(TOP_EDGE_DP) + edge -> -context.dp(SCROLL_STEP_DP)
+            rawY < home.bottom() + edge -> -context.dp(SCROLL_STEP_DP)
             else -> 0
         }
         if (wanted != scrollBy) {
@@ -304,7 +306,6 @@ class DrawerReorderDrag(
         const val MERGE_HOLD_MS = 450L
         // The share of a row, out from its middle, that holds for a merge.
         const val MIDDLE = 0.22f
-        const val TOP_EDGE_DP = 88
         const val SCROLL_EDGE_DP = 56
         const val SCROLL_STEP_DP = 10
         const val SCROLL_FRAME_MS = 16L

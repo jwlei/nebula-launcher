@@ -2564,12 +2564,13 @@ class DrawerController(
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
         val list = binding.drawerRecycler
+        val motion = { Animations.enabled(viewModel.state.value.prefs) }
         return when {
             !canReorder() -> null
             anchor.isDescendantOf(list) ->
-                DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, ::onReorderDrop)
+                DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, motion, ::onReorderDrop)
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
-                DrawerDockDrag.Parts(dockRow.cellsRow, binding.root as ViewGroup, dockColumns(), list, ::tabAt),
+                DrawerDockDrag.Parts(dockRow.cellsRow, binding.root as ViewGroup, dockColumns(), list, ::tabAt, motion),
                 ::onDockDrop
             )
             else -> null

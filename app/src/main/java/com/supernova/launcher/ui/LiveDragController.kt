@@ -1768,7 +1768,7 @@ class LiveDragController(
         private const val EDGE_FLIP_REPEAT_MS = 750L
         // How long a drag inside a window (an open folder) may stay past its
         // edge before it leaves for the home screen.
-        private const val WINDOW_EXIT_DELAY_MS = 400L
+        internal const val WINDOW_EXIT_DELAY_MS = 400L
 
         private const val ICON_ITEM_PADDING_DP = 4
         // One line of label at the default size.
