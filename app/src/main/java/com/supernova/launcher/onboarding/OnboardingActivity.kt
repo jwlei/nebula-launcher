@@ -198,6 +198,9 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun startRun(savedInstanceState: Bundle?) {
+        // Nebula: made again while the home-role question was up: its
+        // answer comes to this run (OnboardingHomeHandover.isWaiting).
+        if (savedInstanceState?.getBoolean(KEY_ASKING) == true) OnboardingHomeHandover.asked(this, ::finishOnboarding)
         if (isRerun) {
             // Nebula: each choice is saved as it is tapped, so Quick start
             // keeps the setup it opened over in Automatic backups first.
@@ -222,6 +225,7 @@ class OnboardingActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step)
         outState.putBoolean(KEY_SHUFFLED, shuffled)
+        outState.putBoolean(KEY_ASKING, OnboardingHomeHandover.isWaiting(this))
     }
 
     // Edge to edge: light system bar icons on the dark page, the pages clear
@@ -817,6 +821,7 @@ class OnboardingActivity : AppCompatActivity() {
 
         private const val KEY_STEP = "step"
         private const val KEY_SHUFFLED = "shuffled"
+        private const val KEY_ASKING = "asking_home_role"
 
         private const val STEP_WELCOME = 0
         private const val STEP_LOOK = 1

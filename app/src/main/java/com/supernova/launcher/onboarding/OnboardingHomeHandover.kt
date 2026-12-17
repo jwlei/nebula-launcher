@@ -26,6 +26,11 @@ internal object OnboardingHomeHandover {
         waiting = Waiting(WeakReference(run), then)
     }
 
+    // Nebula: whether this run waits on the answer. A rotation while the
+    // question is up makes another run, which the answer comes back to: it
+    // asks in the old one's place, or a yes opened the Welcome page again.
+    fun isWaiting(run: OnboardingActivity): Boolean = waiting?.run?.get() === run
+
     // The run's own answer: what it was to do, or null if nothing waits.
     fun answered(run: OnboardingActivity): (() -> Unit)? {
         val mine = waiting?.takeIf { it.run.get() === run }
