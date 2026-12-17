@@ -547,7 +547,7 @@ class OnboardingActivity : AppCompatActivity() {
         // looks have room for one more.
         val label = getString(R.string.onboarding_shuffle)
         val sample = LookSamples.shuffle(this)
-        val shuffle = tiles.tile(label, sample, LOOK_TILE_DP, { shuffled }, showLabel = false) {
+        val shuffle = tiles.tile(label, sample, LOOK_TILE_DP, { shuffled }, showLabel = false, again = true) {
             shuffled = true
             val finishes = OnboardingChoices.Finish.offered(blurs)
             choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default, finishes))
