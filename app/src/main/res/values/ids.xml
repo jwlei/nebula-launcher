@@ -11,6 +11,9 @@
     <item name="tag_clock_gradient_listener" type="id" />
     <!-- Nebula: a settings slider's write waiting for the bar to rest (SliderCommit). -->
     <item name="tag_slider_commit" type="id" />
+    <!-- Nebula: a feed card's widget whose height is being dragged: it is told
+         its size when the drag ends (FeedWidgetResize). -->
+    <item name="tag_size_held" type="id" />
     <!-- View tag: a child's resting translation before the reorder preview
          shifted it, which a revert returns it to. Positions themselves come
          from layout (WorkspaceCanvas), so a freshly bound child rests at

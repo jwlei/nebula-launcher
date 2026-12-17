@@ -149,8 +149,11 @@ class WidgetController(
                     // The card sets the height (its stepper, or the whole
                     // feed page): the provider is told each new size, so it
                     // lays out for it rather than for its default cells.
+                    // Nebula: not while its height is dragged (FeedWidgetResize).
                     hostView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                        reportCardWidgetSize(appWidgetId, view as AppWidgetHostView)
+                        if (view.getTag(R.id.tag_size_held) == null) {
+                            reportCardWidgetSize(appWidgetId, view as AppWidgetHostView)
+                        }
                     }
                 }
         }
