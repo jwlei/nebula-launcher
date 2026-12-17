@@ -35,7 +35,9 @@ class HomeListPage(
         page(BACKGROUNDS, items.backgrounds()),
         page(LETTERS, letters() + search()),
         page(BEHAVIOR, scrolling() + swipes())
-    )
+    ).onEach { section ->
+        section.items.filterNot { it is SettingItem.Preview }.forEach { it.shownWithList(viewModel) }
+    }
 
     // C3: the labels' font, or any font, Custom always among them.
     private fun font(): SettingItem {
