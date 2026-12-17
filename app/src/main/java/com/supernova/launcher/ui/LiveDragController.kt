@@ -1359,8 +1359,12 @@ class LiveDragController(
         } else {
             dragSourceView
         }
+        // Nebula: and in view. After a page flip the source is still shown,
+        // on the page left behind, and the picture flew off the screen's edge
+        // to it; it fades at the finger instead.
         val home = source?.takeIf {
-            it.isShown && !dragFromDrawer && payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
+            it.isShown && isOnScreen(it) && !dragFromDrawer &&
+                payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         }
             ?.let { sourceRect(it, payload) }
         if (home != null) {
