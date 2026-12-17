@@ -6683,8 +6683,10 @@ class LauncherActivity :
         // Mirrors WorkspacePagerAdapter: pages carry the desktopPadding prefs.
         val width = (binding.workspacePager.width.takeIf { it > 0 }
             ?: resources.displayMetrics.widthPixels) - dp(prefs.desktopPaddingH) * 2
+        // Nebula: the vertical padding as the pages have it, smaller in landscape.
+        val padV = pagePaddingVPx(prefs.desktopPaddingV, resources.displayMetrics.density, isLandscape)
         val height = (binding.workspacePager.height.takeIf { it > 0 }
-            ?: resources.displayMetrics.heightPixels) - dp(prefs.desktopPaddingV) * 2
+            ?: resources.displayMetrics.heightPixels) - padV * 2
         return max(1, width / max(1, prefs.gridCols)) to max(1, height / max(1, prefs.gridRows))
     }
 
