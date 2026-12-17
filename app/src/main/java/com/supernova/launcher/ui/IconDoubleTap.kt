@@ -29,6 +29,10 @@ class IconDoubleTap(private val view: View, private val onDoubleTap: () -> Unit)
         if (event.actionMasked == MotionEvent.ACTION_DOWN) {
             downX = event.rawX
             downY = event.rawY
+            // A second press in time: the first tap's wait ends here, so a
+            // press held into the menu or a drag never opens the app mid-way.
+            // Its lift, if a tap, is the double tap.
+            if (firstUpAt != NONE && isSecondTap(firstUpAt, event.downTime, timeoutMs)) view.removeCallbacks(singleTap)
         }
         val tap = event.actionMasked == MotionEvent.ACTION_UP &&
             event.eventTime - event.downTime < ViewConfiguration.getLongPressTimeout() &&
