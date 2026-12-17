@@ -80,6 +80,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     // has no accent, and text only with its labels on.
     var showsInks = false
 
+    // Nebula: whether it stands in a colour sheet's frame (PreviewFrame),
+    // which the Theme page's samples then fill (ThemeSamples.framed).
+    var framed = false
+
     // The drawer's previews paint the drawer's own surface edge to edge,
     // so the pinned card shows that one colour rather than a strip of it on
     // the card's (SettingsActivity sizes the card around them).
@@ -247,7 +251,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun buildTheme(kind: PreviewKind, viewModel: LauncherViewModel) {
         settingsWindow = null
         if (kind == PreviewKind.THEME) {
-            val samples = ThemeSamples(context, this, onSample).also { themeSamples = it }
+            val samples = ThemeSamples(context, this, onSample, framed).also { themeSamples = it }
             samples.build().let { addView(it, it.layoutParams) }
         } else {
             val window = SettingsWindowPreview(context).also { settingsWindow = it }

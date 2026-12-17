@@ -39,6 +39,7 @@ internal class PreviewFrame(
         val context = stage.context
         view.clipChildren = false
         view.showsInks = showsInks
+        view.framed = true
         view.bind(kind, prefs, viewModel)
         val radius = context.dp(RADIUS_DP).toFloat()
         val frame = FrameLayout(context)

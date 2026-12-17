@@ -628,8 +628,12 @@ class SettingsActivity : AppCompatActivity() {
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
                     this, prefs.paletteSource, prefs.paletteSeed
                 )
-                // Nebula: under the preview of the page its row is on.
-                val preview = visiblePreview(currentSection)?.let {
+                // Nebula: under the preview of the page its row is on. The
+                // Theme tab is a page without being the current section,
+                // and its colours (a kind's border) got a bare sample
+                // filled with the colour instead of the page's samples.
+                val page = if (currentTab == Tab.STYLE) styleSection else currentSection
+                val preview = visiblePreview(page)?.let {
                     com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel)
                 }
                 ColorSheet(this, palette, pick, prefs, preview).show(onPick)
