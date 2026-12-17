@@ -536,6 +536,7 @@ class WidgetController(
             return null
         }
         view.setOnLongClickListener { host.onSearchBarWidgetLongPress(slot); true }
+        reportSizeOnLayout(id, view)
         slot.addView(
             view,
             FrameLayout.LayoutParams(
@@ -1145,8 +1146,17 @@ class WidgetController(
         val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
         runLogged("create drawer dock widget view") {
             appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
-        }.getOrNull()?.also { dockWidgetViews[appWidgetId] = it }
+        }.getOrNull()?.also {
+            dockWidgetViews[appWidgetId] = it
+            reportSizeOnLayout(appWidgetId, it)
+        }
     }
+
+    // Nebula: the widget told each size its view is laid out at, as a
+    // workspace widget is. A drawer dock's or the search bar's is told by
+    // nothing else, so it laid itself out for its default cells.
+    private fun reportSizeOnLayout(widgetId: Int, hostView: AppWidgetHostView) =
+        hostView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportCardWidgetSize(widgetId, hostView) }
 
     // Taken off the dock: its id goes back to the system.
     fun removeDrawerDockWidget(appWidgetId: Int) {
