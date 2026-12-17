@@ -9,6 +9,7 @@ import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
 import com.supernova.launcher.ui.StepperSpeech
+import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.gradientPick
@@ -150,6 +151,22 @@ class ColorPickerPanel(
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityDown, { step(-opacityStep) }, settle)
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityUp, { step(opacityStep) }, settle)
         StepperSpeech.name(binding.colorOpacityDown, binding.colorOpacityUp, R.string.style_opacity)
+        // The small buttons take a touch just beside them too, up to the
+        // bars and the hex field, which keep their own.
+        TouchRoom.attach(
+            binding.root,
+            others = {
+                listOf(
+                    binding.colorOpacity, binding.colorHex, binding.colorPlane, binding.colorHue,
+                    binding.colorPalettePage
+                )
+            }
+        ) {
+            listOf(
+                binding.colorCopyFrom, binding.colorCustom, binding.colorOpacityDown, binding.colorOpacityUp,
+                binding.colorCopy, binding.colorPaste
+            )
+        }
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):

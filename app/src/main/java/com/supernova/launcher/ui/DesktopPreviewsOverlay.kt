@@ -259,6 +259,9 @@ class DesktopPreviewsOverlay(
             })
         }
         column.addView(actions)
+        // Nebula: the controls take a touch a little above them too, short of
+        // the page; side by side, they have no gap to share.
+        TouchRoom.attach(column, others = { listOf(thumb) }) { (0 until actions.childCount).map(actions::getChildAt) }
         return column
     }
 

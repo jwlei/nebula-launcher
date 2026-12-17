@@ -157,6 +157,12 @@ class FeedAdapter(
     private inner class MediaHolder(private val binding: ItemFeedMediaBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
+        // Nebula: the buttons take a touch a little around them too; side by
+        // side, they have no gap to share.
+        init {
+            TouchRoom.attach(binding.root) { listOf(binding.mediaPrev, binding.mediaPlayPause, binding.mediaNext) }
+        }
+
         fun bind(state: MediaCardSource.MediaState) {
             tintCard(binding.root)
             binding.mediaTitle.setTextColor(textColor)

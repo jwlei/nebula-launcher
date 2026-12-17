@@ -8,6 +8,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.DialogDesktopGridBinding
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.TouchRoom
 
 // How many rows and columns of the favorites a widget takes, on the grid
 // dialog's steppers. In a list it has the whole width, so only its rows.
@@ -34,6 +35,7 @@ object FavoriteWidgetSize {
         Steppers.hold(binding.colsUp, { set(cols = now.cols + 1) })
         Steppers.hold(binding.colsDown, { set(cols = now.cols - 1) })
         StepperSpeech.grid(binding)
+        TouchRoom.grid(binding)
         MaterialAlertDialogBuilder(activity)
             .setTitle(widget.label)
             .setView(binding.root)

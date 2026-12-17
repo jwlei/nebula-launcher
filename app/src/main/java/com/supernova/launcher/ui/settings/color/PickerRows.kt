@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.SliderCommit
 import com.supernova.launcher.ui.textSizeOf
@@ -124,6 +125,8 @@ object PickerRows {
                 LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) / 2 }
             )
         }
+        // The steppers take a touch a little around them too, short of the bar.
+        TouchRoom.attach(row, others = { listOf(seek) }) { listOf(down, up) }
         return Seek(row, seek, value, label)
     }
 

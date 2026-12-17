@@ -641,6 +641,14 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // moves from the real value rather than from a clamped bar.
         private var max = 0
 
+        // Nebula: the steppers take a touch a little around them too, short
+        // of the bar.
+        init {
+            com.supernova.launcher.ui.TouchRoom.attach(binding.root, others = { listOf(binding.settingSeek) }) {
+                listOf(binding.stepDown, binding.stepUp)
+            }
+        }
+
         fun bind(item: SettingItem.Slider, prefs: LauncherPrefs) {
             binding.settingTitle.setText(item.title)
             val current = item.get(prefs)

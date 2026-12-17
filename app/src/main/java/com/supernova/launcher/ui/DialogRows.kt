@@ -132,6 +132,8 @@ class DialogRows(private val activity: AppCompatActivity) {
         }
         Steppers.hold(row.stepDown, { nudge(-1) })
         Steppers.hold(row.stepUp, { nudge(1) })
+        // The steppers take a touch a little around them too, short of the bar.
+        TouchRoom.attach(row.root, others = { listOf(row.settingSeek) }) { listOf(row.stepDown, row.stepUp) }
         render()
         column.addView(row.root)
         return { next ->

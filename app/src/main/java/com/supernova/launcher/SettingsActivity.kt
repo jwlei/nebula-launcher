@@ -2113,6 +2113,11 @@ class SettingsActivity : AppCompatActivity() {
         wireCorner(1, dialogBinding.trMinus, dialogBinding.trPlus)
         wireCorner(2, dialogBinding.brMinus, dialogBinding.brPlus)
         wireCorner(3, dialogBinding.blMinus, dialogBinding.blPlus)
+        // Nebula: the steppers take a touch a little around them too, short
+        // of the corner's cut button beside them.
+        com.supernova.launcher.ui.TouchRoom.attach(dialogBinding.root, others = { cutToggles }) {
+            with(dialogBinding) { listOf(tlMinus, tlPlus, trMinus, trPlus, brMinus, brPlus, blMinus, blPlus) }
+        }
         refresh()
 
         MaterialAlertDialogBuilder(this)
@@ -2164,6 +2169,8 @@ class SettingsActivity : AppCompatActivity() {
         Steppers.hold(dialogBinding.colsDown, { nudge(cols, -1, 2, mostCols) { cols = it } })
         // Nebula: the steppers named for a screen reader, and their values spoken.
         StepperSpeech.grid(dialogBinding)
+        // Nebula: and a touch a little around them reaches them too.
+        com.supernova.launcher.ui.TouchRoom.grid(dialogBinding)
         dialogBinding.subgridCheck.isChecked = prefs.subgrid
         dialogBinding.subgridToggle.setOnClickListener { dialogBinding.subgridCheck.toggle() }
         refresh()
@@ -2228,6 +2235,8 @@ class SettingsActivity : AppCompatActivity() {
         Steppers.hold(dialogBinding.colsDown, { nudge(1, -1, mostCols) })
         // Nebula: the steppers named for a screen reader, and their values spoken.
         StepperSpeech.grid(dialogBinding)
+        // Nebula: and a touch a little around them reaches them too.
+        com.supernova.launcher.ui.TouchRoom.grid(dialogBinding)
         dialogBinding.gridOrientation.visibility = View.VISIBLE
         dialogBinding.gridOrientation.check(
             if (editing === landscape) R.id.gridLandscape else R.id.gridPortrait
