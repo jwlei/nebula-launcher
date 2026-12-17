@@ -582,6 +582,8 @@ class LauncherActivity :
     // count, the pager goes to `page`, where what was in view now is.
     private class PageAfterRemoval(val pageCount: Int, val page: Int)
     private var pendingPageAfterRemoval: PageAfterRemoval? = null
+    // Nebula: page edits wait while a removal is under way (PageRemovalGuard).
+    private val pageRemoval = com.supernova.launcher.ui.PageRemovalGuard()
     // A removal's Undo is waiting: empty pages stay until it goes, so the
     // item it would put back still has its page to go back to.
     private var undoSnackbar: Snackbar? = null
@@ -869,6 +871,7 @@ class LauncherActivity :
             }
             override fun removePage(page: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (!pageRemoval.tryStart(workspaceAdapter.realPageCount)) return
                 if (viewModel.workspaceItems(page).isEmpty()) {
                     viewModel.removePage(page)
                 } else {
@@ -878,6 +881,7 @@ class LauncherActivity :
             }
             override fun movePage(from: Int, to: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (pageRemoval.busy(workspaceAdapter.realPageCount)) return
                 viewModel.movePage(from, to)
                 refreshPreviewsSoon()
             }
@@ -6545,6 +6549,7 @@ class LauncherActivity :
                 override fun removeCurrentPage() {
                     val page = currentPage()
                     val count = workspaceAdapter.realPageCount
+                    if (!pageRemoval.tryStart(count)) return
                     val follow = { followRemovedPages(count - 1, (page - 1).coerceAtLeast(0)) }
                     if (viewModel.workspaceItems(page).isEmpty()) {
                         viewModel.removePage(page, follow)
