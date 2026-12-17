@@ -6,6 +6,7 @@ import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.view.View
@@ -54,9 +55,20 @@ open class BackdropDrawable(
             invalidateSelf()
         }
 
-    // The view this draws on, when its callback isn't it: a layer of a
-    // LayerDrawable (the Style sheet's stage) calls back to the layer.
+    // The view this draws on, for one no view or drawable holds as its own:
+    // the widget Blur panel's, which its wrapper draws by hand.
     var host: View? = null
+
+    // The view this draws on: host, its callback, or, as a layer of another
+    // drawable (the Style sheet's stage, a colour sheet's preview), the view
+    // at the end of that chain, since a layer calls back to its
+    // LayerDrawable and not to the view.
+    internal val view: View?
+        get() {
+            var at: Callback? = callback
+            while (at is Drawable) at = at.callback
+            return host ?: at as? View
+        }
 
     // Where the screen is drawn: null, at this view's place on it; else
     // stood in for by stage (a settings preview), as stageMap places it.
@@ -86,7 +98,6 @@ open class BackdropDrawable(
         fillArgb = argb
         val own = gradient
         // The ends as the styles' resolve read them; else off the view.
-        val view = host ?: callback as? View
         val pick = if (own == null) SurfaceGradients.pick(surface) else own()
         val ends = pick?.let {
             WallpaperGradient.known(it, argb) ?: view?.let { v -> WallpaperGradient.ends(v.context, it, argb) }
@@ -115,7 +126,7 @@ open class BackdropDrawable(
     private val screenToStage = Matrix()
 
     override fun draw(canvas: Canvas) {
-        val view = host ?: callback as? View
+        val view = view
         if (view != null) Backdrop.track(view)
         val blur = blur
         whole.set(bounds)
@@ -131,7 +142,7 @@ open class BackdropDrawable(
 
     // The blur alone, in this shape, for a subclass that draws its own.
     protected fun drawBlur(canvas: Canvas, shape: Path) {
-        val view = host ?: callback as? View
+        val view = view
         if (view != null) Backdrop.track(view)
         clip.set(shape)
         drawPicture(canvas, view, blur)

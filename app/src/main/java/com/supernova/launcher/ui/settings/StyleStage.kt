@@ -42,7 +42,7 @@ class StyleStage(
         parent.removeView(strip)
         val inset = context.dp(STAGE_INSET_DP)
         // Rounded by its first layer's outline, the picture clipped to it.
-        // The picture is a layer, so it is told the view it draws on.
+        // The picture is a layer, and finds the view it draws on through it.
         view.background = LayerDrawable(arrayOf(fallback(), wallpaper()))
         view.setPadding(inset, inset, inset, inset)
         view.clipToOutline = true
@@ -66,7 +66,6 @@ class StyleStage(
     private fun wallpaper() = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
         setColor(Color.TRANSPARENT)
         strength = 0
-        host = view
         stage = view
         stageMap = this@StyleStage.stageMap
     }
