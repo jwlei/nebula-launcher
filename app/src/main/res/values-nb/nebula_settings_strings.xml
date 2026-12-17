@@ -480,6 +480,9 @@
     <string name="themes">Mine temaer</string>
     <string name="themes_summary">Lagre utseendet ditt, bytt mellom utseender, del ett som en fil</string>
     <string name="themes_about">Trykk på et tema for å ta det i bruk, hold på det for mer. Bare farger og glass endres: oppsettet og appene dine blir som de er.</string>
+    <string name="theme_set">Bruk tema</string>
+    <string name="theme_set_q">Bruke %1$s?</string>
+    <string name="theme_set_message">Alle farger, all gjennomsiktighet, all uskarphet og alle hjørner i launcheren settes til dette temaets, i stedet for dem du har valgt. Du kan angre rett etterpå.</string>
     <string name="theme_save_tile">Lagre dette utseendet</string>
     <string name="theme_import_tile">Importer fra en fil</string>
     <string name="theme_default_name">Mitt tema</string>

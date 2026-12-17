@@ -136,7 +136,7 @@ conflict on the next merge.
 | Label shadow in dp, and on by itself for light labels on a light wallpaper | `ui/LabelShadow.kt` (tested), one call in `LabelStyler` |
 | Right to left: the feed from the right, the letter column on its side | `ui/FeedSide.kt` (tested), `FeedController`, `DrawerController.placeFastScroller` |
 | Picker sheets sized to the window | `ui/SheetFit.kt` (tested), `WidgetPickerSheet`, `AppEditSheet` |
-| My themes as a carousel of large tiles | `ui/settings/SampleCarousel.kt`, `SampleSheet.showCarousel` |
+| My themes as a carousel of large tiles, a tap looking and Set theme under them wearing the one in the middle once asked, as presets do; Save and Bring in still run on a tap (`Sample.direct`) | `ui/settings/SampleCarousel.kt`, `SampleSheet.showCarousel`, `ThemesSheet` |
 | Motion's durations, short, medium and long | `ui/Motion.kt` (tested in `MotionTokensTest`) |
 | One-time tips for gestures | `ui/GestureHints.kt` (its own shared prefs; tested), `LauncherActivity.showGestureHintIfDue` |
 | Search: Open in an app for a site, pinyin and romaji, arrow keys through results, which providers run | `search/SiteAppProvider.kt`, `search/LabelReadings.kt` (tested), `ui/SearchKeys.kt`, `ui/SearchSwitches.kt` |

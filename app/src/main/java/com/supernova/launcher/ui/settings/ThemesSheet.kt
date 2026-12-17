@@ -22,9 +22,11 @@ import com.supernova.launcher.ui.theme.ThemeFile
 import com.supernova.launcher.ui.theme.ThemeFiles
 
 // Nebula: My themes, the looks the user saved (SavedThemes), each drawn as
-// it would look, large, in a page-tall carousel, the one worn now ringed. A tap wears one; a hold updates,
-// shares, exports, renames or deletes it. The first tile saves the look in use, the
-// last brings one in from a file.
+// it would look, large, in a page-tall carousel, the one worn now ringed. As
+// presets, a tap only looks: Set theme, under them, asks first, then wears
+// the one in the middle. A hold updates, shares, exports, renames or deletes
+// it. The first tile saves the look in use, the last brings one in from a
+// file: those run on a tap.
 class ThemesSheet(
     private val activity: Activity,
     private val prefs: () -> LauncherPrefs,
@@ -54,7 +56,8 @@ class ThemesSheet(
                 onHold = { menu(look, theme) }
             ) { host.wear(theme, kept) }
         }
-        val save = SampleSheet.Sample(activity.getString(R.string.theme_save_tile), glyph(look, SAVE_GLYPH)) {
+        val saveName = activity.getString(R.string.theme_save_tile)
+        val save = SampleSheet.Sample(saveName, glyph(look, SAVE_GLYPH), direct = true) {
             val names = themes.map { it.name }
             val free = SavedThemes.freeName(activity.getString(R.string.theme_default_name), names)
             askName(R.string.theme_name_title, free, ThemeNameCheck.Rule(names, replacing = true)) { name ->
@@ -62,12 +65,35 @@ class ThemesSheet(
                 show()
             }
         }
-        val bring = SampleSheet.Sample(activity.getString(R.string.theme_import_tile), glyph(look, IMPORT_GLYPH)) {
-            host.pickImport()
+        val bringName = activity.getString(R.string.theme_import_tile)
+        val bring = SampleSheet.Sample(bringName, glyph(look, IMPORT_GLYPH), direct = true) { host.pickImport() }
+        val all = listOf(save) + saved + bring
+        val set = SampleSheet.Apply(activity.getString(R.string.theme_set)) { index, close ->
+            val sample = all[index]
+            val theme = themes.getOrNull(index - 1)
+            if (sample.direct || theme == null) {
+                close()
+                sample.onPick()
+            } else {
+                confirm(theme) {
+                    close()
+                    sample.onPick()
+                }
+            }
         }
         SampleSheet(look).showCarousel(
-            activity.getString(R.string.themes), activity.getString(R.string.themes_about), listOf(save) + saved + bring
+            activity.getString(R.string.themes), activity.getString(R.string.themes_about), all, set
         )
+    }
+
+    // A theme replaces every colour picked, as a preset does: asked first.
+    private fun confirm(theme: ThemeFile, onYes: () -> Unit) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(activity.getString(R.string.theme_set_q, theme.name))
+            .setMessage(R.string.theme_set_message)
+            .setPositiveButton(R.string.theme_set) { _, _ -> onYes() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun menu(look: PickerLook, theme: ThemeFile) {

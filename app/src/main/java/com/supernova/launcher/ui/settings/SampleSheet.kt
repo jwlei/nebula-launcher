@@ -29,12 +29,15 @@ import com.supernova.launcher.ui.dp
 // the grid's only.
 class SampleSheet(private val look: PickerLook, private val columns: Int = 1, private val sampleHeightDp: Int = 0) {
 
-    // onHold: what a long press does, for a sample with more to it than a pick.
+    // onHold: what a long press does, for a sample with more to it than a
+    // pick. direct: a tile that is an action, not a look (My themes' Save),
+    // which a tap runs even where the carousel's button takes the looks.
     class Sample(
         val name: String,
         val view: View,
         val chosen: Boolean = false,
         val onHold: (() -> Unit)? = null,
+        val direct: Boolean = false,
         val onPick: () -> Unit
     )
 
@@ -95,7 +98,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
             // The preview takes what the label leaves of the page's height.
             val preview = LinearLayout.LayoutParams(MATCH, 0, 1f)
             tile(sample, preview, onHeld = sheet::dismiss, labelSp = CAROUSEL_NAME_SP) {
-                if (apply != null) {
+                if (apply != null && !sample.direct) {
                     SampleCarousel.centre(list, index)
                 } else {
                     sheet.dismiss()
