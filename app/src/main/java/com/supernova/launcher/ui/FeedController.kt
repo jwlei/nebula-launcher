@@ -469,7 +469,7 @@ class FeedController(
         }
         // Opening is not a change of fullscreen card: the page goes
         // straight to it below rather than travelling there.
-        fullscreenCard = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        fullscreenCard = FeedOrder.fullscreen(viewModel.feedCards())?.id
         rebuild()
         // The page opens on the full-page card, so it has the screen from
         // the first frame; the list says so again once it is laid out.
@@ -557,7 +557,7 @@ class FeedController(
         applyStatusBar()
         // A card made fullscreen while the page is open: the feed goes to
         // it, so the choice shows itself rather than waiting to be found.
-        val fullscreen = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        val fullscreen = FeedOrder.fullscreen(viewModel.feedCards())?.id
         if (fullscreen != null && fullscreen != fullscreenCard) {
             ui?.feedRecycler?.post { fillPages?.showFillPage(smooth = true) }
         }
@@ -828,7 +828,8 @@ class FeedController(
         setStatusBarHidden(shown && pageCovered)
     }
 
-    private fun hasFullPageCard(): Boolean = viewModel.feedCards().any { it.fillPage }
+    // Nebula: the one the feed shows; a switched-off one kept the status bar hidden.
+    private fun hasFullPageCard(): Boolean = FeedOrder.fullscreen(viewModel.feedCards()) != null
 
     private companion object {
         // Horizontal must beat vertical by this much before a drag is ours.

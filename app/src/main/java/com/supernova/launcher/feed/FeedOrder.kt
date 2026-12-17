@@ -50,6 +50,10 @@ object FeedOrder {
         return others + fullPage
     }
 
+    // Nebula: the fullscreen card the feed shows, if any. One switched off
+    // is not in the feed, so it neither hides the status bar nor is gone to.
+    fun fullscreen(cards: List<FeedCard>): FeedCard? = cards.firstOrNull { it.fillPage && it.enabled }
+
     // `order` with `key` taken out and put back right before `target`, or
     // right after it. Unchanged when either is missing.
     fun move(order: List<String>, key: String, target: String, after: Boolean): List<String> {

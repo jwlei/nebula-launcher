@@ -71,6 +71,17 @@ class FeedOrderTest {
         assertEquals(listOf("plain", MEDIA, "other", "full"), entries.map { it.key })
     }
 
+    // A fullscreen card that is switched off is not the feed's fullscreen
+    // card: it would hide the status bar over a feed that doesn't show it.
+    @Test
+    fun fullscreenSkipsASwitchedOffCard() {
+        val off = FeedCard(id = "off", fillPage = true, enabled = false)
+        val plain = FeedCard(id = "plain")
+        assertNull(FeedOrder.fullscreen(listOf(off, plain)))
+        val on = FeedCard(id = "on", fillPage = true)
+        assertEquals("on", FeedOrder.fullscreen(listOf(plain, on))?.id)
+    }
+
     @Test
     fun frameDefaultsOnForOldCards() {
         assertEquals(true, FeedCard(id = "old").showFrame)
