@@ -83,8 +83,7 @@ class WidgetPickerPreviews {
         val live = slot.live
         if (shown is Preview.Live) {
             val context = widgetContext
-                ?: ContextThemeWrapper(live.context.applicationContext, android.R.style.Theme_DeviceDefault_DayNight)
-                    .also { widgetContext = it }
+                ?: ContextThemeWrapper(live.context.applicationContext, WIDGET_THEME).also { widgetContext = it }
             val content = runCatching { shown.views.apply(context, live) }.getOrNull()
             if (content != null) {
                 preview.setImageDrawable(null)
@@ -128,6 +127,15 @@ class WidgetPickerPreviews {
 
     private companion object {
         const val CACHED = 40
+
+        // What a widget's views are drawn in: the device's light or dark
+        // theme, as on the home screen; before Android 10, which has no
+        // DayNight one, the device's default.
+        val WIDGET_THEME = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            android.R.style.Theme_DeviceDefault_DayNight
+        } else {
+            android.R.style.Theme_DeviceDefault
+        }
 
         // One background thread for every picker's previews, in the order
         // the cells asked for them.

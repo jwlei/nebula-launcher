@@ -6,11 +6,11 @@ import android.animation.ValueAnimator
 import android.app.Dialog
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
+import androidx.core.graphics.drawable.toDrawable
 import kotlin.math.roundToInt
 
 // Nebula: what lies behind an open folder, darkened and blurred (folderDim,
@@ -29,7 +29,7 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
 
     private val dialog = Dialog(context, android.R.style.Theme_Panel)
     private val window = checkNotNull(dialog.window)
-    private val shade = ColorDrawable(Color.BLACK)
+    private val shade = Color.BLACK.toDrawable()
     private val shadeAlpha = alphaOf(dimPercent)
     private val samsung = radiusPx > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         !window.windowManager.isCrossWindowBlurEnabled && SamsungBlur.isSupported(context)
@@ -45,7 +45,7 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         // root's background for its own, leaves it be.
         dialog.setContentView(View(context).apply { background = shade })
         // Android blurs where the root draws its background: all of it.
-        window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        window.setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
         window.setWindowAnimations(0)
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         window.addFlags(

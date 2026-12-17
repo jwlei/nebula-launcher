@@ -3,6 +3,7 @@
      (live) over a sample next alarm, straight on the wallpaper as it is by
      default. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:gravity="start|center_vertical"
@@ -21,29 +22,22 @@
         android:textColor="@color/widgetText"
         android:textSize="22sp" />
 
-    <LinearLayout
+    <!-- The alarm mark is 14dp itself, the size it had as an image. The
+         framework's drawableStart: the system draws this preview, without
+         AppCompat, which app:drawableStartCompat needs. -->
+    <TextView
+        tools:ignore="UseCompatTextViewDrawableXml"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_xs"
+        android:drawableStart="@drawable/ic_widget_alarm"
+        android:drawablePadding="@dimen/space_xs"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
-
-        <ImageView
-            android:layout_width="14dp"
-            android:layout_height="14dp"
-            android:layout_marginEnd="@dimen/space_xs"
-            android:importantForAccessibility="no"
-            android:src="@drawable/ic_widget_alarm" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:maxLines="1"
-            android:shadowColor="@color/widgetTextShadow"
-            android:shadowDy="1"
-            android:shadowRadius="4"
-            android:text="@string/widget_preview_alarm"
-            android:textColor="@color/widgetTextSecondary"
-            android:textSize="14sp" />
-    </LinearLayout>
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:text="@string/widget_preview_alarm"
+        android:textColor="@color/widgetTextSecondary"
+        android:textSize="14sp" />
 </LinearLayout>
