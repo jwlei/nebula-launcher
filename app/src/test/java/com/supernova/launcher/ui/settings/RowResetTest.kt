@@ -99,17 +99,6 @@ class RowResetTest {
     }
 
     @Test
-    fun theMarkSitsAtTheDefaultsPlaceAlongTheBar() {
-        assertEquals(0.5f, DefaultTick.fractionOf(default = 5, value = 8, min = 0, max = 10))
-    }
-
-    @Test
-    fun noMarkAtTheDefaultOrOffTheBar() {
-        assertNull(DefaultTick.fractionOf(default = 5, value = 5, min = 0, max = 10), "the thumb is there")
-        assertNull(DefaultTick.fractionOf(default = 12, value = 5, min = 0, max = 10))
-    }
-
-    @Test
     fun aNestedRowUnderASwitchIsNoOrphan() {
         val rows = listOf(toggle(1), slider().nested(), toggle(4).nested())
         assertEquals(emptyList(), orphanNests(rows))

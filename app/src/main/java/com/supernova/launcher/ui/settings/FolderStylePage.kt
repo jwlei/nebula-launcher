@@ -49,9 +49,6 @@ internal class FolderStylePage(
     // What the preview draws: this folder as it opens.
     fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
 
-    fun owns(row: SettingItem): Boolean = rows.owns(row)
-
-    fun offerRow(row: SettingItem, view: View) = rows.offerRow(row, view)
 
     // The page menu's Reset this folder.
     fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {

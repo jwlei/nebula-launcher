@@ -23,8 +23,6 @@
     <string name="group_backup_start_over">Start over</string>
 
     <!-- Putting a setting back: one row from its long press, or a whole page. -->
-    <string name="reset_row">Reset to default: %1$s</string>
-    <string name="reset_row_done">%1$s reset</string>
     <string name="reset_page">Reset this page</string>
     <string name="settings_more">More options</string>
     <string name="reset_page_done">Page reset to defaults</string>
@@ -427,7 +425,6 @@
     <string name="folder_style_title">Folders · %1$s</string>
     <string name="folder_style_follow_value">As in Folder settings · %1$s</string>
     <string name="folder_style_changed">Changed for this folder</string>
-    <string name="folder_style_reset_row">Use Folder settings</string>
     <string name="folder_style_reset">Reset this folder</string>
     <string name="folder_style_reset_nothing">This folder already follows Folder settings</string>
     <string name="padding_margins">Padding &amp; margins</string>

@@ -616,13 +616,8 @@ class SettingsActivity : AppCompatActivity() {
             },
             anchor = undoAnchor
         )
-        adapter.defaults = resets.defaults
         adapter.checksNests =
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
-        adapter.onResetRow = { row, view ->
-            val page = folderPage?.takeIf { it.owns(row) }
-            if (page != null) page.offerRow(row, view) else resets.offerRow(row, view)
-        }
 
         val actions = SettingsCatalogue.Actions(
             offerUndo = resets::offerUndo,

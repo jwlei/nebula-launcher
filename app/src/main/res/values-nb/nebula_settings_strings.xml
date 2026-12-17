@@ -15,8 +15,6 @@
     <string name="group_backup_restore">Gjenopprett</string>
     <string name="group_backup_start_over">Begynn på nytt</string>
 
-    <string name="reset_row">Tilbakestill til standard: %1$s</string>
-    <string name="reset_row_done">%1$s er tilbakestilt</string>
     <string name="reset_page">Tilbakestill denne siden</string>
     <string name="settings_more">Flere valg</string>
     <string name="reset_page_done">Siden er tilbakestilt til standard</string>
@@ -351,7 +349,6 @@
     <string name="folder_style_title">Mapper · %1$s</string>
     <string name="folder_style_follow_value">Som i mappeinnstillingene · %1$s</string>
     <string name="folder_style_changed">Endret for denne mappen</string>
-    <string name="folder_style_reset_row">Bruk mappeinnstillingene</string>
     <string name="folder_style_reset">Tilbakestill denne mappen</string>
     <string name="folder_style_reset_nothing">Denne mappen følger allerede mappeinnstillingene</string>
     <string name="padding_margins">Avstand og marger</string>

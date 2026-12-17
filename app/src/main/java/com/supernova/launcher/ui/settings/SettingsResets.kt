@@ -12,9 +12,8 @@ import com.supernova.launcher.ui.LauncherViewModel
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-// Nebula: putting settings back to their defaults (E2). A row's long press
-// offers its own default in a menu at the row; a page's More menu resets
-// every row on it. Either way a bar offers Undo, which writes the rows back
+// Nebula: putting settings back to their defaults (E2): a page's More menu
+// resets every row on it, and a bar offers Undo, which writes the rows back
 // to the prefs from just before.
 class SettingsResets(
     private val activity: AppCompatActivity,
@@ -33,14 +32,6 @@ class SettingsResets(
     private val anchor: () -> View? = { null }
 ) {
     val defaults by lazy { RowReset.defaults(activity) }
-
-    fun offerRow(row: SettingItem, view: View) {
-        val label = RowReset.label(activity, row, RowReset.defaultOf(row, prefs(), defaults)) ?: return
-        val name = rowName(row)
-        menu(view, listOf(activity.getString(R.string.reset_row, label))) {
-            reset(listOf(row), activity.getString(R.string.reset_row_done, name))
-        }
-    }
 
     fun offerPage(section: SettingsSection, anchor: View) {
         menu(anchor, listOf(activity.getString(R.string.reset_page))) {
@@ -106,11 +97,4 @@ class SettingsResets(
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
     private fun updates() = viewModel.state.map { it.prefs }
-
-    private fun rowName(row: SettingItem): CharSequence = when {
-        row is SettingItem.Toggle && row.titleText != null -> row.titleText
-        row is SettingItem.Row && row.titleText != null -> row.titleText
-        row.title != 0 -> activity.getString(row.title)
-        else -> ""
-    }
 }
