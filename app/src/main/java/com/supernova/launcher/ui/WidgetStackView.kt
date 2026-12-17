@@ -160,14 +160,18 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         dropVelocity()
         track(ev)
         // The pager would take a sideways move at its own slop, before this
-        // view is asked.
-        parent?.requestDisallowInterceptTouchEvent(true)
+        // view is asked. A stack of one has nothing to turn to: its swipes
+        // are the page's, as a plain widget's are.
+        if (turns) parent?.requestDisallowInterceptTouchEvent(true)
     }
+
+    // Whether a swipe has another widget to bring.
+    val turns: Boolean get() = pages.size > 1
 
     private fun decide(ev: MotionEvent) {
         val vertical = PageSwipeGuard.isVerticalSwipe(ev.x - downX, ev.y - downY, slop) ?: return
         decided = true
-        if (vertical != this.vertical) {
+        if (!turns || vertical != this.vertical) {
             parent?.requestDisallowInterceptTouchEvent(false)
         } else {
             swiping = true

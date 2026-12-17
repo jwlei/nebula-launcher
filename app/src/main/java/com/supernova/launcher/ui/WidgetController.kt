@@ -827,9 +827,10 @@ class WidgetController(
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
     // Whether a press there, in the screen's coordinates, is on a stack: a
-    // sideways swipe is then its own.
+    // sideways swipe is then its own. Not a stack of one, which has nothing
+    // to turn to.
     fun stackAt(x: Float, y: Float): Boolean =
-        stackViews.values.any { it.isShown && it.screenRect().contains(x.toInt(), y.toInt()) }
+        stackViews.values.any { it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt()) }
 
     fun addToStack(item: LauncherItem) = showPickerForCard { bind(it, Target.Stack(item.id)) }
 
