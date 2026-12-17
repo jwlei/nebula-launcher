@@ -2123,6 +2123,7 @@ class LauncherActivity :
             // A widget card it showed took the feed card's widget view.
             onHidden = {
                 drawer.holdHomeForSearch(false)
+                com.supernova.launcher.ui.HomeBehindSearch.hide(binding, false)
                 if (::feed.isInitialized) {
                     feed.setBehindSearch(false)
                     if (feed.isOpen) feed.rebindCards()
@@ -5694,6 +5695,8 @@ class LauncherActivity :
     // drawer does; the feed hides it already when search opens there.
     private fun holdHomeUnderSearch(fullScreen: Boolean) {
         if (fullScreen && !(::feed.isInitialized && feed.isOpen)) drawer.holdHomeForSearch(true)
+        // Nebula: and out of a screen reader's reach, whichever way search shows.
+        com.supernova.launcher.ui.HomeBehindSearch.hide(binding, true)
     }
 
     // A drawer tab held, or tapped while it shows. A group tab: Add to Home (a
