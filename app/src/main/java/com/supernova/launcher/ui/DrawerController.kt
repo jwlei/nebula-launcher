@@ -995,11 +995,15 @@ class DrawerController(
 
     private fun applyInsetPadding() {
         val rowBelowList = searchAtBottom && !searchRowLifted
-        val keyboardInset = if (rowBelowList) keyboardHeight else 0
+        // Nebula: a dock or tab bar at the foot comes up over the keyboard
+        // too, as a search row there does, rather than opening under it.
+        val footOverKeyboard = !rowBelowList && keyboardHeight > 0 && barBelowList()
+        val sheetOverKeyboard = rowBelowList || footOverKeyboard
+        val keyboardInset = if (sheetOverKeyboard) keyboardHeight else 0
         // A row resting at the bottom takes the navigation bar's inset itself,
         // unless the keyboard, which covers that bar, is under it.
         val rowOnNavBar = rowBelowList && keyboardInset == 0
-        val listInset = if (rowBelowList) 0 else barInsets.bottom
+        val listInset = if (sheetOverKeyboard) 0 else barInsets.bottom
         val liftedRow = if (searchRowLifted) context.dp(SEARCH_ROW_HEIGHT_DP) else 0
         // The drawer's own padding settings: the sides pull the columns in,
         // top and bottom the rows (the share-out in refreshGridRows and the
@@ -1029,7 +1033,7 @@ class DrawerController(
         // top): a list that nearly fit couldn't be dragged, so the drag that
         // drops the keyboard never came and its last rows stayed under it
         // (#284). A field at the bottom already sits the sheet above it.
-        val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
+        val resultsInset = if (sheetOverKeyboard) listInset else maxOf(listInset, keyboardHeight)
         binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
@@ -1065,15 +1069,27 @@ class DrawerController(
             context.dp(12) + if (rowOnNavBar) barInsets.bottom else 0
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
-        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
-        placeDockInset()
+        // Over the keyboard, which covers the navigation bar, no room for it.
+        val navUnder = if (footOverKeyboard) 0 else barInsets.bottom
+        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) navUnder else 0)
+        placeDockInset(navUnder)
     }
 
     // Nebula: the drawer dock at the foot, clear of the navigation bar.
-    private fun placeDockInset() {
+    private fun placeDockInset(navUnder: Int) {
         val sheet = binding.drawerSheet
         val dockAtBottom = sheet.indexOfChild(dockRow.view) == sheet.childCount - 1
-        dockRow.footInset = if (dockAtBottom) barInsets.bottom else 0
+        dockRow.footInset = if (dockAtBottom) navUnder else 0
+    }
+
+    // Nebula: whether the dock or the tab bar shows below the list, at the
+    // sheet's foot, where an open keyboard would cover it.
+    private fun barBelowList(): Boolean {
+        val sheet = binding.drawerSheet
+        val list = sheet.indexOfChild(binding.drawerListContainer)
+        return listOf(dockRow.view, binding.drawerTabsRow).any {
+            it.visibility == View.VISIBLE && sheet.indexOfChild(it) > list
+        }
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
