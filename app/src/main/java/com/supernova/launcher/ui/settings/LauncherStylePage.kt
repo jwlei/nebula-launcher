@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
@@ -8,10 +7,10 @@ import com.supernova.launcher.modes.StyleGestures
 import com.supernova.launcher.ui.LauncherViewModel
 
 // Nebula: the launcher styles' rows on pages that are not theirs: Labs' switch,
-// the pieces' way back, and on the Gestures page those that differ by style.
+// and on the Gestures page those that differ by style.
 // Its other rows read the settings as the home screen has them
 // (HomeScreens.onHome), and the view model saves to the style.
-class LauncherStylePage(private val context: Context, private val viewModel: LauncherViewModel) {
+class LauncherStylePage(private val viewModel: LauncherViewModel) {
 
     // Labs only turns the styles on.
     fun labs(): List<SettingItem> = listOf(
@@ -23,14 +22,6 @@ class LauncherStylePage(private val context: Context, private val viewModel: Lau
             subtitle = R.string.launcher_styles_summary
         )
     )
-
-    // Last on the style's own page.
-    fun restore(mode: LauncherMode): SettingItem = SettingItem.Row(
-        R.string.mode_restore,
-        subtitle = { context.getString(R.string.mode_restore_summary) },
-        onClick = viewModel::restorePieces,
-        look = SettingItem.RowLook(end = 0)
-    ).shownFor(mode)
 
     // First on the Gestures page: whether the rows under it are the style's.
     fun ownGestures(): SettingItem = SettingItem.Toggle(

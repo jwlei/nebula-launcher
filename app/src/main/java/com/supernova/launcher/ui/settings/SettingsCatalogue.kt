@@ -425,7 +425,11 @@ object SettingsCatalogue {
     // blockedWhen gives the reason when it is on another page). A row that
     // doesn't apply to the choice made, or only refines a switch that is
     // off, is hidden instead (hiddenWhen) (#406).
-    private val dockOff: (LauncherPrefs) -> Boolean = { !it.dockEnabled }
+    // Nebula: the dock of the home screen showing. The List style keeps a
+    // dock switch of its own (HomeList.dock), and the Dock page is that
+    // dock's too, so its rows go by that switch while the list is on.
+    private val dockOn: (LauncherPrefs) -> Boolean = { HomeScreens.onHome(it).dockEnabled }
+    private val dockOff: (LauncherPrefs) -> Boolean = { !dockOn(it) }
     // Nebula (D1): the engine and its chips matter while any search reaches the web.
     private val webSearchOff: (LauncherPrefs) -> Boolean = { !com.supernova.launcher.ui.WebSearch.anyOn(it) }
 
@@ -518,8 +522,7 @@ object SettingsCatalogue {
             ) { placement -> rows.editDesktopBar { it.placedAt(placement) } }
         }
         val fitHint = IconFitHint(context)
-        val stylePage = LauncherStylePage(context, viewModel)
-        val restoreList = stylePage.restore(LauncherMode.LIST)
+        val stylePage = LauncherStylePage(viewModel)
         val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice, actions.offerUndo)
         // Nebula: hidden and private apps' own page, linked from App
         // drawer and Search.
@@ -527,7 +530,7 @@ object SettingsCatalogue {
         val subPages = SubPageLinks(context, viewModel, actions)
         val widgetsPage = WidgetsPage(context, viewModel, rows)
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
-        val listPage = HomeListPage(context, viewModel, actions, restoreList) { title, current, default, onPick ->
+        val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
         return listOf(
@@ -538,8 +541,6 @@ object SettingsCatalogue {
         widgetsPage.section(),
         // Nebula: the drawer dock's page, opened from the App drawer's.
         drawerDock.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
-        // Nebula: the List style's page, opened from the main list.
-        listPage.section(),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
@@ -719,12 +720,15 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_dock,
             listOf(
-                SettingItem.Preview(PreviewKind.DOCK, visibleIf = { it.dockEnabled }),
+                SettingItem.Preview(PreviewKind.DOCK, visibleIf = dockOn),
                 // The page's own switch first, then whose style it has.
                 SettingItem.Toggle(
                     R.string.dock_enabled,
-                    get = { it.dockEnabled },
-                    set = { viewModel.set(Pref.dockEnabled, it) }
+                    get = dockOn,
+                    set = { on ->
+                        val list = HomeScreens.mode(viewModel.state.value.prefs) == LauncherMode.LIST
+                        if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
+                    }
                 ),
                 SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
@@ -962,7 +966,7 @@ object SettingsCatalogue {
                 ).blockedWhen {
                     when {
                         !GestureDefaults.swipeUpOpensDrawer(it.gestureBindings) -> R.string.needs_swipe_up_drawer
-                        !it.dockEnabled -> R.string.needs_dock
+                        dockOff(it) -> R.string.needs_dock
                         else -> null
                     }
                 },
@@ -1561,7 +1565,7 @@ object SettingsCatalogue {
                 ) + indexApps.rows(
                     labelOverrideItems(context, viewModel, actions, LabelContext.INDEX, indexApps::labelsHidden)
                 )
-            ) + SettingItem.Header(R.string.mode_pieces) + stylePage.restore(LauncherMode.INDEX)
+            )
         ),
         // Feed: the page and how it opens, the search bar, then every card
         // (the user's and the ready-made ones) with a switch each; a tap on
@@ -2493,7 +2497,8 @@ object SettingsCatalogue {
                 }
             }
         )
-    )
+        // Nebula: the List style's pages, opened from the main list.
+    ) + listPage.sections()
     }
 
     // The Theme bottom tab: what colours the whole launcher (light or

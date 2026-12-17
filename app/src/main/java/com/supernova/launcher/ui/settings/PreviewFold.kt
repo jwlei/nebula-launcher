@@ -39,6 +39,12 @@ class PreviewFold(
     private var foldedByScroll = false
     private var running: ValueAnimator? = null
 
+    // The pane changed height since the rows last scrolled. That moves the
+    // list under a finger that is still down, which the list reads as a
+    // drag the other way: a scroll that is the fold's own echo, not the
+    // user's, and answering it would fold and open in turn.
+    private var resized = false
+
     init {
         chevron.setOnClickListener { if (open) fold(byScroll = false) else unfold(byUser = true) }
         pin.setOnClickListener { pinned = !pinned }
@@ -58,6 +64,10 @@ class PreviewFold(
     // row, where a preview the scroll folded opens again; one folded by its
     // chevron stays as it was put.
     fun onScrolled(dy: Int, atTop: Boolean) {
+        if (resized) {
+            resized = false
+            return
+        }
         val holds = !open || pinned || !autoCollapse(context)
         if (dy > 0 && !holds) fold(byScroll = true)
         val back = dy < 0 && atTop
@@ -113,6 +123,7 @@ class PreviewFold(
         if (params.height == height) return
         params.height = height
         pane.layoutParams = params
+        resized = true
     }
 
     private fun showButtons() {

@@ -32,7 +32,7 @@ class ThemeCards(
             SurfaceGroup.PANELS,
             link(R.string.settings_section_dock, SurfaceId.DOCK),
             link(R.string.settings_section_drawer, SurfaceId.DRAWER),
-            listLink(R.string.list_panel, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
+            listLink(R.string.list_panel, SurfaceId.LIST_PANEL, HomeListPage.BACKGROUNDS, R.string.list_panel_colors)
         ) + card(
             SurfaceGroup.WINDOWS,
             link(R.string.settings_section_folders, SurfaceId.FOLDER),
@@ -45,12 +45,15 @@ class ThemeCards(
                 R.string.index_tiles, SurfaceId.INDEX_TILE,
                 page = R.string.action_index_search, row = R.string.index_tile_colors
             ),
-            listLink(R.string.list_container, SurfaceId.LIST_APPS, R.string.list_container_colors)
+            listLink(
+                R.string.list_container, SurfaceId.LIST_APPS,
+                HomeListPage.BACKGROUNDS, R.string.list_container_colors
+            )
         ) + card(
             SurfaceGroup.BARS,
             link(R.string.desktop_search_bar, SurfaceId.SEARCH_BAR),
             link(R.string.drawer_search_bar, SurfaceId.DRAWER_SEARCH_BAR),
-            listLink(R.string.list_letters, SurfaceId.LETTERS, R.string.list_letters_colors)
+            listLink(R.string.list_letters, SurfaceId.LETTERS, HomeListPage.LETTERS, R.string.list_letters_colors)
         )
 
     fun others(): List<SettingItem> =
@@ -86,8 +89,12 @@ class ThemeCards(
     }
 
     // One of the A-Z list's, listed while that is the home screen.
-    private fun listLink(@StringRes title: Int, surface: SurfaceId, @StringRes row: Int): SettingItem =
-        link(title, surface, page = R.string.home_list, row = row).shownFor(LauncherMode.LIST)
+    private fun listLink(
+        @StringRes title: Int,
+        surface: SurfaceId,
+        @StringRes page: Int,
+        @StringRes row: Int
+    ): SettingItem = link(title, surface, page = page, row = row).shownFor(LauncherMode.LIST)
 
     // The surface's colours at a glance, whether they are its own, and a tap
     // that opens its page on its Colors row, or on Own style while it

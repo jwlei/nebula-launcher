@@ -100,6 +100,18 @@ class LauncherModesTest {
         assertEquals(grid, LauncherModes.withPieces(grid, PieceRoom(COLS, ROWS)))
     }
 
+    // Settings has no row for it: picking the style is the way back.
+    @Test
+    fun pickingAStyleAgainPutsItsPieceBack() {
+        val room = PieceRoom(COLS, ROWS)
+        val list = to(grid, LauncherMode.LIST)
+        val without = list.copy(items = list.items.filterNot { it.homePiece == HomePiece.LIST })
+
+        assertEquals(list, LauncherModes.switched(without, LauncherMode.LIST, room))
+        val back = LauncherModes.switched(to(without, LauncherMode.GRID), LauncherMode.LIST, room)
+        assertEquals(listOf(HomePiece.LIST), back.items.map { it.homePiece })
+    }
+
     @Test
     fun editsReachTheHomeScreensThatDoNotShow() {
         val list = to(grid, LauncherMode.LIST)

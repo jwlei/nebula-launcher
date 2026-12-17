@@ -806,10 +806,6 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> com.supernova.launcher.modes.ScreenLayouts.startedAgain(current, kind, ::id) }
     }
 
-    suspend fun restorePieces(room: PieceRoom) {
-        mutate { current -> LauncherModes.withPieces(current, room) }
-    }
-
     // Nebula: the List launcher put on this home screen from the widget
     // picker (ListLauncherProvider), as a piece. One a home screen: its views
     // are one of each, so a second is refused (false).

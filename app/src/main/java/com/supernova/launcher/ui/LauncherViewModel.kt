@@ -1108,7 +1108,6 @@ class LauncherViewModel(
 
     fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) = persist { repository.restartScreen(kind) }
 
-    fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
 
     // The List launcher on the home screen that shows, as a piece: cell and
     // spans as x to y.

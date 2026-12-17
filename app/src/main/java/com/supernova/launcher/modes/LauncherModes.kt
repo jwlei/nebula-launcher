@@ -45,16 +45,19 @@ object LauncherModes {
         LauncherMode.entries.firstOrNull { it.name == model.mode } ?: LauncherMode.GRID
 
     // model showing mode: the layout it had is kept, and mode's comes back, or
-    // is laid out the first time.
+    // is laid out the first time. A style whose piece was taken off its home
+    // screen gets it back here, when the style is picked: again, or after
+    // another. That is the only way back, a style being nothing without it.
     fun switched(model: LauncherModel, mode: LauncherMode, room: PieceRoom): LauncherModel {
         val from = modeOf(model)
-        if (from == mode) return model
+        if (from == mode) return withPieces(model, room)
         val kept = model.layouts[mode.name]
         val next = model.showing(kept ?: HomeLayout(items = PiecePlaces.first(mode, room))).copy(
             mode = if (mode == LauncherMode.GRID) "" else mode.name,
             layouts = model.layouts - mode.name + (from.name to model.layout())
         )
-        return if (kept == null && mode == LauncherMode.LIST && room.dock) ListDock.filled(next, room.newId) else next
+        val fresh = kept == null && mode == LauncherMode.LIST && room.dock
+        return if (fresh) ListDock.filled(next, room.newId) else withPieces(next, room)
     }
 
     // The grid's home screen, whichever shows.
