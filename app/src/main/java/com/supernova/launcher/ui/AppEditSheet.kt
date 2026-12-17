@@ -14,6 +14,7 @@ import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.databinding.SheetIconPickerBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -207,7 +208,11 @@ object AppEditSheet {
         app: LaunchableApp?
     ) {
         val context = draft.binding.root.context
+        // Nebula: the pick sheet opens once its sources are read, and a
+        // second tap in that time opened a second one.
+        var opening: Job? = null
         draft.binding.iconRow.setOnClickListener {
+            if (opening?.isActive == true) return@setOnClickListener
             val onPhoto = pickPhoto?.let { picker ->
                 { fromFiles: Boolean ->
                     picker(fromFiles) { uri ->
@@ -231,7 +236,7 @@ object AppEditSheet {
                     }
                 }
             }
-            IconPickerSheet.show(
+            opening = IconPickerSheet.show(
                 context, scope, viewModel, onPickPhoto = onPhoto, forApp = app
             ) { pack, name ->
                 draft.pack = pack
@@ -266,9 +271,10 @@ object IconPickerSheet {
         // and their pack icons lead each pack's grid.
         folderApps: List<LaunchableApp> = emptyList(),
         onPick: (pack: String?, name: String?) -> Unit
-    ) {
+    ): Job {
         val leaders = forApp?.let(::listOf) ?: folderApps
-        scope.launch {
+        // Nebula: handed back, so a row can ignore taps until the sheet is up.
+        return scope.launch {
             val packs = viewModel.availableIconPacks()
             // Each pack's own app icon, read off the main thread.
             val packIcons = withContext(Dispatchers.Default) {
