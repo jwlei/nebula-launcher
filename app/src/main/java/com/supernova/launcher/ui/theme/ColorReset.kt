@@ -49,6 +49,7 @@ object ColorReset {
         PrefWrite(Pref.dockBgOpacity, plain.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity),
         PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),
+        PrefWrite(Pref.folderBehindBlur, plain.folderBehindBlur),
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
