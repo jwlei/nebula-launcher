@@ -928,7 +928,8 @@ class LauncherActivity :
                 // A long-press menu first: it is not focusable, so back
                 // reaches here, and closing the drawer under it left the
                 // menu floating over the home screen.
-                drag.activeItemPopup?.isShowing == true -> drag.activeItemPopup?.dismiss()
+                // Nebula: before it, a drag in flight (backOnDrag).
+                backOnDrag() -> Unit
                 // A widget's resize frame next: it sits on the page, under
                 // whatever else is open.
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
@@ -975,6 +976,19 @@ class LauncherActivity :
         )
 
         takeLaunchAction(savedInstanceState)
+    }
+
+    // Nebula: Back while an icon is dragged ends the drag, the icon going
+    // back where it came from, as on leaving the home screen (onStop); else
+    // it closes a long-press menu. False when there is neither.
+    private fun backOnDrag(): Boolean {
+        val popup = drag.activeItemPopup
+        when {
+            drag.isDragging -> drag.cancel()
+            popup != null && popup.isShowing -> popup.dismiss()
+            else -> return false
+        }
+        return true
     }
 
     // Started by another app's action. A re-create (a theme change) carries
