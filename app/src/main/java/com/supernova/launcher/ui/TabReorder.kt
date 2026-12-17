@@ -151,27 +151,25 @@ class TabReorder(
     // The held tab under the finger, kept within the group tabs' span, and
     // the tabs between its old and new place moved over by its width.
     private fun follow(rawX: Float) {
-        val view = dragging ?: return
-        val first = groupViews.first()
-        val last = groupViews.last()
-        val dx = (rawX - downRawX + (tabs.scrollX - startScrollX))
-            .coerceIn((first.left - view.left).toFloat(), (last.right - view.right).toFloat())
-        view.translationX = dx
-        // Past a tab's middle with its leading edge, the held tab takes
-        // that tab's place: a wide tab passes a narrow one, too.
-        val centres = groupViews.map { it.left + it.width / 2f }
-        target = from
-        for (i in from + 1 until groupViews.size) {
-            if (view.right + dx > centres[i]) target = i
-        }
-        for (i in from - 1 downTo 0) {
-            if (view.left + dx < centres[i]) target = i
-        }
+        val view = dragging?.takeIf { from in groupViews.indices } ?: return
+        // Nebula: worked out from the bar's start, so a mirrored
+        // (right-to-left) bar moves the right way and its span never turns
+        // inside out, which crashed the drag.
+        val rtl = tabs.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val step = TabReorderMath.step(
+            groupViews.map { it.left }, groupViews.map { it.right }, from,
+            rawX - downRawX + (tabs.scrollX - startScrollX), rtl
+        )
+        view.translationX = step.offset
+        target = step.target
+        // The tabs passed step aside by the held tab's width, mirrored on a
+        // right-to-left bar.
+        val width = if (rtl) -view.width.toFloat() else view.width.toFloat()
         groupViews.forEachIndexed { i, other ->
             if (other === view) return@forEachIndexed
             val shift = when {
-                i in (from + 1)..target -> -view.width.toFloat()
-                i in target until from -> view.width.toFloat()
+                i in (from + 1)..target -> -width
+                i in target until from -> width
                 else -> 0f
             }
             if (other.translationX != shift) {
