@@ -178,17 +178,12 @@
     <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
     <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
-    <string name="preset_pure_black">Pure black</string>
     <string name="preset_black_graphite">Black and graphite</string>
     <string name="preset_material_solid">Material solid</string>
-    <string name="preset_material_tonal">Material tonal</string>
-    <string name="preset_deep_space">Nebula deep space</string>
-    <string name="preset_material_haze">Material haze</string>
+    <string name="preset_material_blur">Material blur</string>
     <string name="preset_clear_glass">Clear glass</string>
-    <string name="preset_smoked_glass">Smoked glass</string>
-    <string name="preset_white_frost">White frost</string>
-    <string name="preset_soft_blur">Soft blur</string>
-    <string name="preset_high_contrast">High contrast</string>
+    <string name="preset_nebula" translatable="false">Nebula</string>
+    <string name="preset_clear_blur">Clear blur</string>
     <string name="onboarding_preset_title">Pick a preset</string>
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->

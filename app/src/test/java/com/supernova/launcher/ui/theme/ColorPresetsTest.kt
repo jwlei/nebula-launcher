@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -36,9 +37,9 @@ class ColorPresetsTest {
     @Test
     fun theDefaultIsNebulaAsInstalled() {
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
-        val back = LauncherPrefs().wearing(ColorPreset.SMOKED_GLASS).wearing(ColorPreset.DEFAULT)
+        val back = LauncherPrefs().wearing(ColorPreset.CLEAR_GLASS).wearing(ColorPreset.DEFAULT)
         assertEquals(StyleConfig.EMPTY, back.styles())
-        assertEquals(LauncherPrefs().copy(iconGlassFrost = 15, iconGlassTint = "#800C0E16"), back)
+        assertEquals(LauncherPrefs(), back)
     }
 
     @Test
@@ -72,10 +73,11 @@ class ColorPresetsTest {
     fun aPresetShowsOnSurfacesThatHadTheirOwnStyle() {
         val red = SurfaceStyle(surface = ColorSpec(fixed = "#FF800000"))
         val own = StyleConfig(surfaces = mapOf(SurfaceId.DOCK to red), own = setOf(SurfaceId.DOCK))
-        val prefs = LauncherPrefs(styleConfig = own.encode()).wearing(ColorPreset.DEEP_SPACE)
+        val prefs = LauncherPrefs(styleConfig = own.encode()).wearing(ColorPreset.BLACK_GRAPHITE)
 
-        assertEquals("#F1ECFF", prefs.styles().effective(SurfaceId.DOCK).inMode(night = false).surface.fixed)
-        assertEquals("#0A081C", prefs.styles().effective(SurfaceId.DOCK).inMode(night = true).surface.fixed)
+        val panels = prefs.styles().generalFor(SurfaceGroup.PANELS).surface
+        assertEquals(panels, prefs.styles().effective(SurfaceId.DOCK).surface)
+        assertNotEquals(red.surface, panels)
         assertEquals(DockBgStyle.ROUNDED, prefs.dockBgStyle)
     }
 
@@ -97,12 +99,12 @@ class ColorPresetsTest {
         for (id in listOf(SurfaceId.DOCK, SurfaceId.SEARCH_BAR, SurfaceId.POPUP, SurfaceId.DRAWER)) {
             assertEquals(PaletteRole.PRIMARY, soft.styles().effective(id).surface.role, "$id")
         }
-        assertEquals(0, soft.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        assertEquals(0, soft.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
         // Nor does a surface overridden meanwhile leave it behind.
         val over = soft.copy(styleConfig = soft.styles().withOwn(SurfaceId.DOCK, true).encode())
-        assertEquals(0, over.wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
         // A preset is the whole look: a blur set by hand goes with the rest.
-        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.PURE_BLACK).homeBgBlur)
+        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
     }
 
     // Nebula: a preset is written over a reset, so nothing set by hand
@@ -115,7 +117,7 @@ class ColorPresetsTest {
             styleConfig = styles.encode(), popupBgBlur = 40, dockBgOpacity = 0.12f, labelColor = "#FFFF0000",
             showLabels = false
         )
-        val worn = mine.wearing(ColorPreset.PURE_BLACK)
+        val worn = mine.wearing(ColorPreset.BLACK_GRAPHITE)
         val plain = LauncherPrefs()
         assertEquals(plain.popupBgBlur, worn.popupBgBlur)
         assertEquals(plain.dockBgOpacity, worn.dockBgOpacity)

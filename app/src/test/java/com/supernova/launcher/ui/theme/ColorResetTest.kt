@@ -110,14 +110,14 @@ class ColorResetTest {
     @Test
     fun theResetGoesBackToThePresetPickedAndLeavesTheLabelsAsTheyAre() {
         val applied = com.supernova.launcher.data.LauncherPreferences::applied
-        val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.PURE_BLACK))
+        val worn = applied(LauncherPrefs(), ColorPresets.writes(LauncherPrefs(), ColorPreset.BLACK_GRAPHITE))
         val changed = worn.copy(
             popupBgBlur = 40, labelColor = "#FFFF0000", showLabels = false, drawerLabels = false,
             styleConfig = StyleConfig.decode(worn.styleConfig).withOwn(SurfaceId.POPUP, true).encode()
         )
         val reset = applied(changed, ColorReset.writes(changed))
 
-        assertEquals(ColorPreset.PURE_BLACK, ColorPresets.of(reset))
+        assertEquals(ColorPreset.BLACK_GRAPHITE, ColorPresets.of(reset))
         assertEquals(worn.styleConfig, reset.styleConfig)
         assertEquals(worn.popupBgBlur, reset.popupBgBlur)
         assertEquals(LauncherPrefs().labelColor, reset.labelColor)

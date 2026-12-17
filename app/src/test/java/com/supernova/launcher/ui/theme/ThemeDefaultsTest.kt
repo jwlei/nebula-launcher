@@ -41,7 +41,7 @@ class ThemeDefaultsTest {
     @Test
     fun aChangedPresetIsStillTheDefault() {
         val blue = SurfaceStyle(surface = ColorSpec(fixed = "#FF0000FF"), alpha = 0.6f, blur = 40)
-        val worn = wearing(ColorPreset.DEEP_SPACE).styles()
+        val worn = wearing(ColorPreset.BLACK_GRAPHITE).styles()
         val config = SurfaceGroup.entries.fold(worn) { styles, group -> styles.withGeneral(group, blue) }
         val changed = LauncherPrefs(styleConfig = config.encode()).overridden(SurfaceId.DOCK).styles()
 
@@ -74,7 +74,7 @@ class ThemeDefaultsTest {
 
     @Test
     fun anAccentPickedOverAPresetIsNotUndone() {
-        val recolored = ColorPresets.recolored(wearing(ColorPreset.HIGH_CONTRAST).styles())
+        val recolored = ColorPresets.recolored(wearing(ColorPreset.CLEAR_GLASS).styles())
         val drawer = ThemeDefaults.style(recolored.with(SurfaceId.DRAWER, red), SurfaceId.DRAWER)
 
         assertEquals(recolored.styleFor(SurfaceId.DRAWER), drawer)
@@ -109,8 +109,8 @@ class ThemeDefaultsTest {
 
     @Test
     fun aRowsDefaultReadsTheThemesBorder() {
-        val changed = wearing(ColorPreset.HIGH_CONTRAST).overridden(SurfaceId.DOCK)
+        val changed = wearing(ColorPreset.CLEAR_GLASS).overridden(SurfaceId.DOCK)
         val target = ThemeDefaults.onto(changed, LauncherPrefs())
-        assertEquals(2, target.styles().effective(SurfaceId.DOCK).borderWidth)
+        assertEquals(1, target.styles().effective(SurfaceId.DOCK).borderWidth)
     }
 }
