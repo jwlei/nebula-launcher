@@ -692,7 +692,10 @@ class FeedController(
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.searchBarConfig,
-            prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor
+            prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor,
+            // Its text is the drawer's, which turns to the wallpaper's below
+            // a third opaque.
+            prefs.drawerBgOpacity
         )
         if (key == appliedStyle) return
         appliedStyle = key

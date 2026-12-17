@@ -626,8 +626,7 @@ class SettingsActivity : AppCompatActivity() {
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs
                 val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-                    this, prefs.paletteSource, prefs.paletteSeed,
-                    AccentTheme.color(this, prefs)
+                    this, prefs.paletteSource, prefs.paletteSeed
                 )
                 // Nebula: under the preview of the page its row is on.
                 val preview = visiblePreview(currentSection)?.let {
@@ -1875,7 +1874,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun showSolidColor(pick: com.supernova.launcher.ui.settings.SolidColorPick) {
         val prefs = viewModel.state.value.prefs
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-            this, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(this, prefs)
+            this, prefs.paletteSource, prefs.paletteSeed
         )
         colorSheetOpen = true
         com.supernova.launcher.ui.settings.SolidColorSheet(this, palette, pick, prefs).show {
@@ -2314,8 +2313,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         dialogBinding.colorRow.setOnClickListener {
             val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-                this, prefs.paletteSource, prefs.paletteSeed,
-                AccentTheme.color(this, prefs)
+                this, prefs.paletteSource, prefs.paletteSeed
             )
             val pick = ColorPick(R.string.folder_plate_color, plateColor, FolderIconDrawable.DEFAULT_PLATE_COLOR)
             val preview = com.supernova.launcher.ui.settings.PagePreview(PreviewKind.FOLDER, viewModel) { color ->

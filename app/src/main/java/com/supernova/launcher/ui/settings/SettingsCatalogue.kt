@@ -362,26 +362,19 @@ object SettingsCatalogue {
                 actions.pickSolidColor(
                     SolidColorPick(
                         R.string.accent_color, AccentTheme.color(context, prefs), presets,
-                        onPreset = { viewModel.set(Pref.accentColor, AccentColor.fromName(it)) },
+                        onPreset = { pickAccent(viewModel, AccentColor.fromName(it)) },
                         // Following the system's Material You colour, where
                         // the system has one (AccentColor.offered).
                         follow = FollowOption(
                             R.string.accent_follow_system,
                             context.getColor(AccentColor.SYSTEM.colorRes),
                             prefs.accentColor == AccentColor.SYSTEM
-                        ) { viewModel.set(Pref.accentColor, AccentColor.SYSTEM) }
+                        ) { pickAccent(viewModel, AccentColor.SYSTEM) }
                             .takeIf { AccentColor.SYSTEM in AccentColor.offered() },
-                        onColor = { color ->
-                            viewModel.setAll(
-                                listOf(
-                                    PrefWrite(Pref.accentCustom, HexColor.format(color, withAlpha = false)),
-                                    PrefWrite(Pref.accentColor, AccentColor.CUSTOM)
-                                )
-                            )
-                        }
+                        onColor = { color -> pickAccent(viewModel, AccentColor.CUSTOM, color) }
                     ).apply {
                         windowPrefs = { shown -> accentShown(viewModel.state.value.prefs, shown) }
-                        revert = { restore(prefs) }
+                        revert = { revertAccent(viewModel, prefs) }
                     }
                 )
             },

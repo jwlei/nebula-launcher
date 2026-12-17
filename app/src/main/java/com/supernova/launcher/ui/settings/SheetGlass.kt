@@ -10,7 +10,6 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
-import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.theme.PaletteFactory
@@ -104,8 +103,7 @@ internal class SheetGlass private constructor(
 
     private fun pickTint() {
         val prefs = prefs()
-        val accent = AccentTheme.color(context, prefs)
-        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed, accent)
+        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
         val pick = ColorPick(
             R.string.glass_tint, PaneGlass.tintText(stored(prefs)), Color.TRANSPARENT,
             PaneGlass.TINT_STEP, PaneGlass.TINT_PICK_OPACITY, R.string.option_none

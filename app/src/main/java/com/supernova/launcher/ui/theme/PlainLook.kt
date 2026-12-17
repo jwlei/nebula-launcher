@@ -23,7 +23,8 @@ internal object PlainLook {
             desktop = bars.desktop.withGlass(off(bars.desktop.glassStored)),
             drawer = bars.drawer.withGlass(off(bars.drawer.glassStored))
         )
-        val fromPreset = ColorPresets.of(prefs)?.theme != null
+        // The preset worn last, changed since or not: its dock goes with it.
+        val fromPreset = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.theme != null
         val dock = prefs.dockBgStyle.takeUnless { fromPreset && it == DockBgStyle.ROUNDED }
         return listOf(
             PrefWrite(Pref.styleConfig, styles(StyleConfig.decode(prefs.styleConfig).withoutColors()).encode()),

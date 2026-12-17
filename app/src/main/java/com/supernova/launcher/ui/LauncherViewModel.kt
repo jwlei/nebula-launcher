@@ -778,8 +778,7 @@ class LauncherViewModel(
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
             com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
             prefs.paletteSource,
-            prefs.paletteSeed,
-            fallbackSeed = AccentTheme.color(app, prefs)
+            prefs.paletteSeed
         )
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)

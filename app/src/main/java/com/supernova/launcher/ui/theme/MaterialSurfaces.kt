@@ -26,8 +26,12 @@ object MaterialSurfaces {
 
     private const val DAY_INK = 10
     private const val NIGHT_INK = 90
-    private const val DAY_ACCENT = 40
-    private const val NIGHT_ACCENT = 80
+    // The palette's accent tone by day and by night: what the surfaces'
+    // accents are dressed in, the launcher's accent under Material You
+    // (AccentTheme), and the phone's own (accentSystem: system_accent1_600
+    // by day, _200 by night).
+    const val DAY_ACCENT = 40
+    const val NIGHT_ACCENT = 80
 
     // Under this opacity the text is read on the wallpaper as much as on
     // the plate, so it is left to the surface's own default.
@@ -82,9 +86,10 @@ object MaterialSurfaces {
     }
 
     // The accent the launcher wears: the one picked, or while Material You is
-    // on the phone's, or the Custom palette's colour. custom is the colour
-    // for AccentColor.CUSTOM.
-    data class Accent(val accent: AccentColor, val custom: String) {
+    // on the palette's own. custom is the colour for AccentColor.CUSTOM.
+    // fromPalette: the palette's accent tone, which takes a context to read
+    // (AccentTheme fills it in as a Custom colour).
+    data class Accent(val accent: AccentColor, val custom: String, val fromPalette: Boolean = false) {
         // The Custom colour, opaque; null for the others, and for a Custom
         // with none stored, which reads as its default.
         val color: Int? get() = if (accent == AccentColor.CUSTOM) HexColor.parse(custom)?.or(OPAQUE) else null
@@ -92,15 +97,16 @@ object MaterialSurfaces {
 
     private const val OPAQUE = 0xFF000000.toInt()
 
-    fun accent(prefs: LauncherPrefs, systemOffered: Boolean = AccentColor.SYSTEM in AccentColor.offered()): Accent {
-        val seeded = prefs.paletteSource == PaletteSourceMode.CUSTOM && HexColor.parse(prefs.paletteSeed) != null
-        return when {
+    // Nebula: under Material You the accent is the palette's, one colour for
+    // the controls and the surfaces alike. The phone's System palette has it
+    // as a resource; Wallpaper, One colour and System before Android 12 are
+    // read from the palette itself. The accent picked stays stored, unread.
+    fun accent(prefs: LauncherPrefs, systemOffered: Boolean = AccentColor.SYSTEM in AccentColor.offered()): Accent =
+        when {
             !on(prefs) -> Accent(prefs.accentColor, prefs.accentCustom)
-            seeded -> Accent(AccentColor.CUSTOM, prefs.paletteSeed)
-            systemOffered -> Accent(AccentColor.SYSTEM, "")
-            else -> Accent(prefs.accentColor, prefs.accentCustom)
+            prefs.paletteSource == PaletteSourceMode.SYSTEM && systemOffered -> Accent(AccentColor.SYSTEM, "")
+            else -> Accent(AccentColor.CUSTOM, "", fromPalette = true)
         }
-    }
 
     // Whether a folder's icon takes the folder window's colour: as set, and
     // in place of a colour picked for it before Material You was on.

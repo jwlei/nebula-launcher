@@ -43,7 +43,7 @@ internal object SystemLook {
     private fun paint(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
         val night = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
             Configuration.UI_MODE_NIGHT_YES
-        val palette = PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, "", FALLBACK_SEED)
+        val palette = PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, "")
         val colors = MaterialSurfaces.widget(palette, night)
         views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel_solid else 0)
         views.setColorStateList(
@@ -61,7 +61,4 @@ internal object SystemLook {
     private fun inNebula(context: Context, widgetId: Int): Boolean = runCatching {
         widgetId in AppWidgetHost(context, SupernovaWidgetHost.HOST_ID).appWidgetIds
     }.getOrDefault(true)
-
-    // Only reached when the system gives no palette, which Android 12 always does.
-    private const val FALLBACK_SEED = 0xFF6750A4.toInt()
 }

@@ -31,7 +31,7 @@ class RampMendTest {
 
         assertContentEquals(neutral, RampMend.mended(neutral))
         listOf(0xFF3366CC, 0xFFB3261E, 0xFF2E7D32, 0xFFFFC107).forEach {
-            val seeded = ToneRamp.ramp(it.toInt(), 1f)
+            val seeded = PaletteFactory.fromSeed(it.toInt()).primary
             assertContentEquals(seeded, RampMend.mended(seeded))
         }
     }

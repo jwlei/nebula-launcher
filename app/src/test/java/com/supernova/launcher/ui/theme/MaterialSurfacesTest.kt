@@ -104,18 +104,32 @@ class MaterialSurfacesTest {
     }
 
     @Test
-    fun theAccentFollowsThePhoneOrTheCustomPalette() {
+    fun underMaterialYouTheAccentIsThePalettesWhateverWasPicked() {
         val own = LauncherPrefs(accentColor = AccentColor.RED)
         val on = own.copy(styleConfig = StyleConfig(material = true).encode())
-        val seeded = on.copy(paletteSource = PaletteSourceMode.CUSTOM, paletteSeed = "#336699")
+        val fromPalette = MaterialSurfaces.Accent(AccentColor.CUSTOM, "", fromPalette = true)
 
         assertEquals(AccentColor.RED, MaterialSurfaces.accent(own, systemOffered = true).accent)
+        // The phone's accent is its palette's accent tone already.
         assertEquals(AccentColor.SYSTEM, MaterialSurfaces.accent(on, systemOffered = true).accent)
-        assertEquals(AccentColor.RED, MaterialSurfaces.accent(on, systemOffered = false).accent)
-        assertEquals(
-            MaterialSurfaces.Accent(AccentColor.CUSTOM, "#336699"),
-            MaterialSurfaces.accent(seeded, systemOffered = true)
-        )
+        // Before Android 12, and for Wallpaper and One colour, it is read off
+        // the palette the surfaces are drawn from, not the accent picked.
+        assertEquals(fromPalette, MaterialSurfaces.accent(on, systemOffered = false))
+        listOf(PaletteSourceMode.WALLPAPER, PaletteSourceMode.CUSTOM).forEach { source ->
+            val seeded = on.copy(paletteSource = source, paletteSeed = "#336699")
+            assertEquals(fromPalette, MaterialSurfaces.accent(seeded, systemOffered = true))
+        }
+    }
+
+    @Test
+    fun theAccentToneIsTheOneTheSurfacesAreDressedIn() {
+        val dressed = { night: Boolean ->
+            MaterialSurfaces.dress(SurfaceStyle(), SurfaceGroup.PANELS, night, alpha = 1f).accent
+        }
+        listOf(true, false).forEach { night ->
+            val tone = if (night) MaterialSurfaces.NIGHT_ACCENT else MaterialSurfaces.DAY_ACCENT
+            assertEquals(ColorSpec(PaletteRole.PRIMARY, tone), dressed(night))
+        }
     }
 
     @Test

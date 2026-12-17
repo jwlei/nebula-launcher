@@ -30,6 +30,17 @@ fun SurfaceStyle.editedIn(night: Boolean, edited: SurfaceStyle): SurfaceStyle {
     return edited.wearing(byDay).copy(night = byNight.takeIf { it != byDay })
 }
 
+// Nebula: what the user picks on a colour sheet. A style with one set of
+// colours keeps one: the pick is for both modes, so a colour set by day is
+// still there at night (Follow system, Auto and Schedule flip the mode on
+// their own). One that has colours of its own by night (a preset's, Clear
+// glass) is edited in the mode showing, as editedIn does.
+fun SurfaceStyle.pickedIn(night: Boolean, edited: SurfaceStyle): SurfaceStyle =
+    if (this.night == null) edited.copy(night = null) else editedIn(night, edited)
+
+// Whether a style has other colours by night than by day.
+val SurfaceStyle.splitByMode: Boolean get() = night != null
+
 private fun SurfaceStyle.colors() = ModeColors(surface, text, accent, textAlpha, accentAlpha, borderColor)
 
 private fun SurfaceStyle.wearing(colors: ModeColors): SurfaceStyle = copy(

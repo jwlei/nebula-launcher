@@ -501,7 +501,9 @@ class SearchController(
         surface.adapter.tileLook = drawerTiles?.invoke()
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
+            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
+            // The drawer's text turns to the wallpaper's below a third opaque.
+            prefs.drawerBgOpacity
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
@@ -758,7 +760,7 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint
+            prefs.searchWindowHint, prefs.drawerBgOpacity
         )
         if (key == appliedStyle) return
         appliedStyle = key

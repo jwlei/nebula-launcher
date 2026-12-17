@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.theme
 
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 
 // Nebula: a preset (ColorPreset) as settings: its theme file worn over a
@@ -61,6 +62,17 @@ object ColorPresets {
     // The config once the launcher's accent or palette is picked over a
     // preset: the preset stays, and gives up the accent it brought.
     fun recolored(config: StyleConfig): StyleConfig = config.withoutAccents()
+
+    // Nebula: what picking the launcher's accent does to the styles: over a
+    // preset, the preset gives up its accents (recolored), so the one picked
+    // shows on its surfaces too and not in the dialogs alone. Nothing to
+    // write when no preset is worn or it gave them up already.
+    fun accentPicked(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val config = StyleConfig.decode(prefs.styleConfig)
+        if (ActingPreset.of(config)?.theme == null) return emptyList()
+        val next = recolored(config)
+        return if (next == config) emptyList() else listOf(PrefWrite(Pref.styleConfig, next.encode()))
+    }
 
     private fun SurfaceStyle.withoutAccent() =
         copy(accent = ColorSpec(), accentAlpha = null, night = night?.copy(accent = ColorSpec(), accentAlpha = null))

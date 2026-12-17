@@ -73,7 +73,7 @@ enum class SettingsColors {
             NEBULA -> base(context)
             BLACK -> if (ThemedColors.isNight(context)) onBlack(base(context)) else base(context)
             SYSTEM -> fromPalette(
-                PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, "", AccentTheme.color(context, prefs)),
+                PaletteFactory.resolve(context, PaletteSourceMode.SYSTEM, ""),
                 ThemedColors.isNight(context)
             )
         }

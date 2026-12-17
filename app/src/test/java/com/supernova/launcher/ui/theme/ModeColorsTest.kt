@@ -41,6 +41,33 @@ class ModeColorsTest {
         assertEquals(before, changed.inMode(false))
     }
 
+    // What the colour sheets save: a style with one set of colours keeps
+    // one, so a colour picked by day is still there at night.
+    @Test
+    fun aPickOnOneSetOfColoursIsForBothModes() {
+        listOf(true, false).forEach { night ->
+            val style = SurfaceStyle().pickedIn(night, SurfaceStyle(surface = red, borderColor = "#FF00FF00"))
+
+            assertNull(style.night)
+            assertFalse(style.splitByMode)
+            assertEquals(red, style.inMode(true).surface)
+            assertEquals(red, style.inMode(false).surface)
+        }
+    }
+
+    // A style with colours of its own by night (a preset's) is edited in the
+    // mode showing, the other mode keeping its own.
+    @Test
+    fun aPickOnAStyleSplitByModeIsForTheModeShowing() {
+        val split = SurfaceStyle(surface = white).editedIn(true, SurfaceStyle(surface = red))
+        assertTrue(split.splitByMode)
+
+        val picked = split.pickedIn(false, split.inMode(false).copy(text = red))
+
+        assertEquals(SurfaceStyle(surface = white, text = red), picked.inMode(false))
+        assertEquals(SurfaceStyle(surface = red), picked.inMode(true))
+    }
+
     @Test
     fun opacityAndBorderWidthAreForBoth() {
         val style = SurfaceStyle().pick(night = true) {

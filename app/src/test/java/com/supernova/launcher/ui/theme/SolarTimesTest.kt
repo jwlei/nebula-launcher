@@ -61,11 +61,24 @@ class SolarTimesTest {
     }
 
     @Test
-    fun theTimeZoneEstimateHasTheRightLongitudeAndHemisphere() {
+    fun aZoneWithoutItsCityHasTheRightLongitudeAndHemisphere() {
         // Standard offsets, so daylight saving never moves the longitude.
-        assertEquals(30.0 to 82.5, NightWindow.estimate(ZoneId.of("Asia/Kolkata")))
-        assertEquals(30.0 to -75.0, NightWindow.estimate(ZoneId.of("America/New_York")))
-        assertEquals(-30.0 to 150.0, NightWindow.estimate(ZoneId.of("Australia/Sydney")))
-        assertEquals(-30.0 to -45.0, NightWindow.estimate(ZoneId.of("America/Sao_Paulo")))
+        assertEquals(30.0 to 90.0, NightWindow.estimate(ZoneId.of("Asia/Dhaka")))
+        assertEquals(30.0 to -75.0, NightWindow.estimate(ZoneId.of("America/Detroit")))
+        assertEquals(-30.0 to 150.0, NightWindow.estimate(ZoneId.of("Australia/Hobart")))
+        assertEquals(-30.0 to -45.0, NightWindow.estimate(ZoneId.of("America/Montevideo")))
+    }
+
+    // Oslo in December: dark from about 15:15 to about 09:15, where a
+    // latitude of 30 degrees had it from about 17:00 to about 06:50.
+    @Test
+    fun aZonesOwnCityPutsSunsetWhereItIs() {
+        val zone = ZoneId.of("Europe/Oslo")
+        val (latitude, longitude) = NightWindow.estimate(zone)
+        assertEquals(59.91, latitude, 0.01)
+
+        val day = SolarTimes.of(LocalDate.of(2026, 12, 21), latitude, longitude, zone)!!
+        assertTrue("sunset ${day.sunset}", day.sunset in (15 * 60)..(15 * 60 + 30))
+        assertTrue("sunrise ${day.sunrise}", day.sunrise in (9 * 60)..(9 * 60 + 30))
     }
 }

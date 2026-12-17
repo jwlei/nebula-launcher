@@ -161,7 +161,7 @@ object Styles {
         val key = Key.of(context, prefs, night)
         cachedStyles?.let { if (key == cachedKey) return it }
 
-        val palette = paletteFor(context, prefs, key)
+        val palette = palette(context, prefs)
         // What each surface is drawn with: its own style or its kind's
         // general one (StyleConfig.effective).
         // Nebula: through SurfaceGradients, which notes the surfaces whose
@@ -340,16 +340,16 @@ object Styles {
         else -> null
     }
 
-    private fun paletteFor(context: Context, prefs: LauncherPrefs, key: Key): TonalPalette {
-        val paletteKey = key.copy(
+    // The palette the surfaces are drawn from. Nebula: public, for the
+    // accent taken from it (AccentTheme).
+    @Synchronized
+    fun palette(context: Context, prefs: LauncherPrefs): TonalPalette {
+        val paletteKey = Key.of(context, prefs, ThemedColors.isNight(context)).copy(
             config = "", drawerAlpha = 0f, dockAlpha = 0f,
             themedIcons = false, bars = ""
         )
         cachedPalette?.let { if (paletteKey == cachedPaletteKey) return it }
-        val fallback = AccentTheme.color(context, prefs)
-        val palette = PaletteFactory.resolve(
-            context, prefs.paletteSource, prefs.paletteSeed, fallback
-        )
+        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
         cachedPaletteKey = paletteKey
         cachedPalette = palette
         return palette

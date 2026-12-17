@@ -15,8 +15,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
-import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import com.supernova.launcher.ui.theme.pickedIn
 
 // Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
 // switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
@@ -151,7 +151,7 @@ object BorderSettings {
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex ->
             edit(viewModel, surface, group) {
-                it.editedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
+                it.pickedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
             }
         }
         built.reset?.let { built.resettable(RowReset(it.differs, ThemeDefaults::onto, it.apply)) }

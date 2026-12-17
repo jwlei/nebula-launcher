@@ -13,7 +13,7 @@ object AccentTheme {
     // The accent the prefs ask for, a Custom one included. Call before
     // setContentView.
     fun apply(activity: Activity, prefs: LauncherPrefs) {
-        val worn = MaterialSurfaces.accent(prefs)
+        val worn = worn(activity, prefs)
         val custom = worn.color
         if (custom == null) {
             ThemeEngine.applyAccent(activity, worn.accent)
@@ -23,19 +23,32 @@ object AccentTheme {
     }
 
     // Nebula: Material You's while that is on (MaterialSurfaces.accent).
-    fun color(context: Context, prefs: LauncherPrefs): Int = colorOf(context, MaterialSurfaces.accent(prefs))
+    fun color(context: Context, prefs: LauncherPrefs): Int = colorOf(context, worn(context, prefs))
 
-    private fun colorOf(context: Context, worn: MaterialSurfaces.Accent): Int =
-        worn.color ?: ThemeEngine.accentColor(context, worn.accent)
+    // A Custom colour where it can be laid over the theme, else the curated
+    // one that stands in for it there (applyCustom), so what is drawn by hand
+    // matches the controls.
+    private fun colorOf(context: Context, worn: MaterialSurfaces.Accent): Int {
+        val custom = worn.color ?: return ThemeEngine.accentColor(context, worn.accent)
+        return if (CustomAccent.canOverride()) custom
+        else ThemeEngine.accentColor(context, CustomAccent.nearest(context, custom))
+    }
 
     // The Custom accent's colour as picked, opaque; null for the others (and
     // for a Custom with no colour stored, which reads as its default).
     fun customAccent(prefs: LauncherPrefs): Int? =
         MaterialSurfaces.Accent(prefs.accentColor, prefs.accentCustom).color
 
-    // What a screen compares to know its accent changed.
-    fun accentKey(prefs: LauncherPrefs): String =
-        MaterialSurfaces.accent(prefs).let { worn -> worn.accent.name + (worn.color?.let { ":$it" } ?: "") }
+    // What a screen compares to know its accent changed. One taken from the
+    // palette changes with it, which the prefs alone don't say. Nebula: with
+    // a context, the colour it comes to now is in the key too, for a screen
+    // that has to know when a new wallpaper moved a palette's accent.
+    fun accentKey(prefs: LauncherPrefs, context: Context? = null): String {
+        val worn = MaterialSurfaces.accent(prefs)
+        val key = worn.accent.name + (worn.color?.let { ":$it" } ?: "") +
+            if (worn.fromPalette) ":${prefs.paletteSource}:${prefs.paletteSeed}" else ""
+        return if (context == null) key else key + "#" + color(context, prefs)
+    }
 
     // Nebula: what the settings screens wear: the phone's while Settings is
     // in Material You, else the Settings style's own, else the launcher's.
@@ -45,7 +58,7 @@ object AccentTheme {
             MaterialSurfaces.inSettings(prefs) && AccentColor.SYSTEM in AccentColor.offered() ->
                 MaterialSurfaces.Accent(AccentColor.SYSTEM, "")
             own != null -> MaterialSurfaces.Accent(AccentColor.CUSTOM, HexColor.format(own, withAlpha = false))
-            else -> MaterialSurfaces.accent(prefs)
+            else -> worn(context, prefs)
         }
     }
 
@@ -93,4 +106,16 @@ object AccentTheme {
         if (applied) activity.theme.applyStyle(R.style.Theme_Supernova, true)
         return applied
     }
+}
+
+// Nebula: the accent as the prefs have it, with one taken from the
+// palette filled in as its colour: the palette's accent tone in the
+// context's mode, as the surfaces have it.
+private fun worn(context: Context, prefs: LauncherPrefs): MaterialSurfaces.Accent {
+    val worn = MaterialSurfaces.accent(prefs)
+    if (!worn.fromPalette) return worn
+    val night = ThemedColors.isNight(context)
+    val tone = if (night) MaterialSurfaces.NIGHT_ACCENT else MaterialSurfaces.DAY_ACCENT
+    val color = Styles.palette(context, prefs).tone(PaletteRole.PRIMARY, tone)
+    return MaterialSurfaces.Accent(AccentColor.CUSTOM, HexColor.format(color, withAlpha = false))
 }

@@ -4,7 +4,6 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.WidgetStacks
-import com.supernova.launcher.ui.theme.AccentTheme
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.ClockWidgetProvider
@@ -50,9 +49,7 @@ class WidgetStyleScreen(
             widgetView, widgets.cellOf(widgetView)
         )
         if (widgetId != null) {
-            val palette = PaletteFactory.resolve(
-                activity, prefs.paletteSource, prefs.paletteSeed, AccentTheme.color(activity, prefs)
-            )
+            val palette = PaletteFactory.resolve(activity, prefs.paletteSource, prefs.paletteSeed)
             val widget = LookWidget(widgetId, panel, clock, prefs.widgetCornerRadius)
             sections += LookSection(activity, widget, palette)
         }

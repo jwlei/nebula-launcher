@@ -16,7 +16,9 @@ import com.supernova.launcher.ui.theme.StyleConfig
 // (System), the wallpaper's or a picked colour on every surface
 // (MaterialSurfaces). Default is the same however it is reached: the
 // palette goes back to a fresh install's too, which themed icons and the
-// colour picker's tones are drawn from, rather than the one picked last.
+// colour picker's tones are drawn from, rather than the one picked last,
+// and so does the accent, which a palette kept hidden under it (the first
+// run's, or one picked long ago) and would otherwise show again.
 object PaletteRow {
 
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
@@ -44,9 +46,16 @@ object PaletteRow {
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
-        return listOf(
+        val plain = LauncherPrefs()
+        val own = listOf(
             PrefWrite(Pref.styleConfig, styles.encode()),
-            PrefWrite(Pref.paletteSource, choice ?: LauncherPrefs().paletteSource)
+            PrefWrite(Pref.paletteSource, choice ?: plain.paletteSource)
+        )
+        if (choice != null) return own
+        return own + listOf(
+            PrefWrite(Pref.paletteSeed, plain.paletteSeed),
+            PrefWrite(Pref.accentColor, plain.accentColor),
+            PrefWrite(Pref.accentCustom, plain.accentCustom)
         )
     }
 }

@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.MaterialSurfaces
@@ -35,6 +36,25 @@ class PaletteRowTest {
         assertFalse(MaterialSurfaces.on(defaults.first()))
         assertEquals(1, defaults.distinct().size)
         assertEquals(LauncherPrefs().paletteSource, defaults.first().paletteSource)
+    }
+
+    // An accent left under a palette (the first run's, the phone's) doesn't
+    // come back with Default: it is Nebula's, as the Nebula preset gives.
+    @Test
+    fun defaultGivesNebulasAccentWhateverWasStoredUnderThePalette() {
+        val fresh = LauncherPrefs()
+        val nebula = LauncherPreferences.applied(fresh, ColorPresets.writes(fresh, ColorPreset.DEFAULT))
+        val stored = listOf(
+            LauncherPrefs(accentColor = AccentColor.TEAL, paletteSource = PaletteSourceMode.WALLPAPER),
+            LauncherPrefs(accentColor = AccentColor.SYSTEM),
+            LauncherPrefs(accentColor = AccentColor.CUSTOM, accentCustom = "#AA3300", paletteSeed = "#336699")
+        )
+        stored.forEach { before ->
+            val back = pick(pick(before, PaletteSourceMode.SYSTEM), null)
+            assertEquals(nebula.accentColor, back.accentColor, "$before")
+            assertEquals(nebula.accentCustom, back.accentCustom, "$before")
+            assertEquals(nebula.paletteSeed, back.paletteSeed, "$before")
+        }
     }
 
     @Test

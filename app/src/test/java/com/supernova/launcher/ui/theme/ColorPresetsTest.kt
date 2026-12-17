@@ -34,6 +34,41 @@ class ColorPresetsTest {
         }
     }
 
+    // An accent picked in Settings over a preset shows on its surfaces too:
+    // the preset gives up the accents it brought, and keeps the rest.
+    @Test
+    fun anAccentPickedOverAPresetTakesThePresetsAccentsOff() {
+        for (preset in ColorPreset.entries) {
+            val worn = LauncherPrefs().wearing(preset)
+            val picked = LauncherPreferences.applied(worn, ColorPresets.accentPicked(worn))
+            val styles = picked.styles()
+            val accents = styles.general.values
+                .filterNot { it.accent.isDefault && it.night?.accent?.isDefault != false }
+            assertEquals(emptyList(), accents, "$preset")
+            assertEquals(ColorPresets.recolored(worn.styles()), styles, "$preset")
+            // The preset stays the one worn (none for Nebula's own).
+            assertEquals(ActingPreset.of(worn.styles()), ActingPreset.of(styles), "$preset")
+            // A second pick has nothing left to take.
+            assertTrue(ColorPresets.accentPicked(picked).isEmpty(), "$preset")
+        }
+        assertTrue(ColorPresets.accentPicked(LauncherPrefs()).isEmpty())
+    }
+
+    // Nebula after a preset with a rounded dock takes the dock off, changed
+    // since or not.
+    @Test
+    fun nebulaTakesAPresetsDockOffEvenOnceItWasChanged() {
+        val rounded = ColorPreset.entries.filter { LauncherPrefs().wearing(it).dockBgStyle == DockBgStyle.ROUNDED }
+        for (preset in rounded) {
+            val worn = LauncherPrefs().wearing(preset)
+            val changed = worn.copy(
+                styleConfig = worn.styles().withOwn(SurfaceId.POPUP, true)
+                    .with(SurfaceId.POPUP, SurfaceStyle(surface = ColorSpec(fixed = "#FF112233"))).encode()
+            )
+            assertEquals(LauncherPrefs().dockBgStyle, changed.wearing(ColorPreset.DEFAULT).dockBgStyle, "$preset")
+        }
+    }
+
     @Test
     fun theDefaultIsNebulaAsInstalled() {
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))

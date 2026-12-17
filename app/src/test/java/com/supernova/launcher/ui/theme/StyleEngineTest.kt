@@ -17,32 +17,6 @@ class StyleEngineTest {
     }
 
     @Test
-    fun rampAnchorsBlackAndWhite() {
-        val ramp = ToneRamp.ramp(0xFF336699.toInt(), 1f)
-        assertEquals(0xFF000000.toInt(), ramp.first())
-        assertEquals(0xFFFFFFFF.toInt(), ramp.last())
-        assertEquals(ToneRamp.TONES.size, ramp.size)
-    }
-
-    @Test
-    fun rampGetsLighterAsTonesRise() {
-        val ramp = ToneRamp.ramp(0xFF663399.toInt(), 1f)
-        for (i in 1 until ramp.size) {
-            val prev = ToneRamp.rgbToHsl(ramp[i - 1])[2]
-            val next = ToneRamp.rgbToHsl(ramp[i])[2]
-            assertTrue(next >= prev, "tone ${ToneRamp.TONES[i]} darker than ${ToneRamp.TONES[i - 1]}")
-        }
-    }
-
-    @Test
-    fun neutralRampIsDesaturated() {
-        val seed = 0xFF2E89FF.toInt()
-        val primaryMid = ToneRamp.rgbToHsl(ToneRamp.ramp(seed, 1f)[5])[1]
-        val neutralMid = ToneRamp.rgbToHsl(ToneRamp.ramp(seed, 0.12f)[5])[1]
-        assertTrue(neutralMid < primaryMid)
-    }
-
-    @Test
     fun hslRoundTripsPrimaries() {
         for (color in intArrayOf(0xFFFF0000.toInt(), 0xFF00FF00.toInt(), 0xFF0000FF.toInt(), 0xFF808080.toInt())) {
             val hsl = ToneRamp.rgbToHsl(color)

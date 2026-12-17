@@ -2,7 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.ui.theme.GradientDirection
-import com.supernova.launcher.ui.theme.AccentTheme
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.widget.SeekBar
@@ -29,8 +28,9 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ToneRamp
-import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import com.supernova.launcher.ui.theme.pickedIn
+import com.supernova.launcher.ui.theme.splitByMode
 import kotlin.math.roundToInt
 
 // Per-surface style editor: Surface/Text/Accent color slots, each picked in
@@ -93,10 +93,7 @@ object StylePickerSheet {
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, general = group != null)
         backdrop.paintSheet(dialog)
 
-        val fallbackSeed = AccentTheme.color(context, prefs)
-        val palette = PaletteFactory.resolve(
-            context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
-        )
+        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
         val density = context.resources.displayMetrics.density
 
         var config = StyleConfig.decode(prefs.styleConfig)
@@ -110,7 +107,7 @@ object StylePickerSheet {
         // The edited style put back: the surface's own, or the general one.
         // With Material You on, the colours picked go over it.
         fun stored(into: StyleConfig): StyleConfig {
-            val whole = openedWhole.editedIn(night, style)
+            val whole = openedWhole.pickedIn(night, style)
             if (own != null) return MaterialOverrides.withEdited(into.withOwn(surfaceId, true), surfaceId, whole)
             return group?.let { MaterialOverrides.withEditedGeneral(into, it, whole) }
                 ?: MaterialOverrides.withEdited(into, surfaceId, whole)
@@ -136,11 +133,17 @@ object StylePickerSheet {
         }
 
         TitleFit.watch(binding.styleTitle)
-        binding.styleTitle.text = context.getString(
-            R.string.style_title_in_mode,
-            own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),
-            context.getString(if (night) R.string.theme_dark else R.string.theme_light)
-        )
+        // Nebula: the mode in the title only where a pick is for it alone,
+        // on a style with colours of its own by night (pickedIn).
+        val title = own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId))
+        binding.styleTitle.text = if (openedWhole.splitByMode) {
+            context.getString(
+                R.string.style_title_in_mode, title,
+                context.getString(if (night) R.string.theme_dark else R.string.theme_light)
+            )
+        } else {
+            title
+        }
 
         // Nebula (E3): what the sheet opened on, for Revert, which shows
         // once the colours or the opacity have moved from it.
@@ -157,7 +160,7 @@ object StylePickerSheet {
 
         fun persist() {
             config = stored(config)
-            val whole = openedWhole.editedIn(night, style)
+            val whole = openedWhole.pickedIn(night, style)
             if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
         }
         // Off is kept as 0: it turns the surfaces' own blur off too.

@@ -912,7 +912,7 @@ class LauncherActivity :
         window.addFlags(WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         viewModel.onDisplayDensity(resources.displayMetrics.densityDpi)
         viewModel.onLanguage(resources.configuration.locales.toLanguageTags())
-        appliedAccent = AccentTheme.accentKey(viewModel.state.value.prefs)
+        appliedAccent = AccentTheme.accentKey(viewModel.state.value.prefs, this)
         AccentTheme.apply(this, viewModel.state.value.prefs)
         startPageFor = startPageRule(savedInstanceState)
         binding = ActivityLauncherBinding.inflate(layoutInflater)
@@ -1215,6 +1215,14 @@ class LauncherActivity :
 
     private val wallpaperColorsListener =
         WallpaperManager.OnColorsChangedListener { colors, which ->
+                // A Wallpaper palette's accent moved with it: the theme's
+                // accent is laid on at creation, so only a recreate wears it.
+                val accent = AccentTheme.accentKey(viewModel.state.value.prefs, this)
+                if (accent != appliedAccent) {
+                    appliedAccent = accent
+                    recreate()
+                    return@OnColorsChangedListener
+                }
             if (which and WallpaperManager.FLAG_SYSTEM != 0) {
                 if (colors != null && colors == handledWallpaperColors) return@OnColorsChangedListener
                 handledWallpaperColors = colors
@@ -2402,8 +2410,9 @@ class LauncherActivity :
                     if (awaitsMode(state)) return@collect
                     widgets.rebindRestoredWidgets(state.model)
                     ThemeEngine.applyMode(this@LauncherActivity, state.prefs)
-                    if (AccentTheme.accentKey(state.prefs) != appliedAccent) {
-                        appliedAccent = AccentTheme.accentKey(state.prefs)
+                    val accent = AccentTheme.accentKey(state.prefs, this@LauncherActivity)
+                    if (accent != appliedAccent) {
+                        appliedAccent = accent
                         recreate()
                         return@collect
                     }
