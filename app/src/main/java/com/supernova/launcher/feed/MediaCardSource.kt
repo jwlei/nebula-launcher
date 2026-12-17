@@ -87,6 +87,17 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         teardown()
     }
 
+    // Nebula: notification access is granted (or taken back) in the system's
+    // settings, while the feed stays open behind them: on the way back the
+    // source starts again if access changed, so the card shows without
+    // reopening the feed.
+    fun refresh() {
+        if (!shown) return
+        if (SupernovaNotificationListener.isEnabled(context) == (manager != null)) return
+        onHidden()
+        onShown()
+    }
+
     private fun teardown() {
         manager?.let {
             runCatching { it.removeOnActiveSessionsChangedListener(sessionsListener) }

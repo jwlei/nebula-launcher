@@ -503,10 +503,16 @@ class FeedController(
     // get it back.
     fun rebindCards() = rebuild()
 
+    // Nebula: also as the launcher comes back to the front, so access granted
+    // in the system's settings shows on the open feed (media's among it).
+    // Only a source still waiting for access, or whose access changed, starts
+    // again: a re-query brings new photos, and the rebuild would rebind every
+    // card on each return. (A runtime permission taken back ends the process.)
     fun refreshSources() {
         if (!shown) return
-        calendarSource.refresh()
-        contactsSource.refresh()
+        mediaSource.refresh()
+        if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
+        if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
     }
 
     private fun rebuild() {

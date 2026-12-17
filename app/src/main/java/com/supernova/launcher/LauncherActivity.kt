@@ -1347,6 +1347,9 @@ class LauncherActivity :
             this, dateChangeReceiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED
         )
         if (java.time.LocalDate.now() != iconsDrawnFor) redrawForNewDay()
+        // Nebula: a feed left open behind an app or the system's settings
+        // catches up with what changed there, access granted among it.
+        if (::feed.isInitialized) feed.refreshSources()
         // A listener with access but no connection a while after start is
         // one the system dropped: no badge would ever come (#344).
         if (viewModel.state.value.prefs.badges) {
