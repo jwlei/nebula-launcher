@@ -45,8 +45,9 @@ class ColorPresetsTest {
 
         assertFalse(PlainLook.isPicked(LauncherPrefs().styles()))
         assertTrue(PlainLook.isPicked(picked.styles()))
-        // Both are Nebula on the Presets row.
-        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
+        // Only the one picked is Nebula on the Presets row: a phone from
+        // before the presets wears no preset, and picking Nebula changes it.
+        assertNull(ColorPresets.of(LauncherPrefs()))
         assertEquals(ColorPreset.DEFAULT, ColorPresets.of(picked))
         // Another preset takes its place, and Nebula picked again is picked.
         for (other in ColorPreset.entries.filter { it.theme != null }) {
@@ -125,7 +126,7 @@ class ColorPresetsTest {
     // styles, and the same whatever was worn before it.
     @Test
     fun nebulaIsItsFileOverTheLauncherAsInstalled() {
-        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(LauncherPrefs()))
+        assertNull(ColorPresets.of(LauncherPrefs()))
         val picked = LauncherPrefs().wearing(ColorPreset.DEFAULT)
         val back = LauncherPrefs().wearing(ColorPreset.CLEAR_GLASS).wearing(ColorPreset.DEFAULT)
 

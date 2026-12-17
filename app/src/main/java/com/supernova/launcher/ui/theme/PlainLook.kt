@@ -63,11 +63,14 @@ internal object PlainLook {
         )
     }
 
-    // Whether the surfaces wear it: as it is picked, with its file's general
-    // styles, or as a phone starts, with none.
+    // Whether the surfaces wear it: with its file's general styles, as a
+    // pick and the first run write them. The launcher with no style at all
+    // (a phone from before the presets) is not it: the tile would say "In
+    // use" over a look it doesn't show, and picking it changes that look.
     fun isWorn(config: StyleConfig): Boolean {
-        val bare = if (config.general == theme.style.general) config.copy(general = emptyMap()) else config
-        return !bare.material && SurfaceId.entries.filter(ThemeDefaults::isThemed).all { id ->
+        val bare = config.copy(general = emptyMap())
+        val files = config.general == theme.style.general
+        return files && !bare.material && SurfaceId.entries.filter(ThemeDefaults::isThemed).all { id ->
             val worn = bare.effective(id).copy(cornerRadii = null)
             worn.isEmpty() || worn in ThemedColors.TINTED_BARS
         }
