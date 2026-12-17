@@ -206,7 +206,7 @@ class FolderPopup(private val context: Context) {
         // Cells are wide enough for a typical label at 12sp, and the grid
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
-        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, cellPadH)
+        val gridWidth = gridWidthPx(context, columns, adapter.iconScale, cellPadH, cardH)
         // Before any tile is measured: a tile sizes its icon to the cell, and
         // measured at another folder's width (or none) a row came out taller
         // than the card's, so a folder's own Rows showed a sliver of one more.
@@ -650,12 +650,14 @@ class FolderPopup(private val context: Context) {
 
         // The member grid's width: a cell per column, as wide as the icon
         // size needs plus Nebula's folder padding on both its sides, held
-        // inside the screen. The settings preview draws its window at this
-        // width too.
-        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, cellPadPx: Int = 0): Int =
+        // inside the screen with the card's own padding (cardPadPx, per
+        // side) round it: without that a wide folder's card ran past the
+        // screen's right edge, or sat off-centre. The settings preview draws
+        // its window at this width too.
+        fun gridWidthPx(context: Context, columns: Int, iconScale: Float, cellPadPx: Int = 0, cardPadPx: Int = 0): Int =
             min(
                 columns * (cellWidthPx(context, iconScale) + 2 * cellPadPx),
-                context.resources.displayMetrics.widthPixels - context.dp(48)
+                context.resources.displayMetrics.widthPixels - context.dp(48) - 2 * cardPadPx
             )
 
         // Nebula's folder padding is room around each member's icon, not
