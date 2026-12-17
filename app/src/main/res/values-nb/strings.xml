@@ -960,6 +960,7 @@
     <string name="action_media_previous">Forrige spor</string>
     <string name="action_volume_panel">Volum</string>
     <string name="action_flashlight_unavailable">Denne telefonen har ingen lommelykt</string>
+    <string name="action_flashlight_busy">Lommelykten kan ikke slås på mens kameraet er i bruk</string>
     <string name="action_app_unavailable">Ingen app på denne telefonen kan åpne det</string>
     <string name="settings_launcher_label">Nebula-innstillinger</string>
     <string name="lock_method">Metode for skjermlås</string>

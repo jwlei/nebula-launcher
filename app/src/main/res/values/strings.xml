@@ -1074,6 +1074,7 @@
     <string name="action_media_previous">Previous track</string>
     <string name="action_volume_panel">Volume</string>
     <string name="action_flashlight_unavailable">This phone has no flashlight</string>
+    <string name="action_flashlight_busy">The flashlight can\'t turn on while the camera is in use</string>
     <string name="action_app_unavailable">No app on this phone can open that</string>
     <string name="settings_launcher_label">Nebula Settings</string>
     <string name="lock_method">Screen lock method</string>
