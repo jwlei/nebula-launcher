@@ -19,10 +19,16 @@ class SettingsColorsTest {
     // stored under a name of its own now, which stays.
     @Test
     fun defaultFromBeforeMovesToTheThemeAndNebulasOwnStays() {
-        assertEquals(SettingsColors.THEME, LauncherPrefs().settingsColors)
         assertEquals(SettingsColors.THEME, SettingsColors.Names.parse("DEFAULT"))
         assertEquals(SettingsColors.NEBULA, SettingsColors.Names.parse(SettingsColors.NEBULA.name))
         assertEquals(SettingsColors.BLACK, SettingsColors.Names.parse(SettingsColors.BLACK.name))
+    }
+
+    // A fresh install's is the row's Default, Nebula's own colours, so
+    // Settings and the pickers don't turn the wallpaper's colour.
+    @Test
+    fun aFreshInstallHasNebulasOwn() {
+        assertEquals(SettingsColors.NEBULA, LauncherPrefs().settingsColors)
     }
 
     // A see-through window is made solid; a dark one keeps its colour as the
