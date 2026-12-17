@@ -2871,7 +2871,10 @@ class DrawerController(
         dock: com.supernova.launcher.data.DrawerDock,
         key: String
     ): FrequentAppsRowView.Entry? {
-        val content = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(items::widgetView) ?: return null
+        val id = com.supernova.launcher.data.DrawerDock.widgetOf(key) ?: return null
+        // One whose app is gone keeps its columns, as the dock lays them
+        // out, and says so: a press opens its menu, to take it off.
+        val content = items.widgetView(id) ?: missingWidget().apply { setOnClickListener { items.entryMenu(it, key) } }
         content.setOnLongClickListener { view ->
             items.entryMenu(view, key)
             true
@@ -2879,6 +2882,14 @@ class DrawerController(
         return FrequentAppsRowView.Entry(
             context.getString(R.string.widget), null, content = content, span = dock.spanOf(key)
         ) {}
+    }
+
+    private fun missingWidget(): View = android.widget.TextView(context).apply {
+        text = context.getString(R.string.card_widget_unavailable)
+        gravity = android.view.Gravity.CENTER
+        maxLines = 2
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, MISSING_WIDGET_TEXT_SP)
+        setTextColor(Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER_DOCK).text)
     }
 
     // A tab swipe carries a dock kept per tab with the list (DrawerDockRow
@@ -4141,6 +4152,8 @@ class DrawerController(
         // The panel put up empty for a swipe from a tab with no dock.
         const val EMPTY_DOCK = "empty"
         const val TAB_BUBBLE_ALPHA = 0x3D
+        // A drawer-dock widget whose app is gone: its words in place.
+        const val MISSING_WIDGET_TEXT_SP = 12f
 
         fun withAlpha(color: Int, alpha: Int): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)
         // Repeats of the real page list that stand in for a wrap-around.
