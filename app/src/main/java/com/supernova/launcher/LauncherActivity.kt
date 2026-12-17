@@ -149,6 +149,7 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
+import com.supernova.launcher.ui.SearchBack
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
@@ -939,13 +940,15 @@ class LauncherActivity :
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
                 ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
                 desktopPreviews.isShowing -> desktopPreviews.dismiss()
-                ::search.isInitialized && search.isOpen -> search.hide()
+                // Nebula: a query typed in the window goes first, as in the
+                // drawer (SearchBack).
+                ::search.isInitialized && search.isOpen -> search.back()
                 // Feed before drawer: the pane overlays the workspace, so back
                 // must close it before it can ever reach the (hidden) drawer.
                 ::feed.isInitialized && feed.isOpen -> feed.close()
                 // A query typed in the drawer goes first: the full list
                 // comes back, and the next Back closes the drawer.
-                ::drawer.isInitialized && drawer.isExpanded -> if (!drawer.back()) drawer.hide()
+                ::drawer.isInitialized && drawer.isExpanded -> SearchBack.back({ drawer.back() }) { drawer.hide() }
                 else -> homePieces.back()
             }
         }

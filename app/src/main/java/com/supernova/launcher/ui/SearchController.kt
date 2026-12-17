@@ -284,6 +284,10 @@ class SearchController(
         }
     }
 
+    // Nebula: Back while the window is open: a typed query goes first, as
+    // in the drawer (SearchBack), and the next Back closes the window.
+    fun back() = SearchBack.back({ SearchBack.emptied(overlay?.searchInput?.text) }, ::hide)
+
     fun hide() {
         if (!isOpen) return
         isOpen = false
