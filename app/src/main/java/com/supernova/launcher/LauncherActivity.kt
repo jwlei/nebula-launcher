@@ -5438,6 +5438,13 @@ class LauncherActivity :
         }
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+        // Nebula: the card follows its folder while it is up (FolderCardFollow).
+        popup?.let { window ->
+            com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }
+                .follow(lifecycleScope, viewModel.state) {
+                    com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id)
+                }
+        }
     }
 
     // The folder-popup Edit checklist: every visible app, checked = member.
@@ -5649,6 +5656,26 @@ class LauncherActivity :
         popup?.let { window -> window.setTouchInterceptor { _, ev -> drag.routeGesture(ev, window) } }
         activeFolderPopup = popup
         activeFolderAdapter = adapter
+        followDrawerFolder(popup, adapter, group.id, held)
+    }
+
+    // Nebula: the card follows its folder while it is up (FolderCardFollow):
+    // the group as stored now, with its apps less any hidden or uninstalled
+    // since.
+    private fun followDrawerFolder(
+        popup: android.widget.PopupWindow?,
+        adapter: FolderMemberAdapter,
+        groupId: String,
+        held: MutableMap<String, DrawerGroup>
+    ) {
+        val window = popup ?: return
+        com.supernova.launcher.ui.FolderCardFollower(window, adapter) { drag.ownsGestureIn(window) }
+            .follow(lifecycleScope, viewModel.state) {
+                viewModel.drawerGroups()
+                    .firstOrNull { it.id == groupId }
+                    ?.takeIf { it.type == com.supernova.launcher.data.DrawerGroupType.FOLDER }
+                    ?.let { now -> drawerFolderItems(now, viewModel.drawerFolderApps(now), held) }
+            }
     }
 
     // Full screen over the desktop, the search window keeps it faded as the
