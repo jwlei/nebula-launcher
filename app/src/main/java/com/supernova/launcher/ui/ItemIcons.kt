@@ -187,7 +187,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             firstItemCover(first, onLate, late)
         } else {
             composedFolderIcon(
-                previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+                previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                     if (member.itemType == ItemType.FOLDER) {
                         innerFolderIcon(member, onLate, late)
                     } else {
@@ -207,7 +207,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         customFolderIcon(
             folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
         ) ?: composedFolderIcon(
-            previewMembers(viewModel.folderMembers(folder.id)).mapNotNull { member ->
+            previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
                     emptySlot()
                 } else {
@@ -298,7 +298,8 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw, isFolder = true)
             ?: composedFolderIcon(
                 previewMembers(
-                    if (nested) viewModel.drawerFolderContents(group, members) else members.map(GroupPick::App)
+                    if (nested) viewModel.drawerFolderContents(group, members) else members.map(GroupPick::App),
+                    viewModel.groupFolderLook(group.id)
                 ).mapNotNull { pick ->
                     when (pick) {
                         is GroupPick.App -> PausedIcon.of(
@@ -319,12 +320,16 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     private fun emptySlot(): Drawable = android.graphics.Color.TRANSPARENT.toDrawable()
 
     // The members a folder's preview draws: the window's own order, picked
-    // as the window lays them out (FolderPreviewPick). The dense styles
-    // (3x3, dense ring) show up to nine.
-    private fun <T> previewMembers(members: List<T>): List<T> {
-        val prefs = viewModel.state.value.prefs
+    // as the window lays them out (FolderPreviewPick), with the columns, way
+    // of opening and icon size the folder's own settings (own) give its
+    // window: the Folders page's alone picked other apps than it shows. The
+    // dense styles (3x3, dense ring) show up to nine.
+    private fun <T> previewMembers(members: List<T>, own: com.supernova.launcher.data.FolderLook?): List<T> {
+        val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
+        val look = FolderLooks.opening(prefs, own)
         val columns = FolderPopup.columnsFor(
-            context, members.size, prefs.folderColumns, prefs.folderMode == FolderMode.IMMERSIVE,
+            context, members.size, look.columns ?: prefs.folderColumns,
+            look.mode(prefs.folderMode) == FolderMode.IMMERSIVE,
             if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         )
         return FolderPreviewPick.shown(
