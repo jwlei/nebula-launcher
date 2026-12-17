@@ -49,17 +49,27 @@ class ScreenLayoutRows(
     private fun screen(kind: ScreenKind, titles: Titles): List<SettingItem> {
         val on: (LauncherPrefs) -> Boolean = { ScreenSettings.of(it).has(kind) }
         fun grid(prefs: LauncherPrefs): ScreenGrid = ScreenSettings.of(prefs).gridOf(kind)
+        // Hidden by the screen's switch rather than ruled out, so the
+        // settings search still finds the row and leads to that switch.
+        fun SettingItem.whileOn() = hiddenWhen { prefs ->
+            SettingItem.HiddenBy(titles.use, SettingItem.HiddenBy.Needs.ON).takeUnless { on(prefs) }
+        }
         fun bar(
             title: Int, most: Int, mostBig: Int, least: Int,
             get: (LauncherPrefs) -> Int, with: ScreenGrid.(Int) -> ScreenGrid
-        ) = SettingItem.Slider(
-            title,
-            min = least, max = most, bigGridMax = mostBig,
-            get = get,
-            set = { value -> viewModel.editScreens { withGrid(kind, gridOf(kind).with(value)) } },
-            display = { it.toString() },
-            visibleIf = on
-        ).nested()
+        ): SettingItem {
+            val set: (Int) -> Unit = { value -> viewModel.editScreens { withGrid(kind, gridOf(kind).with(value)) } }
+            return SettingItem.Slider(
+                title,
+                min = least, max = most, bigGridMax = mostBig,
+                get = get,
+                set = set,
+                display = { it.toString() }
+            ).resettable(
+                // A screen that is off has nothing changed and nothing to reset.
+                RowReset({ a, b -> on(a) && get(a) != get(b) }) { set(get(it)) }
+            ).whileOn().nested()
+        }
         return listOf(
             SettingItem.Toggle(
                 titles.use,
@@ -83,9 +93,8 @@ class ScreenLayoutRows(
                 titles.restart,
                 subtitle = { context.getString(R.string.screen_restart_summary) },
                 onClick = { restart(kind) },
-                visibleIf = on,
                 look = SettingItem.RowLook(end = 0)
-            ).nested()
+            ).whileOn().nested()
         )
     }
 
