@@ -281,22 +281,29 @@ internal object OnboardingChoices {
     ): List<PrefWrite<*>> {
         val nebula = PresetPick.writes(prefs, ColorPreset.DEFAULT)
         val worn = LauncherPreferences.applied(prefs, nebula)
-        val colours = wallpaperWrites(worn, wallpaperColor, accents).map {
-            if (systemAccent && it.spec == Pref.accentColor) PrefWrite(Pref.accentColor, AccentColor.SYSTEM) else it
-        }
+        val colours = wallpaperWrites(worn, wallpaperColor, accents, systemAccent)
         return nebula + colours + Density.ROOMY.writes(profile)
     }
 
     // The wallpaper's colours for the palette, and the accent closest to
-    // them for the controls.
+    // them for the controls. Nebula: the phone's own accent where it has
+    // one, which comes of the wallpaper too: the start writes this, so the
+    // colour step's Wallpaper, shown as picked, is the same when tapped.
     fun wallpaperWrites(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
-        accents: Map<AccentColor, Int>
-    ): List<PrefWrite<*>> = listOf(
-        PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
-        PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE)
-    ) + SystemColour.material(prefs, on = false)
+        accents: Map<AccentColor, Int>,
+        systemAccent: Boolean = AccentColor.SYSTEM in AccentColor.offered()
+    ): List<PrefWrite<*>> {
+        val accent = when {
+            systemAccent -> AccentColor.SYSTEM
+            else -> wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE
+        }
+        return listOf(
+            PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
+            PrefWrite(Pref.accentColor, accent)
+        ) + SystemColour.material(prefs, on = false)
+    }
 
     // The colour step's pick: an accent when the palette is seeded with one
     // of them, else null, the wallpaper (the system palette follows it too;

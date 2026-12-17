@@ -57,6 +57,10 @@ class FirstRunStartTest {
         val without = OnboardingChoices.start(fresh, null, accents, DeviceProfile.PHONE, systemAccent = false)
 
         assertEquals(AccentColor.SYSTEM, LauncherPreferences.applied(fresh, with).accentColor)
+        // The colour step shows Wallpaper as picked: tapped, it changes nothing.
+        val begun = LauncherPreferences.applied(fresh, with)
+        val tapped = OnboardingChoices.wallpaperWrites(begun, null, accents, systemAccent = true)
+        assertEquals(begun, LauncherPreferences.applied(begun, tapped))
         assertEquals(AccentColor.BLUE, LauncherPreferences.applied(fresh, without).accentColor)
         assertEquals(PaletteSourceMode.WALLPAPER, LauncherPreferences.applied(fresh, with).paletteSource)
     }
