@@ -105,6 +105,10 @@ class LiveDragController(
             rawCellX: Float,
             rawCellY: Float
         ): Boolean
+
+        // Nebula: the centre of the icon a drop here would join into a
+        // folder, in the page's 0..1 coordinates; null when it lands on its own.
+        fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF?
     }
 
     interface Host {
@@ -1319,13 +1323,23 @@ class LiveDragController(
                 val point = dropPointOnCanvas(target.canvas, payload)
                 if (point != null) {
                     val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
+                    // Nebula: a drop that joins a folder lands on the icon it
+                    // joins. On the subgrid the drop point snaps to a half
+                    // cell, which is beside that icon. Asked before the drop
+                    // changes the page.
+                    val settleAt = drops.mergeCentre(payload, target.page, p[4], p[5])?.let { centre ->
+                        p.copyOf().apply {
+                            this[2] = centre.x
+                            this[3] = centre.y
+                        }
+                    } ?: p
                     val accepted = drops.onDropToWorkspace(
                         payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5]
                     )
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {
+                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, settleAt, prefs), settleMs) {
                             finishDrag(accepted = true)
                         }
                         return

@@ -288,6 +288,18 @@ class WorkspaceDrops(
         ) != null
     }
 
+    // Nebula: the item a drop here joins, as folderHover and folderTargetId
+    // pick it for onDropToWorkspace, by its centre.
+    override fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF? {
+        if (!folderHover(payload, page, rawCellX, rawCellY)) return null
+        val prefs = viewModel.state.value.prefs
+        val targetId = folderTargetId(page, rawCellX, rawCellY, (payload as? DragPayload.ExistingItem)?.itemId)
+        return viewModel.state.value.model.items.firstOrNull { it.id == targetId }?.let { item ->
+            val r = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
+            PointF((r.left + r.right) / 2f / prefs.gridCols, (r.top + r.bottom) / 2f / prefs.gridRows)
+        }
+    }
+
     // Folder merge feedback: the icon the drop landed on swells for a beat.
     private fun pulseFolderTarget(page: Int, rawCellX: Float, rawCellY: Float, excludeId: String?) {
         val prefs = viewModel.state.value.prefs
