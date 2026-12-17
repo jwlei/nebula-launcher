@@ -207,6 +207,10 @@ class FolderPopup(private val context: Context) {
         // width is fixed so GridLayoutManager centres each tile in its span
         // instead of packing wrap_content tiles against the left edge.
         val gridWidth = gridWidthPx(context, columns, adapter.iconScale, cellPadH)
+        // Before any tile is measured: a tile sizes its icon to the cell, and
+        // measured at another folder's width (or none) a row came out taller
+        // than the card's, so a folder's own Rows showed a sliver of one more.
+        adapter.cellWidthPx = gridWidth / columns
         val rowsNeeded = ceil(members.size / columns.toFloat()).toInt().coerceAtLeast(1)
         // Window folders cap at ~60% of the screen so long folders scroll;
         // immersive gets most of the height. Over the dock, no more than
@@ -229,7 +233,6 @@ class FolderPopup(private val context: Context) {
         val dockClearance = keepAboveScreenY?.let { y ->
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
-        adapter.cellWidthPx = gridWidth / columns
 
         when (scroll) {
             FolderScroll.VERTICAL -> {
