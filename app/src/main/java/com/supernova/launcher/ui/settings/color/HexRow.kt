@@ -33,14 +33,14 @@ internal class HexRow(
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
                 val text = s?.toString().orEmpty()
-                if (!updating && applies(text, done = false)) onHex(text, true)
+                if (!updating && applies(text)) onHex(text, true)
             }
         })
-        // Nebula: six digits wait for the keyboard's Done, as they may be
-        // the start of eight; false lets the keyboard close as usual.
+        // Nebula: the keyboard's Done applies it as finished; false lets
+        // the keyboard close as usual.
         field.setOnEditorActionListener { _, _, _ ->
             val text = field.text.toString()
-            if (applies(text, done = true)) onHex(text, false)
+            if (applies(text)) onHex(text, false)
             false
         }
         binding.colorCopy.setOnClickListener { copy() }
@@ -83,12 +83,12 @@ internal class HexRow(
         private const val RGB_DIGITS = 6
         private const val ARGB_DIGITS = 8
 
-        // Nebula: whether typed text is a whole colour to apply. Eight
-        // digits are at once; six only when typing is done, or "#80FF0000"
-        // would be saved as an opaque #80FF00 on its way there.
-        fun applies(text: String, done: Boolean): Boolean {
+        // Nebula: whether typed text is a whole colour to apply, six digits
+        // or eight, as it is typed: Done is not needed. Eight typed pass
+        // six on the way, which shows that colour until the last two land.
+        fun applies(text: String): Boolean {
             val digits = text.trim().removePrefix("#").length
-            return digits == ARGB_DIGITS || (done && digits == RGB_DIGITS)
+            return digits == ARGB_DIGITS || digits == RGB_DIGITS
         }
     }
 }

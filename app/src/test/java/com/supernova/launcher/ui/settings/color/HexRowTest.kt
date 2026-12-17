@@ -8,19 +8,20 @@ class HexRowTest {
 
     @Test
     fun eightDigitsApplyAsTheyAreTyped() {
-        assertTrue(HexRow.applies("#80FF0000", done = false))
+        assertTrue(HexRow.applies("#80FF0000"))
     }
 
+    // Without the keyboard's Done: a colour typed is not dropped.
     @Test
-    fun sixDigitsWaitForDoneAsTheyMayBeTheStartOfEight() {
-        assertFalse(HexRow.applies("#80FF00", done = false))
-        assertTrue(HexRow.applies("#80FF00", done = true))
+    fun sixDigitsApplyAsTheyAreTyped() {
+        assertTrue(HexRow.applies("#80FF00"))
+        assertTrue(HexRow.applies("80FF00"))
     }
 
     @Test
     fun aPartColourNeverApplies() {
-        assertFalse(HexRow.applies("#80FF000", done = false))
-        assertFalse(HexRow.applies("#80FF000", done = true))
-        assertFalse(HexRow.applies("", done = true))
+        assertFalse(HexRow.applies("#80FF000"))
+        assertFalse(HexRow.applies("#80FF0"))
+        assertFalse(HexRow.applies(""))
     }
 }
