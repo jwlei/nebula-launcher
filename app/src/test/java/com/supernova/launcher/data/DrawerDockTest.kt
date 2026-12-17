@@ -41,6 +41,19 @@ class DrawerDockTest {
     }
 
     @Test
+    fun `an empty cell between entries is room, filled by the next one`() {
+        val other = DrawerDock.appKey(0, "com.o", "com.o.Main")
+        val third = DrawerDock.appKey(0, "com.t", "com.t.Main")
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, other)
+            .withRemoved(null, folder)
+        assertEquals(listOf(app, DrawerDock.gapKey(1), other), dock.entriesFor(null))
+        assertFalse(dock.isFull(null, 3))
+        assertTrue(dock.fits(null, 3, 1))
+        assertEquals(listOf(app, third, other), dock.withAdded(null, third).entriesFor(null))
+        assertTrue(dock.withAdded(null, third).isFull(null, 3))
+    }
+
+    @Test
     fun `a deleted folder leaves every tab, its cell kept empty`() {
         val dock = DrawerDock(perTab = true).withAdded("a", folder).withAdded("b", folder).withAdded("b", app)
         val after = dock.withoutEverywhere(folder)

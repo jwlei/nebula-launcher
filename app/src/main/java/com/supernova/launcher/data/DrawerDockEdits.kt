@@ -8,8 +8,12 @@ fun DrawerDock.used(tab: String?): Int = entriesFor(tab).sumOf { spanOf(it) }
 
 fun DrawerDock.spanOf(key: String): Int = spans[key] ?: 1
 
-// Whether one this wide fits beside what the tab has.
-fun DrawerDock.fits(tab: String?, columns: Int, span: Int): Boolean = used(tab) + span <= columns
+// Whether one this wide fits beside what the tab has. An added entry takes
+// the first empty cell (withAdded), so with one there, that cell is free.
+fun DrawerDock.fits(tab: String?, columns: Int, span: Int): Boolean {
+    val free = if (entriesFor(tab).any(DrawerDock::isGap)) 1 else 0
+    return used(tab) - free + span <= columns
+}
 
 // Moved to index among the tab's entries (a drag in the dock, or on its
 // Drawer groups page).

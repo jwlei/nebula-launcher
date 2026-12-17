@@ -110,7 +110,8 @@ data class DrawerDock(
     // (WidgetIdSources) deletes any id it isn't told of.
     fun widgetIds(): Set<Int> = entries.values.flatten().mapNotNullTo(HashSet(), ::widgetOf)
 
-    fun isFull(tab: String?, columns: Int): Boolean = used(tab) >= columns
+    // Nothing more fits, an empty cell between entries counting as room.
+    fun isFull(tab: String?, columns: Int): Boolean = !fits(tab, columns, 1)
 
     // In the first empty cell, else at the end; already there, as it was.
     fun withAdded(tab: String?, key: String): DrawerDock {
