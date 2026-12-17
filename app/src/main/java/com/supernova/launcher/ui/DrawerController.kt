@@ -1517,8 +1517,8 @@ class DrawerController(
         prepareContent(prefs)
         if (isPulling) return
         // A slide closing is turned round where it is (slideIn starts from
-        // the current progress).
-        val turnRound = isClosing && transition == DrawerTransition.SLIDE_UP
+        // the current progress). Nebula: a zoom or fade closing too.
+        val turnRound = isClosing
         isClosing = false
         if (!isVisible || turnRound) {
             // Focus (and the keyboard it may bring) waits for the settle:
@@ -2024,13 +2024,17 @@ class DrawerController(
     private fun revealInPlace(prefs: LauncherPrefs, instant: Boolean = false, onSettled: (() -> Unit)? = null) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
+        // Nebula: one caught closing comes back from where it had got to.
+        val caught = sheet.visibility == View.VISIBLE
         ensureParkedExpanded()
         sheet.translationY = 0f
         val zoom = transition == DrawerTransition.ZOOM
         // Default pivot is the view centre, which is what ZOOM wants.
-        sheet.alpha = 0f
-        sheet.scaleX = if (zoom) ZOOM_FROM else 1f
-        sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+        if (!caught) {
+            sheet.alpha = 0f
+            sheet.scaleX = if (zoom) ZOOM_FROM else 1f
+            sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+        }
         sheet.visibility = View.VISIBLE
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         if (duration == 0L) {
@@ -2057,11 +2061,15 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         val finish = Runnable {
+            isClosing = false
             parkSheet()
             resetSearch()
         }
         onOpenStateChanged?.invoke(false)
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
+        // Nebula: closing, as a slide out is: the fading sheet takes no
+        // touches, and a swipe up or an open turns it round (open).
+        isClosing = duration != 0L
         animateProgress(
             0f, duration, Motion.OUT,
             translate = false, content = false
