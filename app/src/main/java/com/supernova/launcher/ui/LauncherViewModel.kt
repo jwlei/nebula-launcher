@@ -19,7 +19,6 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
-import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupEdit
 import com.supernova.launcher.data.DrawerGroupOrder
@@ -2025,12 +2024,9 @@ class LauncherViewModel(
 
     // Back to what a fresh install on this screen starts with: its grid and
     // the default search bar, over an empty home screen.
+    // Nebula: and the first run's start, as Settings reads "default" too.
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
-        repository.resetToDefaults(
-            DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
-                searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
-            )
-        )
+        repository.resetToDefaults(com.supernova.launcher.ui.settings.RowReset.defaults(getApplication()))
     }
 
     // Nebula: every colour back to Nebula's own. False, and nothing changed,
