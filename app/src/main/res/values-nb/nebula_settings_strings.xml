@@ -243,6 +243,7 @@
     <string name="stack_auto_turn_off">Av</string>
     <string name="stack_auto_turn_s">Hvert %1$d. sekund</string>
     <string name="stack_position">Modulstabel, %1$d av %2$d</string>
+    <string name="dock_page_desc">Dokkside %1$d av %2$d</string>
     <string name="stack_next">Neste modul</string>
     <string name="stack_previous">Forrige modul</string>
 

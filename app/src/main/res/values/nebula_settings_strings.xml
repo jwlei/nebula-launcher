@@ -299,6 +299,7 @@
     <string name="stack_auto_turn_s">Every %1$d s</string>
     <!-- What a screen reader says of a stack, and its two actions. -->
     <string name="stack_position">Widget stack, %1$d of %2$d</string>
+    <string name="dock_page_desc">Dock page %1$d of %2$d</string>
     <string name="stack_next">Next widget</string>
     <string name="stack_previous">Previous widget</string>
 

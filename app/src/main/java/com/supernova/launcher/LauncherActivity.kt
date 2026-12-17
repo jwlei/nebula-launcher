@@ -1882,6 +1882,8 @@ class LauncherActivity :
 
         override fun landed(page: Int) {
             if (viewModel.state.value.prefs.dockRememberPosition) viewModel.persistDockPage(page)
+            // Nebula: the page a turn lands on, read out for a screen reader.
+            com.supernova.launcher.ui.DockPageSpeech.announce(binding.dockBar, page, dockPages)
         }
     }
 
@@ -2363,6 +2365,8 @@ class LauncherActivity :
                 observer.addOnPreDrawListener(dockChromeWatch)
             }
         }
+        // Nebula: a paged dock turns with TalkBack's scroll actions too.
+        com.supernova.launcher.ui.DockPageSpeech.attach(binding.dockBar, dockPageDragHost)
     }
 
     // A dock height that moved in a layout pass leaves everything spaced off
