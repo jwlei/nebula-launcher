@@ -122,9 +122,17 @@ class DrawerDockRow(private val context: Context) {
     // A hide asked for mid-swipe: done once the swipe settles.
     private var hideOnSettle = false
 
-    // What it showed last: a bind with the same is skipped.
+    // What it showed last: a bind with the same is skipped, and whether
+    // that had entries (ownShown again, after a hide).
     private var shownKey: String? = null
+    private var shownHadEntries = false
     private var peekKey: String? = null
+
+    // The cells drawn again at the next show, key or not: what the key
+    // can't see moved (a badge, a paused app, the calendar's day).
+    fun invalidate() {
+        shownKey = null
+    }
 
     fun hide() {
         if (peek.isVisible) {
@@ -136,15 +144,16 @@ class DrawerDockRow(private val context: Context) {
         notifySpace()
     }
 
+    // entries is asked for only when the key differs from the one shown:
+    // building them sorts the apps and draws the folders' icons.
     fun show(
         prefs: LauncherPrefs,
         dock: DrawerDock,
-        entries: List<FrequentAppsRowView.Entry>,
+        entries: () -> List<FrequentAppsRowView.Entry>,
         cells: Cells,
         key: String
     ) {
         hideOnSettle = false
-        ownShown = entries.isNotEmpty()
         view.visibility = View.VISIBLE
         shownDock = dock
         shownCells = cells
@@ -171,11 +180,15 @@ class DrawerDockRow(private val context: Context) {
         if (dock.background && own) Backdrop.apply(view, SurfaceId.DRAWER_DOCK)
         val fullKey = "$key|${resolved.surface}|${resolved.text}|$own"
         if (fullKey == shownKey) {
+            ownShown = shownHadEntries
             notifySpace()
             return
         }
+        val list = entries()
+        ownShown = list.isNotEmpty()
+        shownHadEntries = ownShown
         shownKey = fullKey
-        row.bindLabeled(entries, resolved.text, cells.columns, sidePaddingDp = 0, look = cells.look)
+        row.bindLabeled(list, resolved.text, cells.columns, sidePaddingDp = 0, look = cells.look)
         measureNow()
         notifySpace()
     }

@@ -2250,7 +2250,10 @@ class DrawerController(
         // in the list and the recents row alike.
         val pausedChanged = state.pausedApps != lastPaused
         lastPaused = state.pausedApps
-        if (pausedChanged) frequentRowKey = null
+        if (pausedChanged) {
+            frequentRowKey = null
+            dockRow.invalidate()
+        }
         val iconsChanged = state.iconGeneration != lastIconGeneration || pausedChanged
         lastIconGeneration = state.iconGeneration
         if (populated && !isVisible && !isPulling) {
@@ -2359,8 +2362,9 @@ class DrawerController(
         rebindRows()
         syncPages()
         // The recents row's icons carry badges too, and its key can't see a
-        // count move.
+        // count move. Nebula: nor can the drawer dock's.
         frequentRowKey = null
+        dockRow.invalidate()
         updateFrequentRow()
     }
 
@@ -2782,7 +2786,7 @@ class DrawerController(
         val cells = dockCells(prefs, dock)
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
-        dockRow.show(prefs, dock, dockEntries(keys, cells.columns), cells, key)
+        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
         val waiting = dock.overflow(keys, cells.columns)
             .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
@@ -2911,7 +2915,7 @@ class DrawerController(
         // to come in from the first frame rather than once the swipe lands.
         if (own.isEmpty() && dockRow.view.visibility != View.VISIBLE) {
             placeDock(prefs)
-            dockRow.show(prefs, dock, emptyList(), dockCells(prefs, dock), EMPTY_DOCK)
+            dockRow.show(prefs, dock, { emptyList() }, dockCells(prefs, dock), EMPTY_DOCK)
         }
         val pageWidth = binding.drawerListContainer.width
         val passing = when {
