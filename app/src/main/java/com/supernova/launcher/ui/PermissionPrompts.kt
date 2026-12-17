@@ -94,13 +94,19 @@ object PermissionPrompts {
     // A runtime permission asked for from a card. Once Android has stopped
     // showing its dialog (denied twice), asking again would do nothing, so
     // the app's info page opens instead, where it can still be allowed.
+    // Nebula: a dialog dismissed without an answer leaves no rationale, as
+    // before any ask, and was taken for "denied twice": the next tap sent
+    // the user to App info though the dialog would have shown again. So an
+    // ask after a denial (rationale shown) marks it, and asks without one
+    // only count from the second: what is left when the marks were reset.
     fun askRuntime(activity: Activity, permission: String, ask: () -> Unit) {
         val granted = activity.checkSelfPermission(permission) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val asked = activity.getSharedPreferences(ASKED_PREFS, Context.MODE_PRIVATE)
-        if (!granted && asked.getBoolean(permission, false) &&
-            !activity.shouldShowRequestPermissionRationale(permission)
-        ) {
+        val rationale = activity.shouldShowRequestPermissionRationale(permission)
+        val plain = asked.getInt(permission + PLAIN_ASKS, 0)
+        val spent = asked.getBoolean(permission, false) || plain >= MAX_PLAIN_ASKS
+        if (!granted && !rationale && spent) {
             android.widget.Toast.makeText(activity, R.string.permission_in_app_info, android.widget.Toast.LENGTH_LONG)
                 .show()
             runLogged("open app info") {
@@ -111,11 +117,13 @@ object PermissionPrompts {
             }
             return
         }
-        asked.edit { putBoolean(permission, true) }
+        asked.edit { if (rationale) putBoolean(permission, true) else putInt(permission + PLAIN_ASKS, plain + 1) }
         ask()
     }
 
     private const val ASKED_PREFS = "permission_asks"
+    private const val PLAIN_ASKS = "#plain"
+    private const val MAX_PLAIN_ASKS = 2
 
     // Nebula: every explanation shows again before its next ask (Launcher
     // settings).
