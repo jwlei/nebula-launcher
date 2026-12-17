@@ -940,8 +940,21 @@ class WidgetController(
     private fun installedProvider(provider: String?, userSerial: Long = 0L): AppWidgetProviderInfo? {
         val component = provider?.let(ComponentName::unflattenFromString) ?: return null
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: android.os.Process.myUserHandle()
-        return runCatching { appWidgetManager.getInstalledProvidersForProfile(user) }.getOrNull()
-            ?.firstOrNull { it.provider == component }
+        return providersOf(user).firstOrNull { it.provider == component }
+    }
+
+    // Nebula: the providers installed in a profile, asked of the system once
+    // for every placeholder a bind builds, not once each. Kept only until
+    // the main thread is done with the work it is on (a bind of pages, a
+    // pass of rebinds), so the next one sees an app installed meanwhile.
+    private val providersNow = HashMap<android.os.UserHandle, List<AppWidgetProviderInfo>>()
+    private val mainThread = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun providersOf(user: android.os.UserHandle): List<AppWidgetProviderInfo> {
+        if (providersNow.isEmpty()) mainThread.post { providersNow.clear() }
+        return providersNow.getOrPut(user) {
+            runCatching { appWidgetManager.getInstalledProvidersForProfile(user) }.getOrNull().orEmpty()
+        }
     }
 
     private fun serialOf(user: android.os.UserHandle?): Long =
