@@ -692,7 +692,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 Steppers.tap(binding.stepUp) { onShowRow(waitsFor) }
             } else {
                 val commit = { item.set(item.min + binding.settingSeek.progress) }
-                // A tap moves the value by one, whatever the bar's step.
+                // A tap moves the value by one, as the bar does.
                 Steppers.hold(binding.stepDown, { step(item, -1) }, commit)
                 Steppers.hold(binding.stepUp, { step(item, 1) }, commit)
             }

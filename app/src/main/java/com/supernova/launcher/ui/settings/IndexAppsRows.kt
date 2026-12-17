@@ -67,7 +67,7 @@ class IndexAppsRows(
         ) { copy(rows = it) }.gridOnly()
             .waitsOn(R.string.index_fixed_size) { !SurfaceSpacing.index(it).fixedSize },
         items.slider(
-            R.string.drawer_icon_scale, IndexAppItems.Bar(IndexApps.ICON_MIN..IndexApps.ICON_MAX, ICON_STEP),
+            R.string.drawer_icon_scale, IndexAppItems.Bar(IndexApps.ICON_MIN..IndexApps.ICON_MAX),
             { it.iconSize },
             { context.getString(R.string.opacity_percent, it) }
         ) { copy(iconSize = it) }.ownOnly(),
@@ -103,8 +103,4 @@ class IndexAppsRows(
     private fun SettingItem.ownOnly(): SettingItem = hiddenWhen(::follows).nested()
 
     private fun SettingItem.gridOnly(): SettingItem = hiddenWhen { follows(it) ?: notGrid(it) }.nested()
-
-    private companion object {
-        const val ICON_STEP = 5
-    }
 }

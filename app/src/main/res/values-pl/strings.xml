@@ -1080,6 +1080,7 @@
     </plurals>
     <string name="edit_widgets_title">Widżety</string>
     <string name="search_widgets_hint">Szukaj widżetów</string>
+    <string name="search_shortcuts_hint">Szukaj skrótów</string>
     <string name="edit_home_page">Strona główna</string>
     <string name="edit_make_home_page">Ustaw jako stronę główną</string>
     <string name="edit_home_page_set">Ustawiono jako stronę główną</string>

@@ -57,7 +57,8 @@ class DrawerDockSettings(
             // Nebula (I1): its room, folded; the padding is the background's.
             SettingsFold.head(R.string.padding_margins) {
                 val dock = dock(it)
-                SettingsFold.dp(context, dock.paddingDp, dock.marginHDp, dock.marginVDp)
+                SettingsFold.named(context, R.string.padding to dock.paddingDp) + " · " +
+                    SettingsFold.pair(context, R.string.widget_margin, dock.marginHDp, dock.marginVDp)
             },
             slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
                 .hiddenWhen(noBackground).nested(),
@@ -65,7 +66,7 @@ class DrawerDockSettings(
             slider(R.string.drawer_dock_margin_v, ROOM_MAX, { it.marginVDp }) { copy(marginVDp = it) }.nested(),
             SettingItem.Slider(
                 R.string.drawer_dock_icon_scale,
-                min = SCALE_MIN, max = SCALE_MAX, step = SCALE_STEP,
+                min = SCALE_MIN, max = SCALE_MAX,
                 get = { dock(it).iconScale },
                 set = { v -> write { copy(iconScale = v) } },
                 display = { context.getString(R.string.opacity_percent, it) },
@@ -122,7 +123,6 @@ class DrawerDockSettings(
         const val ROOM_MAX = 32
         const val SCALE_MIN = 50
         const val SCALE_MAX = 150
-        const val SCALE_STEP = 5
     }
 }
 

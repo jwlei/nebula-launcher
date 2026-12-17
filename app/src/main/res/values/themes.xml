@@ -628,6 +628,22 @@
     <!-- Nebula: the search field under a sheet's title (SheetTitle): a pill
          with the magnifier, and the keyboard never goes full screen over the
          sheet in landscape. The hint is each sheet's own. -->
+    <!-- Nebula: the add sheet's Widgets / Shortcuts tabs, under its search
+         field and filling the row; the sheet paints their colours. -->
+    <style name="SheetTabs">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_md</item>
+        <item name="android:layout_marginBottom">@dimen/space_sm</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="tabGravity">fill</item>
+        <item name="tabMode">fixed</item>
+        <item name="tabIndicator">@drawable/tab_indicator_drawer</item>
+        <item name="tabIndicatorFullWidth">false</item>
+        <item name="tabIndicatorHeight">3dp</item>
+        <item name="tabTextAppearance">@style/TextAppearance.Supernova.DrawerTab</item>
+    </style>
+
     <style name="SheetSearchField">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">56dp</item>

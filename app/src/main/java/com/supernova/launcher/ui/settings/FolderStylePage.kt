@@ -77,8 +77,10 @@ internal class FolderStylePage(
 
     private fun icons(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_size_labels),
-        rows.toggle(R.string.icon_size_same, own({ it.matchIcons }) { l, v -> l.copy(matchIcons = v) }) {
-            it.folderMatchDesktop
+        // On, the folder has a size of its own; the look stores whether it
+        // matches the home screen's, the other way round.
+        rows.toggle(R.string.icon_size_own, own({ it.matchIcons?.not() }) { l, v -> l.copy(matchIcons = v?.not()) }) {
+            !it.folderMatchDesktop
         },
         rows.slider(
             R.string.folder_icon_scale, ICON_SCALE,
@@ -87,7 +89,7 @@ internal class FolderStylePage(
             },
             { (it.folderIconScale * PERCENT).roundToInt() }
         ) { context.getString(R.string.opacity_percent, it) }
-            .hiddenWhen { needsOff(R.string.icon_size_same, rows.look().matchIcons ?: it.folderMatchDesktop) }
+            .waitsOn(R.string.icon_size_own) { rows.look().matchIcons ?: it.folderMatchDesktop }
             .nested(),
         rows.toggle(R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }) { it.folderLabels }
     )

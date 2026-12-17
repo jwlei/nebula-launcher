@@ -315,6 +315,12 @@ object Pref {
     val folderShowCount = bool("folder_show_count")
     val folderMode = choice("folder_mode", FolderMode.entries)
     val folderShadow = bool("folder_shadow")
+    // Nebula: the shade and the blur behind an open folder.
+    val folderDim = int(
+        "folder_dim",
+        com.supernova.launcher.ui.FolderBehind.DIM_AUTO..com.supernova.launcher.ui.FolderBehind.DIM_MAX
+    )
+    val folderBehindBlur = int("folder_behind_blur", 0..com.supernova.launcher.ui.FolderBehind.BLUR_MAX)
     // Nebula: room inside the open folder's card, as the drawer's padding.
     val folderPaddingH = int("folder_padding_h", PADDING_MIN..DESKTOP_PADDING_MAX)
     val folderPaddingV = int("folder_padding_v", PADDING_MIN..DESKTOP_PADDING_MAX)

@@ -191,7 +191,7 @@
     <string name="tab_bar_top">Top</string>
     <string name="tab_bar_bottom">Bottom</string>
     <string name="tab_bar_none">Hidden</string>
-    <string name="drawer_tab_bar_hidden_note">Hidden — the drawer shows all apps</string>
+    <string name="drawer_tab_bar_hidden_note">When off, the drawer shows all apps</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · add tabs in Drawer groups</string>
     <string name="drawer_frequent_row">Top row</string>
     <string name="drawer_frequent_row_summary">A row of apps above the app list</string>
@@ -363,7 +363,7 @@
     <string name="preview_radial">Ring</string>
     <string name="preview_radial_dense">Dense ring</string>
     <string name="preview_grid_3x3">3 × 3 grid</string>
-    <string name="folder_mode">Folder open style</string>
+    <string name="folder_mode">Opens as</string>
     <!-- How a folder opens: as a small window or on the full screen. -->
     <string name="folder_mode_window">Window</string>
     <string name="folder_mode_immersive">Full screen</string>
@@ -392,9 +392,9 @@
     <string name="settings_section_dock">Dock</string>
     <string name="settings_section_drawer">App drawer</string>
     <string name="settings_section_folders">Folders</string>
-    <string name="settings_section_icons">Icons &amp; labels</string>
+    <string name="settings_section_icons">Icons and labels</string>
     <string name="theme_mode">Light/dark mode</string>
-    <string name="theme_system">Follow system</string>
+    <string name="theme_system">System default</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="accent_color">Accent color</string>
@@ -468,7 +468,7 @@
     <string name="index_tile_square">Square</string>
     <string name="index_tile_size">Button size</string>
     <string name="index_rows">Rows</string>
-    <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Columns on Auto, the letters spread over these rows.</string>
+    <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Button columns on Auto, the letters spread over these rows.</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
     <string name="surface_border_color">Border color</string>
@@ -567,10 +567,10 @@
     <string name="index_button_end">Right</string>
     <string name="index_button_side">Index button placement</string>
     <string name="pull_search_type">Search by typing</string>
-    <string name="group_keep_in_main">Keep apps in main app tab</string>
-    <string name="group_keep_in_main_summary">Its apps also stay in the main tab</string>
+    <string name="group_keep_in_main">Also show its apps in All</string>
+    <string name="group_keep_in_main_summary">Its apps stay in the All tab too</string>
     <!-- Goes after other details of a group, so no capital: "5 apps · kept in main tab". -->
-    <string name="group_kept_in_main">kept in main tab</string>
+    <string name="group_kept_in_main">also in All</string>
     <!-- The Drawer groups page: its list, a group's own page, and the New
          tab / New folder sheet. -->
     <plurals name="group_apps_count">
@@ -592,7 +592,7 @@
     <string name="group_smart_tag">Smart</string>
     <string name="group_tab_hint">Drag a row to set the order in the tab bar.</string>
     <string name="group_folder_hint">Folders sit in the app list, in this order. Drag one up into Tabs to make it a tab.</string>
-    <string name="group_tab_bar_hidden">The tab bar is hidden, so tabs don\'t show in the drawer. Set Tab bar position on the App drawer page to bring them back.</string>
+    <string name="group_tab_bar_hidden">The tab bar is hidden, so tabs don\'t show in the drawer. Turn on Tab bar on the App drawer page to bring them back.</string>
     <string name="groups_intro">Sort the app drawer your way. A group is a set of apps shown as a tab or as a folder.</string>
     <string name="groups_tabs_blurb">Pages of the drawer you swipe between, such as Games or Travel.</string>
     <string name="groups_folders_blurb">Related apps tucked into one tile in the app list.</string>
@@ -636,7 +636,7 @@
     <string name="themed_icons_autogen">Generate missing themed icons</string>
     <string name="search_window_mode">Search window style</string>
     <!-- How search opens: on the whole screen, or in a window. -->
-    <string name="search_window_immersive">Immersive</string>
+    <string name="search_window_immersive">Full screen</string>
     <string name="search_window_window">Window</string>
     <string name="search_apps_one_row">Limit apps to one row</string>
     <string name="search_apps_one_row_summary">App results in one row that scrolls sideways</string>
@@ -683,7 +683,7 @@
     <string name="crash_log_subject">Nebula crash log</string>
     <string name="crash_log_share_failed">Couldn\'t share the crash log: %1$s</string>
     <string name="about_license_text">Nebula is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>
-    <string name="section_home_subtitle">Grid, icons, labels and pages</string>
+    <string name="section_home_subtitle">Grid, pages, wallpaper and editing</string>
     <string name="section_dock_subtitle">Icons, background and pages</string>
     <string name="section_drawer_subtitle">Layout, style and groups</string>
     <string name="section_search_subtitle">Providers and search window</string>
@@ -698,7 +698,7 @@
     <string name="group_animations">Animations</string>
     <string name="group_system">System</string>
     <string name="group_pages">Pages</string>
-    <string name="group_tabs">Tabs &amp; groups</string>
+    <string name="group_tabs">Tabs and groups</string>
     <string name="group_providers">Providers</string>
     <string name="group_icons">Icons</string>
     <string name="group_appearance">Appearance</string>
@@ -706,7 +706,7 @@
     <string name="surface_colors">Colors and background</string>
     <string name="group_label_rows">Labels</string>
     <string name="group_badges">Badges</string>
-    <string name="group_popup">Popup menu</string>
+    <string name="group_popup">Long-press menu</string>
     <string name="group_editing">Editing</string>
     <string name="group_search_window">Search window</string>
     <string name="group_folder_window">Window</string>
@@ -823,7 +823,7 @@
     <string name="stepper_decrease">Decrease</string>
     <string name="stepper_increase">Increase</string>
     <string name="ok">OK</string>
-    <string name="desktop_grid">Desktop grid</string>
+    <string name="desktop_grid">Home screen grid</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Widget corner radius</string>
     <string name="show_scrims_summary">A soft shade behind the status bar and the dock</string>
@@ -865,19 +865,19 @@
     <string name="general_windows">Windows and menus</string>
     <string name="general_bars">Search bars</string>
     <string name="general_panels_members">Dock and app drawer</string>
-    <string name="general_windows_members">Folders, popup menu, feed cards and index buttons</string>
+    <string name="general_windows_members">Folders, long-press menu, feed cards and letter buttons</string>
     <string name="general_bars_members">Home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
-    <string name="surface_own_style_on">Set here, overriding Theme</string>
+    <string name="surface_own_style_on">Set here</string>
     <!-- %1$s: the kind of surface, as Panels. -->
-    <string name="surface_own_style_off">Follows Theme, %1$s</string>
+    <string name="surface_own_style_off">Follows %1$s</string>
     <string name="style_tab">Theme</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
     <string name="palette_seed_title">Palette color</string>
-    <string name="style_popup">Popup menu</string>
+    <string name="style_popup">Long-press menu</string>
     <string name="style_cards">Cards</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Background</string>
@@ -920,7 +920,7 @@
     <string name="permission_calendar">Calendar</string>
     <string name="permission_calendar_use">the feed\'s calendar card</string>
     <string name="permission_notifications">Notification access</string>
-    <string name="permission_notifications_use">badges, notifications in the popup menu and the media card</string>
+    <string name="permission_notifications_use">badges, notifications in the long-press menu and the media card</string>
     <string name="permission_post_notifications">Post notifications</string>
     <string name="permission_post_notifications_use">the test notification badge</string>
     <string name="permission_accessibility">Accessibility</string>
@@ -960,12 +960,12 @@
     <string name="search_hidden_apps_summary">Hidden apps will appear in search results</string>
     <string name="home_button_action">Home button action</string>
     <string name="settings_search_hint">Search settings</string>
-    <string name="desktop_search_bar">Desktop search bar</string>
+    <string name="desktop_search_bar">Home screen search bar</string>
     <string name="search_bar_above_dock">Above dock</string>
     <string name="search_bar_below_dock">Below dock</string>
     <string name="search_bar_persistent">Always show at bottom</string>
     <string name="search_bar_top">Always show at top</string>
-    <string name="search_bar_widget">Workspace widget</string>
+    <string name="search_bar_widget">Home screen widget</string>
     <string name="search_bar_wireframe">Wireframe style</string>
     <string name="search_bar_wireframe_summary">Only an outline, with no fill</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
@@ -1004,10 +1004,10 @@
     <string name="search_no_matches">No matches on this phone</string>
     <!-- Why a setting is greyed out: what it waits on, and where. Call the
          settings and pages what their own texts call them. -->
-    <string name="needs_drawer_search_bar">Needs the drawer search bar, in App drawer</string>
+    <string name="needs_drawer_search_bar">Needs the drawer search bar, in Drawer search bar</string>
     <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, in Gestures</string>
     <string name="needs_dock">Needs the dock, in Dock</string>
-    <string name="needs_badges">Needs notification badges, in Icons &amp; labels</string>
+    <string name="needs_badges">Needs notification badges, in Icons and labels</string>
     <string name="needs_phone_animations">Animations are off in your phone\'s settings</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>
@@ -1027,8 +1027,8 @@
     <string name="gesture_swipe_right">Swipe right</string>
     <string name="gesture_left_right_conflict">Swipe left/right</string>
     <string name="gesture_left_right_conflict_summary">Don\'t work while infinite scroll is on</string>
-    <string name="gesture_double_tap_swipe_up">Double tap &amp; swipe up</string>
-    <string name="gesture_double_tap_swipe_down">Double tap &amp; swipe down</string>
+    <string name="gesture_double_tap_swipe_up">Double tap and swipe up</string>
+    <string name="gesture_double_tap_swipe_down">Double tap and swipe down</string>
     <string name="gesture_rotate_cw">Two-finger rotate clockwise</string>
     <string name="gesture_rotate_ccw">Two-finger rotate counter-clockwise</string>
 
@@ -1036,7 +1036,7 @@
     <string name="action_toggle_status_bar">Toggle status bar</string>
     <string name="action_toggle_dock">Toggle dock</string>
     <string name="action_jump_to_page">Jump to page</string>
-    <string name="action_desktop_previews">Desktop previews</string>
+    <string name="action_desktop_previews">Home screen previews</string>
     <string name="action_open_feed">Feed page</string>
     <string name="action_voice_search">Voice search</string>
     <string name="action_private_space">Private space</string>
@@ -1113,10 +1113,10 @@
     <string name="folder_sorted">Sorted A-Z</string>
 
     <!-- Phase 6: popup menu -->
-    <string name="popup_menu_rows">Popup menu items</string>
+    <string name="popup_menu_rows">Long-press menu items</string>
     <!-- Under Popup menu items: how many extra rows each menu has. -->
     <string name="popup_rows_summary">%1$d on Home · %2$d in the drawer</string>
-    <string name="popup_notifications">Notifications in popup</string>
+    <string name="popup_notifications">Notifications in the long-press menu</string>
     <string name="popup_row_store">Show in store</string>
     <string name="popup_row_close_app">Close app</string>
     <!-- Long-press menu items for an app. Relaunch closes it and opens it again. -->
@@ -1130,8 +1130,8 @@
     <!-- Phase 6: notification bar / system chrome -->
     <string name="hide_status_bar">Hide status bar</string>
     <string name="status_bar_icons">Status bar icon color</string>
-    <string name="status_icons_auto">Follow theme</string>
-    <string name="status_icons_wallpaper">Automatic</string>
+    <string name="status_icons_auto">Follow light or dark mode</string>
+    <string name="status_icons_wallpaper">Match wallpaper</string>
     <string name="status_icons_dark">Dark icons</string>
     <string name="status_icons_light">Light icons</string>
     <string name="transparent_nav">Transparent navigation bar</string>
@@ -1139,8 +1139,8 @@
     <string name="nav_bar_buttons">Navigation bar button color</string>
     <string name="nav_buttons_status_bar">Same as status bar</string>
     <string name="home_button_main_page_only">Only on the home page</string>
-    <string name="home_return_default_page">Return to default page</string>
-    <string name="home_return_default_page_summary">Home from an app or after the screen turns off goes to the default page</string>
+    <string name="home_return_default_page">Return to home page</string>
+    <string name="home_return_default_page_summary">Home from an app or after the screen turns off goes to the home page</string>
 
     <!-- Phase 7: feed page -->
     <string name="settings_section_feed">Feed</string>
@@ -1192,7 +1192,7 @@
     <string name="card_item_remove">Remove %1$s</string>
     <string name="card_large_tile">Show the first as a large tile</string>
     <string name="card_summary_widget">Widget</string>
-    <string name="card_summary_fills">Widget · Fullscreen</string>
+    <string name="card_summary_fills">Widget · Full screen</string>
     <plurals name="card_items_summary">
         <item quantity="one">%d app or shortcut</item>
         <item quantity="other">%d apps and shortcuts</item>
@@ -1205,8 +1205,8 @@
     <string name="card_fullscreen_note">Takes up the whole screen. The card\'s name, shortcuts and background are not shown.</string>
     <string name="card_menu_add">Add card</string>
     <string name="card_menu_resize">Resize</string>
-    <string name="card_menu_fullscreen">Fullscreen</string>
-    <string name="card_menu_fullscreen_off">Exit fullscreen</string>
+    <string name="card_menu_fullscreen">Full screen</string>
+    <string name="card_menu_fullscreen_off">Exit full screen</string>
     <string name="card_untitled">Card</string>
     <string name="card_widget_unavailable">Widget not available</string>
     <string name="search_cards">Search your cards</string>
@@ -1288,14 +1288,14 @@
     <string name="reset_to_default">Reset to default</string>
     <string name="reset_to_default_subtitle">Clear the layout and all preferences</string>
     <string name="reset_to_default_message">This clears the home screen layout and resets every preference. A snapshot is saved to Automatic backups first, so it can be restored.</string>
-    <string name="reset_done">Launcher reset to defaults</string>
+    <string name="reset_done">Nebula reset to defaults</string>
     <string name="reset_failed">Reset failed: %1$s</string>
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
     <string name="restart_supernova">Restart Nebula</string>
     <!-- The root list sits under the Nebula header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
-    <string name="restart_supernova_subtitle">Close and reopen the launcher</string>
+    <string name="restart_supernova_subtitle">Close and reopen Nebula</string>
     <!-- Settings > Language (#462): Nebula's own language, or the phone's. -->
     <string name="app_language">Language</string>
     <string name="app_language_system">System default</string>
@@ -1330,6 +1330,7 @@
     <!-- Home edit mode -->
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Search widgets</string>
+    <string name="search_shortcuts_hint">Search shortcuts</string>
     <string name="edit_home_page">Home page</string>
     <string name="edit_make_home_page">Make this the home page</string>
     <string name="edit_home_page_set">Set as the home page</string>
@@ -1377,12 +1378,12 @@
     <string name="a11y_no_room">No free spot there</string>
     <string name="folder_look_open">Opens as</string>
     <string name="folder_look_grow">Grows from</string>
-    <string name="folder_look_follow">As in Folder settings</string>
-    <string name="folder_open_window">Card on the row above or below</string>
+    <string name="folder_look_follow">Same as Folders</string>
+    <string name="folder_open_window">Window on the row above or below</string>
     <string name="folder_open_full_screen">Full screen</string>
     <string name="folder_open_static">Static, in one place</string>
     <string name="folder_grow_top">Top</string>
-    <string name="folder_grow_center">Centre</string>
+    <string name="folder_grow_center">Center</string>
     <string name="folder_grow_bottom">Bottom</string>
     <string name="folder_direction_auto">Away from the finger</string>
     <string name="folder_direction_up">Up, on the row above</string>
@@ -1409,5 +1410,5 @@
     <string name="drawer_dock_add_more">Add to drawer dock</string>
     <string name="drawer_dock_empty_cell">Empty space</string>
     <string name="drawer_dock_drag">Drag to move</string>
-    <string name="drawer_dock_shared_hint">The same dock in every tab. Turn on One dock per tab in Drawer dock settings to give this tab its own.</string>
+    <string name="drawer_dock_shared_hint">The same dock in every tab. Turn on One dock per tab on the Drawer dock page to give this tab its own.</string>
 </resources>

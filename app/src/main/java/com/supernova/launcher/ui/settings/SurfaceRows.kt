@@ -64,7 +64,7 @@ object SurfaceRows {
         offerUndo: ((LauncherPrefs) -> List<PrefWrite<*>>) -> Unit = {}
     ): SettingItem {
         val followed = surface.follows
-        val on = if (followed == null) R.string.surface_own_style_on else R.string.surface_own_drawer_on
+        val on = R.string.surface_own_style_on
         val off = if (followed == null) {
             val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface follows nothing" }
             context.getString(R.string.surface_own_style_off, context.getString(EnumLabels.of(group)))
@@ -108,6 +108,15 @@ object SurfaceRows {
     }
 
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+
+    // Under a switch that sets a size or the labels here in place of Icons
+    // and labels' own: which of the two holds, as Own style says it.
+    fun followsIcons(context: Context, own: Boolean): String =
+        if (own) {
+            context.getString(R.string.surface_own_style_on)
+        } else {
+            context.getString(R.string.general_follows, context.getString(R.string.settings_section_icons))
+        }
 }
 
 // Nebula: a row that sets the surface's own style: greyed while it follows
@@ -123,4 +132,5 @@ fun SettingItem.ownOnly(surface: SurfaceId): SettingItem = apply {
             )
         )
     }
+
 }

@@ -341,6 +341,12 @@ object SettingsCatalogue {
             accents.map { Preset(it.name, context.getString(EnumLabels.of(it)), context.getColor(it.colorRes)) },
             isSelected = { it == viewModel.state.value.prefs.accentColor.name }
         )
+        // The accent as it was: Revert's, and a reset's from the defaults.
+        val restore: (LauncherPrefs) -> Unit = { p ->
+            viewModel.setAll(
+                listOf(PrefWrite(Pref.accentCustom, p.accentCustom), PrefWrite(Pref.accentColor, p.accentColor))
+            )
+        }
         return SettingItem.Row(
             R.string.accent_color,
             subtitle = { prefs ->
@@ -375,21 +381,20 @@ object SettingsCatalogue {
                         }
                     ).apply {
                         windowPrefs = { shown -> accentShown(viewModel.state.value.prefs, shown) }
-                        revert = {
-                            viewModel.setAll(
-                                listOf(
-                                    PrefWrite(Pref.accentCustom, prefs.accentCustom),
-                                    PrefWrite(Pref.accentColor, prefs.accentColor)
-                                )
-                            )
-                        }
+                        revert = { restore(prefs) }
                     }
                 )
             },
             look = SettingItem.RowLook(
                 R.drawable.ic_tab_style, swatch = { AccentTheme.color(context, it) }
             )
-        )
+        ).apply {
+            resettable(
+                RowReset(
+                    { a, b -> a.accentColor != b.accentColor || a.accentCustom != b.accentCustom }, apply = restore
+                )
+            )
+        }
     }
 
     // A stored colour's curated entry; one not in the list reads as Default.
@@ -542,6 +547,14 @@ object SettingsCatalogue {
                 // Nebula: its pages, first (A3).
                 subPages.desktopBar(),
                 subPages.widgets(widgetsPage::summary),
+                // Home screen has no icon or label rows of its own: they are
+                // every screen's, on their page.
+                SettingItem.SectionLink(
+                    R.string.settings_section_icons,
+                    icon = R.drawable.ic_settings_icons,
+                    subtitle = { context.getString(R.string.icons_link_state, (it.iconScale * 100f).roundToInt()) },
+                    onClick = { actions.openSection(R.string.settings_section_icons) }
+                ),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.HOME),
                 SettingItem.Toggle(
@@ -555,6 +568,18 @@ object SettingsCatalogue {
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
                     onClick = actions.pickDesktopGrid
+                ).resettable(
+                    RowReset({ a, b ->
+                        a.gridCols != b.gridCols || a.gridRows != b.gridRows || a.subgrid != b.subgrid
+                    }) {
+                        viewModel.setAll(
+                            listOf(
+                                PrefWrite(Pref.gridRows, it.gridRows),
+                                PrefWrite(Pref.gridCols, it.gridCols),
+                                PrefWrite(Pref.subgrid, it.subgrid)
+                            )
+                        )
+                    }
                 ),
                 rows.choice(
                     R.string.wallpaper_scroll, com.supernova.launcher.ui.WallpaperScrollMode.entries,
@@ -647,7 +672,10 @@ object SettingsCatalogue {
                 ),
                 // Nebula (I1): the page's room, folded.
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.dp(context, it.desktopPaddingH, it.desktopPaddingV)
+                    SettingsFold.named(
+                        context,
+                        R.string.spacing_across to it.desktopPaddingH, R.string.spacing_down to it.desktopPaddingV
+                    )
                 },
                 SettingItem.Slider(
                     R.string.desktop_padding_h,
@@ -692,12 +720,13 @@ object SettingsCatalogue {
             R.string.settings_section_dock,
             listOf(
                 SettingItem.Preview(PreviewKind.DOCK, visibleIf = { it.dockEnabled }),
-                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions.offerUndo),
+                // The page's own switch first, then whose style it has.
                 SettingItem.Toggle(
                     R.string.dock_enabled,
                     get = { it.dockEnabled },
                     set = { viewModel.set(Pref.dockEnabled, it) }
                 ),
+                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions.offerUndo),
                 SettingItem.Header(R.string.group_appearance),
                 // Colors first: the background switch opens the block under it.
                 SurfaceRows.colors(context, actions, SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff),
@@ -762,19 +791,19 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 // Size before labels, as the other pages have them (#269).
                 SettingItem.Toggle(
-                    R.string.icon_size_same,
-                    get = { it.dockMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DOCK, it) }
+                    R.string.icon_size_own,
+                    get = { !it.dockMatchDesktop },
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DOCK, !it) },
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.dockMatchDesktop) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
                     min = 70, max = 200,
-                    step = 5,
                     get = { (it.dockIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(dockIconScale = v / 100f) }
-                ).hiddenWhen { needsOff(R.string.icon_size_same, it.dockMatchDesktop) }
+                ).waitsOn(R.string.icon_size_own) { it.dockMatchDesktop }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(),
                 SettingItem.Toggle(
                     R.string.dock_labels,
@@ -882,6 +911,20 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.pickDrawerGrid
+                ).resettable(
+                    RowReset({ a, b ->
+                        a.drawerRows != b.drawerRows || a.drawerColumns != b.drawerColumns ||
+                            a.drawerRowsLand != b.drawerRowsLand || a.drawerColumnsLand != b.drawerColumnsLand
+                    }) {
+                        viewModel.setAll(
+                            listOf(
+                                PrefWrite(Pref.drawerRows, it.drawerRows),
+                                PrefWrite(Pref.drawerColumns, it.drawerColumns),
+                                PrefWrite(Pref.drawerRowsLand, it.drawerRowsLand),
+                                PrefWrite(Pref.drawerColumnsLand, it.drawerColumnsLand)
+                            )
+                        )
+                    }
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
                 SettingItem.Toggle(
                     R.string.drawer_frequent_row,
@@ -942,29 +985,31 @@ object SettingsCatalogue {
                 // The icons, their room, and their labels.
                 SettingItem.Header(R.string.group_icons_labels),
                 SettingItem.Toggle(
-                    R.string.icon_size_same,
-                    get = { it.drawerMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DRAWER, it) }
+                    R.string.icon_size_own,
+                    get = { !it.drawerMatchDesktop },
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DRAWER, !it) },
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawerMatchDesktop) }
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
                     min = 70, max = 200,
-                    step = 5,
                     get = { (it.drawerIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(drawerIconScale = v / 100f) },
                     note = { fitHint.drawer(it) }
-                ).hiddenWhen { needsOff(R.string.icon_size_same, it.drawerMatchDesktop) }.nested(),
+                ).waitsOn(R.string.icon_size_own) { it.drawerMatchDesktop }.nested(),
                 // Nebula (I1): the drawer's room, folded mid-group: the rows
                 // after it are the group's again.
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.dp(context, it.drawerPaddingH, it.drawerPaddingV)
+                    SettingsFold.named(
+                        context,
+                        R.string.spacing_across to it.drawerPaddingH, R.string.spacing_down to it.drawerPaddingV
+                    )
                 },
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
                     min = 0, max = 48,
-                    step = 2,
                     get = { it.drawerPaddingH },
                     set = { viewModel.set(Pref.drawerPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
@@ -973,7 +1018,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
                     min = 0, max = 48,
-                    step = 2,
                     get = { it.drawerPaddingV },
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) }
@@ -1034,7 +1078,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.scroller_height,
                     min = Pref.ALPHABET_HEIGHT_MIN, max = Pref.ALPHABET_HEIGHT_MAX,
-                    step = 5,
                     get = { it.drawerAlphabetHeight },
                     set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -1319,7 +1362,7 @@ object SettingsCatalogue {
                 SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).searchableBy(R.string.glass_keywords)
                     .waitsOnDesktopBar(),
                 SettingItem.Slider(
-                    R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS, step = 2,
+                    R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS,
                     get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
                     set = { v -> rows.editDesktopBar { it.copy(radius = v) } },
                     display = { context.getString(R.string.padding_dp_value, it) },
@@ -1382,7 +1425,7 @@ object SettingsCatalogue {
                 ).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
                 // An unset radius draws as the full pill, so it reads as one.
                 SettingItem.Slider(
-                    R.string.style_corner_radius, min = 0, max = DrawerSearchBarConfig.MAX_RADIUS, step = 2,
+                    R.string.style_corner_radius, min = 0, max = DrawerSearchBarConfig.MAX_RADIUS,
                     get = {
                         (SearchBarPrefs.drawerBar(it).radius ?: DrawerSearchBarConfig.MAX_RADIUS)
                             .coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS)
@@ -1467,7 +1510,6 @@ object SettingsCatalogue {
                     R.string.index_tile_size,
                     min = com.supernova.launcher.data.IndexGrid.SIZE_MIN,
                     max = com.supernova.launcher.data.IndexGrid.SIZE_MAX,
-                    step = 5,
                     get = { it.indexTileSize },
                     set = { viewModel.set(Pref.indexTileSize, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -1494,7 +1536,10 @@ object SettingsCatalogue {
                 R.string.padding_margins,
                 summary = {
                     val room = com.supernova.launcher.ui.theme.SurfaceSpacing.index(it)
-                    SettingsFold.dp(context, room.gap, room.side, room.foot)
+                    SettingsFold.named(
+                        context, R.string.spacing_gap to room.gap,
+                        R.string.spacing_side to room.side, R.string.tab_bar_bottom to room.foot
+                    )
                 },
                 rows = SpacingRows(context, viewModel).index()
             ) + SettingsFold.of(
@@ -1525,7 +1570,7 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_feed,
             buildList {
-                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions.offerUndo))
+                // The page's own switch first, then whose style it has.
                 add(
                     SettingItem.Toggle(
                         R.string.feed_enabled,
@@ -1534,6 +1579,7 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedEnabled, it) }
                     )
                 )
+                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions.offerUndo))
                 add(
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
@@ -1654,7 +1700,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.folder_window_radius,
                     min = 0, max = 32,
-                    step = 2,
                     get = {
                         com.supernova.launcher.ui.theme.StyleConfig.decode(it.styleConfig)
                             .styleFor(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
@@ -1713,13 +1758,13 @@ object SettingsCatalogue {
                 ),
                 // Nebula (I1): the card's room, folded.
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.dp(context, it.folderPaddingH, it.folderPaddingV, it.folderMarginH, it.folderMarginV)
+                    SettingsFold.pair(context, R.string.padding, it.folderPaddingH, it.folderPaddingV) + " · " +
+                        SettingsFold.pair(context, R.string.widget_margin, it.folderMarginH, it.folderMarginV)
                 },
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
                     // Below 0 draws the card in closer to the icons.
                     min = Pref.PADDING_MIN, max = 48,
-                    step = 2,
                     get = { it.folderPaddingH },
                     set = { viewModel.set(Pref.folderPaddingH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
@@ -1728,7 +1773,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.drawer_padding_v,
                     min = Pref.PADDING_MIN, max = 48,
-                    step = 2,
                     get = { it.folderPaddingV },
                     set = { viewModel.set(Pref.folderPaddingV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
@@ -1739,7 +1783,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.folder_margin_h,
                     min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
-                    step = 2,
                     get = { it.folderMarginH },
                     set = { viewModel.set(Pref.folderMarginH, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
@@ -1748,26 +1791,25 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.folder_margin_v,
                     min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
-                    step = 2,
                     get = { it.folderMarginV },
                     set = { viewModel.set(Pref.folderMarginV, it) },
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(folderMarginV = v) }
                 ).nested(),
                 SettingItem.Toggle(
-                    R.string.icon_size_same,
-                    get = { it.folderMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.FOLDER, it) }
+                    R.string.icon_size_own,
+                    get = { !it.folderMatchDesktop },
+                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.FOLDER, !it) },
+                    subtitleText = { SurfaceRows.followsIcons(context, own = !it.folderMatchDesktop) }
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
                     min = 70, max = 200,
-                    step = 5,
                     get = { (it.folderIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(folderIconScale = v / 100f) }
-                ).hiddenWhen { needsOff(R.string.icon_size_same, it.folderMatchDesktop) }.nested(),
+                ).waitsOn(R.string.icon_size_own) { it.folderMatchDesktop }.nested(),
                 SettingItem.Toggle(
                     R.string.folder_labels,
                     get = { it.folderLabels },
@@ -1808,6 +1850,33 @@ object SettingsCatalogue {
                     val open = FolderOpenRows.pageOpen(com.supernova.launcher.ui.FolderLooks.page(it), it)
                     dependsOn(R.string.folder_mode, open != com.supernova.launcher.data.FolderOpen.WINDOW)
                 }.nested(),
+                // Nebula: what lies behind an open folder (ui/FolderBehind).
+                // Unset, the shade is the way of opening's own, and a reset
+                // puts that back rather than the number it reads as.
+                SettingItem.Slider(
+                    R.string.folder_behind_dim,
+                    min = 0, max = com.supernova.launcher.ui.FolderBehind.DIM_MAX,
+                    get = {
+                        val open = FolderOpenRows.pageOpen(com.supernova.launcher.ui.FolderLooks.page(it), it)
+                        com.supernova.launcher.ui.FolderBehind.dimFor(
+                            it.folderDim, open == com.supernova.launcher.data.FolderOpen.FULL_SCREEN
+                        )
+                    },
+                    set = { viewModel.set(Pref.folderDim, it) },
+                    display = { context.getString(R.string.opacity_percent, it) }
+                ).resettable(
+                    RowReset({ a, b -> a.folderDim != b.folderDim }) { viewModel.set(Pref.folderDim, it.folderDim) }
+                ).searchableBy(R.string.folder_behind_keywords),
+                SettingItem.Slider(
+                    R.string.folder_behind_blur,
+                    min = 0, max = com.supernova.launcher.ui.FolderBehind.BLUR_MAX,
+                    get = { it.folderBehindBlur },
+                    set = { viewModel.set(Pref.folderBehindBlur, it) },
+                    display = { context.getString(R.string.opacity_percent, it) }
+                ).blockedWhen {
+                    R.string.folder_behind_blur_unsupported
+                        .takeUnless { _ -> com.supernova.launcher.ui.WindowBlur.isSupported(context) }
+                }.searchableBy(R.string.folder_behind_keywords),
                 rows.choice(
                     R.string.folder_scroll, FolderScroll.entries,
                     { it.folderScroll }, { EnumLabels.of(it) }
@@ -1833,6 +1902,21 @@ object SettingsCatalogue {
                 ).findsInside(
                     R.string.folder_icon_shape, R.string.folder_icon_outline,
                     R.string.folder_match_window_color, R.string.folder_plate_color
+                ).resettable(
+                    RowReset({ a, b ->
+                        a.folderIconShape != b.folderIconShape || a.folderIconOutline != b.folderIconOutline ||
+                            a.folderMatchWindowColor != b.folderMatchWindowColor ||
+                            a.folderPlateColor != b.folderPlateColor
+                    }) {
+                        viewModel.setAll(
+                            listOf(
+                                PrefWrite(Pref.folderIconShape, it.folderIconShape),
+                                PrefWrite(Pref.folderIconOutline, it.folderIconOutline),
+                                PrefWrite(Pref.folderMatchWindowColor, it.folderMatchWindowColor),
+                                PrefWrite(Pref.folderPlateColor, it.folderPlateColor)
+                            )
+                        )
+                    }
                 ),
                 SettingItem.Toggle(
                     R.string.folder_badges,
@@ -1851,7 +1935,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.icon_size,
                     min = 70, max = 200,
-                    step = 5,
                     get = { (it.iconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.iconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -1881,6 +1964,21 @@ object SettingsCatalogue {
                         R.string.show_labels, R.string.label_size, R.string.label_font,
                         R.string.label_shadow, R.string.label_single_line
                     )
+                ).resettable(
+                    RowReset({ a, b ->
+                        a.showLabels != b.showLabels || a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
+                            a.labelShadow != b.labelShadow || a.labelSingleLine != b.labelSingleLine
+                    }) {
+                        viewModel.setAll(
+                            listOf(
+                                PrefWrite(Pref.showLabels, it.showLabels),
+                                PrefWrite(Pref.labelSize, it.labelSize),
+                                PrefWrite(Pref.labelFont, it.labelFont),
+                                PrefWrite(Pref.labelShadow, it.labelShadow),
+                                PrefWrite(Pref.labelSingleLine, it.labelSingleLine)
+                            )
+                        )
+                    }
                 ),
                 // What applies to every icon wherever it is.
                 SettingItem.Header(R.string.group_icons),
@@ -1920,12 +2018,14 @@ object SettingsCatalogue {
                             ?: context.getString(R.string.icon_pack_system)
                     },
                     onClick = actions.pickIconPack
+                ).resettable(
+                    RowReset({ a, b -> a.iconPack != b.iconPack }) { viewModel.set(Pref.iconPack, it.iconPack) }
                 ),
                 SettingItem.Row(
                     R.string.icon_shape,
                     subtitle = { context.getString(EnumLabels.of(it.iconShape)) },
                     onClick = actions.pickIconShape
-                )
+                ).resettable(RowReset({ a, b -> a.iconShape != b.iconShape }) { viewModel.setIconShape(it.iconShape) })
             ) +
                 // Each icon's background as glass.
                 glassRows.rows(
@@ -2049,7 +2149,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.badge_corner,
                     min = 0, max = com.supernova.launcher.data.BadgeLimits.CORNER_ROUND,
-                    step = 5,
                     get = { it.badgeCornerRadius },
                     set = { viewModel.set(Pref.badgeCornerRadius, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -2075,7 +2174,6 @@ object SettingsCatalogue {
                 SettingItem.Slider(
                     R.string.badge_size,
                     min = 60, max = 160,
-                    step = 5,
                     get = { (it.badgeScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.badgeScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -2509,7 +2607,8 @@ object SettingsCatalogue {
                     } else {
                         viewModel.updateLabelOverride(labelContext) { it.copy(off = true) }
                     }
-                }
+                },
+                subtitleText = { SurfaceRows.followsIcons(context, own = customized(it)) }
             ).hiddenWhen(sectionHidden).nested(),
             SettingItem.Slider(
                 R.string.label_size,
@@ -2517,7 +2616,7 @@ object SettingsCatalogue {
                 get = { override(it).size ?: it.labelSize },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(size = v) } },
                 display = { context.getString(R.string.label_size_value, it) }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.labels_own, !customized(it)) }.nested(2),
+            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
             SettingItem.Row(
                 R.string.label_font,
                 subtitle = {
@@ -2529,17 +2628,17 @@ object SettingsCatalogue {
                         viewModel.updateLabelOverride(labelContext) { it.copy(font = font.name) }
                     }
                 }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.labels_own, !customized(it)) }.nested(2),
+            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
             SettingItem.Toggle(
                 R.string.label_shadow,
                 get = { override(it).shadow ?: it.labelShadow },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(shadow = v) } }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.labels_own, !customized(it)) }.nested(2),
+            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
             SettingItem.Toggle(
                 R.string.label_single_line,
                 get = { LabelStyler.singleLineFor(labelContext, it) },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(singleLine = v) } }
-            ).hiddenWhen { sectionHidden(it) ?: needsOn(R.string.labels_own, !customized(it)) }.nested(2)
+            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2)
         )
     }
 

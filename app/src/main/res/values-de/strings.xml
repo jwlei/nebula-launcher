@@ -1040,6 +1040,7 @@
     </plurals>
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Widgets suchen</string>
+    <string name="search_shortcuts_hint">Verknüpfungen suchen</string>
     <string name="edit_home_page">Startseite</string>
     <string name="edit_make_home_page">Als Startseite festlegen</string>
     <string name="edit_home_page_set">Als Startseite festgelegt</string>

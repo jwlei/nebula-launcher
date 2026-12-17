@@ -171,6 +171,8 @@ class PrivateSpaceCard(
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
+            behindDim = prefs.folderDim,
+            behindBlur = prefs.folderBehindBlur,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             titleEditable = false,

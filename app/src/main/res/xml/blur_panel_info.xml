@@ -12,6 +12,7 @@
     android:minResizeWidth="20dp"
     android:minResizeHeight="20dp"
     android:previewImage="@drawable/preview_blur_panel"
+    android:previewLayout="@layout/widget_blur_panel_preview"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
     android:targetCellHeight="1"

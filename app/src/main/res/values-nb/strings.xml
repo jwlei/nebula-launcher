@@ -175,7 +175,7 @@
     <string name="tab_bar_top">Øverst</string>
     <string name="tab_bar_bottom">Nederst</string>
     <string name="tab_bar_none">Skjult</string>
-    <string name="drawer_tab_bar_hidden_note">Skjult – skuffen viser alle apper</string>
+    <string name="drawer_tab_bar_hidden_note">Når den er av, viser skuffen alle apper</string>
     <string name="drawer_tab_bar_no_tabs">%1$s · legg til faner i Grupper i skuffen</string>
     <string name="drawer_frequent_row">Øverste rad</string>
     <string name="drawer_frequent_row_summary">En rad med apper over applisten</string>
@@ -330,7 +330,7 @@
     <string name="preview_radial">Ring</string>
     <string name="preview_radial_dense">Tett ring</string>
     <string name="preview_grid_3x3">3 × 3-rutenett</string>
-    <string name="folder_mode">Slik åpnes mapper</string>
+    <string name="folder_mode">Åpnes som</string>
     <string name="folder_mode_window">Vindu</string>
     <string name="folder_mode_immersive">Fullskjerm</string>
     <string name="folder_scroll">Rulling i mapper</string>
@@ -360,7 +360,7 @@
     <string name="settings_section_folders">Mapper</string>
     <string name="settings_section_icons">Ikoner og etiketter</string>
     <string name="theme_mode">Lys/mørk modus</string>
-    <string name="theme_system">Følg systemet</string>
+    <string name="theme_system">Systemstandard</string>
     <string name="theme_light">Lys</string>
     <string name="theme_dark">Mørk</string>
     <string name="accent_color">Aksentfarge</string>
@@ -433,7 +433,7 @@
     <string name="index_tile_square">Kvadrat</string>
     <string name="index_tile_size">Knappestørrelse</string>
     <string name="index_rows">Rader</string>
-    <string name="index_rows_summary">Et fast antall holder panelet like høyt uansett hvilke apper du har. Med Kolonner på Auto fordeles bokstavene over disse radene.</string>
+    <string name="index_rows_summary">Et fast antall holder panelet like høyt uansett hvilke apper du har. Med Knappekolonner på Auto fordeles bokstavene over disse radene.</string>
     <string name="surface_border">Kantlinje</string>
     <string name="surface_border_color">Kantfarge</string>
     <string name="backdrop_style">Uskarphet</string>
@@ -522,11 +522,11 @@
     <string name="tab_align_center">Midtstilt</string>
     <string name="index_button_start">Venstre</string>
     <string name="index_button_end">Høyre</string>
-    <string name="index_button_side">Plassering av bokstavknappen</string>
+    <string name="index_button_side">Plassering av registerknappen</string>
     <string name="pull_search_type">Søk ved å skrive</string>
-    <string name="group_keep_in_main">Behold appene i hovedfanen</string>
-    <string name="group_keep_in_main_summary">Appene blir også værende i hovedfanen</string>
-    <string name="group_kept_in_main">beholdt i hovedfanen</string>
+    <string name="group_keep_in_main">Vis appene også i Alle</string>
+    <string name="group_keep_in_main_summary">Appene blir også værende i fanen Alle</string>
+    <string name="group_kept_in_main">også i Alle</string>
     <plurals name="group_apps_count">
         <item quantity="one">%d app</item>
         <item quantity="other">%d apper</item>
@@ -545,7 +545,7 @@
     <string name="group_smart_tag">Smart</string>
     <string name="group_tab_hint">Dra en rad for å bestemme rekkefølgen i fanelinjen.</string>
     <string name="group_folder_hint">Mappene ligger i applisten, i denne rekkefølgen. Dra en opp til Faner for å gjøre den til en fane.</string>
-    <string name="group_tab_bar_hidden">Fanelinjen er skjult, så fanene vises ikke i skuffen. Angi Plassering av fanelinjen på Appskuff-siden for å få dem tilbake.</string>
+    <string name="group_tab_bar_hidden">Fanelinjen er skjult, så fanene vises ikke i skuffen. Slå på Fanelinje på Appskuff-siden for å få dem tilbake.</string>
     <string name="groups_intro">Sorter appskuffen slik du vil. En gruppe er et sett med apper som vises som en fane eller en mappe.</string>
     <string name="groups_tabs_blurb">Sider i skuffen du sveiper mellom, som Spill eller Reise.</string>
     <string name="groups_folders_blurb">Apper som hører sammen, samlet i én rute i applisten.</string>
@@ -627,7 +627,7 @@
     <string name="crash_log_subject">Krasjlogg fra Nebula</string>
     <string name="crash_log_share_failed">Kunne ikke dele krasjloggen: %1$s</string>
     <string name="about_license_text">Nebula er fri programvare, utgitt under GNU Affero General Public License v3.0. Du kan distribuere og endre den på vilkårene i den lisensen; den leveres uten garanti. Hele lisensteksten ligger i LICENSE-filen i kildekodelageret.</string>
-    <string name="section_home_subtitle">Rutenett, ikoner, etiketter og sider</string>
+    <string name="section_home_subtitle">Rutenett, sider, bakgrunn og redigering</string>
     <string name="section_dock_subtitle">Ikoner, bakgrunn og sider</string>
     <string name="section_drawer_subtitle">Oppsett, stil og grupper</string>
     <string name="section_search_subtitle">Kilder og søkevindu</string>
@@ -784,8 +784,8 @@
     <string name="general_windows_members">Mapper, hurtigmeny, feedkort og bokstavknapper</string>
     <string name="general_bars_members">Søkefeltene på startskjermen og i skuffen</string>
     <string name="general_follows">Følger %1$s</string>
-    <string name="surface_own_style_on">Angitt her, overstyrer Tema</string>
-    <string name="surface_own_style_off">Følger Tema, %1$s</string>
+    <string name="surface_own_style_on">Angitt her</string>
+    <string name="surface_own_style_off">Følger %1$s</string>
     <string name="style_tab">Tema</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Bakgrunn</string>
@@ -899,7 +899,7 @@
     <string name="search_recent_clear">Tøm</string>
     <string name="search_recent_desc">Søk etter %1$s igjen</string>
     <string name="search_no_matches">Ingen treff på denne telefonen</string>
-    <string name="needs_drawer_search_bar">Trenger søkefeltet i skuffen, under Appskuff</string>
+    <string name="needs_drawer_search_bar">Trenger søkefeltet i skuffen, under Søkefelt i skuffen</string>
     <string name="needs_swipe_up_drawer">Trenger at Sveip opp åpner appskuffen, under Bevegelser</string>
     <string name="needs_dock">Trenger dokken, under Dokk</string>
     <string name="needs_badges">Trenger varselmerker, under Ikoner og etiketter</string>
@@ -1007,8 +1007,8 @@
 
     <string name="hide_status_bar">Skjul statusfeltet</string>
     <string name="status_bar_icons">Ikonfarge i statusfeltet</string>
-    <string name="status_icons_auto">Følg temaet</string>
-    <string name="status_icons_wallpaper">Automatisk</string>
+    <string name="status_icons_auto">Følg lys eller mørk modus</string>
+    <string name="status_icons_wallpaper">Tilpass bakgrunnen</string>
     <string name="status_icons_dark">Mørke ikoner</string>
     <string name="status_icons_light">Lyse ikoner</string>
     <string name="transparent_nav">Gjennomsiktig navigasjonsfelt</string>
@@ -1016,8 +1016,8 @@
     <string name="nav_bar_buttons">Knappefarge i navigasjonsfeltet</string>
     <string name="nav_buttons_status_bar">Samme som statusfeltet</string>
     <string name="home_button_main_page_only">Bare på startsiden</string>
-    <string name="home_return_default_page">Gå tilbake til standardsiden</string>
-    <string name="home_return_default_page_summary">Hjem fra en app eller etter at skjermen slås av, går til standardsiden</string>
+    <string name="home_return_default_page">Gå tilbake til startsiden</string>
+    <string name="home_return_default_page_summary">Hjem fra en app eller etter at skjermen slås av, går til startsiden</string>
 
     <string name="settings_section_feed">Feed</string>
     <string name="feed_enabled">Vis før den første siden</string>
@@ -1146,13 +1146,13 @@
     <string name="reset_to_default">Tilbakestill til standard</string>
     <string name="reset_to_default_subtitle">Fjern oppsettet og alle innstillinger</string>
     <string name="reset_to_default_message">Dette fjerner oppsettet på startskjermen og tilbakestiller alle innstillinger. Et øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
-    <string name="reset_done">Startskjermappen er tilbakestilt til standard</string>
+    <string name="reset_done">Nebula er tilbakestilt til standard</string>
     <string name="reset_failed">Tilbakestillingen mislyktes: %1$s</string>
     <string name="quick_start">Hurtigstart</string>
     <string name="quick_start_subtitle">Kjør oppsettet for første oppstart på nytt</string>
     <string name="restart_supernova">Start Nebula på nytt</string>
     <string name="restart_link">Start på nytt</string>
-    <string name="restart_supernova_subtitle">Lukk og åpne startskjermappen igjen</string>
+    <string name="restart_supernova_subtitle">Lukk og åpne Nebula igjen</string>
     <string name="app_language">Språk</string>
     <string name="app_language_system">Systemstandard</string>
     <string name="restart_launcher_q">Vil du starte Nebula på nytt?</string>
@@ -1181,6 +1181,7 @@
     </plurals>
     <string name="edit_widgets_title">Moduler</string>
     <string name="search_widgets_hint">Søk etter moduler</string>
+    <string name="search_shortcuts_hint">Søk etter snarveier</string>
     <string name="edit_home_page">Startside</string>
     <string name="edit_make_home_page">Gjør dette til startsiden</string>
     <string name="edit_home_page_set">Angitt som startside</string>
@@ -1224,8 +1225,8 @@
     <string name="a11y_no_room">Ingen ledig plass der</string>
     <string name="folder_look_open">Åpnes som</string>
     <string name="folder_look_grow">Vokser fra</string>
-    <string name="folder_look_follow">Som i mappeinnstillingene</string>
-    <string name="folder_open_window">Kort på raden over eller under</string>
+    <string name="folder_look_follow">Som i Mapper</string>
+    <string name="folder_open_window">Vindu på raden over eller under</string>
     <string name="folder_open_full_screen">Fullskjerm</string>
     <string name="folder_open_static">Fast, på ett sted</string>
     <string name="folder_grow_top">Toppen</string>
@@ -1256,5 +1257,5 @@
     <string name="drawer_dock_add_more">Legg til i skuffedokken</string>
     <string name="drawer_dock_empty_cell">Tom plass</string>
     <string name="drawer_dock_drag">Dra for å flytte</string>
-    <string name="drawer_dock_shared_hint">Den samme dokken i alle faner. Slå på Én dokk per fane i innstillingene for skuffedokken for å gi denne fanen sin egen.</string>
+    <string name="drawer_dock_shared_hint">Den samme dokken i alle faner. Slå på Én dokk per fane på Skuffedokk-siden for å gi denne fanen sin egen.</string>
 </resources>

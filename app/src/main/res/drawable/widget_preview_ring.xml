@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Battery widget's ring at 76 % for its preview
+     (widget_battery_preview), drawn as WidgetBitmaps.ring draws the real
+     one: a faint full circle, and the level over it from the top. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M50,4.5 A45.5,45.5 0 1,1 50,95.5 A45.5,45.5 0 1,1 50,4.5"
+        android:strokeWidth="9"
+        android:strokeColor="#40FFFFFF" />
+    <path
+        android:pathData="M50,4.5 A45.5,45.5 0 1,1 4.59,47.14"
+        android:strokeLineCap="round"
+        android:strokeWidth="9"
+        android:strokeColor="#FFFFFFFF" />
+</vector>

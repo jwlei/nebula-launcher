@@ -45,7 +45,7 @@ internal class FolderStyleRows(
     fun slider(title: Int, range: IntProgression, own: Own<Int>, page: (LauncherPrefs) -> Int, show: (Int) -> String) =
         owned(
             SettingItem.Slider(
-                title, min = range.first, max = range.last, step = range.step,
+                title, min = range.first, max = range.last,
                 get = { own.get(look()) ?: page(it) },
                 set = { write(own.put(look(), it)) },
                 display = {
