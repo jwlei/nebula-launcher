@@ -126,20 +126,22 @@ class ColorPresetsTest {
         assertNull(GlassPrefs.folder(prefs))
     }
 
+    // Clear blur has no colour of its own: neutral panes, frosted, over a
+    // wallpaper left sharp.
     @Test
-    fun softBlurSoftensTheWallpaperInThePhonesColourAndGivesItBack() {
-        val soft = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR)
-        assertEquals(96, BackdropStrength.of(soft, SurfaceId.HOME))
-        assertEquals(PaletteSourceMode.SYSTEM, soft.paletteSource)
+    fun clearBlurFrostsItsPanesAndLeavesTheWallpaperSharp() {
+        val clear = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR)
+        assertEquals(0, BackdropStrength.of(clear, SurfaceId.HOME))
+        assertEquals(PaletteSourceMode.SYSTEM, clear.paletteSource)
         for (id in listOf(SurfaceId.DOCK, SurfaceId.SEARCH_BAR, SurfaceId.POPUP, SurfaceId.DRAWER)) {
-            assertEquals(PaletteRole.PRIMARY, soft.styles().effective(id).surface.role, "$id")
+            assertNull(clear.styles().effective(id).surface.role, "$id")
+            assertEquals(160, BackdropStrength.of(clear, id), "$id")
         }
-        assertEquals(0, soft.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
-        // Nor does a surface overridden meanwhile leave it behind.
-        val over = soft.copy(styleConfig = soft.styles().withOwn(SurfaceId.DOCK, true).encode())
-        assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
         // A preset is the whole look: a blur set by hand goes with the rest.
-        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
+        assertEquals(0, LauncherPrefs(homeBgBlur = 50).wearing(ColorPreset.SOFT_BLUR).homeBgBlur)
+        // Nor does a surface overridden meanwhile leave it behind.
+        val over = LauncherPrefs(homeBgBlur = 50, styleConfig = clear.styles().withOwn(SurfaceId.DOCK, true).encode())
+        assertEquals(0, over.wearing(ColorPreset.BLACK_GRAPHITE).homeBgBlur)
     }
 
     // Nebula: a preset is written over a reset, so nothing set by hand
@@ -163,18 +165,22 @@ class ColorPresetsTest {
         assertEquals(false, worn.showLabels)
     }
 
-    // Tone 20 is at most #30 a channel as a grey; white reads 4.5:1 on it
-    // over a white wallpaper too.
+    // What is read from Clear blur reads over any wallpaper: dark text on its
+    // light pane over a black one by day, white on its dark pane over a
+    // white one by night, 4.5:1 at the least.
     @Test
-    fun softBlursWindowsReadOverAWhiteWallpaper() {
+    fun clearBlursWindowsReadOverAnyWallpaper() {
         val styles = LauncherPrefs().wearing(ColorPreset.SOFT_BLUR).styles()
-        for (id in listOf(SurfaceId.DRAWER, SurfaceId.POPUP)) {
-            val style = styles.effective(id)
-            assertEquals(20, style.surface.tone, "$id")
-            val plate = luminance(0x303030) { over(it, requireNotNull(style.alpha), 255) }
-            assertTrue(ratio(1.0, plate) >= 4.5, "$id: ${ratio(1.0, plate)}")
+        for (id in listOf(SurfaceId.DRAWER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR)) for (night in listOf(false, true)) {
+            val style = styles.effective(id).inMode(night)
+            val alpha = requireNotNull(style.alpha)
+            val plate = luminance(rgb(style.surface)) { over(it, alpha, if (night) 255 else 0) }
+            val text = luminance(rgb(style.text)) { it }
+            assertTrue(ratio(text, plate) >= 4.5, "$id night=$night: ${ratio(text, plate)}")
         }
     }
+
+    private fun rgb(color: ColorSpec): Int = requireNotNull(HexColor.parse(requireNotNull(color.fixed))) and 0xFFFFFF
 
     // The first run's colour step comes after its preset.
     @Test

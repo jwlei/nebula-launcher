@@ -82,9 +82,10 @@ class ThemeDefaultsTest {
     }
 
     @Test
-    fun theHomeScreenHasItsPresetsBlurAndNoTint() {
+    fun aSurfacesBlurIsItsPresetsAndTheHomeScreenHasNoTint() {
         val soft = wearing(ColorPreset.SOFT_BLUR).overridden(SurfaceId.HOME).styles()
-        assertEquals(96, ThemeDefaults.blur(soft, SurfaceId.HOME))
+        assertEquals(160, ThemeDefaults.blur(soft, SurfaceId.DOCK))
+        assertEquals(0, ThemeDefaults.blur(soft, SurfaceId.HOME))
         assertEquals(SurfaceStyle(), ThemeDefaults.style(soft, SurfaceId.HOME))
         assertEquals(0, ThemeDefaults.blur(StyleConfig.EMPTY, SurfaceId.HOME))
     }

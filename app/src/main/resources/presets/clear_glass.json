@@ -10,7 +10,7 @@
                 "text": {
                     "fixed": "#11161D"
                 },
-                "alpha": 0.7,
+                "alpha": 0.66,
                 "night": {
                     "surface": {
                         "fixed": "#0C0E16"
@@ -26,15 +26,15 @@
                 "surface": {
                     "fixed": "#FFFFFF"
                 },
-                "alpha": 0.15,
+                "alpha": 0.14,
                 "borderWidth": 1,
-                "borderColor": "#73FFFFFF",
+                "borderColor": "#66FFFFFF",
                 "blur": 0,
                 "night": {
                     "surface": {
                         "fixed": "#0C0E16"
                     },
-                    "borderColor": "#73FFFFFF"
+                    "borderColor": "#4DFFFFFF"
                 }
             },
             "WINDOWS": {
@@ -44,10 +44,10 @@
                 "text": {
                     "fixed": "#11161D"
                 },
-                "alpha": 0.7,
+                "alpha": 0.68,
                 "borderWidth": 1,
-                "borderColor": "#73FFFFFF",
-                "blur": 0,
+                "borderColor": "#66FFFFFF",
+                "blur": 200,
                 "night": {
                     "surface": {
                         "fixed": "#0C0E16"
@@ -55,28 +55,22 @@
                     "text": {
                         "fixed": "#FFFFFF"
                     },
-                    "borderColor": "#73FFFFFF"
+                    "borderColor": "#4DFFFFFF"
                 }
             },
             "BARS": {
                 "surface": {
                     "fixed": "#FFFFFF"
                 },
-                "text": {
-                    "fixed": "#11161D"
-                },
-                "alpha": 0.2,
+                "alpha": 0.18,
                 "borderWidth": 1,
-                "borderColor": "#73FFFFFF",
+                "borderColor": "#66FFFFFF",
                 "blur": 0,
                 "night": {
                     "surface": {
                         "fixed": "#FFFFFF"
                     },
-                    "text": {
-                        "fixed": "#FFFFFF"
-                    },
-                    "borderColor": "#73FFFFFF"
+                    "borderColor": "#4DFFFFFF"
                 }
             }
         },
@@ -108,7 +102,7 @@
         "folderGlassBlur": 0,
         "folderBehindBlur": 0,
         "feedBgBlur": 0,
-        "drawerBgBlur": 0,
+        "drawerBgBlur": 200,
         "dockBgBlur": 0,
         "folderBgBlur": 0,
         "popupBgBlur": 0,

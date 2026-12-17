@@ -18,7 +18,7 @@
             },
             "WINDOWS": {
                 "surface": {
-                    "fixed": "#151515"
+                    "fixed": "#17171A"
                 },
                 "text": {
                     "fixed": "#F2F2F2"
@@ -27,11 +27,13 @@
                     "fixed": "#D6D6D6"
                 },
                 "alpha": 1.0,
+                "borderWidth": 1,
+                "borderColor": "#FF2B2B30",
                 "blur": 0
             },
             "BARS": {
                 "surface": {
-                    "fixed": "#1F1F1F"
+                    "fixed": "#1F1F23"
                 },
                 "text": {
                     "fixed": "#F2F2F2"
@@ -40,6 +42,8 @@
                     "fixed": "#D6D6D6"
                 },
                 "alpha": 1.0,
+                "borderWidth": 1,
+                "borderColor": "#FF34343A",
                 "blur": 0
             }
         },

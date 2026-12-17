@@ -19,6 +19,8 @@ enum class ColorPreset(@StringRes val label: Int, internal val file: String?) {
     MATERIAL_SOLID(R.string.preset_material_solid, "material_solid"),
     MATERIAL_HAZE(R.string.preset_material_blur, "material_haze"),
     BLACK_GRAPHITE(R.string.preset_black_graphite, "black_graphite"),
+    // The same black and graphite, see-through and frosted.
+    GRAPHITE_GLASS(R.string.preset_graphite_glass, "graphite_glass"),
     CLEAR_GLASS(R.string.preset_clear_glass, "clear_glass");
 
     // The look it puts on, read once; null for Nebula's own.

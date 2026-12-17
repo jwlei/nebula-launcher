@@ -148,6 +148,7 @@
     <string name="preset_applied">%1$s er på. Endre hvilken som helst del av det her.</string>
     <string name="preset_failed">Ingenting ble endret: utseendet ditt kunne ikke lagres først</string>
     <string name="preset_black_graphite">Svart og grafitt</string>
+    <string name="preset_graphite_glass">Grafittglass</string>
     <string name="preset_material_solid">Material heldekkende</string>
     <string name="preset_material_blur">Material uskarp</string>
     <string name="preset_clear_glass">Klart glass</string>

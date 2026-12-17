@@ -178,6 +178,7 @@
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
     <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
     <string name="preset_black_graphite">Black and graphite</string>
+    <string name="preset_graphite_glass">Graphite glass</string>
     <string name="preset_material_solid">Material solid</string>
     <string name="preset_material_blur">Material blur</string>
     <string name="preset_clear_glass">Clear glass</string>

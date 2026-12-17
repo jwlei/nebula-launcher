@@ -5,61 +5,73 @@
         "surfaces": {
             "DRAWER": {
                 "surface": {
-                    "role": "PRIMARY",
-                    "tone": 20
+                    "fixed": "#F6F7FA"
                 },
                 "text": {
-                    "fixed": "#FFFFFF"
+                    "fixed": "#11161D"
                 },
-                "accent": {
-                    "role": "PRIMARY",
-                    "tone": 90
-                },
-                "alpha": 0.7
+                "alpha": 0.78,
+                "night": {
+                    "surface": {
+                        "fixed": "#0F1217"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    }
+                }
             }
         },
         "general": {
             "PANELS": {
                 "surface": {
-                    "role": "PRIMARY",
-                    "tone": 70
+                    "fixed": "#FFFFFF"
                 },
-                "accent": {
-                    "role": "PRIMARY",
-                    "tone": 90
-                },
-                "alpha": 0.38,
-                "blur": 96
+                "alpha": 0.3,
+                "borderWidth": 1,
+                "borderColor": "#40FFFFFF",
+                "blur": 160,
+                "night": {
+                    "surface": {
+                        "fixed": "#0F1217"
+                    },
+                    "borderColor": "#24FFFFFF"
+                }
             },
             "WINDOWS": {
                 "surface": {
-                    "role": "PRIMARY",
-                    "tone": 20
-                },
-                "text": {
                     "fixed": "#FFFFFF"
                 },
-                "accent": {
-                    "role": "PRIMARY",
-                    "tone": 90
+                "text": {
+                    "fixed": "#11161D"
                 },
-                "alpha": 0.7,
-                "blur": 96
+                "alpha": 0.86,
+                "blur": 160,
+                "night": {
+                    "surface": {
+                        "fixed": "#151920"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    }
+                }
             },
             "BARS": {
                 "surface": {
-                    "role": "PRIMARY",
-                    "tone": 70
-                },
-                "text": {
                     "fixed": "#FFFFFF"
                 },
-                "accent": {
-                    "role": "PRIMARY",
-                    "tone": 90
+                "text": {
+                    "fixed": "#11161D"
                 },
-                "alpha": 0.38,
-                "blur": 96
+                "alpha": 0.7,
+                "blur": 160,
+                "night": {
+                    "surface": {
+                        "fixed": "#151920"
+                    },
+                    "text": {
+                        "fixed": "#FFFFFF"
+                    }
+                }
             }
         },
         "own": [
@@ -90,13 +102,13 @@
         "folderGlassBlur": 0,
         "folderBehindBlur": 0,
         "feedBgBlur": 0,
-        "drawerBgBlur": 96,
+        "drawerBgBlur": 160,
         "dockBgBlur": 0,
         "folderBgBlur": 0,
         "popupBgBlur": 0,
         "searchBarBgBlur": 0,
         "drawerSearchBarBgBlur": 0,
-        "homeBgBlur": 96,
+        "homeBgBlur": 0,
         "cardsBgBlur": 0,
         "folderGlass": "OFF",
         "dockBgStyle": "ROUNDED",
