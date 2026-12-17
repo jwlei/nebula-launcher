@@ -1249,7 +1249,10 @@ class SettingsActivity : AppCompatActivity() {
         if (currentTab == Tab.STYLE) {
             // A section's pinned preview stays behind with it.
             bindPreviewPane(null)
-            adapter.submit(styleSection.items, viewModel.state.value.prefs, page = styleSection.title, tiled = true)
+            // Nebula: blur that can't show the wallpaper says so here too,
+            // where the looks that blur are picked.
+            val rows = listOf(styleWarning) + styleSection.items
+            adapter.submit(rows, viewModel.state.value.prefs, page = styleSection.title, tiled = true)
             return
         }
 
@@ -1288,6 +1291,10 @@ class SettingsActivity : AppCompatActivity() {
         rootList?.let { (titles, rows) -> if (titles == key) return rows }
         return buildRootItems(shown).also { rootList = key to it }
     }
+
+    // The Theme tab's own copy of the warning, kept: the adapter tells rows
+    // apart by the object (rootList).
+    private val styleWarning: SettingItem by lazy { blurWarning() }
 
     // Nebula: blur that can't show the wallpaper says so here, once, rather
     // than in each colour picker; a tap takes the picture, or says how to
