@@ -30,14 +30,19 @@ open class PointedDrawable(
 ) : BackdropDrawable(surface, clearToo), Pointed {
 
     // up: on the top edge, pointing up, else on the bottom. tipX: in this
-    // drawable.
-    data class Arrow(val up: Boolean, val tipX: Float, val heightPx: Float) {
+    // drawable, the middle of its base. lean: how far to the right of that
+    // its tip stands (left below 0), for one that points aside; 0 stands
+    // straight.
+    data class Arrow(val up: Boolean, val tipX: Float, val heightPx: Float, val lean: Float = 0f) {
         val halfWidth: Float get() = halfWidth(heightPx)
 
         // The arrow of a plate drawn [by] inside its edge on every side: its
-        // sides stay parallel, so it is a little lower.
-        fun inset(by: Float): Arrow =
-            copy(tipX = tipX - by, heightPx = (heightPx - by * LOWER_PER_INSET).coerceAtLeast(0f))
+        // sides stay parallel, so it is a little lower, and leans as much
+        // less.
+        fun inset(by: Float): Arrow {
+            val lower = (heightPx - by * LOWER_PER_INSET).coerceAtLeast(0f)
+            return copy(tipX = tipX - by, heightPx = lower, lean = if (heightPx > 0f) lean * lower / heightPx else 0f)
+        }
     }
 
     override var arrow: Arrow? = null
@@ -172,17 +177,21 @@ open class PointedDrawable(
 
         // The arrow on body's top or bottom edge, into [into]: from a pixel
         // inside the edge out to the tip, rounded off. at.tipX is from
-        // body's left.
+        // body's left. A leaning one keeps its base and moves its tip, each
+        // shoulder the same share of its side down from the tip.
         fun pointer(into: Path, body: RectF, at: Arrow) {
             val edge = if (at.up) body.top + 1 else body.bottom - 1
             val tip = if (at.up) body.top - at.heightPx else body.bottom + at.heightPx
             val shoulder = tip + (edge - tip) * TIP_SHARE
             val x = body.left + at.tipX
+            val tipX = x + at.lean
+            val start = x - at.halfWidth
+            val end = x + at.halfWidth
             into.rewind()
-            into.moveTo(x - at.halfWidth, edge)
-            into.lineTo(x - at.halfWidth * TIP_SHARE, shoulder)
-            into.quadTo(x, tip, x + at.halfWidth * TIP_SHARE, shoulder)
-            into.lineTo(x + at.halfWidth, edge)
+            into.moveTo(start, edge)
+            into.lineTo(tipX + (start - tipX) * TIP_SHARE, shoulder)
+            into.quadTo(tipX, tip, tipX + (end - tipX) * TIP_SHARE, shoulder)
+            into.lineTo(end, edge)
             into.close()
         }
 
