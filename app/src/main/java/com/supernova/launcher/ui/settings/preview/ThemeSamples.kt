@@ -14,10 +14,14 @@ import android.widget.TextView
 import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.WallpaperLabels
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -111,12 +115,28 @@ internal class ThemeSamples(
         val styles = Styles.resolve(context, general)
         samples.forEach { sample ->
             val resolved = styles.of(sample.group.sample)
-            sample.shape.setColor(surfaceColor(sample.group, resolved, prefs))
+            val surface = surfaceColor(sample.group, resolved, prefs)
+            sample.shape.setColor(surface)
             sample.shape.strength = BackdropStrength.of(general, sample.group.sample)
             SurfaceBorder.apply(sample.plate, resolved.outline, density)
-            sample.label.setTextColor(resolved.text)
+            sample.label.setTextColor(labelColor(sample.group, resolved, surface))
             sample.dot.setColor(resolved.accent)
         }
+    }
+
+    // Nebula: the panel lies straight on the wallpaper, so a see-through one
+    // names itself as the home screen's labels are drawn (WallpaperLabels):
+    // dark on a pale wallpaper. Not on the dark sample shown in its place
+    // (SampleLabel). The others lie on the panel.
+    private fun labelColor(
+        group: SurfaceGroup,
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        surface: Int
+    ): Int {
+        if (group != SurfaceGroup.PANELS) return resolved.text
+        val sample = SampleLabel.shows(PreviewKind.THEME, Backdrop.supported(), Backdrop.saved(context) != null)
+        val darkText = LabelShadow.lightWallpaper(context).takeUnless { sample }
+        return WallpaperLabels.onPanel(resolved.text, resolved.textPicked, darkText, surface)
     }
 
     // The home bar draws its own opacity unless its style sets one.

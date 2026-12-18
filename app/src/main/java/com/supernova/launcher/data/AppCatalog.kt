@@ -954,8 +954,11 @@ class AppCatalog(
 
     companion object {
         // Bumped when a render changes how an icon looks for the same
-        // settings, so the disk cache starts over.
-        const val DISK_FORMAT = 8
+        // settings, so the disk cache starts over. Nebula: 9, glass icons
+        // keep some of their backing where their art would be lost (GlassReadable);
+        // 10, a glyph on a faint disc is no foreground tile (BakedBacking.covers);
+        // 11, a legacy icon's cleared tile keeps some backing too (LegacyGlass).
+        const val DISK_FORMAT = 11
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

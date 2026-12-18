@@ -538,6 +538,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val onToggleNest: (SettingItem) -> Unit,
         private val onShowRow: (Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        init {
+            // Nebula: an On track that stands out from the page (SwitchTrack).
+            com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.settingSwitch)
+        }
+
         fun bind(item: SettingItem.Toggle, prefs: LauncherPrefs, nest: Nest?) {
             bindIcon(item.icon)
             val titleText = item.titleText
@@ -952,6 +957,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val onToggle: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        init {
+            // Nebula: an On track that stands out from the page (SwitchTrack).
+            com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.labelSwitch)
+        }
 
         val header: View get() = binding.labelHeader
 

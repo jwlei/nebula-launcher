@@ -178,7 +178,10 @@ enum class SettingsColors {
             R.color.settingsInk to scheme.ink,
             R.color.settingsInkSecondary to scheme.inkSecondary,
             R.color.settingsDivider to scheme.divider,
-            R.color.raised to raisedOn(scheme.card)
+            R.color.raised to raisedOn(scheme.card),
+            // Nebula: the dialogs' text, on that plate.
+            R.color.dialogText to scheme.ink,
+            R.color.dialogTextSecondary to scheme.inkSecondary
         )
     }
 }

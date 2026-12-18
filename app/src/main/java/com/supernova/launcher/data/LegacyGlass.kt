@@ -42,7 +42,12 @@ internal class LegacyGlass(private val painter: GlassPainter) {
         // on the shape: the picture stays whole instead.
         val whole = cleared == null ||
             BakedBacking.clearedAway(original, pixels) || BakedBacking.ranFar(original, cleared)
+        // Nebula: art lost on what the glass shows keeps some of its backing,
+        // as an adaptive icon's does (GlassReadable): Wallpapers' white
+        // mountain on a pale wallpaper.
+        val plate = if (whole) null else GlassReadable.plate(painter, glass, pixels, null, cleared?.backing)
         canvas.withClip(mask) {
+            plate?.let { drawColor(it) }
             painter.drawPane(this, glass, size, size)
             drawPixels(this, if (whole) original else pixels, size)
         }

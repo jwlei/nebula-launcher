@@ -12,19 +12,18 @@ object SystemBarIcons {
     // the open drawer's surface while it covers the bar, as the reference
     // launcher's icons turn dark over a light drawer and back over the
     // wallpaper (#502), else the wallpaper. An opaque bar is drawn black
-    // whatever is under it. A wallpaper with no colours (some live ones) has
-    // no dark text hint, so it gets light icons, as a wallpaper with no hints
-    // does; it used to fall back to the theme, and a light theme put dark
-    // icons over a dark wallpaper.
+    // whatever is under it. Nebula: what reads on the wallpaper is one rule
+    // with the home labels' (WallpaperStatusIcons.darkText): the system's
+    // hint, else the wallpaper's colours, else light or dark mode.
     fun lightBar(
         choice: StatusBarIcons,
         night: Boolean,
         transparent: Boolean,
         surfaceDarkIcons: Boolean? = null,
-        wallpaperDarkIcons: () -> Boolean?
+        wallpaperDarkIcons: () -> Boolean
     ): Boolean = when (choice) {
         StatusBarIcons.AUTO -> !night
-        StatusBarIcons.WALLPAPER -> transparent && (surfaceDarkIcons ?: wallpaperDarkIcons() ?: false)
+        StatusBarIcons.WALLPAPER -> transparent && (surfaceDarkIcons ?: wallpaperDarkIcons())
         StatusBarIcons.LIGHT -> true
         StatusBarIcons.DARK -> false
     }

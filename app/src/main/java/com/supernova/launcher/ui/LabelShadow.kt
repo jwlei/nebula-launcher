@@ -75,14 +75,26 @@ object LabelShadow {
     private const val ALPHA_SHIFT = 24
     private const val RGB = 0x00FFFFFF
 
-    fun apply(view: TextView, override: Boolean?, pref: Boolean, onWallpaper: Boolean) {
+    // darkOnWallpaper: the label is dark for its wallpaper (WallpaperLabels),
+    // and a shadow, if it has one, is light.
+    fun apply(
+        view: TextView,
+        override: Boolean?,
+        pref: Boolean,
+        onWallpaper: Boolean,
+        darkOnWallpaper: Boolean = false
+    ) {
         val lightText = ColorUtils.calculateLuminance(view.currentTextColor) > LIGHT_TEXT
         if (shows(override, pref, onWallpaper, lightText) { lightWallpaper(view.context) }) {
-            layer(view, view.dp(RADIUS_DP), view.dp(DROP_DP), COLOR)
+            layer(view, view.dp(RADIUS_DP), view.dp(DROP_DP), shadowColor(darkOnWallpaper))
         } else {
             view.setShadowLayer(0f, 0f, 0f, 0)
         }
     }
+
+    // Nebula: light under labels dark for their wallpaper, else the usual dark one.
+    internal fun shadowColor(darkOnWallpaper: Boolean): Int =
+        if (darkOnWallpaper) WallpaperLabels.DARK_SHADOW else COLOR
 
     // The per-surface override, else the pref, else automatic: light text
     // on a light wallpaper. The wallpaper is read only when it can matter.
@@ -94,12 +106,19 @@ object LabelShadow {
         lightWallpaper: () -> Boolean
     ): Boolean = override ?: (pref || (onWallpaper && lightText && lightWallpaper()))
 
-    private fun lightWallpaper(context: Context): Boolean {
-        val key = WallpaperStatusIcons.announced
+    // Nebula: also whether labels on it turn dark (WallpaperLabels).
+    // Read again for new colours, a new backdrop picture or a mode change
+    // (with no colours known, light or dark mode decides).
+    internal fun lightWallpaper(context: Context): Boolean {
+        val key = listOf(
+            WallpaperStatusIcons.announced,
+            com.supernova.launcher.ui.backdrop.Backdrop.raw,
+            context.resources.configuration.uiMode
+        )
         val cached = light
-        if (cached != null && key === lightFor) return cached
+        if (cached != null && key == lightFor) return cached
         // Dark status icons are what the system picks for a light wallpaper.
-        val read = WallpaperStatusIcons.darkIcons(context) ?: false
+        val read = WallpaperStatusIcons.darkIcons(context)
         light = read
         lightFor = key
         return read

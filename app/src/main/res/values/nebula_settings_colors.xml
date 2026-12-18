@@ -15,4 +15,9 @@
     <color name="settingsCard">@color/settingsBaseCard</color>
     <color name="settingsInk">@color/settingsBaseInk</color>
     <color name="settingsInkSecondary">@color/settingsBaseInkSecondary</color>
+    <!-- Nebula: the text of a dialog, the launcher's own; Settings colors
+         rewrite these to their ink, as they do the dialogs' plate (raised),
+         so a dialog in a dark Settings on a phone in light mode reads. -->
+    <color name="dialogText">@color/textPrimary</color>
+    <color name="dialogTextSecondary">@color/textSecondary</color>
 </resources>

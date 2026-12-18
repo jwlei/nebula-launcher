@@ -241,14 +241,14 @@
 
     <style name="ThemeOverlay.Supernova.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorSurface">@color/raised</item>
-        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorOnSurface">@color/dialogText</item>
         <item name="colorPrimary">?attr/colorAccent</item>
         <item name="colorSecondary">?attr/colorAccent</item>
         <item name="colorControlActivated">?attr/colorAccent</item>
-        <item name="colorControlNormal">@color/textSecondary</item>
-        <item name="android:textColorPrimary">@color/textPrimary</item>
-        <item name="android:textColorSecondary">@color/textSecondary</item>
-        <item name="android:textColorAlertDialogListItem">@color/textPrimary</item>
+        <item name="colorControlNormal">@color/dialogTextSecondary</item>
+        <item name="android:textColorPrimary">@color/dialogText</item>
+        <item name="android:textColorSecondary">@color/dialogTextSecondary</item>
+        <item name="android:textColorAlertDialogListItem">@color/dialogText</item>
         <item name="elevationOverlayEnabled">false</item>
         <!-- 28dp corners, the same radius the popup and the sheets use. -->
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Supernova.Dialog</item>
@@ -289,13 +289,13 @@
     </style>
 
     <style name="TextAppearance.Supernova.DialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
-        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textColor">@color/dialogText</item>
         <item name="android:textSize">@dimen/text_headline</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="TextAppearance.Supernova.DialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
-        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:textColor">@color/dialogTextSecondary</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:lineSpacingMultiplier">1.15</item>
     </style>

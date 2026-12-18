@@ -15,8 +15,10 @@ class PhoneSettingsProvider(private val context: Context) : SearchProvider {
         PhoneSettings.match(query, PAGES) { page -> context.getString(page.title) to context.getString(page.words) }
             .asSequence()
             .map { page ->
+                // A plain glyph the row tints: the Settings action's tile has
+                // a background, which the tint filled into a blank disc.
                 SearchResult.Action(
-                    id = page.action, label = context.getString(page.title), icon = R.drawable.ic_action_settings,
+                    id = page.action, label = context.getString(page.title), icon = R.drawable.ic_tab_settings,
                     intent = Intent(page.action), detail = context.getString(R.string.phone_settings)
                 )
             }

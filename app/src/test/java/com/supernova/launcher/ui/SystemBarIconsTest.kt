@@ -18,19 +18,38 @@ class SystemBarIconsTest {
         assertEquals(StatusBarIcons.DARK, SystemBarIcons.navChoice(prefs.copy(navBarButtons = NavBarButtons.DARK)))
     }
 
+    // Nebula: until another choice is made, both bars follow what is under
+    // them, not light or dark mode.
     @Test
-    fun navButtonsDefaultToTheTheme() {
-        assertEquals(NavBarButtons.AUTO, LauncherPrefs().navBarButtons)
+    fun barsDefaultToWhatIsUnderThem() {
+        assertEquals(StatusBarIcons.WALLPAPER, LauncherPrefs().darkStatusIcons)
+        assertEquals(NavBarButtons.WALLPAPER, LauncherPrefs().navBarButtons)
         assertEquals(NavBarButtons.AUTO, NavBarButtons.fromName("SOMETHING_ELSE"))
+    }
+
+    // Light mode, a dark wallpaper, nothing changed: light icons, where the
+    // theme's dark ones were black on black (Android 9 seen).
+    @Test
+    fun inLightModeTheDefaultReadsADarkWallpaper() {
+        val prefs = LauncherPrefs()
+        assertFalse(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, prefs.transparentStatus) { false })
+        assertFalse(SystemBarIcons.lightBar(SystemBarIcons.navChoice(prefs), false, prefs.transparentNav) { false })
+        // And a pale one still gets dark icons.
+        assertTrue(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, prefs.transparentStatus) { true })
+    }
+
+    // Light mode on a pale wallpaper, a black drawer or search window over
+    // it (Black and graphite): light icons over the panel.
+    @Test
+    fun theDefaultReadsADarkPanelOverAPaleWallpaper() {
+        val prefs = LauncherPrefs()
+        assertFalse(SystemBarIcons.lightBar(prefs.darkStatusIcons, false, true, surfaceDarkIcons = false) { true })
     }
 
     @Test
     fun wallpaperChoiceNeedsATransparentBar() {
         assertTrue(SystemBarIcons.lightBar(StatusBarIcons.WALLPAPER, night = true, transparent = true) { true })
         assertFalse(SystemBarIcons.lightBar(StatusBarIcons.WALLPAPER, night = false, transparent = false) { true })
-        // No wallpaper colours read as no hints: light icons, whatever the
-        // theme (#502).
-        assertFalse(SystemBarIcons.lightBar(StatusBarIcons.WALLPAPER, night = false, transparent = true) { null })
         assertFalse(SystemBarIcons.lightBar(StatusBarIcons.AUTO, night = true, transparent = true) { true })
     }
 
