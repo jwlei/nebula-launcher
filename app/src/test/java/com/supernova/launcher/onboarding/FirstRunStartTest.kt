@@ -49,6 +49,15 @@ class FirstRunStartTest {
         assertEquals(OnboardingChoices.Density.ROOMY, OnboardingChoices.Density.of(started, DeviceProfile.PHONE))
     }
 
+    // An accent picked by hand in Theme is not the wallpaper's: the colour
+    // step marks no tile and names none, rather than Wallpaper.
+    @Test
+    fun aHandPickedAccentIsNotShownAsTheWallpapers() {
+        assertTrue(WallpaperPick.chosen(started, accents))
+        val picked = started.copy(accentColor = AccentColor.CUSTOM, accentCustom = "#00ACC1")
+        assertFalse(WallpaperPick.chosen(picked, accents))
+    }
+
     // Where the phone has an accent of its own (Android 12 on) the start
     // follows it; before that it is the accent closest to the wallpaper.
     @Test

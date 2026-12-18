@@ -174,16 +174,21 @@ internal class OnboardingTiles(private val context: Context) {
 }
 
 // A tile's name, as it stands under its picture.
-internal fun tileName(context: Context, label: CharSequence): TextView = TextView(context).apply {
+// Nebula: drawn smaller rather than broken inside a word (WordFitText).
+internal fun tileName(context: Context, label: CharSequence): TextView = WordFitText(context).apply {
     text = label
     setTextColor(Color.WHITE)
-    textSize = NAME_SP
+    setFullSize(NAME_SP)
+    // Clear of the ring a chosen tile wears.
+    val side = (NAME_SIDE_DP * context.resources.displayMetrics.density).toInt()
+    setPadding(side, 0, side, 0)
     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     gravity = Gravity.CENTER
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
 }
 
 private const val NAME_SP = 13f
+private const val NAME_SIDE_DP = 4
 
 // A flat rounded rectangle: a tile's plate, the stand-in wallpaper.
 internal fun roundedPlate(color: Int, radius: Float) = GradientDrawable().apply {

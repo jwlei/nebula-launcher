@@ -1,9 +1,11 @@
 package com.supernova.launcher.ui.settings
 
 // Nebula: the sample a carousel's button takes (SampleSheet.showCarousel):
-// the one tapped, for as long as it stays the one in the middle. Swiping
-// only looks, so a swipe to another lets go of it and the button waits for
-// a tap again: nothing is put on that wasn't picked.
+// the one in the middle. Swiping to a sample picks it, as tapping one does:
+// the button stayed grey under a card that sat centred and ringed, and
+// nothing said a tap was wanted. The sample already in use is only picked
+// by a tap (resting on it changes nothing, so the page opens with the
+// button waiting), and what the button does asks before it puts a look on.
 class SamplePick {
     var index = NONE
         private set
@@ -14,11 +16,14 @@ class SamplePick {
         index = sample
     }
 
-    // The row came to rest on `centred`. True when that let go of the pick.
-    fun settled(centred: Int): Boolean {
-        val gone = made && centred != index
-        if (gone) index = NONE
-        return gone
+    // The row came to rest on `centred`. With `takes`, that sample is the
+    // pick; without (the one in use, one that acts on a tap), it stays the
+    // pick only if it was tapped. True when the pick changed.
+    fun settled(centred: Int, takes: Boolean = false): Boolean {
+        val now = if (takes || centred == index) centred else NONE
+        val changed = now != index
+        index = now
+        return changed
     }
 
     // The pick, if it is the sample in the middle; null with none to take.

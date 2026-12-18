@@ -57,6 +57,15 @@ class HomePreviewView @JvmOverloads constructor(
         clipToPadding = false
     }
 
+    // Nebula: stands for a home screen of `size` (width to height); false
+    // when it already did, so the caller draws again only on a change.
+    fun standFor(size: Pair<Int, Int>): Boolean {
+        val changed = homeWidth != size.first || homeHeight != size.second
+        homeWidth = size.first
+        homeHeight = size.second
+        return changed
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onMeasure(
             MeasureSpec.makeMeasureSpec(homeWidth, MeasureSpec.EXACTLY),

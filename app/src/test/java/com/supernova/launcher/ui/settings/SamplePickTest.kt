@@ -29,14 +29,39 @@ class SamplePickTest {
     }
 
     @Test
-    fun aSwipeToAnotherSampleLetsGoOfThePick() {
+    fun aSwipeToTheSampleInUseLetsGoOfThePick() {
         val pick = SamplePick().apply { tap(3) }
 
         assertTrue(pick.settled(centred = 4))
 
         assertFalse(pick.made)
-        // Swiping back does not pick it again: only a tap does.
+        // Resting on the one in use does not pick it: only a tap does.
         assertFalse(pick.settled(centred = 3))
         assertNull(pick.taken(centred = 3))
+    }
+
+    // Nebula: the card in the middle is the one the button takes.
+    @Test
+    fun aSwipeToAnotherSamplePicksIt() {
+        val pick = SamplePick()
+
+        assertTrue(pick.settled(centred = 2, takes = true))
+        assertEquals(2, pick.taken(centred = 2))
+        // Still there: nothing changed.
+        assertFalse(pick.settled(centred = 2, takes = true))
+        // On to the next, which becomes the pick in its place.
+        assertTrue(pick.settled(centred = 3, takes = true))
+        assertEquals(3, pick.taken(centred = 3))
+        // And back to the one in use, which leaves none.
+        assertTrue(pick.settled(centred = 0, takes = false))
+        assertFalse(pick.made)
+    }
+
+    @Test
+    fun theSampleInUseStaysPickedOnceTapped() {
+        val pick = SamplePick().apply { tap(0) }
+
+        assertFalse(pick.settled(centred = 0, takes = false))
+        assertEquals(0, pick.taken(centred = 0))
     }
 }

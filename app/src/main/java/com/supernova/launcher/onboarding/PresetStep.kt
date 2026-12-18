@@ -10,10 +10,12 @@ import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.ui.theme.ActingPreset
 import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.theme.PresetSampleView
+import com.supernova.launcher.ui.theme.StyleConfig
 import kotlin.random.Random
 
 // Nebula: the first run's Pick a theme, the Theme page's presets: each on a
@@ -68,6 +70,19 @@ internal object PresetStep {
     // Shuffle's pick: any preset, and over it what look draws for the
     // finishes that preset leaves (a shape, a finish, a grid, a lettering
     // and a colour: OnboardingChoices.shuffleWrites).
+    // Nebula: the name the last page gives the look, as a string to show:
+    // Shuffle after a Shuffle, else the preset. A colour or a finish picked
+    // after the preset moves the look off the preset as it comes
+    // (ColorPresets.of), which left the line with no name; the first run then
+    // names the preset the look was set from. A Quick start over a look of
+    // the user's own names one only while it is worn.
+    fun pickedName(prefs: LauncherPrefs, shuffled: Boolean, rerun: Boolean): Int? {
+        if (shuffled) return com.supernova.launcher.R.string.onboarding_shuffle_short
+        val preset = ColorPresets.of(prefs)
+            ?: if (rerun) null else ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
+        return preset?.label
+    }
+
     fun shuffleWrites(
         prefs: LauncherPrefs,
         blurs: Boolean,
@@ -87,9 +102,13 @@ internal object PresetStep {
 
     // The finishes offered after it. Blurred's drawer is only blurred while
     // no preset sets the drawer, but for one as frosted.
-    fun finishes(prefs: LauncherPrefs, blurs: Boolean): List<OnboardingChoices.Finish> {
+    fun finishes(
+        prefs: LauncherPrefs,
+        blurs: Boolean,
+        tints: Boolean = OnboardingChoices.Finish.TINTS
+    ): List<OnboardingChoices.Finish> {
         val worn = ColorPresets.of(prefs)?.takeIf { it.theme != null }
         val frost = worn?.let { GlassPrefs.icons(ColorPresets.onPlain(it))?.frost }
-        return OnboardingChoices.Finish.offered(blurs && (worn == null || frost == BlurredFinish.FROST))
+        return OnboardingChoices.Finish.offered(blurs && (worn == null || frost == BlurredFinish.FROST), tints)
     }
 }

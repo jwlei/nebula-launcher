@@ -103,8 +103,15 @@ internal object OnboardingChoices {
                 entries.firstOrNull { it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.themedIcons }
             }
 
-            // Nebula: Blurred only where the phone blurs behind a window.
-            fun offered(blurs: Boolean): List<Finish> = entries.filter { blurs || it != BLURRED }
+            // Nebula: whether the phone tints an icon at all (Android 13 on:
+            // AppCatalog.themedIcon, as Settings' Themed icons row).
+            val TINTS = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+
+            // Nebula: Blurred only where the phone blurs behind a window, and
+            // Tinted only where it tints: before that the tile changed
+            // nothing, and Shuffle, which draws from these, drew it too.
+            fun offered(blurs: Boolean, tints: Boolean = TINTS): List<Finish> =
+                entries.filter { (blurs || it != BLURRED) && (tints || it != TINTED) }
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
         }
@@ -216,7 +223,8 @@ internal object OnboardingChoices {
             fun of(prefs: LauncherPrefs, profile: DeviceProfile): Look? =
                 entries.firstOrNull { it.matches(prefs, profile) }
 
-            fun offered(blurs: Boolean): List<Look> = entries.filter { it.finish in Finish.offered(blurs) }
+            fun offered(blurs: Boolean, tints: Boolean = Finish.TINTS): List<Look> =
+                entries.filter { it.finish in Finish.offered(blurs, tints) }
         }
     }
 
@@ -282,7 +290,9 @@ internal object OnboardingChoices {
         val nebula = PresetPick.writes(prefs, ColorPreset.DEFAULT)
         val worn = LauncherPreferences.applied(prefs, nebula)
         val colours = wallpaperWrites(worn, wallpaperColor, accents, systemAccent)
-        return nebula + colours + Density.ROOMY.writes(profile)
+        val looks = nebula + colours + Density.ROOMY.writes(profile)
+        // Nebula: and the defaults a new install alone gets (NewInstallDefaults).
+        return looks + NewInstallDefaults.writes(LauncherPreferences.applied(prefs, looks))
     }
 
     // The wallpaper's colours for the palette, and the accent closest to
