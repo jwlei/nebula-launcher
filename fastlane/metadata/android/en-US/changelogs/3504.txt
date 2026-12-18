@@ -1,2 +1,0 @@
-Adjusted:
-- The app is now built so that F-Droid can verify and offer it
