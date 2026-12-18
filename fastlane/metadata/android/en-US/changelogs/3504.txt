@@ -1,2 +1,35 @@
+Added:
+- Seven curated and adjusted presets, and any part of one can be changed
+- My themes: save your look under a name, switch, share or import it
+- Any part can take the same look as another part
+- Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
+- Shadows and theme colors for widgets, shown in the picker as they look
+- Folders darken and blur what is behind them, and can point at their icon
+- Screen layouts (beta): own home screens for unfolded and landscape
+- Norwegian (Bokmål)
+- Settings can follow the launcher's look, and opens where you left it
+- Search ignores accents and opens web addresses in their app
+- Undo after a preset, a theme and a reset, with a backup saved first
+
+Fixed:
+- Crashes and unreadable settings on Android 9
+- Private apps ask for the lock however they are started
+- Panels, glass icons and switches stay readable in every look
+- Bar icons and labels turn dark on a pale wallpaper
+- An interrupted first run continues where it was left
+- Open folders stay inside the screen
+- Search results no longer jump or go stale while typing
+- Widgets in the drawer dock are kept at start-up
+- Dragged icons land where they are dropped
+- Fixes for screen readers and right-to-left languages
+
 Adjusted:
+- New installs start on the Nebula preset with the phone's accent
+- The first run opens on the presets
+- Reset to default puts back a new install's home screen
+- Material presets take their colors from the wallpaper
+- Settings search is better at finding what you mean
+- Every search behaves the same wherever it is started
+- Lock home screen locks the home screen only
+- The home page has an outline while the home screen is edited
 - The app is now built so that F-Droid can verify and offer it

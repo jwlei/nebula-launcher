@@ -9,7 +9,45 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ### 0.3.5.4 (2026-12-18)
 
+Added:
+- Seven curated and adjusted presets to start from, each shown as a small home screen, and any color, border or blur can be changed on top of one
+- My themes: save your look under a name, switch between themes, share one or bring one in from a file
+- Any part of the launcher can take the same look as another part
+- Five new widgets: Media player, Battery, At a glance, Photo frame and Screen time
+- Widgets can have text and background shadows and follow the theme's colors, and the widget picker shows each widget as it really looks
+- Folders can darken and blur what is behind them, open on their own row or one row away, and point at their icon with a small arrow
+- The List style can be placed on any home screen as one frame that moves and resizes
+- Screen layouts (beta, in Labs): the unfolded screen and landscape each get a home screen of their own
+- Norwegian (Bokmål)
+- Settings can follow the launcher's look, opens where you left it, and lists every setting you have changed
+- Search ignores accents, finds Chinese and Japanese app names by their sound, opens a web address in its app, and works with arrow keys
+- Undo after a preset, a theme or a reset, and in the private and hidden app lists
+- Automatic backups before every big change, each saying why it was taken
+- A private app's menu has Add to home and App info, behind the lock
+
+Fixed:
+- Crashes on Android 9, and settings that could not be read there with a dark preset
+- Private apps ask for the lock however they are started: from search, a widget, voice search or a link
+- Panels, glass icons, switches and dialogs stay readable in every look, also on phones that can't blur
+- Status bar icons and icon labels turn dark on a pale wallpaper
+- A first run that was interrupted continues where it was left
+- Open folders stay inside the screen and follow what happens to their folder
+- Search results no longer jump or go stale while typing
+- Widgets in the drawer dock are kept at start-up, and widget stacks take their swipes
+- Dragged icons land where they are dropped
+- A backup from a newer version restores, and a broken one stops cleanly
+- Many fixes for screen readers and right-to-left languages
+
 Adjusted:
+- A new install starts on the Nebula preset, with the phone's own accent color
+- The first run opens on the presets
+- Reset to default puts back a new install's home screen
+- The Material presets take their colors from the wallpaper
+- Settings search finds more: single words, other words for a setting, and parts that are switched off
+- Every search behaves the same wherever it is started
+- Lock home screen locks the home screen only
+- The home page has an outline while the home screen is edited, so it stands out from the wallpaper
+- Small buttons are easier to hit, and animations have their own settings page
 - The app is now built so that F-Droid can verify and offer it
 
 ### 0.3.5.3 (2026-12-18)
