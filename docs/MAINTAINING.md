@@ -282,6 +282,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.5.3, the next fix on 0.3.5 | `0.3.5.3` | 3503 |
+| Nebula 0.3.5.4, the first one F-Droid can reproduce | `0.3.5.4` | 3504 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
 
 Tags and APK names are made from versionName (`nebula-v0.3.5`,
@@ -324,6 +325,15 @@ To **withdraw** a public release, delete the GitHub release and its tag
 file and its CHANGELOG entry, which the next release's take over. Its number is
 never used again: a phone may have that build, and only a higher versionCode
 installs over it. So what follows a withdrawn release is a fix release.
+
+F-Droid builds each public tag itself, on Linux, and publishes the APK from the
+GitHub release only if the two are the same apart from the signature. So a
+public APK is built from the tagged commit in a normal clone, and
+`.gitattributes` checks every text file out with LF: the notes files go into
+the APK as they are on disk. The "Reproducible build" run on GitHub makes
+F-Droid's comparison for each public release as it is published;
+`gh workflow run reproducible.yml -f tag=nebula-v<version>` starts it by hand.
+If it fails, withdraw the release and put out a fix release.
 
 A public release goes out only from a commit the checks passed on: the
 "Android checks" run on GitHub for the `dev` commit that is merged. They run

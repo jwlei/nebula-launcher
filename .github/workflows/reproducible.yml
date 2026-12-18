@@ -1,0 +1,61 @@
+name: Reproducible build
+
+# F-Droid builds each public tag on Linux and publishes the APK from the GitHub
+# release only if the two are the same once the signature is set aside. This
+# makes the same comparison, so a release that would fail there fails here first.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Public release tag to check, such as nebula-v0.3.5.4
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    # The rotating dev pre-release is not what F-Droid builds.
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      UNSIGNED: app/build/outputs/apk/release/app-release-unsigned.apk
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.event.release.tag_name }}
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android build platform
+        # sdkmanager is installed on the runner but not on PATH.
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0"
+      # No keystore here, so the APK comes out unsigned, as F-Droid's does.
+      - name: Build the release APK
+        run: ./gradlew :app:assembleRelease
+      - name: Download the released APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'nebula-*.apk' --dir released
+      # Copies the release's signature onto this build: it only verifies if
+      # everything the signature covers is identical.
+      - name: Compare with the released APK
+        run: |
+          pipx install apksigcopier
+          export PATH="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1):$PATH"
+          apksigcopier compare released/nebula-*.apk --unsigned "$UNSIGNED"
+      - name: Show which files differ
+        if: failure()
+        run: |
+          mkdir -p diff/released diff/built
+          unzip -q -o released/nebula-*.apk -d diff/released || true
+          unzip -q -o "$UNSIGNED" -d diff/built || true
+          diff -rq diff/released diff/built || true

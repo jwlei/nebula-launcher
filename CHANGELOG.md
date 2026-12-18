@@ -7,6 +7,11 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.4 (2026-12-18)
+
+Adjusted:
+- The app is now built so that F-Droid can verify and offer it
+
 ### 0.3.5.3 (2026-12-18)
 
 Added:

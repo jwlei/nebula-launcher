@@ -1,2 +1,8 @@
 # Nebula keeps its own README in every upstream merge (docs/MAINTAINING.md).
 README.md merge=ours
+
+# Every text file is checked out with LF, on Windows too. The release notes go
+# into the APK as they are on disk (app/build.gradle.kts), so a CRLF checkout
+# builds an APK that F-Droid's Linux build of the same tag can't reproduce.
+* text=auto eol=lf
+*.bat -text
