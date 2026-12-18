@@ -160,6 +160,27 @@ class TabFoldersTest {
     }
 
     @Test
+    fun holdingIsTheTabsAndFoldersAFolderSitsIn() {
+        val photos = folder("Photos")
+        val google = folder("Google", TabFolders.keyOf(photos.id))
+        val other = tab("Other", TabFolders.keyOf(photos.id), TabFolders.keyOf(google.id))
+        val work = tab("Work", app)
+        val all = listOf(other, work, google, photos)
+        assertEquals(listOf(other, google), FolderPlaces.holding(photos, all))
+        assertEquals(emptyList<DrawerGroup>(), FolderPlaces.holding(folder("Games"), all))
+    }
+
+    @Test
+    fun fullNameSaysWhereAFolderSits() {
+        val photos = folder("Photos")
+        val google = folder("Google", TabFolders.keyOf(photos.id))
+        val other = tab("Other", TabFolders.keyOf(google.id))
+        val all = listOf(other, google, photos)
+        assertEquals("Other › Google › Photos", FolderPlaces.fullName(photos, all))
+        assertEquals("Other", FolderPlaces.fullName(other, all))
+    }
+
+    @Test
     fun pathsStopAtALoop() {
         val a = DrawerGroup("A", setOf(TabFolders.keyOf("b")), id = "a", type = DrawerGroupType.FOLDER)
         val b = DrawerGroup("B", setOf(TabFolders.keyOf("a")), id = "b", type = DrawerGroupType.FOLDER)

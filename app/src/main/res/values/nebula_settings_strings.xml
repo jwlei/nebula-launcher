@@ -361,6 +361,11 @@
 
     <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
     <string name="checklist_ungrouped">Not in other groups</string>
+    <string name="checklist_in_group">In this group</string>
+    <!-- Add to > Existing folder, in an app's drawer menu. -->
+    <string name="existing_folder">Existing folder</string>
+    <string name="add_to_existing_folder">Add to existing folder</string>
+    <string name="added_to_folder">Added to %1$s</string>
     <string name="tray_empty">Tap apps below to pick them</string>
     <string name="tray_take_out">Take out %1$s</string>
     <!-- Save, and how many are picked. -->

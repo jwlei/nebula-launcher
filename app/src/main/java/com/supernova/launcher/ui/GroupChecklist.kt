@@ -3,6 +3,8 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.data.FolderPlaces
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.LaunchableApp
 
@@ -33,12 +35,7 @@ class GroupChecklist(
         // As stored now: a rename elsewhere may have come after the copy this
         // was opened with.
         val title = name ?: viewModel.drawerGroups().firstOrNull { it.id == group.id }?.name ?: group.name
-        // Apps already in another group (tab or folder) can be hidden (#257).
-        val others = viewModel.drawerGroups().filter { it.id != group.id }
-        val placedElsewhere: (GroupPick) -> Boolean = { pick ->
-            pick is GroupPick.App && others.any { viewModel.isPicked(pick, it) }
-        }
-        val filter = ChecklistFilter.ungrouped(context, placedElsewhere)
+        val filter = shorter(group, picks)
         val look = PickerLook.of(context, viewModel.state.value.prefs)
         AppChecklist(look, picks, checked.copyOf(), iconOf, GroupPick::label, filter)
             .showRenamable(title) { ticks, typed ->
@@ -47,5 +44,23 @@ class GroupChecklist(
                 val changes = picks.indices.filter { ticks[it] != checked[it] }.associate { picks[it] to ticks[it] }
                 if (changes.isNotEmpty()) viewModel.setGroupMembership(group.id, changes)
             }
+    }
+
+    // The shorter list. A folder: what the list it sits in shows, apps and
+    // folders, as a new folder made there lists them (NewFolder) - the tab
+    // or folder holding it, or the main list for one nothing holds. A tab,
+    // and a folder whose holder has no app: the rows no other group has
+    // (#257) - Nebula: the folders too, not only the apps.
+    private fun shorter(group: DrawerGroup, picks: List<GroupPick>): ChecklistFilter<GroupPick> {
+        val groups = viewModel.drawerGroups()
+        val folder = group.type == DrawerGroupType.FOLDER
+        val around = if (folder) FolderPlaces.holding(group, groups) else emptyList()
+        val beside: (GroupPick) -> Boolean = { pick -> around.any { viewModel.isPicked(pick, it) } }
+        val others = groups.filter { it.id != group.id }
+        return when {
+            folder && around.isEmpty() -> ChecklistFilter.inGroup(context, viewModel.offMainList())
+            picks.any { it is GroupPick.App && beside(it) } -> ChecklistFilter.inGroup(context) { !beside(it) }
+            else -> ChecklistFilter.ungrouped(context) { pick -> others.any { viewModel.isPicked(pick, it) } }
+        }
     }
 }

@@ -4123,13 +4123,21 @@ class LauncherActivity :
 
     // Nebula: a new folder with the app, in the tab it was held in. Not from
     // search or an open folder, nor for the apps no personal tab shows.
+    // Existing folder: one of the drawer folders the app is not in yet,
+    // wherever the menu was opened.
     private fun addDrawerFolderRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inFolder: Boolean) {
         val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
         val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
-        if (!inList || elsewhere) return
-        menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
-            newFolder.inDrawer(drawer.groupShown, app)
+        if (elsewhere) return
+        if (inList) {
+            menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+                newFolder.inDrawer(drawer.groupShown, app)
+            }
         }
+        val existing = com.supernova.launcher.ui.ExistingFolder(this, viewModel)
+        if (existing.open(app).isEmpty()) return
+        val full = getString(R.string.add_to_existing_folder)
+        menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
     }
 
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
