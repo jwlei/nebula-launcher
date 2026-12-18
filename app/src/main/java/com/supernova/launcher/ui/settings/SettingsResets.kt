@@ -4,6 +4,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.BaseTransientBottomBar
 import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
@@ -13,8 +14,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 // Nebula: putting settings back to their defaults (E2): a page's More menu
-// resets every row on it, and a bar offers Undo, which writes the rows back
-// to the prefs from just before.
+// resets every row on it, after a question that says how many (one tap in a
+// menu was too easy to make by mistake), and a bar offers Undo, which writes
+// the rows back to the prefs from just before.
 class SettingsResets(
     private val activity: AppCompatActivity,
     private val viewModel: LauncherViewModel,
@@ -39,9 +41,18 @@ class SettingsResets(
             if (rows.isEmpty()) {
                 Toast.makeText(activity, R.string.reset_page_nothing, Toast.LENGTH_SHORT).show()
             } else {
-                reset(rows, activity.getString(R.string.reset_page_done))
+                confirm(rows.size) { reset(rows, activity.getString(R.string.reset_page_done)) }
             }
         }
+    }
+
+    private fun confirm(count: Int, onYes: () -> Unit) {
+        MaterialAlertDialogBuilder(activity)
+            .setTitle(R.string.reset_page_q)
+            .setMessage(activity.resources.getQuantityString(R.plurals.reset_page_confirm, count, count))
+            .setPositiveButton(R.string.reset) { _, _ -> onYes() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun reset(rows: List<SettingItem>, done: String) {

@@ -1821,32 +1821,13 @@ object SettingsCatalogue {
                     set = { viewModel.setFolderShowCount(it) }
                 ).hiddenWhen { needsOn(R.string.folder_show_name, !it.folderShowName) }.nested(),
             ) + FolderOpenRows.page(context, viewModel, actions.pickChoice) + listOf(
-                // Window only: the card on the row above or below, centred
-                // on the screen rather than on its icon.
-                SettingItem.Toggle(
-                    R.string.folder_centred,
-                    get = { com.supernova.launcher.data.DrawerExtras.of(it).folderCentred },
-                    set = { on ->
-                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                        viewModel.set(Pref.drawerExtras, extras.copy(folderCentred = on).encode())
-                    },
-                    subtitle = R.string.folder_centred_summary
-                ).hiddenWhen {
-                    val open = FolderOpenRows.pageOpen(com.supernova.launcher.ui.FolderLooks.page(it), it)
-                    dependsOn(R.string.folder_mode, open != com.supernova.launcher.data.FolderOpen.WINDOW)
-                }.nested(),
                 // Nebula: what lies behind an open folder (ui/FolderBehind).
                 // Unset, the shade is the way of opening's own, and a reset
                 // puts that back rather than the number it reads as.
                 SettingItem.Slider(
                     R.string.folder_behind_dim,
                     min = 0, max = com.supernova.launcher.ui.FolderBehind.DIM_MAX,
-                    get = {
-                        val open = FolderOpenRows.pageOpen(com.supernova.launcher.ui.FolderLooks.page(it), it)
-                        com.supernova.launcher.ui.FolderBehind.dimFor(
-                            it.folderDim, open == com.supernova.launcher.data.FolderOpen.FULL_SCREEN
-                        )
-                    },
+                    get = { com.supernova.launcher.ui.FolderBehind.dimOf(it) },
                     set = { viewModel.set(Pref.folderDim, it) },
                     display = { context.getString(R.string.opacity_percent, it) }
                 ).resettable(
@@ -2373,11 +2354,11 @@ object SettingsCatalogue {
                 ).describedBy(R.string.quick_start_subtitle),
                 SettingItem.Row(
                     R.string.reset_to_default,
-                    subtitle = { context.getString(R.string.reset_to_default_subtitle) },
+                    subtitle = { context.getString(R.string.nebula_reset_to_default_subtitle) },
                     onClick = actions.resetToDefaults,
                     // It clears everything: the warning look says so.
                     look = SettingItem.RowLook(R.drawable.ic_settings_warn, warn = true)
-                ).describedBy(R.string.reset_to_default_subtitle)
+                ).describedBy(R.string.nebula_reset_to_default_subtitle)
             )
         ),
         SettingsSection(

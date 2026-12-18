@@ -79,6 +79,12 @@ class StyleSheetBackdrop(
         Backdrop.warm(context)
     }
 
+    // Nebula: whether the Blur bar is off the value the sheet opened on,
+    // and what to tell when it moves, so the sheet's Revert shows for a
+    // blur kept in the surface's pref too, which no style change carries.
+    val blurMoved: Boolean get() = !drawerUnblurred && blur != openedBlur
+    var onMoved: () -> Unit = {}
+
     // Revert: the blur the sheet opened on. One kept in the style is
     // stored with the rest of it, by the sheet.
     fun revertBlur() {
@@ -138,6 +144,7 @@ class StyleSheetBackdrop(
         ) { percent, live ->
             show(BackdropSettings.strength(percent))
             if (!live) save()
+            onMoved()
         }
         val parent = anchor.parent as ViewGroup
         parent.addView(

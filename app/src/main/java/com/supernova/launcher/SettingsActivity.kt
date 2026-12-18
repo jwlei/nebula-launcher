@@ -67,6 +67,7 @@ import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
+import com.supernova.launcher.ui.settings.ChangedPage
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
@@ -74,6 +75,8 @@ import com.supernova.launcher.ui.settings.LauncherStyleMenu
 import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.settings.SearchMatch
+import com.supernova.launcher.ui.settings.SearchOpens
 import com.supernova.launcher.ui.settings.SettingItem
 import com.supernova.launcher.ui.settings.SettingsAdapter
 import com.supernova.launcher.ui.settings.SettingsCatalogue
@@ -158,6 +161,9 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the pages Back returns through.
     private val trail = com.supernova.launcher.ui.settings.PageTrail()
+
+    // Nebula: the first page, unless opened again within minutes (B12).
+    private val returning = com.supernova.launcher.ui.settings.SettingsReturn(this, UI_STATE_PREFS)
 
     // The page showing, as the trail keeps it.
     private val here: Int
@@ -867,7 +873,8 @@ class SettingsActivity : AppCompatActivity() {
             }
         )
         binding.backButton.setOnClickListener {
-            if (searchActive || currentSection != null) navigateBack() else finish()
+            // Nebula: and from a page the trail leads back from (Theme from its row).
+            if (searchActive || currentSection != null || !trail.isEmpty) navigateBack() else finish()
         }
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
@@ -907,6 +914,8 @@ class SettingsActivity : AppCompatActivity() {
 
         applySettingsSurface(pagePrefs)
         render()
+        // Nebula: a page kept from long ago (Android ended the app) is not kept.
+        if (savedInstanceState != null && !returning.restoredPage()) showFirstPage()
 
         // A recreate keeps the intent it was opened with, deep link and all,
         // but it has moved on from there: it restores its own page instead.
@@ -953,11 +962,20 @@ class SettingsActivity : AppCompatActivity() {
         if (colorSheetOpen || resetting) return
         val accent = AccentTheme.settingsColor(this, prefs)
         val text = com.supernova.launcher.ui.theme.CustomAccent.settingsText(this, prefs)
-        if (accent != appliedAccent || text != appliedText || colorsKey(prefs) != appliedColors) {
+        val colors = colorsKey(prefs)
+        if (accent != appliedAccent || text != appliedText || colors != appliedColors) {
+            // Nebula: one recreate per look. A page made again for these
+            // three and still not wearing them cannot wear them here, and
+            // asking again only makes it again, without end.
+            val wanted = Triple(accent, text, colors)
+            if (wanted == recreatedFor) return
+            recreatedFor = wanted
             appliedAccent = accent
             appliedText = text
-            appliedColors = colorsKey(prefs)
+            appliedColors = colors
             recreate()
+        } else {
+            recreatedFor = null
         }
     }
 
@@ -1039,6 +1057,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        returning.shown()
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
         render()
@@ -1059,6 +1078,7 @@ class SettingsActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        returning.left()
         // What is open stays so the next time Settings opens.
         com.supernova.launcher.ui.settings.OpenFolds.save(this, UI_STATE_PREFS, adapter.openFolds)
     }
@@ -1386,6 +1406,7 @@ class SettingsActivity : AppCompatActivity() {
                             subtitle = { getString(R.string.section_style_subtitle) },
                             onClick = {
                                 trail.leave(here, R.string.style_tab)
+                                themeFromRow = true
                                 selectTab(Tab.STYLE)
                             }
                         )
@@ -1402,7 +1423,12 @@ class SettingsActivity : AppCompatActivity() {
         R.string.changed_settings,
         icon = R.drawable.ic_settings_changed,
         subtitle = { getString(R.string.changed_settings_summary) },
-        onClick = { setSearchActive(true) }
+        // From a search's results too: the list is a search with nothing typed.
+        onClick = {
+            binding.rootSearchInput.text?.clear()
+            binding.settingsSearchInput.text?.clear()
+            setSearchActive(true)
+        }
     )
 
     private fun openDefaultLauncher() {
@@ -1463,9 +1489,14 @@ class SettingsActivity : AppCompatActivity() {
     private var shownPage: Pair<Tab, Int?>? = null
 
     private fun applyHeader(section: SettingsSection?) {
-        val root = section == null
+        // Nebula: the Changed list, and Theme opened from its row, are shown
+        // as pages, title and back arrow and all (ChangedPage, Q9, B13).
+        val changed = ChangedPage.asPage(searchActive, binding.rootSearchInput.text, section != null)
+        val asPage = ChangedPage.pageTitle(changed, themeFromRow && currentTab == Tab.STYLE && section == null)
+        val root = section == null && asPage == null
         binding.rootTitle.isVisible = root
-        binding.rootTitle.setText(if (currentTab == Tab.STYLE) R.string.style_tab else R.string.settings)
+        binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
+        ChangedPage.toolbar(binding, asPage, searchActive)
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
         // The Settings/Style tabs belong to the two root lists; a section
@@ -1478,7 +1509,7 @@ class SettingsActivity : AppCompatActivity() {
         // A page opened from the main list takes the keyboard down, whether
         // or not the pill still holds focus (a tap on a row can take it
         // first). A section's own search brings it back up after this.
-        if (!root && !searchActive) {
+        if (!root && (!searchActive || asPage != null)) {
             binding.rootSearchInput.clearFocus()
             hideKeyboardIfShown()
         }
@@ -1573,6 +1604,10 @@ class SettingsActivity : AppCompatActivity() {
         binding.previewPane.clipToOutline = true
         // Theme's samples stand in a box with a wallpaper of its own.
         binding.previewPane.showsWallpaper = preview.kind != PreviewKind.THEME && preview.kind != PreviewKind.SETTINGS
+        // Nebula: says so when it stands on the sample wallpaper.
+        com.supernova.launcher.ui.settings.preview.SampleLabel.bind(binding.previewFrame, preview.kind) {
+            captureWallpaper()
+        }
         // Same guard as the in-list holder: never rebuild mid slider drag.
         if (!previews.isTracking) {
             val view = paneView ?: com.supernova.launcher.ui.settings.preview.SettingsPreviewView(this).also {
@@ -1627,7 +1662,9 @@ class SettingsActivity : AppCompatActivity() {
         val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
         // Nebula: Launcher style is on the main list too.
         val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
-        val onMainList = listOfNotNull(style)
+        // Nebula: and Changed settings, which is no catalogue row (U18).
+        val changed = changedLink().takeIf { SearchMatch.finds(query, getString(R.string.changed_settings)) }
+        val onMainList = listOfNotNull(style, changed)
         // A query that finds nothing says so, rather than leave a blank list.
         val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
         return if (found.isEmpty() && onMainList.isEmpty()) listOf(nothing) else onMainList + found.map(::hitRow)
@@ -1656,10 +1693,12 @@ class SettingsActivity : AppCompatActivity() {
     // switch found works in the results, and a value shows after its page.
     private fun hitRow(hit: SettingsSearchIndex.Hit): SettingItem {
         val entry = hit.entry
-        val open = {
+        val open: () -> Unit = {
             val hidden = entry.hiddenBy(viewModel.state.value.prefs)
             if (hidden == null) {
                 navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
+                // Nebula: a picker's row opens it too (SearchOpens).
+                SearchOpens.pickerOf(liveRow(entry))?.invoke()
             } else {
                 navigateTo(hidden.pageFrom(entry.sectionTitleRes), hidden.setting)
             }
@@ -1756,7 +1795,17 @@ class SettingsActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        if (returning.startsOver()) showFirstPage()
         handleDeepLink(intent)
+    }
+
+    // Nebula: the main list at its top, as a fresh open shows it (B12).
+    private fun showFirstPage() {
+        setSearchActive(false)
+        trail.clear()
+        showPage(com.supernova.launcher.ui.settings.PageTrail.ROOT, 0, flash = false)
+        binding.settingsAppBar.setExpanded(true, false)
+        binding.settingsRecycler.scrollToPosition(0)
     }
 
     // Deep link from the global search overlay: land on the section and flash
@@ -1796,16 +1845,24 @@ class SettingsActivity : AppCompatActivity() {
     // The tabs are ways in, not steps: Back from Settings closes it, and
     // from Theme goes to Settings, whatever was open before.
     private fun tapTab(tab: Tab) {
+        themeFromRow = false
         if (tab == Tab.STYLE) trail.enter(R.string.style_tab, subPageParents::get) else trail.clear()
         selectTab(tab)
     }
 
+    // Nebula: Theme came from its row on the main list (B13), until Back
+    // reaches the main list again or a tab is tapped; its own pages keep it.
+    private var themeFromRow = false
+
     private fun selectTab(tab: Tab) {
+        if (tab == Tab.SETTINGS && trail.isEmpty) themeFromRow = false
         if (tab == currentTab) return
         // A section's search lives in its toolbar, which the other tab
         // doesn't show, so it ends here. A query in the pill stays: both
-        // tabs wear the pill.
-        if (currentSection != null) setSearchActive(false)
+        // tabs wear the pill. Nebula: the Changed list is no query, and
+        // ends too (ChangedPage).
+        val changed = ChangedPage.shows(searchActive, binding.rootSearchInput.text)
+        if (currentSection != null || changed) setSearchActive(false)
         currentTab = tab
         currentSection = null
         render()
@@ -2449,13 +2506,11 @@ class SettingsActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.no_auto_backups, Toast.LENGTH_SHORT).show()
             return
         }
-        val labels = backups.map { file ->
-            val stamp = com.supernova.launcher.data.AutoBackupName.time(file.name)
-            if (stamp != null) AppFormat.dateTime(this, stamp) else file.name
-        }.toTypedArray()
+        // Nebula: each with why it was taken and what it holds.
+        val labels = backups.map { com.supernova.launcher.ui.settings.AutoBackupLabels.of(this, it.name) }
 
         showChoice(R.string.auto_backups, labels, -1) { which ->
-            backup.pickAutomaticBackup(backups[which], labels[which])
+            backup.pickAutomaticBackup(backups[which], labels[which].toString())
         }
     }
 
@@ -2672,7 +2727,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun confirmResetToDefaults() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.reset_to_default)
-            .setMessage(R.string.reset_to_default_message)
+            .setMessage(R.string.nebula_reset_to_default_message)
             .setPositiveButton(R.string.reset) { _, _ ->
                 lifecycleScope.launch {
                     // Capture the doomed widget ids before the model goes away.
@@ -2846,14 +2901,8 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    private fun showHiddenAppsPicker() {
-        showAppChecklist(
-            title = getString(R.string.hidden_apps),
-            apps = viewModel.appsForPicking(),
-            checked = { viewModel.isAppHidden(it) },
-            onSave = { changes -> changes.forEach { (app, hidden) -> viewModel.setAppHidden(app, hidden) } }
-        )
-    }
+    // Nebula: a tick applies at once, with Undo, as Choose private apps.
+    private fun showHiddenAppsPicker() = com.supernova.launcher.ui.HiddenAppsPicker.show(this, viewModel)
 
     // The picker shows what a pack looks like rather than only naming
     // it - a pack's name says nothing about its icons. Each row samples a few
@@ -3133,6 +3182,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Nebula: the accent, text and Settings colors the last recreate
+        // was for (recreateForAccent), kept across it; null once a page
+        // wears what its prefs ask for.
+        private var recreatedFor: Triple<Int, Int?, String>? = null
         // Nebula: the room under a page's title for where it belongs.
         private const val TITLE_PLACE_DP = 24
 

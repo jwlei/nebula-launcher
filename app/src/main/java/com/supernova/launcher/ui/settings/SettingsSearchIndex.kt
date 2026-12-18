@@ -27,6 +27,10 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     ) {
         val haystack: String = fold(haystack)
 
+        // Nebula: the title and the page alone, folded, for the ranking.
+        internal val title: String = fold(itemLabel)
+        internal val page: String = fold(sectionLabel)
+
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
@@ -50,22 +54,28 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
         // Icon labels: a row's title doesn't repeat its page's name.
-        val words = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        // Nebula: each in any of its forms, and the hits ranked (SearchMatch).
+        val words = SearchMatch.words(query)
         if (words.isEmpty()) return emptyList()
-        val byTitle = ArrayList<Hit>()
-        val byDescription = ArrayList<Hit>()
+        val found = ArrayList<Pair<Hit, Int>>()
         for (entry in entries) {
             // visibleIf is what no setting can change (Android version,
             // work apps): a row it rules out isn't offered (#126).
-            val offered = entry.row.visibleIf(prefs)
-            if (offered && words.all { entry.haystack.contains(it) }) {
-                byTitle.add(Hit(entry, byDescription = false))
-                if (byTitle.size >= limit) break
-            } else if (offered && words.all { entry.haystack.contains(it) || entry.describedBy(it) }) {
-                byDescription.add(Hit(entry, byDescription = true))
+            if (!entry.row.visibleIf(prefs)) continue
+            val byTitle = words.all { forms -> forms.any(entry.haystack::contains) }
+            if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
+                found += Hit(entry, byDescription = !byTitle) to
+                    SearchMatch.rank(
+                        entry.title, entry.page, words, byDescription = !byTitle,
+                        link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
+                    )
             }
         }
-        return (byTitle + byDescription).take(limit)
+        // Nebula: a page linked from two pages is one hit, the first (U12).
+        val links = HashSet<Int>()
+        return found.sortedBy { it.second }.map { it.first }
+            .filter { it.entry.row !is SettingItem.SectionLink || links.add(it.entry.row.title) }
+            .take(limit)
     }
 
     // Nebula: every row that isn't at its default (RowReset.changed), in

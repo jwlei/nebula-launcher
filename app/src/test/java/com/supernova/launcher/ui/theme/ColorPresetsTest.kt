@@ -168,6 +168,18 @@ class ColorPresetsTest {
         }
     }
 
+    // Nebula (decision of 18 December): the Material presets take their
+    // colours from the wallpaper, and are still told apart once worn.
+    @Test
+    fun theMaterialPresetsTakeTheWallpapersColours() {
+        for (preset in listOf(ColorPreset.MATERIAL_SOLID, ColorPreset.MATERIAL_HAZE)) {
+            val worn = LauncherPrefs().wearing(preset)
+            assertEquals(PaletteSourceMode.WALLPAPER, worn.paletteSource, "$preset")
+            assertTrue(MaterialSurfaces.on(worn), "$preset")
+            assertEquals(preset, ColorPresets.of(worn), "$preset")
+        }
+    }
+
     @Test
     fun aChangedPresetIsTheUsersOwn() {
         val haze = LauncherPrefs().wearing(ColorPreset.MATERIAL_HAZE)

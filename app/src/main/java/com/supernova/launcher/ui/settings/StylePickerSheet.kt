@@ -151,10 +151,11 @@ object StylePickerSheet {
         val openedStyle = style
         val openedOpacity = opacity
         fun showRevert() {
-            binding.styleRevert.visibility =
-                if (style != openedStyle || opacity != openedOpacity) android.view.View.VISIBLE
-                else android.view.View.INVISIBLE
+            // Nebula: a blur kept in the surface's pref moved too (#15).
+            val moved = style != openedStyle || opacity != openedOpacity || backdrop.blurMoved
+            binding.styleRevert.visibility = if (moved) android.view.View.VISIBLE else android.view.View.INVISIBLE
         }
+        backdrop.onMoved = ::showRevert
 
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         binding.stripAccent.background = stripDot

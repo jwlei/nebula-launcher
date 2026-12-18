@@ -1,0 +1,90 @@
+package com.supernova.launcher.ui.settings
+
+// Nebula: how the settings search reads a query and orders what it finds
+// (SettingsSearchIndex). Each typed word is matched on its own, as itself,
+// without a plural s, or as one of its everyday synonyms (SearchSynonyms),
+// so "transparent dock" and "bigger icons" find their rows (U25). The hits
+// then go by their title: one that starts with the query's first word, then
+// one that starts with its letters, then one that holds every word, then
+// one that holds some, then the rest; within those,
+// a hit found by its description after one found without it, and a row on
+// a page named by the query first (C2: "dock" lists the dock's rows before
+// the drawer dock's, "automatic" Automatic backups first): a page called
+// just that, then one that starts with it, then one that holds it. Before
+// all of these, a link to a page (or its Theme style page) whose own title
+// starts with the query (#37: "dock" lists the Dock page first; the Drawer
+// dock link, which only holds the word, keeps its place after the Dock
+// page's rows).
+internal object SearchMatch {
+
+    // The query's words, each as the forms it is looked for in.
+    fun words(query: String): List<List<String>> =
+        SettingsSearchIndex.fold(query.trim()).split(' ').filter { it.isNotEmpty() }.map(::forms)
+
+    // A word, its singular, and the words listed for either. A word still
+    // being typed takes the synonyms of the words it starts, once it is
+    // long enough to say which.
+    fun forms(word: String): List<String> {
+        val singular = word.removeSuffix("s").takeIf { word.length >= MIN_PLURAL && it != word }
+        val own = listOfNotNull(word, singular)
+        val synonyms = SearchSynonyms.WORDS
+            .filterKeys { key -> key in own || (word.length >= MIN_PREFIX && key.startsWith(word)) }
+            .values.flatten()
+        return (own + synonyms).distinct()
+    }
+
+    // Whether every word is somewhere in text (folded): a label of its own,
+    // such as Changed settings, which is no catalogue row.
+    fun finds(query: String, text: String): Boolean {
+        val folded = SettingsSearchIndex.fold(text)
+        val words = words(query)
+        return words.isNotEmpty() && words.all { forms -> forms.any(folded::contains) }
+    }
+
+    // Lower comes first. title and page are folded; link: the hit is a
+    // link to a page of that title.
+    fun rank(title: String, page: String, words: List<List<String>>, byDescription: Boolean, link: Boolean): Int {
+        val inTitle = words.count { forms -> forms.any(title::contains) }
+        val all = inTitle == words.size
+        val titleRank = when {
+            all && words.first().any { startsAsWord(title, it) } -> TITLE_STARTS_WORD
+            all && words.first().any(title::startsWith) -> TITLE_STARTS
+            all -> TITLE_HOLDS
+            inTitle > 0 -> TITLE_SOME
+            else -> TITLE_NONE
+        }
+        if (link && titleRank == TITLE_STARTS_WORD && !byDescription) return titleRank
+        return LINKS + titleRank * TITLE_STEP + (if (byDescription) DESCRIPTION else 0) + pageRank(page, words)
+    }
+
+    // A page called by one of the words, one that starts with the first,
+    // one that holds one, none.
+    private fun pageRank(page: String, words: List<List<String>>): Int = when {
+        words.any { forms -> page in forms } -> PAGE_IS
+        words.first().any(page::startsWith) -> PAGE_STARTS
+        words.any { forms -> forms.any(page::contains) } -> PAGE_HOLDS
+        else -> PAGE_NONE
+    }
+
+    // "automatic backups" starts with the word "automatic";
+    // "automatically close" only with its letters.
+    private fun startsAsWord(title: String, word: String): Boolean =
+        title.startsWith(word) && (title.length == word.length || !title[word.length].isLetterOrDigit())
+
+    private const val MIN_PLURAL = 4
+    private const val MIN_PREFIX = 4
+
+    private const val TITLE_STARTS_WORD = 0
+    private const val TITLE_STARTS = 1
+    private const val TITLE_HOLDS = 2
+    private const val TITLE_SOME = 3
+    private const val TITLE_NONE = 4
+    private const val TITLE_STEP = 10
+    private const val DESCRIPTION = 5
+    private const val PAGE_IS = 0
+    private const val PAGE_STARTS = 1
+    private const val PAGE_HOLDS = 2
+    private const val PAGE_NONE = 3
+    // After the links to pages, whose ranks are their title ranks.
+    private const val LINKS = TITLE_NONE + 1
+}

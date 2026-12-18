@@ -65,13 +65,12 @@ object SurfaceRows {
         surface: SurfaceId,
         actions: SettingsCatalogue.Actions
     ): SettingItem {
-        val followed = surface.follows
         val on = R.string.surface_own_style_on
-        val off = if (followed == null) {
-            val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface follows nothing" }
-            context.getString(R.string.surface_own_style_off, context.getString(EnumLabels.of(group)))
+        val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
+        val off = if (surface.follows == null) {
+            context.getString(R.string.surface_own_style_off, context.getString(followed))
         } else {
-            context.getString(R.string.general_follows, context.getString(EnumLabels.of(followed)))
+            context.getString(R.string.general_follows, context.getString(followed))
         }
         return SettingItem.Toggle(
             ownTitle(surface),
@@ -85,20 +84,30 @@ object SurfaceRows {
         }
     }
 
+    // What the surface follows while Own style is off: the surface it
+    // follows (the App drawer), else its kind's general style (Panels).
+    @StringRes
+    fun followedLabel(surface: SurfaceId): Int? =
+        surface.follows?.let { EnumLabels.of(it) } ?: SurfaceGroup.of(surface)?.let { EnumLabels.of(it) }
+
     // Under Own style: its own style, or another surface's look, which it
     // then follows (StyleConfig.sameAs), picked on a page of previews.
-    // title: the row's own on a page with two, which the settings search
-    // tells apart by it.
+    // title: the row's own, named after what it sets, which the settings
+    // search tells apart by it (SameAsTitles).
     fun sameAs(
         context: Context,
         viewModel: LauncherViewModel,
         surface: SurfaceId,
-        @StringRes title: Int = R.string.surface_same_as_row
+        @StringRes title: Int = SameAsTitles.of(surface)
     ): SettingItem = SettingItem.Row(
         title,
         subtitle = { prefs ->
-            StyleConfig.decode(prefs.styleConfig).shownAs(surface)?.let { context.getString(EnumLabels.of(it)) }
-                ?: context.getString(R.string.surface_same_as_none)
+            val config = StyleConfig.decode(prefs.styleConfig)
+            // Nebula: greyed while Own style is off, it says what is
+            // followed then, as the switch over it does (A9-U10).
+            val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
+            val shown = config.shownAs(surface)?.let { EnumLabels.of(it) }
+            context.getString(followed ?: shown ?: R.string.surface_same_as_none)
         },
         onClick = {
             SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->

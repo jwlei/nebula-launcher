@@ -110,6 +110,124 @@ class SettingsSearchIndexTest {
         assertTrue(index.search("ecran", LauncherPrefs()).single().byDescription)
     }
 
+    // Nebula: words matched on their own, their synonyms too, and the hits
+    // ranked by their title (U25, U18, C2).
+    private fun on(page: String, label: String, keywords: String = "") = SettingsSearchIndex.Entry(
+        sectionTitleRes = 1, row = toggle(), sectionLabel = page, itemLabel = label,
+        haystack = "${label.lowercase()} ${page.lowercase()} $keywords"
+    )
+
+    private fun SettingsSearchIndex.labels(query: String) =
+        search(query, LauncherPrefs()).map { "${it.entry.sectionLabel}: ${it.entry.itemLabel}" }
+
+    private val pages = SettingsSearchIndex(
+        listOf(
+            on("App drawer", "Icon size"),
+            on("Drawer dock", "Show drawer dock"),
+            on("Dock", "Show dock"),
+            on("Dock", "Dock background"),
+            on("Dock", "Icon size"),
+            on("Dock", "Corner radius"),
+            on("Hidden and private apps", "Choose hidden apps", keywords = "hidden apps"),
+            on("Hidden and private apps", "Choose private apps", keywords = "private apps"),
+            on("Private apps", "Relock automatically"),
+            on("Folders", "Automatically close"),
+            on("Backup", "Automatic backups"),
+            on("Backup", "Import backup")
+        )
+    )
+
+    @Test
+    fun everydayWordsFindTheSettingsWords() {
+        assertEquals(listOf("Dock: Dock background"), pages.labels("transparent dock"))
+        assertEquals(listOf("App drawer: Icon size", "Dock: Icon size"), pages.labels("bigger icons"))
+        assertEquals(
+            listOf(
+                "Hidden and private apps: Choose hidden apps", "Hidden and private apps: Choose private apps",
+                "Private apps: Relock automatically"
+            ),
+            pages.labels("hide app")
+        )
+        assertEquals(listOf("Backup: Automatic backups", "Backup: Import backup"), pages.labels("restore"))
+    }
+
+    @Test
+    fun aPluralFindsItsSingularAndAWordBeingTypedFindsItsSynonyms() {
+        assertEquals(listOf("Dock: Corner radius"), pages.labels("dock corners"))
+        assertEquals(listOf("Dock: Dock background"), pages.labels("transp dock"))
+    }
+
+    @Test
+    fun aTitleThatStartsWithTheQueryComesFirstThenOneThatHoldsIt() {
+        assertEquals(
+            listOf("Backup: Automatic backups", "Folders: Automatically close", "Private apps: Relock automatically"),
+            pages.labels("automatic")
+        )
+    }
+
+    @Test
+    fun aTitleHitComesBeforeAPageHitAndTheNamedPageBeforeAnother() {
+        assertEquals(
+            listOf(
+                "Dock: Dock background", "Dock: Show dock", "Drawer dock: Show drawer dock",
+                "Dock: Icon size", "Dock: Corner radius"
+            ),
+            pages.labels("dock")
+        )
+    }
+
+    // #37: the Dock page itself before any row, and the Dock page's rows
+    // before the drawer dock's, also where both match as well.
+    @Test
+    fun aLinkToAPageNamedByTheQueryComesFirstThenThatPagesRows() {
+        val link = SettingItem.SectionLink(7, icon = 0, onClick = {})
+        val index = SettingsSearchIndex(
+            listOf(
+                on("Drawer dock", "Dock background", keywords = "transparent"),
+                on("Dock", "Dock background", keywords = "transparent"),
+                SettingsSearchIndex.Entry(
+                    sectionTitleRes = 1, row = SettingItem.SectionLink(8, icon = 0, onClick = {}),
+                    sectionLabel = "App drawer", itemLabel = "Drawer dock",
+                    haystack = "drawer dock app drawer"
+                ),
+                SettingsSearchIndex.Entry(
+                    sectionTitleRes = 1, row = link, sectionLabel = "Theme", itemLabel = "Dock",
+                    haystack = "dock theme"
+                )
+            )
+        )
+        assertEquals(
+            listOf(
+                "Theme: Dock", "Dock: Dock background", "Drawer dock: Dock background", "App drawer: Drawer dock"
+            ),
+            index.labels("dock")
+        )
+        assertEquals(
+            listOf("Dock: Dock background", "Drawer dock: Dock background"),
+            index.labels("transparent dock")
+        )
+    }
+
+    @Test
+    fun aPageLinkedFromTwoPagesIsOneHit() {
+        val link = SettingItem.SectionLink(6, icon = 0, onClick = {})
+        fun linkOn(page: String) = SettingsSearchIndex.Entry(
+            sectionTitleRes = 1, row = link, sectionLabel = page, itemLabel = "Search by index",
+            haystack = "search by index ${page.lowercase()}"
+        )
+        val index = SettingsSearchIndex(listOf(linkOn("App drawer"), linkOn("Search")))
+
+        assertEquals(listOf("App drawer: Search by index"), index.labels("index"))
+    }
+
+    @Test
+    fun aLabelOfItsOwnIsFoundByItsWords() {
+        assertTrue(SearchMatch.finds("changed", "Changed settings"))
+        assertTrue(SearchMatch.finds("CHANGED sett", "Changed settings"))
+        assertFalse(SearchMatch.finds("changed dock", "Changed settings"))
+        assertFalse(SearchMatch.finds(" ", "Changed settings"))
+    }
+
     // Nebula: the Changed settings list, what a search with nothing typed shows.
     @Test
     fun theChangedListHoldsEachRowOffItsDefaultOnce() {

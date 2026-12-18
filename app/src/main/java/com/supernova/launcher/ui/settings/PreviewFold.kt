@@ -140,6 +140,11 @@ class PreviewFold(
         private const val UP = 180f
         private const val KEY_AUTO_COLLAPSE = "preview_auto_collapse"
 
+        // The chevron's corner of the card, from its bottom edge: its 36dp
+        // and its 8dp margin (activity_settings.xml). What is drawn along
+        // the bottom keeps above it (the dock's preview, #36).
+        const val ROOM_DP = 44
+
         // Collapse previews on scroll: off unless turned on, the previews
         // staying open.
         fun autoCollapse(context: Context): Boolean =
