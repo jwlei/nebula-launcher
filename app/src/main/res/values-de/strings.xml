@@ -998,8 +998,6 @@
     <string name="next">Weiter</string>
     <string name="share_backup">Sicherung teilen</string>
     <string name="reset_to_default">Auf Standard zurücksetzen</string>
-    <string name="reset_to_default_subtitle">Löscht das Layout und alle Einstellungen</string>
-    <string name="reset_to_default_message">Dadurch wird das Layout des Startbildschirms gelöscht und jede Einstellung zurückgesetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert, sodass du ihn wiederherstellen kannst.</string>
     <string name="reset_done">Launcher auf Standard zurückgesetzt</string>
     <string name="reset_failed">Zurücksetzen fehlgeschlagen: %1$s</string>
     <string name="quick_start">Schnellstart</string>

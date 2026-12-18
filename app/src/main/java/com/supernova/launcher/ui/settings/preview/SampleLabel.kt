@@ -1,0 +1,92 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.InsetDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.supernova.launcher.R
+import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.PreviewKind
+
+// Nebula (decision of 18 December): the pinned preview at the top of a
+// Settings page stands on the bundled sample wallpaper (SampleWallpaper)
+// while Nebula keeps no picture of the person's own; it then says so, in a
+// small label in its top left corner. A tap on the label says what makes
+// the preview show the real wallpaper: the picture blur takes, which needs
+// the accessibility service; its button goes there (captureWallpaper: the
+// service's explanation, or the picture itself once it is on). No new
+// permission. A picture of an earlier wallpaper is the person's own, and is
+// not labelled (BackdropAge.outdated tells it apart, where the phone says).
+object SampleLabel {
+
+    // The previews that stand on the wallpaper's picture, or the sample in
+    // its place (SettingsPreviewView.stageBackdrop, ThemeSamples). Before
+    // Android 11 there is no picture: the window's own wallpaper shows
+    // through them instead, and only the Theme samples draw the sample, with
+    // no blur to turn on there.
+    private val onPicture = setOf(
+        PreviewKind.ICON_ROW, PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.DOCK, PreviewKind.FOLDER,
+        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME
+    )
+
+    // Whether a preview of kind shows the sample: it stands on the picture,
+    // the phone can take one (pictured), and none is kept.
+    fun shows(kind: PreviewKind?, pictured: Boolean, kept: Boolean): Boolean =
+        kind in onPicture && pictured && !kept
+
+    // The label over frame's preview, shown or hidden for kind. useMine: what
+    // the explanation's button does.
+    fun bind(frame: FrameLayout, kind: PreviewKind?, useMine: () -> Unit) {
+        val context = frame.context
+        val shown = shows(kind, Backdrop.supported(), Backdrop.saved(context) != null)
+        val label: View? = frame.findViewWithTag<View>(TAG) ?: if (shown) add(frame, useMine) else null
+        label?.visibility = if (shown) View.VISIBLE else View.GONE
+    }
+
+    private fun add(frame: FrameLayout, useMine: () -> Unit): TextView {
+        val context = frame.context
+        val pill = GradientDrawable().apply {
+            cornerRadius = context.dp(PILL_DP).toFloat()
+            setColor(PILL_COLOR)
+        }
+        val label = TextView(context).apply {
+            tag = TAG
+            setText(R.string.sample_wallpaper_label)
+            setTextColor(android.graphics.Color.WHITE)
+            textSize = TEXT_SP
+            gravity = Gravity.CENTER
+            // 48dp to touch, the pill drawn inside it.
+            minHeight = context.dp(TOUCH_DP)
+            val side = context.dp(SIDE_DP)
+            setPadding(side, 0, side, 0)
+            background = InsetDrawable(pill, 0, context.dp(INSET_DP), 0, context.dp(INSET_DP))
+            setOnClickListener { explain(this, useMine) }
+        }
+        val params = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START
+        ).apply { marginStart = context.dp(SIDE_DP) }
+        frame.addView(label, params)
+        return label
+    }
+
+    private fun explain(anchor: View, useMine: () -> Unit) {
+        MaterialAlertDialogBuilder(anchor.context)
+            .setTitle(R.string.sample_wallpaper_title)
+            .setMessage(R.string.sample_wallpaper_message)
+            .setPositiveButton(R.string.sample_wallpaper_use_mine) { _, _ -> useMine() }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private const val TAG = "nebula-sample-label"
+    private const val PILL_COLOR = 0x66000000
+    private const val PILL_DP = 14
+    private const val TOUCH_DP = 48
+    private const val INSET_DP = 10
+    private const val SIDE_DP = 10
+    private const val TEXT_SP = 12f
+}

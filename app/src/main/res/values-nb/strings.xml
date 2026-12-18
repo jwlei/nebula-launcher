@@ -1140,8 +1140,6 @@
 
     <string name="share_backup">Del sikkerhetskopien</string>
     <string name="reset_to_default">Tilbakestill til standard</string>
-    <string name="reset_to_default_subtitle">Fjern oppsettet og alle innstillinger</string>
-    <string name="reset_to_default_message">Dette fjerner oppsettet på startskjermen og tilbakestiller alle innstillinger. Et øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_done">Nebula er tilbakestilt til standard</string>
     <string name="reset_failed">Tilbakestillingen mislyktes: %1$s</string>
     <string name="quick_start">Hurtigstart</string>
@@ -1228,13 +1226,11 @@
     <string name="folder_grow_top">Toppen</string>
     <string name="folder_grow_center">Midten</string>
     <string name="folder_grow_bottom">Bunnen</string>
-    <string name="folder_direction_auto">Bort fra fingeren</string>
     <string name="folder_direction_up">Opp, på raden over</string>
     <string name="folder_direction_down">Ned, på raden under</string>
     <string name="folder_look_rows">Synlige rader</string>
     <string name="folder_rows_fit">Så mange som får plass</string>
     <string name="folder_centred">Midtstilt</string>
-    <string name="folder_centred_summary">Åpnes på raden over eller under, midt på skjermen</string>
     <string name="add_to">Legg til i</string>
     <string name="add_to_home_short">Startskjerm</string>
     <string name="add_to_dock_short">Skuffedokk</string>

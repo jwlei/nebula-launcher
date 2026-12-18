@@ -34,6 +34,9 @@ class AppDrawerAdapter(
     // A folder's tile was touched or let go of (IconTileLayout.onTouched).
     var onFolderTouched: ((FolderEntry, Boolean) -> Unit)? = null
 
+    // Nebula: what a screen reader says for an app; its name when unset.
+    var spokenName: ((LaunchableApp) -> CharSequence)? = null
+
     enum class DisplayMode { TILE, ROW }
 
     // A FOLDER-type drawer group rendered as one grid entry. The icon is a
@@ -668,7 +671,7 @@ class AppDrawerAdapter(
             binding.appLabel.text = app.label
             styleLabel(binding.appLabel, inGrid = true)
             binding.appLabel.visibility = if (showLabels && !app.hideLabel) View.VISIBLE else View.GONE
-            binding.root.contentDescription = app.label
+            binding.root.contentDescription = spokenName?.invoke(app) ?: app.label
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             applyTileFit(binding, baseIconPx)
             bindIcon(binding.appIcon, app)
@@ -686,6 +689,8 @@ class AppDrawerAdapter(
         fun bind(app: LaunchableApp) {
             binding.appLabel.text = app.label
             styleLabel(binding.appLabel, inGrid = false)
+            // Nebula: the name as a screen reader says it (spokenName).
+            binding.root.contentDescription = spokenName?.invoke(app)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             bindIcon(binding.appIcon, app)

@@ -19,6 +19,11 @@
     <string name="settings_more">Flere valg</string>
     <string name="reset_page_done">Siden er tilbakestilt til standard</string>
     <string name="reset_page_nothing">Denne siden står allerede på standard</string>
+    <string name="reset_page_q">Tilbakestille denne siden?</string>
+    <plurals name="reset_page_confirm">
+        <item quantity="one">%1$d endret innstilling på denne siden settes tilbake til standard. Du kan angre rett etterpå.</item>
+        <item quantity="other">%1$d endrede innstillinger på denne siden settes tilbake til standard. Du kan angre rett etterpå.</item>
+    </plurals>
     <string name="override_started_as_shown">Startet fra slik den ser ut nå</string>
 
     <string name="color_revert">Tilbakestill</string>
@@ -140,11 +145,13 @@
     <string name="presets">Forhåndsvalg</string>
     <string name="presets_summary">Ferdige utseender å starte fra</string>
     <string name="preset_custom">Egendefinert</string>
+    <string name="preset_changed">%1$s, endret</string>
     <string name="presets_about">Endrer hele utseendet, ment som et utgangspunkt du kan tilpasse som du vil</string>
     <string name="preset_apply">Bruk forhåndsvalg</string>
     <string name="preset_apply_q">Bruke %1$s?</string>
     <string name="preset_apply_message">Alle farger, all gjennomsiktighet og all uskarphet i launcheren settes til dette forhåndsvalgets, i stedet for dem du har valgt. Du kan angre rett etterpå.</string>
     <string name="presets_blur_note">Uskarphet bak dokken, menyer og søkefelt trenger tilgjengelighetstjenesten til Nebula. Innstillinger viser hvordan du slår den på.</string>
+    <string name="presets_no_blur_note">Denne Android-versjonen kan ikke gjøre det som ligger bak dokken, menyer og søkefelt uskarpt. Forhåndsvalg med uskarphet vises uten her.</string>
     <string name="preset_applied">%1$s er på. Endre hvilken som helst del av det her.</string>
     <string name="preset_failed">Ingenting ble endret: utseendet ditt kunne ikke lagres først</string>
     <string name="preset_black_graphite">Svart og grafitt</string>
@@ -155,7 +162,11 @@
     <string name="preset_clear_blur">Klar uskarphet</string>
     <string name="onboarding_preset_title">Velg et forhåndsvalg</string>
     <string name="onboarding_preset_summary">Bare en start: endre farge, uskarphet eller kantlinje senere i Innstillinger, under Tema.</string>
-    <string name="onboarding_rerun_backup">Valgene dine er beholdt. Oppsettet ditt fra før Hurtigstart ligger under Automatiske sikkerhetskopier.</string>
+    <string name="onboarding_rerun_backup">Valgene er beholdt. Det forrige oppsettet: Automatiske sikkerhetskopier.</string>
+    <!-- Nebula: the first run's last step after a no to the home-app question, and where its button leads. %1$s is the app's name. -->
+    <string name="onboarding_home_declined">%1$s er ikke startskjermen din ennå.</string>
+    <string name="onboarding_home_hint_default_apps">Knappen åpner Standardapper i Android. Trykk på Startsideapp der, og så %1$s.</string>
+    <string name="onboarding_home_hint_list">Knappen åpner nå Androids liste over startsideapper. Trykk på %1$s der.</string>
     <string name="reset_colors">Tilbakestill alle farger</string>
     <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgen stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
@@ -359,7 +370,7 @@
     <string name="unlock_lasts_minute">1 minutt</string>
     <string name="unlock_lasts_five_minutes">5 minutter</string>
     <string name="unlock_lasts_every_time">Spør hver gang</string>
-    <string name="private_apps_note">Private apper forsvinner fra appskuffen og søk og åpnes etter telefonens lås: hold på en fane i skuffen for å se dem.</string>
+    <string name="private_apps_note">Private apper forsvinner fra appskuffen og søk og åpnes etter telefonens lås: hold på en fane i skuffen for å se dem. En modul på startskjermen viser det appen dens viser.</string>
     <string name="private_space_note">Androids private område er noe annet: det har sin egen lås, og innstillingene for det er i Androids innstillinger.</string>
     <string name="icons_between_cells">Ikoner mellom cellene</string>
     <string name="widget_precision">Modulpresisjon</string>
@@ -381,7 +392,11 @@
     <string name="folder_style_reset_nothing">Denne mappen følger allerede Mapper-siden</string>
     <string name="padding_margins">Avstand og marger</string>
     <string name="group_folder_behavior">Oppførsel</string>
-    <string name="folder_card_side">Vinduets side</string>
+    <string name="folder_card_side">Vinduet åpnes</string>
+    <string name="folder_card_across">Bortover skjermen</string>
+    <string name="folder_across_icon">Ved ikonet</string>
+    <string name="folder_arrow">Vis pil</string>
+    <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon</string>
     <plurals name="folder_own_styles">
         <item quantity="one">%d mappe har sin egen stil</item>
         <item quantity="other">%d mapper har sin egen stil</item>
@@ -398,7 +413,7 @@
     <string name="index_place_tabs_start">Til venstre for fanelinjen</string>
     <string name="index_place_tabs_end">Til høyre for fanelinjen</string>
     <string name="index_place_bar_start">Til venstre for søkefeltet</string>
-    <string name="index_place_bar_end">Til høyre for søkefeltet</string>
+    <string name="index_place_bar_end">I søkefeltet, til høyre</string>
     <string name="index_place_needs_bar">Trenger søkefeltet i skuffen</string>
     <string name="index_in_drawer">Registerknapp i appskuffen</string>
     <string name="system_bars_fold">Status- og navigasjonsfelt</string>
@@ -549,7 +564,29 @@
     <string name="screen_landscape_restart">Liggende: start på nytt</string>
     <string name="screen_restart_summary">Erstatt den med en kopi av hovedstartskjermen</string>
     <string name="screen_restart_q">Starte denne startskjermen på nytt?</string>
-    <string name="screen_restart_message">Alt på denne skjermens startskjerm erstattes av en kopi av hovedstartskjermen. Hovedstartskjermen blir som den er.</string>
+    <string name="screen_restart_message">Alt på denne skjermens startskjerm erstattes av en kopi av hovedstartskjermen. Hovedstartskjermen blir som den er. Et øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
+    <string name="surface_same_as_dock">Dokken ser ut som</string>
+    <string name="surface_same_as_drawer">Appskuffen ser ut som</string>
+    <string name="surface_same_as_drawer_dock">Skuffedokken ser ut som</string>
+    <string name="surface_same_as_folders">Mappene ser ut som</string>
+    <string name="surface_same_as_popup">Hurtigmenyen ser ut som</string>
+    <string name="surface_same_as_search_bar">Søkefeltet ser ut som</string>
+    <string name="surface_same_as_drawer_search_bar">Søkefeltet i skuffen ser ut som</string>
+    <string name="surface_same_as_cards">Kortene ser ut som</string>
+    <string name="surface_same_as_index">Søk etter forbokstav ser ut som</string>
+    <string name="surface_same_as_letters">Bokstavene ser ut som</string>
+    <string name="auto_backup_opened">Da Nebula startet</string>
+    <string name="auto_backup_quick_start">Før Hurtigstart</string>
+    <string name="auto_backup_reset">Før Tilbakestill til standard</string>
+    <string name="auto_backup_restore">Før en sikkerhetskopi ble gjenopprettet</string>
+    <string name="auto_backup_screen">Før en skjerm startet på nytt</string>
+    <string name="auto_backup_colors">Før Tilbakestill alle farger</string>
+    <string name="auto_backup_preset">Før et forhåndsvalg</string>
+    <string name="auto_backup_theme">Før et tema</string>
+    <plurals name="auto_backup_home_items">
+        <item quantity="one">%1$d på startskjermen og i dokken, en mappe som én</item>
+        <item quantity="other">%1$d på startskjermen og i dokken, en mappe som én</item>
+    </plurals>
     <string name="screen_restart_do">Start på nytt</string>
     <string name="widget_panel">Panel bak den</string>
     <string name="widget_duration_h_min">%1$d t %2$d min</string>
@@ -624,4 +661,20 @@
     <string name="color_plane_darker">Mørkere</string>
     <string name="label_shadow_color">Skyggefarge</string>
     <string name="label_shadow_strength">Skyggestyrke</string>
+    <!-- Decisions of 18 December: private apps and backups -->
+    <string name="picker_done">Ferdig</string>
+    <string name="app_locked_search_on">%1$s er nå i Private apper, og søket viser dem</string>
+    <string name="app_unlocked">%1$s er ikke lenger privat</string>
+    <string name="app_shown_again">%1$s er tilbake i skuffen</string>
+    <string name="hidden_app_spoken">%1$s, skjult</string>
+    <!-- Decisions of 18 December: home screen and looks -->
+    <string name="nebula_reset_to_default_subtitle">Tilbake til startskjermen og innstillingene til en ny installasjon</string>
+    <string name="nebula_reset_to_default_message">Dette setter startskjermen tilbake slik en ny installasjon har den, og tilbakestiller alle innstillinger. Et øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
+    <string name="sample_wallpaper_label">Eksempelbakgrunn</string>
+    <string name="sample_wallpaper_title">Dette er en eksempelbakgrunn</string>
+    <string name="sample_wallpaper_message">Nebula har ikke noe bilde av bakgrunnen din, så forhåndsvisningen viser et eksempel. Nebula tar det bildet for uskarphet, gjennom tilgjengelighetstjenesten sin. Slå på tjenesten, så viser forhåndsvisningen din egen bakgrunn.</string>
+    <string name="sample_wallpaper_use_mine">Bruk min</string>
+    <!-- Decisions of 18 December: settings, folders and first run -->
+    <string name="folder_opens_on_row">På mappens rad</string>
+    <string name="folder_opens_row_away">Én rad unna</string>
 </resources>

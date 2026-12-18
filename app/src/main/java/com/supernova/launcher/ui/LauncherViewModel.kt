@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.AppGraph
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AutoBackupName
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.AppItemEdits
 import com.supernova.launcher.data.AppChange
@@ -1365,7 +1366,8 @@ class LauncherViewModel(
         val sort = current.prefs.drawerSort
         val byUsage = sort == com.supernova.launcher.ui.DrawerSort.MOST_USED ||
             sort == com.supernova.launcher.ui.DrawerSort.RECENTLY_USED
-        // Nebula: locked apps (AppLock) stay out wherever hidden ones do.
+        // Nebula: locked apps (AppLock) stay out wherever hidden ones do,
+        // every entry of a private app's package (PrivateKeys).
         val locked = current.prefs.lockedApps
         val inputs = listOf(
             current.apps, hidden, locked, current.model.appOverrides, sort,
@@ -1373,10 +1375,13 @@ class LauncherViewModel(
             java.util.Locale.getDefault()
         )
         visibleAppsMemo?.takeIf { it.matches(inputs) }?.let { return it.value.first }
+        val privateApps = com.supernova.launcher.data.PrivateKeys.apps(locked)
         val apps = sortedApps(
             withOverrides(
                 current.apps.filterNot { app ->
-                    app.privateSpace || hiddenKey(app).let { key -> key in hidden || key in locked }
+                    app.privateSpace || hiddenKey(app).let { key ->
+                        key in hidden || com.supernova.launcher.data.PrivateKeys.appOf(key) in privateApps
+                    }
                 }
             )
         )
@@ -1420,8 +1425,14 @@ class LauncherViewModel(
 
     // Nebula: the locked apps, for their card (LockedAppsCard).
     fun lockedAppsForCard(): List<LaunchableApp> {
-        val locked = state.value.prefs.lockedApps
-        return sortedApps(withOverrides(state.value.apps.filter { !it.privateSpace && hiddenKey(it) in locked }))
+        val locked = com.supernova.launcher.data.PrivateKeys.apps(state.value.prefs.lockedApps)
+        return sortedApps(
+            withOverrides(
+                state.value.apps.filter {
+                    !it.privateSpace && com.supernova.launcher.data.PrivateKeys.appOf(hiddenKey(it)) in locked
+                }
+            )
+        )
     }
 
     private fun withOverrides(apps: List<LaunchableApp>): List<LaunchableApp> {
@@ -1878,16 +1889,24 @@ class LauncherViewModel(
     // no later pass brings them back. After that the folders are the user's:
     // they grow as apps install, and turning Smart Folders on again brings
     // the big ones back too.
-    private suspend fun regenerateSmartFolders(freshInstall: Boolean = false) {
+    // Nebula: from, the settings to read; the store's own right after a
+    // Reset to default, which the state has not caught up with yet.
+    private suspend fun regenerateSmartFolders(freshInstall: Boolean = false, from: LauncherPrefs? = null) {
+        val prefs = from ?: state.value.prefs
+        val groups = if (from == null) drawerGroups() else from.drawerGroups.mapNotNull(DrawerGroup::decode)
         val generated = withContext(Dispatchers.Default) {
-            val hidden = state.value.prefs.hiddenApps + state.value.prefs.lockedApps
+            val hidden = prefs.hiddenApps
+            val locked = prefs.lockedApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
-            val apps = catalog.listLaunchableApps().filterNot { it.privateSpace || hiddenKey(it) in hidden }
+            val apps = catalog.listLaunchableApps().filterNot {
+                it.privateSpace || hiddenKey(it) in hidden ||
+                    com.supernova.launcher.data.PrivateKeys.covers(locked, hiddenKey(it))
+            }
                 // With the Work tab on, work apps live there and stay out of
                 // the folders on the personal list.
-                .filter { !state.value.prefs.drawerWorkTab || !it.work }
+                .filter { !prefs.drawerWorkTab || !it.work }
             // Apps the user already placed in a folder group stay theirs.
-            val claimed = drawerGroups()
+            val claimed = groups
                 .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
                 .flatMap { it.members }
                 .toSet()
@@ -1902,7 +1921,7 @@ class LauncherViewModel(
             }
             // Nebula: the minimum is for making one; a smart folder already
             // there stays with fewer (SmartFolderKeep).
-            val existing = drawerGroups().filter { it.smart }.mapTo(HashSet()) { LauncherPreferences.smartKey(it) }
+            val existing = groups.filter { it.smart }.mapTo(HashSet()) { LauncherPreferences.smartKey(it) }
             byCategory.filter { (category, members) ->
                 com.supernova.launcher.data.SmartFolderKeep.keeps(
                     members.size, category.key in existing, SMART_FOLDER_MIN_APPS
@@ -2032,15 +2051,23 @@ class LauncherViewModel(
 
     // Back to what a fresh install on this screen starts with: its grid and
     // the default search bar, over an empty home screen.
-    // Nebula: and the first run's start, as Settings reads "default" too.
+    // Nebula: and the first run's start, as Settings reads "default" too;
+    // and the home screen and dock the first run plants for that grid
+    // (seedDefaultLayout), not an empty page: what a new install gets.
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
-        repository.resetToDefaults(com.supernova.launcher.ui.settings.RowReset.defaults(getApplication()))
+        replanting.withLock {
+            val fresh = com.supernova.launcher.ui.settings.RowReset.defaults(getApplication())
+            repository.resetToDefaults(fresh, withContext(Dispatchers.Default) { defaultItems(fresh) })
+            // Nebula: and the drawer's first smart folders, the small ones,
+            // as a new install's first run makes them (seedDefaultLayout).
+            if (fresh.smartFolders) regenerateSmartFolders(freshInstall = true, from = preferences.snapshot())
+        }
     }
 
     // Nebula: every colour back to Nebula's own. False, and nothing changed,
     // when the snapshot to go back to couldn't be saved.
     suspend fun resetColors(): Boolean {
-        if (!repository.writeAutoBackup()) return false
+        if (!repository.writeAutoBackup(AutoBackupName.Cause.COLORS)) return false
         return written(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
     }
 
@@ -2048,14 +2075,15 @@ class LauncherViewModel(
     // resetColors; trying one preset after another saves none of them.
     suspend fun applyPreset(preset: com.supernova.launcher.ui.theme.ColorPreset): Boolean {
         val presets = com.supernova.launcher.ui.theme.ColorPresets
-        if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
+        val saved = presets.isUntouched(state.value.prefs) || repository.writeAutoBackup(AutoBackupName.Cause.PRESET)
+        if (!saved) return false
         return written(com.supernova.launcher.ui.theme.PresetPick.writes(state.value.prefs, preset))
     }
 
     // Nebula: one of the user's own themes (ThemeFiles). snapshot: the look
     // in use is saved nowhere else, so it goes to Automatic backups first.
     suspend fun applyTheme(theme: com.supernova.launcher.ui.theme.ThemeFile, snapshot: Boolean): Boolean {
-        if (snapshot && !repository.writeAutoBackup()) return false
+        if (snapshot && !repository.writeAutoBackup(AutoBackupName.Cause.THEME)) return false
         return written(com.supernova.launcher.ui.theme.ThemeFiles.writes(state.value.prefs, theme))
     }
 
@@ -2071,12 +2099,14 @@ class LauncherViewModel(
     // One snapshot per session, taken once the real layout has loaded. A
     // failed write gets one more try, on a later change, not one on every
     // change after it: each failure is a crash-log entry.
-    fun writeAutoBackupOnce() {
+    // Nebula: cause, why it is taken (AutoBackupName). Quick start calls it
+    // bare (OnboardingActivity), the home screen with OPENED.
+    fun writeAutoBackupOnce(cause: AutoBackupName.Cause) {
         if (autoBackupWritten || autoBackupTries >= AUTO_BACKUP_TRIES) return
         autoBackupWritten = true
         autoBackupTries++
         viewModelScope.launch {
-            autoBackupWritten = repository.writeAutoBackup()
+            autoBackupWritten = repository.writeAutoBackup(cause)
         }
     }
 

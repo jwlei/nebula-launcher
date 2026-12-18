@@ -605,6 +605,10 @@ class LauncherActivity :
     private var appliedBarIcons: Pair<Boolean, Boolean>? = null
     private var drawerOverBars = false
 
+    // Nebula: and whether the search window covers them, full screen on the
+    // drawer's colours: the bars' icons read that, not the wallpaper.
+    private var searchOverBars = false
+
     // Save-APK flow: the SAF launcher is registered up front; the popup row
     // parks the source path here until the document is picked.
     private data class PendingApk(val sourceDir: String, val split: Boolean)
@@ -2094,14 +2098,10 @@ class LauncherActivity :
                 launchShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, view)
             },
             onOpenUri = ::openUri,
+            // Nebula: through openAppInfo, whose Open button is behind a
+            // private app's lock.
             onAppInfo = { app ->
-                val user = viewModel.appCatalog().userForSerial(app.userSerial)
-                    ?: android.os.Process.myUserHandle()
-                runLogged("open app info") {
-                    getSystemService(android.content.pm.LauncherApps::class.java).startAppDetailsActivity(
-                        android.content.ComponentName(app.packageName, app.className), user, null, null
-                    )
-                }
+                runLogged("open app info") { openAppInfo(app.packageName, app.className, app.userSerial) }
             },
             folderHits = {
                 val items = viewModel.state.value.model.items
@@ -2140,9 +2140,15 @@ class LauncherActivity :
             cardBinder = cards.binder(afterLaunch = { search.hide() }),
             drawerColumns = { drawer.columns() },
             drawerTiles = { drawer.tileLook() },
-            onShown = ::holdHomeUnderSearch,
+            onShown = { fullScreen ->
+                holdHomeUnderSearch(fullScreen)
+                searchOverBars = fullScreen
+                applyBarIcons(viewModel.state.value.prefs)
+            },
             // A widget card it showed took the feed card's widget view.
             onHidden = {
+                searchOverBars = false
+                applyBarIcons(viewModel.state.value.prefs)
                 drawer.holdHomeForSearch(false)
                 com.supernova.launcher.ui.HomeBehindSearch.hide(binding, false)
                 if (::feed.isInitialized) {
@@ -2266,16 +2272,18 @@ class LauncherActivity :
                 }
 
                 override fun openCalendarEvent(eventId: Long) {
-                    runLogged("open calendar event") {
-                        startActivity(
-                            Intent(
-                                Intent.ACTION_VIEW,
-                                android.content.ContentUris.withAppendedId(
-                                    android.provider.CalendarContract.Events.CONTENT_URI, eventId
-                                )
-                            )
+                    val event = Intent(
+                        Intent.ACTION_VIEW,
+                        android.content.ContentUris.withAppendedId(
+                            android.provider.CalendarContract.Events.CONTENT_URI, eventId
                         )
-                    }
+                    )
+                    // Nebula: the calendar app may be private.
+                    if (com.supernova.launcher.ui.PackageLock.guardStart(this@LauncherActivity, event) {
+                            openCalendarEvent(eventId)
+                        }
+                    ) return
+                    runLogged("open calendar event") { startActivity(event) }
                 }
 
                 override fun openContact(
@@ -2285,6 +2293,11 @@ class LauncherActivity :
                     val uri = android.provider.ContactsContract.Contacts.getLookupUri(
                         contact.contactId, contact.lookupKey
                     )
+                    // Nebula: the contacts app may be private.
+                    if (com.supernova.launcher.ui.PackageLock.guardStart(
+                            this@LauncherActivity, Intent(Intent.ACTION_VIEW, uri)
+                        ) { openContact(contact, anchor) }
+                    ) return
                     runCatching {
                         android.provider.ContactsContract.QuickContact.showQuickContact(
                             this@LauncherActivity, anchor, uri,
@@ -2366,8 +2379,15 @@ class LauncherActivity :
     // with nothing to open either the user is told. False then, so the search
     // that asked stays open on its query.
     private fun openUri(uri: String, fallback: String? = null): Boolean {
-        fun open(target: String) =
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target))) }.isSuccess
+        fun view(target: String) = Intent(Intent.ACTION_VIEW, android.net.Uri.parse(target))
+        fun open(target: String) = runCatching { startActivity(view(target)) }.isSuccess
+        // Nebula: a link Android hands to a private app opens that app (a
+        // "Search with" mark, an address typed into search): behind its lock,
+        // as the app's own icon is.
+        val own = viewModel.appCatalog().ownSerial
+        if (com.supernova.launcher.ui.PackageLock.guard(this, viewModel, own, intentTarget(view(uri))) { open(uri) }) {
+            return true
+        }
         val opened = open(uri) || (fallback != null && open(fallback))
         if (!opened) Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show()
         return opened
@@ -2554,7 +2574,7 @@ class LauncherActivity :
                     // Snapshot once the real layout has arrived, so a bad edit
                     // later in the session is recoverable.
                     if (state.model.items.isNotEmpty()) {
-                        viewModel.writeAutoBackupOnce()
+                        viewModel.writeAutoBackupOnce(com.supernova.launcher.data.AutoBackupName.Cause.OPENED)
                         viewModel.repinShortcutsOnce()
                     }
                     // Its own color, or the labels' as the swipe arrow has.
@@ -2649,12 +2669,12 @@ class LauncherActivity :
     // the open drawer, or the home screen. Guarded, as every wallpaper read
     // and prefs emission asks; force sets them again whatever was set.
     private fun applyBarIcons(prefs: LauncherPrefs, force: Boolean = false) {
-        val surface = if (drawerOverBars) {
-            com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                .of(drawer.surface).surface
-        } else {
-            null
+        val covering = when {
+            drawerOverBars -> drawer.surface
+            searchOverBars -> com.supernova.launcher.ui.theme.SurfaceId.DRAWER
+            else -> null
         }
+        val surface = covering?.let { com.supernova.launcher.ui.theme.Styles.resolve(this, prefs).of(it).surface }
         val icons = com.supernova.launcher.ui.SystemBarIcons.lightStatusBar(this, prefs, surface) to
             com.supernova.launcher.ui.SystemBarIcons.lightNavBar(this, prefs, surface)
         if (!force && icons == appliedBarIcons) return
@@ -4037,10 +4057,7 @@ class LauncherActivity :
     // nor a package (a legacy shortcut's view or dial intent) names it only
     // once resolved, and a private app's got past the lock without this.
     // The chooser ("android") is no app's.
-    private fun intentTarget(intent: Intent): String? =
-        intent.component?.packageName ?: intent.`package` ?: runCatching {
-            packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
-        }.getOrNull()?.takeIf { it != CHOOSER_PACKAGE }
+    private fun intentTarget(intent: Intent): String? = com.supernova.launcher.ui.PackageLock.targetOf(this, intent)
 
     // Nebula: App info's Open button starts the app, so a private app's
     // asks for the unlock as the app does.
@@ -4267,11 +4284,12 @@ class LauncherActivity :
             if (noLock) {
                 Toast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
             } else {
-                com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
+                val searchOn = com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
                 source?.dismiss()
                 // Undo takes it out again, as the Hide bar's does, so a
                 // mistaken tap needs no trip to Private apps.
-                Snackbar.make(binding.root, getString(R.string.app_locked, app.label), Snackbar.LENGTH_LONG)
+                val said = com.supernova.launcher.ui.PrivateSet.lockedSaid(this, app.label, searchOn)
+                Snackbar.make(binding.root, said, Snackbar.LENGTH_LONG)
                     .setAction(R.string.undo) {
                         com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
                     }
@@ -4635,7 +4653,7 @@ class LauncherActivity :
                     item.packageName?.let { com.supernova.launcher.ui.WidgetPickerGroups.offersAny(this, it) } == true
                 ) {
                     menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
-                        widgets.showPickerFor(item.packageName)
+                        widgets.showPickerFor(item.packageName, item.userSerial)
                     }
                 }
                 if (item.itemType == ItemType.APP && !locked) {
@@ -5191,7 +5209,7 @@ class LauncherActivity :
             ) {
                 menu.addRow(getString(R.string.widgets_row), R.drawable.ic_menu_widgets) {
                     closeFolder()
-                    widgets.showPickerFor(pkg)
+                    widgets.showPickerFor(pkg, member.userSerial)
                 }
             }
             menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
@@ -5386,6 +5404,7 @@ class LauncherActivity :
         folderPopup.look = look.centred(
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
+        folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
@@ -5405,7 +5424,7 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            behindDim = prefs.folderDim,
+            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode)),
             behindBlur = prefs.folderBehindBlur,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
@@ -5643,6 +5662,7 @@ class LauncherActivity :
         folderPopup.look = look.centred(
             prefs.folderMode, com.supernova.launcher.data.DrawerExtras.of(prefs).folderCentred
         )
+        folderPopup.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).folderArrow
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
         popup = folderPopup.show(
@@ -5662,7 +5682,7 @@ class LauncherActivity :
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
-            behindDim = prefs.folderDim,
+            behindDim = com.supernova.launcher.ui.FolderBehind.dimOf(prefs, look.mode(prefs.folderMode)),
             behindBlur = prefs.folderBehindBlur,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
@@ -6778,9 +6798,6 @@ class LauncherActivity :
 
         // Settings' Add card → Widget: pick and bind one onto a new feed card.
         const val EXTRA_ADD_FEED_WIDGET = "extra_add_feed_widget"
-
-        // Nebula: where an intent many apps answer resolves (the chooser).
-        private const val CHOOSER_PACKAGE = "android"
 
         // Same vertical bias the gesture detector uses for swipe-up/down.
         private const val DRAWER_PULL_BIAS = 1.2f

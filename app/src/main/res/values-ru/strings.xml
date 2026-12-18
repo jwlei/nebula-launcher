@@ -1036,8 +1036,6 @@
     <string name="next">Далее</string>
     <string name="share_backup">Поделиться резервной копией</string>
     <string name="reset_to_default">Сброс к настройкам по умолчанию</string>
-    <string name="reset_to_default_subtitle">Удалить макет и сбросить все настройки</string>
-    <string name="reset_to_default_message">Макет главного экрана будет удалён, а все настройки сброшены. Сначала текущее состояние сохранится в разделе «Автоматические копии», чтобы его можно было восстановить.</string>
     <string name="reset_done">Лаунчер сброшен к настройкам по умолчанию</string>
     <string name="reset_failed">Не удалось выполнить сброс: %1$s</string>
     <string name="quick_start">Быстрый старт</string>

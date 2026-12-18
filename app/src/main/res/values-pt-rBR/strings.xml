@@ -1017,8 +1017,6 @@
     <string name="next">Avançar</string>
     <string name="share_backup">Compartilhar backup</string>
     <string name="reset_to_default">Redefinir para o padrão</string>
-    <string name="reset_to_default_subtitle">Apaga o layout e todas as preferências</string>
-    <string name="reset_to_default_message">O layout da tela inicial será apagado, e todas as preferências serão redefinidas. Antes disso, uma cópia será salva em Backups automáticos para que você possa restaurá-la.</string>
     <string name="reset_done">Launcher redefinido para o padrão</string>
     <string name="reset_failed">Falha ao redefinir: %1$s</string>
     <string name="quick_start">Início rápido</string>

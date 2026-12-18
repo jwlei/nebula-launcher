@@ -27,6 +27,11 @@
     <string name="settings_more">More options</string>
     <string name="reset_page_done">Page reset to defaults</string>
     <string name="reset_page_nothing">This page is already at its defaults</string>
+    <string name="reset_page_q">Reset this page?</string>
+    <plurals name="reset_page_confirm">
+        <item quantity="one">%1$d changed setting on this page goes back to its default. You can undo it right after.</item>
+        <item quantity="other">%1$d changed settings on this page go back to their defaults. You can undo it right after.</item>
+    </plurals>
     <!-- An override switched on starts as the page looks now; Undo brings back what it had before. -->
     <string name="override_started_as_shown">Started from how it looks now</string>
 
@@ -170,11 +175,14 @@
     <string name="presets">Presets</string>
     <string name="presets_summary">Ready-made looks to start from</string>
     <string name="preset_custom">Custom</string>
+    <string name="preset_changed">%1$s, changed</string>
     <string name="presets_about">Changes the whole look, meant as a starting point for you to customize to your liking</string>
     <string name="preset_apply">Apply preset</string>
     <string name="preset_apply_q">Apply %1$s?</string>
     <string name="preset_apply_message">Every color, opacity and blur in the launcher is set to this preset\'s, in place of the ones you picked. You can undo it right after.</string>
     <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
+    <!-- In place of the note above on Android 10 and older, where Nebula cannot take the wallpaper\'s picture to blur. -->
+    <string name="presets_no_blur_note">This Android version can\'t blur what is behind the dock, menus and search bars. Presets with blur show without it here.</string>
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
     <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
     <string name="preset_black_graphite">Black and graphite</string>
@@ -187,7 +195,12 @@
     <string name="onboarding_preset_title">Pick a preset</string>
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
     <!-- Quick start left without Done after a choice was tapped: the choices stay, and the setup from before is in Automatic backups. -->
-    <string name="onboarding_rerun_backup">Your choices are kept. Your setup from before Quick start is under Automatic backups.</string>
+    <!-- A toast, which Android cuts after two lines: keep it short. -->
+    <string name="onboarding_rerun_backup">Choices kept. Your earlier setup is in Automatic backups.</string>
+    <!-- Nebula: the first run's last step after a no to the home-app question, and where its button leads. %1$s is the app's name. -->
+    <string name="onboarding_home_declined">%1$s is not your home screen yet.</string>
+    <string name="onboarding_home_hint_default_apps">The button opens Android\'s Default apps. Tap Home app there, then %1$s.</string>
+    <string name="onboarding_home_hint_list">The button now opens Android\'s list of home apps. Tap %1$s there.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
     <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nOwn style is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
@@ -440,7 +453,7 @@
     <string name="unlock_lasts_minute">1 minute</string>
     <string name="unlock_lasts_five_minutes">5 minutes</string>
     <string name="unlock_lasts_every_time">Ask every time</string>
-    <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them.</string>
+    <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them. A widget on the home screen shows what its app shows.</string>
     <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
@@ -464,7 +477,11 @@
     <string name="folder_style_reset_nothing">This folder already follows the Folders page</string>
     <string name="padding_margins">Padding and margins</string>
     <string name="group_folder_behavior">Behavior</string>
-    <string name="folder_card_side">Window side</string>
+    <string name="folder_card_side">Window opens</string>
+    <string name="folder_card_across">Across the screen</string>
+    <string name="folder_across_icon">At the icon</string>
+    <string name="folder_arrow">Show arrow</string>
+    <string name="folder_arrow_summary">A small arrow from the window to the folder\'s icon</string>
     <plurals name="folder_own_styles">
         <item quantity="one">%d folder has its own style</item>
         <item quantity="other">%d folders have their own style</item>
@@ -490,7 +507,7 @@
     <string name="index_place_tabs_start">Left of the tab bar</string>
     <string name="index_place_tabs_end">Right of the tab bar</string>
     <string name="index_place_bar_start">Left of the search bar</string>
-    <string name="index_place_bar_end">Right of the search bar</string>
+    <string name="index_place_bar_end">In the search bar, at the right</string>
     <string name="index_place_needs_bar">Needs the drawer search bar</string>
     <string name="index_place_keywords" translatable="false">index button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Index button in app drawer</string>
@@ -683,7 +700,31 @@
     <string name="screen_landscape_restart">Landscape: start again</string>
     <string name="screen_restart_summary">Replace it with a copy of the main home screen</string>
     <string name="screen_restart_q">Start this home screen again?</string>
-    <string name="screen_restart_message">Everything on this screen\'s home screen is replaced by a copy of the main one. The main home screen stays as it is.</string>
+    <string name="screen_restart_message">Everything on this screen\'s home screen is replaced by a copy of the main one. The main home screen stays as it is. A snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <!-- Nebula: each surface's Same look as row, named after what it sets (SameAsTitles). -->
+    <string name="surface_same_as_dock">Dock looks the same as</string>
+    <string name="surface_same_as_drawer">App drawer looks the same as</string>
+    <string name="surface_same_as_drawer_dock">Drawer dock looks the same as</string>
+    <string name="surface_same_as_folders">Folders look the same as</string>
+    <string name="surface_same_as_popup">Long-press menu looks the same as</string>
+    <string name="surface_same_as_search_bar">Search bar looks the same as</string>
+    <string name="surface_same_as_drawer_search_bar">Drawer search bar looks the same as</string>
+    <string name="surface_same_as_cards">Cards look the same as</string>
+    <string name="surface_same_as_index">Search by index looks the same as</string>
+    <string name="surface_same_as_letters">Letters look the same as</string>
+    <!-- Nebula: why an automatic backup was taken, under its time (AutoBackupLabels). -->
+    <string name="auto_backup_opened">When Nebula started</string>
+    <string name="auto_backup_quick_start">Before Quick start</string>
+    <string name="auto_backup_reset">Before Reset to default</string>
+    <string name="auto_backup_restore">Before a backup was restored</string>
+    <string name="auto_backup_screen">Before a screen started again</string>
+    <string name="auto_backup_colors">Before Reset all colors</string>
+    <string name="auto_backup_preset">Before a preset</string>
+    <string name="auto_backup_theme">Before a theme</string>
+    <plurals name="auto_backup_home_items">
+        <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
+        <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
+    </plurals>
     <string name="screen_restart_do">Start again</string>
 
     <!-- Nebula's own widgets (widget/own): their names in the widget picker,
@@ -792,4 +833,22 @@
     <string name="folder_behind_blur">Blur behind the folder</string>
     <string name="folder_behind_blur_unsupported">This phone doesn\'t blur behind windows</string>
     <string name="folder_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
+    <!-- Decisions of 18 December: private apps and backups -->
+    <string name="picker_done">Done</string>
+    <string name="app_locked_search_on">%1$s is now in Private apps, and search shows them</string>
+    <string name="app_unlocked">%1$s is no longer private</string>
+    <string name="app_shown_again">%1$s is back in the drawer</string>
+    <string name="hidden_app_spoken">%1$s, hidden</string>
+    <!-- Decisions of 18 December: home screen and looks -->
+    <!-- Reset to default (Backup page): it leaves the home screen a new install has, not an empty one. -->
+    <string name="nebula_reset_to_default_subtitle">Back to the home screen and settings of a new install</string>
+    <string name="nebula_reset_to_default_message">This puts the home screen back as a new install has it and resets every preference. A snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <!-- The label on a Settings preview that stands on the bundled sample wallpaper, and what a tap on it says. -->
+    <string name="sample_wallpaper_label">Sample wallpaper</string>
+    <string name="sample_wallpaper_title">This is a sample wallpaper</string>
+    <string name="sample_wallpaper_message">Nebula has no picture of your wallpaper, so the preview shows a sample. Nebula takes that picture for blur, through its accessibility service. Turn the service on and the preview shows your own wallpaper.</string>
+    <string name="sample_wallpaper_use_mine">Use mine</string>
+    <!-- Decisions of 18 December: settings, folders and first run -->
+    <string name="folder_opens_on_row">On the folder\'s row</string>
+    <string name="folder_opens_row_away">One row away</string>
 </resources>

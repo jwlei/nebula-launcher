@@ -66,10 +66,16 @@ class HomeEditController(
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
 
+    // Nebula: the line around the shrunk page (EditPageOutline).
+    private val pageOutline = EditPageOutline(binding.workspacePager)
+
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
-            skipCollapsed = false
+            // Nebula (decision of 18 December): a swipe down closes the sheet,
+            // and edit mode with it, from any height; it no longer stops at
+            // its peek on the way. It still opens at its peek.
+            skipCollapsed = true
             peekHeight = 0
             state = BottomSheetBehavior.STATE_HIDDEN
         }
@@ -88,11 +94,19 @@ class HomeEditController(
     }
 
     private val adapter = WidgetPickerAdapter(
-        onPickWidget = { info -> leaveFor { host.pickWidget(info) } },
+        // Nebula: a private app's widget after its lock (PrivateWidgetPick); a
+        // long press on it asks too, and adds it as a tap would once unlocked.
+        onPickWidget = { info ->
+            val pick = { leaveFor { host.pickWidget(info) } }
+            if (!PrivateWidgetPick.guard(activity, info, pick)) pick()
+        },
         onPickShortcut = { target -> leaveFor { host.pickShortcut(target) } },
         // Edit mode stays open while the finger rests; the drag itself (in
         // the activity) closes the sheet once the widget actually moves.
-        onDragWidget = { info, preview -> host.dragWidget(info, preview) },
+        onDragWidget = { info, preview ->
+            PrivateWidgetPick.guard(activity, info) { leaveFor { host.pickWidget(info) } } ||
+                host.dragWidget(info, preview)
+        },
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
 
@@ -285,6 +299,7 @@ class HomeEditController(
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
+        pageOutline.show(scale, fadeMs)
 
         // The sheet wears the settings pages' color (Nebula: PickerLook), and
         // the nav bar takes the same color so the sheet reads as running
@@ -366,6 +381,7 @@ class HomeEditController(
         binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
             .setInterpolator(Motion.OUT).start()
         fadeHomeChrome(1f, fadeMs)
+        pageOutline.hide(fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
             if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK

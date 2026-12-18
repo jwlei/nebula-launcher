@@ -1036,8 +1036,6 @@
     <string name="next">Dalej</string>
     <string name="share_backup">Udostępnij kopię zapasową</string>
     <string name="reset_to_default">Przywróć ustawienia domyślne</string>
-    <string name="reset_to_default_subtitle">Wyczyść układ pulpitu i wszystkie preferencje</string>
-    <string name="reset_to_default_message">Spowoduje to wyczyszczenie układu ekranu głównego i zresetowanie wszystkich preferencji. Wcześniej aktualny stan zostanie zapisany w automatycznych kopiach zapasowych, skąd będzie można go przywrócić.</string>
     <string name="reset_done">Przywrócono domyślne ustawienia launchera</string>
     <string name="reset_failed">Resetowanie nie powiodło się: %1$s</string>
     <string name="quick_start">Szybki start</string>

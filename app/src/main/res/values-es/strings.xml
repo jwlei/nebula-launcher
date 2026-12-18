@@ -1017,8 +1017,6 @@
     <string name="next">Siguiente</string>
     <string name="share_backup">Compartir copia de seguridad</string>
     <string name="reset_to_default">Restablecer todo</string>
-    <string name="reset_to_default_subtitle">Borra el diseño y todas las preferencias</string>
-    <string name="reset_to_default_message">Se borra el diseño de la pantalla de inicio y todas las preferencias vuelven a su valor predeterminado. Antes se guarda una copia en Copias de seguridad automáticas para que puedas restaurarla.</string>
     <string name="reset_done">Se restablecieron los valores predeterminados</string>
     <string name="reset_failed">Error al restablecer: %1$s</string>
     <string name="quick_start">Configuración inicial</string>

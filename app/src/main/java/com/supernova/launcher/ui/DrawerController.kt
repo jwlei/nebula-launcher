@@ -104,7 +104,17 @@ class DrawerController(
 
     private fun newCellAdapter(): AppDrawerAdapter = AppDrawerAdapter(
         appCatalog = viewModel.appCatalog(),
-        decorateIcon = decorateIcon,
+        // Nebula: a hidden app shown by Show hidden apps carries a mark.
+        decorateIcon = { icon, app ->
+            val key = viewModel.hiddenKey(app)
+            decorateIcon(icon, app).let {
+                if (HiddenMark.marks(hiddenAppsShown, viewModel.state.value.prefs.hiddenApps, key)) {
+                    HiddenMark.of(context, it)
+                } else {
+                    it
+                }
+            }
+        },
         decorateFolderIcon = { icon, folder -> decorateFolderIcon(icon, folder.members) },
         onClick = { view, app -> onAppClick(view, app) },
         onLongPress = onAppLongPress,
@@ -114,6 +124,12 @@ class DrawerController(
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
     ).apply {
         onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
+        // Nebula: a screen reader says "hidden" after a marked app's name.
+        spokenName = { app ->
+            val hidden = viewModel.state.value.prefs.hiddenApps
+            val marked = HiddenMark.marks(hiddenAppsShown, hidden, viewModel.hiddenKey(app))
+            HiddenMark.spoken(context, app.label, marked)
+        }
     }
 
     // The search field's background; mutated in place by applyStyle so the
@@ -1311,6 +1327,8 @@ class DrawerController(
         // the bar's menu (#217). With text in the field the press stays the
         // system's: word selection, copy, cut.
         binding.drawerSearchField.setOnLongClickListener { onSearchBarLongPress(it); true }
+        // Nebula: the pill's 36dp buttons answer over 48dp (IndexInBar).
+        TouchRoom.attach(binding.drawerSearchField) { fieldButtons() }
         binding.drawerSearch.setOnLongClickListener {
             if (!binding.drawerSearch.text.isNullOrEmpty()) return@setOnLongClickListener false
             onSearchBarLongPress(binding.drawerSearchField)
@@ -3477,7 +3495,8 @@ class DrawerController(
 
     // The one that shows, and the row it may have to itself.
     private fun placeIndexButtons(prefs: LauncherPrefs) {
-        val field = DrawerSearchRow.besideField(prefs)
+        // Nebula: at the bar's right end it is inside the bar (IndexInBar).
+        val field = IndexInBar.beside(prefs)
         val tabs = DrawerSearchRow.besideTabs(prefs)
         val shown = listOf(
             field == DrawerIndexButton.START, field == DrawerIndexButton.END,
@@ -3576,15 +3595,17 @@ class DrawerController(
         // Header action buttons (C10): inside the field, at its right end,
         // rebuilt on every paint; previous ones are tagged for removal.
         val field = binding.drawerSearchField
-        val actionTag = "drawer-action-button"
+        val actionTag = FIELD_BUTTON_TAG
         for (index in field.childCount - 1 downTo 0) {
             if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
         }
         val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
+        // Nebula: Search by index, last, inside the bar (IndexInBar).
+        val index = IndexInBar.inside(prefs)
         // Buttons carry their own touch padding, so the field's end inset shrinks.
         field.setPaddingRelative(
             field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
+            ((if (actionButtons.isEmpty() && !index) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
             field.paddingBottom
         )
         dateButton = null
@@ -3599,6 +3620,18 @@ class DrawerController(
             field.addView(view, LinearLayout.LayoutParams(width, size))
             if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
         }
+        if (index) {
+            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
+            val view = IndexInBar.view(context, color) { showIndexSearch() }
+            view.tag = actionTag
+            field.addView(view, LinearLayout.LayoutParams(size, size))
+        }
+    }
+
+    // Nebula: the buttons inside the search pill, for their touch room.
+    private fun fieldButtons(): List<View> {
+        val field = binding.drawerSearchField
+        return (0 until field.childCount).map(field::getChildAt).filter { it.tag == FIELD_BUTTON_TAG }
     }
 
     // A new layout manager starts at the list's top. A style pass comes with
@@ -4128,6 +4161,7 @@ class DrawerController(
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
+        private const val FIELD_BUTTON_TAG = "drawer-action-button"
         // The row at rest away from the navigation bar: 16 + the 56dp field + 12.
         const val SEARCH_ROW_HEIGHT_DP = 84
         // How far in from the list's top and bottom edges its rows fade.

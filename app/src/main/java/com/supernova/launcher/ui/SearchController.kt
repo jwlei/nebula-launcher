@@ -120,6 +120,8 @@ class SearchController(
         // Nebula: search stays open, and says so, when nothing opened.
         fun open(action: SearchResult.Action) {
             val context = binding.root.context
+            // Nebula: the app it lands in may be private ("Open in" one).
+            if (PackageLock.guardStart(context, action.intent) { open(action) }) return
             if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
                 dismiss()
             } else {
@@ -520,7 +522,8 @@ class SearchController(
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
         val styles = Styles.resolve(binding.root.context, prefs)
-        val plate = styles.of(SurfaceId.DRAWER)
+        // Nebula: the window's plate, denser where blur can't draw (BlurFallback).
+        val plate = styles.searchWindow
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
         surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
@@ -631,19 +634,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            runLogged("dial contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number"))
-                )
-            }
+            start("dial contact", Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number")))
             surface.dismiss()
         },
         onContactMessage = { number ->
-            runLogged("message contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))
-                )
-            }
+            start("message contact", Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")))
             surface.dismiss()
         },
         onChip = { chip, query ->
@@ -722,9 +717,15 @@ class SearchController(
 
     private fun openContact(contact: SearchResult.Contact) {
         val uri = ContactsContract.Contacts.getLookupUri(contact.contactId, contact.lookupKey)
-        runLogged("open contact") {
-            binding.root.context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-        }
+        start("open contact", Intent(Intent.ACTION_VIEW, uri))
+    }
+
+    // Nebula: the contacts app, dialer or messages app a contact's row
+    // opens may be private: behind its lock, as its icon is.
+    private fun start(what: String, intent: Intent) {
+        val context = binding.root.context
+        if (PackageLock.guardStart(context, intent) { start(what, intent) }) return
+        runLogged(what) { context.startActivity(intent) }
     }
 
     private fun copyToClipboard(value: String) {
@@ -790,7 +791,8 @@ class SearchController(
         // a deliberate user choice and passes through.
         // WINDOW mode (D2) floats the panel as a rounded inset card instead
         // of the full-screen sheet.
-        val resolved = styles.of(SurfaceId.DRAWER)
+        // Nebula: denser where its blur can't draw (BlurFallback.searchFloored).
+        val resolved = styles.searchWindow
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         val windowMode = windowMode()
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams

@@ -979,8 +979,6 @@
     <string name="next">下一步</string>
     <string name="share_backup">分享备份</string>
     <string name="reset_to_default">恢复默认设置</string>
-    <string name="reset_to_default_subtitle">清除布局和所有偏好设置</string>
-    <string name="reset_to_default_message">这会清除主屏幕布局，并重置所有偏好设置。当前状态的快照会先保存到“自动备份”中，以便日后恢复。</string>
     <string name="reset_done">启动器已恢复默认设置</string>
     <string name="reset_failed">恢复默认设置失败：%1$s</string>
     <string name="quick_start">快速上手</string>

@@ -810,7 +810,8 @@ class LauncherRepository(private val context: Context) {
     // replaces goes to Automatic backups first, as before a reset; nothing
     // is replaced when that snapshot couldn't be saved.
     suspend fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) {
-        check(writeAutoBackup()) { "couldn't save the layout before starting the screen again" }
+        val saved = writeAutoBackup(AutoBackupName.Cause.SCREEN)
+        check(saved) { "couldn't save the layout before starting the screen again" }
         mutate { current -> com.supernova.launcher.modes.ScreenLayouts.startedAgain(current, kind, ::id) }
     }
 
@@ -1030,28 +1031,35 @@ class LauncherRepository(private val context: Context) {
     // user having exported anything. Kept out of the export path's way.
     private val autoBackupDir: File get() = File(context.filesDir, "auto_backups")
 
-    // Whether the snapshot was written.
-    suspend fun writeAutoBackup(): Boolean = withContext(Dispatchers.IO) {
+    // Whether the snapshot was written. Nebula: its name says why, and how
+    // much was on the home screen (AutoBackupName).
+    suspend fun writeAutoBackup(cause: AutoBackupName.Cause): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             runLogged("write automatic backup") {
-                writeAutoBackup(context.supernovaStore.data.first())
+                writeAutoBackup(context.supernovaStore.data.first(), cause)
             }.isSuccess
         }
     }
 
-    private fun writeAutoBackup(values: Preferences) {
+    private fun writeAutoBackup(values: Preferences, cause: AutoBackupName.Cause) {
         val payload = encodeBackup(values)
         check(autoBackupDir.isDirectory || autoBackupDir.mkdirs()) { "couldn't create the backup directory" }
-        val written = File(autoBackupDir, "layout-${System.currentTimeMillis()}-${id()}.json")
+        val items = AutoBackupName.homeItems(decode(values[StoreKeys.model])?.items.orEmpty())
+        val written = File(autoBackupDir, AutoBackupName.of(System.currentTimeMillis(), id(), cause, items))
         writeAtomically(written, payload)
         // The newest by name are kept, but never at the cost of the one
         // just written: a clock set back names it older than the rest, and
         // the snapshot taken before a reset or an import must survive.
-        autoBackups().filter { it != written }.drop(AUTO_BACKUP_KEEP - 1).forEach { it.delete() }
+        // Nebula: and the oldest of each of the last seven days (AutoBackupKeep).
+        val files = autoBackups()
+        val gone = AutoBackupKeep.deleted(
+            files.map { it.name }, written.name, System.currentTimeMillis(), java.time.ZoneId.systemDefault()
+        )
+        files.filter { it.name in gone }.forEach { it.delete() }
     }
 
     fun autoBackups(): List<File> =
-        autoBackupDir.listFiles { file -> file.isFile && AUTO_BACKUP_NAME.matches(file.name) }
+        autoBackupDir.listFiles { file -> file.isFile && AutoBackupName.PATTERN.matches(file.name) }
             ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
     suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
@@ -1073,13 +1081,13 @@ class LauncherRepository(private val context: Context) {
 
     // A manual restore can recover an unreadable layout. Keep its raw document
     // for a newer build without rotating out a usable snapshot.
-    private fun snapshotBeforeReplace(values: Preferences) {
+    private fun snapshotBeforeReplace(values: Preferences, cause: AutoBackupName.Cause) {
         val raw = values[StoreKeys.model]
         if (raw != null && decode(raw) == null) {
             writeAtomically(File(context.filesDir, "unreadable_model.json"), raw)
             return
         }
-        writeAutoBackup(values)
+        writeAutoBackup(values, cause)
     }
 
     private fun writeAtomically(file: File, contents: String) {
@@ -1301,7 +1309,7 @@ class LauncherRepository(private val context: Context) {
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
         lock.withLock {
             context.supernovaStore.edit { prefs ->
-                if (snapshotFirst) snapshotBeforeReplace(prefs)
+                if (snapshotFirst) snapshotBeforeReplace(prefs, AutoBackupName.Cause.RESTORE)
                 prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeAll(prefs, restoredPrefs)
                 prefs.remove(StoreKeys.retiredFolderSortAz)
@@ -1336,11 +1344,14 @@ class LauncherRepository(private val context: Context) {
     // removed widgets are deleted by the caller, which can reach the host by
     // id; the next launcher create's sweepOrphanWidgetIds would reclaim them
     // regardless.
-    suspend fun resetToDefaults(fresh: LauncherPrefs) {
+    // Nebula: planted, the home screen and dock a new install is planted
+    // with (LauncherViewModel.resetToDefaults), in the same edit.
+    suspend fun resetToDefaults(fresh: LauncherPrefs, planted: List<LauncherItem> = emptyList()) {
         lock.withLock {
             context.supernovaStore.edit { target ->
-                snapshotBeforeReplace(target)
-                target[StoreKeys.model] = json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION))
+                snapshotBeforeReplace(target, AutoBackupName.Cause.RESET)
+                target[StoreKeys.model] =
+                    json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION, items = planted))
                 LauncherPreferences.writeAll(target, fresh)
             }
         }
@@ -1885,8 +1896,6 @@ class LauncherRepository(private val context: Context) {
             }
         }
 
-        private const val AUTO_BACKUP_KEEP = 5
-        private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

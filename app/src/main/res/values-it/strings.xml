@@ -1017,8 +1017,6 @@
     <string name="next">Avanti</string>
     <string name="share_backup">Condividi backup</string>
     <string name="reset_to_default">Reimposta ai valori predefiniti</string>
-    <string name="reset_to_default_subtitle">Cancella il layout e tutte le preferenze</string>
-    <string name="reset_to_default_message">Il layout della schermata Home verrà cancellato e tutte le preferenze verranno reimpostate. Prima, una copia della configurazione verrà salvata in “Backup automatici”, così potrai ripristinarla.</string>
     <string name="reset_done">Launcher reimpostato ai valori predefiniti</string>
     <string name="reset_failed">Reimpostazione non riuscita: %1$s</string>
     <string name="quick_start">Configurazione rapida</string>

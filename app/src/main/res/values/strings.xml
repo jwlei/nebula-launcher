@@ -1282,8 +1282,6 @@
     <!-- Phase 8: backup extras -->
     <string name="share_backup">Share backup</string>
     <string name="reset_to_default">Reset to default</string>
-    <string name="reset_to_default_subtitle">Clear the layout and all preferences</string>
-    <string name="reset_to_default_message">This clears the home screen layout and resets every preference. A snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_done">Nebula reset to defaults</string>
     <string name="reset_failed">Reset failed: %1$s</string>
     <string name="quick_start">Quick start</string>
@@ -1381,13 +1379,11 @@
     <string name="folder_grow_top">Top</string>
     <string name="folder_grow_center">Center</string>
     <string name="folder_grow_bottom">Bottom</string>
-    <string name="folder_direction_auto">Away from the finger</string>
     <string name="folder_direction_up">Up, on the row above</string>
     <string name="folder_direction_down">Down, on the row below</string>
     <string name="folder_look_rows">Rows shown</string>
     <string name="folder_rows_fit">As many as fit</string>
     <string name="folder_centred">Centered</string>
-    <string name="folder_centred_summary">Opens on the row above or below, in the middle of the screen</string>
     <string name="add_to">Add to</string>
     <string name="add_to_home_short">Home</string>
     <string name="add_to_dock_short">Drawer dock</string>

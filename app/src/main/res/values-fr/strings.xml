@@ -1017,8 +1017,6 @@
     <string name="next">Suivant</string>
     <string name="share_backup">Partager la sauvegarde</string>
     <string name="reset_to_default">Réinitialiser par défaut</string>
-    <string name="reset_to_default_subtitle">Effacer la disposition et tous les paramètres</string>
-    <string name="reset_to_default_message">Cette opération efface la disposition de l’écran d’accueil et réinitialise tous les paramètres. Un instantané est d’abord enregistré dans les sauvegardes automatiques pour pouvoir être restauré.</string>
     <string name="reset_done">Lanceur réinitialisé aux valeurs par défaut</string>
     <string name="reset_failed">Échec de la réinitialisation : %1$s</string>
     <string name="quick_start">Démarrage rapide</string>
