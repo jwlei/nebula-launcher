@@ -139,12 +139,14 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
             Glance.Kind.EVENT -> R.drawable.ic_widget_event
         }
 
+        // Nebula: what opens another app goes through its lock (WidgetIntents.opens).
         private fun open(context: Context, widgetId: Int, line: Glance.Line, playing: MediaWatch.Now?): PendingIntent =
             when (line.kind) {
                 Glance.Kind.BATTERY_LOW, Glance.Kind.CHARGING ->
-                    OwnViews.activity(context, widgetId, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
-                Glance.Kind.ALARM -> WidgetIntents.nextAlarm(context, widgetId)
-                Glance.Kind.MEDIA -> playing?.open ?: WidgetIntents.calendarToday(context, REQUEST_DATE)
+                    WidgetIntents.opens(context, "glance/$widgetId", Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
+                Glance.Kind.ALARM -> WidgetIntents.nextAlarm(context, "glance/$widgetId")
+                Glance.Kind.MEDIA -> playing?.open?.let { WidgetIntents.sends(context, "glance/$widgetId", it) }
+                    ?: WidgetIntents.calendarToday(context, REQUEST_DATE)
                 // Its own action per widget, so two widgets' taps stay two.
                 Glance.Kind.EVENT -> line.event?.let { event ->
                     val tap = WidgetTapActivity.event(context).putExtras(WidgetTapActivity.eventRow(event))

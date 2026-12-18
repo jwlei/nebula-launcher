@@ -41,7 +41,7 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
             Intent(AlarmClock.ACTION_SET_TIMER).putExtra(AlarmClock.EXTRA_LENGTH, action.seconds)
         )
         is QuickAction.Alarm -> row(
-            action, R.drawable.ic_action_alarm, context.getString(R.string.quick_alarm, time(action)),
+            action, R.drawable.ic_search_alarm, context.getString(R.string.quick_alarm, time(action)),
             Intent(AlarmClock.ACTION_SET_ALARM)
                 .putExtra(AlarmClock.EXTRA_HOUR, action.hour)
                 .putExtra(AlarmClock.EXTRA_MINUTES, action.minute)

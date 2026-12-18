@@ -8,6 +8,7 @@ import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import com.supernova.launcher.R
+import com.supernova.launcher.widget.WidgetIntents
 
 // Nebula: the Battery widget: the phone's level as a ring, a bar or the
 // number alone, and how long charging has left. A tap opens the phone's
@@ -82,7 +83,8 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
                     views.setImageViewBitmap(R.id.widgetBatteryBar, picture)
                 }
             }
-            val open = OwnViews.activity(context, widgetId, Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
+            // Nebula: through the lock of the app it opens (WidgetIntents.opens).
+            val open = WidgetIntents.opens(context, "battery/$widgetId", Intent(Intent.ACTION_POWER_USAGE_SUMMARY))
             views.setOnClickPendingIntent(R.id.widgetBatteryRoot, open)
             manager.updateAppWidget(widgetId, views)
         }

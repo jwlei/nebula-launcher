@@ -62,6 +62,8 @@ object DeviceActionRunner {
     }
 
     private fun start(activity: Activity, intent: Intent) {
+        // Nebula: the camera or clock app may be private.
+        if (PackageLock.guardStart(activity, intent) { start(activity, intent) }) return
         val started = runCatching { activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
         if (!started) toast(activity, R.string.action_app_unavailable)
     }

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.provider.Settings
 import android.widget.RemoteViews
 import com.supernova.launcher.R
+import com.supernova.launcher.widget.WidgetIntents
 import java.time.ZoneId
 
 // Nebula: the Screen time widget: today's time in apps and the apps it went
@@ -71,7 +72,7 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             val tap = if (granted) {
                 OwnViews.broadcast(context, ScreenTimeWidgetProvider::class.java, ACTION_AGAIN, widgetId)
             } else {
-                OwnViews.activity(context, widgetId, Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
+                WidgetIntents.opens(context, "screen-time/$widgetId", Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))
             }
             views.setOnClickPendingIntent(R.id.widgetScreenTimeRoot, tap)
             manager.updateAppWidget(widgetId, views)

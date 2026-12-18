@@ -19,6 +19,8 @@ internal object AssistantLaunch {
         val intents = assistantPackage(context)
             ?.let { pkg -> FRONT_DOORS.map { Intent(it).setPackage(pkg) } }
             .orEmpty() + FRONT_DOORS.reversed().map(::Intent)
+        // Nebula: the assistant may be a private app.
+        if (PackageLock.guardStart(context, intents.first()) { start(context) }) return true
         return intents.any { intent ->
             runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
         }

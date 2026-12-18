@@ -7,6 +7,7 @@ import android.graphics.ColorFilter
 import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.drawable.Drawable
+import androidx.annotation.DrawableRes
 import androidx.appcompat.content.res.AppCompatResources
 import com.supernova.launcher.R
 
@@ -16,8 +17,10 @@ import com.supernova.launcher.R
 // cached drawable underneath, as PausedIcon is.
 object LockBadge {
 
-    fun of(context: Context, icon: Drawable?): Drawable? {
-        val glyph = AppCompatResources.getDrawable(context, R.drawable.ic_padlock)?.mutate()
+    // mark: the glyph on the plate, the padlock unless another mark borrows
+    // the plate (HiddenMark).
+    fun of(context: Context, icon: Drawable?, @DrawableRes mark: Int = R.drawable.ic_padlock): Drawable? {
+        val glyph = AppCompatResources.getDrawable(context, mark)?.mutate()
             ?.apply { setTint(Color.WHITE) }
         return if (icon == null || glyph == null) icon else LockBadgeDrawable(icon, glyph)
     }

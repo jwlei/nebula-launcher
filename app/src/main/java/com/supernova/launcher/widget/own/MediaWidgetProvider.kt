@@ -20,6 +20,7 @@ import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import com.supernova.launcher.R
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.widget.WidgetIntents
 import com.supernova.launcher.widget.WidgetTheme
 
 // Nebula: the Media player widget: what is playing, its picture, and play,
@@ -96,9 +97,11 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             now: MediaWatch.Now?,
             lastOpen: Intent?
         ): PendingIntent = if (!allowed) {
-            OwnViews.activity(context, widgetId, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            WidgetIntents.opens(context, "media/$widgetId", Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         } else {
-            now?.open ?: lastOpen?.let { OwnViews.activity(context, widgetId, it) } ?: idle(context, widgetId)
+            // Nebula: the player opens behind its lock (WidgetIntents.opens).
+            now?.open?.let { WidgetIntents.sends(context, "media/$widgetId", it) }
+                ?: lastOpen?.let { WidgetIntents.opens(context, "media/$widgetId", it) } ?: idle(context, widgetId)
         }
 
         // The playing thing's picture: filling the widget, dimmed for the

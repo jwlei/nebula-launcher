@@ -204,6 +204,8 @@ class ActionRunner(
             Intent(Intent.ACTION_VOICE_COMMAND),
             Intent(Intent.ACTION_ASSIST)
         )
+        // Nebula: the app that listens may be a private one.
+        if (VoiceSearch.guard(activity, intents) { startVoiceSearch() }) return
         for (intent in intents) {
             val ok = runCatching {
                 activity.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

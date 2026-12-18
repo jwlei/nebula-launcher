@@ -393,16 +393,18 @@
             android:taskAffinity="${applicationId}.calendarwidget"
             android:theme="@style/Theme.Supernova.Transparent" />
 
-        <!-- Nebula: where the Clock and Calendar widgets' taps on a date or
-             an event land, to open the calendar app from there (see the
-             class). No window of its own. -->
+        <!-- Nebula: where the taps of Nebula's own widgets that open another
+             app land, to open it from there behind its lock (see the class).
+             Seen through, so the lock's prompt has a screen to stand on; it
+             closes itself whatever the answer, as the history flag would close
+             it under Android 9's confirm screen before that answered. -->
         <activity
             android:name="com.supernova.launcher.widget.WidgetTapActivity"
             android:excludeFromRecents="true"
             android:exported="false"
-            android:noHistory="true"
+            android:noHistory="false"
             android:taskAffinity="${applicationId}.widgettap"
-            android:theme="@android:style/Theme.NoDisplay" />
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <!-- Nebula: its own widgets beside the Clock and Calendar
              (widget/own): Media player, Battery, At a glance, Photo frame

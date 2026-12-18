@@ -71,7 +71,8 @@ object WidgetPickerSheet {
         val adapter = WidgetPickerAdapter(
             onPickWidget = { info ->
                 dialog.dismiss()
-                onPicked(info)
+                // Nebula: a private app's widget after its lock (PrivateWidgetPick).
+                if (!PrivateWidgetPick.guard(activity, info) { onPicked(info) }) onPicked(info)
             },
             onPickShortcut = { target ->
                 dialog.dismiss()

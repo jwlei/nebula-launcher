@@ -119,9 +119,9 @@ class ClockWidgetProvider : AppWidgetProvider() {
                 R.id.widgetClockAlarm, ClockDecor.textColor(context, appWidgetId, text.secondary, style.opacity)
             )
 
-            val alarms = WidgetIntents.activity(context, REQUEST_ALARMS, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+            val alarms = WidgetIntents.opens(context, "clock/alarms", Intent(AlarmClock.ACTION_SHOW_ALARMS))
             views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)
-            views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, REQUEST_NEXT_ALARM))
+            views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, "clock/next-alarm"))
             val calendar = WidgetIntents.calendarToday(context, REQUEST_CALENDAR)
             views.setOnClickPendingIntent(R.id.widgetClockDate, calendar)
             views.setOnClickPendingIntent(R.id.widgetClockDateAbove, calendar)
@@ -149,8 +149,6 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         private const val DEFAULT_DP = 110
-        private const val REQUEST_ALARMS = 0
-        private const val REQUEST_NEXT_ALARM = 1
         private const val REQUEST_CALENDAR = 2
     }
 }
@@ -171,8 +169,18 @@ internal object WidgetIntents {
         activity(context, request, WidgetTapActivity.today(context))
 
     // What the next alarm's own app set to open (the clock), else the
-    // alarms list.
-    fun nextAlarm(context: Context, request: Int): PendingIntent =
-        context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.showIntent
-            ?: activity(context, request, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+    // alarms list. Nebula: both behind the lock of the app they open.
+    fun nextAlarm(context: Context, key: String): PendingIntent =
+        context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.showIntent?.let { sends(context, key, it) }
+            ?: opens(context, key, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+
+    // Nebula: a tap that opens another app goes through WidgetTapActivity,
+    // which asks for the phone's lock first when that app is private. `key`
+    // names the tap (the widget and what it opens), so two stay two.
+    fun opens(context: Context, key: String, intent: Intent): PendingIntent =
+        activity(context, 0, WidgetTapActivity.open(context, key, intent))
+
+    // Nebula: as opens, for another app's own PendingIntent.
+    fun sends(context: Context, key: String, sender: PendingIntent): PendingIntent =
+        activity(context, 0, WidgetTapActivity.send(context, key, sender))
 }

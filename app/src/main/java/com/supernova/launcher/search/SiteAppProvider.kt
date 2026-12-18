@@ -5,6 +5,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.net.toUri
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.PackageLock
 
 // Nebula: "youtube.com" offers "Open in YouTube" when an installed app, not a
 // browser, takes links to that site. Asking PackageManager is a binder call
@@ -21,6 +24,7 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
     override fun search(query: String): List<SearchResult> {
         val url = QuickActions.site(query.trim())?.takeIf { it.startsWith("https://") }
         val app = url?.let { pick(handlers(it), handlers(ANY_PAGE), context.packageName) }
+            ?.takeUnless { hidden(context.appGraph.preferences.latest, it) }
         return listOfNotNull(app?.let { row(url, it) })
     }
 
@@ -52,5 +56,11 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
         // Nebula). Pure, for the JVM tests.
         fun pick(handlers: Collection<String>, browsers: Set<String>, self: String): String? =
             handlers.firstOrNull { it != self && it !in browsers }
+
+        // The row names the app: left out for a private one, as "Search with"
+        // leaves it out (PackageLock.hidesProvider), unless Show Private apps
+        // in search is on. Its tap is behind the lock either way (guardStart).
+        fun hidden(prefs: LauncherPrefs?, pkg: String): Boolean =
+            PackageLock.hidesProvider(prefs, pkg) && prefs?.privateAppsInSearch != true
     }
 }

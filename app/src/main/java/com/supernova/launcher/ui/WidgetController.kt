@@ -1034,8 +1034,12 @@ class WidgetController(
 
 
     // The popup-menu "Widgets" row: the same picker narrowed to one app.
-    fun showPickerFor(packageName: String?) {
+    // Nebula: a private app's widgets are behind its lock, as its App info
+    // is (PackageLock): the picker opens after the unlock.
+    fun showPickerFor(packageName: String?, userSerial: Long = viewModel.appCatalog().ownSerial) {
         packageName ?: return
+        val again = { showPickerFor(packageName, userSerial) }
+        if (PackageLock.guard(activity, viewModel, userSerial, packageName, again)) return
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(

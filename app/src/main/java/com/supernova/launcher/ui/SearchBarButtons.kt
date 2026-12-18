@@ -126,7 +126,11 @@ object SearchBarButtons {
                     .appendPath("time")
                     .also { ContentUris.appendId(it, System.currentTimeMillis()) }
                     .build()
-                runLogged("open link") { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                val day = Intent(Intent.ACTION_VIEW, uri)
+                // Nebula: the calendar app may be private.
+                if (!PackageLock.guardStart(context, day) { run(anchor, chip, prefs) }) {
+                    runLogged("open link") { context.startActivity(day) }
+                }
             }
             SearchBarChip.PLAY_STORE -> AppStores.open(anchor, prefs)
             SearchBarChip.SETTINGS -> context.startActivity(Intent(context, SettingsActivity::class.java))

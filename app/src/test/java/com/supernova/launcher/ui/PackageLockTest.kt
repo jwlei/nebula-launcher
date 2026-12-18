@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -32,5 +34,51 @@ class PackageLockTest {
     fun noPackageIsNeverLocked() {
         assertFalse(PackageLock.locks(prefs, 0, null))
         assertFalse(PackageLock.locks(LauncherPrefs(), 0, "org.chat"))
+    }
+
+    // "Search with" names a provider by its package alone.
+    @Test
+    fun aProviderWhoseAppIsPrivateInAnyProfileIsLeftOut() {
+        AppLock.relock()
+        assertTrue(PackageLock.hidesProvider(prefs, "org.chat"))
+        assertTrue(PackageLock.hidesProvider(prefs, "org.bank"))
+        assertFalse(PackageLock.hidesProvider(prefs, "org.chat.lite"))
+        assertFalse(PackageLock.hidesProvider(prefs, null))
+        assertFalse(PackageLock.hidesProvider(null, "org.chat"))
+    }
+
+    // A search row, a bar's button or a device action starts an intent: the
+    // app it lands in is the one whose lock is asked.
+    @Test
+    fun anIntentsTargetIsItsComponentThenItsPackageThenWhatItResolvesTo() {
+        assertEquals("org.chat", PackageLock.targetOf("org.chat", "org.other") { "org.resolved" })
+        assertEquals("org.other", PackageLock.targetOf(null, "org.other") { "org.resolved" })
+        assertEquals("org.resolved", PackageLock.targetOf(null, null) { "org.resolved" })
+    }
+
+    @Test
+    fun anIntentIsResolvedOnlyWhenItNamesNoApp() {
+        var asked = false
+        PackageLock.targetOf("org.chat", null) {
+            asked = true
+            null
+        }
+        assertFalse(asked)
+    }
+
+    // Several apps answer it and Android asks which: no app's lock to ask.
+    @Test
+    fun theChooserIsNoAppsTarget() {
+        assertNull(PackageLock.targetOf(null, null) { "android" })
+        assertNull(PackageLock.targetOf(null, null) { null })
+    }
+
+    @Test
+    fun searchWithLeavesOutAPrivateProvider() {
+        AppLock.relock()
+        val youtube = com.supernova.launcher.search.SearchChip.YOUTUBE
+        val private = LauncherPrefs(lockedApps = setOf("0/${youtube.iconPackage}/app.Main"))
+        assertFalse(youtube in SearchMarks.chipsFor(private))
+        assertTrue(youtube in SearchMarks.chipsFor(LauncherPrefs()))
     }
 }
