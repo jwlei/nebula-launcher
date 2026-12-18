@@ -99,10 +99,9 @@ class SourceRulesTest {
         // tinted as an icon they become a solid square. Use a text button.
         val allowed = listOf(
             "LauncherActivity.kt",
-            // Nebula: search results, drawn as tiles by SearchResultsAdapter.
+            // Nebula: Private apps in search, drawn as a tile (renderActionTile).
+            // A search row's icon (SearchResult.Action) is tinted: a glyph.
             "search/LockedAppsSearchProvider.kt",
-            "search/PhoneSettingsProvider.kt",
-            "search/QuickActionProvider.kt",
             "ui/ActionIcons.kt",
             "ui/SearchResultsAdapter.kt",
             "ui/WidgetPickerGroups.kt",
