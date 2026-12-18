@@ -38,6 +38,7 @@ internal class FolderArrow private constructor(
     var restingY: Float? = null
 
     private var shown = false
+    private var settling = false
     private var grown = 0f
     private var growing: ValueAnimator? = null
 
@@ -46,8 +47,11 @@ internal class FolderArrow private constructor(
         if (card.isAttachedToWindow) card.viewTreeObserver.addOnPreDrawListener(this)
     }
 
-    // Once the card is open and at rest.
-    fun show(growMs: Long) {
+    // Once the card has its shape. settling: it is still coming to rest
+    // (the opening's spring), so a card off its rest is no lifted one, until
+    // rested().
+    fun show(growMs: Long, settling: Boolean = false) {
+        this.settling = settling
         shown = true
         growing?.cancel()
         if (!grows || growMs <= 0L) {
@@ -65,9 +69,16 @@ internal class FolderArrow private constructor(
         }
     }
 
+    // The opening is over: from here a card off its rest is lifted.
+    fun rested() {
+        settling = false
+        point()
+    }
+
     // As the card starts to close.
     fun hide() {
         shown = false
+        settling = false
         growing?.cancel()
         grown = 0f
         plate.arrow = null
@@ -96,7 +107,8 @@ internal class FolderArrow private constructor(
     // only when it differs.
     private fun point() {
         val left = (card.left + card.translationX).roundToInt()
-        val at = icon?.takeIf { shown && FolderPlacement.atRest(card.translationY, restingY) }?.let {
+        val resting = settling || FolderPlacement.atRest(card.translationY, restingY)
+        val at = icon?.takeIf { shown && resting }?.let {
             FolderPlacement.arrow(
                 left, (card.top + card.translationY).roundToInt(),
                 FolderPlacement.Card(card.width, card.height), it, inset
