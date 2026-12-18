@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import com.supernova.launcher.ui.backdrop.BubbleDrawable
+import com.supernova.launcher.ui.backdrop.PointedDrawable
 import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.SurfaceBorder
 
@@ -29,7 +30,7 @@ class MenuBubble(
 
     // How near the menu's side the arrow can stand: past the round corner.
     // Null for a menu without one.
-    val inset: Float? = if (arrowPx == 0) null else cornerPx + BubbleDrawable.halfWidth(arrowPx.toFloat())
+    val inset: Float? = if (arrowPx == 0) null else cornerPx + PointedDrawable.halfWidth(arrowPx.toFloat())
 
     init {
         background = plate
@@ -54,7 +55,7 @@ class MenuBubble(
     fun point(up: Boolean, tipX: Float?) {
         val room = if (tipX == null) 0 else arrowPx
         if (up) setPadding(0, room, 0, 0) else setPadding(0, 0, 0, room)
-        plate.arrow = tipX?.let { BubbleDrawable.Arrow(up, it, arrowPx.toFloat()) }
+        plate.arrow = tipX?.let { PointedDrawable.Arrow(up, it, arrowPx.toFloat()) }
     }
 
     private companion object {

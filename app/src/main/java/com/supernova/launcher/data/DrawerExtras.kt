@@ -20,6 +20,9 @@ data class DrawerExtras(
     // on the row above or below its icon, centred on the screen
     // (FolderLook.centred). Kept here as LauncherPrefs has no room.
     val folderCentred: Boolean = false,
+    // Folder settings' Show arrow: a card on the row above or below its
+    // icon wears a small arrow pointing at it (ui/FolderArrow).
+    val folderArrow: Boolean = false,
     // Nebula (F3): the Folders page's Static opening with its grow edge, a
     // card's side and the rows shown before scrolling, which were a
     // folder's own only: every folder that doesn't say follows these.

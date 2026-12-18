@@ -1,0 +1,114 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import com.supernova.launcher.data.FolderDirection
+import com.supernova.launcher.data.FolderLook
+import com.supernova.launcher.data.FolderOpen
+import com.supernova.launcher.ui.FolderArrow
+import com.supernova.launcher.ui.FolderPlacement
+import com.supernova.launcher.ui.backdrop.Pointed
+import com.supernova.launcher.ui.dp
+
+// Nebula: the Folders page's preview of a folder that opens as a card: its
+// icon on a strip of the home screen and the card where the settings open
+// it, placed by the launcher's own rules (FolderPlacement): over the icon
+// (on the folder's row), or on the row above it (one row away, the icon in
+// the lower half), centred on the icon or across the strip. With Show arrow
+// the card's plate carries the arrow at the icon (FolderArrow.still), drawn
+// by the card's own drawable as on the home screen; none over the icon.
+// The strip is as wide as the card and its margins, so Across the screen
+// looks the same either way: the card fills it, as a wide card does.
+@SuppressLint("ViewConstructor") // Only ever made in code.
+internal class FolderStage(
+    context: Context,
+    private val icon: View,
+    private val card: View,
+    private val look: Look
+) : ViewGroup(context) {
+
+    // What the settings say: where it opens, centred, with an arrow.
+    class Look(val direction: FolderDirection?, val centred: Boolean, val arrow: Boolean)
+
+    // The card's corner radius in px, which the arrow keeps clear of.
+    var cornerPx = 0
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    private val iconPx = context.dp(ICON_DP)
+    private val margin = context.dp(MARGIN_DP)
+    private val gap = context.dp(GAP_DP)
+    private val onIcon get() = look.direction == FolderDirection.ON_ICON
+
+    init {
+        clipChildren = false
+        clipToPadding = false
+        // The icon first: a card over it hides it, as on the home screen.
+        addView(icon, LayoutParams(iconPx, iconPx))
+        addView(card, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val unspecified = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        card.measure(unspecified, unspecified)
+        val exact = MeasureSpec.makeMeasureSpec(iconPx, MeasureSpec.EXACTLY)
+        icon.measure(exact, exact)
+        val height = if (onIcon) card.measuredHeight + 2 * margin else 2 * margin + card.measuredHeight + gap + iconPx
+        setMeasuredDimension(card.measuredWidth + 2 * margin, height)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        val width = r - l
+        val height = b - t
+        val box = iconBox(width, height)
+        icon.layout(box.left, box.top, box.left + iconPx, box.top + iconPx)
+        val (left, top) = cardAt(width, height, box)
+        card.layout(left, top, left + card.measuredWidth, top + card.measuredHeight)
+        (card.background as? Pointed)?.arrow =
+            if (look.arrow) FolderArrow.still(card, left, top, box, cornerPx) else null
+    }
+
+    // Where the launcher's own rules put the card for an icon at box.
+    private fun cardAt(width: Int, height: Int, box: FolderPlacement.Box): Pair<Int, Int> {
+        val size = FolderPlacement.Card(card.measuredWidth, card.measuredHeight)
+        val open = if (look.centred) FolderOpen.SAME_ROW else FolderOpen.WINDOW
+        val room = FolderPlacement.Room(width, height, margin, gap, height)
+        return FolderPlacement.place(open, FolderLook(direction = look.direction), room, size, box)
+    }
+
+    // A glass card takes its plate later (the preview's tick): the arrow
+    // goes on whichever plate it wears.
+    fun point() = requestLayout()
+
+    // Off the strip's middle, so an arrow points at it and not at the
+    // card's centre: in the lower half, its row's foot, or the middle of
+    // the strip for a card over it.
+    private fun iconBox(width: Int, height: Int): FolderPlacement.Box {
+        val left = (width * ICON_AT).toInt() - iconPx / 2
+        val top = if (onIcon) (height - iconPx) / 2 else height - margin - iconPx
+        return FolderPlacement.Box(left, top, iconPx, iconPx)
+    }
+
+    companion object {
+        // The settings' look for a page that opens folders as a card; null
+        // for full screen or static, which open in one place whatever the
+        // icon.
+        fun of(prefs: com.supernova.launcher.data.LauncherPrefs): Look? {
+            val page = com.supernova.launcher.ui.FolderLooks.page(prefs)
+            val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+            return Look(page.direction, extras.folderCentred, extras.folderArrow).takeIf {
+                com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(page, prefs) == FolderOpen.WINDOW
+            }
+        }
+
+        private const val ICON_DP = 64
+        private const val MARGIN_DP = 12
+        private const val GAP_DP = 8
+        private const val ICON_AT = 0.3f
+    }
+}

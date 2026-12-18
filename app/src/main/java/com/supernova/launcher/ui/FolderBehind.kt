@@ -146,14 +146,30 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         private const val OPAQUE = 255
         private const val CORNERS = 4
 
-        // The shade in percent: the setting's, or the way of opening's own
-        // until it is set (none around a window, FULL_SCREEN_DIM behind a
-        // full-screen folder).
+        // The shade in percent: the setting's, or until it is set the one
+        // the Folders page's way of opening always had (none around a
+        // window, FULL_SCREEN_DIM behind a full-screen folder).
         fun dimFor(stored: Int, fullScreen: Boolean): Int = when {
             stored != DIM_AUTO -> stored.coerceIn(0, DIM_MAX)
             fullScreen -> FULL_SCREEN_DIM
             else -> 0
         }
+
+        // Nebula (decision of 18 December): one Darken for every folder, a
+        // window or full screen. This is the Folders page's, as its row
+        // reads it, by the page's way of opening; a folder that opens is
+        // shaded by its own way (the next one).
+        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
+            val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
+            return dimFor(prefs.folderDim, page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN)
+        }
+
+        // The shade behind one folder, opening as mode (its own way, or the
+        // page's): a set Darken everywhere; unset, FULL_SCREEN_DIM behind a
+        // folder that opens full screen and none behind a window, whatever
+        // the Folders page says.
+        fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs, mode: FolderMode): Int =
+            dimFor(prefs.folderDim, mode == FolderMode.IMMERSIVE)
 
         fun alphaOf(dimPercent: Int): Int = (OPAQUE * dimPercent.coerceIn(0, DIM_MAX) / PERCENT).roundToInt()
 

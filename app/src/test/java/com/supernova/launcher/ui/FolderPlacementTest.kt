@@ -6,6 +6,8 @@ import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.FolderOpen
 import com.supernova.launcher.ui.FolderPlacement.Box
 import com.supernova.launcher.ui.FolderPlacement.Room
+import com.supernova.launcher.ui.backdrop.PointedDrawable
+import com.supernova.launcher.ui.settings.FolderOpenRows
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -89,5 +91,134 @@ class FolderPlacementTest {
         assertEquals(1800 - 300, place(FolderOpen.STATIC, icon, FolderGrow.BOTTOM).second)
         assertEquals(20, place(FolderOpen.STATIC, icon, FolderGrow.TOP).second)
         assertEquals((20 + 1800 - 300) / 2, place(FolderOpen.STATIC, icon, FolderGrow.CENTER).second)
+    }
+
+    @Test
+    fun `a folder set to open on its icon is centred over it`() {
+        val (left, top) = place(FolderOpen.WINDOW, Box(450, 900, 100, 100), direction = FolderDirection.ON_ICON)
+        assertEquals(500 - 400 / 2, left)
+        assertEquals(950 - 300 / 2, top)
+    }
+
+    @Test
+    fun `a card on its icon stays inside the screen and above the dock`() {
+        val (_, high) = place(FolderOpen.WINDOW, Box(450, 40, 100, 100), direction = FolderDirection.ON_ICON)
+        assertEquals(20, high)
+        val (_, low) = place(FolderOpen.WINDOW, Box(450, 1650, 100, 100), direction = FolderDirection.ON_ICON)
+        assertEquals(1800 - 300, low)
+    }
+
+    @Test
+    fun `a dock folder set to open on its icon still opens above the dock`() {
+        val (_, top) = place(FolderOpen.WINDOW, Box(450, 1820, 100, 100), direction = FolderDirection.ON_ICON)
+        // Its foot on the line the dock keeps clear, as any dock folder's.
+        assertEquals(1800 - 300, top)
+    }
+
+    @Test
+    fun `Centered puts a card on its icon in the middle of the screen, on the icon's row`() {
+        val (left, top) = place(FolderOpen.SAME_ROW, Box(100, 900, 100, 100), direction = FolderDirection.ON_ICON)
+        assertEquals((1000 - 400) / 2, left)
+        assertEquals(950 - 300 / 2, top)
+    }
+
+    @Test
+    fun `the Folders page offers two places, on the folder's row or one row away`() {
+        assertEquals(listOf(FolderDirection.ON_ICON, null), FolderOpenRows.PAGE_SIDES)
+        assertEquals(
+            listOf(FolderDirection.ON_ICON, FolderDirection.AWAY),
+            FolderOpenRows.SIDES
+        )
+    }
+
+    @Test
+    fun `a folder of its own one row away opens away from the finger over a page set to its row`() {
+        val look = FolderLook(direction = FolderDirection.AWAY).over(FolderLook(direction = FolderDirection.ON_ICON))
+        assertEquals(FolderDirection.AWAY, look.direction)
+        val icon = Box(100, 1400, 100, 100)
+        val card = FolderPlacement.Card(400, 300)
+        assertEquals(1400 - 8 - 300, FolderPlacement.place(FolderOpen.WINDOW, look, room, card, icon).second)
+        assertEquals(place(FolderOpen.WINDOW, Box(100, 300, 100, 100)), place(
+            FolderOpen.WINDOW, Box(100, 300, 100, 100), direction = FolderDirection.AWAY
+        ))
+    }
+
+    // A 400 x 300 card at left 300, its arrow kept 40 from its sides.
+    private fun arrow(top: Int, icon: Box) =
+        FolderPlacement.arrow(left = 300, top = top, card = FolderPlacement.Card(400, 300), icon = icon, inset = 40)
+
+    @Test
+    fun `the arrow of a card above its icon points down from the card's foot, over the icon`() {
+        val arrow = arrow(top = 592, icon = Box(450, 900, 100, 100))!!
+        assertEquals(500, arrow.centerX)
+        assertEquals(592 + 300, arrow.edgeY)
+        assertEquals(true, arrow.down)
+    }
+
+    @Test
+    fun `the arrow of a card below its icon points up from the card's top`() {
+        val arrow = arrow(top = 1008, icon = Box(450, 900, 100, 100))!!
+        assertEquals(1008, arrow.edgeY)
+        assertEquals(false, arrow.down)
+    }
+
+    @Test
+    fun `the arrow keeps clear of the card's corners when the icon is off to the side`() {
+        val arrow = arrow(top = 592, icon = Box(640, 900, 100, 100))!!
+        assertEquals(300 + 400 - 40, arrow.centerX)
+    }
+
+    @Test
+    fun `a centred card's arrow points at its icon, in the same box as the card's place`() {
+        val icon = Box(560, 300, 100, 100)
+        val card = FolderPlacement.Card(400, 300)
+        val (left, top) = FolderPlacement.place(FolderOpen.SAME_ROW, FolderLook(), room, card, icon)
+        assertEquals((1000 - 400) / 2, left)
+        val arrow = FolderPlacement.arrow(left, top, card, icon, inset = 40)!!
+        assertEquals(610, arrow.centerX)
+        assertEquals(false, arrow.down)
+    }
+
+    @Test
+    fun `a centred card's arrow keeps clear of its corner when the icon's middle is near its edge`() {
+        val icon = Box(630, 300, 100, 100)
+        val card = FolderPlacement.Card(400, 300)
+        val (left, top) = FolderPlacement.place(FolderOpen.SAME_ROW, FolderLook(), room, card, icon)
+        assertEquals(left + 400 - 40, FolderPlacement.arrow(left, top, card, icon, inset = 40)!!.centerX)
+    }
+
+    @Test
+    fun `a centred card that leaves its icon's middle out has no arrow`() {
+        val card = FolderPlacement.Card(400, 300)
+        val right = Box(900, 300, 100, 100)
+        val (rightLeft, rightTop) = FolderPlacement.place(FolderOpen.SAME_ROW, FolderLook(), room, card, right)
+        assertEquals(null, FolderPlacement.arrow(rightLeft, rightTop, card, right, inset = 40))
+        val leftIcon = Box(50, 1400, 100, 100)
+        val (leftLeft, leftTop) = FolderPlacement.place(FolderOpen.SAME_ROW, FolderLook(), room, card, leftIcon)
+        assertEquals(null, FolderPlacement.arrow(leftLeft, leftTop, card, leftIcon, inset = 40))
+    }
+
+    @Test
+    fun `a card over its icon has no arrow`() {
+        assertEquals(null, arrow(top = 800, icon = Box(450, 900, 100, 100)))
+    }
+
+    @Test
+    fun `a card lifted over the keyboard is not at rest, so it has no arrow`() {
+        assertEquals(false, FolderPlacement.atRest(translationY = 400f, restingY = 1100f))
+        assertEquals(true, FolderPlacement.atRest(translationY = 1100f, restingY = 1100f))
+        // Not placed yet: nothing to be lifted from.
+        assertEquals(true, FolderPlacement.atRest(translationY = 0f, restingY = null))
+    }
+
+    // The card's plate draws the arrow (PointedDrawable): on its top edge
+    // when the card is under its icon, the tip counted from the card's left.
+    @Test
+    fun theArrowIsHandedToTheCardInTheCardsOwnFrame() {
+        val below = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = false)
+        val under = FolderPlacement.onCard(below, 300, 16f)
+        assertEquals(PointedDrawable.Arrow(up = true, tipX = 40f, heightPx = 16f), under)
+        val over = FolderPlacement.onCard(FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true), 300, 16f)
+        assertEquals(false, over.up)
     }
 }

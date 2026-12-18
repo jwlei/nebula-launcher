@@ -10,7 +10,8 @@ import com.supernova.launcher.data.FolderOpen
 // the finger: above for an icon in the lower half, below for one in the
 // upper half, and the other side when that one has no room. A folder in the
 // dock opens above the dock. A folder can be set to open up or down
-// (FolderLook.direction), the other side still taken when that has no room.
+// (FolderLook.direction), the other side still taken when that has no room,
+// or over its icon (ON_ICON).
 // Pure, so the rules are tested (FolderPlacementTest).
 object FolderPlacement {
 
@@ -38,13 +39,48 @@ object FolderPlacement {
         val leftWanted = if (centred) (room.width - cardW) / 2 else icon.centerX - cardW / 2
         val left = leftWanted.coerceIn(room.margin, (room.width - cardW - room.margin).coerceAtLeast(room.margin))
         val floor = room.floor.coerceAtMost(room.height - room.margin)
-        val top = if (open == FolderOpen.STATIC) {
-            staticTop(look.growEdge, room.margin, floor, cardH)
-        } else {
-            rowTop(room, floor, cardH, icon, look.direction)
+        val top = when {
+            open == FolderOpen.STATIC -> staticTop(look.growEdge, room.margin, floor, cardH)
+            // Over its icon, as cards first opened. Not from the dock: the
+            // card stays above it, so there it is the row above.
+            look.direction == FolderDirection.ON_ICON && icon.top < floor -> icon.centerY - cardH / 2
+            else -> rowTop(room, floor, cardH, icon, look.direction)
         }
         return left to top.coerceIn(room.margin, (floor - cardH).coerceAtLeast(room.margin))
     }
+
+    // Show arrow's arrow: where the middle of its base meets the card's
+    // edge, and whether it points down (a card above its icon) or up.
+    class Arrow(val centerX: Int, val edgeY: Int, val down: Boolean)
+
+    // For a card at left and top. Over the icon's middle, but inset from the
+    // card's sides, clear of its round corners. Null for a card that lies
+    // over its icon (On the icon, or no room on either row): there is
+    // nothing to point at. Null too for one whose span across the screen
+    // leaves the icon's middle out (Centered, an icon by the screen's edge):
+    // kept to the card's edge it pointed at another icon, or at nothing.
+    fun arrow(left: Int, top: Int, card: Card, icon: Box, inset: Int): Arrow? {
+        val first = left + inset
+        val x = icon.centerX.coerceIn(first, (left + card.width - inset).coerceAtLeast(first))
+        return when {
+            icon.centerX !in left..left + card.width -> null
+            top + card.height <= icon.top -> Arrow(x, top + card.height, down = true)
+            top >= icon.bottom -> Arrow(x, top, down = false)
+            else -> null
+        }
+    }
+
+    // The arrow as the card's plate takes it (PointedDrawable): on the top
+    // edge for a card under its icon, its tip from the card's left.
+    fun onCard(arrow: Arrow, cardLeft: Int, heightPx: Float) = com.supernova.launcher.ui.backdrop.PointedDrawable
+        .Arrow(up = !arrow.down, tipX = (arrow.centerX - cardLeft).toFloat(), heightPx = heightPx)
+
+    // Whether a card at translationY is at its rest, restingY (null: not
+    // placed yet, so taken as at rest). Lifted over the keyboard it is not.
+    fun atRest(translationY: Float, restingY: Float?): Boolean =
+        restingY == null || kotlin.math.abs(translationY - restingY) < REST_SLOP
+
+    private const val REST_SLOP = 1f
 
     private fun staticTop(grow: FolderGrow, ceiling: Int, floor: Int, cardH: Int): Int = when (grow) {
         FolderGrow.TOP -> ceiling
@@ -63,7 +99,7 @@ object FolderPlacement {
         val lower = when (direction) {
             FolderDirection.UP -> true
             FolderDirection.DOWN -> false
-            null -> icon.centerY > (room.margin + floor) / 2
+            FolderDirection.ON_ICON, FolderDirection.AWAY, null -> icon.centerY > (room.margin + floor) / 2
         }
         return when {
             lower && fitsAbove -> above

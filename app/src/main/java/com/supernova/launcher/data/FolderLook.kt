@@ -12,7 +12,9 @@ data class FolderLook(
     // STATIC only: the edge the card keeps as it holds more rows; null
     // follows the Folders page's (the bottom, unless it says).
     val grow: FolderGrow? = null,
-    // A card's: the row above its icon or below it; null away from the finger.
+    // A card's: over the icon (ON_ICON) or one row away from the finger
+    // (AWAY, or null on the Folders page). UP and DOWN, always the row above
+    // or below, are no longer offered but still read and followed.
     val direction: FolderDirection? = null,
     // Its own columns, and at most this many rows before it scrolls; null
     // follows the Folder settings' columns and shows as many rows as fit.
@@ -107,7 +109,15 @@ enum class FolderOpen {
 @Serializable
 enum class FolderDirection {
     UP,
-    DOWN
+    DOWN,
+
+    // Over its icon, centred on it, as every card opened before they went
+    // to the next row. The icon is under the card, and under the finger.
+    ON_ICON,
+
+    // Nebula: one row away from the finger, as null, said by a folder of its
+    // own over a Folders page set to ON_ICON (its null follows the page).
+    AWAY
 }
 
 @Serializable

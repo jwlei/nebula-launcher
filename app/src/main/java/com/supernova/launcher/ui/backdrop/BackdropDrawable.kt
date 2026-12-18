@@ -15,6 +15,7 @@ import androidx.annotation.RequiresApi
 import androidx.core.graphics.withClip
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.GradientPick
+import com.supernova.launcher.ui.theme.radiiOrNull
 import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.WallpaperGradient
@@ -180,7 +181,8 @@ open class BackdropDrawable(
 
     // The radii as last set, kept here: GradientDrawable's getter hands out
     // a copy, and every frame reads them. Null while one radius is set.
-    private var radii: FloatArray? = null
+    protected var radii: FloatArray? = null
+        private set
     private val grown = FloatArray(RoundCorners.COUNT)
 
     override fun setCornerRadii(radii: FloatArray?) {
@@ -298,7 +300,11 @@ open class BackdropDrawable(
         private const val LIGHT_BLUR = 0.35f
 
         // plain's shape and colour, ready to draw the backdrop under them.
-        fun from(plain: GradientDrawable, surface: SurfaceId) = BackdropDrawable(surface).apply {
+        fun from(plain: GradientDrawable, surface: SurfaceId) = BackdropDrawable(surface).also { copy(plain, it) }
+
+        // plain's shape, colour, corners and alpha onto another (its stroke
+        // is not told: SurfaceBorder lays it again).
+        fun copy(plain: GradientDrawable, into: BackdropDrawable) = into.apply {
             shape = plain.shape
             // A plain colour through setColor, which may make it the
             // wallpaper gradient; one already a gradient (SurfaceGradients.fill)
@@ -310,7 +316,7 @@ open class BackdropDrawable(
                 solid == null && ends != null && ends.isNotEmpty() -> setColor(ends[0])
                 else -> color = solid
             }
-            val radii = plain.cornerRadii
+            val radii = plain.radiiOrNull()
             if (radii != null) cornerRadii = radii else cornerRadius = plain.cornerRadius
             alpha = plain.alpha
         }
@@ -328,7 +334,7 @@ internal object RoundCorners {
     fun grow(radii: FloatArray?, radius: Float, out: Float, into: FloatArray) {
         for (i in 0 until COUNT) {
             val corner = radii?.getOrNull(i) ?: radius
-            into[i] = if (corner > 0f) corner + out else 0f
+            into[i] = if (corner > 0f) (corner + out).coerceAtLeast(0f) else 0f
         }
     }
 }
