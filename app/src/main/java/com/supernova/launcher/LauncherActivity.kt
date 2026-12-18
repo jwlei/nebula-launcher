@@ -4129,15 +4129,15 @@ class LauncherActivity :
         val inList = drawerExpanded && !inFolder && !(::search.isInitialized && search.isOpen)
         val elsewhere = app.privateSpace || (app.work && viewModel.workTabActive())
         if (elsewhere) return
-        if (inList) {
-            menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
-                newFolder.inDrawer(drawer.groupShown, app)
-            }
-        }
         val existing = com.supernova.launcher.ui.ExistingFolder(this, viewModel)
-        if (existing.open(app).isEmpty()) return
-        val full = getString(R.string.add_to_existing_folder)
-        menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
+        if (existing.open(app).isNotEmpty()) {
+            val full = getString(R.string.add_to_existing_folder)
+            menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
+        }
+        if (!inList) return
+        menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
+            newFolder.inDrawer(drawer.groupShown, app)
+        }
     }
 
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
