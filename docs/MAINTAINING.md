@@ -278,9 +278,10 @@ don't follow upstream's version in `app/build.gradle.kts`:
 
 | Release | versionName | versionCode |
 |---|---|---|
-| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... also after 0.3.5.2 | that of the last public release: 3500, then 3502 |
+| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... also after 0.3.5.2 | that of the last public release: 3500, then 3502, then 3503 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
+| Nebula 0.3.5.3, the next fix on 0.3.5 | `0.3.5.3` | 3503 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
 
 Tags and APK names are made from versionName (`nebula-v0.3.5`,

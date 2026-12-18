@@ -10,6 +10,7 @@
 <li>Borders per side, any color and opacity, gradients from your wallpaper</li>
 <li>Material You: your wallpaper's colors across the whole launcher, or any color you pick</li>
 <li>Icon packs, icon shapes, tinted icons and your own font for app names</li>
+<li>Seven curated presets to start from, and every part of one is yours to change</li>
 <li>My themes: save a whole look under a name and switch between them</li>
 <li>Set up in six taps, each choice previewed on your wallpaper</li>
 </ul>
@@ -52,6 +53,7 @@
 <p><b>Yours to keep</b></p>
 <ul>
 <li>Back up and restore your whole setup to a file</li>
+<li>Automatic backups before a preset, a reset or an import, so any of them can be taken back</li>
 <li>Import backups from Supernova by tanujnotes, or the parts you pick from Nova Launcher, Lawnchair or Smart Launcher</li>
 <li>In ten languages</li>
 </ul>
