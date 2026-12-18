@@ -806,9 +806,6 @@
     <string name="search_bar_chip_voice">Ricerca vocale</string>
     <string name="search_bar_chip_assistant">Assistente</string>
     <string name="search_bar_chip_date">Data</string>
-    <string name="drawer_search_global">La ricerca nel cassetto apre la ricerca globale</string>
-    <string name="drawer_keyboard_turns_off_global">Disattiva anche “La ricerca nel cassetto apre la ricerca globale”, così puoi scrivere nella barra di ricerca del cassetto. Se la riattivi, la tastiera non si aprirà più con il cassetto.</string>
-    <string name="turn_on">Attiva</string>
     <string name="search_web_for">Cerca “%2$s” su %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Scorciatoia dell’app</string>
@@ -985,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Informativa sulla privacy</u></string>
     <string name="onboarding_previous">Indietro</string>
     <string name="onboarding_skip">Salta</string>
-    <string name="onboarding_look_title">Scegli un punto di partenza</string>
-    <string name="onboarding_look_summary">Un tocco cambia lo stile di tutta la schermata. Potrai perfezionarlo nei prossimi passaggi.</string>
     <string name="onboarding_look_classic">Classico</string>
     <string name="onboarding_look_glass">Vetro</string>
     <string name="onboarding_look_quiet">Sobrio</string>
@@ -1022,8 +1017,6 @@
     <string name="next">Avanti</string>
     <string name="share_backup">Condividi backup</string>
     <string name="reset_to_default">Reimposta ai valori predefiniti</string>
-    <string name="reset_to_default_subtitle">Cancella il layout e tutte le preferenze</string>
-    <string name="reset_to_default_message">Il layout della schermata Home verrà cancellato e tutte le preferenze verranno reimpostate. Prima, una copia della configurazione verrà salvata in “Backup automatici”, così potrai ripristinarla.</string>
     <string name="reset_done">Launcher reimpostato ai valori predefiniti</string>
     <string name="reset_failed">Reimpostazione non riuscita: %1$s</string>
     <string name="quick_start">Configurazione rapida</string>
@@ -1060,6 +1053,7 @@
     </plurals>
     <string name="edit_widgets_title">Widget</string>
     <string name="search_widgets_hint">Cerca widget</string>
+    <string name="search_shortcuts_hint">Cerca scorciatoie</string>
     <string name="edit_home_page">Pagina principale</string>
     <string name="edit_make_home_page">Imposta come pagina principale</string>
     <string name="edit_home_page_set">Impostata come pagina principale</string>

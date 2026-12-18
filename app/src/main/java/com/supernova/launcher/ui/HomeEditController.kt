@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
-import android.content.res.ColorStateList
 import android.os.Build
 import android.view.View
 import android.widget.FrameLayout
@@ -67,10 +66,16 @@ class HomeEditController(
     // Inflated on first use; the overlay carries the marker and the chips.
     private var overlay: ViewEditModeBinding? = null
 
+    // Nebula: the line around the shrunk page (EditPageOutline).
+    private val pageOutline = EditPageOutline(binding.workspacePager)
+
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
-            skipCollapsed = false
+            // Nebula (decision of 18 December): a swipe down closes the sheet,
+            // and edit mode with it, from any height; it no longer stops at
+            // its peek on the way. It still opens at its peek.
+            skipCollapsed = true
             peekHeight = 0
             state = BottomSheetBehavior.STATE_HIDDEN
         }
@@ -79,7 +84,9 @@ class HomeEditController(
     // lock changes with edit mode open (the padlock, or Unlock on the
     // "locked" message) the sheet turns at its peek, as if it had been
     // that way when edit mode opened.
-    val lockedPanel = EditLockedPanel(binding, viewModel, isOpen = { isOpen }) {
+    val lockedPanel = EditLockedPanel(
+        binding, viewModel, isOpen = { isOpen }, tabsWanted = { widgetTabs.wanted }
+    ) {
         overlay?.let { EditLockChip.show(it.editChipLock, viewModel.state.value.prefs.desktopLocked) }
         fitSheetHeight()
         val instant = !Animations.enabled(viewModel.state.value.prefs)
@@ -87,13 +94,24 @@ class HomeEditController(
     }
 
     private val adapter = WidgetPickerAdapter(
-        onPickWidget = { info -> leaveFor { host.pickWidget(info) } },
+        // Nebula: a private app's widget after its lock (PrivateWidgetPick); a
+        // long press on it asks too, and adds it as a tap would once unlocked.
+        onPickWidget = { info ->
+            val pick = { leaveFor { host.pickWidget(info) } }
+            if (!PrivateWidgetPick.guard(activity, info, pick)) pick()
+        },
         onPickShortcut = { target -> leaveFor { host.pickShortcut(target) } },
         // Edit mode stays open while the finger rests; the drag itself (in
         // the activity) closes the sheet once the widget actually moves.
-        onDragWidget = { info, preview -> host.dragWidget(info, preview) },
+        onDragWidget = { info, preview ->
+            PrivateWidgetPick.guard(activity, info) { leaveFor { host.pickWidget(info) } } ||
+                host.dragWidget(info, preview)
+        },
         onDragShortcut = { target, icon -> host.dragShortcut(target, icon) }
     )
+
+    private val widgetTabs: WidgetPickerTabs =
+        WidgetPickerTabs(binding.editWidgetTabs, binding.editWidgetSearch, adapter) { !lockedPanel.isShown }
 
     // Edge-to-edge: the widget sheet runs under the navigation bar (enter()
     // paints the bar with the sheet's own surface), so only its list pads out.
@@ -207,6 +225,10 @@ class HomeEditController(
                 inflated.editChipLock, inflated.editChipSettings
             ).forEach(PressScale::attach)
             inflated.root.alpha = 0f
+            // Nebula: named while hidden (shown just below), so TalkBack says
+            // it each time edit mode opens, the first time too.
+            inflated.root.visibility = View.GONE
+            PaneTitles.name(inflated.root, activity.getString(R.string.pane_edit_home))
             inflated.editHomeMarker.onTapWhen(::isOpen) {
                 // The slot isn't a page to make home.
                 if (host.onAddPage()) return@onTapWhen
@@ -249,13 +271,11 @@ class HomeEditController(
         fitSheetHeight()
         behavior.peekHeight = peek
         val chips = ov.editChips
-        (chips.layoutParams as FrameLayout.LayoutParams).bottomMargin = peek + activity.dp(12)
+        val chipParams = chips.layoutParams as FrameLayout.LayoutParams
+        chipParams.bottomMargin = peek + activity.dp(12)
         chips.requestLayout()
-        chips.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        val chipHeight = chips.measuredHeight.takeIf { it > 0 } ?: activity.dp(100)
+        val chipRoom = binding.root.width - chipParams.leftMargin - chipParams.rightMargin
+        val chipHeight = chips.measuredHeightWithin(chipRoom).takeIf { it > 0 } ?: activity.dp(100)
         refreshMarker()
 
         val pager = binding.workspacePager
@@ -272,10 +292,14 @@ class HomeEditController(
         val duration = Animations.duration(prefs, ZOOM_MS)
         pager.pivotX = pager.width / 2f
         pager.pivotY = 0f
-        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration).start()
+        // Nebula: a curve of its own, or it plays on the last one the pager's
+        // animator was given.
+        pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
         fadeHomeChrome(0f, fadeMs)
         ov.root.fade(1f, fadeMs)
+        pageOutline.show(scale, fadeMs)
 
         // The sheet wears the settings pages' color (Nebula: PickerLook), and
         // the nav bar takes the same color so the sheet reads as running
@@ -297,6 +321,7 @@ class HomeEditController(
             androidx.core.graphics.ColorUtils.calculateLuminance(surface) > LIGHT_SURFACE
         val ink = WidgetPickerSheet.readableContext(activity, surface)
         paintWidgetSheetInk(binding, adapter, ink, look)
+        widgetTabs.paint(look)
         lockedPanel.paint(ink)
 
         binding.editWidgetSearch.setText("")
@@ -346,14 +371,17 @@ class HomeEditController(
             binding.editWidgetSearch.clearFocus()
         }
         val prefs = viewModel.state.value.prefs
-        val fadeMs = Animations.duration(prefs, FADE_MS)
+        // Nebula: animate = false puts the page and the home chrome back at once too.
+        val fadeMs = if (animate) Animations.duration(prefs, FADE_MS) else 0L
         overlay?.root?.let { root ->
-            root.fade(0f, if (animate) fadeMs else 0L) { if (!isOpen) root.visibility = View.GONE }
+            root.fade(0f, fadeMs) { if (!isOpen) root.visibility = View.GONE }
         }
         host.setAddPageSlot(false)
-        val duration = Animations.duration(prefs, ZOOM_MS)
-        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration).start()
+        val duration = if (animate) Animations.duration(prefs, ZOOM_MS) else 0L
+        binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
+            .setInterpolator(Motion.OUT).start()
         fadeHomeChrome(1f, fadeMs)
+        pageOutline.hide(fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
             if (prefs.transparentNav) android.graphics.Color.TRANSPARENT else android.graphics.Color.BLACK
@@ -409,10 +437,23 @@ class HomeEditController(
         const val MIN_SCALE = 0.5f
         const val MAX_SCALE = 0.84f
         const val PEEK_FRACTION = 0.22f
-        const val ZOOM_MS = 220L
-        const val FADE_MS = 150L
+        const val ZOOM_MS = Motion.MEDIUM_MS
+        const val FADE_MS = Motion.SHORT_MS
         const val LIGHT_SURFACE = 0.5
     }
+}
+
+// Nebula: measured at most as wide as it will be laid out, so labels that
+// wrap on a narrow screen or at a large font count in the height. Any width
+// while the room isn't known.
+private fun View.measuredHeightWithin(width: Int): Int {
+    val widthSpec = if (width > 0) {
+        View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.AT_MOST)
+    } else {
+        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+    }
+    measure(widthSpec, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+    return measuredHeight
 }
 
 // What comes and goes eases out, quicker than the page's zoom, which moves
@@ -442,7 +483,6 @@ private fun paintWidgetSheetInk(
     ink: Context,
     look: PickerLook
 ) {
-    androidx.core.widget.ImageViewCompat.setImageTintList(binding.editWidgetIcon, ColorStateList.valueOf(look.ink))
     binding.editWidgetTitle.setTextColor(look.ink)
     look.search(binding.editWidgetSearch)
     binding.editWidgetNoMatches.setTextColor(look.muted)

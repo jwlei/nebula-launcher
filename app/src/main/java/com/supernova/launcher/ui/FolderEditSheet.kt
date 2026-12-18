@@ -17,6 +17,7 @@ import com.supernova.launcher.data.gestureTarget
 import com.supernova.launcher.databinding.SheetAppEditBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -347,8 +348,14 @@ object FolderEditSheet {
                 }
             }
         }
+        // Nebula: the pick sheet opens once its sources are read, and a second
+        // tap in that time opened a second one (as AppEditSheet's row did).
+        var opening: Job? = null
         binding.iconRow.setOnClickListener {
-            IconPickerSheet.show(context, scope, viewModel, onPickPhoto = onPhoto, folderApps = apps) { pack, name ->
+            if (opening?.isActive == true) return@setOnClickListener
+            opening = IconPickerSheet.show(
+                context, scope, viewModel, onPickPhoto = onPhoto, folderApps = apps
+            ) { pack, name ->
                 icon.pack = pack
                 icon.name = name
                 // A pack icon (or a reset to default) replaces any photo.

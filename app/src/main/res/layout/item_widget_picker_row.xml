@@ -2,7 +2,10 @@
 <!-- Two widget previews side by side (a two-column grid). Each cell:
      preview, widget name, span. cellB hides when the row is odd.
      A preview shows at its own size and only shrinks to fit (never
-     stretched), and both cells sit on the row's bottom so the names line up. -->
+     stretched); a live one (liveA/B) stands in for the picture. Both
+     cells sit on the row's bottom so the names line up.
+     Nebula: TalkBack skips the preview, so a cell reads its name and span
+     without "Widget" before every one. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -29,9 +32,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/widget"
+            android:importantForAccessibility="no"
             android:maxHeight="@dimen/widget_preview_max_height"
             android:scaleType="fitCenter" />
+
+        <!-- Nebula: the widget's own layout, drawn live and shrunk, in
+             place of the picture when the provider has one. -->
+        <com.supernova.launcher.ui.ScaledWidgetPreview
+            android:id="@+id/liveA"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
         <com.supernova.launcher.ui.FadingTextView
             android:id="@+id/labelA"
@@ -67,9 +78,17 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:adjustViewBounds="true"
-            android:contentDescription="@string/widget"
+            android:importantForAccessibility="no"
             android:maxHeight="@dimen/widget_preview_max_height"
             android:scaleType="fitCenter" />
+
+        <!-- Nebula: the widget's own layout, drawn live and shrunk, in
+             place of the picture when the provider has one. -->
+        <com.supernova.launcher.ui.ScaledWidgetPreview
+            android:id="@+id/liveB"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
 
         <com.supernova.launcher.ui.FadingTextView
             android:id="@+id/labelB"

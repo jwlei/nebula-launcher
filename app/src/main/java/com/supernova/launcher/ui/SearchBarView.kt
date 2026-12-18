@@ -80,6 +80,11 @@ class SearchBarView @JvmOverloads constructor(
         hint.maxLines = 1
         addView(hint, LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(12) })
 
+        // Nebula: the buttons take a touch a little around them too (2dp
+        // apart, they share that gap); the rest of the bar still opens search.
+        TouchRoom.attach(this) {
+            (0 until childCount).map(::getChildAt).filter { it.tag == CHIP_TAG || it === trailing }
+        }
     }
 
     // A host's own handling of a button (the feed's Settings opens the Feed
@@ -90,14 +95,10 @@ class SearchBarView @JvmOverloads constructor(
     // list of stores is styled as a popup).
     var prefs: (() -> com.supernova.launcher.data.LauncherPrefs)? = null
 
-    // Nebula (D1): the bar it is, for its mic's Search the web: the home
-    // screen's, unless the Feed's says.
-    var origin: SearchOrigin = SearchOrigin.DESKTOP_BAR
-
     private fun addChip(chip: SearchBarChip, color: Int) {
         lateinit var view: View
         view = SearchBarButtons.view(context, chip, color) {
-            if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke(), origin)
+            if (interactive && onChip?.invoke(chip) != true) SearchBarButtons.run(view, chip, prefs?.invoke())
         }
         view.tag = CHIP_TAG
         val size = dp(SearchBarButtons.BUTTON_DP)

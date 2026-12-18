@@ -35,7 +35,9 @@ internal class OnboardingTiles(private val context: Context) {
     val choices = mutableListOf<Choice>()
 
     // A choice: its picture over its name, on a plate that rings white while
-    // it is the chosen one.
+    // it is the chosen one. Nebula: a tap on the chosen one does nothing
+    // (picking a preset again put its own accent back over the colour
+    // shown), unless it does something new each time (again: Shuffle).
     @Suppress("LongParameterList")
     fun tile(
         label: CharSequence,
@@ -44,6 +46,7 @@ internal class OnboardingTiles(private val context: Context) {
         isChosen: (LauncherPrefs) -> Boolean,
         showLabel: Boolean = true,
         onChosen: (Boolean) -> Unit = {},
+        again: Boolean = false,
         onPick: () -> Unit
     ): View {
         val tile = LinearLayout(context)
@@ -57,7 +60,7 @@ internal class OnboardingTiles(private val context: Context) {
         if (showLabel) {
             tile.addView(tileName(context, label), wrap().apply { if (content != null) topMargin = dp(GAP_DP) })
         }
-        tile.setOnClickListener { onPick() }
+        tile.setOnClickListener { if (again || !tile.isSelected) onPick() }
         choices += Choice(tile, label, isChosen, onChosen)
         return tile
     }
@@ -80,7 +83,8 @@ internal class OnboardingTiles(private val context: Context) {
         frame.addView(dot, FrameLayout.LayoutParams(MATCH, MATCH))
         frame.foreground = themeDrawable(android.R.attr.selectableItemBackgroundBorderless)
         makeButton(frame)
-        frame.setOnClickListener { onPick() }
+        // Nebula: as a tile, nothing on the chosen one.
+        frame.setOnClickListener { if (!frame.isSelected) onPick() }
         choices += Choice(frame, label, isChosen) {}
         val holder = FrameLayout(context)
         holder.addView(frame, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.CENTER))
@@ -170,16 +174,21 @@ internal class OnboardingTiles(private val context: Context) {
 }
 
 // A tile's name, as it stands under its picture.
-internal fun tileName(context: Context, label: CharSequence): TextView = TextView(context).apply {
+// Nebula: drawn smaller rather than broken inside a word (WordFitText).
+internal fun tileName(context: Context, label: CharSequence): TextView = WordFitText(context).apply {
     text = label
     setTextColor(Color.WHITE)
-    textSize = NAME_SP
+    setFullSize(NAME_SP)
+    // Clear of the ring a chosen tile wears.
+    val side = (NAME_SIDE_DP * context.resources.displayMetrics.density).toInt()
+    setPadding(side, 0, side, 0)
     typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
     gravity = Gravity.CENTER
     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
 }
 
 private const val NAME_SP = 13f
+private const val NAME_SIDE_DP = 4
 
 // A flat rounded rectangle: a tile's plate, the stand-in wallpaper.
 internal fun roundedPlate(color: Int, radius: Float) = GradientDrawable().apply {

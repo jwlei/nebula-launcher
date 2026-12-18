@@ -20,7 +20,14 @@ import com.supernova.launcher.ui.backdrop.SampleWallpaper
 // sample (SampleWallpaper).
 internal class SamplePainter(private val view: View) {
 
-    class Plate(val resolved: ResolvedSurface, val blur: Int, val radiusDp: Float) {
+    // fill: its colour, where it is not the surface's own (the home bar's
+    // opacity); radiusDp: set with the area where it depends on its size.
+    class Plate(
+        val resolved: ResolvedSurface,
+        val blur: Int,
+        var radiusDp: Float,
+        val fill: Int = resolved.surface
+    ) {
         val area = RectF()
     }
 
@@ -48,7 +55,7 @@ internal class SamplePainter(private val view: View) {
     }
 
     fun plate(canvas: Canvas, plate: Plate) {
-        val fill = plate.resolved.surface
+        val fill = plate.fill
         round(plate.area, plate.radiusDp)
         val seeThrough = Color.alpha(fill) in 1 until OPAQUE
         if (plate.blur > 0 && seeThrough) canvas.withClip(shape) { wallpaper(this, plate.blur) }

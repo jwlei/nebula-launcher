@@ -806,9 +806,6 @@
     <string name="search_bar_chip_voice">Recherche vocale</string>
     <string name="search_bar_chip_assistant">Assistant</string>
     <string name="search_bar_chip_date">Date</string>
-    <string name="drawer_search_global">La recherche du tiroir ouvre la recherche globale</string>
-    <string name="drawer_keyboard_turns_off_global">Cela désactive aussi « La recherche du tiroir ouvre la recherche globale », pour que vous puissiez taper dans la barre de recherche du tiroir. Si vous la réactivez, le clavier ne s’ouvrira plus avec le tiroir.</string>
-    <string name="turn_on">Activer</string>
     <string name="search_web_for">Rechercher « %2$s » sur %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Raccourci d’appli</string>
@@ -985,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Politique de confidentialité</u></string>
     <string name="onboarding_previous">Précédent</string>
     <string name="onboarding_skip">Ignorer</string>
-    <string name="onboarding_look_title">Choisissez un point de départ</string>
-    <string name="onboarding_look_summary">Un appui suffit à restyler tout l’écran. Affinez-le aux étapes suivantes.</string>
     <string name="onboarding_look_classic">Classique</string>
     <string name="onboarding_look_glass">Verre</string>
     <string name="onboarding_look_quiet">Sobre</string>
@@ -1022,8 +1017,6 @@
     <string name="next">Suivant</string>
     <string name="share_backup">Partager la sauvegarde</string>
     <string name="reset_to_default">Réinitialiser par défaut</string>
-    <string name="reset_to_default_subtitle">Effacer la disposition et tous les paramètres</string>
-    <string name="reset_to_default_message">Cette opération efface la disposition de l’écran d’accueil et réinitialise tous les paramètres. Un instantané est d’abord enregistré dans les sauvegardes automatiques pour pouvoir être restauré.</string>
     <string name="reset_done">Lanceur réinitialisé aux valeurs par défaut</string>
     <string name="reset_failed">Échec de la réinitialisation : %1$s</string>
     <string name="quick_start">Démarrage rapide</string>
@@ -1060,6 +1053,7 @@
     </plurals>
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Rechercher des widgets</string>
+    <string name="search_shortcuts_hint">Rechercher des raccourcis</string>
     <string name="edit_home_page">Page d’accueil</string>
     <string name="edit_make_home_page">Définir comme page d’accueil</string>
     <string name="edit_home_page_set">Définie comme page d’accueil</string>

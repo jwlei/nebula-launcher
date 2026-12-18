@@ -7,6 +7,8 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.ColorPreset
+import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -14,8 +16,11 @@ import com.supernova.launcher.ui.theme.StyleConfig
 // Nebula: the Theme page's Color palette, the one choice of what colours the
 // launcher: Default, Nebula's own colours (null), or the tones of the phone's palette
 // (System), the wallpaper's or a picked colour on every surface
-// (MaterialSurfaces). With Default, the palette stored last stays what
-// themed icons and the colour picker's tones are drawn from.
+// (MaterialSurfaces). Default is the same however it is reached: the
+// palette goes back to a fresh install's too, which themed icons and the
+// colour picker's tones are drawn from, rather than the one picked last,
+// and so does the accent, which a palette kept hidden under it (the first
+// run's, or one picked long ago) and would otherwise show again.
 object PaletteRow {
 
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
@@ -43,9 +48,17 @@ object PaletteRow {
 
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
-        return listOfNotNull(
+        // Default is Nebula's own, as its preset gives it (its file's accent).
+        val nebula = ColorPresets.onPlain(ColorPreset.DEFAULT)
+        val own = listOf(
             PrefWrite(Pref.styleConfig, styles.encode()),
-            choice?.let { PrefWrite(Pref.paletteSource, it) }
+            PrefWrite(Pref.paletteSource, choice ?: nebula.paletteSource)
+        )
+        if (choice != null) return own
+        return own + listOf(
+            PrefWrite(Pref.paletteSeed, nebula.paletteSeed),
+            PrefWrite(Pref.accentColor, nebula.accentColor),
+            PrefWrite(Pref.accentCustom, nebula.accentCustom)
         )
     }
 }

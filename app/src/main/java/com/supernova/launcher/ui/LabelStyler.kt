@@ -75,9 +75,12 @@ object LabelStyler {
             LabelContext.DESKTOP -> null
         }
         val look = surface?.let { Styles.resolve(view.context, prefs).of(it) }
+        // Nebula: straight on a wallpaper that takes dark text, dark (WallpaperLabels).
+        val bare = onWallpaper && look == null
+        val dark = WallpaperLabels.on(view.context, prefs, bare)
         val fallback = when {
             look != null -> look.text
-            onWallpaper -> view.context.getColor(R.color.onWallpaper)
+            onWallpaper -> WallpaperLabels.color(view.context.getColor(R.color.onWallpaper), dark)
             else -> view.context.getColor(R.color.textPrimary)
         }
         val size = (override.size ?: prefs.labelSize).coerceIn(9, 18)
@@ -87,11 +90,12 @@ object LabelStyler {
         view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
         view.typeface = typeface(prefs, context)
         applyLines(view, prefs, context, inGrid)
-        if (override.shadow ?: prefs.labelShadow) {
-            view.setShadowLayer(3f, 0f, 1f, 0xB3000000.toInt())
-        } else {
-            view.setShadowLayer(0f, 0f, 0f, 0)
-        }
+        // Nebula: dp-sized, and automatic for light labels on a light
+        // wallpaper while the pref is off (LabelShadow).
+        LabelShadow.follow(prefs)
+        LabelShadow.apply(
+            view, override.shadow, prefs.labelShadow, bare, dark && prefs.labelColor.isEmpty()
+        )
     }
 
     private fun applyLines(view: TextView, prefs: LauncherPrefs, context: LabelContext, inGrid: Boolean) {

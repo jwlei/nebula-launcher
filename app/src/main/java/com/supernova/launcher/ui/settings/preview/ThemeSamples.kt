@@ -14,10 +14,14 @@ import android.widget.TextView
 import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.WallpaperLabels
+import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -35,7 +39,11 @@ import com.supernova.launcher.ui.theme.SurfaceId
 internal class ThemeSamples(
     private val context: Context,
     private val stage: View,
-    private val onSample: ((SurfaceGroup) -> Unit)? = null
+    private val onSample: ((SurfaceGroup) -> Unit)? = null,
+    // In a colour sheet's frame (PreviewFrame), in a window of its own: the
+    // box is the frame's width, and there is no wallpaper under that window
+    // to clear to.
+    private val framed: Boolean = false
 ) {
 
     private class Sample(val group: SurfaceGroup, val plate: View, val label: TextView, val dot: GradientDrawable) {
@@ -47,7 +55,7 @@ internal class ThemeSamples(
 
     // The box and its samples, to add to the preview. It reaches out
     // through the preview's side padding to the cards' gutter.
-    fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat()).apply {
+    fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
         // The picture taken of the wallpaper, where there is one, over the
@@ -61,8 +69,8 @@ internal class ThemeSamples(
         }
         layoutParams = FrameLayout.LayoutParams(MATCH, dp(BOX_HEIGHT_DP)).apply {
             val reach = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
-            marginStart = reach - stage.paddingStart
-            marginEnd = reach - stage.paddingEnd
+            marginStart = if (framed) 0 else reach - stage.paddingStart
+            marginEnd = if (framed) 0 else reach - stage.paddingEnd
         }
         // The panel first: the others lie on it.
         addView(
@@ -85,7 +93,8 @@ internal class ThemeSamples(
     // PreviewPane clears the pinned card: the settings window shows the
     // wallpaper under itself, and nothing between here and it draws into a
     // layer of its own.
-    private class WallpaperBox(context: Context, private val radius: Float) : FrameLayout(context) {
+    private class WallpaperBox(context: Context, private val radius: Float, private val clears: Boolean) :
+        FrameLayout(context) {
         private val hole = Path()
         private val bounds = RectF()
 
@@ -93,7 +102,7 @@ internal class ThemeSamples(
             bounds.set(0f, 0f, width.toFloat(), height.toFloat())
             hole.reset()
             hole.addRoundRect(bounds, radius, radius, Path.Direction.CW)
-            canvas.withClip(hole) { drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR) }
+            if (clears) canvas.withClip(hole) { drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR) }
             super.draw(canvas)
         }
     }
@@ -106,12 +115,28 @@ internal class ThemeSamples(
         val styles = Styles.resolve(context, general)
         samples.forEach { sample ->
             val resolved = styles.of(sample.group.sample)
-            sample.shape.setColor(surfaceColor(sample.group, resolved, prefs))
+            val surface = surfaceColor(sample.group, resolved, prefs)
+            sample.shape.setColor(surface)
             sample.shape.strength = BackdropStrength.of(general, sample.group.sample)
             SurfaceBorder.apply(sample.plate, resolved.outline, density)
-            sample.label.setTextColor(resolved.text)
+            sample.label.setTextColor(labelColor(sample.group, resolved, surface))
             sample.dot.setColor(resolved.accent)
         }
+    }
+
+    // Nebula: the panel lies straight on the wallpaper, so a see-through one
+    // names itself as the home screen's labels are drawn (WallpaperLabels):
+    // dark on a pale wallpaper. Not on the dark sample shown in its place
+    // (SampleLabel). The others lie on the panel.
+    private fun labelColor(
+        group: SurfaceGroup,
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        surface: Int
+    ): Int {
+        if (group != SurfaceGroup.PANELS) return resolved.text
+        val sample = SampleLabel.shows(PreviewKind.THEME, Backdrop.supported(), Backdrop.saved(context) != null)
+        val darkText = LabelShadow.lightWallpaper(context).takeUnless { sample }
+        return WallpaperLabels.onPanel(resolved.text, resolved.textPicked, darkText, surface)
     }
 
     // The home bar draws its own opacity unless its style sets one.

@@ -114,10 +114,10 @@ object SearchBarButtons {
 
     // What a tap on [anchor] does. Each is blind-started: a missing handler
     // just no-ops. With [prefs] the store button can offer a menu of stores.
-    fun run(anchor: View, chip: SearchBarChip, prefs: LauncherPrefs?, origin: SearchOrigin = SearchOrigin.OTHER) {
+    fun run(anchor: View, chip: SearchBarChip, prefs: LauncherPrefs?) {
         val context = anchor.context
         when (chip) {
-            SearchBarChip.VOICE -> VoiceSearch.start(context, origin)
+            SearchBarChip.VOICE -> VoiceSearch.start(context)
             // Same as the ASSISTANT gesture action.
             SearchBarChip.ASSISTANT -> AssistantLaunch.start(context)
             // The documented "open calendar at a day" deep link.
@@ -126,7 +126,11 @@ object SearchBarButtons {
                     .appendPath("time")
                     .also { ContentUris.appendId(it, System.currentTimeMillis()) }
                     .build()
-                runLogged("open link") { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                val day = Intent(Intent.ACTION_VIEW, uri)
+                // Nebula: the calendar app may be private.
+                if (!PackageLock.guardStart(context, day) { run(anchor, chip, prefs) }) {
+                    runLogged("open link") { context.startActivity(day) }
+                }
             }
             SearchBarChip.PLAY_STORE -> AppStores.open(anchor, prefs)
             SearchBarChip.SETTINGS -> context.startActivity(Intent(context, SettingsActivity::class.java))

@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.AppGraph
 import com.supernova.launcher.R
+import com.supernova.launcher.data.AutoBackupName
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.AppItemEdits
 import com.supernova.launcher.data.AppChange
@@ -19,7 +20,6 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
-import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupEdit
 import com.supernova.launcher.data.DrawerGroupOrder
@@ -132,8 +132,15 @@ class LauncherViewModel(
     // time Settings opened.
     private val placeholderState = LauncherUiState(prefs = onScreen(preferences.latest ?: LauncherPrefs()))
 
-    private fun onScreen(prefs: LauncherPrefs): LauncherPrefs =
-        if (home) com.supernova.launcher.modes.HomeScreens.onHome(prefs) else prefs
+    // screen: the one whose layout the model shows, whose own grid and dock
+    // the home screen then draws (ScreenLayouts.onScreen).
+    private fun onScreen(prefs: LauncherPrefs, screen: String = ""): LauncherPrefs = if (home) {
+        com.supernova.launcher.modes.ScreenLayouts.onScreen(
+            com.supernova.launcher.modes.HomeScreens.onHome(prefs), screen
+        )
+    } else {
+        prefs
+    }
 
     val state = combine(
         repository.modelFlow,
@@ -144,7 +151,7 @@ class LauncherViewModel(
     ) { model, prefs, (apps, privateSpace, pausedApps), page, generation ->
         LauncherUiState(
             model = model,
-            prefs = onScreen(prefs),
+            prefs = onScreen(prefs, model.screen),
             apps = apps,
             privateSpace = privateSpace,
             pausedApps = pausedApps,
@@ -169,30 +176,47 @@ class LauncherViewModel(
     fun <T : Any> set(spec: PrefSpec<T>, value: T) = persist { preferences.set(spec, value) }
 
     // Nebula: the dock's rows, its icons keeping their page, row and column
-    // (DockRows.regrid) rather than flowing onto the new rows.
-    fun setDockRows(rows: Int) {
-        val prefs = state.value.prefs
+    // (DockRows.regrid) rather than flowing onto the new rows. Every screen's
+    // dock is regridded with that screen's own columns, read from the stored
+    // prefs rather than the shown screen's.
+    fun setDockRows(rows: Int) = persist {
+        val prefs = preferences.snapshot()
         val from = com.supernova.launcher.data.DockRows.rows(prefs)
-        persist {
-            repository.regridDock(prefs.dockCount, from, rows, prefs.dockPages)
-            preferences.set(Pref.dockRows, rows)
+        val countOf = { screen: String ->
+            com.supernova.launcher.modes.ScreenLayouts.onScreen(prefs, screen).dockCount
         }
+        repository.regridDock(countOf, from, rows, prefs.dockPages)
+        preferences.set(Pref.dockRows, rows)
     }
 
     // Several settings in one write (the first run's looks). With replant,
     // the planted first-run layout is built again for the grid they set.
     fun setAll(writes: List<com.supernova.launcher.data.PrefWrite<*>>, replant: Boolean = false) = persist {
-        preferences.setAll(writes)
-        if (replant) {
-            val prefs = preferences.snapshot()
-            val items = withContext(Dispatchers.Default) {
-                DefaultLayoutBuilder.buildItems(
-                    getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount
-                )
+        if (replant) replantFor(writes) else preferences.setAll(writes)
+    }
+
+    // Nebula: one grid change at a time, as the planting is (seedDefaultLayout):
+    // of two quick taps, the first's layout could land after the second's
+    // and stay under its grid. And only over the layout still as planted for
+    // the grid before, so a first run opened again keeps what was arranged
+    // since (PlantedLayout).
+    private val replanting = kotlinx.coroutines.sync.Mutex()
+
+    private suspend fun replantFor(writes: List<com.supernova.launcher.data.PrefWrite<*>>) {
+        replanting.withLock {
+            val before = preferences.snapshot()
+            preferences.setAll(writes)
+            val after = preferences.snapshot()
+            val current = repository.modelFlow.first().items
+            val planted = withContext(Dispatchers.Default) {
+                com.supernova.launcher.onboarding.PlantedLayout.isPlanted(current, defaultItems(before))
             }
-            repository.replantDefaultLayout(items)
+            if (planted) repository.replantDefaultLayout(withContext(Dispatchers.Default) { defaultItems(after) })
         }
     }
+
+    private fun defaultItems(prefs: LauncherPrefs): List<LauncherItem> =
+        DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
 
     private var appliedIconPack: String? = null
     private var appliedIconShape: IconShape? = null
@@ -522,7 +546,9 @@ class LauncherViewModel(
     // about, and isUninstalled keeps anything that may come back.
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
-        repository.modelFlow.first().items.asSequence()
+        // Nebula: every home screen's items, not only the shown one's: the
+        // removal below reaches the waiting screens and styles too.
+        com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
             .distinct()
@@ -766,8 +792,7 @@ class LauncherViewModel(
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
             com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
             prefs.paletteSource,
-            prefs.paletteSeed,
-            fallbackSeed = AccentTheme.color(app, prefs)
+            prefs.paletteSeed
         )
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)
@@ -1017,23 +1042,14 @@ class LauncherViewModel(
         }
     }
 
-    // Every host id the model still references: workspace/dock items plus
-    // feed-card featured widgets. sweepOrphanWidgetIds reclaims the rest, so
-    // omitting a source here would delete its live widgets.
-    // Every host id something still points at: widgets on the pages, widget
-    // cards, and the search bar's Replace widget, which lives in a pref. The
-    // orphan sweep deletes whatever this leaves out, so it must be complete,
-    // and it is null while the layout can't be read: then nobody knows.
+    // Every host id something still points at, from the one list of holders
+    // (data/WidgetIdSources). The orphan sweep deletes whatever this leaves
+    // out, and it is null while the layout can't be read: then nobody knows.
     suspend fun persistedWidgetIds(): Set<Int>? {
         if (!repository.modelReadable()) return null
-        val model = repository.modelFlow.first()
-        val prefs = preferences.snapshot()
-        val searchBarWidget = prefs.searchBarWidgetId
-        return (com.supernova.launcher.modes.LauncherModes.itemsOf(model)
-            .flatMap(com.supernova.launcher.data.WidgetStacks::ids) +
-            model.feedCards.mapNotNull { it.appWidgetId } +
-            com.supernova.launcher.modes.FavoriteWidgets.ids(prefs) +
-            listOfNotNull(searchBarWidget.takeIf { it != 0 })).toSet()
+        return com.supernova.launcher.data.WidgetIdSources.referenced(
+            repository.modelFlow.first(), preferences.snapshot()
+        )
     }
 
     // The widgets Android's own restore re-bound under fresh ids: the layout
@@ -1090,16 +1106,43 @@ class LauncherViewModel(
         repository.showMode(mode, pieceRoom(prefs))
     }
 
-    fun restorePieces() = persist { repository.restorePieces(pieceRoom(preferences.snapshot())) }
+    // Nebula: the home screen of the screen the launcher is on now.
+    suspend fun showScreen(kind: com.supernova.launcher.modes.ScreenKind) = repository.showScreen(kind)
 
-    // The A-Z list's letters on the left or right: where they lie now, and
-    // where they first will on a list not shown yet.
+    // Whether a screen has a home screen of its own, and its grid and dock.
+    fun editScreens(
+        change: com.supernova.launcher.modes.ScreenSettings.() -> com.supernova.launcher.modes.ScreenSettings
+    ) = persist {
+        gestureEdits.withLock {
+            val changed = com.supernova.launcher.modes.ScreenSettings.edited(preferences.snapshot(), change)
+            preferences.set(Pref.homeScreens, changed.homeScreens)
+        }
+    }
+
+    fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) = persist { repository.restartScreen(kind) }
+
+
+    // The List launcher on the home screen that shows, as a piece: cell and
+    // spans as x to y.
+    fun addListLauncher(
+        page: Int,
+        cell: Pair<Int, Int>,
+        spans: Pair<Int, Int>,
+        displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    ) = persist {
+        val prefs = state.value.prefs
+        val piece = com.supernova.launcher.modes.PiecePlaces.listLauncher(
+            page, cell, spans, pieceName(com.supernova.launcher.modes.HomePiece.LIST)
+        )
+        repository.addListLauncher(piece, prefs.gridCols, prefs.gridRows, displace)
+    }
+
+    // The List launcher's letters on the left or right of its frame.
     fun setLettersSide(left: Boolean) = persist {
         val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) {
             copy(letters = letters.copy(onLeft = left))
         }
         preferences.set(Pref.homeScreens, prefs.homeScreens)
-        repository.setLettersSide(left, prefs.gridCols)
     }
 
     // Nebula: the A-Z list's own dock, filled the first time before it shows.
@@ -1112,7 +1155,7 @@ class LauncherViewModel(
     private fun pieceRoom(prefs: LauncherPrefs): com.supernova.launcher.modes.PieceRoom {
         val list = com.supernova.launcher.modes.HomeScreens.list(prefs)
         return com.supernova.launcher.modes.PieceRoom(
-            prefs.gridCols, prefs.gridRows, list.letters.onLeft, list.dock,
+            prefs.gridCols, prefs.gridRows, list.dock,
             { java.util.UUID.randomUUID().toString() }, ::pieceName
         )
     }
@@ -1323,7 +1366,8 @@ class LauncherViewModel(
         val sort = current.prefs.drawerSort
         val byUsage = sort == com.supernova.launcher.ui.DrawerSort.MOST_USED ||
             sort == com.supernova.launcher.ui.DrawerSort.RECENTLY_USED
-        // Nebula: locked apps (AppLock) stay out wherever hidden ones do.
+        // Nebula: locked apps (AppLock) stay out wherever hidden ones do,
+        // every entry of a private app's package (PrivateKeys).
         val locked = current.prefs.lockedApps
         val inputs = listOf(
             current.apps, hidden, locked, current.model.appOverrides, sort,
@@ -1331,10 +1375,13 @@ class LauncherViewModel(
             java.util.Locale.getDefault()
         )
         visibleAppsMemo?.takeIf { it.matches(inputs) }?.let { return it.value.first }
+        val privateApps = com.supernova.launcher.data.PrivateKeys.apps(locked)
         val apps = sortedApps(
             withOverrides(
                 current.apps.filterNot { app ->
-                    app.privateSpace || hiddenKey(app).let { key -> key in hidden || key in locked }
+                    app.privateSpace || hiddenKey(app).let { key ->
+                        key in hidden || com.supernova.launcher.data.PrivateKeys.appOf(key) in privateApps
+                    }
                 }
             )
         )
@@ -1378,8 +1425,14 @@ class LauncherViewModel(
 
     // Nebula: the locked apps, for their card (LockedAppsCard).
     fun lockedAppsForCard(): List<LaunchableApp> {
-        val locked = state.value.prefs.lockedApps
-        return sortedApps(withOverrides(state.value.apps.filter { !it.privateSpace && hiddenKey(it) in locked }))
+        val locked = com.supernova.launcher.data.PrivateKeys.apps(state.value.prefs.lockedApps)
+        return sortedApps(
+            withOverrides(
+                state.value.apps.filter {
+                    !it.privateSpace && com.supernova.launcher.data.PrivateKeys.appOf(hiddenKey(it)) in locked
+                }
+            )
+        )
     }
 
     private fun withOverrides(apps: List<LaunchableApp>): List<LaunchableApp> {
@@ -1836,16 +1889,24 @@ class LauncherViewModel(
     // no later pass brings them back. After that the folders are the user's:
     // they grow as apps install, and turning Smart Folders on again brings
     // the big ones back too.
-    private suspend fun regenerateSmartFolders(freshInstall: Boolean = false) {
+    // Nebula: from, the settings to read; the store's own right after a
+    // Reset to default, which the state has not caught up with yet.
+    private suspend fun regenerateSmartFolders(freshInstall: Boolean = false, from: LauncherPrefs? = null) {
+        val prefs = from ?: state.value.prefs
+        val groups = if (from == null) drawerGroups() else from.drawerGroups.mapNotNull(DrawerGroup::decode)
         val generated = withContext(Dispatchers.Default) {
-            val hidden = state.value.prefs.hiddenApps + state.value.prefs.lockedApps
+            val hidden = prefs.hiddenApps
+            val locked = prefs.lockedApps
             // Fresh enumeration: the install hook fires before appsFlow updates.
-            val apps = catalog.listLaunchableApps().filterNot { it.privateSpace || hiddenKey(it) in hidden }
+            val apps = catalog.listLaunchableApps().filterNot {
+                it.privateSpace || hiddenKey(it) in hidden ||
+                    com.supernova.launcher.data.PrivateKeys.covers(locked, hiddenKey(it))
+            }
                 // With the Work tab on, work apps live there and stay out of
                 // the folders on the personal list.
-                .filter { !state.value.prefs.drawerWorkTab || !it.work }
+                .filter { !prefs.drawerWorkTab || !it.work }
             // Apps the user already placed in a folder group stay theirs.
-            val claimed = drawerGroups()
+            val claimed = groups
                 .filter { it.type == DrawerGroupType.FOLDER && !it.smart }
                 .flatMap { it.members }
                 .toSet()
@@ -1858,7 +1919,14 @@ class LauncherViewModel(
                 ) ?: return@forEach
                 byCategory.getOrPut(category) { mutableSetOf() }.add(key)
             }
-            byCategory.filterValues { it.size >= SMART_FOLDER_MIN_APPS }.map { (category, members) ->
+            // Nebula: the minimum is for making one; a smart folder already
+            // there stays with fewer (SmartFolderKeep).
+            val existing = groups.filter { it.smart }.mapTo(HashSet()) { LauncherPreferences.smartKey(it) }
+            byCategory.filter { (category, members) ->
+                com.supernova.launcher.data.SmartFolderKeep.keeps(
+                    members.size, category.key in existing, SMART_FOLDER_MIN_APPS
+                )
+            }.map { (category, members) ->
                 DrawerGroup(
                     name = smartFolderName(category),
                     members = members,
@@ -1933,6 +2001,14 @@ class LauncherViewModel(
 
     suspend fun markOnboardingComplete() = preferences.markOnboardingComplete()
 
+    // Nebula: the step a first run was left on, kept until it finishes, so
+    // the home screen opens it there again (OnboardingResume).
+    suspend fun onboardingStep(): Int? = preferences.onboardingStep()
+
+    fun keepOnboardingStep(step: Int) {
+        viewModelScope.launch { preferences.keepOnboardingStep(step) }
+    }
+
     // Grandfathering check for the onboarding gate: any persisted layout item
     // marks this install as pre-onboarding. Reads the store directly because
     // the state snapshot may not have loaded yet at activity onCreate.
@@ -1949,16 +2025,18 @@ class LauncherViewModel(
     // the default tablet dock. The first-run wizard plants it as it opens. Planted once per install, and only over a layout that
     // is still empty: an import brought its own arrangement. The drawer's
     // first smart folders come with it, the small ones only.
+    // Nebula: under the replant's lock, so it is planted for the grid a
+    // choice made meanwhile set, or planted again for it after.
     suspend fun seedDefaultLayout() {
-        if (!preferences.claimDefaultLayoutSeed()) return
-        if (repository.modelFlow.first().items.isNotEmpty()) return
-        val prefs = preferences.snapshot()
-        val items = withContext(Dispatchers.Default) {
-            DefaultLayoutBuilder.buildItems(getApplication(), catalog, prefs.gridCols, prefs.gridRows, prefs.dockCount)
+        replanting.withLock {
+            if (!preferences.claimDefaultLayoutSeed()) return@withLock
+            if (repository.modelFlow.first().items.isNotEmpty()) return@withLock
+            val prefs = preferences.snapshot()
+            val items = withContext(Dispatchers.Default) { defaultItems(prefs) }
+            repository.seedDefaultLayout(items)
+            placeDefaultSearchBar()
+            if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
         }
-        repository.seedDefaultLayout(items)
-        placeDefaultSearchBar()
-        if (prefs.smartFolders) regenerateSmartFolders(freshInstall = true)
     }
 
     // The default home-screen bar: the pill under the dock
@@ -1973,30 +2051,46 @@ class LauncherViewModel(
 
     // Back to what a fresh install on this screen starts with: its grid and
     // the default search bar, over an empty home screen.
+    // Nebula: and the first run's start, as Settings reads "default" too;
+    // and the home screen and dock the first run plants for that grid
+    // (seedDefaultLayout), not an empty page: what a new install gets.
     suspend fun resetToDefaults() = withContext(Dispatchers.IO) {
-        repository.resetToDefaults(
-            DeviceProfile.forDevice(getApplication()).applyTo(LauncherPrefs()).copy(
-                searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
-            )
-        )
+        replanting.withLock {
+            val fresh = com.supernova.launcher.ui.settings.RowReset.defaults(getApplication())
+            repository.resetToDefaults(fresh, withContext(Dispatchers.Default) { defaultItems(fresh) })
+            // Nebula: and the drawer's first smart folders, the small ones,
+            // as a new install's first run makes them (seedDefaultLayout).
+            if (fresh.smartFolders) regenerateSmartFolders(freshInstall = true, from = preferences.snapshot())
+        }
     }
 
     // Nebula: every colour back to Nebula's own. False, and nothing changed,
     // when the snapshot to go back to couldn't be saved.
     suspend fun resetColors(): Boolean {
-        if (!repository.writeAutoBackup()) return false
-        setAll(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
-        return true
+        if (!repository.writeAutoBackup(AutoBackupName.Cause.COLORS)) return false
+        return written(com.supernova.launcher.ui.theme.ColorReset.writes(state.value.prefs))
     }
 
     // Nebula: a ready-made look. One of the user's own is saved first, as for
     // resetColors; trying one preset after another saves none of them.
     suspend fun applyPreset(preset: com.supernova.launcher.ui.theme.ColorPreset): Boolean {
         val presets = com.supernova.launcher.ui.theme.ColorPresets
-        if (!presets.isUntouched(state.value.prefs) && !repository.writeAutoBackup()) return false
-        setAll(presets.writes(state.value.prefs, preset))
-        return true
+        val saved = presets.isUntouched(state.value.prefs) || repository.writeAutoBackup(AutoBackupName.Cause.PRESET)
+        if (!saved) return false
+        return written(com.supernova.launcher.ui.theme.PresetPick.writes(state.value.prefs, preset))
     }
+
+    // Nebula: one of the user's own themes (ThemeFiles). snapshot: the look
+    // in use is saved nowhere else, so it goes to Automatic backups first.
+    suspend fun applyTheme(theme: com.supernova.launcher.ui.theme.ThemeFile, snapshot: Boolean): Boolean {
+        if (snapshot && !repository.writeAutoBackup(AutoBackupName.Cause.THEME)) return false
+        return written(com.supernova.launcher.ui.theme.ThemeFiles.writes(state.value.prefs, theme))
+    }
+
+    // Nebula: a look's settings written before its caller says it is applied,
+    // unlike setAll's fire and forget; false when the write failed.
+    private suspend fun written(writes: List<com.supernova.launcher.data.PrefWrite<*>>): Boolean =
+        com.supernova.launcher.runLogged("save to the settings store") { preferences.setAll(writes) }.isSuccess
 
     suspend fun exportBackup(): String = repository.exportBackup()
 
@@ -2005,12 +2099,14 @@ class LauncherViewModel(
     // One snapshot per session, taken once the real layout has loaded. A
     // failed write gets one more try, on a later change, not one on every
     // change after it: each failure is a crash-log entry.
-    fun writeAutoBackupOnce() {
+    // Nebula: cause, why it is taken (AutoBackupName). Quick start calls it
+    // bare (OnboardingActivity), the home screen with OPENED.
+    fun writeAutoBackupOnce(cause: AutoBackupName.Cause) {
         if (autoBackupWritten || autoBackupTries >= AUTO_BACKUP_TRIES) return
         autoBackupWritten = true
         autoBackupTries++
         viewModelScope.launch {
-            autoBackupWritten = repository.writeAutoBackup()
+            autoBackupWritten = repository.writeAutoBackup(cause)
         }
     }
 

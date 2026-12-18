@@ -128,9 +128,12 @@ object PressScale {
 // by the themes' viewInflaterClass, so it keeps its name (proguard-rules.pro).
 class PressViewInflater : MaterialComponentsViewInflater() {
 
+    // Nebula: a dialog over Settings is found by its buttons (DialogInk).
     override fun createButton(context: Context, attrs: AttributeSet): AppCompatButton =
         super.createButton(context, attrs).also(PressScale::attach)
+            .also(com.supernova.launcher.ui.theme.DialogInk::watch)
 
     override fun createImageButton(context: Context, attrs: AttributeSet): AppCompatImageButton =
         super.createImageButton(context, attrs).also(PressScale::attach)
+            .also(com.supernova.launcher.ui.theme.DialogInk::watch)
 }

@@ -23,12 +23,15 @@
     <string name="group_backup_start_over">Start over</string>
 
     <!-- Putting a setting back: one row from its long press, or a whole page. -->
-    <string name="reset_row">Reset to default: %1$s</string>
-    <string name="reset_row_done">%1$s reset</string>
     <string name="reset_page">Reset this page</string>
     <string name="settings_more">More options</string>
     <string name="reset_page_done">Page reset to defaults</string>
     <string name="reset_page_nothing">This page is already at its defaults</string>
+    <string name="reset_page_q">Reset this page?</string>
+    <plurals name="reset_page_confirm">
+        <item quantity="one">%1$d changed setting on this page goes back to its default. You can undo it right after.</item>
+        <item quantity="other">%1$d changed settings on this page go back to their defaults. You can undo it right after.</item>
+    </plurals>
     <!-- An override switched on starts as the page looks now; Undo brings back what it had before. -->
     <string name="override_started_as_shown">Started from how it looks now</string>
 
@@ -58,16 +61,13 @@
     <!-- Under a surface's Colors row, in its color sheet and under a border's color while a Color palette is on. -->
     <string name="material_colors_row">Colors from the color palette, until you pick one here</string>
     <string name="material_colors_yours">Your colors, over the color palette</string>
-    <string name="material_sheet_note">The color palette sets the colors; opacity and blur are yours to set here. To pick a color for one of these surfaces, open its page and turn on Override theme.</string>
     <string name="material_sheet_pick">A color you pick here is used instead of the color palette\'s. Default goes back to it.</string>
-    <string name="material_sets_color">The color palette sets this</string>
     <!-- The Color palette that leaves Nebula's colors, and those picked, as they are. -->
     <!-- Settings' own look, a page opened from the Theme page. -->
     <string name="settings_look">Settings look</string>
     <!-- %1$s: light or dark, as Same as the launcher. -->
     <string name="settings_own_colors">Background, text and accent</string>
     <!-- Search and both search bars' pages: web results in search at all. -->
-    <string name="search_web_other">Web search for other searches</string>
     <string name="search_web_bar">Search the web</string>
     <string name="search_web_keywords" translatable="false">web search, internet, google</string>
     <string name="search_keyboard_learns">Keyboard learns from searches</string>
@@ -78,7 +78,7 @@
     <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
     <string name="launcher_styles">Launcher styles</string>
     <string name="launcher_styles_use">Launcher styles (beta)</string>
-    <string name="launcher_styles_summary">Adds Launcher style to the main menu, under Default launcher, with other home screens to try. Your own is kept for when you switch back.</string>
+    <string name="launcher_styles_summary">Adds Launcher style at the top of Settings, with other home screens to try. Your grid home screen is kept for when you switch back.</string>
     <string name="launcher_style">Launcher style</string>
     <string name="style_gestures_own">Separate gestures for this style</string>
     <string name="style_gestures_own_summary">When off, changes to the gestures below apply to every style</string>
@@ -90,15 +90,19 @@
     <string name="mode_index">Index</string>
     <string name="mode_index_settings">Customize Index</string>
     <string name="mode_index_settings_summary">Letter buttons, colors and layout</string>
-    <string name="mode_pieces">On the home screen</string>
-    <string name="mode_restore">Put back removed pieces</string>
-    <string name="mode_restore_summary">The list, letters, search button or index, if you took one off</string>
     <string name="piece_letters">Letters</string>
     <string name="piece_search">Search</string>
     <string name="labs_tools">Other experiments</string>
     <string name="home_list">List</string>
-    <string name="home_list_settings">Customize List</string>
-    <string name="home_list_settings_summary">Favorites, apps, letters, dock and backgrounds</string>
+    <string name="home_list_settings">Layout and apps</string>
+    <string name="home_list_settings_summary">Margins, font, dock, favorites and all apps</string>
+    <string name="list_page_backgrounds">List backgrounds</string>
+    <string name="list_page_backgrounds_summary">Whole list background and app container</string>
+    <string name="list_page_letters">Letters and search button</string>
+    <string name="list_page_letters_summary">How the letter column and its search button look</string>
+    <string name="list_page_behavior">List behavior</string>
+    <string name="list_page_behavior_summary">Scrolling, letters and swiping an app</string>
+    <string name="list_scrolling">Scrolling</string>
     <string name="list_margin_side">Side margin</string>
     <string name="list_font_labels">Same as labels</string>
     <string name="list_dp">%1$d dp</string>
@@ -135,12 +139,26 @@
     <string name="list_container_show">Background behind the apps</string>
     <string name="list_container_colors">App container colors</string>
     <string name="list_apps_layout">Apps under each letter</string>
-    <string name="list_letters">Letters and search button</string>
+    <string name="list_letters">Letters</string>
     <string name="list_letter_scroll">Scrolling between letters</string>
     <string name="list_letter_scroll_snap">Snap to one letter at a time</string>
     <string name="list_letter_scroll_smooth">Smooth, through all of them</string>
     <string name="list_letters_plate">Background behind the letters</string>
     <string name="list_letters_colors">Background colors</string>
+    <string name="list_letters_width">Column width</string>
+    <string name="list_mark_color">Selected letter color</string>
+    <string name="list_scrolls">Scroll the list</string>
+    <string name="list_scrolls_summary">When off, the list stays put and the letters show each letter\'s apps</string>
+    <string name="list_search">Search button</string>
+    <string name="list_search_show">Show the search button</string>
+    <string name="list_search_color">Button color</string>
+    <string name="list_search_icon_color">Icon color</string>
+    <!-- The List style's frame (list, letters, search button), as a piece on
+         the home screen and as a widget in the picker for other home screens. -->
+    <string name="list_launcher">List launcher</string>
+    <string name="list_launcher_description">Your favorites, every app and the letters, on any home screen</string>
+    <string name="list_launcher_elsewhere">The List launcher works in Nebula</string>
+    <string name="list_launcher_there">The List launcher is already on this home screen</string>
     <string name="list_swipes">Swipe an app</string>
     <string name="list_swipe_right">Swipe right</string>
     <string name="list_swipe_left">Swipe left</string>
@@ -157,26 +175,35 @@
     <string name="presets">Presets</string>
     <string name="presets_summary">Ready-made looks to start from</string>
     <string name="preset_custom">Custom</string>
-    <string name="presets_about">Each one is a starting point: change any color, opacity, blur or border afterwards on the Theme page. Yours is saved to Automatic backups before a preset replaces it.</string>
+    <string name="preset_changed">%1$s, changed</string>
+    <string name="presets_about">Changes the whole look, meant as a starting point for you to customize to your liking</string>
+    <string name="preset_apply">Apply preset</string>
+    <string name="preset_apply_q">Apply %1$s?</string>
+    <string name="preset_apply_message">Every color, opacity and blur in the launcher is set to this preset\'s, in place of the ones you picked. You can undo it right after.</string>
     <string name="presets_blur_note">Blur behind the dock, menus and search bars needs Nebula\'s accessibility service. Settings shows how to turn it on.</string>
+    <!-- In place of the note above on Android 10 and older, where Nebula cannot take the wallpaper\'s picture to blur. -->
+    <string name="presets_no_blur_note">This Android version can\'t blur what is behind the dock, menus and search bars. Presets with blur show without it here.</string>
     <string name="preset_applied">%1$s is on. Change any part of it here.</string>
     <string name="preset_failed">Nothing was changed: your look couldn\'t be saved first</string>
-    <string name="preset_pure_black">Pure black</string>
     <string name="preset_black_graphite">Black and graphite</string>
+    <string name="preset_graphite_glass">Graphite glass</string>
     <string name="preset_material_solid">Material solid</string>
-    <string name="preset_material_tonal">Material tonal</string>
-    <string name="preset_deep_space">Nebula deep space</string>
-    <string name="preset_material_haze">Material haze</string>
+    <string name="preset_material_blur">Material blur</string>
     <string name="preset_clear_glass">Clear glass</string>
-    <string name="preset_smoked_glass">Smoked glass</string>
-    <string name="preset_white_frost">White frost</string>
-    <string name="preset_soft_blur">Soft blur</string>
-    <string name="preset_high_contrast">High contrast</string>
-    <string name="onboarding_preset_title">Pick a theme</string>
+    <string name="preset_nebula" translatable="false">Nebula</string>
+    <string name="preset_clear_blur">Clear blur</string>
+    <string name="onboarding_preset_title">Pick a preset</string>
     <string name="onboarding_preset_summary">Just a start: change any color, blur or border later in Settings, under Theme.</string>
+    <!-- Quick start left without Done after a choice was tapped: the choices stay, and the setup from before is in Automatic backups. -->
+    <!-- A toast, which Android cuts after two lines: keep it short. -->
+    <string name="onboarding_rerun_backup">Choices kept. Your earlier setup is in Automatic backups.</string>
+    <!-- Nebula: the first run's last step after a no to the home-app question, and where its button leads. %1$s is the app's name. -->
+    <string name="onboarding_home_declined">%1$s is not your home screen yet.</string>
+    <string name="onboarding_home_hint_default_apps">The button opens Android\'s Default apps. Tap Home app there, then %1$s.</string>
+    <string name="onboarding_home_hint_list">The button now opens Android\'s list of home apps. Tap %1$s there.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
-    <string name="reset_colors_message">Every color you picked goes back to Nebula\'s own: surfaces, accent, labels, badges, glass tints and Settings. Opacity and blur go back to their defaults too.\n\nOverride theme is switched off everywhere, and the borders set under it go with it. General borders, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nOwn style is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
@@ -197,13 +224,13 @@
     <string name="index_apps_rows">App rows</string>
     <string name="index_apps_rows_note">Rows share out the room the apps have; Auto keeps them close together</string>
     <string name="index_always_hidden">Show hidden</string>
-    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps here. Hint: when off, long press the app drawer button for a menu that shows them, and your private apps.</string>
+    <string name="index_always_hidden_summary">Keep the normal app drawer tidy and still find your hidden apps in Search by index. Hint: when off, long press the app drawer button for a menu that shows them, and your private apps.</string>
     <!-- In that button's menu, under Show hidden apps. -->
     <string name="index_show_private">Show private apps</string>
     <string name="index_hide_private">Hide private apps again</string>
     <!-- The two chips over Search by index's preview: the letters, and a letter's apps. -->
-    <string name="index_preview_letters">Index list</string>
-    <string name="index_preview_apps">App list</string>
+    <string name="index_preview_letters">Letters</string>
+    <string name="index_preview_apps">Apps</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <!-- Room in and around a surface. -->
     <string name="dock_padding_top">Top padding</string>
@@ -215,17 +242,23 @@
     <string name="dock_bg_padding_top">Background top padding</string>
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
+    <string name="surface_same_as_row">Same look as</string>
+    <!-- The same row where one page has two or more: whose look it sets, as each one's Own style switch says it. -->
+    <string name="surface_same_as_list_panel">Whole list looks the same as</string>
+    <string name="surface_same_as_list_container">App container looks the same as</string>
+    <string name="surface_same_as_index_tiles">Buttons look the same as</string>
+    <string name="surface_same_as_none">Its own style</string>
+    <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
     <string name="style_copy">Copy from</string>
     <string name="style_copy_about">Takes the colors, opacity and blur. The border stays as it is.</string>
     <!-- %1$s: a kind of surface on the Theme page, as Panels. -->
-    <string name="style_copy_general">Theme: %1$s</string>
+    <string name="style_copy_general">%1$s (general)</string>
     <!-- The color sheet's title: the surface and the mode its colors are for, as Dock · Dark. -->
     <string name="style_title_in_mode" translatable="false">%1$s · %2$s</string>
     <!-- First on Search by index's page: a style of its own, not the app drawer's. -->
-    <string name="surface_own_drawer">Override App drawer</string>
-    <string name="surface_own_drawer_on">Set here, overriding App drawer</string>
+    <string name="surface_own_drawer">Own style</string>
     <!-- A border's type: a line, or the blur fading into the wallpaper. -->
     <string name="border_type">Type</string>
     <string name="border_type_line">Line</string>
@@ -248,6 +281,7 @@
     <string name="quick_alarm">Set an alarm for %1$s</string>
     <string name="quick_event">Create event: %1$s</string>
     <string name="quick_site">Open %1$s</string>
+    <string name="search_open_in_app">Open in %1$s</string>
     <string name="search_quick_actions">Quick actions</string>
     <string name="search_quick_actions_summary">Type \"timer 5 min\", \"alarm 7:30\", \"event Dentist\" or a web address</string>
     <string name="search_phone_settings">Phone settings</string>
@@ -280,6 +314,7 @@
     <string name="stack_auto_turn_s">Every %1$d s</string>
     <!-- What a screen reader says of a stack, and its two actions. -->
     <string name="stack_position">Widget stack, %1$d of %2$d</string>
+    <string name="dock_page_desc">Dock page %1$d of %2$d</string>
     <string name="stack_next">Next widget</string>
     <string name="stack_previous">Previous widget</string>
 
@@ -291,6 +326,9 @@
     <string name="widget_look_background">Background</string>
     <string name="widget_look_content">Content</string>
     <string name="widget_look_blur">Blur</string>
+    <string name="widget_look_follow">Follow the theme</string>
+    <string name="widget_look_back_shadow">Background shadow</string>
+    <string name="widget_look_content_shadow">Content shadow</string>
     <string name="widget_layout">Layout</string>
     <string name="widget_margin">Margin</string>
     <string name="widget_scale">Scale</string>
@@ -340,6 +378,13 @@
     <string name="import_parts_q">Import these?</string>
     <string name="import_parts">Import</string>
     <string name="import_confirm_parts">Your home screen and other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <!-- Before another launcher's home screen comes: %1$s lists the settings that change to fit it (import_change_*). -->
+    <string name="import_confirm_other_changes">This replaces your home screen with the layout from another launcher\'s backup. To fit it, this changes too: %1$s. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <string name="import_change_style">the launcher style (Grid)</string>
+    <string name="import_change_home_grid">the home screen grid</string>
+    <string name="import_change_dock">the dock</string>
+    <string name="import_change_drawer_grid">the drawer grid</string>
+    <string name="import_change_folders">the look of folders</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
@@ -362,25 +407,37 @@
     <string name="drawer_dock_remove">Remove from drawer dock</string>
     <string name="drawer_dock_move">Move to drawer dock</string>
     <string name="drawer_dock_move_back">Move back to the drawer</string>
+    <!-- The drawer dock's count of entries that don't fit its columns. -->
+    <string name="drawer_dock_more" translatable="false">+%1$d</string>
+    <string name="drawer_dock_more_description">Show the rest of the drawer dock</string>
+    <string name="locked_apps_lock_now">Lock now</string>
+    <!-- One-time tips for the home screen's swipes (ui/GestureHints). -->
+    <string name="hint_swipe_up_drawer">Tip: swipe up on the home screen for all your apps</string>
+    <string name="hint_swipe_down_notifications">Tip: swipe down on the home screen for your notifications</string>
+    <string name="hint_feed">Tip: your feed is one swipe past your first page</string>
     <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
     <!-- Settings clean-up: navigation (A1, A2, A3, B1, B2, E1) -->
     <string name="settings_group_surfaces">Surfaces</string>
     <string name="launcher_settings">Launcher settings</string>
-    <string name="section_launcher_settings_subtitle">Settings look, animations, language and restart</string>
-    <string name="needs_animations_launcher">Animations are off, in Launcher settings</string>
-    <string name="needs_two_line_labels_icons">Single-line labels are on, in Icons &amp; labels</string>
+    <string name="section_launcher_subtitle">Settings look, language and restart</string>
+    <string name="needs_animations_off">Animations are off, on the Animations page</string>
+    <!-- Nebula: Animations as a page of its own on the main list. -->
+    <string name="section_animations_subtitle">Speed, opening apps, page and drawer transitions</string>
+    <string name="needs_two_line_labels_icons">Single-line labels are on, in Icons and labels</string>
+    <!-- Nebula: on the swipe row the feed opens with, while the feed is on (FeedSwipe). -->
+    <string name="needs_feed_off_swipe">The feed opens with this swipe while it is on, in Feed</string>
     <string name="app_language_keywords" translatable="false">language</string>
     <string name="permission_asks_reset">Show permission explanations again</string>
     <string name="permission_asks_reset_summary">Each explanation shows again before its next ask</string>
     <string name="permission_asks_reset_done">Explanations will show again</string>
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">one per tab</string>
-    <string name="drawer_dock_shared_state">shared</string>
+    <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
-    <string name="group_size_labels">Size &amp; labels</string>
+    <string name="group_size_labels">Size and labels</string>
     <string name="widgets_page">Widgets</string>
-    <string name="hidden_private_apps">Hidden &amp; private apps</string>
+    <string name="hidden_private_apps">Hidden and private apps</string>
     <string name="section_hidden_private_subtitle">Apps kept out of the drawer and search</string>
     <string name="hidden_private_count" tools:ignore="PluralsCandidate">%1$d hidden · %2$d private</string>
     <string name="choose_hidden_apps">Choose hidden apps</string>
@@ -396,7 +453,7 @@
     <string name="unlock_lasts_minute">1 minute</string>
     <string name="unlock_lasts_five_minutes">5 minutes</string>
     <string name="unlock_lasts_every_time">Ask every time</string>
-    <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them.</string>
+    <string name="private_apps_note">Private apps leave the app drawer and search and open after your phone\'s lock: hold a drawer tab to see them. A widget on the home screen shows what its app shows.</string>
     <string name="private_space_note">Android\'s private space is separate: it has its own lock, and its settings are in Android\'s settings.</string>
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
@@ -414,20 +471,23 @@
     <string name="folder_style_custom">Custom</string>
     <string name="folder_style_page">This folder</string>
     <string name="folder_style_title">Folders · %1$s</string>
-    <string name="folder_style_follow_value">As in Folder settings · %1$s</string>
+    <string name="folder_style_follow_value">Same as Folders · %1$s</string>
     <string name="folder_style_changed">Changed for this folder</string>
-    <string name="folder_style_reset_row">Use Folder settings</string>
     <string name="folder_style_reset">Reset this folder</string>
-    <string name="folder_style_reset_nothing">This folder already follows Folder settings</string>
-    <string name="padding_margins">Padding &amp; margins</string>
+    <string name="folder_style_reset_nothing">This folder already follows the Folders page</string>
+    <string name="padding_margins">Padding and margins</string>
     <string name="group_folder_behavior">Behavior</string>
-    <string name="folder_card_side">Card side</string>
+    <string name="folder_card_side">Window opens</string>
+    <string name="folder_card_across">Across the screen</string>
+    <string name="folder_across_icon">At the icon</string>
+    <string name="folder_arrow">Show arrow</string>
+    <string name="folder_arrow_summary">A small arrow from the window to the folder\'s icon</string>
     <plurals name="folder_own_styles">
         <item quantity="one">%d folder has its own style</item>
         <item quantity="other">%d folders have their own style</item>
     </plurals>
-    <string name="folder_own_styles_reset">Reset all to Folder settings</string>
-    <string name="folder_own_styles_reset_done">Every folder follows Folder settings</string>
+    <string name="folder_own_styles_reset">Reset all to the Folders page</string>
+    <string name="folder_own_styles_reset_done">Every folder follows the Folders page</string>
     <string name="folder_own_styles_keywords" translatable="false">own style, custom folder</string>
     <!-- G3: glass in the colour sheet. -->
     <string name="style_background_solid">Solid</string>
@@ -447,13 +507,13 @@
     <string name="index_place_tabs_start">Left of the tab bar</string>
     <string name="index_place_tabs_end">Right of the tab bar</string>
     <string name="index_place_bar_start">Left of the search bar</string>
-    <string name="index_place_bar_end">Right of the search bar</string>
+    <string name="index_place_bar_end">In the search bar, at the right</string>
     <string name="index_place_needs_bar">Needs the drawer search bar</string>
     <string name="index_place_keywords" translatable="false">index button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Index button in app drawer</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
     <!-- I2: more folds. -->
-    <string name="system_bars_fold">Status &amp; navigation bars</string>
+    <string name="system_bars_fold">Status and navigation bars</string>
     <string name="search_also_finds">Also finds</string>
     <string name="search_also_finds_value">%1$d of %2$d on</string>
     <string name="list_app_look">How apps look</string>
@@ -473,6 +533,9 @@
     <string name="letters_at">Letters: %1$s</string>
     <string name="search_bar_show">Show search bar</string>
     <string name="feed_search_show">Show search bar</string>
+    <!-- The empty feed: a ready-made card that is on, but has nothing to show
+         (nothing playing, no events, no starred contacts). %1$s is its name. -->
+    <string name="feed_ready_made_quiet">%1$s: nothing to show yet</string>
     <string name="drawer_dock_show">Show drawer dock</string>
     <string name="own_style_switch">Own style</string>
     <string name="list_panel_own_style">Own style for the whole list</string>
@@ -480,7 +543,6 @@
     <string name="list_letters_own_style">Own style for the letters</string>
     <string name="reset_colors_own_summary">Opacity, blur and every Own style too. Shapes stay</string>
     <string name="labels_own">Own labels</string>
-    <string name="icon_size_same">Same icon size as the home screen</string>
     <string name="search_bar_shadow_named">Search bar shadow</string>
     <string name="search_bar_place">Search bar placement</string>
     <string name="scroller_color">Scroller color</string>
@@ -492,16 +554,18 @@
     <string name="home_infinite_scroll">Infinite scroll on the home screen</string>
     <string name="dock_infinite">Infinite scroll in the dock</string>
     <string name="drawer_infinite">Infinite scroll in the drawer</string>
-    <string name="search_bar_hint">Show “Search” in the home bar</string>
+    <string name="search_bar_hint">Show “Search” in the home screen bar</string>
     <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
     <string name="search_window_hint">Show “Search” in the search window</string>
     <string name="launcher_palette">Launcher palette</string>
     <string name="home_page_transition">Home page transition</string>
     <string name="drawer_page_transition">Drawer page transition</string>
-    <string name="status_dock_shade">Status bar &amp; dock shade</string>
+    <string name="status_dock_shade">Status bar and dock shade</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
     <string name="settings_palette">Settings palette</string>
+    <string name="settings_colors_theme">Follow the theme</string>
+    <string name="settings_colors_black">Black in dark mode</string>
     <string name="was_old_style_icons" translatable="false">Reshape legacy icons</string>
     <string name="was_fit_large_icons" translatable="false">Normalize icon size</string>
     <string name="was_drawer_swipe_vibrate" translatable="false">Haptic feedback</string>
@@ -518,7 +582,7 @@
     <string name="was_list_container_own_style" translatable="false">Override theme for the app container</string>
     <string name="was_list_letters_own_style" translatable="false">Override theme for the letters</string>
     <string name="was_labels_own" translatable="false">Customize labels</string>
-    <string name="was_icon_size_same" translatable="false">Match desktop icon size</string>
+    <string name="was_icon_size_same" translatable="false">Same icon size as the home screen, Match desktop icon size</string>
     <string name="was_search_bar_shadow_named" translatable="false">Shadow</string>
     <string name="was_search_bar_place" translatable="false">Placement</string>
     <string name="was_scroller_color" translatable="false">Color</string>
@@ -548,7 +612,6 @@
     <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again in Settings &gt; Home screen &gt; Lock home screen layout)</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
-    <string name="color_family_mixed">Mixed</string>
     <string name="color_name_red">Red</string>
     <string name="color_name_orange">Orange</string>
     <string name="color_name_yellow">Yellow</string>
@@ -557,11 +620,235 @@
     <string name="color_name_blue">Blue</string>
     <string name="color_name_purple">Purple</string>
     <string name="color_name_pink">Pink</string>
-    <string name="color_name_grey">Grey</string>
+    <string name="color_name_grey">Gray</string>
     <string name="color_gradient_a11y">Gradient: %1$s to %2$s</string>
     <string name="color_gradient_shade_a11y">Gradient: %1$s, dark to light</string>
     <!-- C3: the font file as every font picker's Custom. -->
     <string name="font_custom">Custom</string>
     <string name="font_custom_named">Custom · %1$s</string>
     <string name="font_custom_set">Custom font set. The file stays on this phone: backups leave it out.</string>
+
+    <!-- My themes: the user's own saved looks (ThemesSheet), under Presets. -->
+    <string name="themes">My themes</string>
+    <string name="themes_summary">Save your look, switch between looks, share one as a file</string>
+    <string name="themes_about">Tap a theme, then Set theme to wear it. Hold it for more. Only colors and glass change: your layout and apps stay.</string>
+    <string name="sample_in_use">In use</string>
+    <string name="sample_in_use_named">%1$s, in use</string>
+    <!-- Words on the small pictures of one part of the launcher (Same look as, Copy from): app names, and the drawer's tabs. Keep each to one short word. -->
+    <string-array name="sample_apps">
+        <item>Mail</item>
+        <item>Maps</item>
+        <item>Music</item>
+        <item>Photos</item>
+    </string-array>
+    <string-array name="sample_tabs">
+        <item>Main</item>
+        <item>Work</item>
+        <item>Games</item>
+    </string-array>
+    <string name="theme_save_tile">Save this look</string>
+    <string name="theme_set">Set theme</string>
+    <string name="theme_set_q">Set %1$s?</string>
+    <string name="theme_set_message">Every color, opacity, blur and corner in the launcher is set to this theme\'s, in place of the ones you picked. You can undo it right after.</string>
+    <string name="theme_import_tile">Import from a file</string>
+    <string name="theme_default_name">My theme</string>
+    <string name="theme_name_title">Name this theme</string>
+    <string name="theme_name_hint">Name</string>
+    <string name="theme_name_empty">Give it a name</string>
+    <string name="theme_name_taken">Another theme has that name</string>
+    <string name="theme_applied">%1$s is on. Change any part of it here.</string>
+    <string name="theme_share">Share</string>
+    <string name="theme_share_title">Share theme</string>
+    <string name="theme_export">Save as a file</string>
+    <string name="theme_rename">Rename</string>
+    <string name="theme_delete">Delete</string>
+    <string name="theme_delete_q">Delete %1$s?</string>
+    <string name="theme_delete_message">The theme is removed from My themes. The look on your home screen stays as it is.</string>
+    <string name="theme_exported">Theme saved to the file</string>
+    <string name="theme_imported">%1$s added to My themes</string>
+    <string name="theme_not_a_theme">That file is not a Nebula theme</string>
+    <!-- Saving under a saved theme's name: shown on the name field, and Save
+         again goes ahead. -->
+    <string name="theme_name_replaces">A theme has this name. Save again to replace it.</string>
+    <!-- A saved theme's menu: keeps the look in use under its name. -->
+    <string name="theme_update">Update to this look</string>
+
+    <!-- The language picker (Android 12 and older): a language with much of
+         its text still in English. %1$s is the language's own name. -->
+    <string name="app_language_partial">%1$s (partial)</string>
+
+    <!-- Changed settings: on the main list, and what a search with nothing
+         typed lists. -->
+    <string name="changed_settings">Changed settings</string>
+    <string name="changed_settings_summary">Every setting that differs from its default</string>
+    <string name="changed_settings_about">These settings differ from their defaults. Tap one to go to it.</string>
+    <string name="changed_settings_none">Every setting is at its default</string>
+
+    <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
+    <string name="screen_layouts">Screen layouts (beta)</string>
+    <string name="screen_wide_use">Own home screen when unfolded</string>
+    <string name="screen_wide_summary">A foldable\'s inner screen, or a tablet, gets a home screen of its own. It starts as a copy of yours, and its widgets may need setting up again.</string>
+    <string name="screen_wide_columns">Unfolded: columns</string>
+    <string name="screen_wide_rows">Unfolded: rows</string>
+    <string name="screen_wide_dock">Unfolded: dock icons</string>
+    <string name="screen_wide_restart">Unfolded: start again</string>
+    <string name="screen_landscape_use">Own home screen in landscape</string>
+    <string name="screen_landscape_summary">Held sideways, the phone gets a home screen of its own. Needs Screen orientation set to rotate. It starts as a copy of yours, and its widgets may need setting up again.</string>
+    <string name="screen_landscape_columns">Landscape: columns</string>
+    <string name="screen_landscape_rows">Landscape: rows</string>
+    <string name="screen_landscape_dock">Landscape: dock icons</string>
+    <string name="screen_landscape_restart">Landscape: start again</string>
+    <string name="screen_restart_summary">Replace it with a copy of the main home screen</string>
+    <string name="screen_restart_q">Start this home screen again?</string>
+    <string name="screen_restart_message">Everything on this screen\'s home screen is replaced by a copy of the main one. The main home screen stays as it is. A snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <!-- Nebula: each surface's Same look as row, named after what it sets (SameAsTitles). -->
+    <string name="surface_same_as_dock">Dock looks the same as</string>
+    <string name="surface_same_as_drawer">App drawer looks the same as</string>
+    <string name="surface_same_as_drawer_dock">Drawer dock looks the same as</string>
+    <string name="surface_same_as_folders">Folders look the same as</string>
+    <string name="surface_same_as_popup">Long-press menu looks the same as</string>
+    <string name="surface_same_as_search_bar">Search bar looks the same as</string>
+    <string name="surface_same_as_drawer_search_bar">Drawer search bar looks the same as</string>
+    <string name="surface_same_as_cards">Cards look the same as</string>
+    <string name="surface_same_as_index">Search by index looks the same as</string>
+    <string name="surface_same_as_letters">Letters look the same as</string>
+    <!-- Nebula: why an automatic backup was taken, under its time (AutoBackupLabels). -->
+    <string name="auto_backup_opened">When Nebula started</string>
+    <string name="auto_backup_quick_start">Before Quick start</string>
+    <string name="auto_backup_reset">Before Reset to default</string>
+    <string name="auto_backup_restore">Before a backup was restored</string>
+    <string name="auto_backup_screen">Before a screen started again</string>
+    <string name="auto_backup_colors">Before Reset all colors</string>
+    <string name="auto_backup_preset">Before a preset</string>
+    <string name="auto_backup_theme">Before a theme</string>
+    <plurals name="auto_backup_home_items">
+        <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
+        <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
+    </plurals>
+    <string name="screen_restart_do">Start again</string>
+
+    <!-- Nebula's own widgets (widget/own): their names in the widget picker,
+         what they say, and their sections of the Style screen. -->
+    <string name="widget_panel">Panel behind it</string>
+    <string name="widget_duration_h_min">%1$d h %2$d min</string>
+    <string name="widget_duration_min">%1$d min</string>
+
+    <string name="widget_media_title">Media player</string>
+    <string name="widget_media_description">What is playing, with play, previous and next</string>
+    <string name="widget_media_nothing">Nothing playing</string>
+    <string name="widget_media_allow">Tap to allow notification access, which shows what is playing</string>
+    <string name="widget_media_play">Play or pause</string>
+    <string name="widget_media_previous">Previous</string>
+    <string name="widget_media_next">Next</string>
+    <string name="widget_media_art">Picture</string>
+    <string name="widget_media_art_thumbnail">Beside the title</string>
+    <string name="widget_media_art_background">As the background</string>
+    <string name="widget_media_art_hidden">Hidden</string>
+    <string name="widget_media_skip">Previous and next buttons</string>
+    <!-- The play button as TalkBack reads it, by what a tap does now. -->
+    <string name="widget_media_resume">Play</string>
+    <string name="widget_media_pause">Pause</string>
+    <!-- Under "Nothing playing": the app the play button starts again. -->
+    <string name="widget_media_last">Last played in %1$s</string>
+
+    <string name="widget_battery_title">Battery</string>
+    <string name="widget_battery_description">The phone\'s battery as a ring, a bar or a number</string>
+    <string name="widget_battery_style">Shown as</string>
+    <string name="widget_battery_ring">Ring</string>
+    <string name="widget_battery_bar">Bar</string>
+    <string name="widget_battery_number">Number</string>
+    <string name="widget_battery_detail">Charging and low battery line</string>
+    <string name="widget_battery_charging">Charging</string>
+    <string name="widget_battery_charging_left">Charging, %1$s left</string>
+    <string name="widget_battery_full">Full</string>
+    <string name="widget_battery_low">Low battery</string>
+
+    <string name="widget_glance_title">At a glance</string>
+    <string name="widget_glance_description">The date, and your next event, alarm or what is playing</string>
+    <string name="widget_glance_events">Calendar events</string>
+    <string name="widget_glance_alarm">Next alarm</string>
+    <string name="widget_glance_media">What is playing</string>
+    <string name="widget_glance_battery">Low battery and charging</string>
+    <string name="widget_glance_battery_low">Battery at %1$d%%</string>
+    <string name="widget_glance_charging">Charging, %1$d%%</string>
+    <string name="widget_glance_event">Event</string>
+    <string name="widget_glance_between">" · "</string>
+
+    <string name="widget_photo_title">Photo frame</string>
+    <string name="widget_photo_description">A photo of yours, or a few that take turns</string>
+    <string name="widget_photo_choose">Tap to choose photos</string>
+    <string name="widget_photo_pick">Choose photos</string>
+    <string name="widget_photo_failed">Those pictures couldn\'t be read</string>
+    <string name="widget_photo_shape">Shape</string>
+    <string name="widget_photo_rounded">Rounded</string>
+    <string name="widget_photo_square">Square corners</string>
+    <string name="widget_photo_circle">Circle</string>
+    <string name="widget_photo_every">Next photo</string>
+    <string name="widget_photo_every_never">Only on a tap</string>
+    <string name="widget_photo_every_half_hour">Every 30 min</string>
+    <string name="widget_photo_every_hour">Every hour</string>
+    <string name="widget_photo_every_day">Every day</string>
+    <string name="widget_photo_tap">A tap</string>
+    <string name="widget_photo_tap_next">Shows the next photo</string>
+    <string name="widget_photo_tap_choose">Chooses photos</string>
+    <string name="widget_photo_tap_nothing">Does nothing</string>
+
+    <string name="widget_screen_time_title">Screen time</string>
+    <string name="widget_screen_time_description">Today\'s time in apps, and the apps it went to</string>
+    <string name="widget_screen_time_today">Screen time today</string>
+    <string name="widget_screen_time_allow">Tap to allow usage access, which counts your time in apps</string>
+    <string name="widget_screen_time_apps">Apps listed</string>
+
+    <!-- TalkBack: pane names, badge counts and the colour square's steps. -->
+    <string name="pane_edit_home">Editing home screen</string>
+    <plurals name="a11y_badge_count">
+        <item quantity="one">%1$s, %2$d notification</item>
+        <item quantity="other">%1$s, %2$d notifications</item>
+    </plurals>
+    <string name="color_plane_more_saturated">More saturated</string>
+    <string name="color_plane_less_saturated">Less saturated</string>
+    <string name="color_plane_brighter">Brighter</string>
+    <string name="color_plane_darker">Darker</string>
+    <string name="label_shadow_color">Shadow color</string>
+    <string name="label_shadow_strength">Shadow strength</string>
+    <!-- One follow-or-override pattern: a size of its own, as Own style and Own labels. -->
+    <string name="icon_size_own">Own icon size</string>
+    <string name="was_surface_own_drawer" translatable="false">Override App drawer</string>
+    <string name="was_group_popup" translatable="false">Popup menu</string>
+    <string name="was_desktop_grid" translatable="false">Desktop grid</string>
+    <string name="was_desktop_search_bar" translatable="false">Desktop search bar</string>
+    <string name="was_folder_mode" translatable="false">Folder open style</string>
+    <string name="was_home_return_default_page" translatable="false">Return to default page</string>
+    <!-- A fold's summary, each value under its name: "Side 8 · Top 4", "Padding 8 × 4". -->
+    <string name="fold_named_value" translatable="false">%1$s %2$d</string>
+    <string name="fold_pair_value" translatable="false">%1$s %2$d × %3$d</string>
+    <string name="spacing_side">Side</string>
+    <string name="spacing_across">Across</string>
+    <string name="spacing_down">Down</string>
+    <string name="spacing_gap">Gap</string>
+    <!-- Home screen's link to Icons and labels: the icon size, which is set there. -->
+    <string name="icons_link_state">Icon size %1$d%%</string>
+    <!-- Folders: what lies behind an open folder, darkened and blurred (ui/FolderBehind). -->
+    <string name="folder_behind_dim">Darken behind the folder</string>
+    <string name="folder_behind_blur">Blur behind the folder</string>
+    <string name="folder_behind_blur_unsupported">This phone doesn\'t blur behind windows</string>
+    <string name="folder_behind_keywords" translatable="false">dim, scrim, shade, darken background, background blur, backdrop</string>
+    <!-- Decisions of 18 December: private apps and backups -->
+    <string name="picker_done">Done</string>
+    <string name="app_locked_search_on">%1$s is now in Private apps, and search shows them</string>
+    <string name="app_unlocked">%1$s is no longer private</string>
+    <string name="app_shown_again">%1$s is back in the drawer</string>
+    <string name="hidden_app_spoken">%1$s, hidden</string>
+    <!-- Decisions of 18 December: home screen and looks -->
+    <!-- Reset to default (Backup page): it leaves the home screen a new install has, not an empty one. -->
+    <string name="nebula_reset_to_default_subtitle">Back to the home screen and settings of a new install</string>
+    <string name="nebula_reset_to_default_message">This puts the home screen back as a new install has it and resets every preference. A snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <!-- The label on a Settings preview that stands on the bundled sample wallpaper, and what a tap on it says. -->
+    <string name="sample_wallpaper_label">Sample wallpaper</string>
+    <string name="sample_wallpaper_title">This is a sample wallpaper</string>
+    <string name="sample_wallpaper_message">Nebula has no picture of your wallpaper, so the preview shows a sample. Nebula takes that picture for blur, through its accessibility service. Turn the service on and the preview shows your own wallpaper.</string>
+    <string name="sample_wallpaper_use_mine">Use mine</string>
+    <!-- Decisions of 18 December: settings, folders and first run -->
+    <string name="folder_opens_on_row">On the folder\'s row</string>
+    <string name="folder_opens_row_away">One row away</string>
 </resources>

@@ -105,6 +105,10 @@ class LiveDragController(
             rawCellX: Float,
             rawCellY: Float
         ): Boolean
+
+        // Nebula: the centre of the icon a drop here would join into a
+        // folder, in the page's 0..1 coordinates; null when it lands on its own.
+        fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF?
     }
 
     interface Host {
@@ -280,7 +284,18 @@ class LiveDragController(
         val payload: DragPayload,
         // Null for one in this activity's own window (the drawer's list).
         val window: PopupWindow?
-    )
+    ) {
+        // Nebula: it ends in its window, never on the home screen (a locked
+        // desktop: armInPlaceDrag).
+        var stays = false
+    }
+
+    // Nebula: the item pressed while the desktop is locked, kept for a drag
+    // that stays in its own window (armInPlaceDrag), and whether the drag
+    // armed is such a one. The lock is the home screen's: the drawer's own
+    // order and its dock aren't on it.
+    private var lockedArm: Pair<View, DragPayload>? = null
+    private var pendingStays = false
     private var windowDrag: WindowDragState? = null
     private var windowDragEvent: MotionEvent? = null
     private var windowExitPending = false
@@ -454,11 +469,15 @@ class LiveDragController(
                         pendingDragWindow = null
                         val inWindow = pendingWindowDrag
                         pendingWindowDrag = null
+                        // Nebula: one that stays in its window never
+                        // becomes the home drag.
+                        val stays = pendingStays
+                        pendingStays = false
+                        val inPlace = beginWindowDrag(inWindow, anchor, payload, ev, window)
+                        windowDrag?.stays = stays
                         // No picture to lift (an icon not found in the
                         // view): the menu stays, as after a lift.
-                        if (beginWindowDrag(inWindow, anchor, payload, ev, window) ||
-                            beginLiveDrag(anchor, payload, ev, window)
-                        ) {
+                        if (inPlace || (!stays && beginLiveDrag(anchor, payload, ev, window))) {
                             // Not a menu the drag came out of: its window
                             // carries the rest of the gesture, and closes
                             // with the drop (releaseDragWindow).
@@ -543,7 +562,7 @@ class LiveDragController(
                 if (state.drag.move(rawX, rawY)) {
                     edgeFlipHandler.removeCallbacks(windowExit)
                     windowExitPending = false
-                } else if (!windowExitPending) {
+                } else if (!windowExitPending && !state.stays) {
                     windowExitPending = true
                     edgeFlipHandler.postDelayed(windowExit, WINDOW_EXIT_DELAY_MS)
                 }
@@ -559,7 +578,8 @@ class LiveDragController(
     // Let go over the window's own area, the drop is the window's; outside
     // it, the home screen takes it there and then.
     private fun releaseWindowDrag(state: WindowDragState, ev: MotionEvent, rawX: Float, rawY: Float) {
-        if (state.drag.move(rawX, rawY)) {
+        val inside = state.drag.move(rawX, rawY)
+        if (inside || state.stays) {
             endWindowDrag()
             state.drag.drop()
             return
@@ -634,6 +654,8 @@ class LiveDragController(
         menu: (() -> SupernovaPopupMenu)?
     ) {
         pendingWindowDrag = null
+        lockedArm = null
+        pendingStays = false
         activeItemPopup = menu?.invoke()
         // Ancestors (workspace pager, drawer list, the drawer sheet's own
         // drag-to-close) must not steal the held gesture for a scroll: before
@@ -647,6 +669,7 @@ class LiveDragController(
             if (desktopLocked && draggable) {
                 lockedProbeX = pressRawX
                 lockedProbeY = pressRawY
+                lockedArm = anchor to payload
             }
             return
         }
@@ -668,6 +691,20 @@ class LiveDragController(
     // drawer's list rearranges under a held item (DrawerReorderDrag) until
     // it is held at the drawer's top, which carries it on to the home screen.
     fun armInPlaceDrag(drag: WindowDrag) {
+        // Nebula: under a locked desktop the press was left to its menu
+        // (arm). It may still move within its own window, so it is armed
+        // here after all, to stay there; no "locked" is said for that.
+        lockedArm?.let { held ->
+            lockedArm = null
+            lockedProbeX = Float.NaN
+            lockedProbeY = Float.NaN
+            pendingDrag = held
+            pendingDragWindow = null
+            pendingDragStartX = Float.NaN
+            pendingDragStartY = Float.NaN
+            pendingDragPointerId = -1
+            pendingStays = true
+        }
         if (pendingDrag != null && pendingDragWindow == null) pendingWindowDrag = drag
     }
 
@@ -1170,7 +1207,16 @@ class LiveDragController(
         val payload = activeDragPayload ?: return
         // A page mid-flip has no stable cells; the next move after it settles
         // previews again.
-        if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) return
+        if (binding.workspacePager.scrollState != androidx.viewpager2.widget.ViewPager2.SCROLL_STATE_IDLE) {
+            // Nebula: so does a finger held still. The page watch re-hovers a
+            // page that moved since its last hover, and the new page settles
+            // where the old one was hovered, so it never counted as moved and
+            // showed no outline. Forgotten, and a frame asked for, the watch
+            // hovers it again until the flip is done.
+            hoveredPageLocation.fill(Int.MIN_VALUE)
+            target.canvas.postInvalidateOnAnimation()
+            return
+        }
         val point = dropPointOnCanvas(target.canvas, payload) ?: return
         target.canvas.getLocationOnScreen(hoveredPageLocation)
         val prefs = viewModel.state.value.prefs
@@ -1319,13 +1365,23 @@ class LiveDragController(
                 val point = dropPointOnCanvas(target.canvas, payload)
                 if (point != null) {
                     val p = workspacePlacement(target.canvas, prefs, point.x, point.y)
+                    // Nebula: a drop that joins a folder lands on the icon it
+                    // joins. On the subgrid the drop point snaps to a half
+                    // cell, which is beside that icon. Asked before the drop
+                    // changes the page.
+                    val settleAt = drops.mergeCentre(payload, target.page, p[4], p[5])?.let { centre ->
+                        p.copyOf().apply {
+                            this[2] = centre.x
+                            this[3] = centre.y
+                        }
+                    } ?: p
                     val accepted = drops.onDropToWorkspace(
                         payload, target.page, p[0].toInt(), p[1].toInt(), p[2], p[3], p[4], p[5]
                     )
                     if (accepted) {
                         dropHaptic(landed = true)
                         markSettling(payload)
-                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, p, prefs), settleMs) {
+                        dragLayer.settle(workspaceSettleRect(target.canvas, payload, settleAt, prefs), settleMs) {
                             finishDrag(accepted = true)
                         }
                         return
@@ -1359,8 +1415,12 @@ class LiveDragController(
         } else {
             dragSourceView
         }
+        // Nebula: and in view. After a page flip the source is still shown,
+        // on the page left behind, and the picture flew off the screen's edge
+        // to it; it fades at the finger instead.
         val home = source?.takeIf {
-            it.isShown && !dragFromDrawer && payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
+            it.isShown && isOnScreen(it) && !dragFromDrawer &&
+                payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         }
             ?.let { sourceRect(it, payload) }
         if (home != null) {
@@ -1669,7 +1729,12 @@ class LiveDragController(
         }
         dropZoneActions[binding.dropAppInfo] = { payload ->
             dragPayloadApp(payload)?.let { app ->
-                viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+                // Nebula: a locked app's info opens only after the unlock, as its icon does.
+                val open = { viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial) }
+                val activity = binding.root.context as? android.app.Activity
+                val guarded = activity != null &&
+                    PackageLock.guard(activity, viewModel, app.userSerial, app.packageName, open)
+                if (!guarded) open()
             }
         }
         dropZoneActions[binding.dropUninstall] = { payload ->
@@ -1763,7 +1828,7 @@ class LiveDragController(
         private const val EDGE_FLIP_REPEAT_MS = 750L
         // How long a drag inside a window (an open folder) may stay past its
         // edge before it leaves for the home screen.
-        private const val WINDOW_EXIT_DELAY_MS = 400L
+        internal const val WINDOW_EXIT_DELAY_MS = 400L
 
         private const val ICON_ITEM_PADDING_DP = 4
         // One line of label at the default size.

@@ -16,4 +16,15 @@ object Motion {
 
     // For what is on screen already and only moves.
     val MOVE = PathInterpolator(MOVE_X1, 0f, MOVE_X2, 1f)
+
+    // Nebula: base durations, before Animations.duration scales them, so
+    // motion of the same kind takes the same time everywhere.
+    // A small thing changing in place: a fade, a chevron's turn.
+    const val SHORT_MS = 150L
+
+    // A panel or surface coming, going or zooming.
+    const val MEDIUM_MS = 220L
+
+    // The largest moves: a card growing out of an icon.
+    const val LONG_MS = 300L
 }

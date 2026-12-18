@@ -14,6 +14,7 @@ import com.supernova.launcher.databinding.SheetAppEditBinding
 import com.supernova.launcher.databinding.SheetIconPickerBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -207,7 +208,11 @@ object AppEditSheet {
         app: LaunchableApp?
     ) {
         val context = draft.binding.root.context
+        // Nebula: the pick sheet opens once its sources are read, and a
+        // second tap in that time opened a second one.
+        var opening: Job? = null
         draft.binding.iconRow.setOnClickListener {
+            if (opening?.isActive == true) return@setOnClickListener
             val onPhoto = pickPhoto?.let { picker ->
                 { fromFiles: Boolean ->
                     picker(fromFiles) { uri ->
@@ -231,7 +236,7 @@ object AppEditSheet {
                     }
                 }
             }
-            IconPickerSheet.show(
+            opening = IconPickerSheet.show(
                 context, scope, viewModel, onPickPhoto = onPhoto, forApp = app
             ) { pack, name ->
                 draft.pack = pack
@@ -266,9 +271,10 @@ object IconPickerSheet {
         // and their pack icons lead each pack's grid.
         folderApps: List<LaunchableApp> = emptyList(),
         onPick: (pack: String?, name: String?) -> Unit
-    ) {
+    ): Job {
         val leaders = forApp?.let(::listOf) ?: folderApps
-        scope.launch {
+        // Nebula: handed back, so a row can ignore taps until the sheet is up.
+        return scope.launch {
             val packs = viewModel.availableIconPacks()
             // Each pack's own app icon, read off the main thread.
             val packIcons = withContext(Dispatchers.Default) {
@@ -398,7 +404,7 @@ object IconPickerSheet {
     // The grid's cells for the indices a search kept. With something
     // featured, and no search or one for the app's name: the app's own
     // icons, then the rest from the start of the next row.
-    private fun cells(grid: IconGrid, indices: List<Int>, query: String): List<Cell> {
+    private fun cells(grid: IconGrid, indices: List<Int>, query: String, columns: Int): List<Cell> {
         val all = indices.map { Cell.Icon(grid.names[it], it) }
         val featured = grid.featured?.takeIf {
             val label = it.appLabel
@@ -406,8 +412,8 @@ object IconPickerSheet {
         } ?: return all
         return buildList {
             featured.names.forEach { add(Cell.Icon(it, -1)) }
-            val rest = featured.names.size % GRID_COLUMNS
-            if (rest != 0 && all.isNotEmpty()) add(Cell.Gap(GRID_COLUMNS - rest))
+            val rest = featured.names.size % columns
+            if (rest != 0 && all.isNotEmpty()) add(Cell.Gap(columns - rest))
             addAll(all)
         }
     }
@@ -421,14 +427,17 @@ object IconPickerSheet {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetIconPickerBinding.inflate(LayoutInflater.from(colors))
         val dialog = com.supernova.launcher.ui.Sheets.open(colors)
+        // Nebula: the grid's height and columns fitted to the window (SheetFit).
+        val columns = SheetFit.iconColumns(colors.resources.configuration.screenWidthDp, ICON_GRID_PADDING_DP)
+        binding.iconGrid.layoutParams.height = SheetFit.listHeightPx(colors, binding.iconGrid.layoutParams.height)
         dialog.setContentView(binding.root)
         val adapter = IconChoiceAdapter(viewModel, grid) { name ->
             onPick(grid.packPackage, name)
             dialog.dismiss()
         }
         dialog.setOnDismissListener { adapter.close() }
-        adapter.show(cells(grid, grid.names.indices.toList(), query = ""))
-        binding.iconGrid.layoutManager = androidx.recyclerview.widget.GridLayoutManager(context, GRID_COLUMNS).apply {
+        adapter.show(cells(grid, grid.names.indices.toList(), query = "", columns))
+        binding.iconGrid.layoutManager = androidx.recyclerview.widget.GridLayoutManager(context, columns).apply {
             spanSizeLookup = object : androidx.recyclerview.widget.GridLayoutManager.SpanSizeLookup() {
                 override fun getSpanSize(position: Int): Int = adapter.spanAt(position)
             }
@@ -439,14 +448,15 @@ object IconPickerSheet {
         binding.iconSearch.doAfterTextChanged { text ->
             val query = text?.toString().orEmpty()
             val kept = IconSearch.filter(grid.names, grid.labels, query)
-            adapter.show(cells(grid, kept, query))
+            adapter.show(cells(grid, kept, query, columns))
             binding.iconGrid.scrollToPosition(0)
         }
         dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.show()
     }
 
-    private const val GRID_COLUMNS = 5
+    // The grid's side padding, both sides (sheet_icon_picker: space_ms each).
+    private const val ICON_GRID_PADDING_DP = 24
 
     private class IconChoiceAdapter(
         private val viewModel: LauncherViewModel,
@@ -507,7 +517,10 @@ object IconPickerSheet {
             view.setImageDrawable(ready?.constantState?.newDrawable() ?: ready)
             if (ready == null) decode(view, cell.name)
             val label = grid.labels?.getOrNull(cell.index)
-            view.contentDescription = label ?: view.context.getString(R.string.app_icon)
+            // Nebula: a pack without labels still names each icon, by its
+            // drawable's name in words, or thousands of cells all read "App icon".
+            view.contentDescription = label
+                ?: IconSearch.words(cell.name).ifEmpty { view.context.getString(R.string.app_icon) }
             view.tooltipText = label
             view.setOnClickListener { onPick(cell.name) }
         }

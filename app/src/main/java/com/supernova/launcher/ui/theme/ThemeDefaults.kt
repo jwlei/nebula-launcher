@@ -1,6 +1,5 @@
 package com.supernova.launcher.ui.theme
 
-import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 
@@ -12,21 +11,18 @@ object ThemeDefaults {
 
     private val plain = LauncherPrefs()
 
-    private val presets: Map<ColorPreset, LauncherPrefs> by lazy {
-        ColorPreset.entries.associateWith { LauncherPreferences.applied(plain, ColorPresets.writes(plain, it)) }
-    }
-
     // A surface's colours, opacity and border; none for one no theme colours
     // (the home screen's tint, Settings).
     fun style(config: StyleConfig, id: SurfaceId): SurfaceStyle =
         if (isThemed(id)) MaterialOverrides.worn(styles(config), id) else SurfaceStyle()
 
     // A kind's general style, blank for none.
-    fun general(config: StyleConfig, group: SurfaceGroup): SurfaceStyle = styles(config).generalFor(group)
+    fun general(config: StyleConfig, group: SurfaceGroup): SurfaceStyle =
+        MaterialOverrides.editedGeneral(styles(config), group)
 
     // In tenths of a dp; kept apart from the style for most (BackdropStrength).
     fun blur(config: StyleConfig, id: SurfaceId): Int =
-        BackdropStrength.of((ActingPreset.of(config)?.let(presets::get) ?: plain), id)
+        BackdropStrength.of(ActingPreset.of(config)?.let(ColorPresets::onPlain) ?: plain, id)
 
     // Whether the preset gives the surface a style apart from its kind's: a
     // drawer more solid than its dock.
@@ -38,7 +34,7 @@ object ThemeDefaults {
         fresh.copy(styleConfig = styles(StyleConfig.decode(now.styleConfig)).encode())
 
     private fun styles(config: StyleConfig): StyleConfig {
-        val preset = ActingPreset.of(config)?.let(presets::get) ?: plain
+        val preset = ActingPreset.of(config)?.let(ColorPresets::onPlain) ?: plain
         val styles = StyleConfig.decode(preset.styleConfig)
         // Another accent picked over the preset isn't undone by Default.
         val colored = if (config.general.values.any(::hasAccent)) styles else ColorPresets.recolored(styles)

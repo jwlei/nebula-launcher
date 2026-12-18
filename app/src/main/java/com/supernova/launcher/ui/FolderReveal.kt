@@ -23,7 +23,7 @@ import kotlin.math.min
 // smallest of them, so the outline never cuts into what it ends as.
 class FolderReveal(private val card: ViewGroup, anchor: View, private val cornerPx: Float) {
 
-    private val restX = card.translationX
+    private var restX = card.translationX
     private var restY = card.translationY
 
     // The icon's centre, in the card's parent, and its size.
@@ -46,7 +46,7 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         // The icon alone, not its label or the rest of its cell. A folder
         // opened from somewhere else (a search result) comes out of the
         // middle of it, at an icon's size.
-        val icon: View? = anchor.findViewById(R.id.icon) ?: anchor.findViewById(R.id.appIcon)
+        val icon: View? = iconOf(anchor)
         val from = icon ?: anchor
         val at = IntArray(2).also(from::getLocationOnScreen)
         // Where the icon is when it isn't pushed in: its press is about its
@@ -92,12 +92,15 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         }.start()
     }
 
-    // Back into the icon, from wherever the card is: still opening, or
-    // lifted clear of the keyboard. Not started.
+    // Back into the icon, from wherever the card is: still opening, lifted
+    // clear of the keyboard, or moved as it resized. Not started.
     fun close(durationMs: Long): Animator {
         running?.cancel()
-        // Only an open card is ever lifted.
-        if (progress >= 1f) restY = card.translationY
+        // Only an open card is ever lifted or moved.
+        if (progress >= 1f) {
+            restX = card.translationX
+            restY = card.translationY
+        }
         card.outlineProvider = outline
         card.clipToOutline = true
         return run(0f, durationMs, CLOSE) {}
@@ -145,8 +148,9 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     }
 
     companion object {
-        const val OPEN_MS = 340L
-        const val CLOSE_MS = 220L
+        // Nebula: on the shared motion scale.
+        const val OPEN_MS = Motion.LONG_MS
+        const val CLOSE_MS = Motion.MEDIUM_MS
 
         private const val FALLBACK_ICON_DP = 48
 
@@ -156,12 +160,24 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
 
         private fun mix(from: Float, to: Float, at: Float) = from + (to - from) * at
 
+        // An icon tile's own image: the anchor itself, or a child of it. A
+        // search through everything under it found, for an anchor that is a
+        // whole page (a folder opened from search, Private apps from a
+        // gesture), the first home icon on it, often off-screen.
+        private fun iconOf(anchor: View): View? =
+            if (anchor.id == R.id.icon || anchor.id == R.id.appIcon) {
+                anchor
+            } else {
+                (anchor as? ViewGroup)?.children?.firstOrNull { it.id == R.id.icon || it.id == R.id.appIcon }
+            }
+
         // Quick away, and one small step past the end (about 1.5%) before it
         // settles. Halfway by about a fifth of its time, so the growth shows.
         private val SPRING = TimeInterpolator { t -> FolderSpring.at(t) }
 
-        // Away at once, without being over in the first few frames.
-        private val CLOSE = android.view.animation.DecelerateInterpolator()
+        // Away at once, without being over in the first few frames. Nebula:
+        // the launcher's own out curve, as everything else that goes.
+        private val CLOSE: TimeInterpolator = Motion.OUT
     }
 }
 

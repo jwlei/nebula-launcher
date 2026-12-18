@@ -21,15 +21,19 @@ import com.supernova.launcher.runLogged
 // Full-screen desktop-previews overlay (the DESKTOP_PREVIEWS action): page
 // thumbnails in a horizontal row over a dim scrim, with jump / set-default /
 // remove / reorder / add-page controls. Thumbnails are live renders of
-// the attached page views captured ONCE per (re)build at 1/4 scale; pages the
+// the attached page views captured ONCE per (re)build at 1/4 scale. Pages the
 // pager has recycled (beyond its offscreen window) draw as a numbered
-// placeholder instead - capturing them would mean re-parenting live widget
-// views, which the workspace owns.
+// placeholder at first; Nebula then has the pager bind every page for a
+// moment (bindAllPages) and draws them all - the pager, not this,
+// places their widget views, which the workspace owns.
 class DesktopPreviewsOverlay(
     private val context: Context,
     private val container: ViewGroup,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
+    // Nebula: binds every page in the pager for a moment and runs its
+    // argument once they are laid out, so pages it had let go can be drawn.
+    private val bindAllPages: (then: () -> Unit) -> Unit,
     private val host: Host
 ) {
 
@@ -46,6 +50,9 @@ class DesktopPreviewsOverlay(
         fun movePage(from: Int, to: Int)
         fun setDefaultPage(page: Int)
     }
+
+    // A page drew as its number in the last build: no view to draw from.
+    private var missing = false
 
     private val density = context.resources.displayMetrics.density
 
@@ -140,11 +147,14 @@ class DesktopPreviewsOverlay(
     }
 
     // Repository ops round-trip through DataStore; the caller re-invokes this
-    // once the new model lands (or after a short beat).
-    fun rebuild() {
+    // once the new model lands (or after a short beat). fillIn (Nebula):
+    // pages the pager had let go drew as numbers, so it binds them all for a
+    // moment and builds again, once, with every page's live picture.
+    fun rebuild(fillIn: Boolean = true) {
         val row = thumbRow ?: return
         row.removeAllViews()
         recycleBitmaps()
+        missing = false
 
         val pages = host.pageCount()
         val current = host.currentPage()
@@ -155,6 +165,7 @@ class DesktopPreviewsOverlay(
             row.addView(buildThumbColumn(page, pages, current, default, accent))
         }
         row.addView(buildAddColumn(pages))
+        if (fillIn && missing) bindAllPages { if (thumbRow != null) rebuild(fillIn = false) }
     }
 
     private fun buildThumbColumn(
@@ -200,8 +211,9 @@ class DesktopPreviewsOverlay(
                 )
             )
         } else {
-            // Recycled page (outside the pager's offscreen window): a live
-            // render isn't available, so number the placeholder instead.
+            // Recycled page (outside the pager's offscreen window): numbered
+            // until rebuild has the pager bind it (bindAllPages).
+            missing = true
             thumb.addView(
                 TextView(context).apply {
                     text = (page + 1).toString()
@@ -247,6 +259,9 @@ class DesktopPreviewsOverlay(
             })
         }
         column.addView(actions)
+        // Nebula: the controls take a touch a little above them too, short of
+        // the page; side by side, they have no gap to share.
+        TouchRoom.attach(column, others = { listOf(thumb) }) { (0 until actions.childCount).map(actions::getChildAt) }
         return column
     }
 

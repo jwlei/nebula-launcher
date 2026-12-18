@@ -7,13 +7,15 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import androidx.core.content.edit
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.dp
 
 // Nebula: the preview over a page's rows. It opens with the page, and its
 // chevron (bottom right) folds it up to a strip with the top of the preview
 // still in it, and opens it again. With Collapse previews on scroll on, a
-// scroll down the rows folds it too, unless its pin holds it open; opening
-// it again after a scroll folded it pins it, as that is asking to keep it.
+// scroll down the rows folds it too, unless its pin holds it open, and
+// scrolling back to the top opens it again; opening it by its chevron
+// after a scroll folded it pins it, as that is asking to keep it.
 // The pin shows only while the setting is on and the preview is open.
 class PreviewFold(
     private val pane: View,
@@ -37,6 +39,12 @@ class PreviewFold(
     private var foldedByScroll = false
     private var running: ValueAnimator? = null
 
+    // The pane changed height since the rows last scrolled. That moves the
+    // list under a finger that is still down, which the list reads as a
+    // drag the other way: a scroll that is the fold's own echo, not the
+    // user's, and answering it would fold and open in turn.
+    private var resized = false
+
     init {
         chevron.setOnClickListener { if (open) fold(byScroll = false) else unfold(byUser = true) }
         pin.setOnClickListener { pinned = !pinned }
@@ -52,10 +60,18 @@ class PreviewFold(
         showButtons()
     }
 
-    // The rows scrolled by dy (down positive).
-    fun onScrolled(dy: Int) {
+    // The rows scrolled by dy (down positive). atTop: back at their first
+    // row, where a preview the scroll folded opens again; one folded by its
+    // chevron stays as it was put.
+    fun onScrolled(dy: Int, atTop: Boolean) {
+        if (resized) {
+            resized = false
+            return
+        }
         val holds = !open || pinned || !autoCollapse(context)
         if (dy > 0 && !holds) fold(byScroll = true)
+        val back = dy < 0 && atTop
+        if (back && !open && foldedByScroll) unfold(byUser = false)
     }
 
     // A bar on the page moved: its preview shows what it does.
@@ -90,6 +106,8 @@ class PreviewFold(
         }
         running = ValueAnimator.ofInt(pane.height, height).apply {
             duration = DURATION_MS
+            // Nebula: it is on screen and only changes size.
+            interpolator = Motion.MOVE
             addUpdateListener { setHeight(it.animatedValue as Int) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
@@ -105,6 +123,7 @@ class PreviewFold(
         if (params.height == height) return
         params.height = height
         pane.layoutParams = params
+        resized = true
     }
 
     private fun showButtons() {
@@ -117,9 +136,14 @@ class PreviewFold(
 
     companion object {
         private const val FOLDED_DP = 56
-        private const val DURATION_MS = 220L
+        private const val DURATION_MS = Motion.MEDIUM_MS
         private const val UP = 180f
         private const val KEY_AUTO_COLLAPSE = "preview_auto_collapse"
+
+        // The chevron's corner of the card, from its bottom edge: its 36dp
+        // and its 8dp margin (activity_settings.xml). What is drawn along
+        // the bottom keeps above it (the dock's preview, #36).
+        const val ROOM_DP = 44
 
         // Collapse previews on scroll: off unless turned on, the previews
         // staying open.

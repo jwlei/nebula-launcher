@@ -39,6 +39,7 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.FavoriteWidgets
+import com.supernova.launcher.modes.HomePieces
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.SupernovaWidgetHost
@@ -148,8 +149,11 @@ class WidgetController(
                     // The card sets the height (its stepper, or the whole
                     // feed page): the provider is told each new size, so it
                     // lays out for it rather than for its default cells.
+                    // Nebula: not while its height is dragged (FeedWidgetResize).
                     hostView.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                        reportCardWidgetSize(appWidgetId, view as AppWidgetHostView)
+                        if (view.getTag(R.id.tag_size_held) == null) {
+                            reportCardWidgetSize(appWidgetId, view as AppWidgetHostView)
+                        }
                     }
                 }
         }
@@ -532,6 +536,7 @@ class WidgetController(
             return null
         }
         view.setOnLongClickListener { host.onSearchBarWidgetLongPress(slot); true }
+        reportSizeOnLayout(id, view)
         slot.addView(
             view,
             FrameLayout.LayoutParams(
@@ -818,6 +823,7 @@ class WidgetController(
     fun styleStack(stack: WidgetStackView, style: com.supernova.launcher.data.StackStyle) {
         val corner = activity.dp(viewModel.state.value.prefs.widgetCornerRadius).toFloat()
         stack.apply(style, com.supernova.launcher.widget.WidgetTheme.panelColor(activity), corner)
+        stack.speed = { Animations.factor(viewModel.state.value.prefs) }
     }
 
     // The stack view showing this item, if it is one.
@@ -826,10 +832,24 @@ class WidgetController(
     // The place in its stack of the widget showing.
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
-    // Whether a press there, in the screen's coordinates, is on a stack: a
-    // sideways swipe is then its own.
-    fun stackAt(x: Float, y: Float): Boolean =
-        stackViews.values.any { it.isShown && it.screenRect().contains(x.toInt(), y.toInt()) }
+    // Whether a press there, in the screen's coordinates, is on a stack that
+    // turns sideways: a sideways swipe is then its own.
+    fun stackAt(x: Float, y: Float): Boolean = stackClaims(x, y).sideways
+
+    // Nebula: the swipes a press there leaves to a stack, the ones along
+    // its axis: up and down for one that turns that way, kept from the
+    // drawer pull and the shade, else sideways. None for a stack of one,
+    // which has nothing to turn to.
+    fun stackClaims(x: Float, y: Float): HomePieces.Claims {
+        val stack = stackViews.values.firstOrNull {
+            it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt())
+        }
+        return when {
+            stack == null -> HomePieces.Claims()
+            stack.vertical -> HomePieces.Claims(up = true, down = true)
+            else -> HomePieces.Claims(sideways = true)
+        }
+    }
 
     fun addToStack(item: LauncherItem) = showPickerForCard { bind(it, Target.Stack(item.id)) }
 
@@ -921,8 +941,21 @@ class WidgetController(
     private fun installedProvider(provider: String?, userSerial: Long = 0L): AppWidgetProviderInfo? {
         val component = provider?.let(ComponentName::unflattenFromString) ?: return null
         val user = viewModel.appCatalog().userForSerial(userSerial) ?: android.os.Process.myUserHandle()
-        return runCatching { appWidgetManager.getInstalledProvidersForProfile(user) }.getOrNull()
-            ?.firstOrNull { it.provider == component }
+        return providersOf(user).firstOrNull { it.provider == component }
+    }
+
+    // Nebula: the providers installed in a profile, asked of the system once
+    // for every placeholder a bind builds, not once each. Kept only until
+    // the main thread is done with the work it is on (a bind of pages, a
+    // pass of rebinds), so the next one sees an app installed meanwhile.
+    private val providersNow = HashMap<android.os.UserHandle, List<AppWidgetProviderInfo>>()
+    private val mainThread = android.os.Handler(android.os.Looper.getMainLooper())
+
+    private fun providersOf(user: android.os.UserHandle): List<AppWidgetProviderInfo> {
+        if (providersNow.isEmpty()) mainThread.post { providersNow.clear() }
+        return providersNow.getOrPut(user) {
+            runCatching { appWidgetManager.getInstalledProvidersForProfile(user) }.getOrNull().orEmpty()
+        }
     }
 
     private fun serialOf(user: android.os.UserHandle?): Long =
@@ -931,8 +964,10 @@ class WidgetController(
     // Widgets and cards a restore left without a live id get a new one where
     // that takes no asking: the bind permission held, no setup screen needed.
     // The rest wait on their placeholder's tap. Once per item a session, as a
-    // refused bind stays refused.
+    // refused bind stays refused (Nebula: one whose app was missing, again
+    // when the apps change).
     fun rebindRestoredWidgets(model: LauncherModel) {
+        retryWhereAppsChanged()
         model.items.forEach { item ->
             WidgetStacks.of(item).forEachIndexed { index, widget ->
                 if (widget.appWidgetId == null) {
@@ -960,7 +995,7 @@ class WidgetController(
     }
 
     private fun rebindSilently(key: String, provider: String?, userSerial: Long = 0L, onBound: (Int) -> Unit) {
-        val info = if (rebindsTried.add(key)) installedProvider(provider, userSerial) else null
+        val info = if (rebindsTried.add(key)) providerOrMissing(key, provider, userSerial) else null
         if (info == null || WidgetFeatures.needsSetup(info)) return
         val widgetId = appWidgetHost.allocateAppWidgetId()
         // Not swept away before the model has it.
@@ -971,10 +1006,40 @@ class WidgetController(
         if (bound) onBound(widgetId) else appWidgetHost.deleteAppWidgetId(widgetId)
     }
 
+    // Nebula: tries made while the widget's app was not installed, and the
+    // app list they were made against. A new list (an app installed since)
+    // has them tried again, rather than only at the next start.
+    private val triedWithoutApp = HashSet<String>()
+    private var appsTriedAgainst: List<com.supernova.launcher.data.LaunchableApp>? = null
+
+    private fun retryWhereAppsChanged() {
+        val apps = viewModel.state.value.apps
+        if (apps !== appsTriedAgainst) rebindsTried -= triedWithoutApp
+        appsTriedAgainst = apps
+    }
+
+    // The provider, or null with the key kept for the next app list. One
+    // whose app has come since has its page drawn again: its placeholder
+    // then offers the tap that finishes a widget with a setup screen.
+    private fun providerOrMissing(key: String, provider: String?, userSerial: Long): AppWidgetProviderInfo? {
+        val info = installedProvider(provider, userSerial)
+        if (info == null) {
+            triedWithoutApp += key
+        } else if (triedWithoutApp.remove(key)) {
+            val itemId = key.substringBefore('#')
+            host.workspaceAdapter.invalidatePagesWith { it.id == itemId }
+        }
+        return info
+    }
+
 
     // The popup-menu "Widgets" row: the same picker narrowed to one app.
-    fun showPickerFor(packageName: String?) {
+    // Nebula: a private app's widgets are behind its lock, as its App info
+    // is (PackageLock): the picker opens after the unlock.
+    fun showPickerFor(packageName: String?, userSerial: Long = viewModel.appCatalog().ownSerial) {
         packageName ?: return
+        val again = { showPickerFor(packageName, userSerial) }
+        if (PackageLock.guard(activity, viewModel, userSerial, packageName, again)) return
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
@@ -1000,21 +1065,44 @@ class WidgetController(
         }
     }
 
+    // Nebula: what the picker offers that is no widget of its own. The
+    // Widget stack is never placed itself: its first widget is asked for,
+    // and placed as a stack where the stack was dropped. The List launcher
+    // is the List style's piece, with no id bound. False for any other.
+    private fun placedAsOwn(info: AppWidgetProviderInfo, target: Target): Boolean {
+        val stack = com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)
+        val list = com.supernova.launcher.widget.ListLauncherProvider.isList(activity, info)
+        val workspace = target as? Target.Workspace
+        when {
+            stack && workspace != null && !workspace.asStack -> {
+                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
+                showPickerForCard { bind(it, workspace.copy(asStack = true)) }
+            }
+            list && workspace != null -> placeListLauncher(info, workspace)
+        }
+        return stack || list
+    }
+
+    // Once on a home screen: its views are one of each.
+    private fun placeListLauncher(info: AppWidgetProviderInfo, target: Target.Workspace) {
+        val list = com.supernova.launcher.modes.HomePiece.LIST
+        if (viewModel.state.value.model.items.any { it.homePiece == list }) {
+            Toast.makeText(activity, R.string.list_launcher_there, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val prefs = viewModel.state.value.prefs
+        val (cellWidth, cellHeight) = host.currentCellSizePx()
+        val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
+        viewModel.addListLauncher(target.page, target.cellX to target.cellY, spans, target.displace)
+    }
+
     // Widget-featured custom card: bind into the card instead of a cell.
     fun bindToCard(info: AppWidgetProviderInfo, cardId: String) {
         bind(info, Target.Card(cardId))
     }
 
     fun bind(info: AppWidgetProviderInfo, target: Target) {
-        // Nebula: the Widget stack is never placed itself: its first widget
-        // is asked for, and placed as a stack where the stack was dropped.
-        if (com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info)) {
-            if (target is Target.Workspace && !target.asStack) {
-                Toast.makeText(activity, R.string.widget_stack_pick_first, Toast.LENGTH_SHORT).show()
-                showPickerForCard { bind(it, target.copy(asStack = true)) }
-            }
-            return
-        }
+        if (placedAsOwn(info, target)) return
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         val spans = WidgetSizing.defaultSpans(activity, info, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows)
@@ -1104,8 +1192,17 @@ class WidgetController(
         val info = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return null
         runLogged("create drawer dock widget view") {
             appWidgetHost.createView(activity.applicationContext, appWidgetId, info)
-        }.getOrNull()?.also { dockWidgetViews[appWidgetId] = it }
+        }.getOrNull()?.also {
+            dockWidgetViews[appWidgetId] = it
+            reportSizeOnLayout(appWidgetId, it)
+        }
     }
+
+    // Nebula: the widget told each size its view is laid out at, as a
+    // workspace widget is. A drawer dock's or the search bar's is told by
+    // nothing else, so it laid itself out for its default cells.
+    private fun reportSizeOnLayout(widgetId: Int, hostView: AppWidgetHostView) =
+        hostView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportCardWidgetSize(widgetId, hostView) }
 
     // Taken off the dock: its id goes back to the system.
     fun removeDrawerDockWidget(appWidgetId: Int) {
@@ -1113,13 +1210,21 @@ class WidgetController(
         runLogged("delete drawer dock widget") { appWidgetHost.deleteAppWidgetId(appWidgetId) }
     }
 
+    // Nebula: for a place that holds one widget (a feed card, a favorite, a
+    // stack and its first widget), so widgets alone: no shortcuts, and not
+    // the Widget stack or the List launcher, which are placed as pieces of
+    // their own.
     fun showPickerForCard(onPicked: (AppWidgetProviderInfo) -> Unit) {
         val prefs = viewModel.state.value.prefs
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
             prefs = prefs, onPicked = onPicked,
-            icons = WidgetPickerIcons.of(viewModel.appCatalog())
+            icons = WidgetPickerIcons.of(viewModel.appCatalog()),
+            widgetsOnly = { info ->
+                !com.supernova.launcher.widget.WidgetStackProvider.isStack(activity, info) &&
+                    !com.supernova.launcher.widget.ListLauncherProvider.isList(activity, info)
+            }
         )
     }
 
@@ -1185,12 +1290,26 @@ class WidgetController(
 
     fun openWidgetSettings(widgetId: Int?) {
         widgetId ?: return
+        // Nebula: the settings screen is the widget's app's own, so a private
+        // app's asks for the unlock as the app does.
+        if (lockedProvider(widgetId) { openWidgetSettings(widgetId) }) return
         val opened = runCatching {
             appWidgetHost.startAppWidgetConfigureActivityForResult(
                 activity, widgetId, 0, REQUEST_RECONFIGURE_WIDGET, PendingStarts.options()
             )
         }.isSuccess
         if (!opened) Toast.makeText(activity, R.string.widget_configure_failed, Toast.LENGTH_SHORT).show()
+    }
+
+    // Nebula: PackageLock.guard for the widget's provider, by its package
+    // and the profile it is in.
+    private fun lockedProvider(widgetId: Int, open: () -> Unit): Boolean {
+        val info = runCatching { appWidgetManager.getAppWidgetInfo(widgetId) }.getOrNull()
+        val serial = info?.profile?.let {
+            activity.getSystemService(android.os.UserManager::class.java)?.getSerialNumberForUser(it)
+        }
+        return info != null && serial != null &&
+            PackageLock.guard(activity, viewModel, serial, info.provider?.packageName, open)
     }
 
     private fun handleConfigureResult(resultCode: Int, data: Intent?) {

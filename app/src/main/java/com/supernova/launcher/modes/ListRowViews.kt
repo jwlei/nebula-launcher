@@ -134,7 +134,7 @@ internal fun rowParams() =
 // Only light text: round dark text, on a light background, it is a smudge.
 private fun TextView.shade(on: Boolean) =
     if (on && ColorUtils.calculateLuminance(currentTextColor) > HALF) {
-        setShadowLayer(dp(SHADOW_DP), 0f, dp(1f), SHADOW)
+        com.supernova.launcher.ui.LabelShadow.layer(this, dp(SHADOW_DP), dp(1f), SHADOW)
     } else {
         setShadowLayer(0f, 0f, 0f, 0)
     }

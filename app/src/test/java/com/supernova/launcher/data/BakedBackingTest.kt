@@ -269,6 +269,48 @@ class BakedBackingTest {
     }
 
     @Test
+    fun aWhiteGlyphOnAFaintWhiteDiscIsNoTileWhenOnlySolidPixelsCount() {
+        // Android 9's Phone: a white glyph on a faint white disc that spans
+        // the icon. The flood takes both, which spans and covers the shown
+        // area; counting only what was solid, the glyph alone is too small.
+        val faint = 0x30FFFFFF
+        val size = 10
+        val pixels = IntArray(size * size) { index ->
+            val x = index % size
+            val y = index / size
+            when {
+                x !in 1..8 || y !in 1..8 -> clear
+                x in 4..5 && y in 3..6 -> white
+                else -> faint
+            }
+        }
+        val original = pixels.copyOf()
+        val shown = intArrayOf(1, 1, 8, 8)
+        val cleared = BakedBacking.clear(pixels, size)!!
+        assertTrue(BakedBacking.spans(cleared, shown, slack = 0))
+        assertTrue(BakedBacking.covers(cleared, shown, 0.5f))
+        assertFalse(BakedBacking.covers(cleared, shown, 0.5f, solidIn = original))
+    }
+
+    @Test
+    fun aSolidTileStillCoversWhenOnlySolidPixelsCount() {
+        val orange = 0xFFF0602A.toInt()
+        val size = 10
+        val tile = IntArray(size * size) { index ->
+            val x = index % size
+            val y = index / size
+            when {
+                x !in 1..8 || y !in 1..8 -> clear
+                x in 4..5 && y in 4..5 -> white
+                else -> orange
+            }
+        }
+        val original = tile.copyOf()
+        val cleared = BakedBacking.clear(tile, size)!!
+        assertTrue(BakedBacking.covers(cleared, intArrayOf(1, 1, 8, 8), 0.5f, solidIn = original))
+    }
+
+    @Test
     fun aTileWithASoftEdgeStillFindsItsBacking() {
         // A scaled picture: the tile's outline fades through half-clear
         // pixels, so no solid pixel touches a fully clear one.

@@ -102,4 +102,37 @@ class MaterialOverridesTest {
 
         assertEquals(config, StyleConfig.decode(config.encode()))
     }
+
+    private fun pickKind(config: StyleConfig, group: SurfaceGroup, change: (SurfaceStyle) -> SurfaceStyle) =
+        MaterialOverrides.withEditedGeneral(config, group, change(MaterialOverrides.editedGeneral(config, group)))
+
+    // The search bars' colour and border picked together over Material You;
+    // a bar with a style of its own keeps its own.
+    @Test
+    fun aKindsPickIsWornByEachOfItsSurfacesButOneOfItsOwn() {
+        val on = StyleConfig(material = true)
+        val bars = pickKind(on, SurfaceGroup.BARS) { it.copy(surface = red, borderColor = "#FF00FF00") }
+
+        for (id in listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)) {
+            assertEquals(red, drawn(bars, id).surface, "$id")
+            assertEquals("#FF00FF00", drawn(bars, id).borderColor, "$id")
+        }
+        assertEquals(drawn(on, SurfaceId.DOCK), drawn(bars, SurfaceId.DOCK))
+        val own = pick(bars.withOwn(SurfaceId.DRAWER_SEARCH_BAR, true), SurfaceId.DRAWER_SEARCH_BAR) {
+            it.copy(surface = white)
+        }
+        assertEquals(white, drawn(own, SurfaceId.DRAWER_SEARCH_BAR).surface)
+        assertEquals(red, drawn(own, SurfaceId.SEARCH_BAR).surface)
+        // Kept apart from the colours from before, as a surface's are.
+        assertEquals(bars.general, on.general)
+        assertEquals(red, MaterialOverrides.editedGeneral(bars, SurfaceGroup.BARS).surface)
+        assertEquals(bars, StyleConfig.decode(bars.encode()))
+    }
+
+    @Test
+    fun resetColorsTakesAKindsPickToo() {
+        val bars = pickKind(StyleConfig(material = true), SurfaceGroup.BARS) { it.copy(surface = red) }
+
+        assertEquals(emptyMap(), bars.withoutColors().generalOver)
+    }
 }

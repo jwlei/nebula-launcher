@@ -41,10 +41,39 @@ class DrawerDockTest {
     }
 
     @Test
-    fun `a deleted folder leaves every tab`() {
+    fun `an empty cell between entries is room, filled by the next one`() {
+        val other = DrawerDock.appKey(0, "com.o", "com.o.Main")
+        val third = DrawerDock.appKey(0, "com.t", "com.t.Main")
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, folder).withAdded(null, other)
+            .withRemoved(null, folder)
+        assertEquals(listOf(app, DrawerDock.gapKey(1), other), dock.entriesFor(null))
+        assertFalse(dock.isFull(null, 3))
+        assertTrue(dock.fits(null, 3, 1))
+        assertEquals(listOf(app, third, other), dock.withAdded(null, third).entriesFor(null))
+        assertTrue(dock.withAdded(null, third).isFull(null, 3))
+    }
+
+    @Test
+    fun `a deleted folder leaves every tab, its cell kept empty`() {
         val dock = DrawerDock(perTab = true).withAdded("a", folder).withAdded("b", folder).withAdded("b", app)
         val after = dock.withoutEverywhere(folder)
-        assertEquals(mapOf("b" to listOf(app)), after.entries)
+        assertEquals(mapOf("b" to listOf(DrawerDock.gapKey(0), app)), after.entries)
+    }
+
+    @Test
+    fun `an uninstalled app leaves a gap in every scope, and its name and width go`() {
+        val widget = DrawerDock.widgetKey(7)
+        val shortcut = DrawerDock.shortcutKey(0, "com.a", "s1")
+        val dock = DrawerDock(perTab = true)
+            .withAdded("a", app).withAdded("a", b).withWidget("a", widget, 2)
+            .withShortcut("b", shortcut, "Call").withAdded("b", c)
+        val noWidget = dock.withoutEverywhere(widget)
+        assertEquals(listOf(app, b), noWidget.entriesFor("a"))
+        assertTrue(noWidget.spans.isEmpty())
+        val noShortcut = dock.withoutEverywhere(shortcut)
+        assertEquals(listOf(DrawerDock.gapKey(0), c), noShortcut.entriesFor("b"))
+        assertTrue(noShortcut.names.isEmpty())
+        assertEquals(listOf(DrawerDock.gapKey(0), b, widget), dock.withoutEverywhere(app).entriesFor("a"))
     }
 
     @Test
@@ -127,5 +156,44 @@ class DrawerDockTest {
         assertEquals(listOf(app, null, c), dock.cells(null, 3))
         assertEquals(listOf(app, folder, c), dock.withAdded(null, folder).cells(null, 3))
         assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
+    }
+
+    @Test
+    fun `a drag in a narrower drawer keeps the entries it can't show`() {
+        // Filled with four in a wide drawer, now three columns wide.
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withAdded(null, c).withAdded(null, folder)
+        val dragged = dock.withPlaced(null, app, 1, 3)
+        assertEquals(listOf(b, app, c), dragged.cells(null, 3))
+        assertEquals(listOf(b, app, c, folder), dragged.entriesFor(null))
+    }
+
+    @Test
+    fun `the entries past a wide widget wait, and gaps stay apart`() {
+        val widget = DrawerDock.widgetKey(7)
+        val dock = DrawerDock().withAdded(null, app).withWidget(null, widget, 2).withAdded(null, b)
+            .withPlaced(null, c, 5, 6)
+        // Three columns: the app and the widget; b, the gap and c wait.
+        assertEquals(2, dock.fitting(null, 3))
+        val dragged = dock.withPlaced(null, widget, 0, 3)
+        assertEquals(listOf(widget, widget, app), dragged.cells(null, 3))
+        assertEquals(listOf(widget, app, b, c), dragged.entriesFor(null).filterNot(DrawerDock::isGap))
+        val keys = dragged.entriesFor(null)
+        assertEquals(keys.size, keys.distinct().size)
+    }
+
+    @Test
+    fun `the overflow is what waits past the columns, without gaps`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b).withPlaced(null, c, 3, 4)
+        val keys = dock.entriesFor(null)
+        assertEquals(listOf(c), dock.overflow(keys, 2))
+        assertTrue(dock.overflow(keys, 4).isEmpty())
+    }
+
+    @Test
+    fun `the widgets of every scope are known, shown or not`() {
+        val dock = DrawerDock(perTab = true).withWidget("a", DrawerDock.widgetKey(7), 2)
+            .withAdded("a", app).withWidget("b", DrawerDock.widgetKey(9), 1)
+        assertEquals(setOf(7, 9), dock.widgetIds())
+        assertEquals(setOf(7, 9), dock.copy(perTab = false).widgetIds())
     }
 }

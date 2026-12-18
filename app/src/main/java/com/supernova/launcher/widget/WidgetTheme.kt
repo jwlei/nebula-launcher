@@ -23,13 +23,20 @@ object WidgetTheme {
     // From the launcher, with each change of settings or wallpaper: the
     // widgets are drawn again only when their colours moved.
     fun sync(context: Context, prefs: LauncherPrefs) {
-        val next = Styles.resolve(context, prefs).widget?.let(::encode).orEmpty()
+        val styles = Styles.resolve(context, prefs)
+        // Nebula: the colours a widget look following the style wears.
+        WidgetLooks.follow(context, styles.of(com.supernova.launcher.ui.theme.SurfaceId.CARDS))
+        val next = styles.widget?.let(::encode).orEmpty()
         val store = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         if (store.getString(KEY, "") == next) return
         store.edit { putString(KEY, next) }
         ClockWidgetProvider.updateAll(context)
         CalendarWidgetProvider.refreshAll(context)
+        com.supernova.launcher.widget.own.OwnWidgets.redrawAll(context)
     }
+
+    // Nebula: whether Nebula's own widget colours apply (Material You on).
+    fun styled(context: Context): Boolean = stored(context) != null
 
     private fun stored(context: Context): MaterialSurfaces.WidgetColors? =
         decode(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).getString(KEY, "").orEmpty())

@@ -45,6 +45,27 @@ class SearchResultsAdapter(
     private fun iconFor(app: LaunchableApp) =
         PausedIcon.of(appCatalog.iconFor(app), pausedApps().isPaused(app.userSerial, app.packageName))
 
+    // Nebula: a grid tile's icon as the drawer binds it (AppDrawerAdapter's
+    // bindIcon): a cached one at once, a missing one rendered on the icon
+    // thread. The empty window's grid holds every app, and rendering them
+    // on the bind held up opening search.
+    private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp) {
+        val key = "${app.userSerial}/${app.packageName}/${app.className}"
+        val paused = pausedApps().isPaused(app.userSerial, app.packageName)
+        val cached = appCatalog.cachedIcon(app)
+        if (cached == null && view.getTag(R.id.tag_icon_app) != key) view.setImageDrawable(null)
+        view.setTag(R.id.tag_icon_app, key)
+        if (cached != null) {
+            view.setImageDrawable(PausedIcon.of(cached, paused))
+            return
+        }
+        com.supernova.launcher.data.IconThread.render(appCatalog, app) { icon ->
+            if (view.getTag(R.id.tag_icon_app) == key) {
+                view.setImageDrawable(PausedIcon.of(appCatalog.cachedIcon(app) ?: icon, paused))
+            }
+        }
+    }
+
     class Callbacks(
         val onApp: (View, LaunchableApp) -> Unit,
         val onShortcut: (View, SearchResult.Shortcut) -> Unit,
@@ -190,6 +211,10 @@ class SearchResultsAdapter(
     // straight to "Search with".
     var showNoMatches = true
 
+    // Nebula: false while slower providers may still add rows (a contact, a
+    // setting): "No matches" waits for them rather than flashing.
+    var settled = true
+
     // oneRowApps: the app tiles are capped to a single grid row.
     fun submitResults(
         results: List<SearchResult>,
@@ -218,7 +243,10 @@ class SearchResultsAdapter(
         results.filterIsInstance<SearchResult.Contact>().mapTo(rows) { Row.Result(it) }
         // Nothing on the phone matched: said, above the ways to search on.
         // Nebula: with web search off, in the drawer too: nothing else would show.
-        if (rows.isEmpty() && (showNoMatches || !prefs.searchWeb)) rows.add(Row.Header(R.string.search_no_matches))
+        val saysSo = showNoMatches || !prefs.searchWeb
+        if (rows.isEmpty() && settled && saysSo) {
+            rows.add(Row.Header(R.string.search_no_matches))
+        }
         // Every query ends with the providers; the web engine leads them.
         // With every provider off it's the web engine alone, as a plain row.
         // Only Google has a mark among them, so another engine keeps its row.
@@ -443,6 +471,8 @@ class SearchResultsAdapter(
             folders.forEachIndexed { index, folder ->
                 val tile = ItemDrawerAppBinding.bind(grid.getChildAt(index))
                 tile.root.alpha = 1f
+                // An app's icon still rendering for this tile doesn't land here.
+                tile.appIcon.setTag(R.id.tag_icon_app, null)
                 if (folder.icon != null) {
                     tile.appIcon.setImageDrawable(folder.icon)
                 } else {
@@ -466,7 +496,7 @@ class SearchResultsAdapter(
                 val tile = ItemDrawerAppBinding.bind(grid.getChildAt(folders.size + index))
                 // Hidden while it was dragged.
                 tile.root.alpha = 1f
-                tile.appIcon.setImageDrawable(iconFor(app))
+                bindIcon(tile.appIcon, app)
                 prefs?.let {
                     LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
                 }
@@ -564,7 +594,10 @@ class SearchResultsAdapter(
                 )
                 binding.calcResult.setTextColor(cardTextColor)
             }
-            binding.root.setOnClickListener { callbacks.onCopyCalculation(result.display) }
+            // Nebula: the answer alone, not its "=" (Calculator.answer).
+            binding.root.setOnClickListener {
+                callbacks.onCopyCalculation(com.supernova.launcher.search.Calculator.answer(result.display))
+            }
         }
     }
 
@@ -572,9 +605,18 @@ class SearchResultsAdapter(
         private val binding: ItemSearchRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
+        // Nebula: the label as the layout makes it. A shortcut's row takes
+        // the labels' size, font and shadow; a row of another kind bound to
+        // this holder after it goes back to these.
+        private val labelSizePx = binding.resultLabel.textSize
+        private val labelTypeface: Typeface? = binding.resultLabel.typeface
+
         private fun reset(isFolder: Boolean = false) {
             // Hidden while it was dragged.
             binding.root.alpha = 1f
+            binding.resultLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, labelSizePx)
+            binding.resultLabel.typeface = labelTypeface
+            binding.resultLabel.setShadowLayer(0f, 0f, 0f, 0)
             // A folder doesn't ripple, here or as an icon. A row that stays
             // the same kind keeps a ripple under way.
             val ripples = binding.root.foreground is RippleDrawable

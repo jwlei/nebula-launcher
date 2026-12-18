@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Media player widget (widget/own/MediaWidgetProvider): the
+     picture, the title over the artist, and previous, play and next. With
+     the picture as its background, widgetMediaBackdrop fills it. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetMediaRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_panel">
+
+    <ImageView
+        android:id="@+id/widgetMediaBackdrop"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/widget_padding">
+
+        <LinearLayout
+            android:id="@+id/widgetMediaOpen"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/widgetMediaArt"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginEnd="@dimen/space_sm"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widgetMediaTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="sans-serif-medium"
+                    android:maxLines="1"
+                    android:text="@string/widget_media_nothing"
+                    android:textColor="@color/widgetText"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/widgetMediaArtist"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/widgetTextSecondary"
+                    android:textSize="13sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/widgetMediaPrevious"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/widget_media_previous"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_previous"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widgetMediaPlay"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/widget_media_play"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_play"
+            android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/widgetMediaNext"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/widget_media_next"
+            android:padding="8dp"
+            android:src="@drawable/ic_widget_next"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- Nebula: how far into the track, when the player says (MediaProgress).
+         Tinted from the theme by the drawing on Android 12+. -->
+    <ProgressBar
+        android:id="@+id/widgetMediaProgress"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:layout_gravity="bottom"
+        android:layout_marginStart="@dimen/widget_padding"
+        android:layout_marginEnd="@dimen/widget_padding"
+        android:layout_marginBottom="@dimen/space_sm"
+        android:importantForAccessibility="no"
+        android:max="1000"
+        android:maxHeight="3dp"
+        android:minHeight="3dp"
+        android:progressBackgroundTint="@color/widgetTextSecondary"
+        android:progressTint="@color/widgetText"
+        android:visibility="gone" />
+</FrameLayout>

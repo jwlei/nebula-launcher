@@ -2,7 +2,9 @@ package com.supernova.launcher
 
 import java.io.File
 import java.util.Properties
+import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.w3c.dom.Element
 import org.junit.Test
 
 class AppLanguageTest {
@@ -26,14 +28,40 @@ class AppLanguageTest {
         assertEquals(shipped.sorted(), AppLanguage.LANGUAGES.map { it.tag }.sorted())
     }
 
+    // The texts a values folder holds that are meant for translation, by name.
+    private fun texts(folder: File): Set<String> = folder.listFiles { file -> file.extension == "xml" }.orEmpty()
+        .flatMap { file ->
+            val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+            listOf("string", "plurals").flatMap { tag ->
+                val nodes = doc.getElementsByTagName(tag)
+                (0 until nodes.length).map { nodes.item(it) as Element }
+            }
+        }
+        .filter { it.getAttribute("translatable") != "false" }
+        .map { it.getAttribute("name") }
+        .toSet()
+
+    // Nebula: a language under 90% of the English texts is marked partial
+    // in the picker, and only such a one.
+    @Test
+    fun `the languages marked partial are the ones under 90 percent translated`() {
+        val english = texts(File(res, "values"))
+        val partial = AppLanguage.LANGUAGES.map { it.tag }.filter { tag ->
+            val folder = File(res, "values-${tag.replace("-", "-r")}")
+            folder.isDirectory && (texts(folder) intersect english).size < english.size * FULL_SHARE
+        }
+        assertEquals(partial.toSet(), AppLanguage.PARTIAL)
+    }
+
     @Test
     fun `a tag finds its own language first, then one of the same language`() {
         assertEquals(1, AppLanguage.indexOf("en-US"))
         assertEquals(1, AppLanguage.indexOf("en-GB"))
-        assertEquals(6, AppLanguage.indexOf("pt-BR"))
-        assertEquals(6, AppLanguage.indexOf("pt-PT"))
-        assertEquals(8, AppLanguage.indexOf("zh-cn"))
+        assertEquals(7, AppLanguage.indexOf("pt-BR"))
+        assertEquals(7, AppLanguage.indexOf("pt-PT"))
+        assertEquals(9, AppLanguage.indexOf("zh-cn"))
         assertEquals(0, AppLanguage.indexOf("de-AT"))
+        assertEquals(5, AppLanguage.indexOf("nb-NO"))
     }
 
     @Test
@@ -62,5 +90,10 @@ class AppLanguageTest {
         assertEquals(true, AppLanguage.needsReset(java.util.Locale.GERMAN, phone))
         assertEquals(false, AppLanguage.needsReset(java.util.Locale.forLanguageTag("nl-NL"), phone))
         assertEquals(false, AppLanguage.needsReset(java.util.Locale.GERMAN, null))
+    }
+
+    private companion object {
+        // TRANSLATING.md: a language ships whole once about 90% is done.
+        const val FULL_SHARE = 0.9
     }
 }

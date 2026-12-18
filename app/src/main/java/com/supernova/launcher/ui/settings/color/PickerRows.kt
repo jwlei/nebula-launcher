@@ -11,9 +11,13 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
+import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.SliderCommit
 import com.supernova.launcher.ui.textSizeOf
 
 // Nebula: the colour pickers' labelled bars, one look for all of them
@@ -47,6 +51,9 @@ object PickerRows {
         ImageButton(context).apply {
             setBackgroundResource(R.drawable.bg_step_circle)
             setImageResource(icon)
+            // Nebula: the glyph's colour as a tint, so a sheet whose page it
+            // doesn't read on swaps it as it does the text (SettingsInk).
+            imageTintList = android.content.res.ColorStateList.valueOf(context.getColor(R.color.textPrimary))
             scaleType = ImageView.ScaleType.FIT_CENTER
             val pad = context.dp(STEPPER_PAD_DP)
             setPadding(pad, pad, pad, pad)
@@ -66,7 +73,9 @@ object PickerRows {
     class Range(@StringRes val title: Int, val max: Int, val start: Int)
 
     // A whole row on a SeekBar: label shows a value, move hears each one
-    // (live while the finger or a held stepper is still on it).
+    // (live while the finger or a held stepper is still on it). A screen
+    // reader hears the value as label shows it, and a change made without a
+    // finger (a screen reader, a key) is saved once the bar rests.
     fun seek(context: Context, range: Range, label: (Int) -> String, move: (value: Int, live: Boolean) -> Unit): Seek {
         val title = range.title
         val start = range.start
@@ -76,24 +85,41 @@ object PickerRows {
             progress = start
             contentDescription = context.getString(title)
         }
+        val down = stepper(context, R.drawable.ic_step_minus, R.string.stepper_decrease)
+        val up = stepper(context, R.drawable.ic_step_plus, R.string.stepper_increase)
+        StepperSpeech.name(down, up, title)
+        val spoken = { progress: Int ->
+            val text = label(progress)
+            ViewCompat.setStateDescription(seek, text)
+            StepperSpeech.state(down, up, text)
+        }
         val moved = { live: Boolean ->
             value.text = label(seek.progress)
             move(seek.progress, live)
         }
+        var tracking = false
         seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-                if (fromUser) moved(true)
+                spoken(progress)
+                if (!fromUser) return
+                moved(true)
+                // No finger on it, so no release to save on.
+                if (!tracking) SliderCommit.later(bar) { moved(false) }
             }
 
-            override fun onStartTrackingTouch(bar: SeekBar) = Unit
+            override fun onStartTrackingTouch(bar: SeekBar) {
+                tracking = true
+            }
 
-            override fun onStopTrackingTouch(bar: SeekBar) = moved(false)
+            override fun onStopTrackingTouch(bar: SeekBar) {
+                tracking = false
+                moved(false)
+            }
         })
-        val down = stepper(context, R.drawable.ic_step_minus, R.string.stepper_decrease)
-        val up = stepper(context, R.drawable.ic_step_plus, R.string.stepper_increase)
         Steppers.bar(down, seek, -1, settle = { moved(false) }) { moved(true) }
         Steppers.bar(up, seek, 1, settle = { moved(false) }) { moved(true) }
         value.text = label(start)
+        spoken(start)
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             addView(heading(context, title, value))
@@ -102,6 +128,8 @@ object PickerRows {
                 LinearLayout.LayoutParams(MATCH, WRAP).apply { topMargin = context.dp(GAP_DP) / 2 }
             )
         }
+        // The steppers take a touch a little around them too, short of the bar.
+        TouchRoom.attach(row, others = { listOf(seek) }) { listOf(down, up) }
         return Seek(row, seek, value, label)
     }
 

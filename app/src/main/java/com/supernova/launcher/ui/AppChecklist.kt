@@ -12,6 +12,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetAppTrayBinding
 import com.supernova.launcher.search.AppMatcher
@@ -42,6 +43,13 @@ class AppChecklist<T>(
     private val adapter = RowAdapter()
     private val views = SheetAppTrayBinding.inflate(LayoutInflater.from(context))
 
+    // Nebula: set by showLive, for ticks that apply as they are made.
+    private var live: Live<T>? = null
+
+    // Nebula: a tick applied at once (`apply`, with the app and its new
+    // tick), said in a bar (`said`) whose Undo ticks it back.
+    class Live<T>(val apply: (T, Boolean) -> Unit, val said: (T, Boolean) -> CharSequence)
+
     // With Save and Cancel. Ticks are kept until Save, which hands them
     // over; Cancel or Back drops them. Nothing else closes it: not a tap
     // outside, nor a drag, as a long list is scrolled with one.
@@ -62,6 +70,17 @@ class AppChecklist<T>(
         open { onSave(checked, views.appTrayName.text.toString().trim()) }
     }
 
+    // Nebula: the private and hidden apps' lists. Each tick applies at once
+    // and says so in a bar with Undo; no Save, as there is nothing to keep
+    // back, and Back or Done only closes the list.
+    fun showLive(title: CharSequence, live: Live<T>) {
+        this.live = live
+        views.appTrayTitle.text = title
+        views.appTraySave.isVisible = false
+        views.appTrayCancel.setText(R.string.picker_done)
+        open {}
+    }
+
     private fun open(onSave: () -> Unit) {
         if (apps.isEmpty()) return
         val dialog = Sheets.open(context)
@@ -78,7 +97,7 @@ class AppChecklist<T>(
         views.appTrayList.layoutManager = LinearLayoutManager(context)
         views.appTrayList.adapter = adapter
         views.appTrayList.itemAnimator = null
-        views.appTray.onTap = { index -> picked.getOrNull(index)?.let(::toggle) }
+        views.appTray.onTap = { index -> picked.getOrNull(index)?.let { toggle(it) } }
         views.appTraySearch.doAfterTextChanged { text ->
             query = text?.toString()?.takeIf { it.isNotBlank() }
             relist()
@@ -100,12 +119,21 @@ class AppChecklist<T>(
 
     // The rows stay where they are: an app taken out in the shorter list
     // goes from it only once the list is made anew.
-    private fun toggle(index: Int) {
+    // Nebula: in a live list (showLive) the tick applies at once, and
+    // unless it is an Undo, a bar says so with Undo, the last for the last.
+    private fun toggle(index: Int, undoing: Boolean = false) {
         checked[index] = !checked[index]
         if (checked[index]) picked.add(index) else picked.remove(index)
         val row = rows.indexOf(index)
         if (row >= 0) adapter.notifyItemChanged(row)
         showPicked()
+        val now = live ?: return
+        now.apply(apps[index], checked[index])
+        if (undoing) return
+        Snackbar.make(views.root, now.said(apps[index], checked[index]), Snackbar.LENGTH_LONG)
+            .apply { anchorView = views.appTrayCancel }
+            .setAction(R.string.undo) { toggle(index, undoing = true) }
+            .show()
     }
 
     private fun showPicked() {
@@ -150,7 +178,7 @@ class AppChecklist<T>(
                 arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()),
                 intArrayOf(look.accent, look.muted)
             )
-            row.setOnClickListener { rows.getOrNull(holder.bindingAdapterPosition)?.let(::toggle) }
+            row.setOnClickListener { rows.getOrNull(holder.bindingAdapterPosition)?.let { toggle(it) } }
             return holder
         }
 

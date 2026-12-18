@@ -75,6 +75,8 @@ class LockedAppsCard(
             shadow = prefs.folderShadow,
             glass = com.supernova.launcher.data.GlassPrefs.folder(prefs),
             blurPercent = com.supernova.launcher.data.GlassPrefs.folderBlur(prefs),
+            behindDim = FolderBehind.dimOf(prefs, prefs.folderMode),
+            behindBlur = prefs.folderBehindBlur,
             animate = Animations.enabled(prefs),
             speed = Animations.factor(prefs),
             titleEditable = false,
@@ -113,16 +115,43 @@ class LockedAppsCard(
                     host.launchApp(app)
                 }
             },
-            onLongPress = { view, item -> if (item.id in appsById) hold(view, item.id) }
+            onLongPress = { view, item -> appsById[item.id]?.let { hold(view, item.id, it) } }
         ).apply { decorateIcon = host::decorate }
     }
 
-    // Held: take it out of the locked apps, back into the drawer.
-    private fun hold(view: View, key: String) {
+    // Held: take it out of the locked apps, back into the drawer; or lock
+    // them all again now rather than when the unlock runs out. Nebula: also
+    // App info and Add to home, each past the lock again if the unlock ran
+    // out while the card stayed open (AppLock.authenticate opens at once
+    // while it holds). The drawer's own menu is not used: its Hide, Edit and
+    // Add to folder rows would put a private app where it shows unlocked.
+    private fun hold(view: View, key: String, app: LaunchableApp) {
         host.showMenu(view) { menu ->
+            // Nebula: Lock now, the card closing with the unlock.
+            menu.addRow(activity.getString(R.string.locked_apps_lock_now), R.drawable.ic_menu_lock) {
+                AppLock.relock()
+                card?.dismiss()
+            }
             menu.addRow(activity.getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
                 AppLock.setLocked(viewModel, setOf(key), locked = false)
             }
+            menu.addRow(activity.getString(R.string.add_to_home), R.drawable.ic_menu_add) {
+                AppLock.authenticate(activity) { addToHome(app) }
+            }
+            menu.addRow(activity.getString(R.string.app_info), R.drawable.ic_menu_info) {
+                AppLock.authenticate(activity) {
+                    viewModel.appCatalog().openAppInfo(app.packageName, app.className, app.userSerial)
+                }
+            }
+        }
+    }
+
+    // On the page shown, in its first free cell; it still asks for the
+    // lock there, as every private app's icon does.
+    private fun addToHome(app: LaunchableApp) {
+        TappedPlacement.place(viewModel, viewModel.state.value.currentPage) { spot ->
+            viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
+            card?.dismiss()
         }
     }
 
@@ -146,7 +175,8 @@ class LockedAppsCard(
     private fun lockedApps(): Map<String, LaunchableApp> {
         val locked = viewModel.state.value.prefs.lockedApps
         if (locked.isEmpty()) return emptyMap()
-        return viewModel.lockedAppsForCard().associateBy(viewModel::hiddenKey).filterKeys { it in locked }
+        // Nebula: lockedAppsForCard is already every entry of a private app.
+        return viewModel.lockedAppsForCard().associateBy(viewModel::hiddenKey)
     }
 
     private fun items(apps: Map<String, LaunchableApp>): List<LauncherItem> = apps.map { (id, app) ->

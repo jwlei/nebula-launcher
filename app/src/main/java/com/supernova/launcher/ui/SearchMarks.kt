@@ -31,7 +31,8 @@ object SearchMarks {
     // False with every provider unticked, or web search off: there is no
     // "Search with" to show.
     fun hasProviders(prefs: LauncherPrefs?): Boolean =
-        prefs?.searchWeb != false && SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty()
+        prefs?.searchWeb != false && SearchChip.decode(prefs?.searchChips.orEmpty()).isNotEmpty() &&
+            chipsFor(prefs).isNotEmpty()
 
     // The web engine leads, so a web search stays reachable even when Google is
     // not one of the chips.
@@ -41,7 +42,9 @@ object SearchMarks {
             WebProvider.GOOGLE -> SearchChip.GOOGLE
             else -> null
         }
+        // Nebula: a provider whose app is private stays out with it.
         return (listOfNotNull(engine) + configured).distinct()
+            .filterNot { PackageLock.hidesProvider(prefs, it.iconPackage) }
     }
 
     fun entries(

@@ -51,6 +51,26 @@ class DockRowsTest {
     }
 
     @Test
+    fun `every screen and style is regridded with its own columns`() {
+        // Shown: the wide screen, 7 columns, rank 6 its first page's last slot.
+        // Waiting: the main screen, 5 columns, rank 6 page 1 slot 1.
+        val shown = dock(6)
+        val waiting = HomeLayout(items = dock(6).items)
+        val model = shown.copy(
+            screen = "WIDE",
+            layouts = mapOf("LIST" to waiting),
+            screens = mapOf("" to ScreenLayout(home = waiting, layouts = mapOf("LIST" to waiting)))
+        )
+        val columns = mapOf("WIDE" to 7, "" to 5)
+        val moved = DockRows.regridEvery(model, { columns.getValue(it) }, from = 1, to = 2, pages = 2)
+        assertEquals(mapOf("r6" to 6), ranks(moved))
+        assertEquals(6, moved.layouts.getValue("LIST").items.single().rank)
+        val main = moved.screens.getValue("")
+        assertEquals(11, main.home.items.single().rank)
+        assertEquals(11, main.layouts.getValue("LIST").items.single().rank)
+    }
+
+    @Test
     fun `workspace items are left alone`() {
         val home = LauncherItem(id = "home", itemType = ItemType.APP, container = ContainerType.WORKSPACE, rank = 7)
         val model = dock(1).let { it.copy(items = it.items + home) }

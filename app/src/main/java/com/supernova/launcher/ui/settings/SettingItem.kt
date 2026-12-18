@@ -121,8 +121,8 @@ sealed class SettingItem {
 
     fun describedBy(@StringRes text: Int): SettingItem = apply { description = text }
 
-    // Nebula: how the row goes back to a value (RowReset): a long press
-    // offers its default, and a page resets all of its rows. Toggles and
+    // Nebula: how the row goes back to a value (RowReset): a page resets
+    // all of its rows. Toggles and
     // sliders have it from their get and set; a choice or colour row is
     // given it where it is built; null for a row with nothing to reset.
     var reset: RowReset? = null
@@ -165,7 +165,6 @@ sealed class SettingItem {
         @StringRes override val title: Int,
         val min: Int,
         val max: Int,
-        val step: Int = 1,
         val get: (LauncherPrefs) -> Int,
         val set: (Int) -> Unit,
         val display: (Int) -> String,

@@ -13,11 +13,12 @@ import android.graphics.drawable.GradientDrawable
 object WallpaperGradient {
 
 
-    // The middle lightness the brightness slider sets, in percent, and its
-    // ends; the two ends of a gradient lie SPREAD either side of it.
+    // The brightness slider, in percent: at 50 the gradient is its own
+    // colours, over it they go toward white and under it toward black
+    // (WallpaperGradients.lit).
     const val LIGHT_DEFAULT = 50
-    const val LIGHT_MIN = 20
-    const val LIGHT_MAX = 80
+    const val LIGHT_MIN = 0
+    const val LIGHT_MAX = 100
 
     @Volatile
     private var cached: List<Pair<Int, Int>>? = null
@@ -119,13 +120,22 @@ object WallpaperGradients {
             (main to turned(main, HALF_TURN))
     }
 
-    // A pair's two ends, vivid, SPREAD darker and lighter than the pick's
-    // brightness.
+    // A pair's two ends, vivid, SPREAD darker and lighter than the middle,
+    // then both as bright as the pick says.
     fun ends(pairs: List<Pair<Int, Int>>, pick: GradientPick): IntArray {
         val (start, end) = pairs.getOrElse(pick.index) { pairs.first() }
-        val middle = pick.light.coerceIn(WallpaperGradient.LIGHT_MIN, WallpaperGradient.LIGHT_MAX) / PERCENT
         // Which way it runs is the drawing's (WallpaperGradient.orientation).
-        return intArrayOf(vivid(start, middle - SPREAD), vivid(end, middle + SPREAD))
+        return intArrayOf(vivid(start, lit(MIDDLE - SPREAD, pick.light)), vivid(end, lit(MIDDLE + SPREAD, pick.light)))
+    }
+
+    // A lightness at a brightness in percent: its own at 50, toward white
+    // over it and toward black under it, the hue and saturation kept, so a
+    // bright gradient is a pastel of its colours and not a grey veil. It
+    // stops short of plain white and black, where no gradient is left.
+    fun lit(lightness: Float, percent: Int): Float {
+        val light = percent.coerceIn(WallpaperGradient.LIGHT_MIN, WallpaperGradient.LIGHT_MAX)
+        val shift = (light - WallpaperGradient.LIGHT_DEFAULT) / HALF * REACH
+        return if (shift >= 0) lightness + (1 - lightness) * shift else lightness * (1 + shift)
     }
 
     // A colour turned round the colour wheel by degrees, as bright.
@@ -188,7 +198,9 @@ object WallpaperGradients {
     private const val OPAQUE = 0xFF000000.toInt()
     private const val GREY = 0.06f
     private const val MIN_SATURATION = 0.6f
-    private const val PERCENT = 100f
+    private const val HALF = 50f
+    private const val MIDDLE = 0.5f
+    private const val REACH = 0.85f
     private const val SPREAD = 0.18f
     private const val HALF_TURN = 180f
     private const val FULL_CIRCLE = 360f

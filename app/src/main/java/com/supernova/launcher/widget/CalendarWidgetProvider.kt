@@ -37,7 +37,8 @@ class CalendarWidgetProvider : AppWidgetProvider() {
     }
 
     override fun onDisabled(context: Context) {
-        CalendarWidgetJob.cancel(context)
+        // The calendar is still watched for an At a glance widget.
+        if (!com.supernova.launcher.widget.own.OwnWidget.GLANCE.any(context)) CalendarWidgetJob.cancel(context)
         context.getSystemService(AlarmManager::class.java)?.cancel(midnightIntent(context))
     }
 

@@ -241,14 +241,14 @@
 
     <style name="ThemeOverlay.Supernova.Dialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
         <item name="colorSurface">@color/raised</item>
-        <item name="colorOnSurface">@color/textPrimary</item>
+        <item name="colorOnSurface">@color/dialogText</item>
         <item name="colorPrimary">?attr/colorAccent</item>
         <item name="colorSecondary">?attr/colorAccent</item>
         <item name="colorControlActivated">?attr/colorAccent</item>
-        <item name="colorControlNormal">@color/textSecondary</item>
-        <item name="android:textColorPrimary">@color/textPrimary</item>
-        <item name="android:textColorSecondary">@color/textSecondary</item>
-        <item name="android:textColorAlertDialogListItem">@color/textPrimary</item>
+        <item name="colorControlNormal">@color/dialogTextSecondary</item>
+        <item name="android:textColorPrimary">@color/dialogText</item>
+        <item name="android:textColorSecondary">@color/dialogTextSecondary</item>
+        <item name="android:textColorAlertDialogListItem">@color/dialogText</item>
         <item name="elevationOverlayEnabled">false</item>
         <!-- 28dp corners, the same radius the popup and the sheets use. -->
         <item name="shapeAppearanceOverlay">@style/ShapeAppearanceOverlay.Supernova.Dialog</item>
@@ -289,13 +289,13 @@
     </style>
 
     <style name="TextAppearance.Supernova.DialogTitle" parent="MaterialAlertDialog.MaterialComponents.Title.Text">
-        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textColor">@color/dialogText</item>
         <item name="android:textSize">@dimen/text_headline</item>
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
     <style name="TextAppearance.Supernova.DialogBody" parent="MaterialAlertDialog.MaterialComponents.Body.Text">
-        <item name="android:textColor">@color/textSecondary</item>
+        <item name="android:textColor">@color/dialogTextSecondary</item>
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:lineSpacingMultiplier">1.15</item>
     </style>
@@ -623,6 +623,45 @@
         <item name="android:textColor">@color/textPrimary</item>
         <item name="android:textSize">@dimen/text_headline</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <!-- Nebula: the search field under a sheet's title (SheetTitle): a pill
+         with the magnifier, and the keyboard never goes full screen over the
+         sheet in landscape. The hint is each sheet's own. -->
+    <!-- Nebula: the add sheet's Widgets / Shortcuts tabs, under its search
+         field and filling the row; the sheet paints their colours. -->
+    <style name="SheetTabs">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_md</item>
+        <item name="android:layout_marginBottom">@dimen/space_sm</item>
+        <item name="android:background">@android:color/transparent</item>
+        <item name="tabGravity">fill</item>
+        <item name="tabMode">fixed</item>
+        <item name="tabIndicator">@drawable/tab_indicator_drawer</item>
+        <item name="tabIndicatorFullWidth">false</item>
+        <item name="tabIndicatorHeight">3dp</item>
+        <item name="tabTextAppearance">@style/TextAppearance.Supernova.DrawerTab</item>
+    </style>
+
+    <style name="SheetSearchField">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_marginHorizontal">@dimen/space_md</item>
+        <item name="android:layout_marginTop">@dimen/space_sm</item>
+        <item name="android:background">@drawable/bg_search_card</item>
+        <item name="android:drawableStart">@drawable/ic_search</item>
+        <item name="android:drawableTint">@color/textSecondary</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:importantForAutofill">no</item>
+        <item name="android:imeOptions">actionSearch|flagNoExtractUi|flagNoFullscreen</item>
+        <item name="android:inputType">text</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingHorizontal">@dimen/space_ml</item>
+        <item name="android:paddingVertical">0dp</item>
+        <item name="android:textColor">@color/textPrimary</item>
+        <item name="android:textColorHint">@color/textSecondary</item>
+        <item name="android:textSize">@dimen/text_body</item>
     </style>
 
     <!-- The big page titles of the first run. -->

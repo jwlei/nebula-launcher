@@ -38,6 +38,23 @@ class WidgetPickerContents(
     val shortcuts: List<WidgetPickerEntry.Shortcut>
 )
 
+// The add sheet's tabs: widgets, and shortcuts (apps' own and the
+// launcher's actions). Each lists only the apps that have its kind.
+enum class WidgetPickerTab {
+    WIDGETS, SHORTCUTS;
+
+    // How many of this tab's kind an app has.
+    fun countIn(widgetCount: Int, shortcutCount: Int): Int =
+        if (this == WIDGETS) widgetCount else shortcutCount
+
+    companion object {
+        // The tabs with anything in them, given each app's (widgets,
+        // shortcuts). One tab or none: the sheet shows no tab row.
+        fun offered(counts: List<Pair<Int, Int>>): List<WidgetPickerTab> =
+            entries.filter { tab -> counts.any { (widgets, shortcuts) -> tab.countIn(widgets, shortcuts) > 0 } }
+    }
+}
+
 // What tapping a shortcut row does.
 sealed interface ShortcutTarget {
     // An app's CREATE_SHORTCUT activity (direct dial, a settings page, ...).
@@ -68,7 +85,11 @@ sealed interface WidgetPickerEntry {
         val spanX: Int,
         val spanY: Int,
         // Its app's icon, standing in for a preview the provider has none of.
-        val appIcon: Drawable? = null
+        val appIcon: Drawable? = null,
+        // Its size on the home grid at these spans, which a preview drawn
+        // from the provider's own layout is laid out at before it is shrunk.
+        val widthPx: Int = 0,
+        val heightPx: Int = 0
     ) : WidgetPickerEntry
 
     // Two widgets side by side - a two-column preview grid.
@@ -255,7 +276,9 @@ object WidgetPickerGroups {
             appLabel = appLabel,
             spanX = spans.first,
             spanY = spans.second,
-            appIcon = appIcon
+            appIcon = appIcon,
+            widthPx = spans.first * grid.cellWidthPx,
+            heightPx = spans.second * grid.cellHeightPx
         )
     }.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
 
@@ -264,7 +287,10 @@ object WidgetPickerGroups {
     fun launcherGroup(
         context: Context,
         icons: WidgetPickerIcons,
-        grid: CellGrid? = null
+        grid: CellGrid? = null,
+        // Nebula: non-null for a place that holds one widget: only the own
+        // widgets this lets through, and no shortcuts.
+        widgetsOnly: ((AppWidgetProviderInfo) -> Boolean)? = null
     ): WidgetPickerGroup {
         val renderTile = icons.render
         val launcherApps = context.getSystemService(LauncherApps::class.java)
@@ -277,7 +303,8 @@ object WidgetPickerGroups {
         val own = grid?.let { cells ->
             runCatching {
                 AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(context.packageName, null)
-            }.getOrDefault(emptyList()).filter(WidgetFeatures::listable).let { infos ->
+            }.getOrDefault(emptyList()).filter(WidgetFeatures::listable).let { listed ->
+                val infos = listed.filter { widgetsOnly?.invoke(it) != false }
                 val icon = androidx.appcompat.content.res.AppCompatResources.getDrawable(context, R.mipmap.ic_nebula)
                     ?.let(renderTile)
                 widgetEntries(context, infos, context.getString(R.string.app_name), icon, cells)
@@ -291,7 +318,7 @@ object WidgetPickerGroups {
             label = context.getString(R.string.app_name),
             icon = context.getDrawable(R.mipmap.ic_nebula)?.let(renderTile),
             widgetCount = own.size,
-            shortcutCount = offered.size + 1,
+            shortcutCount = if (widgetsOnly != null) 0 else offered.size + 1,
         ) {
             val actions = offered.map { action ->
                 WidgetPickerEntry.Shortcut(
@@ -307,7 +334,7 @@ object WidgetPickerGroups {
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
             )
-            WidgetPickerContents(own, actions + activities)
+            WidgetPickerContents(own, if (widgetsOnly != null) emptyList() else actions + activities)
         }
     }
 }

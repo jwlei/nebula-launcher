@@ -35,6 +35,16 @@ class SearchFirstOpenableTest {
         assertNull(SearchResult.firstOpenable(listOf(action(quick = true, onEnter = false), web)))
     }
 
+    // Nebula: "booking.com" opens the app of that name; with none, the site.
+    @Test
+    fun anAppFoundTakesEnterFromASite() {
+        val site = SearchResult.Action(
+            "id", "Open booking.com", 0, android.content.Intent(), quick = true, overApps = false
+        )
+        assertEquals(app, SearchResult.firstOpenable(listOf(site, app, web)))
+        assertEquals(site, SearchResult.firstOpenable(listOf(site, folder, web)))
+    }
+
     @Test
     fun onlyWebLeavesNothingToOpen() {
         assertNull(SearchResult.firstOpenable(listOf(web, SearchResult.Calculation("1+1", "2"))))

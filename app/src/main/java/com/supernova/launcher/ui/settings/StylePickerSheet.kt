@@ -2,7 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import android.content.Context
 import com.supernova.launcher.ui.theme.GradientDirection
-import com.supernova.launcher.ui.theme.AccentTheme
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.widget.SeekBar
@@ -10,6 +9,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
@@ -29,8 +29,9 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ToneRamp
-import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import com.supernova.launcher.ui.theme.pickedIn
+import com.supernova.launcher.ui.theme.splitByMode
 import kotlin.math.roundToInt
 
 // Per-surface style editor: Surface/Text/Accent color slots, each picked in
@@ -93,26 +94,24 @@ object StylePickerSheet {
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, general = group != null)
         backdrop.paintSheet(dialog)
 
-        val fallbackSeed = AccentTheme.color(context, prefs)
-        val palette = PaletteFactory.resolve(
-            context, prefs.paletteSource, prefs.paletteSeed, fallbackSeed
-        )
+        val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
         val density = context.resources.displayMetrics.density
 
         var config = StyleConfig.decode(prefs.styleConfig)
         // Nebula: the colours are the mode's the sheet is open in (ModeColors).
         val night = ThemedColors.isNight(context)
         val openedWhole = own?.let { it.opened ?: ownStart(context, prefs, config, surfaceId) }
-            ?: group?.let(config::generalFor) ?: MaterialOverrides.edited(config, surfaceId)
+            ?: group?.let { MaterialOverrides.editedGeneral(config, it) } ?: MaterialOverrides.edited(config, surfaceId)
         var style = openedWhole.inMode(night)
         var slot = Slot.SURFACE
 
         // The edited style put back: the surface's own, or the general one.
         // With Material You on, the colours picked go over it.
         fun stored(into: StyleConfig): StyleConfig {
-            val whole = openedWhole.editedIn(night, style)
+            val whole = openedWhole.pickedIn(night, style)
             if (own != null) return MaterialOverrides.withEdited(into.withOwn(surfaceId, true), surfaceId, whole)
-            return group?.let { into.withGeneral(it, whole) } ?: MaterialOverrides.withEdited(into, surfaceId, whole)
+            return group?.let { MaterialOverrides.withEditedGeneral(into, it, whole) }
+                ?: MaterialOverrides.withEdited(into, surfaceId, whole)
         }
 
         // A general style keeps its opacity in the style, as most surfaces do.
@@ -135,28 +134,35 @@ object StylePickerSheet {
         }
 
         TitleFit.watch(binding.styleTitle)
-        binding.styleTitle.text = context.getString(
-            R.string.style_title_in_mode,
-            own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId)),
-            context.getString(if (night) R.string.theme_dark else R.string.theme_light)
-        )
+        // Nebula: the mode in the title only where a pick is for it alone,
+        // on a style with colours of its own by night (pickedIn).
+        val title = own?.title ?: context.getString(group?.let(EnumLabels::of) ?: EnumLabels.of(surfaceId))
+        binding.styleTitle.text = if (openedWhole.splitByMode) {
+            context.getString(
+                R.string.style_title_in_mode, title,
+                context.getString(if (night) R.string.theme_dark else R.string.theme_light)
+            )
+        } else {
+            title
+        }
 
         // Nebula (E3): what the sheet opened on, for Revert, which shows
         // once the colours or the opacity have moved from it.
         val openedStyle = style
         val openedOpacity = opacity
         fun showRevert() {
-            binding.styleRevert.visibility =
-                if (style != openedStyle || opacity != openedOpacity) android.view.View.VISIBLE
-                else android.view.View.INVISIBLE
+            // Nebula: a blur kept in the surface's pref moved too (#15).
+            val moved = style != openedStyle || opacity != openedOpacity || backdrop.blurMoved
+            binding.styleRevert.visibility = if (moved) android.view.View.VISIBLE else android.view.View.INVISIBLE
         }
+        backdrop.onMoved = ::showRevert
 
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         binding.stripAccent.background = stripDot
 
         fun persist() {
             config = stored(config)
-            val whole = openedWhole.editedIn(night, style)
+            val whole = openedWhole.pickedIn(night, style)
             if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
         }
         // Off is kept as 0: it turns the surfaces' own blur off too.
@@ -310,7 +316,6 @@ object StylePickerSheet {
         panel = ColorPickerPanel(context, binding.colorPanel, palette, object : ColorPickerPanel.Listener {
             override fun onColor(spec: ColorSpec, live: Boolean) = onPick(spec, live)
             override fun onOpacity(percent: Int, live: Boolean) = applyOpacity(percent, live)
-            override fun onDone() = dialog.dismiss()
         })
         // Blur sits under the picker's Opacity.
         backdrop.placeBlur(binding.colorPanel.findViewById(R.id.colorOpacityLine))
@@ -348,6 +353,9 @@ object StylePickerSheet {
                 context.getString(R.string.style_min_contrast_value, value)
             }
             binding.contrastSeek.progress = value / CONTRAST_STEP
+            // Read out as the row shows it, on the bar and on its steppers.
+            androidx.core.view.ViewCompat.setStateDescription(binding.contrastSeek, binding.contrastValue.text)
+            StepperSpeech.state(binding.contrastDown, binding.contrastUp, binding.contrastValue.text)
         }
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
@@ -374,6 +382,7 @@ object StylePickerSheet {
             return true
         }
         nameSteppers(context, binding.contrastDown, binding.contrastUp, R.string.style_min_contrast)
+        binding.contrastSeek.contentDescription = context.getString(R.string.style_min_contrast)
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
 
@@ -449,7 +458,7 @@ object StylePickerSheet {
         }
         // Nebula: another surface's colours, opacity and blur on this one.
         val copyFrom = binding.colorPanel.findViewById<android.view.View>(R.id.colorCopyFrom)
-        val copies = StyleCopy.offeredFor(surfaceId) && !(group != null && config.material)
+        val copies = StyleCopy.offeredFor(surfaceId)
         copyFrom.visibility = if (copies) android.view.View.VISIBLE else android.view.View.GONE
         copyFrom.setOnClickListener {
             val sheet = StyleCopySheet(context, viewModel.state.value.prefs, surfaceId, group, keepSelf = own != null)
@@ -457,7 +466,8 @@ object StylePickerSheet {
                 binding.root.removeCallbacks(persistLater)
                 opacity = if (hasOpacity()) look.opacity else opacity
                 val alpha = (opacity / FULL_OPACITY.toFloat()).takeIf { hasOpacity() && !ownPref }
-                style = look.onto(style).copy(alpha = alpha)
+                val copied = if (surfaceId == SurfaceId.HOME) look.ontoFill(style) else look.onto(style)
+                style = copied.copy(alpha = alpha)
                 if (ownPref) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
                 persist()
                 backdrop.takeBlur(look.blur)
@@ -485,15 +495,10 @@ object StylePickerSheet {
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }
         }
         if (glass) backdrop.blurShown = false
-        // Nebula: Material You has a kind's colours, the opacity and blur
-        // still its own to set; on one surface, a colour picked wins over it.
-        if (config.material && StyleCopy.offeredFor(surfaceId)) {
-            panel.colorsLocked = group != null
-            if (group != null) {
-                listOf(binding.slotGroup, binding.styleDefault).forEach { it.visibility = android.view.View.GONE }
-            }
-            val note = if (group != null) R.string.material_sheet_note else R.string.material_sheet_pick
-            binding.styleGlassNote.setText(note)
+        // Nebula: a colour picked wins over Material You, for a kind as for
+        // one surface (MaterialOverrides); Default goes back to it.
+        if (config.material && StyleCopy.inPalette(surfaceId)) {
+            binding.styleGlassNote.setText(R.string.material_sheet_pick)
             binding.styleGlassNote.visibility = android.view.View.VISIBLE
         }
         renderSlotButtons()

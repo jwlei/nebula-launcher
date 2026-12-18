@@ -29,6 +29,11 @@ object AppFormat {
     fun time(context: Context, millis: Long): String =
         date(context, millis, timeSkeleton(DateFormat.is24HourFormat(context)))
 
+    // Nebula: a span of time, "09:00 – 10:30", as
+    // DateUtils.formatDateRange with FORMAT_SHOW_TIME gives it.
+    fun timeRange(context: Context, beginMs: Long, endMs: Long): String =
+        "${time(context, beginMs)} \u2013 ${time(context, endMs)}"
+
     // Date and time in full, as java.text.DateFormat.getDateTimeInstance().
     fun dateTime(context: Context, millis: Long): String =
         java.text.DateFormat.getDateTimeInstance(

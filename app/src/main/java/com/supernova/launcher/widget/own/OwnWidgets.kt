@@ -1,0 +1,234 @@
+package com.supernova.launcher.widget.own
+
+import android.app.Activity
+import android.app.AlarmManager
+import android.app.Application
+import android.app.PendingIntent
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.Bundle
+import android.os.SystemClock
+import android.widget.RemoteViews
+import com.supernova.launcher.LauncherActivity
+import com.supernova.launcher.R
+import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.WidgetTheme
+import java.time.LocalDate
+import java.util.concurrent.Executors
+
+// Nebula: the widgets Nebula brings beside the Clock and Calendar: Media
+// player, Battery, At a glance, Photo frame and Screen time. Each is an
+// ordinary widget (it works in any launcher), set from its Style screen
+// (OwnWidgetSettings), and drawn on one background thread: a drawing reads
+// the calendar, app usage or a picture file.
+enum class OwnWidget(
+    val provider: Class<out AppWidgetProvider>,
+    private val draw: (Context, AppWidgetManager, Int) -> Unit
+) {
+    MEDIA(MediaWidgetProvider::class.java, MediaWidgetProvider::draw),
+    BATTERY(BatteryWidgetProvider::class.java, BatteryWidgetProvider::draw),
+    GLANCE(GlanceWidgetProvider::class.java, GlanceWidgetProvider::draw),
+    PHOTO(PhotoWidgetProvider::class.java, PhotoWidgetProvider::draw),
+    SCREEN_TIME(ScreenTimeWidgetProvider::class.java, ScreenTimeWidgetProvider::draw);
+
+    // As LauncherItem.widgetProvider holds it.
+    fun component(context: Context): String = ComponentName(context, provider).flattenToString()
+
+    fun ids(context: Context): IntArray =
+        AppWidgetManager.getInstance(context).getAppWidgetIds(ComponentName(context, provider))
+
+    fun any(context: Context): Boolean = ids(context).isNotEmpty()
+
+    // Every widget of the kind again, from any thread.
+    fun redraw(context: Context) {
+        val app = context.applicationContext
+        OwnWidgets.run { ids(app).forEach { drawNow(app, AppWidgetManager.getInstance(app), it) } }
+    }
+
+    // One widget again, as its settings were just changed.
+    fun redraw(context: Context, widgetId: Int) {
+        val app = context.applicationContext
+        OwnWidgets.run { drawNow(app, AppWidgetManager.getInstance(app), widgetId) }
+    }
+
+    // On the drawing thread already (OwnWidgetProvider).
+    internal fun drawNow(context: Context, manager: AppWidgetManager, widgetId: Int) {
+        runLogged("draw the $name widget") { draw(context, manager, widgetId) }
+    }
+
+    companion object {
+        fun of(context: Context, provider: String?): OwnWidget? =
+            provider?.let { name -> entries.firstOrNull { it.component(context) == name } }
+    }
+}
+
+object OwnWidgets {
+
+    private val drawing = Executors.newSingleThreadExecutor { Thread(it, "nebula-widgets") }
+
+    internal fun run(work: () -> Unit) = drawing.execute { runLogged("update a widget") { work() } }
+
+    fun redrawAll(context: Context) = OwnWidget.entries.forEach { it.redraw(context) }
+
+    // From the app's start: what only a running app can be told. The battery's
+    // level is sent to no one who isn't listening, and Screen time moves on
+    // with every return to the home screen. Without it the widgets still
+    // follow the charger, the alarm and the half hour.
+    fun start(app: Application) {
+        val battery = object : BroadcastReceiver() {
+            private var last = -1 to false
+            override fun onReceive(context: Context, intent: Intent) {
+                val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+                val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+                if (last == level to plugged) return
+                last = level to plugged
+                OwnWidget.BATTERY.redraw(app)
+                OwnWidget.GLANCE.redraw(app)
+            }
+        }
+        runLogged("watch the battery for the widgets") {
+            app.registerReceiver(battery, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        }
+        app.registerActivityLifecycleCallbacks(object : Application.ActivityLifecycleCallbacks {
+            private var drawnAt = 0L
+            // Nebula: a new day is drawn at once, however soon after the last.
+            private var drawnOn: LocalDate? = null
+            override fun onActivityResumed(activity: Activity) {
+                val now = SystemClock.elapsedRealtime()
+                val today = LocalDate.now()
+                val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
+                if (activity !is LauncherActivity || recent) return
+                drawnAt = now
+                drawnOn = today
+                OwnWidget.SCREEN_TIME.redraw(app)
+                MediaWatch.ensure(app)
+            }
+
+            override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
+            override fun onActivityStarted(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityStopped(activity: Activity) = Unit
+            override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
+            override fun onActivityDestroyed(activity: Activity) = Unit
+        })
+        MediaWatch.ensure(app)
+    }
+
+    private const val HOME_REDRAW_MS = 60_000L
+}
+
+// What every one of them does as a widget: drawn on an update and a resize,
+// its settings gone with it, and whatever it hears handled off the main
+// thread.
+abstract class OwnWidgetProvider(private val kind: OwnWidget) : AppWidgetProvider() {
+
+    // The broadcasts, beside the widget's own, that mean "draw again".
+    protected open val redrawOn: Set<String> = emptySet()
+
+    final override fun onReceive(context: Context, intent: Intent) {
+        val pending = goAsync()
+        val app = context.applicationContext
+        OwnWidgets.run {
+            try {
+                super.onReceive(app, intent)
+                handle(app, intent)
+            } finally {
+                pending?.finish()
+            }
+        }
+    }
+
+    private fun handle(context: Context, intent: Intent) {
+        if (intent.action in redrawOn) {
+            val manager = AppWidgetManager.getInstance(context)
+            kind.ids(context).forEach { kind.drawNow(context, manager, it) }
+        }
+        received(context, intent)
+    }
+
+    // A broadcast of the widget's own (a button).
+    protected open fun received(context: Context, intent: Intent) = Unit
+
+    protected open fun deleted(context: Context, widgetIds: IntArray) = Unit
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) =
+        appWidgetIds.forEach { kind.drawNow(context, manager, it) }
+
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        options: Bundle
+    ) = kind.drawNow(context, manager, appWidgetId)
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        WidgetSettings.remove(context, appWidgetIds)
+        deleted(context, appWidgetIds)
+    }
+}
+
+// What their drawings share.
+internal object OwnViews {
+
+    class Size(val widthDp: Int, val heightDp: Int)
+
+    // The widget's box, portrait: the narrowest it gets and the tallest.
+    fun size(manager: AppWidgetManager, widgetId: Int): Size {
+        val options = manager.getAppWidgetOptions(widgetId)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
+        return Size(width, height)
+    }
+
+    // On the widgets' panel, or straight on the wallpaper: the background,
+    // and the text colours that read on it. Nebula: the system's palette in
+    // another launcher, as SystemLook decides.
+    fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean, widgetId: Int): WidgetTheme.Text {
+        SystemLook.ground(context, views, rootId, panel, widgetId)?.let { return it }
+        views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel else 0)
+        if (panel) WidgetTheme.applyPanel(context, views, rootId)
+        return if (panel) WidgetTheme.onPanel(context) else WidgetTheme.onWallpaper(context)
+    }
+
+    fun show(views: RemoteViews, viewId: Int, shown: Boolean) =
+        views.setViewVisibility(viewId, if (shown) android.view.View.VISIBLE else android.view.View.GONE)
+
+    // A tap that comes back to the widget's own provider.
+    fun broadcast(context: Context, provider: Class<*>, action: String, widgetId: Int): PendingIntent =
+        PendingIntent.getBroadcast(
+            context, widgetId,
+            Intent(context, provider).setAction(action).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    fun activity(context: Context, request: Int, intent: Intent): PendingIntent =
+        PendingIntent.getActivity(
+            context, request, intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+    // Nebula: the action broadcast to the widget's provider at atMs. Each
+    // widget its own, so two widgets' wake-ups never replace each other.
+    // Inexact, which needs no permission, but in a window: a plain set()
+    // may come long after the moment.
+    fun wake(context: Context, provider: Class<*>, action: String, widgetId: Int, atMs: Long) {
+        val tap = broadcast(context, provider, action, widgetId)
+        context.getSystemService(AlarmManager::class.java)?.setWindow(AlarmManager.RTC, atMs, WAKE_WINDOW_MS, tap)
+    }
+
+    // The wake-ups of widgets gone.
+    fun unwake(context: Context, provider: Class<*>, action: String, widgetIds: IntArray) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        widgetIds.forEach { alarms.cancel(broadcast(context, provider, action, it)) }
+    }
+
+    private const val DEFAULT_DP = 110
+    // A minute; newer Androids may widen it to a few.
+    private const val WAKE_WINDOW_MS = 60_000L
+}

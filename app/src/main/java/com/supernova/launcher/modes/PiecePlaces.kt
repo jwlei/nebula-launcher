@@ -8,7 +8,6 @@ import com.supernova.launcher.data.WidgetUnits
 class PieceRoom(
     val cols: Int,
     val rows: Int,
-    val lettersOnLeft: Boolean = false,
     // Whether a list laid out the first time gets its dock (ListDock), and
     // the ids for what goes in it.
     val dock: Boolean = false,
@@ -17,10 +16,10 @@ class PieceRoom(
 )
 
 // Where a mode's pieces lie on the grid, until they are moved by hand.
-internal object PiecePlaces {
+object PiecePlaces {
 
-    // Where the pieces start. The list has the lower two thirds, its letters
-    // and search button down the side; Search by index the lower half.
+    // Where the pieces start. The List launcher has the lower two thirds;
+    // Search by index the lower half.
     fun first(mode: LauncherMode, room: PieceRoom): List<LauncherItem> {
         val cols = room.cols
         val rows = room.rows
@@ -32,11 +31,7 @@ internal object PiecePlaces {
         val top = rows / LIST_TOP
         return when (mode) {
             LauncherMode.GRID -> emptyList()
-            LauncherMode.LIST -> listOf(
-                piece(HomePiece.LIST, 0, top, cols - 1, rows - top),
-                piece(HomePiece.LETTERS, cols - 1, top, 1, rows - top - 1),
-                piece(HomePiece.SEARCH, cols - 1, rows - 1, 1, 1)
-            ).let { if (room.lettersOnLeft) mirrored(it, cols) else it }
+            LauncherMode.LIST -> listOf(piece(HomePiece.LIST, 0, top, cols, rows - top))
             // Counted in half cells when the rows don't halve.
             LauncherMode.INDEX -> listOf(
                 if (rows % 2 == 0) {
@@ -48,19 +43,14 @@ internal object PiecePlaces {
         }
     }
 
-    // The items with the letters on that side, the other pieces with them.
-    fun withLettersOn(items: List<LauncherItem>, left: Boolean, cols: Int): List<LauncherItem> {
-        val letters = items.firstOrNull { it.homePiece == HomePiece.LETTERS } ?: return items
-        val onLeft = letters.cellX * 2 + letters.spanX < widthOf(letters, cols)
-        return if (onLeft == left) items else mirrored(items, cols)
-    }
-
-    private fun mirrored(items: List<LauncherItem>, cols: Int): List<LauncherItem> = items.map { item ->
-        if (item.homePiece == null) item else item.copy(cellX = widthOf(item, cols) - item.cellX - item.spanX)
-    }
-
-    // The grid's width in the cells the item is counted in.
-    private fun widthOf(item: LauncherItem, cols: Int): Int = cols * WidgetUnits.of(item).x
+    // The List launcher put on a home screen from the widget picker: cell
+    // and spans as x to y.
+    fun listLauncher(page: Int, cell: Pair<Int, Int>, spans: Pair<Int, Int>, label: String) = LauncherItem(
+        id = java.util.UUID.randomUUID().toString(), itemType = ItemType.WIDGET, page = page,
+        cellX = cell.first, cellY = cell.second,
+        spanX = spans.first.coerceAtLeast(1), spanY = spans.second.coerceAtLeast(1),
+        widgetProvider = HomePiece.LIST.provider, label = label
+    )
 
     private const val LIST_TOP = 3
 }

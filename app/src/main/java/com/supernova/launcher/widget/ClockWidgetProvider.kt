@@ -51,14 +51,16 @@ class ClockWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_LOCALE_CHANGED
         )
 
-        // The time's size in sp for a widget this many dp tall and wide: it
-        // fills about half the height, and four digits fit the width.
+        // The time's size in dp for a widget this many dp tall and wide: it
+        // fills about half the height, and four digits fit the width. In dp,
+        // not sp: worked out from the widget's box, it must fit that box at
+        // any font size.
         private const val TIME_OF_HEIGHT = 0.5f
         private const val TIME_OF_WIDTH = 0.28f
-        private const val TIME_MIN_SP = 28f
-        private const val TIME_MAX_SP = 200f
+        private const val TIME_MIN_DP = 28f
+        private const val TIME_MAX_DP = 200f
         private const val DATE_OF_TIME = 0.28f
-        private const val DATE_MIN_SP = 12f
+        private const val DATE_MIN_DP = 12f
 
         fun updateAll(context: Context) {
             val manager = AppWidgetManager.getInstance(context)
@@ -95,11 +97,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
             val fit = minOf(height * TIME_OF_HEIGHT, width * TIME_OF_WIDTH)
-            val time = (fit * style.size / ClockStyle.FIT_SIZE).coerceIn(TIME_MIN_SP, TIME_MAX_SP)
-            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_SP, time)
-            val dateSp = (fit * DATE_OF_TIME).coerceAtLeast(DATE_MIN_SP)
-            views.setTextViewTextSize(R.id.widgetClockDate, TypedValue.COMPLEX_UNIT_SP, dateSp)
-            views.setTextViewTextSize(R.id.widgetClockDateAbove, TypedValue.COMPLEX_UNIT_SP, dateSp)
+            val time = (fit * style.size / ClockStyle.FIT_SIZE).coerceIn(TIME_MIN_DP, TIME_MAX_DP)
+            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_DIP, time)
+            val dateDp = (fit * DATE_OF_TIME).coerceAtLeast(DATE_MIN_DP)
+            views.setTextViewTextSize(R.id.widgetClockDate, TypedValue.COMPLEX_UNIT_DIP, dateDp)
+            views.setTextViewTextSize(R.id.widgetClockDateAbove, TypedValue.COMPLEX_UNIT_DIP, dateDp)
 
             val alarm = nextAlarm(context)?.takeIf { style.showAlarm }
             views.setTextViewText(R.id.widgetClockAlarm, alarm.orEmpty())
@@ -108,15 +110,18 @@ class ClockWidgetProvider : AppWidgetProvider() {
             views.setTextViewCompoundDrawablesRelative(R.id.widgetClockAlarm, R.drawable.ic_widget_alarm, 0, 0, 0)
 
             val text = WidgetTheme.onWallpaper(context)
-            val main = ClockDecor.withOpacity(text.main, style.opacity)
+            // Nebula: the look's text colour, as ClockDecor puts it on.
+            val main = ClockDecor.textColor(context, appWidgetId, text.main, style.opacity)
             views.setTextColor(R.id.widgetClockTime, main)
             views.setTextColor(R.id.widgetClockDate, main)
             views.setTextColor(R.id.widgetClockDateAbove, main)
-            views.setTextColor(R.id.widgetClockAlarm, ClockDecor.withOpacity(text.secondary, style.opacity))
+            views.setTextColor(
+                R.id.widgetClockAlarm, ClockDecor.textColor(context, appWidgetId, text.secondary, style.opacity)
+            )
 
-            val alarms = WidgetIntents.activity(context, REQUEST_ALARMS, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+            val alarms = WidgetIntents.opens(context, "clock/alarms", Intent(AlarmClock.ACTION_SHOW_ALARMS))
             views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)
-            views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, REQUEST_NEXT_ALARM))
+            views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, "clock/next-alarm"))
             val calendar = WidgetIntents.calendarToday(context, REQUEST_CALENDAR)
             views.setOnClickPendingIntent(R.id.widgetClockDate, calendar)
             views.setOnClickPendingIntent(R.id.widgetClockDateAbove, calendar)
@@ -144,8 +149,6 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         private const val DEFAULT_DP = 110
-        private const val REQUEST_ALARMS = 0
-        private const val REQUEST_NEXT_ALARM = 1
         private const val REQUEST_CALENDAR = 2
     }
 }
@@ -166,8 +169,18 @@ internal object WidgetIntents {
         activity(context, request, WidgetTapActivity.today(context))
 
     // What the next alarm's own app set to open (the clock), else the
-    // alarms list.
-    fun nextAlarm(context: Context, request: Int): PendingIntent =
-        context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.showIntent
-            ?: activity(context, request, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+    // alarms list. Nebula: both behind the lock of the app they open.
+    fun nextAlarm(context: Context, key: String): PendingIntent =
+        context.getSystemService(AlarmManager::class.java)?.nextAlarmClock?.showIntent?.let { sends(context, key, it) }
+            ?: opens(context, key, Intent(AlarmClock.ACTION_SHOW_ALARMS))
+
+    // Nebula: a tap that opens another app goes through WidgetTapActivity,
+    // which asks for the phone's lock first when that app is private. `key`
+    // names the tap (the widget and what it opens), so two stay two.
+    fun opens(context: Context, key: String, intent: Intent): PendingIntent =
+        activity(context, 0, WidgetTapActivity.open(context, key, intent))
+
+    // Nebula: as opens, for another app's own PendingIntent.
+    fun sends(context: Context, key: String, sender: PendingIntent): PendingIntent =
+        activity(context, 0, WidgetTapActivity.send(context, key, sender))
 }

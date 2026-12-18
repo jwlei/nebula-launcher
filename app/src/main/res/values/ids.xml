@@ -9,6 +9,11 @@
     <!-- Nebula: a Clock widget time's gradient end, and that its layout listener is on (ClockDecor). -->
     <item name="tag_clock_gradient" type="id" />
     <item name="tag_clock_gradient_listener" type="id" />
+    <!-- Nebula: a settings slider's write waiting for the bar to rest (SliderCommit). -->
+    <item name="tag_slider_commit" type="id" />
+    <!-- Nebula: a feed card's widget whose height is being dragged: it is told
+         its size when the drag ends (FeedWidgetResize). -->
+    <item name="tag_size_held" type="id" />
     <!-- View tag: a child's resting translation before the reorder preview
          shifted it, which a revert returns it to. Positions themselves come
          from layout (WorkspaceCanvas), so a freshly bound child rests at
@@ -17,6 +22,8 @@
     <!-- View tag: the real page a workspace canvas renders, so the drag
          layer can turn "the canvas under the finger" into a page number. -->
     <item name="tag_page" type="id" />
+    <!-- Nebula: a home page already has its screen reader actions (HomePageActions). -->
+    <item name="tag_home_page_actions" type="id" />
     <!-- View tag: the dock rank a dock slot stands for. -->
     <item name="tag_dock_rank" type="id" />
     <!-- View tag: a desktop icon's WorkspaceCanvas.IconFit, how it shrinks

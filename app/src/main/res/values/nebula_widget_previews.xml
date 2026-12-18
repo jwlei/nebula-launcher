@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the sample content Nebula's own widgets show in a widget
+     picker's preview (layout/widget_*_preview), before they have any of
+     the user's own. -->
+<resources>
+    <string name="widget_preview_battery_level">76%</string>
+    <string name="widget_preview_media_title">Starlight Drive</string>
+    <string name="widget_preview_media_artist">The Night Shift</string>
+    <string name="widget_preview_alarm">07:00</string>
+    <string name="widget_preview_screen_total">2 h 14 min</string>
+    <string name="widget_preview_screen_app1">Browser</string>
+    <string name="widget_preview_screen_time1">48 min</string>
+    <string name="widget_preview_screen_app2">Messages</string>
+    <string name="widget_preview_screen_time2">31 min</string>
+    <string name="widget_preview_screen_app3">Music</string>
+    <string name="widget_preview_screen_time3">22 min</string>
+    <string name="widget_preview_event1">Lunch with Sam</string>
+    <string name="widget_preview_event1_when">12:00 \u2013 13:00</string>
+    <string name="widget_preview_event2">Running club</string>
+    <string name="widget_preview_event2_when">Tomorrow, 18:00</string>
+</resources>

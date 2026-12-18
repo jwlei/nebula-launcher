@@ -1,9 +1,9 @@
 package com.supernova.launcher.ui.theme
 
-// Pure-Kotlin tonal-ramp generation for API 29/30 and CUSTOM seeds, where the
-// real Material You system ramps aren't available. HSL lightness ramps are
-// not HCT-exact but are dependency-free and close enough for launcher chrome;
-// swapping in a better color science later changes nothing outside this file.
+// The palette's tone stops, and HSL helpers for Contrast. Nebula: the ramps
+// themselves are Material's HCT ones now (PaletteFactory): HSL lightness is
+// not how light a colour looks, so its "tone 40" was pale for a yellow seed
+// and dark for a blue one.
 object ToneRamp {
 
     // Material's standard tone stops; parallel to the system_accent1_* shades
@@ -21,22 +21,6 @@ object ToneRamp {
             }
         }
         return best
-    }
-
-    // One ramp: the seed's hue at each tone stop, saturation damped by
-    // saturationFactor (1 = full chroma, ~0.12 = neutral).
-    fun ramp(seed: Int, saturationFactor: Float): IntArray {
-        val hsl = rgbToHsl(seed)
-        val hue = hsl[0]
-        val saturation = (hsl[1] * saturationFactor).coerceIn(0f, 1f)
-        return IntArray(TONES.size) { i ->
-            val tone = TONES[i]
-            when (tone) {
-                0 -> 0xFF000000.toInt()
-                100 -> 0xFFFFFFFF.toInt()
-                else -> hslToRgb(hue, saturation, tone / 100f)
-            }
-        }
     }
 
     fun rgbToHsl(color: Int): FloatArray {

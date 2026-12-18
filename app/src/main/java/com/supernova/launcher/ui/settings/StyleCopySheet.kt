@@ -9,6 +9,7 @@ import com.supernova.launcher.ui.theme.ResolvedSurface
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSamplePlace
 import com.supernova.launcher.ui.theme.SurfaceSampleView
 import kotlin.math.roundToInt
 
@@ -28,7 +29,7 @@ class StyleCopySheet(
         val samples = StyleCopy.offers(context, prefs, surface, group, keepSelf).map { offer ->
             SampleSheet.Sample(offer.names.joinToString(", "), sample(offer.look)) { onPick(offer.look) }
         }
-        SampleSheet(PickerLook.of(context, prefs), COLUMNS, SAMPLE_HEIGHT_DP)
+        SampleSheet(PickerLook.of(context, prefs), COLUMNS, SurfaceSamplePlace.HEIGHT_DP)
             .show(context.getString(R.string.style_copy), context.getString(R.string.style_copy_about), samples)
     }
 
@@ -44,7 +45,6 @@ class StyleCopySheet(
 
     private companion object {
         const val COLUMNS = 2
-        const val SAMPLE_HEIGHT_DP = 96
         const val OPAQUE = 255
         const val FULL_PERCENT = 100f
     }

@@ -99,17 +99,28 @@ class WallpaperCropActivity : AppCompatActivity() {
             decoder.setTargetSampleSize(WallpaperCrop.sampleSize(size.width, size.height, rows, longSide))
         }
 
+    // Nebula: one sheet at a time: a quick second tap on Set would open another,
+    // and a pick in each would set the wallpaper twice.
+    private var asking = false
+
     private fun askWhere(uri: Uri, look: PickerLook) {
+        if (asking) return
+        asking = true
         val targets = listOf(
             R.string.wallpaper_target_home to WallpaperManager.FLAG_SYSTEM,
             R.string.wallpaper_target_lock to WallpaperManager.FLAG_LOCK,
             R.string.wallpaper_target_both to (WallpaperManager.FLAG_SYSTEM or WallpaperManager.FLAG_LOCK),
         )
         PickSheet(look, getString(R.string.wallpaper_set), targets.map { getString(it.first) })
-            .one { which -> setWallpaper(uri, targets[which].second) }
+            .one(onCancel = { asking = false }) { which ->
+                asking = false
+                setWallpaper(uri, targets[which].second)
+            }
     }
 
     private fun setWallpaper(uri: Uri, which: Int) {
+        // Nebula: already being set, from a quick second tap on the sheet's row.
+        if (!binding.setWallpaper.isEnabled) return
         val framed = binding.cropView.crop() ?: return
         // A home screen that scrolls its wallpaper gets the image beyond the
         // framed part to scroll across; the lock screen, which doesn't

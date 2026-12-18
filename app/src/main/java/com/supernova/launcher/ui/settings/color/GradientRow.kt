@@ -14,6 +14,7 @@ import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.GradientPick
+import com.supernova.launcher.ui.theme.WallpaperFamilies
 import com.supernova.launcher.ui.theme.WallpaperGradient
 
 // Nebula: the wallpaper gradients in the palette's Wallpaper drawer
@@ -29,17 +30,24 @@ internal class GradientRow(private val context: Context) {
 
     private val count: Int get() = WallpaperGradient.count(context)
 
-    // C2: those at the places given (a colour family's), each named by its
-    // colours for a screen reader.
+    // Those at the places given, each named by its colours for a screen
+    // reader. Those that look alike are one swatch (the first), picked
+    // while any of them is.
     fun swatches(
         places: List<Int>,
         isSelected: (ColorSpec) -> Boolean,
         onPick: (ColorSpec, Int) -> Unit
-    ): List<PaletteSwatches.Swatch> = places.filter { it < count }.map { index ->
-        val spec = spec(index)
-        val ends = WallpaperGradient.ends(context, GradientPick(index, light))
-        val name = ColorNames.gradient(context, ends[0], ends[1])
-        PaletteSwatches.Swatch(ends[0], name, { isSelected(spec) }, { onPick(spec, ends[0]) }, ends, direction)
+    ): List<PaletteSwatches.Swatch> {
+        val shown = places.filter { it < count }
+        val drawn = shown.map { WallpaperGradient.ends(context, GradientPick(it, light)) }
+        return WallpaperFamilies.alikeGroups(drawn).map { group ->
+            val ends = drawn[group.first()]
+            val specs = group.map { spec(shown[it]) }
+            val name = ColorNames.gradient(context, ends[0], ends[1])
+            PaletteSwatches.Swatch(
+                ends[0], name, { specs.any(isSelected) }, { onPick(specs.first(), ends[0]) }, ends, direction
+            )
+        }
     }
 
     // The picked one's settings in a drawer, its header folding them to a

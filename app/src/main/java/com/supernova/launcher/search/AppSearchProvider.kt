@@ -7,7 +7,9 @@ import com.supernova.launcher.data.LaunchableApp
 // both are cheap snapshot reads.
 class AppSearchProvider(
     private val apps: () -> List<LaunchableApp>,
-    private val launchCounts: () -> Map<String, Int> = { emptyMap() }
+    private val launchCounts: () -> Map<String, Int> = { emptyMap() },
+    // Nebula: Chinese and Japanese names by pinyin and romaji too.
+    private val readings: LabelReadings = LabelReadings.NONE
 ) : SearchProvider {
 
     override val id: String = ID
@@ -16,8 +18,10 @@ class AppSearchProvider(
         val trimmed = query.trim().lowercase()
         if (trimmed.isEmpty()) return emptyList()
         val counts = launchCounts()
-        return apps()
-            .mapNotNull { app -> AppMatcher.match(app.label, trimmed)?.let { app to it } }
+        val apps = apps()
+        readings.prefetch(apps.map { it.label })
+        return apps
+            .mapNotNull { app -> readings.match(app.label, trimmed)?.let { app to it } }
             // How well the name matches comes first, so a typo-tolerant hit
             // never outranks a real prefix however often it is launched.
             .sortedWith(

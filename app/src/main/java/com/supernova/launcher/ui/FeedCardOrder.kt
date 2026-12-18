@@ -129,7 +129,10 @@ class FeedCardDrag(
         val rows = adapter.rowsShown
         val held = rows.getOrNull(current.bindingAdapterPosition)
         val over = rows.getOrNull(target.bindingAdapterPosition)
-        return held?.key != null && over?.key != null
+        // Nebula: never past a fullscreen card, which the feed keeps last
+        // whatever the order says: a card put under it sprang back on the drop.
+        val fullscreen = listOf(held, over).any { (it as? FeedAdapter.Row.Custom)?.card?.fillPage == true }
+        return held?.key != null && over?.key != null && !fullscreen
     }
 
     override fun onMove(

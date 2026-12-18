@@ -17,6 +17,8 @@ class CalendarWidgetJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         CalendarWidgetProvider.refreshAll(this)
+        // At a glance shows the next event too.
+        com.supernova.launcher.widget.own.OwnWidget.GLANCE.redraw(this)
         schedule(this)
         return false
     }

@@ -7,11 +7,10 @@ import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.LauncherViewModel
-import java.util.IdentityHashMap
 
 // Nebula (F2): the rows of one folder's Folders page. Each reads the
 // folder's own value, or the Folders page's with "As in Folder settings";
-// a change is the folder's at once, with Undo; a long press puts the row
+// a change is the folder's at once, with Undo; Reset this folder puts the rows
 // back to following the page.
 internal class FolderStyleRows(
     private val context: Context,
@@ -33,9 +32,6 @@ internal class FolderStyleRows(
 
     private val follow: String = context.getString(R.string.folder_look_follow)
 
-    // Each row's own setting, for its long press.
-    private val owns = IdentityHashMap<SettingItem, Own<*>>()
-
     fun look(): FolderLook = target.look(viewModel)
 
     fun write(look: FolderLook) {
@@ -45,21 +41,11 @@ internal class FolderStyleRows(
         resets.offerUndoOf(context.getString(R.string.folder_style_changed)) { target.write(viewModel, before) }
     }
 
-    fun owns(row: SettingItem): Boolean = row in owns
-
-    // A row's long press: back to the Folders page's value.
-    fun offerRow(row: SettingItem, view: View) {
-        val own = owns[row] ?: return
-        resets.offerOne(view, context.getString(R.string.folder_style_reset_row)) {
-            write(own.put(look(), null))
-        }
-    }
-
     // A bar: the folder's value, or the page's while it follows.
     fun slider(title: Int, range: IntProgression, own: Own<Int>, page: (LauncherPrefs) -> Int, show: (Int) -> String) =
         owned(
             SettingItem.Slider(
-                title, min = range.first, max = range.last, step = range.step,
+                title, min = range.first, max = range.last,
                 get = { own.get(look()) ?: page(it) },
                 set = { write(own.put(look(), it)) },
                 display = {
@@ -107,9 +93,8 @@ internal class FolderStyleRows(
             own
         )
 
-    // The row, set apart as one a long press puts back to following.
+    // The row, set apart as one Reset this folder puts back to following.
     fun <T> owned(row: SettingItem, own: Own<T>): SettingItem {
-        owns[row] = own
         return row.resettable(RowReset(differs = { _, _ -> own.get(look()) != null }, default = { now, _ -> now }) {})
     }
 }

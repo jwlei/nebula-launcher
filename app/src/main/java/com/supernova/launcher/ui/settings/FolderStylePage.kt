@@ -37,7 +37,7 @@ internal class FolderStylePage(
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
-                FolderAppearanceRows(context, viewModel, target, rows).rows() +
+                FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
                 FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior()
         )
     }
@@ -49,9 +49,6 @@ internal class FolderStylePage(
     // What the preview draws: this folder as it opens.
     fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
 
-    fun owns(row: SettingItem): Boolean = rows.owns(row)
-
-    fun offerRow(row: SettingItem, view: View) = rows.offerRow(row, view)
 
     // The page menu's Reset this folder.
     fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
@@ -80,8 +77,10 @@ internal class FolderStylePage(
 
     private fun icons(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_size_labels),
-        rows.toggle(R.string.icon_size_same, own({ it.matchIcons }) { l, v -> l.copy(matchIcons = v) }) {
-            it.folderMatchDesktop
+        // On, the folder has a size of its own; the look stores whether it
+        // matches the home screen's, the other way round.
+        rows.toggle(R.string.icon_size_own, own({ it.matchIcons?.not() }) { l, v -> l.copy(matchIcons = v?.not()) }) {
+            !it.folderMatchDesktop
         },
         rows.slider(
             R.string.folder_icon_scale, ICON_SCALE,
@@ -90,7 +89,7 @@ internal class FolderStylePage(
             },
             { (it.folderIconScale * PERCENT).roundToInt() }
         ) { context.getString(R.string.opacity_percent, it) }
-            .hiddenWhen { needsOff(R.string.icon_size_same, rows.look().matchIcons ?: it.folderMatchDesktop) }
+            .waitsOn(R.string.icon_size_own) { rows.look().matchIcons ?: it.folderMatchDesktop }
             .nested(),
         rows.toggle(R.string.folder_labels, own({ it.labels }) { l, v -> l.copy(labels = v) }) { it.folderLabels }
     )

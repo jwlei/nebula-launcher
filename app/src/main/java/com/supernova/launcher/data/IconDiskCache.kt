@@ -12,6 +12,7 @@ import java.io.DataOutputStream
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 // Rendered icons kept on disk, so a launcher whose process was stopped
 // (overnight, say) reads its icons back instead of drawing every one again
@@ -25,6 +26,9 @@ import java.util.concurrent.Executors
 // dark and light every day (#288). Each file is one cache key, headed by `stamp`:
 // what the icon was drawn from (the app's installed package, its edit). A
 // stamp that no longer matches is a miss, and the next render overwrites it.
+// Nebula: an icon not read or written for a month (an app since removed, an
+// edit since changed) goes from the folder in use too, when the folder is
+// first used in a run.
 class IconDiskCache(context: Context) {
     private val root = File(context.cacheDir, "icons")
     private val resources = context.resources
@@ -40,6 +44,7 @@ class IconDiskCache(context: Context) {
         val file = File(folderFor(signature), name(key))
         if (!file.exists()) return null
         return runLogged("read cached icon") {
+            keepFresh(file, System.currentTimeMillis())
             DataInputStream(file.inputStream().buffered()).use { input ->
                 if (input.readUTF() != stamp) return@use null
                 val margin = input.readInt()
@@ -91,6 +96,7 @@ class IconDiskCache(context: Context) {
                     folder.setLastModified(System.currentTimeMillis())
                     root.listFiles()?.filter { it != folder }?.sortedByDescending { it.lastModified() }
                         ?.drop(1)?.forEach { it.deleteRecursively() }
+                    pruneUnused(folder, System.currentTimeMillis())
                 }
             }
         }
@@ -103,8 +109,22 @@ class IconDiskCache(context: Context) {
         MessageDigest.getInstance("SHA-1").digest(text.toByteArray())
             .joinToString("") { "%02x".format(it) }
 
-    private companion object {
+    companion object {
         // PNG is lossless whatever the quality.
-        const val PNG_QUALITY = 100
+        private const val PNG_QUALITY = 100
+        private val TOUCH_EVERY_MS = TimeUnit.DAYS.toMillis(1)
+        private const val UNUSED_DAYS = 30L
+        private val UNUSED_MS = TimeUnit.DAYS.toMillis(UNUSED_DAYS)
+
+        // A file read is marked as used, at most once a day: its time is
+        // then when it was last read or written.
+        internal fun keepFresh(file: File, now: Long) {
+            if (now - file.lastModified() > TOUCH_EVERY_MS) file.setLastModified(now)
+        }
+
+        // The files in a folder neither read nor written for a month.
+        internal fun pruneUnused(folder: File, now: Long) {
+            folder.listFiles()?.filter { now - it.lastModified() > UNUSED_MS }?.forEach { it.delete() }
+        }
     }
 }

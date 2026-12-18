@@ -824,9 +824,6 @@
     <string name="search_bar_chip_voice">Голосовой поиск</string>
     <string name="search_bar_chip_assistant">Ассистент</string>
     <string name="search_bar_chip_date">Дата</string>
-    <string name="drawer_search_global">Поиск в меню приложений открывает общий поиск</string>
-    <string name="drawer_keyboard_turns_off_global">Это также отключит «Поиск в меню приложений открывает общий поиск», чтобы можно было печатать в строке поиска меню. Если снова включить эту настройку, клавиатура перестанет открываться вместе с меню.</string>
-    <string name="turn_on">Включить</string>
     <string name="search_web_for">%1$s: искать «%2$s»</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Ярлык приложения</string>
@@ -1004,8 +1001,6 @@
     <string name="onboarding_privacy_link"><u>Политика конфиденциальности</u></string>
     <string name="onboarding_previous">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
-    <string name="onboarding_look_title">С чего начнём?</string>
-    <string name="onboarding_look_summary">Одно нажатие меняет весь экран. Детали — на следующих шагах.</string>
     <string name="onboarding_look_classic">Классика</string>
     <string name="onboarding_look_glass">Стекло</string>
     <string name="onboarding_look_quiet">Спокойно</string>
@@ -1041,8 +1036,6 @@
     <string name="next">Далее</string>
     <string name="share_backup">Поделиться резервной копией</string>
     <string name="reset_to_default">Сброс к настройкам по умолчанию</string>
-    <string name="reset_to_default_subtitle">Удалить макет и сбросить все настройки</string>
-    <string name="reset_to_default_message">Макет главного экрана будет удалён, а все настройки сброшены. Сначала текущее состояние сохранится в разделе «Автоматические копии», чтобы его можно было восстановить.</string>
     <string name="reset_done">Лаунчер сброшен к настройкам по умолчанию</string>
     <string name="reset_failed">Не удалось выполнить сброс: %1$s</string>
     <string name="quick_start">Быстрый старт</string>
@@ -1080,6 +1073,7 @@
     </plurals>
     <string name="edit_widgets_title">Виджеты</string>
     <string name="search_widgets_hint">Поиск виджетов</string>
+    <string name="search_shortcuts_hint">Поиск ярлыков</string>
     <string name="edit_home_page">Главная страница</string>
     <string name="edit_make_home_page">Сделать главной страницей</string>
     <string name="edit_home_page_set">Назначена главной страницей</string>

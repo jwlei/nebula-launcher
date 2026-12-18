@@ -46,6 +46,8 @@ object AppStores {
             installer?.let(context.packageManager::getLaunchIntentForPackage),
             Intent(Intent.ACTION_VIEW, details)
         )
+        // Nebula: the store may be a private app.
+        if (PackageLock.guardStart(context, attempts.first()) { showApp(context, packageName) }) return true
         return attempts.any { intent ->
             runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess
         }
@@ -77,14 +79,18 @@ object AppStores {
         val stores = installed(context)
         val direct = stores.singleOrNull() ?: stores.firstOrNull().takeIf { prefs == null }
         when {
-            direct != null -> runLogged("open app store") { context.startActivity(direct.launch) }
+            direct != null -> start(context, direct)
             prefs != null && stores.isNotEmpty() ->
                 ChoiceMenu.showActions(anchor, prefs, stores.map { store ->
                     val icon = context.packageManager.getActivityIcon(store.launch)
-                    ChoiceMenu.Action(store.label, MenuIcon.Art(icon)) {
-                        runLogged("open app store") { context.startActivity(store.launch) }
-                    }
+                    ChoiceMenu.Action(store.label, MenuIcon.Art(icon)) { start(context, store) }
                 })
         }
+    }
+
+    // Nebula: a store can be a private app, behind its lock as its icon is.
+    private fun start(context: Context, store: Store) {
+        if (PackageLock.guardStart(context, store.launch) { start(context, store) }) return
+        runLogged("open app store") { context.startActivity(store.launch) }
     }
 }

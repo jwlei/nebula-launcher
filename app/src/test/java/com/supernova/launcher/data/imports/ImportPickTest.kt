@@ -59,6 +59,16 @@ class ImportPickTest {
     }
 
     @Test
+    fun `a picked folder takes its apps out of the smart folders, which stay`() {
+        val video = DrawerGroup(
+            "Video", setOf(key("com.a"), key("com.b")), 0, DrawerGroupType.FOLDER, smart = true, id = "video"
+        )
+        val after = import(listOf(video), listOf(folder(1, "Media", "com.a")), 1)
+        assertEquals(setOf(key("com.b")), after.single { it.smart }.members)
+        assertEquals(setOf(key("com.a")), after.single { it.name == "Media" }.members)
+    }
+
+    @Test
     fun `nothing picked changes nothing`() {
         val here = listOf(stored("Home", DrawerGroupType.FOLDER, key("com.bank")))
         assertEquals(here, import(here, listOf(folder(1, "Media", "com.a"))))
@@ -91,5 +101,13 @@ class ImportPickTest {
         assertEquals(listOf("Media"), offer.folders.map { it.title })
         assertEquals(1, offer.folders.single().apps)
         assertTrue(!offer.home && offer.tabs == 0)
+    }
+
+    @Test
+    fun `a backup with nothing this phone can use offers nothing`() {
+        fun offer(vararg groups: ForeignGroup) =
+            ImportOffer.of(ForeignLayout(emptyList(), ForeignGrid(), groups = groups.toList()), phone)
+        assertTrue(offer(folder(1, "Gone", "com.gone")).isEmpty)
+        assertTrue(!offer(folder(2, "Media", "com.a")).isEmpty)
     }
 }

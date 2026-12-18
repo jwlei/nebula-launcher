@@ -31,5 +31,5 @@
         android:gravity="center"
         android:maxLines="2"
         android:textColor="@color/textPrimary"
-        android:textSize="@dimen/text_secondary" />
+        android:textSize="@dimen/text_caption" />
 </com.supernova.launcher.ui.IconTileLayout>

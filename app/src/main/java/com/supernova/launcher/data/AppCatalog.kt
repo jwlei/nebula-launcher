@@ -706,11 +706,8 @@ class AppCatalog(
 
     // Any drawable pushed through the shape pipeline so launcher-action tiles
     // and snapshotted activity/shortcut icons match every other icon's shape.
-    fun renderThemedDrawable(source: Drawable): Drawable? = synchronized(renderLock) {
-        runLogged("render themed drawable") {
-            iconRenderer.render(source, null, iconShape, customShapeSpec)
-        }.getOrNull()
-    }
+    fun renderThemedDrawable(source: Drawable): Drawable? =
+        rendered("render themed drawable") { iconRenderer.render(source, null, iconShape, customShapeSpec) }
 
     fun renderActionTile(tile: Drawable): Drawable = renderThemedDrawable(tile) ?: tile
 
@@ -742,6 +739,11 @@ class AppCatalog(
         }.getOrNull()
     }
 
+    // Nebula: a custom icon with Reshape off, as it is but for the icons'
+    // shadow (IconRenderer.renderRaw).
+    fun renderRawIcon(source: Drawable): Drawable =
+        rendered("render raw icon") { iconRenderer.renderRaw(source) } ?: source
+
     fun renderFolderPack(packPackage: String, drawableName: String): Drawable? = synchronized(renderLock) {
         if (iconRenderer.glass == null || AppIconSource.isAppIcon(packPackage)) {
             return renderPackDrawable(packPackage, drawableName)
@@ -752,16 +754,19 @@ class AppCatalog(
 
     // An app's icon picked for a folder or a launcher action, drawn as the
     // app's own icon is on the home screen.
-    private fun renderPickedAppIcon(source: Drawable): Drawable? = synchronized(renderLock) {
-        runLogged("render picked app icon") {
+    private fun renderPickedAppIcon(source: Drawable): Drawable? =
+        rendered("render picked app icon") {
             iconRenderer.renderOwnIcon(source, iconShape, customShapeSpec, iconRenderer.glass)
-        }.getOrNull()
-    }
+        }
 
     // A picture picked for a launcher action, as one picked for an app is drawn.
-    fun renderPickedPicture(picture: android.graphics.Bitmap): Drawable? = synchronized(renderLock) {
-        runLogged("render picked picture") { pickedPicture(picture, iconShape) }.getOrNull()
-    }
+    fun renderPickedPicture(picture: android.graphics.Bitmap): Drawable? =
+        rendered("render picked picture") { pickedPicture(picture, iconShape) }
+
+    // Nebula: one drawing on the renderer, under its lock, a failure logged
+    // and returned as null.
+    private fun rendered(what: String, draw: () -> Drawable): Drawable? =
+        synchronized(renderLock) { runLogged(what, draw).getOrNull() }
 
     // A picked picture is finished as it is: drawn across the icon shape when
     // it fills its frame, whatever its pixels are, and without glass either way.
@@ -949,8 +954,11 @@ class AppCatalog(
 
     companion object {
         // Bumped when a render changes how an icon looks for the same
-        // settings, so the disk cache starts over.
-        const val DISK_FORMAT = 8
+        // settings, so the disk cache starts over. Nebula: 9, glass icons
+        // keep some of their backing where their art would be lost (GlassReadable);
+        // 10, a glyph on a faint disc is no foreground tile (BakedBacking.covers);
+        // 11, a legacy icon's cleared tile keeps some backing too (LegacyGlass).
+        const val DISK_FORMAT = 11
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

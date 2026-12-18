@@ -14,6 +14,9 @@ enum class LauncherMode { GRID, LIST, INDEX }
 
 // What a mode puts on its home screen: grid items moved, resized, padded and
 // removed as widgets are. They are stored as widgets with no widget id.
+// LIST is the List launcher's frame (ListFrame), on its style's home screen
+// or put on another's. LETTERS and SEARCH were pieces of their own before
+// it; kept only to be read, and merged into it (ListFrameMerge).
 enum class HomePiece(val mode: LauncherMode) {
     LIST(LauncherMode.LIST),
     LETTERS(LauncherMode.LIST),
@@ -42,16 +45,19 @@ object LauncherModes {
         LauncherMode.entries.firstOrNull { it.name == model.mode } ?: LauncherMode.GRID
 
     // model showing mode: the layout it had is kept, and mode's comes back, or
-    // is laid out the first time.
+    // is laid out the first time. A style whose piece was taken off its home
+    // screen gets it back here, when the style is picked: again, or after
+    // another. That is the only way back, a style being nothing without it.
     fun switched(model: LauncherModel, mode: LauncherMode, room: PieceRoom): LauncherModel {
         val from = modeOf(model)
-        if (from == mode) return model
+        if (from == mode) return withPieces(model, room)
         val kept = model.layouts[mode.name]
         val next = model.showing(kept ?: HomeLayout(items = PiecePlaces.first(mode, room))).copy(
             mode = if (mode == LauncherMode.GRID) "" else mode.name,
             layouts = model.layouts - mode.name + (from.name to model.layout())
         )
-        return if (kept == null && mode == LauncherMode.LIST && room.dock) ListDock.filled(next, room.newId) else next
+        val fresh = kept == null && mode == LauncherMode.LIST && room.dock
+        return if (fresh) ListDock.filled(next, room.newId) else withPieces(next, room)
     }
 
     // The grid's home screen, whichever shows.
@@ -67,10 +73,15 @@ object LauncherModes {
     }
 
     // An edit for every home screen: an app uninstalled, widget ids restored.
+    // The screens that wait have theirs too (ScreenLayouts).
     fun onEvery(model: LauncherModel, edit: (LauncherModel) -> LauncherModel): LauncherModel =
-        edit(model).copy(layouts = model.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() })
+        edit(model).copy(
+            layouts = model.layouts.mapValues { (_, layout) -> edit(model.showing(layout)).layout() },
+            screens = ScreenLayouts.onWaiting(model, edit)
+        )
 
-    fun itemsOf(model: LauncherModel): List<LauncherItem> = model.items + model.layouts.values.flatMap { it.items }
+    fun itemsOf(model: LauncherModel): List<LauncherItem> =
+        model.items + model.layouts.values.flatMap { it.items } + ScreenLayouts.waitingItems(model)
 
     // The pieces of the mode showing that were taken off, where they first
     // were, on the first page. Over what is there now, if it must be: a
@@ -93,12 +104,6 @@ object LauncherModes {
         }
         return placed
     }
-
-    // The A-Z list's letters on that side of the screen, with the list and
-    // the search button changing sides too. Widgets stay, and so does
-    // everything when the letters are there already, or were taken off.
-    fun withLettersOn(model: LauncherModel, left: Boolean, cols: Int): LauncherModel =
-        onEvery(model) { it.copy(items = PiecePlaces.withLettersOn(it.items, left, cols)) }
 }
 
 internal fun LauncherModel.layout() = HomeLayout(items, pageCount, defaultPage)

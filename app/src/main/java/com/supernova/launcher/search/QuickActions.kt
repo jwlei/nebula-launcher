@@ -8,6 +8,10 @@ sealed interface QuickAction {
     // something to look up on the web.
     val onEnter: Boolean
 
+    // Whether Enter does it over an app the query also finds: "booking.com"
+    // may be the app of that name.
+    val overApps: Boolean get() = true
+
     data class Timer(val seconds: Int, override val onEnter: Boolean) : QuickAction
     data class Alarm(val hour: Int, val minute: Int, override val onEnter: Boolean) : QuickAction
     data class Event(val title: String) : QuickAction {
@@ -15,6 +19,7 @@ sealed interface QuickAction {
     }
     data class Site(val url: String) : QuickAction {
         override val onEnter get() = true
+        override val overApps get() = false
     }
 }
 
@@ -94,13 +99,29 @@ class QuickActions(private val words: Words) {
         private val HOST = Regex("^(?:[\\p{L}\\p{N}](?:[\\p{L}\\p{N}-]*[\\p{L}\\p{N}])?\\.)+\\p{L}{2,24}$PATH")
         private val ADDRESS = Regex("^\\d{1,3}(?:\\.\\d{1,3}){3}$PATH")
 
+        // Endings that name a file far more often than the country or
+        // business that has them as a domain: "readme.md" isn't a site.
+        private val FILE_ENDINGS = setOf(
+            "md", "txt", "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "csv", "log", "json", "xml",
+            "jpg", "jpeg", "png", "gif", "webp", "mp3", "mp4", "mkv", "mov", "avi", "zip", "rar", "apk",
+            "exe", "kt", "java", "py", "js", "ts", "sh"
+        )
+
         // The address to open, or null for text that isn't one. One on the
         // local network (192.168.1.1) seldom answers to https.
         fun site(text: String): String? = when {
             SCHEME.matches(text) -> text.substringBefore("://").lowercase() + "://" + text.substringAfter("://")
             ADDRESS.matches(text) -> "http://$text"
-            HOST.matches(text) -> "https://$text"
+            HOST.matches(text) && !isFileName(text) -> "https://$text"
             else -> null
+        }
+
+        // Nebula: a file's name, unless written as a site's ("www.readme.md")
+        // or with more than the name ("readme.md/about").
+        private fun isFileName(text: String): Boolean {
+            val host = text.substringBefore('/').substringBefore('?').substringBefore('#').substringBefore(':')
+            return host == text && !text.startsWith("www.", ignoreCase = true) &&
+                text.substringAfterLast('.').lowercase() in FILE_ENDINGS
         }
     }
 }

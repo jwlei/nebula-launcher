@@ -1,47 +1,43 @@
 package com.supernova.launcher.ui.theme
 
-import com.supernova.launcher.data.GlassPrefs
-import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
-import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.SearchBarConfig
 
-// Nebula: a preset (ColorPreset) as settings. It is written as the general
-// styles the Theme page edits (StyleConfig.general), so each part of it can
-// be changed there afterwards. Surfaces with a style of their own follow it
-// again; only the drawer is given one, where it is more solid than the dock.
-// Light or dark mode, the grid, shapes and sizes stay the user's.
+// Nebula: a preset (ColorPreset) as settings: its theme file worn over a
+// reset (ColorReset.toPlain), so every colour, opacity and blur set by hand
+// goes and what the file leaves out is Nebula's own. Each part of it can be
+// changed on the Theme page afterwards. Light or dark mode, the grid, sizes
+// and spacing stay the user's (ThemeFiles.writes).
 object ColorPresets {
 
     private val plain = LauncherPrefs()
 
-    fun writes(prefs: LauncherPrefs, preset: ColorPreset): List<PrefWrite<*>> {
-        val look = preset.look
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        val unglazed = bars.copy(
-            desktop = bars.desktop.withGlass(off(bars.desktop.glassStored)),
-            drawer = bars.drawer.withGlass(off(bars.drawer.glassStored))
-        )
-        return listOf(
-            PrefWrite(Pref.styleConfig, PresetStyles.styled(config, preset).encode()),
-            PrefWrite(Pref.searchBarConfig, unglazed.encode()),
-            // The folder window's glass would stand in for the windows' colour.
-            PrefWrite(Pref.folderGlass, IconGlass.OFF),
-            PrefWrite(Pref.drawerBgBlur, look?.blur ?: plain.drawerBgBlur),
-            PrefWrite(Pref.dockBgStyle, dockBackground(prefs, preset)),
-            PrefWrite(Pref.homeBgBlur, homeBlur(prefs, preset))
-        ) + GlassPrefs.iconWrites(
-            look?.icons?.let { PaneGlass.Stored(IconGlass.CLEAR, it.frost, it.tint) }
-                ?: off(GlassPrefs.iconStored(prefs))
-        ) + if (look == null) {
-            listOf(PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity))
+    // Each preset as a fresh install wears it, worked out once: what Default
+    // means under it (ThemeDefaults), what it does to the icons (PresetStep).
+    private val onPlain: Map<ColorPreset, LauncherPrefs> by lazy {
+        ColorPreset.entries.associateWith { LauncherPreferences.applied(plain, writes(plain, it)) }
+    }
+
+    fun onPlain(preset: ColorPreset): LauncherPrefs = onPlain.getValue(preset)
+
+    // corners: whether its corners come with it (the docks', the search
+    // bars'). Not for Reset all colors, which leaves every corner as it is.
+    fun writes(prefs: LauncherPrefs, preset: ColorPreset, corners: Boolean = true): List<PrefWrite<*>> {
+        val reset = ColorReset.toPlain(prefs)
+        val under = LauncherPreferences.applied(prefs, reset)
+        val theme = preset.theme
+        val own = if (theme == null) {
+            PlainLook.writes(under, corners)
         } else {
-            listOfNotNull(PrefWrite(Pref.paletteSource, PaletteSourceMode.SYSTEM).takeIf { look.fromPalette })
+            val folder = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii
+            val styles = FolderCorners.carried(theme.style.copy(preset = preset.name), folder, corners)
+            val worn = theme.copy(style = styles)
+            ThemeFiles.writes(under, if (corners) worn else worn.copy(corners = null))
         }
+        val set = own.map { it.spec }.toSet()
+        return reset.filterNot { it.spec in set } + own
     }
 
     // The preset the surfaces wear; null once any of them was changed. The
@@ -49,63 +45,60 @@ object ColorPresets {
     fun of(prefs: LauncherPrefs): ColorPreset? = of(StyleConfig.decode(prefs.styleConfig))
 
     fun of(config: StyleConfig): ColorPreset? {
-        val worn = config.withoutAccents().copy(preset = null)
+        val worn = config.compared()
         return ColorPreset.entries.firstOrNull { preset ->
-            if (preset.look == null) {
-                PresetStyles.isPlain(config)
-            } else {
-                val styled = PresetStyles.styled(config, preset)
-                styled.withoutAccents().copy(preset = null) == worn
-            }
+            val theme = preset.theme
+            if (theme == null) PlainLook.isWorn(config) else theme.style.compared() == worn
         }
     }
 
     // A preset to the letter, its accent too: nothing to lose by another.
+    // The whole look is compared, as a saved theme holds it, so a label,
+    // badge or glass colour set by hand counts too: picking the preset
+    // again would change nothing.
     fun isUntouched(prefs: LauncherPrefs): Boolean {
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val worn = of(config) ?: return false
-        return worn.look == null || PresetStyles.styled(config, worn) == config.copy(preset = worn.name)
+        val worn = of(prefs) ?: return false
+        val again = LauncherPreferences.applied(prefs, writes(prefs, worn))
+        // Not by the preset's name: one picked before the name was kept is
+        // the same look.
+        val look = { of: LauncherPrefs -> ThemeFiles.of(of, "").let { it.copy(style = it.style.copy(preset = null)) } }
+        return ThemeFiles.sameLook(look(prefs), look(again))
     }
+
+    // Two looks' styles as they are told apart: not by an accent, the
+    // spacing or a folder's corners, which are no look, or the name of the
+    // preset they came from.
+    private fun StyleConfig.compared(): StyleConfig =
+        FolderCorners.without(withoutAccents()).copy(preset = null, spacing = emptyMap())
 
     // The config once the launcher's accent or palette is picked over a
     // preset: the preset stays, and gives up the accent it brought.
     fun recolored(config: StyleConfig): StyleConfig = config.withoutAccents()
+
+    // Nebula: what picking the launcher's accent does to the styles: over a
+    // preset, the preset gives up its accents (recolored), so the one picked
+    // shows on its surfaces too and not in the dialogs alone. Nothing to
+    // write when no preset is worn or it gave them up already.
+    fun accentPicked(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val config = StyleConfig.decode(prefs.styleConfig)
+        if (ActingPreset.of(config)?.theme == null) return emptyList()
+        val next = recolored(config)
+        return if (next == config) emptyList() else listOf(PrefWrite(Pref.styleConfig, next.encode()))
+    }
 
     private fun SurfaceStyle.withoutAccent() =
         copy(accent = ColorSpec(), accentAlpha = null, night = night?.copy(accent = ColorSpec(), accentAlpha = null))
             // Two modes that only differed by it are one again.
             .let { style -> if (style.inMode(true) == style.inMode(false)) style.copy(night = null) else style }
 
-    // Its general styles and the drawer a preset sets, without the accents.
+    // Its general styles, the drawer and Settings a preset sets, without
+    // the accents: Settings' own would keep its switches and sliders on the
+    // preset's colour.
     private fun StyleConfig.withoutAccents(): StyleConfig = copy(
         general = general.mapValues { (_, style) -> style.withoutAccent() },
         surfaces = surfaces.mapValues { (id, style) ->
-            if (id == SurfaceId.DRAWER && isOwn(id)) style.withoutAccent() else style
+            val recolors = (id == SurfaceId.DRAWER && isOwn(id)) || id == SurfaceId.SETTINGS
+            if (recolors) style.withoutAccent() else style
         }
     )
-
-    // A preset shows on the dock too, so it gets a background; the default
-    // takes off again the one a preset gave it.
-    private fun dockBackground(prefs: LauncherPrefs, preset: ColorPreset): DockBgStyle {
-        val current = of(prefs)
-        return when {
-            preset.look != null -> prefs.dockBgStyle.takeIf { it != DockBgStyle.NONE } ?: DockBgStyle.ROUNDED
-            current?.look != null && prefs.dockBgStyle == DockBgStyle.ROUNDED -> plain.dockBgStyle
-            else -> prefs.dockBgStyle
-        }
-    }
-
-    // A preset that softens the wallpaper sets the home screen's blur; the
-    // next one takes off what it gave, not a blur set by hand.
-    private fun homeBlur(prefs: LauncherPrefs, preset: ColorPreset): Int {
-        val wanted = preset.homeBlur
-        val given = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))?.homeBlur ?: 0
-        return when {
-            wanted > 0 -> wanted
-            given > 0 && prefs.homeBgBlur == given -> plain.homeBgBlur
-            else -> prefs.homeBgBlur
-        }
-    }
-
-    private fun off(stored: PaneGlass.Stored) = stored.copy(style = IconGlass.OFF)
 }

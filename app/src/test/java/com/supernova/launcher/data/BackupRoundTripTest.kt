@@ -287,6 +287,25 @@ class BackupRoundTripTest {
         assertEquals(0, decoded.prefs.drawerPaddingV)
     }
 
+    // Nebula: a saved theme from a newer build (a surface this one doesn't
+    // know) is left out; the layout and settings around it still restore.
+    @Test
+    fun aThemeThisBuildCantReadDoesntSinkTheBackup() {
+        val raw = """
+            {"version":1,"exportedAtEpochMs":1,
+             "model":{"version":5,"items":[],"pageCount":1,"defaultPage":0},
+             "prefs":{"gridRows":6},
+             "themes":[
+               {"nebulaTheme":1,"name":"Dusk"},
+               {"nebulaTheme":1,"name":"Future","style":{"surfaces":{"HOLOGRAM":{}}}},
+               {"nebulaTheme":99,"name":"Later"}
+             ]}
+        """.trimIndent()
+        val decoded = json.decodeFromString<BackupPayload>(raw)
+        assertEquals(6, decoded.prefs.gridRows)
+        assertEquals(listOf("Dusk"), decoded.themes.map { it.name })
+    }
+
     // The top row's own order was retired (#164): a backup or store that
     // still holds it reads as if it weren't there, and the sort button
     // keeps the choice stored with it.

@@ -86,7 +86,15 @@ class WorkspaceDrops(
         rawCellX: Float,
         rawCellY: Float
     ): Boolean {
-        cancelReorderPreview(animate = false)
+        // Nebula: neighbours the preview moved aside for this spot stay there.
+        // An accepted drop's rebind puts them on those cells for good;
+        // reverted here first, they snapped back and then jumped. A refused
+        // drop is reverted by the controller (cancelReorderPreview). Reverted
+        // as before: a preview not yet shown for this spot, and a new widget
+        // or shortcut, whose flow may still be cancelled.
+        val keepPreview = pendingReorder == null &&
+            payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
+        if (keepPreview) reorderHoverKey = null else cancelReorderPreview(animate = false)
         if (viewModel.state.value.prefs.desktopLocked) return false
         val model = viewModel.state.value.model
         val prefs = viewModel.state.value.prefs
@@ -278,6 +286,18 @@ class WorkspaceDrops(
             model, page, (target.left + target.right) / 2f, (target.top + target.bottom) / 2f,
             spanX, spanY, prefs.gridCols, prefs.gridRows, excludeIds
         ) != null
+    }
+
+    // Nebula: the item a drop here joins, as folderHover and folderTargetId
+    // pick it for onDropToWorkspace, by its centre.
+    override fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF? {
+        if (!folderHover(payload, page, rawCellX, rawCellY)) return null
+        val prefs = viewModel.state.value.prefs
+        val targetId = folderTargetId(page, rawCellX, rawCellY, (payload as? DragPayload.ExistingItem)?.itemId)
+        return viewModel.state.value.model.items.firstOrNull { it.id == targetId }?.let { item ->
+            val r = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
+            PointF((r.left + r.right) / 2f / prefs.gridCols, (r.top + r.bottom) / 2f / prefs.gridRows)
+        }
     }
 
     // Folder merge feedback: the icon the drop landed on swells for a beat.

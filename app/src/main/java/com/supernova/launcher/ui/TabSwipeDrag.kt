@@ -84,6 +84,7 @@ internal class TabSwipeDrag(
             host.holdSheet(value)
         }
     private var tracker: VelocityTracker? = null
+    private val pointer = ActivePointer()
 
     // The list's settle after a lift. Until it lands the list sits a whole
     // width over and the neighbouring tab under the finger is only a picture
@@ -94,8 +95,9 @@ internal class TabSwipeDrag(
     override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
         when (e.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                downX = e.rawX
-                downY = e.rawY
+                pointer.down(e)
+                downX = pointer.rawX(e)
+                downY = pointer.rawY(e)
                 dragging = false
                 sideways = false
                 tracker?.recycle()
@@ -104,11 +106,12 @@ internal class TabSwipeDrag(
             }
             MotionEvent.ACTION_MOVE -> {
                 tracker?.addOnScreen(e)
-                val dx = abs(e.rawX - downX)
-                val dy = abs(e.rawY - downY)
+                val dx = abs(pointer.rawX(e) - downX)
+                val dy = abs(pointer.rawY(e) - downY)
                 sideways = PageSwipeGuard.isVerticalSwipe(dx, dy, slop.toFloat()) == false
-                if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) start(rv, e.rawX)
+                if (dx > slop && dx > dy * SIDEWAYS_RATIO && host.swipeable()) start(rv, pointer.rawX(e))
             }
+            MotionEvent.ACTION_POINTER_UP -> pointer.pointerUp(e)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 // Before the list ends its scroll, which would close the
                 // drawer. From the last move: a cancel can come without a
@@ -131,9 +134,10 @@ internal class TabSwipeDrag(
         if (!dragging) return
         tracker?.addOnScreen(e)
         when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> follow(e.rawX)
-            MotionEvent.ACTION_UP -> finish(e.rawX, cancelled = false)
-            MotionEvent.ACTION_CANCEL -> finish(e.rawX, cancelled = true)
+            MotionEvent.ACTION_MOVE -> follow(pointer.rawX(e))
+            MotionEvent.ACTION_POINTER_UP -> pointer.pointerUp(e)
+            MotionEvent.ACTION_UP -> finish(pointer.rawX(e), cancelled = false)
+            MotionEvent.ACTION_CANCEL -> finish(pointer.rawX(e), cancelled = true)
         }
     }
 
@@ -174,7 +178,7 @@ internal class TabSwipeDrag(
     private fun finish(x: Float, cancelled: Boolean) {
         val velocityTracker = tracker
         velocityTracker?.computeCurrentVelocity(MS_PER_S, maxVelocity)
-        val velocity = velocityTracker?.xVelocity ?: 0f
+        val velocity = velocityTracker?.getXVelocity(pointer.id) ?: 0f
         release()
         val width = list.width.toFloat()
         // Measured from the press, as the pager does; the list itself only
@@ -232,6 +236,40 @@ internal class TabSwipeDrag(
         const val EDGE_RESISTANCE = 0.25f
         const val MS_PER_S = 1000
     }
+}
+
+// Nebula: the finger a swipe follows, as Android's own drag helpers keep
+// it: the first one down, and when that one lifts, one still down. A second
+// finger made the list jump to it, or switch tabs. The finger taking over is
+// read from where the first was, so the list doesn't jump either.
+private class ActivePointer {
+    var id = MotionEvent.INVALID_POINTER_ID
+        private set
+    private var shiftX = 0f
+    private var shiftY = 0f
+
+    fun down(e: MotionEvent) {
+        id = e.getPointerId(0)
+        shiftX = 0f
+        shiftY = 0f
+    }
+
+    fun pointerUp(e: MotionEvent) {
+        if (e.getPointerId(e.actionIndex) != id || e.pointerCount < 2) return
+        val fromX = rawX(e)
+        val fromY = rawY(e)
+        id = e.getPointerId(if (e.actionIndex == 0) 1 else 0)
+        shiftX += rawX(e) - fromX
+        shiftY += rawY(e) - fromY
+    }
+
+    // On the screen: getRawX(index) is API 29, but every finger is off its
+    // view by as much as the first one is.
+    fun rawX(e: MotionEvent): Float = e.rawX - e.x + e.getX(index(e)) - shiftX
+
+    fun rawY(e: MotionEvent): Float = e.rawY - e.y + e.getY(index(e)) - shiftY
+
+    private fun index(e: MotionEvent): Int = e.findPointerIndex(id).coerceAtLeast(0)
 }
 
 // Screen coordinates throughout: the list's own move with the list, which

@@ -23,7 +23,7 @@ object BackdropSettings {
     @StringRes
     fun warning(context: Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int? {
         val blurs = com.supernova.launcher.ui.backdrop.BackdropStrength.surfaces
-            .any { com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, it) > 0 } ||
+            .any { com.supernova.launcher.ui.backdrop.BackdropStrength.picture(prefs, it) > 0 } ||
             com.supernova.launcher.widget.BlurPanels.anyBlur
         return when {
             !Backdrop.supported() || !blurs -> null

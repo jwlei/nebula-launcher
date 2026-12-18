@@ -13,7 +13,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
 
 // Nebula: the picker's hex field and its copy and paste buttons. A colour
-// typed or pasted goes to onHex, which says whether it read as one.
+// typed (once whole, applies) or pasted goes to onHex, which says whether it
+// read as one.
 internal class HexRow(
     private val context: Context,
     binding: ViewColorPickerBinding,
@@ -31,9 +32,17 @@ internal class HexRow(
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
-                if (!updating) onHex(s?.toString().orEmpty(), true)
+                val text = s?.toString().orEmpty()
+                if (!updating && applies(text)) onHex(text, true)
             }
         })
+        // Nebula: the keyboard's Done applies it as finished; false lets
+        // the keyboard close as usual.
+        field.setOnEditorActionListener { _, _, _ ->
+            val text = field.text.toString()
+            if (applies(text)) onHex(text, false)
+            false
+        }
         binding.colorCopy.setOnClickListener { copy() }
         binding.colorPaste.setOnClickListener { paste() }
     }
@@ -68,8 +77,18 @@ internal class HexRow(
 
     private fun isHex(c: Char): Boolean = c == '#' || c.isDigit() || c.uppercaseChar() in 'A'..'F'
 
-    private companion object {
+    internal companion object {
         // "#AARRGGBB"
-        const val LENGTH = 9
+        private const val LENGTH = 9
+        private const val RGB_DIGITS = 6
+        private const val ARGB_DIGITS = 8
+
+        // Nebula: whether typed text is a whole colour to apply, six digits
+        // or eight, as it is typed: Done is not needed. Eight typed pass
+        // six on the way, which shows that colour until the last two land.
+        fun applies(text: String): Boolean {
+            val digits = text.trim().removePrefix("#").length
+            return digits == ARGB_DIGITS || digits == RGB_DIGITS
+        }
     }
 }

@@ -62,6 +62,10 @@ class FeedController(
     // chrome and puts it back. Set by the activity.
     var setStatusBarHidden: (Boolean) -> Unit = {}
 
+    // Nebula: the pane starting to show, opened or pulled in. Set by the
+    // activity, whose feed tip it makes needless (GestureHints).
+    var onPaneShown: () -> Unit = {}
+
     // The wallpaper's blur behind the page (feedBgBlur), following how far
     // it is in. Set by the activity, which owns the window.
     var wallpaperBlur: WindowBlur.Source? = null
@@ -132,8 +136,13 @@ class FeedController(
     // Armed while open: a leftward swipe closes.
     private var closeTracking = false
     private var dragging = false
-    // translationX at the drag's start (0 open, -width closed).
+    // translationX at the drag's start (0 open, -width closed), on the
+    // left-to-right axis: the screen's is this times side.
     private var dragOrigin = 0f
+    // Nebula: 1, or -1 where the feed comes in from the right (FeedSide).
+    private val side: Float = FeedSide.sign(
+        context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+    )
     private var downX = 0f
     private var downY = 0f
     private var velocityTracker: VelocityTracker? = null
@@ -153,7 +162,7 @@ class FeedController(
         pane.doOnLayout {
             if (!isOpen) return@doOnLayout
             if (Animations.enabled(viewModel.state.value.prefs)) {
-                if (pane.translationX == 0f) pane.translationX = -paneWidth().toFloat()
+                if (pane.translationX == 0f) pane.translationX = -paneWidth() * side
                 val duration = Animations.duration(viewModel.state.value.prefs, OPEN_MS)
                 pane.animate()
                     .translationX(0f)
@@ -174,16 +183,19 @@ class FeedController(
         ui?.root?.alpha = if (behind) 0f else 1f
     }
 
-    fun close() {
+    // Nebula: instant for a screen nobody is watching (the screen turning off,
+    // a return from an app), as the drawer and search go then.
+    fun close(instant: Boolean = false) {
         if (!isOpen && !dragging) return
         isOpen = false
         dragging = false
         stopTracking()
         endShown()
         val pane = ui?.root ?: return
-        val width = paneWidth().toFloat()
+        // Nebula: parked on the feed's own side.
+        val width = paneWidth() * side
         pane.animate().cancel()
-        if (Animations.enabled(viewModel.state.value.prefs)) {
+        if (!instant && Animations.enabled(viewModel.state.value.prefs)) {
             val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
             // Said outright: the view's animator keeps whichever interpolator
             // it was last given, and that may be a swipe's settle.
@@ -263,7 +275,8 @@ class FeedController(
                 if (isOpen) {
                     closeTracking = true
                 } else {
-                    edgeTracking = prefs.feedEdgeSwipe && ev.x <= context.dp(EDGE_GUTTER_DP)
+                    edgeTracking = prefs.feedEdgeSwipe &&
+                        FeedSide.inEdge(ev.x, binding.root.width, context.dp(EDGE_GUTTER_DP), side < 0f)
                     pullTracking = !edgeTracking && canPullFromWorkspace(ev.x, ev.y)
                 }
                 if (edgeTracking || pullTracking || closeTracking) {
@@ -293,7 +306,8 @@ class FeedController(
                 }
                 if (edgeTracking || pullTracking || closeTracking) {
                     velocityTracker?.addMovement(ev)
-                    val dx = ev.x - downX
+                    // Nebula: towards opening is towards the feed's side's far edge.
+                    val dx = (ev.x - downX) * side
                     val dy = ev.y - downY
                     val opening = edgeTracking || pullTracking
                     val towards = if (opening) dx else -dx
@@ -363,8 +377,9 @@ class FeedController(
     private fun dragTo(x: Float) {
         val pane = ui?.root ?: return
         val width = paneWidth().toFloat()
-        pane.translationX = (dragOrigin + (x - downX)).coerceIn(-width, 0f)
-        applyHomeFade((width + pane.translationX) / width)
+        val along = (dragOrigin + (x - downX) * side).coerceIn(-width, 0f)
+        pane.translationX = along * side
+        applyHomeFade((width + along) / width)
     }
 
     private fun settle(cancelled: Boolean) {
@@ -374,25 +389,27 @@ class FeedController(
         var xVelocity = 0f
         if (tracker != null) {
             tracker.computeCurrentVelocity(1000)
-            xVelocity = tracker.xVelocity
+            // Nebula: on the left-to-right axis, as dragOrigin is.
+            xVelocity = tracker.xVelocity * side
         }
         recycleVelocityTracker()
         if (pane == null) return
         val width = paneWidth().toFloat()
+        val along = pane.translationX * side
         val shouldOpen = when {
             // A cancelled stream leaves things as they were.
             cancelled -> dragOrigin == 0f
             xVelocity > minFlingVelocity -> true
             xVelocity < -minFlingVelocity -> false
-            else -> pane.translationX > -width / 2f
+            else -> along > -width / 2f
         }
         // The pane carries on from the finger's own speed rather than leaping
         // into a fixed slide (SwipeSettle).
         val nominal = Animations.duration(viewModel.state.value.prefs, SwipeSettle.NOMINAL_MS)
         val settle = if (shouldOpen) {
-            SwipeSettle.of(-pane.translationX, xVelocity, nominal)
+            SwipeSettle.of(-along, xVelocity, nominal)
         } else {
-            SwipeSettle.of(width + pane.translationX, -xVelocity, nominal)
+            SwipeSettle.of(width + along, -xVelocity, nominal)
         }
         val duration = settle.durationMs
         if (shouldOpen) {
@@ -413,14 +430,14 @@ class FeedController(
             endShown()
             if (Animations.enabled(viewModel.state.value.prefs)) {
                 pane.animate()
-                    .translationX(-width)
+                    .translationX(-width * side)
                     .setDuration(duration)
                     .setInterpolator(settle)
                     .withEndAction { if (!isOpen && !dragging) pane.visibility = View.GONE }
                     .start()
                 animateHomeFade(0f, duration, settle)
             } else {
-                pane.translationX = -width
+                pane.translationX = -width * side
                 pane.visibility = View.GONE
                 applyHomeFade(0f)
             }
@@ -437,6 +454,7 @@ class FeedController(
     private fun beginShown() {
         if (shown) return
         shown = true
+        onPaneShown()
         applyStyle()
         configureHeader()
         mediaSource.onShown()
@@ -458,7 +476,7 @@ class FeedController(
         }
         // Opening is not a change of fullscreen card: the page goes
         // straight to it below rather than travelling there.
-        fullscreenCard = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        fullscreenCard = FeedOrder.fullscreen(viewModel.feedCards())?.id
         rebuild()
         // The page opens on the full-page card, so it has the screen from
         // the first frame; the list says so again once it is laid out.
@@ -490,10 +508,16 @@ class FeedController(
     // get it back.
     fun rebindCards() = rebuild()
 
+    // Nebula: also as the launcher comes back to the front, so access granted
+    // in the system's settings shows on the open feed (media's among it).
+    // Only a source still waiting for access, or whose access changed, starts
+    // again: a re-query brings new photos, and the rebuild would rebind every
+    // card on each return. (A runtime permission taken back ends the process.)
     fun refreshSources() {
         if (!shown) return
-        calendarSource.refresh()
-        contactsSource.refresh()
+        mediaSource.refresh()
+        if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
+        if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
     }
 
     private fun rebuild() {
@@ -539,14 +563,14 @@ class FeedController(
         // ready-made cards that are off. With cards, the list is the cards
         // alone - Add card and Feed settings live on the Feed page, which
         // the search pill's own button opens.
-        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs)))
+        if (rows.isEmpty()) rows.add(FeedAdapter.Row.Empty(readyMadeOff(prefs), readyMadeQuiet(prefs, builtIns.keys)))
         adapter.submit(rows)
         // The last full-page card may have gone with this rebuild.
         if (!hasFullPageCard()) pageCovered = false
         applyStatusBar()
         // A card made fullscreen while the page is open: the feed goes to
         // it, so the choice shows itself rather than waiting to be found.
-        val fullscreen = viewModel.feedCards().firstOrNull { it.fillPage }?.id
+        val fullscreen = FeedOrder.fullscreen(viewModel.feedCards())?.id
         if (fullscreen != null && fullscreen != fullscreenCard) {
             ui?.feedRecycler?.post { fillPages?.showFillPage(smooth = true) }
         }
@@ -558,6 +582,15 @@ class FeedController(
         FeedOrder.CALENDAR.takeUnless { prefs.feedShowCalendar },
         FeedOrder.CONTACTS.takeUnless { prefs.feedShowContacts }
     )
+
+    // Nebula: the ready-made cards that are on but have nothing to show, so
+    // the empty page can say so. Calendar and contacts not yet read are left
+    // out: they are about to show or to join these.
+    private fun readyMadeQuiet(prefs: LauncherPrefs, shown: Set<String>): List<String> = listOfNotNull(
+        FeedOrder.MEDIA.takeIf { prefs.feedShowMedia },
+        FeedOrder.CALENDAR.takeIf { prefs.feedShowCalendar && calendarSource.state.value != null },
+        FeedOrder.CONTACTS.takeIf { prefs.feedShowContacts && contactsSource.state.value != null }
+    ).filterNot { it in shown }
 
     // A ready-made card turned on from the empty page; calendar and contacts
     // ask for their access as they would from settings.
@@ -591,6 +624,10 @@ class FeedController(
         val root = binding.feedStub.inflate()
         val pane = ViewFeedPaneBinding.bind(root)
         ui = pane
+        // Nebula: named while hidden (both callers show it next), so TalkBack
+        // says it as the feed comes on screen, the first time too.
+        root.visibility = View.GONE
+        PaneTitles.name(root, context.getString(com.supernova.launcher.R.string.settings_section_feed))
 
         // System bar padding, like the search overlay; the pane accepts IME
         // overlap (it hosts no input of its own).
@@ -624,7 +661,6 @@ class FeedController(
         list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
-        pane.feedSearchBar.origin = SearchOrigin.FEED_BAR
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
         // The feed's Settings button opens the Feed page.
         pane.feedSearchBar.onChip = { chip ->
@@ -634,7 +670,7 @@ class FeedController(
         // Park closed and keep parked across relayouts (rotation, inset
         // changes) - but never fight an active drag or the open state.
         root.addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
-            if (!isOpen && !dragging) view.translationX = -(right - left).toFloat()
+            if (!isOpen && !dragging) view.translationX = -(right - left) * side
         }
         root.visibility = View.GONE
         return pane
@@ -677,7 +713,10 @@ class FeedController(
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.searchBarConfig,
-            prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor
+            prefs.feedBarButtons, prefs.themedIcons, prefs.feedShadeColor,
+            // Its text is the drawer's, which turns to the wallpaper's below
+            // a third opaque.
+            prefs.drawerBgOpacity
         )
         if (key == appliedStyle) return
         appliedStyle = key
@@ -811,7 +850,8 @@ class FeedController(
         setStatusBarHidden(shown && pageCovered)
     }
 
-    private fun hasFullPageCard(): Boolean = viewModel.feedCards().any { it.fillPage }
+    // Nebula: the one the feed shows; a switched-off one kept the status bar hidden.
+    private fun hasFullPageCard(): Boolean = FeedOrder.fullscreen(viewModel.feedCards()) != null
 
     private companion object {
         // Horizontal must beat vertical by this much before a drag is ours.

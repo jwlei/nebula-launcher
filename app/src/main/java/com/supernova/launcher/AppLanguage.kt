@@ -31,11 +31,18 @@ object AppLanguage {
         Language("es", "Español"),
         Language("fr", "Français"),
         Language("it", "Italiano"),
+        Language("nb", "Norsk bokmål"),
         Language("pl", "Polski"),
         Language("pt-BR", "Português (Brasil)"),
         Language("ru", "Русский"),
         Language("zh-CN", "简体中文")
     )
+
+    // Nebula: the languages with less than about 90% of the app's text (the
+    // bar TRANSLATING.md sets for a new one), whose pages mix in English;
+    // the picker marks them partial. AppLanguageTest counts res and fails
+    // when this goes stale.
+    val PARTIAL = setOf("de", "es", "fr", "it", "pl", "pt-BR", "ru", "zh-CN")
 
     // The language picked, as a BCP 47 tag, or null to follow the phone.
     // On Android 12 and older it is known once an activity has started.

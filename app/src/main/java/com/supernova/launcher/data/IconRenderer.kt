@@ -135,6 +135,11 @@ class IconRenderer(context: Context) {
         return packArtDrawable(bitmap, margin)
     }
 
+    // Nebula: an icon picked to be drawn as it is (a folder's with Reshape
+    // off): at the icon's full size, untouched, but with the icons' shadow,
+    // which it lacked beside the rest.
+    fun renderRaw(source: Drawable): Drawable = drawnAsIs(source, 1f)
+
     // How far the reference shrinks an adaptive icon of this shape (the
     // platform's mask with System), and how wide the shape is at full size.
     private fun adaptiveFootprint(shape: IconShape, customShape: CustomShapeSpec?): Pair<Float, Float> {

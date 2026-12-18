@@ -79,4 +79,19 @@ class WallpaperGradientsTest {
 
     // The mean of the channels: enough to tell the darker end.
     private fun lightness(color: Int): Int = ((color shr 16 and 0xFF) + (color shr 8 and 0xFF) + (color and 0xFF)) / 3
+
+    // Nebula: brightness leaves the gradient as it is at 50, and takes both
+    // ends toward white over it and toward black under it, never all the
+    // way: the two ends stay apart.
+    @Test
+    fun brightnessGoesTowardWhiteAndBlackFromTheGradientsOwn() {
+        assertEquals(0.4f, WallpaperGradients.lit(0.4f, 50))
+        assertTrue(WallpaperGradients.lit(0.4f, 100) > 0.85f)
+        assertTrue(WallpaperGradients.lit(0.4f, 0) < 0.1f)
+        val pairs = WallpaperGradients.pairs(listOf(0xFF028497.toInt()))
+        for (light in listOf(0, 100)) {
+            val ends = WallpaperGradients.ends(pairs, GradientPick(0, light = light))
+            assertTrue(lightness(ends[0]) < lightness(ends[1]), "$light")
+        }
+    }
 }

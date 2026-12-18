@@ -12,30 +12,32 @@ import com.supernova.launcher.modes.LetterScroll
 import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
+import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the List style's page, a group per piece of it. Opened from its
-// card on the main list (LauncherStyleMenu).
+// Nebula: the List style's pages, one to a card on the main list
+// (LauncherStyleMenu): its layout and apps, its backgrounds, its letters and
+// search button, and how it scrolls and swipes. Each has the list's preview.
 class HomeListPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val actions: SettingsCatalogue.Actions,
-    private val restore: SettingItem,
     colorRow: BorderSettings.ColorRow
 ) {
 
     private val items = HomeListItems(context, viewModel, actions, colorRow)
 
-    fun section(): SettingsSection = SettingsSection(
-        R.string.home_list,
-        listOf(
-            SettingItem.Preview(PreviewKind.LIST)
-        ) + layout() + items.backgrounds() + favorites() + allApps() + letters() + swipes() +
-            SettingItem.Header(R.string.mode_pieces) + restore
-    )
+    fun sections(): List<SettingsSection> = listOf(
+        page(R.string.home_list, layout() + favorites() + allApps()),
+        page(BACKGROUNDS, items.backgrounds()),
+        page(LETTERS, letters() + search()),
+        page(BEHAVIOR, scrolling() + swipes())
+    ).onEach { section ->
+        section.items.filterNot { it is SettingItem.Preview }.forEach { it.shownWithList(viewModel) }
+    }
 
     // C3: the labels' font, or any font, Custom always among them.
     private fun font(): SettingItem {
@@ -138,21 +140,57 @@ class HomeListPage(
         fun HomeList.with(change: LettersLook.() -> LettersLook) = copy(letters = letters.change())
         return listOf(
             SettingItem.Header(R.string.list_letters),
-            items.choice(
-                R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
-            ) { items.edit { copy(letterScroll = it) } },
             items.color(R.string.list_text_color, { it.letters.color }) { v -> with { copy(color = v) } },
-            items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
-            items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
-            items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } },
+            items.color(R.string.list_mark_color, { it.letters.markColor }) { v -> with { copy(markColor = v) } },
+            items.dp(R.string.list_letters_width, LETTERS_WIDTH, { it.letters.width }) { v ->
+                with { copy(width = v) }
+            },
             // J1: last of the letters' own rows, as in the drawer.
             items.choice(
                 R.string.letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
                 onPick = viewModel::setLettersSide
             ),
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
-            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions.offerUndo),
+            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions),
+            SurfaceRows.sameAs(context, viewModel, SurfaceId.LETTERS),
             SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
+        )
+    }
+
+    // The button under the letters: the LETTERS surface's colours unless it
+    // is given its own.
+    private fun search(): List<SettingItem> {
+        fun HomeList.with(change: SearchLook.() -> SearchLook) = copy(search = search.change())
+        fun SettingItem.whileShown() = waitsOn(R.string.list_search_show) { !of(it).search.shown }
+        return listOf(
+            SettingItem.Header(R.string.list_search),
+            items.toggle(R.string.list_search_show, { it.search.shown }) { on -> with { copy(shown = on) } },
+            items.color(R.string.list_search_color, { it.search.color }) { v -> with { copy(color = v) } }
+                .whileShown(),
+            items.color(R.string.list_search_icon_color, { it.search.iconColor }) { v -> with { copy(iconColor = v) } }
+                .whileShown()
+        )
+    }
+
+    // What the list and its letters do under a finger; how the letters look
+    // is on their own page.
+    private fun scrolling(): List<SettingItem> {
+        fun HomeList.with(change: LettersLook.() -> LettersLook) = copy(letters = letters.change())
+        return listOf(
+            SettingItem.Header(R.string.list_scrolling),
+            SettingItem.Toggle(
+                R.string.list_scrolls,
+                get = { !of(it).scrollLock },
+                set = { on -> items.edit { copy(scrollLock = !on) } },
+                subtitle = R.string.list_scrolls_summary
+            ),
+            // A locked list only snaps.
+            items.choice(
+                R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
+            ) { items.edit { copy(letterScroll = it) } }.waitsOn(R.string.list_scrolls) { of(it).scrollLock },
+            items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
+            items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
+            items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } }
         )
     }
 
@@ -166,16 +204,26 @@ class HomeListPage(
         }
     )
 
-    private companion object {
-        const val MARGIN_SIDE_MAX = 80
-        const val ROW_GAP_MAX = 40
-        val TEXT_SIZES = 10..40
-        val ICON_SIZES = 20..72
-        val COLUMNS = 2..8
+    companion object {
+        // The pages after the first, which is R.string.home_list.
+        val BACKGROUNDS = R.string.list_page_backgrounds
+        val LETTERS = R.string.list_page_letters
+        val BEHAVIOR = R.string.list_page_behavior
+
+        private const val MARGIN_SIDE_MAX = 80
+        private const val ROW_GAP_MAX = 40
+        private val TEXT_SIZES = 10..40
+        private val ICON_SIZES = 20..72
+        private val COLUMNS = 2..8
+        private val LETTERS_WIDTH = 32..120
     }
 }
 
 private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
+
+// One of the pages: the list's preview over its rows.
+private fun page(@StringRes title: Int, rows: List<SettingItem>) =
+    SettingsSection(title, listOf(SettingItem.Preview(PreviewKind.LIST)) + rows)
 
 // Rows and tiles each keep a look of their own: only the one in use shows.
 private fun SettingItem.shownAs(grid: Boolean): SettingItem = hiddenWhen { prefs ->
@@ -235,12 +283,14 @@ private class HomeListItems(
         toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions.offerUndo),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_PANEL, R.string.surface_same_as_list_panel),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
             .waitsOn(R.string.list_panel_show) { !of(it).panel },
         SettingItem.Header(R.string.list_container),
         toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions.offerUndo),
+        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions),
+        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_APPS, R.string.surface_same_as_list_container),
         SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
             .waitsOn(R.string.list_container_show) { !of(it).container }
     )

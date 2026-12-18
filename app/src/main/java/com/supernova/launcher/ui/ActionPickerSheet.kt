@@ -249,9 +249,13 @@ class ActionPickerSheet private constructor(
 
     private fun shortcutRows(): List<Row> {
         val pm = context.packageManager
+        val prefs = viewModel.state.value.prefs
+        val serial = viewModel.appCatalog().ownSerial
         val screens = runCatching { pm.queryIntentActivities(Intent(Intent.ACTION_CREATE_SHORTCUT), 0) }
             .getOrDefault(emptyList())
             .filter { it.activityInfo.exported && it.activityInfo.packageName != context.packageName }
+            // Nebula: not a private app's, as its icon's menu leaves them out.
+            .filterNot { PackageLock.hides(prefs, serial, it.activityInfo.packageName) }
         return screens
             .map { info -> info to runCatching { info.loadLabel(pm).toString() }.getOrDefault(info.activityInfo.name) }
             .let { labelled -> com.supernova.launcher.data.LabelOrder.sorted(labelled) { (_, label) -> label } }

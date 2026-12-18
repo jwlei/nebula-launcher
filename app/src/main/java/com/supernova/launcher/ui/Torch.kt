@@ -5,6 +5,8 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.os.Handler
 import android.os.Looper
+import android.widget.Toast
+import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 
 // Nebula: the flashlight, for the Flashlight action. Android tells whoever
@@ -19,6 +21,10 @@ object Torch {
     private var waiting = false
     private var manager: CameraManager? = null
 
+    // What a refused toggle says, kept, as it may come after toggle
+    // returned (the first one waits for the callback).
+    private var refused: (() -> Unit)? = null
+
     private val callback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(id: String, enabled: Boolean) {
             if (id != cameraId) return
@@ -29,6 +35,8 @@ object Torch {
 
     // False when the phone has no flash to turn on.
     fun toggle(context: Context): Boolean {
+        val app = context.applicationContext
+        refused = { Toast.makeText(app, R.string.action_flashlight_busy, Toast.LENGTH_SHORT).show() }
         val id = cameraId ?: findFlash(context)?.also { cameraId = it }
         if (id != null) {
             if (on == null) {
@@ -61,8 +69,13 @@ object Torch {
         val id = cameraId ?: return
         val next = on != true
         // A toggle that fails (the camera is in use) leaves the torch as it
-        // was, so the next one tries the same way again.
-        if (runLogged("toggle the flashlight") { manager?.setTorchMode(id, next) }.isSuccess) on = next
+        // was, so the next one tries the same way again, and says so rather
+        // than doing nothing.
+        if (runLogged("toggle the flashlight") { manager?.setTorchMode(id, next) }.isSuccess) {
+            on = next
+        } else {
+            refused?.invoke()
+        }
     }
 
     private const val ANSWER_MS = 300L

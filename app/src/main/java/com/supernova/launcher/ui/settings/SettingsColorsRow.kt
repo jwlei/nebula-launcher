@@ -10,26 +10,30 @@ import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.SettingsColors
 
 // Nebula: the Settings look page's Color palette, the Theme page's
-// (PaletteRow) for Settings itself: Default, with the colours picked under
-// it, or System over them.
+// (PaletteRow) for Settings itself: the launcher's look, Nebula's own (on
+// black in dark mode or not), or the phone's, with the colours picked under
+// it over the first three.
 object SettingsColorsRow {
 
-    private val OPTIONS = SettingsColors.entries
+    // System where the phone has a palette to give (Android 12).
+    private val options: List<SettingsColors>
+        get() = SettingsColors.entries.filter {
+            it != SettingsColors.SYSTEM || AccentColor.SYSTEM in AccentColor.offered()
+        }
 
-    // Where the phone has a palette to give (Android 12).
     fun row(context: Context, viewModel: LauncherViewModel, pick: (Choice) -> Unit): SettingItem = SettingItem.Row(
         R.string.settings_palette,
         subtitle = { context.getString(label(it.settingsColors)) },
         onClick = {
+            val offered = options
             pick(
                 Choice(
-                    R.string.settings_palette, OPTIONS.map { context.getString(label(it)) },
-                    OPTIONS.indexOf(viewModel.state.value.prefs.settingsColors),
-                    { viewModel.set(Pref.settingsColors, OPTIONS[it]) }
+                    R.string.settings_palette, offered.map { context.getString(label(it)) },
+                    offered.indexOf(viewModel.state.value.prefs.settingsColors),
+                    { viewModel.set(Pref.settingsColors, offered[it]) }
                 )
             )
-        },
-        visibleIf = { AccentColor.SYSTEM in AccentColor.offered() }
+        }
     ).resettable(
         RowReset({ a: LauncherPrefs, b: LauncherPrefs -> a.settingsColors != b.settingsColors }) {
             viewModel.set(Pref.settingsColors, it.settingsColors)
@@ -38,7 +42,9 @@ object SettingsColorsRow {
 
     @StringRes
     fun label(colors: SettingsColors): Int = when (colors) {
-        SettingsColors.DEFAULT -> R.string.option_default
+        SettingsColors.THEME -> R.string.settings_colors_theme
+        SettingsColors.NEBULA -> R.string.option_default
+        SettingsColors.BLACK -> R.string.settings_colors_black
         SettingsColors.SYSTEM -> R.string.palette_system
     }
 }

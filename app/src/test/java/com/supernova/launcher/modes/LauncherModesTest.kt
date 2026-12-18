@@ -82,45 +82,34 @@ class LauncherModesTest {
         assertEquals(WorkspaceGeometry.CellRect(0f, 3.5f, 5f, 7f), odd)
     }
 
+    // One frame, the lower two thirds, with room for widgets on top.
     @Test
-    fun theListsPiecesLeaveRoomOnTopAndDoNotOverlap() {
+    fun theListLauncherLeavesRoomOnTop() {
         val list = to(grid, LauncherMode.LIST)
-        assertEquals(HomePiece.entries.filter { it.mode == LauncherMode.LIST }, list.items.map { it.homePiece })
+        assertEquals(listOf(HomePiece.LIST), list.items.map { it.homePiece })
         assertTrue(WorkspaceGeometry.isAreaFree(list, 0, WorkspaceGeometry.CellRect(0f, 0f, 5f, 2f), COLS, ROWS))
-        assertEquals(WorkspaceGeometry.CellRect(0f, 2f, 4f, 6f), rect(list, HomePiece.LIST))
-        assertEquals(WorkspaceGeometry.CellRect(4f, 2f, 5f, 5f), rect(list, HomePiece.LETTERS))
-        assertEquals(WorkspaceGeometry.CellRect(4f, 5f, 5f, 6f), rect(list, HomePiece.SEARCH))
+        assertEquals(WorkspaceGeometry.CellRect(0f, 2f, 5f, 6f), rect(list, HomePiece.LIST))
     }
 
     @Test
     fun aPieceTakenOffComesBack() {
         val list = to(grid, LauncherMode.LIST)
-        val without = list.copy(items = list.items.filterNot { it.homePiece == HomePiece.SEARCH })
+        val without = list.copy(items = list.items.filterNot { it.homePiece == HomePiece.LIST })
         assertEquals(list, LauncherModes.withPieces(without, PieceRoom(COLS, ROWS)))
         assertEquals(list, LauncherModes.withPieces(list, PieceRoom(COLS, ROWS)))
         assertEquals(grid, LauncherModes.withPieces(grid, PieceRoom(COLS, ROWS)))
     }
 
+    // Settings has no row for it: picking the style is the way back.
     @Test
-    fun theLettersChangeSidesWithTheListAndLeaveWidgets() {
-        val widget = LauncherItem("w", ItemType.WIDGET, spanX = 2, appWidgetId = 9, widgetProvider = "com.w/W")
-        val right = to(grid, LauncherMode.LIST).let { it.copy(items = it.items + widget) }
-        val left = LauncherModes.withLettersOn(right, left = true, COLS)
-        assertEquals(WorkspaceGeometry.CellRect(0f, 2f, 1f, 5f), rect(left, HomePiece.LETTERS))
-        assertEquals(WorkspaceGeometry.CellRect(1f, 2f, 5f, 6f), rect(left, HomePiece.LIST))
-        assertEquals(widget, left.items.last())
-        assertEquals(left, LauncherModes.withLettersOn(left, left = true, COLS))
-        assertEquals(right, LauncherModes.withLettersOn(left, left = false, COLS))
-    }
+    fun pickingAStyleAgainPutsItsPieceBack() {
+        val room = PieceRoom(COLS, ROWS)
+        val list = to(grid, LauncherMode.LIST)
+        val without = list.copy(items = list.items.filterNot { it.homePiece == HomePiece.LIST })
 
-    // Set before the list is first shown, or while the grid shows.
-    @Test
-    fun theSideHoldsWhileAnotherHomeScreenShows() {
-        val first = LauncherModes.switched(grid, LauncherMode.LIST, PieceRoom(COLS, ROWS, lettersOnLeft = true))
-        assertEquals(0f, rect(first, HomePiece.LETTERS).left)
-        val away = LauncherModes.withLettersOn(to(first, LauncherMode.GRID), left = false, COLS)
-        assertEquals(grid.items, away.items)
-        assertEquals(4f, rect(to(away, LauncherMode.LIST), HomePiece.LETTERS).left)
+        assertEquals(list, LauncherModes.switched(without, LauncherMode.LIST, room))
+        val back = LauncherModes.switched(to(without, LauncherMode.GRID), LauncherMode.LIST, room)
+        assertEquals(listOf(HomePiece.LIST), back.items.map { it.homePiece })
     }
 
     @Test

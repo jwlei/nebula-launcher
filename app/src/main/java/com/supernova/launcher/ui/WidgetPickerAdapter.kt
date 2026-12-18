@@ -3,27 +3,23 @@ package com.supernova.launcher.ui
 import android.annotation.SuppressLint
 import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.view.Gravity
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.ColorUtils
-import android.util.LruCache
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.TextView
-import androidx.core.graphics.drawable.toDrawable
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemWidgetPickerHeaderBinding
 import com.supernova.launcher.databinding.ItemWidgetPickerRowBinding
 import com.supernova.launcher.databinding.ItemWidgetPickerShortcutBinding
 
-// Add list: collapsible per-app cards, each expanding into a
-// two-column grid of widget previews followed by the app's shortcut rows.
+// Add list: collapsible per-app cards, each expanding into a two-column
+// grid of widget previews, or on the Shortcuts tab into the app's shortcut
+// rows.
 class WidgetPickerAdapter(
     private val onPickWidget: (AppWidgetProviderInfo) -> Unit,
     private val onPickShortcut: (ShortcutTarget) -> Unit,
@@ -55,8 +51,19 @@ class WidgetPickerAdapter(
     private val expanded = mutableSetOf<String>()
     private var startExpanded = false
 
+    // Which kind the list shows; an app with none of it is left out.
+    var tab: WidgetPickerTab = WidgetPickerTab.WIDGETS
+        set(value) {
+            if (field == value) return
+            field = value
+            rebuild()
+        }
+
+    // Told on every submit which tabs have anything in them.
+    var onTabsOffered: (List<WidgetPickerTab>) -> Unit = {}
+
     private val flat = mutableListOf<WidgetPickerEntry>()
-    private val previewCache = LruCache<String, Drawable>(40)
+    private val previews = WidgetPickerPreviews()
 
     // Each app's widgets and shortcuts, worked out the first time the app is
     // opened (or searched), by group key; and the keys being worked out now.
@@ -85,6 +92,11 @@ class WidgetPickerAdapter(
         kept.forEach { (group, loaded) -> contents[group.key] = loaded }
         startExpanded = expandAll
         if (expandAll) list.forEach { expanded.add(it.key) }
+        // A tab with nothing in it (a picker for one app's widgets) gives
+        // way to one that has something.
+        val offered = WidgetPickerTab.offered(list.map { it.widgetCount to it.shortcutCount })
+        offered.firstOrNull()?.let { first -> if (tab !in offered) tab = first }
+        onTabsOffered(offered)
         rebuild()
     }
 
@@ -123,18 +135,19 @@ class WidgetPickerAdapter(
         flat.clear()
         val q = query
         for (group in groups) {
+            if (tab.countIn(group.widgetCount, group.shortcutCount) == 0) continue
             val isExpanded = startExpanded || q.isNotEmpty() || group.key in expanded
             // Searching looks inside every app, so all of them get loaded.
             if (isExpanded) ensureLoaded(group)
             val loaded = contents[group.key]
             val groupMatches = q.isEmpty() || group.label.lowercase().contains(q)
             val widgets = when {
-                loaded == null -> emptyList()
+                loaded == null || tab != WidgetPickerTab.WIDGETS -> emptyList()
                 groupMatches -> loaded.widgets
                 else -> loaded.widgets.filter { it.label.lowercase().contains(q) }
             }
             val shortcuts = when {
-                loaded == null -> emptyList()
+                loaded == null || tab != WidgetPickerTab.SHORTCUTS -> emptyList()
                 groupMatches -> loaded.shortcuts
                 else -> loaded.shortcuts.filter { it.label.lowercase().contains(q) }
             }
@@ -146,8 +159,9 @@ class WidgetPickerAdapter(
                     key = group.key,
                     label = group.label,
                     icon = group.icon,
-                    widgetCount = group.widgetCount,
-                    shortcutCount = group.shortcutCount,
+                    // The count of what this tab lists.
+                    widgetCount = if (tab == WidgetPickerTab.WIDGETS) group.widgetCount else 0,
+                    shortcutCount = if (tab == WidgetPickerTab.SHORTCUTS) group.shortcutCount else 0,
                     expanded = isExpanded
                 )
             )
@@ -241,29 +255,31 @@ class WidgetPickerAdapter(
         RecyclerView.ViewHolder(binding.root) {
 
         fun bind(entry: WidgetPickerEntry.WidgetRow) {
-            bindCell(binding.cellA, binding.previewA, binding.labelA, binding.spanA, entry.first)
+            val slotA = WidgetPickerPreviews.Slot(binding.previewA, binding.liveA)
+            bindCell(binding.cellA, slotA, binding.labelA, binding.spanA, entry.first)
             val second = entry.second
             if (second == null) {
                 binding.cellB.visibility = View.INVISIBLE
                 // A recycled row may still hold another widget's picture,
                 // which would keep the empty cell tall and push the lone
                 // preview down (the row lines its cells up at the bottom).
-                binding.previewB.tag = null
-                binding.previewB.setImageDrawable(null)
+                previews.clear(WidgetPickerPreviews.Slot(binding.previewB, binding.liveB))
                 binding.cellB.setOnClickListener(null)
             } else {
                 binding.cellB.visibility = View.VISIBLE
-                bindCell(binding.cellB, binding.previewB, binding.labelB, binding.spanB, second)
+                val slotB = WidgetPickerPreviews.Slot(binding.previewB, binding.liveB)
+                bindCell(binding.cellB, slotB, binding.labelB, binding.spanB, second)
             }
         }
 
         private fun bindCell(
             cell: View,
-            preview: ImageView,
+            slot: WidgetPickerPreviews.Slot,
             label: TextView,
             span: TextView,
             widget: WidgetPickerEntry.Widget
         ) {
+            val preview = slot.preview
             val context = cell.context
             label.text = widget.label
             look?.let {
@@ -284,48 +300,10 @@ class WidgetPickerAdapter(
                 res.getDimensionPixelSize(R.dimen.widget_preview_max_height)
             )
 
-            val cacheKey = widget.info.provider.flattenToString()
-            preview.tag = cacheKey
-            val cached = previewCache.get(cacheKey)
-            if (cached != null) {
-                preview.setImageDrawable(cached)
-            } else {
-                // Loading opens the provider app's resources and decodes a
-                // bitmap, which on the main thread made the picker stutter as
-                // a group opened or a search matched many widgets.
-                preview.setImageDrawable(null)
-                val appContext = context.applicationContext
-                previewLoader.execute {
-                    // Providers that only declare a previewLayout hand back
-                    // nothing usable here; fall back to the app icon, as the
-                    // launcher draws it. The cell shows a preview at its own
-                    // size, so the stand-in icon is drawn at a fixed one.
-                    val loaded = runCatching { widget.info.loadPreviewImage(appContext, 0) }.getOrNull()
-                        ?.takeIf { it.intrinsicWidth > 0 && it.intrinsicHeight > 0 }
-                        ?: (
-                            widget.appIcon
-                                ?: runCatching {
-                                    appContext.packageManager.getApplicationIcon(widget.info.provider.packageName)
-                                }.getOrNull()
-                                ?: AppCompatResources.getDrawable(appContext, R.drawable.ic_widget)
-                            )?.let { icon ->
-                            val size = appContext.resources.getDimensionPixelSize(R.dimen.widget_preview_icon)
-                            runCatching {
-                                // With room for an app icon's shadow, which
-                                // a copy at its own size cut off.
-                                val inner = (size / (1f + 2 * ICON_PICTURE_ROOM_FRACTION)).toInt()
-                                iconPictureWithRoom(icon, inner, inner).first.toDrawable(appContext.resources)
-                            }.getOrNull()
-                        }
-                    mainHandler.post {
-                        if (loaded != null) previewCache.put(cacheKey, loaded)
-                        // The cell may show another widget by now.
-                        if (preview.tag == cacheKey) preview.setImageDrawable(loaded)
-                    }
-                }
-            }
+            previews.bind(widget, slot)
             cell.setOnClickListener { onPickWidget(widget.info) }
-            cell.setOnLongClickListener { onDragWidget?.invoke(widget.info, preview) ?: false }
+            // Lifted as whichever preview it shows.
+            cell.setOnLongClickListener { onDragWidget?.invoke(widget.info, slot.shown) ?: false }
         }
     }
 
@@ -364,14 +342,6 @@ class WidgetPickerAdapter(
         private val groupLoader: java.util.concurrent.ExecutorService by lazy {
             java.util.concurrent.Executors.newSingleThreadExecutor { task ->
                 Thread(task, "widget-picker-apps").apply { isDaemon = true }
-            }
-        }
-
-        // One background thread for every picker's previews, in the order
-        // the cells asked for them.
-        private val previewLoader: java.util.concurrent.ExecutorService by lazy {
-            java.util.concurrent.Executors.newSingleThreadExecutor { task ->
-                Thread(task, "widget-previews").apply { isDaemon = true }
             }
         }
         private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())

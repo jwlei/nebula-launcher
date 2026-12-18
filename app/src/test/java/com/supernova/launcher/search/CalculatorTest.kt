@@ -17,6 +17,14 @@ class CalculatorTest {
         assertEquals("= 2.5", display("5/2"))
     }
 
+    // Nebula: a tap copies the answer, not "= 42".
+    @Test
+    fun theAnswerIsCopiedWithoutItsEqualsSign() {
+        assertEquals("42", Calculator.answer(display("5*8+2")!!))
+        assertEquals("-6", Calculator.answer(display("-2*3")!!))
+        assertEquals("1000 m", Calculator.answer(display("1 km to m")!!))
+    }
+
     @Test
     fun powerIsRightAssociative() {
         // 2^(3^2) = 512, not (2^3)^2 = 64.

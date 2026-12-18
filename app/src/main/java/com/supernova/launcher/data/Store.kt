@@ -5,6 +5,7 @@ import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -13,7 +14,9 @@ import androidx.datastore.preferences.preferencesDataStore
 // (StoreRecovery).
 val Context.supernovaStore by preferencesDataStore(
     name = "supernova_store",
-    produceMigrations = { listOf(BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration) },
+    produceMigrations = {
+        listOf(BlurTenths.Migration, IndexButtonMove, RetiredPrefs.Migration, SearchUnify.Migration)
+    },
     corruptionHandler = ReplaceFileCorruptionHandler { failure ->
         StoreRecovery.onCorrupt(failure)
         emptyPreferences()
@@ -44,6 +47,11 @@ object StoreKeys {
     // gate, so the starting layout is a property of this install and a
     // restored backup never brings it back. See DefaultLayoutBuilder.
     val defaultLayoutSeeded: Preferences.Key<Boolean> = booleanPreferencesKey("default_layout_seeded")
+
+    // Nebula: the step a first run was left on (OnboardingResume), so the
+    // home screen opens it there again. Device-local like the onboarding
+    // gate, and removed as the first run finishes.
+    val onboardingStep: Preferences.Key<Int> = intPreferencesKey("onboarding_step")
 
     // Settings > Folders "Sort apps A-Z", retired (#156): it showed every
     // folder A-Z without changing its order, and kept apps from being

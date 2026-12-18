@@ -12,14 +12,15 @@ import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: what belongs to the launcher as a whole rather than to one of its
-// surfaces: how Settings looks, every animation, the language, the default
-// launcher and a restart. In the main list's Nebula card.
+// surfaces: how Settings looks, the language, the default launcher and a
+// restart, in the main list's Nebula card; and every animation, on a page of
+// its own under Customize.
 object LauncherSettingsPage {
 
     // Rows elsewhere that do nothing while the launcher's animations are off
-    // say so and lead here.
+    // say so.
     val animationsOff: (LauncherPrefs) -> Int? = {
-        R.string.needs_animations_launcher.takeIf { _ -> it.disableAnimations }
+        R.string.needs_animations_off.takeIf { _ -> it.disableAnimations }
     }
 
     // The phone's own animations are off (#555): the launcher's are too,
@@ -39,8 +40,13 @@ object LauncherSettingsPage {
         SettingsSection(
             R.string.launcher_settings,
             listOf(SettingItem.Preview(PreviewKind.SETTINGS)) + look(context, viewModel, actions) +
-                animations(context, viewModel, actions) + app(context, actions)
+                app(context, actions)
         )
+
+    // Nebula: the animations' own page, which was a group of Launcher
+    // settings; a row of the main list's Customize card.
+    fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
+        SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
 
     private fun look(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         listOf(

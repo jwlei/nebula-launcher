@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the At a glance widget (widget/own/GlanceWidgetProvider): the
+     date (TextClock, so it turns over by itself) over one line that
+     GlanceWidgetProvider sets. Straight on the wallpaper unless its settings
+     give it the panel, so with a shadow to read on any. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/widgetGlanceRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="start|center_vertical"
+    android:orientation="vertical"
+    android:padding="@dimen/widget_padding">
+
+    <TextClock
+        android:id="@+id/widgetGlanceDate"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="EEEE, MMMM d"
+        android:format24Hour="EEEE, MMMM d"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="@color/widgetText"
+        android:textSize="22sp" />
+
+    <!-- Its icon apart from its text, so the icon takes the text's colour
+         (a RemoteViews can't tint a TextView's drawable): pale on the
+         wallpaper, dark on a light panel. -->
+    <LinearLayout
+        android:id="@+id/widgetGlanceRow"
+        tools:ignore="UseCompoundDrawables"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <ImageView
+            android:id="@+id/widgetGlanceIcon"
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:layout_marginEnd="@dimen/space_xs"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/widgetGlanceLine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:shadowColor="@color/widgetTextShadow"
+            android:shadowDy="1"
+            android:shadowRadius="4"
+            android:textColor="@color/widgetTextSecondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+</LinearLayout>

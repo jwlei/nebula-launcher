@@ -18,8 +18,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // What the A-Z list stands on: the apps' container, under their rows, and the
 // whole list's background under that, which goes behind the letters and the
-// search button too. Both are drawn from the rows' piece, which lies under
-// the others (WorkspacePagerAdapter).
+// search button too. Both are drawn from the shelf, which lies under the
+// others in their frame (ListFrame).
 class ListBackgrounds(private val piece: FrameLayout, private val rows: View) {
 
     private val panel = View(piece.context)

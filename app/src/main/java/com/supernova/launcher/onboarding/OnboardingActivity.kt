@@ -19,6 +19,7 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.Toast
 import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,6 +36,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
+import com.supernova.launcher.data.AutoBackupName
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.ItemType
@@ -49,6 +51,7 @@ import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.ColorPresets
+import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.WideScreen
 import com.supernova.launcher.ui.WindowBlur
@@ -73,7 +76,7 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 
 // The first-run wizard. A welcome page (the import line, Design my home
-// screen, the privacy policy), then six choices - a starting look, a colour, the
+// screen, the privacy policy), then six choices - a preset, a colour, the
 // icons' shape and finish, how much a page holds, and the app names - each
 // a few tiles under a live preview of the home screen over the real
 // wallpaper, and last the finished home with Set as my home screen. Every
@@ -99,9 +102,10 @@ class OnboardingActivity : AppCompatActivity() {
 
     private var step = STEP_WELCOME
 
-    // The look step's Shuffle was the last pick there, so it, not a look,
-    // shows as chosen.
-    private var shuffled = false
+    // The preset step's Shuffle was the last pick there, so it, not a
+    // preset, shows as chosen.
+    private val shuffle = ShufflePick()
+    private val homeAsk = HomeAsk()
 
     // The current step's tiles.
     private var tiles = OnboardingTiles(this)
@@ -120,7 +124,10 @@ class OnboardingActivity : AppCompatActivity() {
     // waits in OnboardingHomeHandover, which the home screen can answer too.
     private val requestHomeRole =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            OnboardingHomeHandover.answered(this)?.invoke()
+            val then = OnboardingHomeHandover.answered(this)
+            // Nebula: a no keeps the run on its last step, which says so
+            // (HomeAsk); after an import, asked from Welcome, it goes there.
+            if (then != null && homeAsk.wasDeclined(this)) goTo(STEP_DONE) else then?.invoke()
         }
 
     // A choice just tapped, as the settings will be once its write lands:
@@ -133,6 +140,10 @@ class OnboardingActivity : AppCompatActivity() {
         rebindPreview()
     }
 
+    // Nebula: a Quick start had a choice tapped, and was left with Done.
+    private var rerunChanged = false
+    private var leftWithDone = false
+
     // The settings as the screen shows them.
     private val prefs: LauncherPrefs get() = pendingPrefs ?: viewModel.state.value.prefs
 
@@ -141,13 +152,16 @@ class OnboardingActivity : AppCompatActivity() {
         AccentTheme.apply(this, viewModel.state.value.prefs)
         binding = ActivityOnboardingBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: STEP_WELCOME
-        shuffled = savedInstanceState?.getBoolean(KEY_SHUFFLED, false) ?: false
+        // Nebula: on a wide screen, the preview beside the choices.
+        OnboardingColumns.apply(binding)
+        step = savedInstanceState?.getInt(KEY_STEP, STEP_WELCOME) ?: openingStep()
+        shuffle.restore(savedInstanceState)
+        homeAsk.restore(savedInstanceState)
         setUpWindow()
         setUpPreview()
 
         listOf(binding.onboardingWelcome.welcomeGetStarted, binding.onboardingNext).forEach(PressScale::attach)
-        binding.onboardingWelcome.welcomeGetStarted.setOnClickListener { goTo(STEP_LOOK) }
+        binding.onboardingWelcome.welcomeGetStarted.setOnClickListener { goTo(STEP_PRESET) }
         binding.onboardingWelcome.welcomeImport.setOnClickListener { backup.pickImportFile() }
         binding.onboardingWelcome.welcomePrivacy.setOnClickListener {
             AboutLinks.open(this, getString(R.string.about_privacy_url))
@@ -172,16 +186,7 @@ class OnboardingActivity : AppCompatActivity() {
             binding.onboardingProgress.addView(View(this), params)
         }
         showStep(animate = false)
-
-        if (!isRerun) {
-            seedJob = lifecycleScope.launch {
-                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
-            }
-            // The first run starts on the wallpaper's colours and on Roomy, so
-            // those are the colour and density steps' picks until another is
-            // tapped. Once per run: a rotation keeps whatever was picked since.
-            if (savedInstanceState == null) chooseStart()
-        }
+        startRun(savedInstanceState)
         // The preview and the chosen tiles follow the settings and the layout
         // as they change.
         lifecycleScope.launch {
@@ -206,12 +211,53 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
+    private fun startRun(savedInstanceState: Bundle?) {
+        // Nebula: made again while the home-role question was up: its
+        // answer comes to this run (OnboardingHomeHandover.isWaiting).
+        if (savedInstanceState?.getBoolean(KEY_ASKING) == true) OnboardingHomeHandover.asked(this, ::finishOnboarding)
+        if (isRerun) {
+            // Nebula: each choice is saved as it is tapped, so Quick start
+            // keeps the setup it opened over in Automatic backups first.
+            if (savedInstanceState == null) viewModel.writeAutoBackupOnce(AutoBackupName.Cause.QUICK_START)
+            rerunChanged = savedInstanceState?.getBoolean(KEY_CHANGED) == true
+        } else {
+            // The first run starts on Nebula's own preset, the wallpaper's
+            // colours and Roomy, so those are the theme, colour and density
+            // steps' picks until another is tapped. Nebula: once per install,
+            // before the layout's one planting: a run opened again (Home
+            // pressed part way, then the screen recreated) keeps whatever was
+            // picked and arranged since, as a rotation does.
+            seedJob = lifecycleScope.launch {
+                if (!viewModel.defaultLayoutSeeded()) chooseStart()
+                withContext(NonCancellable) { viewModel.seedDefaultLayout() }
+            }
+        }
+    }
+
+    // Nebula: a first run the home screen opened again starts on the step it
+    // was left on, as a rotation's saved step does (OnboardingResume).
+    private fun openingStep(): Int = OnboardingResume.openingStep(
+        intent.getIntExtra(OnboardingResume.EXTRA_STEP, STEP_WELCOME), isRerun, STEP_WELCOME..STEP_DONE
+    )
+
     private fun chooseStart() = choose(OnboardingChoices.start(prefs, wallpaperColors?.first, accents, profile))
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(KEY_STEP, step)
-        outState.putBoolean(KEY_SHUFFLED, shuffled)
+        shuffle.save(outState)
+        homeAsk.save(outState)
+        outState.putBoolean(KEY_ASKING, OnboardingHomeHandover.isWaiting(this))
+        outState.putBoolean(KEY_CHANGED, rerunChanged)
+    }
+
+    // Nebula: a Quick start left any way but Done (Back, the arrow) keeps
+    // what was tapped; one short line says where the setup from before is.
+    override fun finish() {
+        if (OnboardingResume.tellsOfBackup(isRerun, rerunChanged, leftWithDone)) {
+            Toast.makeText(applicationContext, R.string.onboarding_rerun_backup, Toast.LENGTH_LONG).show()
+        }
+        super.finish()
     }
 
     // Edge to edge: light system bar icons on the dark page, the pages clear
@@ -234,7 +280,8 @@ class OnboardingActivity : AppCompatActivity() {
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
             val width = view.resources.displayMetrics.widthPixels - bars.left - bars.right
             val gutter = WideScreen.gutterPx(view.context, width)
-            binding.onboardingFlow.setPadding(bars.left + gutter, bars.top, bars.right + gutter, bars.bottom)
+            val flowGutter = OnboardingColumns.gutter(view.context, gutter)
+            binding.onboardingFlow.setPadding(bars.left + flowGutter, bars.top, bars.right + flowGutter, bars.bottom)
             binding.onboardingWelcome.root.setPadding(bars.left + gutter, bars.top, bars.right + gutter, bars.bottom)
             binding.onboardingPreview.topInset = bars.top
             binding.onboardingPreview.bottomInset = bars.bottom
@@ -264,10 +311,10 @@ class OnboardingActivity : AppCompatActivity() {
             setStroke(dp(FRAME_STROKE_DP), FRAME_COLOR)
         }
         // The preview stands for the whole window, whatever the pane's size.
+        // Nebula: upright on a phone turned sideways (OnboardingColumns.homeSize).
         binding.root.addOnLayoutChangeListener { root, _, _, _, _, _, _, _, _ ->
-            if (preview.homeWidth == root.width && preview.homeHeight == root.height) return@addOnLayoutChangeListener
-            preview.homeWidth = root.width
-            preview.homeHeight = root.height
+            val size = OnboardingColumns.homeSize(this, root.width, root.height)
+            if (!preview.standFor(size)) return@addOnLayoutChangeListener
             lastPreview?.let { (prefs, model, icons) -> preview.bind(prefs, model, icons) }
             preview.requestLayout()
             root.post { applyCamera(animate = false) }
@@ -384,9 +431,8 @@ class OnboardingActivity : AppCompatActivity() {
         val base = prefs
         val night = night()
         val options = when (step) {
-            STEP_LOOK -> OnboardingChoices.Look.offered(blurs).map { it.writes(base, profile, night) }
             STEP_SHAPE -> OnboardingChoices.SHAPES.map { OnboardingChoices.shapeWrites(it) }
-            STEP_PRESET -> ColorPreset.entries.map { ColorPresets.writes(base, it) }
+            STEP_PRESET -> ColorPreset.entries.map { PresetPick.writes(base, it) }
             STEP_FINISH -> PresetStep.finishes(base, blurs).map { it.writes(base, night) }
             else -> return
         }.map { com.supernova.launcher.data.LauncherPreferences.applied(base, it) }
@@ -417,6 +463,9 @@ class OnboardingActivity : AppCompatActivity() {
     private fun goTo(target: Int) {
         if (target !in STEP_WELCOME..STEP_DONE || target == step) return
         step = target
+        // Nebula: kept until the first run finishes, for the home screen to
+        // open it here again should it be left (OnboardingResume).
+        if (!isRerun) viewModel.keepOnboardingStep(target)
         showStep(animate = true)
     }
 
@@ -440,7 +489,8 @@ class OnboardingActivity : AppCompatActivity() {
         binding.onboardingNext.setText(
             when {
                 step != STEP_DONE -> R.string.next
-                isRerun -> R.string.onboarding_done_rerun
+                // Nebula: Done too where Nebula is the home app already.
+                isRerun || !HomeRole.isNeeded(this) -> R.string.onboarding_done_rerun
                 else -> R.string.onboarding_set_home
             }
         )
@@ -451,6 +501,9 @@ class OnboardingActivity : AppCompatActivity() {
             }
         }
         buildStep()
+        // Each step opens at its title: the panel is one scroll view for
+        // every step, so a scroll on the last one would cut this one's top.
+        binding.onboardingPanelScroll.scrollTo(0, 0)
         startPrefetch()
         refreshChoices(prefs)
         applyCamera(animate)
@@ -467,7 +520,6 @@ class OnboardingActivity : AppCompatActivity() {
         val options = binding.onboardingOptions
         options.removeAllViews()
         val content: View = when (step) {
-            STEP_LOOK -> buildLooks()
             STEP_PRESET -> buildPresets()
             STEP_COLOR -> buildColors()
             STEP_SHAPE -> buildShapes()
@@ -507,6 +559,7 @@ class OnboardingActivity : AppCompatActivity() {
                 it.spec == Pref.dockCount && it.value != current.dockCount
         }
         viewModel.setAll(writes, replant = gridMoves && !isRerun)
+        if (isRerun) rerunChanged = true
         // Shown now: the chosen tile, and the preview with the icons it has
         // (re-rendered ones follow as they come). Should the write not come
         // back as worked out, the stored settings take over after a moment.
@@ -522,34 +575,27 @@ class OnboardingActivity : AppCompatActivity() {
         if (drawn == null) drawNow(expected)
     }
 
-    // Look ---------------------------------------------------------------
-
-    private fun buildLooks(): View {
-        setTexts(R.string.onboarding_look_title, getString(R.string.onboarding_look_summary))
-        val views = OnboardingChoices.Look.offered(blurs).map { look ->
-            val minis = LookSamples.icons(this, look)
-            tiles.tile(getString(look.labelRes), minis, LOOK_TILE_DP, { !shuffled && look.matches(it, profile) }) {
-                shuffled = false
-                choose(look.writes(prefs, profile, night()))
-            }
-        }
-        // Nebula: Shuffle is a tile among them, four shapes on it, so the
-        // looks have room for one more.
-        val label = getString(R.string.onboarding_shuffle)
-        val sample = LookSamples.shuffle(this)
-        val shuffle = tiles.tile(label, sample, LOOK_TILE_DP, { shuffled }, showLabel = false) {
-            shuffled = true
-            val finishes = OnboardingChoices.Finish.offered(blurs)
-            choose(OnboardingChoices.shuffleWrites(prefs, profile, night(), accents, Random.Default, finishes))
-        }
-        return tiles.grid(LOOK_COLUMNS, views + shuffle)
-    }
-
     // Preset -------------------------------------------------------------
 
+    // Nebula: the first choice, where Supernova has its starting looks
+    // (OnboardingChoices.Look, kept for its merges and its tests): a look
+    // set the material a preset then set again, and Settings has no look to
+    // go back to. Shuffle, the looks' last tile, is the presets' last.
     private fun buildPresets(): View {
         setTexts(R.string.onboarding_preset_title, getString(R.string.onboarding_preset_summary))
-        return PresetStep.build(this, tiles, prefs) { choose(ColorPresets.writes(prefs, it)) }
+        val tile = PresetStep.Shuffle(getString(R.string.onboarding_shuffle), { shuffle.on }) {
+            shuffle.shuffled(prefs, profile)
+            val now = night()
+            choose(PresetStep.shuffleWrites(prefs, blurs, Random.Default) { worn, finishes ->
+                OnboardingChoices.shuffleWrites(worn, profile, now, accents, Random.Default, finishes)
+            })
+        }
+        return PresetStep.build(this, tiles, prefs, tile) {
+            // Nebula: a preset after a Shuffle is that preset, not the
+            // preset under Shuffle's shape, grid and lettering.
+            val back = shuffle.left(prefs, profile, night())
+            choose(back + PresetPick.writes(com.supernova.launcher.data.LauncherPreferences.applied(prefs, back), it))
+        }
     }
 
     // Colour -------------------------------------------------------------
@@ -586,7 +632,7 @@ class OnboardingActivity : AppCompatActivity() {
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(wallpaper?.first ?: Color.GRAY, wallpaper?.second ?: Color.DKGRAY)
             ).apply { shape = GradientDrawable.OVAL },
-            { OnboardingChoices.colourOf(it, accents) == null && !SystemColour.isChosen(it) }
+            { WallpaperPick.chosen(it, accents) && !SystemColour.isChosen(it) }
         ) { choose(OnboardingChoices.wallpaperWrites(prefs, wallpaper?.first, accents)) }
         AccentColor.curated.forEach { accent ->
             val color = accents.getValue(accent)
@@ -614,8 +660,8 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun colourName(prefs: LauncherPrefs): CharSequence = when {
         SystemColour.isChosen(prefs) -> getString(R.string.palette_system)
-        else -> OnboardingChoices.colourOf(prefs, accents)?.let { getString(EnumLabels.of(it)) }
-            ?: getString(R.string.palette_wallpaper)
+        WallpaperPick.chosen(prefs, accents) -> getString(R.string.palette_wallpaper)
+        else -> OnboardingChoices.colourOf(prefs, accents)?.let { getString(EnumLabels.of(it)) }.orEmpty()
     }
 
     // Shape --------------------------------------------------------------
@@ -692,10 +738,10 @@ class OnboardingActivity : AppCompatActivity() {
     private fun buildNames(): View {
         setTexts(R.string.onboarding_names_title, getString(R.string.onboarding_names_summary))
         val views = OnboardingChoices.Names.entries.map { names ->
-            val sample = TextView(this).apply {
+            val sample = WordFitText(this).apply {
                 setText(R.string.onboarding_names_sample)
                 setTextColor(Color.WHITE)
-                textSize = SAMPLE_SP
+                setFullSize(SAMPLE_SP)
                 gravity = Gravity.CENTER_HORIZONTAL
                 typeface = LabelStyler.typefaceFor(names.font ?: LabelFont.DEFAULT)
                 if (names.font == null) {
@@ -723,6 +769,11 @@ class OnboardingActivity : AppCompatActivity() {
             textSize = SMALL_TEXT_SP
         }, tiles.matchWrap())
         if (!isRerun && HomeRole.isNeeded(this)) {
+            column.addView(TextView(this).apply {
+                setTextColor(Color.WHITE)
+                textSize = SMALL_TEXT_SP
+                homeAsk.bind(this)
+            }, tiles.matchWrap().apply { topMargin = dp(OnboardingTiles.GAP_DP) })
             column.addView(tryFirst(), tiles.wrap().apply {
                 gravity = Gravity.CENTER_HORIZONTAL
                 topMargin = dp(OnboardingTiles.GAP_DP * 2)
@@ -745,13 +796,15 @@ class OnboardingActivity : AppCompatActivity() {
         setOnClickListener { finishOnboarding() }
     }
 
-    // What the steps came to: shape, finish, colour, grid and lettering.
+    // What the steps came to: preset, shape, finish, colour, grid and
+    // lettering.
     private fun summary(prefs: LauncherPrefs): CharSequence = listOfNotNull(
+        PresetStep.pickedName(prefs, shuffle.on, isRerun)?.let(::getString),
         getString(EnumLabels.of(prefs.iconShape)),
         OnboardingChoices.Finish.of(prefs)?.let { getString(it.labelRes) },
         colourName(prefs),
         OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) },
-        getString(OnboardingChoices.Names.of(prefs).labelRes)
+        OnboardingChoices.Names.of(prefs)?.let { getString(it.labelRes) }
     ).joinToString(SUMMARY_SEPARATOR)
 
     // Home role and finishing ---------------------------------------------
@@ -759,7 +812,7 @@ class OnboardingActivity : AppCompatActivity() {
     // Asked once, on Set as my home screen, and carries on whatever the
     // answer.
     private fun askHomeRoleThen(then: () -> Unit) {
-        val request = if (HomeRole.isNeeded(this)) HomeRole.requestIntent(this) else null
+        val request = if (HomeRole.isNeeded(this)) homeAsk.request(this) else null
         if (request == null) {
             then()
             return
@@ -776,6 +829,7 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun finishOnboarding() {
+        leftWithDone = true
         if (isRerun) {
             finishRun()
             return
@@ -806,18 +860,18 @@ class OnboardingActivity : AppCompatActivity() {
         const val EXTRA_RERUN = "rerun"
 
         private const val KEY_STEP = "step"
-        private const val KEY_SHUFFLED = "shuffled"
+        private const val KEY_ASKING = "asking_home_role"
+        private const val KEY_CHANGED = "rerun_changed"
 
         private const val STEP_WELCOME = 0
-        private const val STEP_LOOK = 1
-        private const val STEP_PRESET = 2
-        private const val STEP_COLOR = 3
-        private const val STEP_SHAPE = 4
-        private const val STEP_FINISH = 5
-        private const val STEP_DENSITY = 6
-        private const val STEP_NAMES = 7
-        private const val STEP_DONE = 8
-        private const val CHOICE_STEPS = 7
+        private const val STEP_PRESET = 1
+        private const val STEP_COLOR = 2
+        private const val STEP_SHAPE = 3
+        private const val STEP_FINISH = 4
+        private const val STEP_DENSITY = 5
+        private const val STEP_NAMES = 6
+        private const val STEP_DONE = 7
+        private const val CHOICE_STEPS = 6
 
         // The steps that look closely at the icons in the dock.
         // Nebula: the names step too, over the page's last rows: with the
@@ -843,9 +897,6 @@ class OnboardingActivity : AppCompatActivity() {
         private const val NAME_SP = 14f
         private const val QUIET_SP = 13f
         private const val TOUCH_DP = 48
-
-        private const val LOOK_COLUMNS = 3
-        private const val LOOK_TILE_DP = 94
 
         private const val COLOR_COLUMNS = 6
         private const val OPAQUE_ALPHA = 255

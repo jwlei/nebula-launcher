@@ -50,21 +50,22 @@ class BackupTransfer(
     private fun export(uri: Uri) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
-            val outcome = withContext(NonCancellable) {
+            // Nebula: the message inside the NonCancellable part too: past
+            // it, a recreate meanwhile would cancel it unshown.
+            withContext(NonCancellable) {
                 runCatching {
                     val payload = viewModel().exportBackup()
                     withContext(Dispatchers.IO) {
                         val stream = checkNotNull(app.contentResolver.openOutputStream(uri)) { "can't open the file" }
                         stream.bufferedWriter().use { it.write(payload) }
                     }
+                }.onSuccess {
+                    Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(
+                        app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
+                    ).show()
                 }
-            }
-            outcome.onSuccess {
-                Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()
-            }.onFailure {
-                Toast.makeText(
-                    app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
-                ).show()
             }
         }
     }
@@ -80,11 +81,16 @@ class BackupTransfer(
         PickedBackup.Own(file.readText()) to name
     }
 
-    // Nebula: another launcher's backup asks what to bring over first.
+    // Nebula: another launcher's backup asks what to bring over first; one
+    // with nothing this phone can use says so rather than list nothing.
     private fun read(read: suspend () -> Pair<PickedBackup, String?>) = reading(
         {
             val (picked, name) = read()
-            Triple(picked, name, (picked as? PickedBackup.Other)?.let { viewModel().importOffer(it) })
+            val offer = (picked as? PickedBackup.Other)?.let { viewModel().importOffer(it) }
+            if (offer?.isEmpty == true) {
+                throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
+            }
+            Triple(picked, name, offer)
         }
     ) { (picked, name, offer) ->
         if (offer == null) {
@@ -95,15 +101,15 @@ class BackupTransfer(
     }
 
     private fun preview(picked: PickedBackup, name: String?, pick: ImportPick?) = reading(
-        { viewModel().importPicked(picked, pick, preview = true).summary(activity.resources, preview = true) }
-    ) { summary ->
-        val effect = activity.getString(
-            when {
-                pick == null -> R.string.import_confirm_own
-                pick.home -> R.string.import_confirm_other
-                else -> R.string.import_confirm_parts
-            }
-        )
+        { viewModel().importPicked(picked, pick, preview = true) }
+    ) { result ->
+        val summary = result.summary(activity.resources, preview = true)
+        val effect = when {
+            pick == null -> activity.getString(R.string.import_confirm_own)
+            // Nebula: names the settings that change to fit the home screen.
+            pick.home -> ImportChangeText.confirm(activity.resources, result.changes)
+            else -> activity.getString(R.string.import_confirm_parts)
+        }
         val message = listOfNotNull(name, effect, summary).joinToString("\n\n")
         MaterialAlertDialogBuilder(activity)
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
@@ -136,19 +142,21 @@ class BackupTransfer(
     private fun restore(picked: PickedBackup, pick: ImportPick?) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
+            // Nebula: the message is shown inside the NonCancellable part: a
+            // restore that changes the accent recreates Settings, which
+            // cancels this coroutine before anything after it runs.
             val outcome = withContext(NonCancellable) {
                 runCatching {
                     viewModel().importPicked(picked, pick)
+                }.onSuccess { result ->
+                    Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
+                }.onFailure {
+                    Toast.makeText(
+                        app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
+                    ).show()
                 }
             }
-            outcome.onSuccess { result ->
-                Toast.makeText(app, result.summary(app.resources), Toast.LENGTH_LONG).show()
-                if (!activity.isDestroyed) onImported()
-            }.onFailure {
-                Toast.makeText(
-                    app, app.getString(R.string.backup_import_failed, it.reason(app)), Toast.LENGTH_LONG
-                ).show()
-            }
+            if (outcome.isSuccess && !activity.isDestroyed) onImported()
         }
     }
 }

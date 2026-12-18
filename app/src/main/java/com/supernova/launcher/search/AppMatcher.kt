@@ -38,9 +38,10 @@ object AppMatcher {
     }
 
     fun match(label: String, query: String): Match? {
-        val q = query.trim().lowercase()
+        // Nebula: accents aside (AccentFold).
+        val q = AccentFold.fold(query.trim()).lowercase()
         if (q.isEmpty()) return null
-        val l = label.lowercase()
+        val l = AccentFold.fold(label).lowercase()
         if (l.startsWith(q)) return Match(TIER_PREFIX, listOf(0 until q.length))
         val starts = wordStarts(l)
         for (s in starts) {

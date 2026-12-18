@@ -14,7 +14,9 @@ import kotlin.math.abs
 class RowSwiper(
     recycler: RecyclerView,
     // What a swipe that way does to the row; null when nothing.
-    private val actionFor: (row: AppRow, toRight: Boolean) -> (() -> Unit)?
+    private val actionFor: (row: AppRow, toRight: Boolean) -> (() -> Unit)?,
+    // Animations.factor, read as the row is let go: 0 and it is back at once.
+    private val speed: () -> Float
 ) : RecyclerView.SimpleOnItemTouchListener() {
 
     private val slop = ViewConfiguration.get(recycler.context).scaledTouchSlop
@@ -63,7 +65,8 @@ class RowSwiper(
                 armed = far
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                view.animate().translationX(0f).setDuration(BACK_MS).setInterpolator(Motion.OUT).start()
+                view.animate().translationX(0f).setDuration((BACK_MS * speed()).toLong())
+                    .setInterpolator(Motion.OUT).start()
                 val run = action.takeIf { armed && e.actionMasked == MotionEvent.ACTION_UP }
                 row = null
                 action = null

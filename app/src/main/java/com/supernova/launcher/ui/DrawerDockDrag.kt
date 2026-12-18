@@ -21,15 +21,15 @@ class DrawerDockDrag(
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
-    // row: the dock's cells; host: where the picture is drawn; list: the
-    // drawer's list, whose top is the way home; tabAt: the tab bar's tab
-    // under a point on the screen, with its bounds there.
+    // row: the dock's cells; host: where the picture is drawn; tabAt: the
+    // tab bar's tab under a point on the screen, with its bounds there;
+    // home: the way on to the home screen, at the drawer list's top.
     class Parts(
         val row: View,
         val host: ViewGroup,
         val columns: Int,
-        val list: View,
-        val tabAt: (Float, Float) -> Pair<Any, Rect>?
+        val tabAt: (Float, Float) -> Pair<Any, Rect>?,
+        val home: HomeDropMark
     )
 
     sealed class Drop {
@@ -42,7 +42,7 @@ class DrawerDockDrag(
     private val host get() = parts.host
     private val context get() = row.context
     private var picture: BitmapDrawable? = null
-    private val home = HomeDropMark(parts.host, parts.list)
+    private val home get() = parts.home
     private var held: View? = null
     private var from = 0
     private var grabX = 0f
@@ -75,9 +75,10 @@ class DrawerDockDrag(
 
     override fun move(rawX: Float, rawY: Float): Boolean {
         place(rawX, rawY)
-        val listTop = screenAt(parts.list)[1].coerceAtLeast(0)
-        val atTop = rawY < listTop + context.dp(TOP_EDGE_DP)
-        val tab = if (atTop) null else parts.tabAt(rawX, rawY)
+        // A tab bar at the top lies above the list, where the way home is:
+        // a tab under the finger is a place to drop on first.
+        val tab = parts.tabAt(rawX, rawY)
+        val atTop = tab == null && home.holds(rawY)
         home.armed(atTop)
         val column = columnAt(row, parts.columns, rawX - screenAt(row)[0])
         drop = when {
@@ -151,7 +152,6 @@ class DrawerDockDrag(
 
     private companion object {
         const val LIFT = 1.08f
-        const val TOP_EDGE_DP = 88
         const val ROW_SLACK_DP = 16
         const val MARK_RADIUS_DP = 14
         const val MARK_STROKE_DP = 2

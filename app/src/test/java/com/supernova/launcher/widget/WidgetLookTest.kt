@@ -3,7 +3,9 @@ package com.supernova.launcher.widget
 import com.supernova.launcher.ui.theme.GradientPick
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // A widget's look (WidgetLooks) is a BlurPanelConfig with padding and a
@@ -11,6 +13,7 @@ import org.junit.Test
 class WidgetLookTest {
 
     private val json = Json { ignoreUnknownKeys = true }
+    private val delta = 0.001f
 
     @Test
     fun aPanelStoredBeforeLooksReadsWithNoContentLook() {
@@ -38,6 +41,85 @@ class WidgetLookTest {
         assertEquals(0, wild.cornerDp)
         assertEquals(BlurPanelConfig.PADDING_MAX_DP, wild.paddingDp)
         assertEquals(0, wild.contentBlur)
+    }
+
+    @Test
+    fun aLookStoredBeforeShadowsReadsWithNoneAndItsOwnColours() {
+        val old = json.decodeFromString<BlurPanelConfig>("""{"color":"#33FFFFFF","blur":40}""")
+        assertFalse(old.contentShadow.shown)
+        assertFalse(old.backShadow.shown)
+        assertFalse(old.followStyle)
+    }
+
+    @Test
+    fun shadowsAndFollowingTheThemeAreKept() {
+        val look = BlurPanelConfig(
+            contentShadow = WidgetShadow("#CC102030", 40),
+            backShadow = WidgetShadow(strength = 70),
+            followStyle = true
+        )
+        val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), look))
+        assertEquals(look, back)
+    }
+
+    @Test
+    fun aShadowsStrengthIsBroughtInsideItsRange() {
+        val wild = BlurPanelConfig(
+            contentShadow = WidgetShadow(strength = 300),
+            backShadow = WidgetShadow(strength = -4)
+        ).bounded()
+        assertEquals(WidgetShadow.MAX, wild.contentShadow.strength)
+        assertEquals(0, wild.backShadow.strength)
+    }
+
+    // The strength is a share of the largest shadow, in dp, times the
+    // screen's density; the content's drops less than it blurs.
+    @Test
+    fun aShadowsSizeFollowsItsStrength() {
+        val half = WidgetShadow(strength = 50)
+        assertEquals(WidgetShadow.CONTENT_MAX_DP, half.radiusPx(density = 2f), delta)
+        assertEquals(WidgetShadow.BACK_MAX_DP, half.liftPx(density = 2f), delta)
+        assertTrue(half.dropPx(2f) < half.radiusPx(2f))
+        assertEquals(0f, WidgetShadow().liftPx(3f), delta)
+    }
+
+    // A background shadow needs a background to fall from: a colour, a blur
+    // or the theme's.
+    @Test
+    fun onlyAVisibleBackgroundCastsItsShadow() {
+        val lifted = WidgetShadow(strength = 50)
+        assertFalse(BlurPanelConfig.plain(cornerDp = 16).copy(backShadow = lifted).castsShadow())
+        assertTrue(BlurPanelConfig(color = "#40000000", blur = 0, backShadow = lifted).castsShadow())
+        assertTrue(BlurPanelConfig(color = "#00000000", blur = 20, backShadow = lifted).castsShadow())
+        assertTrue(BlurPanelConfig.plain(cornerDp = 16).copy(backShadow = lifted, followStyle = true).castsShadow())
+        assertFalse(BlurPanelConfig(color = "#40000000").castsShadow())
+    }
+
+    // Following the theme, the background wears its surface and a Clock its
+    // text, read when drawn; with the theme not known yet, its own colours.
+    @Test
+    fun aLookFollowingTheThemeWearsItsColours() {
+        val theme = WidgetLooks.Followed(surface = 0xCC223344.toInt(), text = 0xFFEEEEEE.toInt())
+        val own = BlurPanelConfig(color = "#33FFFFFF", gradient = true, contentColor = "#FF000000")
+        assertEquals(own, WidgetLooks.worn(own, theme))
+        val following = own.copy(followStyle = true, contentGradient = GradientPick(1))
+        val worn = WidgetLooks.worn(following, theme)
+        assertEquals("#CC223344", worn.color)
+        assertFalse(worn.gradient)
+        assertEquals("#FFEEEEEE", worn.contentColor)
+        assertNull(worn.contentGradient)
+        assertEquals(following, WidgetLooks.worn(following, null))
+    }
+
+    // A Clock's text has one opacity, its style's: the look's colour is taken
+    // solid, so the two never multiply, and no look leaves its own colour.
+    @Test
+    fun aClocksTextTakesTheLooksColourAtItsStylesOpacityOnly() {
+        val red = BlurPanelConfig(contentColor = "#80FF0000")
+        assertEquals(0x7FFF0000, ClockDecor.textColorOf(red, own = -1, opacity = 50))
+        assertEquals(0xFFFF0000.toInt(), ClockDecor.chosenColor(BlurPanelConfig(contentColor = "#00FF0000")))
+        assertEquals(0x7FFFFFFF, ClockDecor.textColorOf(null, own = -1, opacity = 50))
+        assertNull(ClockDecor.chosenColor(BlurPanelConfig()))
     }
 
     @Test

@@ -46,7 +46,10 @@ class BlurPanelSheet(
         isSelected = { it.gradient && config.gradient && it.gradientIndex == config.gradientIndex }
     }
     private val stage = StyleStage(context, binding)
-    private val sample = stage.backdrop(BackdropDrawable(SurfaceId.HOME, clearToo = true))
+    private val sample = stage.backdrop(BackdropDrawable(SurfaceId.HOME, clearToo = true)).also {
+        // The panel's own gradient, as BlurPanelDrawable draws it.
+        it.gradient = { config.gradientPick() }
+    }
     // The rows go where the Style sheet has its contrast row: under the
     // sample, over the picker.
     private val column = binding.contrastRow.parent as ViewGroup
@@ -99,10 +102,14 @@ class BlurPanelSheet(
             spec.role != null && spec.tone != null -> palette.tone(spec.role, spec.tone)
             else -> null
         }
-        val alpha = Color.alpha(HexColor.parse(config.color) ?: 0)
+        // A colour picked while there is none shows at full strength (a
+        // gradient picked at 0% drew nothing).
+        val alpha = Color.alpha(HexColor.parse(config.color) ?: 0).takeIf { it > 0 }
+            ?: OPAQUE.also { picker.showOpacity(PERCENT) }
         when {
             spec.gradient -> change(
                 config.copy(
+                    color = HexColor.format((alpha shl ALPHA_SHIFT) or ((HexColor.parse(config.color) ?: 0) and RGB)),
                     gradient = true, gradientIndex = spec.gradientIndex, gradientLight = spec.gradientLight,
                     gradientFlip = false, gradientAngle = spec.gradientAngle
                 ),
@@ -119,8 +126,6 @@ class BlurPanelSheet(
         val alpha = (percent * OPAQUE / PERCENT.toFloat()).roundToInt()
         change(config.copy(color = HexColor.format((alpha shl ALPHA_SHIFT) or (rgb and RGB))), live)
     }
-
-    override fun onDone() = dialog.dismiss()
 
     private fun change(next: BlurPanelConfig, live: Boolean) {
         config = next

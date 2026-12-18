@@ -23,6 +23,8 @@ class SupernovaApp : Application() {
         com.supernova.launcher.ui.OwnFont.install(this)
         applyStoredTheme()
         AppLanguage.install(this)
+        // Nebula: what its own widgets hear only while the app runs.
+        com.supernova.launcher.widget.own.OwnWidgets.start(this)
     }
 
     // Android 12 and older: the app's strings in the language picked in

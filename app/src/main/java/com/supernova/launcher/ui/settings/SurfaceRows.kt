@@ -15,6 +15,8 @@ import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.shownAs
+import com.supernova.launcher.ui.theme.withSameAs
 
 // The rows for a surface's colours on its own page: (Nebula) whether it has
 // a style of its own or follows its kind's general one, and its Colors row.
@@ -61,29 +63,19 @@ object SurfaceRows {
         context: Context,
         viewModel: LauncherViewModel,
         surface: SurfaceId,
-        offerUndo: ((LauncherPrefs) -> List<PrefWrite<*>>) -> Unit = {}
+        actions: SettingsCatalogue.Actions
     ): SettingItem {
-        val followed = surface.follows
-        val on = if (followed == null) R.string.surface_own_style_on else R.string.surface_own_drawer_on
-        val off = if (followed == null) {
-            val group = requireNotNull(SurfaceGroup.of(surface)) { "$surface follows nothing" }
-            context.getString(R.string.surface_own_style_off, context.getString(EnumLabels.of(group)))
+        val on = R.string.surface_own_style_on
+        val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
+        val off = if (surface.follows == null) {
+            context.getString(R.string.surface_own_style_off, context.getString(followed))
         } else {
-            context.getString(R.string.general_follows, context.getString(EnumLabels.of(followed)))
+            context.getString(R.string.general_follows, context.getString(followed))
         }
         return SettingItem.Toggle(
             ownTitle(surface),
             get = { isOwn(it, surface) },
-            set = { on ->
-                val prefs = viewModel.state.value.prefs
-                if (on) {
-                    val start = OverrideStart.surface(prefs, surface)
-                    viewModel.setAll(start.writes)
-                    start.undo?.let(offerUndo)
-                } else {
-                    viewModel.setAll(switchedOff(prefs, surface))
-                }
-            },
+            set = { on -> if (on) setHere(viewModel, surface, actions) else switchedOff(viewModel, surface) },
             subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
         ).apply {
             reset?.let { whole ->
@@ -92,10 +84,55 @@ object SurfaceRows {
         }
     }
 
-    // Off, it is drawn with the style it follows again; its own stays
-    // stored, for Undo to offer once it is on again (OverrideStart).
-    private fun switchedOff(prefs: LauncherPrefs, surface: SurfaceId): List<PrefWrite<*>> =
-        listOf(PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withOwn(surface, false).encode()))
+    // What the surface follows while Own style is off: the surface it
+    // follows (the App drawer), else its kind's general style (Panels).
+    @StringRes
+    fun followedLabel(surface: SurfaceId): Int? =
+        surface.follows?.let { EnumLabels.of(it) } ?: SurfaceGroup.of(surface)?.let { EnumLabels.of(it) }
+
+    // Under Own style: its own style, or another surface's look, which it
+    // then follows (StyleConfig.sameAs), picked on a page of previews.
+    // title: the row's own, named after what it sets, which the settings
+    // search tells apart by it (SameAsTitles).
+    fun sameAs(
+        context: Context,
+        viewModel: LauncherViewModel,
+        surface: SurfaceId,
+        @StringRes title: Int = SameAsTitles.of(surface)
+    ): SettingItem = SettingItem.Row(
+        title,
+        subtitle = { prefs ->
+            val config = StyleConfig.decode(prefs.styleConfig)
+            // Nebula: greyed while Own style is off, it says what is
+            // followed then, as the switch over it does (A9-U10).
+            val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
+            val shown = config.shownAs(surface)?.let { EnumLabels.of(it) }
+            context.getString(followed ?: shown ?: R.string.surface_same_as_none)
+        },
+        onClick = {
+            SameAsSheet(context, viewModel.state.value.prefs, surface).show { target ->
+                val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
+                viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, config.withSameAs(surface, target).encode())))
+            }
+        }
+    ).ownOnly(surface)
+
+    // Its own style, started from what is drawn now; Undo brings back the
+    // one it kept from before (OverrideStart).
+    private fun setHere(viewModel: LauncherViewModel, surface: SurfaceId, actions: SettingsCatalogue.Actions) {
+        val start = OverrideStart.surface(viewModel.state.value.prefs, surface)
+        viewModel.setAll(start.writes)
+        start.undo?.let(actions.offerUndo)
+    }
+
+    // Off, it is drawn with the style it follows again, and no longer as the
+    // surface picked; its own stays stored, for Undo to offer once it is on
+    // again (OverrideStart).
+    private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) {
+        val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
+        val off = config.withOwn(surface, false).let { it.copy(sameAs = it.sameAs - surface) }
+        viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, off.encode())))
+    }
 
     // The switch, as the rows waiting on it name it.
     @StringRes
@@ -108,6 +145,15 @@ object SurfaceRows {
     }
 
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
+
+    // Under a switch that sets a size or the labels here in place of Icons
+    // and labels' own: which of the two holds, as Own style says it.
+    fun followsIcons(context: Context, own: Boolean): String =
+        if (own) {
+            context.getString(R.string.surface_own_style_on)
+        } else {
+            context.getString(R.string.general_follows, context.getString(R.string.settings_section_icons))
+        }
 }
 
 // Nebula: a row that sets the surface's own style: greyed while it follows
@@ -123,4 +169,5 @@ fun SettingItem.ownOnly(surface: SurfaceId): SettingItem = apply {
             )
         )
     }
+
 }

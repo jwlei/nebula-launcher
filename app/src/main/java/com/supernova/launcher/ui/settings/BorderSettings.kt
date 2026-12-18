@@ -7,7 +7,6 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.BorderSides
 import com.supernova.launcher.ui.theme.MaterialOverrides
-import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -16,8 +15,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
-import com.supernova.launcher.ui.theme.editedIn
 import com.supernova.launcher.ui.theme.inMode
+import com.supernova.launcher.ui.theme.pickedIn
 
 // Nebula: the rows for a surface's outline (SurfaceBorder) on its page: a
 // switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
@@ -152,23 +151,19 @@ object BorderSettings {
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex ->
             edit(viewModel, surface, group) {
-                it.editedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
+                it.pickedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
             }
         }
         built.reset?.let { built.resettable(RowReset(it.differs, ThemeDefaults::onto, it.apply)) }
         return built
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
-            // A surface's own wins over Material You (MaterialOverrides).
-            .blockedWhen { prefs ->
-                R.string.material_sets_color.takeIf { group != null && MaterialSurfaces.on(prefs) }
-            }
     }
 
     // The style the rows show: the one the surface is drawn with (its own,
     // or the one it follows, while they only read), or the general one.
     internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
         val config = StyleConfig.decode(prefs.styleConfig)
-        return group?.let(config::generalFor) ?: MaterialOverrides.worn(config, surface)
+        return group?.let { MaterialOverrides.editedGeneral(config, it) } ?: MaterialOverrides.worn(config, surface)
     }
 
     internal fun edit(
@@ -178,7 +173,9 @@ object BorderSettings {
         change: (SurfaceStyle) -> SurfaceStyle
     ) {
         val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val changed = group?.let { config.withGeneral(it, change(config.generalFor(it))) }
+        val changed = group?.let { kind ->
+            MaterialOverrides.withEditedGeneral(config, kind, change(MaterialOverrides.editedGeneral(config, kind)))
+        }
             ?: MaterialOverrides.withEdited(config, surface, change(MaterialOverrides.edited(config, surface)))
         viewModel.set(Pref.styleConfig, changed.encode())
     }

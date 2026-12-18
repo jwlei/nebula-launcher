@@ -18,6 +18,8 @@ class EditLockedPanel(
     private val binding: ActivityLauncherBinding,
     private val viewModel: LauncherViewModel,
     private val isOpen: () -> Boolean,
+    // Whether the widgets' Widgets / Shortcuts tabs have both kinds to show.
+    private val tabsWanted: () -> Boolean,
     // The panel came or went with edit mode open: the sheet refits.
     private val onTurned: () -> Unit
 ) {
@@ -44,11 +46,12 @@ class EditLockedPanel(
         onTurned()
     }
 
-    // Locked, the panel shows and the widgets' header, search and list go.
+    // Locked, the panel shows and the widgets' header, search, tabs and list go.
     fun show(locked: Boolean) {
         binding.editLockedPanel.isVisible = locked
-        binding.editWidgetHeader.isVisible = !locked
+        binding.editWidgetTitle.isVisible = !locked
         binding.editWidgetSearch.isVisible = !locked
+        binding.editWidgetTabs.isVisible = !locked && tabsWanted()
         binding.editWidgetRecycler.isVisible = !locked
         if (!locked) return
         binding.editWidgetNoMatches.isVisible = false

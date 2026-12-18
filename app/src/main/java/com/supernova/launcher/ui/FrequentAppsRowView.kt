@@ -105,7 +105,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
             val cell = LinearLayout(context).apply {
                 orientation = VERTICAL
                 gravity = android.view.Gravity.CENTER_HORIZONTAL
-                setPadding(dp(4), dp(6), dp(4), dp(6))
+                setPadding(dp(4), dp(LABELED_CELL_VERTICAL_DP), dp(4), dp(LABELED_CELL_VERTICAL_DP))
                 // The icon's shadow falls outside its image view, into this
                 // padding (data/ShadowedIconDrawable); clipped, it was cut
                 // square at the icon's edges.
@@ -175,6 +175,13 @@ class FrequentAppsRowView @JvmOverloads constructor(
     }
 
 
+    // Nebula: the room a labeled row keeps over its icons and under its
+    // labels, its own and its cells': the drawer dock's preview keeps the
+    // same (settings/preview/DrawerDockPreview).
+    object Room {
+        const val VERTICAL_DP = LABELED_ROW_VERTICAL_DP + LABELED_CELL_VERTICAL_DP
+    }
+
     private companion object {
         const val MAX_ITEMS = 8
         const val APP_ICON_DP = 48
@@ -182,6 +189,7 @@ class FrequentAppsRowView @JvmOverloads constructor(
         const val LABELED_ICON_DP = 56
         const val LABELED_CELL_DP = 88
         const val LABELED_ROW_VERTICAL_DP = 12
+        const val LABELED_CELL_VERTICAL_DP = 6
         const val WIDGET_LABEL_ROOM_DP = 16
         // As item_icon.xml and item_drawer_app.xml give their labels.
         const val LABEL_SIDE_PADDING_DP = 2

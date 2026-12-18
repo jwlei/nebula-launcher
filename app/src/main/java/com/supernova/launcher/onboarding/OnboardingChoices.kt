@@ -13,7 +13,9 @@ import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.theme.AccentColor
+import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.PaletteSourceMode
+import com.supernova.launcher.ui.theme.PresetPick
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
@@ -76,11 +78,14 @@ internal object OnboardingChoices {
             val icons = pane(GlassPrefs.iconStored(prefs))
             var styles = StyleConfig.decode(prefs.styleConfig)
             for (bar in BAR_SURFACES) {
+                // Nebula: the tint is the bar's own style, also where the
+                // config names the surfaces with one (a preset's does).
                 styles = when {
-                    themed -> styles.with(bar, ThemedColors.bar(night))
+                    themed -> styles.with(bar, ThemedColors.bar(night)).let { it.copy(own = it.own?.plus(bar)) }
                     // Only the tint this step put there comes off; a style
                     // set in the Style tab stays.
-                    styles.styleFor(bar) in ThemedColors.TINTED_BARS -> styles.with(bar, SurfaceStyle())
+                    styles.styleFor(bar) in ThemedColors.TINTED_BARS ->
+                        styles.with(bar, SurfaceStyle()).let { it.copy(own = it.own?.minus(bar)) }
                     else -> styles
                 }
             }
@@ -98,8 +103,15 @@ internal object OnboardingChoices {
                 entries.firstOrNull { it.glass == (GlassPrefs.icons(prefs) != null) && it.themed == prefs.themedIcons }
             }
 
-            // Nebula: Blurred only where the phone blurs behind a window.
-            fun offered(blurs: Boolean): List<Finish> = entries.filter { blurs || it != BLURRED }
+            // Nebula: whether the phone tints an icon at all (Android 13 on:
+            // AppCatalog.themedIcon, as Settings' Themed icons row).
+            val TINTS = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU
+
+            // Nebula: Blurred only where the phone blurs behind a window, and
+            // Tinted only where it tints: before that the tile changed
+            // nothing, and Shuffle, which draws from these, drew it too.
+            fun offered(blurs: Boolean, tints: Boolean = TINTS): List<Finish> =
+                entries.filter { (blurs || it != BLURRED) && (tints || it != TINTED) }
 
             private val BAR_SURFACES = listOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR)
         }
@@ -160,8 +172,9 @@ internal object OnboardingChoices {
         }
 
         companion object {
-            fun of(prefs: LauncherPrefs): Names =
-                if (!prefs.showLabels) HIDDEN else entries.first { it.font == prefs.labelFont }
+            // Null for a lettering no tile offers: the user's own font file.
+            fun of(prefs: LauncherPrefs): Names? =
+                if (!prefs.showLabels) HIDDEN else entries.firstOrNull { it.font == prefs.labelFont }
         }
     }
 
@@ -210,7 +223,8 @@ internal object OnboardingChoices {
             fun of(prefs: LauncherPrefs, profile: DeviceProfile): Look? =
                 entries.firstOrNull { it.matches(prefs, profile) }
 
-            fun offered(blurs: Boolean): List<Look> = entries.filter { it.finish in Finish.offered(blurs) }
+            fun offered(blurs: Boolean, tints: Boolean = Finish.TINTS): List<Look> =
+                entries.filter { it.finish in Finish.offered(blurs, tints) }
         }
     }
 
@@ -258,23 +272,48 @@ internal object OnboardingChoices {
     ) + SystemColour.material(prefs, on = false)
 
     // Where the first run starts: the wallpaper's colours and Roomy.
+    // Nebula: over its own preset as the theme step picks it (PresetPick),
+    // so a new install wears the look that step shows as chosen, and Reset
+    // all colors goes back to it. The wallpaper's colours are worked out on
+    // the preset worn: the style config is one stored value, and one from
+    // before it would undo it (SystemColour.material).
+    // The accent follows the phone's own where it has one (Android 12 on,
+    // where it comes of the wallpaper too); before that, the accent
+    // closest to the wallpaper.
     fun start(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
         accents: Map<AccentColor, Int>,
-        profile: DeviceProfile
-    ): List<PrefWrite<*>> = wallpaperWrites(prefs, wallpaperColor, accents) + Density.ROOMY.writes(profile)
+        profile: DeviceProfile,
+        systemAccent: Boolean = AccentColor.SYSTEM in AccentColor.offered()
+    ): List<PrefWrite<*>> {
+        val nebula = PresetPick.writes(prefs, ColorPreset.DEFAULT)
+        val worn = LauncherPreferences.applied(prefs, nebula)
+        val colours = wallpaperWrites(worn, wallpaperColor, accents, systemAccent)
+        val looks = nebula + colours + Density.ROOMY.writes(profile)
+        // Nebula: and the defaults a new install alone gets (NewInstallDefaults).
+        return looks + NewInstallDefaults.writes(LauncherPreferences.applied(prefs, looks))
+    }
 
     // The wallpaper's colours for the palette, and the accent closest to
-    // them for the controls.
+    // them for the controls. Nebula: the phone's own accent where it has
+    // one, which comes of the wallpaper too: the start writes this, so the
+    // colour step's Wallpaper, shown as picked, is the same when tapped.
     fun wallpaperWrites(
         prefs: LauncherPrefs,
         wallpaperColor: Int?,
-        accents: Map<AccentColor, Int>
-    ): List<PrefWrite<*>> = listOf(
-        PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
-        PrefWrite(Pref.accentColor, wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE)
-    ) + SystemColour.material(prefs, on = false)
+        accents: Map<AccentColor, Int>,
+        systemAccent: Boolean = AccentColor.SYSTEM in AccentColor.offered()
+    ): List<PrefWrite<*>> {
+        val accent = when {
+            systemAccent -> AccentColor.SYSTEM
+            else -> wallpaperColor?.let { nearestAccent(it, accents) } ?: AccentColor.BLUE
+        }
+        return listOf(
+            PrefWrite(Pref.paletteSource, PaletteSourceMode.WALLPAPER),
+            PrefWrite(Pref.accentColor, accent)
+        ) + SystemColour.material(prefs, on = false)
+    }
 
     // The colour step's pick: an accent when the palette is seeded with one
     // of them, else null, the wallpaper (the system palette follows it too;

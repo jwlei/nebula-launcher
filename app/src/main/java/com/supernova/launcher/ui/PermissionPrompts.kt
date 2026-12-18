@@ -20,6 +20,8 @@ import com.supernova.launcher.runLogged
 // The special-access grants a setting or a gesture depends on: why it is
 // wanted is said first, in a dialog, and only then is the user sent to the
 // system screen, with "Not now" to stay put.
+// Nebula: shown tracked (OpenDialogs), so a Home press takes them down with
+// the launcher's other dialogs instead of running its action behind them.
 object PermissionPrompts {
 
     fun explainNotificationAccess(activity: Activity, @StringRes message: Int) {
@@ -29,7 +31,7 @@ object PermissionPrompts {
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccessWithHelp(activity) }
             .setNegativeButton(R.string.not_now, null)
-            .show()
+            .showTracked()
     }
 
     // Android 13+ greys the switch out for apps installed outside the Play
@@ -40,10 +42,18 @@ object PermissionPrompts {
             openNotificationAccess(activity)
             return
         }
+        restrictedHelp(activity, R.string.notification_access_title, R.string.notification_access_restricted) {
+            openNotificationAccess(activity)
+        }
+    }
+
+    // Nebula: the help itself, Open settings running open. The accessibility
+    // switch is restricted the same way (explainAccessibility).
+    private fun restrictedHelp(activity: Activity, @StringRes title: Int, @StringRes message: Int, open: () -> Unit) {
         MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.notification_access_title)
-            .setMessage(R.string.notification_access_restricted)
-            .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccess(activity) }
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(R.string.open_settings) { _, _ -> open() }
             .setNeutralButton(R.string.app_info) { _, _ ->
                 runLogged("open app info") {
                     activity.startActivity(
@@ -53,7 +63,7 @@ object PermissionPrompts {
                 }
             }
             .setNegativeButton(R.string.not_now, null)
-            .show()
+            .showTracked()
     }
 
     private fun mayBeRestricted(context: Context): Boolean {
@@ -84,13 +94,19 @@ object PermissionPrompts {
     // A runtime permission asked for from a card. Once Android has stopped
     // showing its dialog (denied twice), asking again would do nothing, so
     // the app's info page opens instead, where it can still be allowed.
+    // Nebula: a dialog dismissed without an answer leaves no rationale, as
+    // before any ask, and was taken for "denied twice": the next tap sent
+    // the user to App info though the dialog would have shown again. So an
+    // ask after a denial (rationale shown) marks it, and asks without one
+    // only count from the second: what is left when the marks were reset.
     fun askRuntime(activity: Activity, permission: String, ask: () -> Unit) {
         val granted = activity.checkSelfPermission(permission) ==
             android.content.pm.PackageManager.PERMISSION_GRANTED
         val asked = activity.getSharedPreferences(ASKED_PREFS, Context.MODE_PRIVATE)
-        if (!granted && asked.getBoolean(permission, false) &&
-            !activity.shouldShowRequestPermissionRationale(permission)
-        ) {
+        val rationale = activity.shouldShowRequestPermissionRationale(permission)
+        val plain = asked.getInt(permission + PLAIN_ASKS, 0)
+        val spent = asked.getBoolean(permission, false) || plain >= MAX_PLAIN_ASKS
+        if (!granted && !rationale && spent) {
             android.widget.Toast.makeText(activity, R.string.permission_in_app_info, android.widget.Toast.LENGTH_LONG)
                 .show()
             runLogged("open app info") {
@@ -101,11 +117,13 @@ object PermissionPrompts {
             }
             return
         }
-        asked.edit { putBoolean(permission, true) }
+        asked.edit { if (rationale) putBoolean(permission, true) else putInt(permission + PLAIN_ASKS, plain + 1) }
         ask()
     }
 
     private const val ASKED_PREFS = "permission_asks"
+    private const val PLAIN_ASKS = "#plain"
+    private const val MAX_PLAIN_ASKS = 2
 
     // Nebula: every explanation shows again before its next ask (Launcher
     // settings).
@@ -120,9 +138,20 @@ object PermissionPrompts {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.nebula_accessibility_needed_message)
-            .setPositiveButton(R.string.accessibility_agree) { _, _ -> openAccessibilitySettings(activity) }
+            .setPositiveButton(R.string.accessibility_agree) { _, _ ->
+                // Nebula: an install from outside the Play Store gets the
+                // greyed-out switch's help first, as notification access does.
+                if (mayBeRestricted(activity)) {
+                    val help = R.string.nebula_accessibility_restricted
+                    restrictedHelp(activity, R.string.permission_accessibility, help) {
+                        openAccessibilitySettings(activity)
+                    }
+                } else {
+                    openAccessibilitySettings(activity)
+                }
+            }
             .setNegativeButton(R.string.accessibility_decline, null)
-            .show()
+            .showTracked()
     }
 
     fun openAccessibilitySettings(activity: Activity) {

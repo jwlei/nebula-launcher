@@ -11,6 +11,13 @@ object ExportNames {
     const val ICONS = "nebula-icons.zip"
     const val CRASH_LOG = "nebula-crash-log.txt"
 
+    // Nebula-theme_Dusk.json: the theme's name, down to what any file
+    // provider takes.
+    fun theme(name: String): String {
+        val safe = name.trim().replace(Regex("[^\\p{L}\\p{N}_-]+"), "_").trim('_')
+        return listOf("Nebula-theme", safe).filter { it.isNotEmpty() }.joinToString("_") + ".json"
+    }
+
     fun backup(context: Context): String {
         val version = runCatching {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName

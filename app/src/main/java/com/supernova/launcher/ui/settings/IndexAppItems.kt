@@ -16,8 +16,8 @@ internal class IndexAppItems(
     private val pickChoice: (Choice) -> Unit
 ) {
 
-    // A slider's range and step, and the note under it.
-    class Bar(val range: IntRange, val step: Int = 1, @StringRes val note: Int? = null)
+    // A slider's range, and the note under it.
+    class Bar(val range: IntRange, @StringRes val note: Int? = null)
 
     fun edit(change: IndexApps.() -> IndexApps) = save(IndexApps.with(viewModel.state.value.prefs, change))
 
@@ -58,7 +58,7 @@ internal class IndexAppItems(
 
     fun padding(@StringRes title: Int, get: (IndexApps) -> Int, put: IndexApps.(Int) -> IndexApps): SettingItem =
         slider(
-            title, Bar(0..IndexApps.PADDING_MAX, PADDING_STEP), get,
+            title, Bar(0..IndexApps.PADDING_MAX), get,
             { context.getString(R.string.padding_dp_value, it) }, put
         )
 
@@ -69,15 +69,11 @@ internal class IndexAppItems(
         display: (Int) -> String,
         put: IndexApps.(Int) -> IndexApps
     ): SettingItem = SettingItem.Slider(
-        title, min = bar.range.first, max = bar.range.last, step = bar.step,
+        title, min = bar.range.first, max = bar.range.last,
         get = { get(IndexApps.stored(it)) },
         set = { value -> edit { put(value) } },
         display = display,
         preview = { prefs, value -> IndexApps.with(prefs) { put(value) } },
         note = { bar.note?.let(context::getString) }
     )
-
-    private companion object {
-        const val PADDING_STEP = 2
-    }
 }

@@ -5,11 +5,13 @@ import android.content.res.Resources
 import android.util.AtomicFile
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import com.supernova.launcher.data.imports.ScreenImport
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
 import com.supernova.launcher.modes.PieceRoom
+import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
 import com.supernova.launcher.runLogged
 import java.util.UUID
@@ -38,6 +40,11 @@ class LauncherRepository(private val context: Context) {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
+
+    // Nebula: a backup from a newer build may hold a choice this one doesn't
+    // know (a new shape, style or effect): that setting falls back to its
+    // default rather than the whole file reading as no backup at all.
+    private val backupJson = Json(json) { coerceInputValues = true }
 
     // flowOn keeps the whole-document JSON decode off whichever thread
     // collects; the state combine reads through this. A stored layout this
@@ -369,9 +376,10 @@ class LauncherRepository(private val context: Context) {
         }
     }
 
-    // Nebula: the dock's ranks for a new number of rows (DockRows).
-    suspend fun regridDock(count: Int, from: Int, to: Int, pages: Int) {
-        mutate { current -> DockRows.regrid(current, count, from, to, pages) }
+    // Nebula: the dock's ranks for a new number of rows (DockRows), on every
+    // screen, each with its own columns (countOf a screen's key).
+    suspend fun regridDock(countOf: (String) -> Int, from: Int, to: Int, pages: Int) {
+        mutate { current -> DockRows.regridEvery(current, countOf, from, to, pages) }
     }
 
     suspend fun moveItemToDock(itemId: String, rank: Int) {
@@ -793,16 +801,42 @@ class LauncherRepository(private val context: Context) {
         mutate { current -> LauncherModes.switched(current, mode, room) }
     }
 
-    suspend fun restorePieces(room: PieceRoom) {
-        mutate { current -> LauncherModes.withPieces(current, room) }
+    // Nebula: the home screen of another screen (ScreenLayouts).
+    suspend fun showScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        mutate { current -> com.supernova.launcher.modes.ScreenLayouts.switched(current, kind, ::id) }
+    }
+
+    // That screen's home screen as a new copy of the main one. The layout it
+    // replaces goes to Automatic backups first, as before a reset; nothing
+    // is replaced when that snapshot couldn't be saved.
+    suspend fun restartScreen(kind: com.supernova.launcher.modes.ScreenKind) {
+        val saved = writeAutoBackup(AutoBackupName.Cause.SCREEN)
+        check(saved) { "couldn't save the layout before starting the screen again" }
+        mutate { current -> com.supernova.launcher.modes.ScreenLayouts.startedAgain(current, kind, ::id) }
+    }
+
+    // Nebula: the List launcher put on this home screen from the widget
+    // picker (ListLauncherProvider), as a piece. One a home screen: its views
+    // are one of each, so a second is refused (false).
+    suspend fun addListLauncher(
+        piece: LauncherItem,
+        cols: Int,
+        rows: Int,
+        displace: List<WorkspaceGeometry.ReorderMove> = emptyList()
+    ): Boolean {
+        val list = HomePiece.LIST
+        var added = false
+        mutateFitted(cols, rows) { original ->
+            if (original.items.any { it.homePiece == list }) return@mutateFitted original
+            added = true
+            val current = applyDisplacement(original, displace, null, cols, rows) ?: original
+            current.copy(items = current.items + (resolvePlacement(current, piece, cols, rows) ?: piece))
+        }
+        return added
     }
 
     suspend fun fillListDock() {
         mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
-    }
-
-    suspend fun setLettersSide(left: Boolean, cols: Int) {
-        mutate { current -> LauncherModes.withLettersOn(current, left, cols) }
     }
 
     suspend fun setDefaultPage(page: Int) {
@@ -997,28 +1031,35 @@ class LauncherRepository(private val context: Context) {
     // user having exported anything. Kept out of the export path's way.
     private val autoBackupDir: File get() = File(context.filesDir, "auto_backups")
 
-    // Whether the snapshot was written.
-    suspend fun writeAutoBackup(): Boolean = withContext(Dispatchers.IO) {
+    // Whether the snapshot was written. Nebula: its name says why, and how
+    // much was on the home screen (AutoBackupName).
+    suspend fun writeAutoBackup(cause: AutoBackupName.Cause): Boolean = withContext(Dispatchers.IO) {
         lock.withLock {
             runLogged("write automatic backup") {
-                writeAutoBackup(context.supernovaStore.data.first())
+                writeAutoBackup(context.supernovaStore.data.first(), cause)
             }.isSuccess
         }
     }
 
-    private fun writeAutoBackup(values: Preferences) {
+    private fun writeAutoBackup(values: Preferences, cause: AutoBackupName.Cause) {
         val payload = encodeBackup(values)
         check(autoBackupDir.isDirectory || autoBackupDir.mkdirs()) { "couldn't create the backup directory" }
-        val written = File(autoBackupDir, "layout-${System.currentTimeMillis()}-${id()}.json")
+        val items = AutoBackupName.homeItems(decode(values[StoreKeys.model])?.items.orEmpty())
+        val written = File(autoBackupDir, AutoBackupName.of(System.currentTimeMillis(), id(), cause, items))
         writeAtomically(written, payload)
         // The newest by name are kept, but never at the cost of the one
         // just written: a clock set back names it older than the rest, and
         // the snapshot taken before a reset or an import must survive.
-        autoBackups().filter { it != written }.drop(AUTO_BACKUP_KEEP - 1).forEach { it.delete() }
+        // Nebula: and the oldest of each of the last seven days (AutoBackupKeep).
+        val files = autoBackups()
+        val gone = AutoBackupKeep.deleted(
+            files.map { it.name }, written.name, System.currentTimeMillis(), java.time.ZoneId.systemDefault()
+        )
+        files.filter { it.name in gone }.forEach { it.delete() }
     }
 
     fun autoBackups(): List<File> =
-        autoBackupDir.listFiles { file -> file.isFile && AUTO_BACKUP_NAME.matches(file.name) }
+        autoBackupDir.listFiles { file -> file.isFile && AutoBackupName.PATTERN.matches(file.name) }
             ?.sortedByDescending { it.name.removeSuffix(".json") }.orEmpty()
 
     suspend fun exportBackup(): String = withContext(Dispatchers.IO) {
@@ -1032,20 +1073,21 @@ class LauncherRepository(private val context: Context) {
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
             prefs = LauncherPreferences.decode(values),
-            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model))
+            widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model)),
+            themes = com.supernova.launcher.ui.theme.SavedThemes(context).all()
         )
         return json.encodeToString(payload)
     }
 
     // A manual restore can recover an unreadable layout. Keep its raw document
     // for a newer build without rotating out a usable snapshot.
-    private fun snapshotBeforeReplace(values: Preferences) {
+    private fun snapshotBeforeReplace(values: Preferences, cause: AutoBackupName.Cause) {
         val raw = values[StoreKeys.model]
         if (raw != null && decode(raw) == null) {
             writeAtomically(File(context.filesDir, "unreadable_model.json"), raw)
             return
         }
-        writeAutoBackup(values)
+        writeAutoBackup(values, cause)
     }
 
     private fun writeAtomically(file: File, contents: String) {
@@ -1073,7 +1115,10 @@ class LauncherRepository(private val context: Context) {
         val home: Boolean = true,
         val tabs: Int = 0,
         val folders: Int = 0,
-        val names: Int = 0
+        val names: Int = 0,
+        // Nebula: the settings another launcher's home screen changes to
+        // fit, named before it is confirmed (ImportChanges).
+        val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
     ) {
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
@@ -1107,7 +1152,7 @@ class LauncherRepository(private val context: Context) {
         snapshotFirst: Boolean = true,
         preview: Boolean = false
     ): ImportResult {
-        val payload = runCatching { json.decodeFromString<BackupPayload>(raw) }.getOrElse {
+        val payload = runCatching { backupJson.decodeFromString<BackupPayload>(raw) }.getOrElse {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_not_a_backup)
         }
         val current = if (payload.version < BlurTenths.BACKUP_VERSION) {
@@ -1124,7 +1169,9 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        val carried = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        // Each bar's own search behaviour, folded into one (SearchUnify).
+        val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
         return restore(carried, isInstalled, widgetBound, snapshotFirst, preview)
     }
 
@@ -1181,22 +1228,26 @@ class LauncherRepository(private val context: Context) {
             if (!preview) applyRestore(named, prefs, snapshotFirst = true)
             return brought
         }
-        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, currentPrefs, phone, pick)
+        // Nebula: sized for the screen it lands on (ScreenImport).
+        val onScreen = ScreenImport.base(currentPrefs, current.screen)
+        val converted = com.supernova.launcher.data.imports.LayoutConverter.convert(layout, onScreen, phone, pick)
         if (converted.items.isEmpty()) {
             throw com.supernova.launcher.data.imports.UnreadableBackupException(R.string.import_nothing_to_bring)
         }
+        val sized = ScreenImport.sized(converted.prefs, currentPrefs, current.screen)
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = LauncherModes.switched(
-                named, LauncherMode.GRID, PieceRoom(currentPrefs.gridCols, currentPrefs.gridRows)
+                named, LauncherMode.GRID, PieceRoom(onScreen.gridCols, onScreen.gridRows)
             ).copy(
                 items = converted.items, pageCount = converted.pageCount, defaultPage = converted.defaultPage
             ),
-            prefs = HomeScreens.withMode(converted.prefs, LauncherMode.GRID)
+            prefs = HomeScreens.withMode(sized, LauncherMode.GRID)
         )
         val restored = restore(payload, phone.installed, widgetBound, preview = preview)
         return brought.copy(
+            changes = com.supernova.launcher.data.imports.ImportChanges.of(currentPrefs, payload.prefs, current.screen),
             restored = restored.restored,
             droppedMissingApps = restored.droppedMissingApps + converted.missing,
             widgetsNeedingRebind = restored.widgetsNeedingRebind,
@@ -1240,6 +1291,11 @@ class LauncherRepository(private val context: Context) {
             com.supernova.launcher.widget.KeptLooks.restored(
                 context, LauncherModes.itemsOf(validated), payload.widgetLooks
             )
+            // Nebula: its saved themes, beside the ones here, checked as a
+            // theme file is (ThemeFiles.restorable).
+            val themes = com.supernova.launcher.ui.theme.SavedThemes(context)
+            val restorable = com.supernova.launcher.ui.theme.ThemeFiles.restorable(payload.themes)
+            runLogged("restore saved themes") { restorable.forEach(themes::add) }
         }
 
         return ImportResult(
@@ -1253,7 +1309,7 @@ class LauncherRepository(private val context: Context) {
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
         lock.withLock {
             context.supernovaStore.edit { prefs ->
-                if (snapshotFirst) snapshotBeforeReplace(prefs)
+                if (snapshotFirst) snapshotBeforeReplace(prefs, AutoBackupName.Cause.RESTORE)
                 prefs[StoreKeys.model] = json.encodeToString(model)
                 LauncherPreferences.writeAll(prefs, restoredPrefs)
                 prefs.remove(StoreKeys.retiredFolderSortAz)
@@ -1288,11 +1344,14 @@ class LauncherRepository(private val context: Context) {
     // removed widgets are deleted by the caller, which can reach the host by
     // id; the next launcher create's sweepOrphanWidgetIds would reclaim them
     // regardless.
-    suspend fun resetToDefaults(fresh: LauncherPrefs) {
+    // Nebula: planted, the home screen and dock a new install is planted
+    // with (LauncherViewModel.resetToDefaults), in the same edit.
+    suspend fun resetToDefaults(fresh: LauncherPrefs, planted: List<LauncherItem> = emptyList()) {
         lock.withLock {
             context.supernovaStore.edit { target ->
-                snapshotBeforeReplace(target)
-                target[StoreKeys.model] = json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION))
+                snapshotBeforeReplace(target, AutoBackupName.Cause.RESET)
+                target[StoreKeys.model] =
+                    json.encodeToString(LauncherModel(version = CURRENT_MODEL_VERSION, items = planted))
                 LauncherPreferences.writeAll(target, fresh)
             }
         }
@@ -1837,8 +1896,6 @@ class LauncherRepository(private val context: Context) {
             }
         }
 
-        private const val AUTO_BACKUP_KEEP = 5
-        private val AUTO_BACKUP_NAME = Regex("layout-\\d+(?:-[0-9a-f-]+)?\\.json")
         // Shared with the surfaces that offer an add-page control. The
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.

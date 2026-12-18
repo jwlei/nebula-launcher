@@ -154,6 +154,7 @@ class PageIndicatorView @JvmOverloads constructor(
         }
         fade = ValueAnimator.ofFloat(shown, target).apply {
             this.duration = duration
+            interpolator = Motion.OUT
             addUpdateListener {
                 shown = it.animatedValue as Float
                 invalidate()
@@ -223,9 +224,10 @@ class PageIndicatorView @JvmOverloads constructor(
         // The line is 70% of its color; Launcher3's resting dots half.
         private const val LINE_ALPHA = 0.7f
         private const val INACTIVE_ALPHA = 0.5f
-        // ViewConfiguration's scroll bar fade and delay.
-        private const val FADE_IN_MS = 250L
-        private const val FADE_OUT_MS = 250L
+        // Nebula: a fade, on the launcher's shared scale like its other
+        // fades; the delay is still ViewConfiguration's scroll bar delay.
+        private const val FADE_IN_MS = Motion.SHORT_MS
+        private const val FADE_OUT_MS = Motion.SHORT_MS
         private const val HIDE_DELAY_MS = 300L
     }
 }

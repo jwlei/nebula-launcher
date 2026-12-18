@@ -4,6 +4,8 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.os.Build
 import androidx.annotation.RequiresApi
+import com.google.android.material.color.utilities.CorePalette
+import com.google.android.material.color.utilities.Hct
 import com.supernova.launcher.data.SettingEnumSerializer
 
 @kotlinx.serialization.Serializable(with = PaletteSourceMode.Names::class)
@@ -40,9 +42,6 @@ class TonalPalette(
 
 object PaletteFactory {
 
-    // How much of the seed's saturation the secondary ramp keeps.
-    private const val SECONDARY_SATURATION = 0.33f
-
     // system_accent1_<shade> shades parallel to ToneRamp.TONES: tone 0 is
     // shade 1000, tone 100 is shade 0.
     private val accentShadeIds = intArrayOf(
@@ -73,15 +72,23 @@ object PaletteFactory {
         android.R.color.system_neutral2_0
     )
 
-    // fallbackSeed anchors WALLPAPER (no colors reported — some live
-    // wallpapers) and CUSTOM (unparseable seed) so resolution never fails.
-    fun resolve(context: Context, mode: PaletteSourceMode, seedHex: String, fallbackSeed: Int): TonalPalette =
+    // Nebula: one colour for every palette that has none of its own to go
+    // by: a wallpaper that reports no colours (some live ones) or only greys,
+    // and a One colour palette with none stored. Fixed, so the palette never
+    // hangs on the accent, the mode or the context it is read in.
+    const val FALLBACK_SEED = 0xFF2E89FF.toInt()
+
+    // Below this chroma a wallpaper's colour has no hue worth building on;
+    // Android falls back to a blue for it too.
+    private const val GREY_CHROMA = 5.0
+
+    fun resolve(context: Context, mode: PaletteSourceMode, seedHex: String): TonalPalette =
         when (mode) {
             PaletteSourceMode.SYSTEM ->
                 if (Build.VERSION.SDK_INT >= 31) fromSystem(context)
-                else fromSeed(wallpaperSeed(context) ?: fallbackSeed)
-            PaletteSourceMode.WALLPAPER -> fromSeed(wallpaperSeed(context) ?: fallbackSeed)
-            PaletteSourceMode.CUSTOM -> fromSeed(parseSeed(seedHex) ?: fallbackSeed)
+                else fromWallpaper(wallpaperSeed(context))
+            PaletteSourceMode.WALLPAPER -> fromWallpaper(wallpaperSeed(context))
+            PaletteSourceMode.CUSTOM -> fromSeed(parseSeed(seedHex) ?: FALLBACK_SEED)
         }
 
     // A function, so these Android 12 colors are only read on it.
@@ -108,12 +115,31 @@ object PaletteFactory {
         )
     }
 
-    fun fromSeed(seed: Int): TonalPalette = TonalPalette(
-        primary = ToneRamp.ramp(seed, 1f),
-        secondary = ToneRamp.ramp(seed, SECONDARY_SATURATION),
-        neutral = ToneRamp.ramp(seed, 0.12f),
-        neutralVariant = ToneRamp.ramp(seed, 0.25f)
-    )
+    // Nebula: the palette Android would make of the wallpaper's colour, by
+    // Material's own colour science (HCT tones, the fixed chromas of its
+    // Tonal spot), so Wallpaper and System agree on the same wallpaper.
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun fromWallpaper(seed: Int?): TonalPalette {
+        val colored = seed?.takeIf { Hct.fromInt(it).chroma >= GREY_CHROMA } ?: FALLBACK_SEED
+        return of(CorePalette.of(colored))
+    }
+
+    // Nebula: a picked colour's palette, keeping its own colourfulness: a
+    // muted pick stays muted (Material's content palette).
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun fromSeed(seed: Int): TonalPalette = of(CorePalette.contentOf(seed))
+
+    @android.annotation.SuppressLint("RestrictedApi")
+    private fun of(core: CorePalette): TonalPalette {
+        fun ramp(palette: com.google.android.material.color.utilities.TonalPalette) =
+            IntArray(ToneRamp.TONES.size) { palette.tone(ToneRamp.TONES[it]) }
+        return TonalPalette(
+            primary = ramp(core.a1),
+            secondary = ramp(core.a2),
+            neutral = ramp(core.n1),
+            neutralVariant = ramp(core.n2)
+        )
+    }
 
     private fun wallpaperSeed(context: Context): Int? = runCatching {
         WallpaperManager.getInstance(context)

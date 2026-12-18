@@ -1,0 +1,63 @@
+<p><b>Gjør den til din. Hold den for deg selv. Hold den rask.</b></p>
+
+<p>Nebula Launcher for Android er en startskjerm du kan forme helt ned til siste kantlinje og uskarphet, med direkte forhåndsvisning av hver endring. Den har ikke internettillatelse, så ingenting du gjør i den, forlater telefonen. Og den er lett bygget, så den starter raskt og holder seg rask.</p>
+
+<p><b>Gjør den til din</b></p>
+<ul>
+<li>Direkte forhåndsvisning: hver innstillingsside viser hva den endrer, på din egen bakgrunn, mens du endrer det, med angre og tilbakestill</li>
+<li>Uskarphet, klart eller røkt glass, Material You-toner eller helsvart, for hver flate for seg</li>
+<li>Dokk, skuff, mapper, menyer, søkefelt og moduler: hver med sin egen farge, opasitet, uskarphet og hjørner</li>
+<li>Kantlinjer per side, i hvilken som helst farge og opasitet, og fargeoverganger fra bakgrunnen din</li>
+<li>Material You: fargene fra bakgrunnen din i hele startskjermappen, eller en farge du velger selv</li>
+<li>Ikonpakker, ikonformer, fargede ikoner og din egen skrift for appnavn</li>
+<li>Satt opp med seks trykk, hvert valg forhåndsvist på bakgrunnen din</li>
+</ul>
+
+<p><b>Hold den for deg selv</b></p>
+<ul>
+<li>Ingen internettillatelse: Nebula kan ikke sende noe noe sted</li>
+<li>Ingen konto, ingen reklame, ingen analyse, og ingen behov for Google Play-tjenester</li>
+<li>Private apper bak fingeravtrykk, ansikt eller PIN-kode</li>
+<li>Alle andre tillatelser er valgfrie og brukes bare av funksjonen som ber om dem</li>
+<li>Åpen kildekode under AGPL-3.0</li>
+</ul>
+
+<p><b>Hold den rask</b></p>
+<ul>
+<li>En liten app, krympet og optimalisert når den bygges</li>
+<li>Oppstartskoden er kompilert på forhånd, så en ny installasjon starter raskt</li>
+<li>Ikoner bufres og lastes inn utenfor hovedtråden</li>
+<li>Ingenting kjører i bakgrunnen med mindre du slår på en funksjon som trenger det</li>
+</ul>
+
+<p><b>Startskjerm og skuff</b></p>
+<ul>
+<li>Justerbart rutenett, ikonstørrelse, etiketter og marger</li>
+<li>En dokk med opptil tre rader, som pille, avrundet eller kvadratisk</li>
+<li>En dokk i appskuffen også, delt av alle faner eller én per fane</li>
+<li>Modulstabler, og Klokke- og Kalender-moduler</li>
+<li>Mapper som hver ser ut, ordnes og åpnes på sin egen måte</li>
+<li>Faner, en jobbfane og skjulte apper</li>
+<li>Bevegelser på startskjermen og på enkeltikoner</li>
+</ul>
+
+<p><b>Finn appene dine</b></p>
+<ul>
+<li>Søk etter forbokstav: trykk på en bokstav for å se bare appene som begynner med den</li>
+<li>En alfabetlinje i skuffen, på hvilken som helst side</li>
+<li>Søk som også åpner innstillingssider, stiller timere og alarmer og oppretter avtaler</li>
+</ul>
+
+<p><b>Din å beholde</b></p>
+<ul>
+<li>Sikkerhetskopier og gjenopprett hele oppsettet ditt til en fil</li>
+<li>Importer sikkerhetskopier fra Supernova by tanujnotes, eller deler av en annen startskjermapps</li>
+<li>På ti språk</li>
+</ul>
+
+<p>Nebula bygger på Supernova by tanujnotes, startskjermappen med åpen kildekode som er inspirert av den populære Nova Launcher. Den tar inn alle oppdateringer derfra, legger til sine egne og installeres ved siden av originalen. Nova Launcher er et varemerke som tilhører eieren; Nebula har ingen tilknytning til det.</p>
+
+<p><b>Tillatelser</b></p>
+<p>Kontakter for søk og feeden, kalender for avtalekortet og Kalender-modulen, telefon for direkteoppringing-snarveier, varseltilgang for merker og mediekortet. Tilgjengelighetstjenesten eller enhetsadministrator brukes til bevegelser som låser skjermen eller åpner nylige apper og hurtiginnstillinger, og tilgjengelighetstjenesten tar et bilde av bakgrunnen din til uskarphet. Den leser ikke skjerminnhold eller noe du skriver. Alt dette er av til du slår på funksjonen.</p>
+
+<p>Kildekode, saker og personvernerklæringen: https://github.com/jwlei/nebula-launcher</p>

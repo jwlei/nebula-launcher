@@ -9,8 +9,10 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
+import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -38,8 +40,10 @@ import com.supernova.launcher.R
 // home screen is hidden while it is up, so the wallpaper shows through the
 // top of this window; the widget itself takes each change where it stands,
 // and its picture is taken again a few times a second, so what shows is
-// the widget as it will be. The picture stays put while the rows scroll
-// (pinned, the default) or scrolls away under them; the choice is kept.
+// the widget as it will be; while a row is touched, and for a moment after,
+// it is taken at every frame, so a slider's change shows under the finger.
+// The picture stays put while the rows scroll (pinned, the default) or
+// scrolls away under them; the choice is kept.
 class WidgetOptionsScreen(
     private val activity: AppCompatActivity,
     private val title: CharSequence,
@@ -68,17 +72,33 @@ class WidgetOptionsScreen(
         }
     }
 
+    // Until when the picture is taken at every frame, and whether that is
+    // under way: a touch on the rows starts it or keeps it going.
+    private var busyUntil = 0L
+    private var framing = false
+    private val frame = object : Runnable {
+        override fun run() {
+            framing = showing && SystemClock.uptimeMillis() < busyUntil
+            if (!framing) return
+            capture()
+            snapshot.postOnAnimation(this)
+        }
+    }
+
     private var save: () -> Unit = {}
 
     // As Save: what a row of a setting's own (a picker's Done) can ask for.
-    fun saveAndClose() = save()
 
-    // committed: Save or Default was tapped; otherwise onCancel runs once
-    // the window is gone, by Back, the arrow or the system.
+    // committed: Save or Default was tapped. Otherwise onCancel runs once
+    // the window is gone by Back or the arrow, and onSave when anything
+    // else closed it (a Home press): what showed live is kept.
     fun show(onSave: () -> Unit, onDefault: () -> Unit, onCancel: () -> Unit) {
         val dialog = AppCompatDialog(activity, R.style.Theme_Supernova_WidgetOptions)
         var committed = false
-        val root = LinearLayout(activity).apply { orientation = LinearLayout.VERTICAL }
+        // Nebula: Back and the arrow cancel the dialog; Home only dismisses it.
+        var cancelled = false
+        dialog.setOnCancelListener { cancelled = true }
+        val root = root()
         save = {
             committed = true
             onSave()
@@ -113,23 +133,16 @@ class WidgetOptionsScreen(
             WindowInsetsCompat.CONSUMED
         }
         dialog.setContentView(root)
-        dialog.window?.let { window ->
-            window.setLayout(MATCH, MATCH)
-            WindowCompat.setDecorFitsSystemWindows(window, false)
-            val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
-                Configuration.UI_MODE_NIGHT_YES
-            WindowInsetsControllerCompat(window, window.decorView).apply {
-                // The status bar is over the wallpaper, the navigation bar
-                // over the card.
-                isAppearanceLightStatusBars = false
-                isAppearanceLightNavigationBars = !night
-            }
-        }
+        dialog.window?.let(::fullScreen)
         val home = activity.window?.decorView
         dialog.setOnDismissListener {
             showing = false
             home?.visibility = View.VISIBLE
-            if (!committed) onCancel()
+            when {
+                committed -> Unit
+                cancelled -> onCancel()
+                else -> onSave()
+            }
         }
         OpenDialogs.track(dialog)
         dialog.show()
@@ -138,6 +151,37 @@ class WidgetOptionsScreen(
         home?.visibility = View.INVISIBLE
         showing = true
         refresh.run()
+    }
+
+    // The window's column, which sees every touch on its rows on the way
+    // down to them.
+    private fun root(): LinearLayout = object : LinearLayout(activity) {
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            touched()
+            return super.dispatchTouchEvent(ev)
+        }
+    }.apply { orientation = LinearLayout.VERTICAL }
+
+    // A change may reach the widget a frame or two after the touch that
+    // made it (a widget drawn by its app), so the frames go on a moment.
+    private fun touched() {
+        busyUntil = SystemClock.uptimeMillis() + BUSY_MS
+        if (framing || !showing) return
+        framing = true
+        snapshot.postOnAnimation(frame)
+    }
+
+    private fun fullScreen(window: android.view.Window) {
+        window.setLayout(MATCH, MATCH)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        val night = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+            Configuration.UI_MODE_NIGHT_YES
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            // The status bar is over the wallpaper, the navigation bar
+            // over the card.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = !night
+        }
     }
 
     // Light on a shade at the top of the wallpaper, as the status bar is.
@@ -229,7 +273,7 @@ class WidgetOptionsScreen(
         val drawn = runCatching {
             if (host != null) host.drawContentTo(Canvas(content)) else widgetView.draw(Canvas(content))
         }.isSuccess
-        if (drawn) snapshot.show(back, content, cell, host?.contentBlurPx ?: 0f)
+        if (drawn) snapshot.show(back, content, cell, host?.let { WidgetSnapshotView.Effects(it) })
     }
 
     private fun reused(bitmap: Bitmap?, width: Int, height: Int): Bitmap =
@@ -246,6 +290,7 @@ class WidgetOptionsScreen(
         private const val PIN_INSET_DP = 8
         private const val PREVIEW_OF_SCREEN = 0.34f
         private const val REFRESH_MS = 250L
+        private const val BUSY_MS = 400L
         private const val BAR_SHADE = 0x66000000
         private const val FILE = "nebula_widget_options"
         private const val KEY_PINNED = "preview_pinned"
@@ -282,20 +327,49 @@ class WidgetSnapshotView(context: Context) : FrameLayout(context) {
         addView(front, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
 
-    fun show(background: Bitmap?, content: Bitmap, cell: Size, contentBlurPx: Float) {
+    // What the host does to the widget past its pictures: the content's
+    // blur and shadow, and the shadow under its background and its corners.
+    class Effects(host: com.supernova.launcher.widget.SupernovaWidgetHostView) {
+        val blurPx = host.contentBlurPx
+        val contentShadow = host.contentShadow
+        val backShadow = host.backShadow
+        val cornerPx = host.lookCornerPx ?: 0f
+    }
+
+    private var effects: Effects? = null
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.TRANSPARENT }
+    private val shadowBox = RectF()
+
+    fun show(background: Bitmap?, content: Bitmap, cell: Size, effects: Effects?) {
         pictureSize = Size(content.width, content.height)
         this.cell = Size(maxOf(cell.width, content.width, 1), maxOf(cell.height, content.height, 1))
+        this.effects = effects
         back.bitmap = background
         front.bitmap = content
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
-            val radius = contentBlurPx * fit()
+            val scale = fit()
             front.setRenderEffect(
-                radius.takeIf { it > 0f }?.let {
-                    android.graphics.RenderEffect.createBlurEffect(it, it, android.graphics.Shader.TileMode.CLAMP)
-                }
+                com.supernova.launcher.widget.ContentEffects.of(
+                    null, effects?.contentShadow, (effects?.blurPx ?: 0f) * scale,
+                    resources.displayMetrics.density * scale
+                )
             )
         }
         layoutLayers()
+    }
+
+    // The background's shadow, as the outline's lift casts it: about as
+    // blurred as it is high, and dropped half that.
+    private fun drawBackShadow(canvas: Canvas) {
+        val shadow = effects?.backShadow ?: return
+        val scale = fit()
+        val lift = shadow.liftPx(resources.displayMetrics.density) * scale
+        shadowPaint.setShadowLayer(lift, 0f, lift / 2f, shadow.argb())
+        val left = box.centerX() - pictureSize.width * scale / 2f
+        val top = box.centerY() - pictureSize.height * scale / 2f
+        shadowBox.set(left, top, left + pictureSize.width * scale, top + pictureSize.height * scale)
+        val corner = (effects?.cornerPx ?: 0f) * scale
+        canvas.drawRoundRect(shadowBox, corner, corner, shadowPaint)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -323,6 +397,7 @@ class WidgetSnapshotView(context: Context) : FrameLayout(context) {
 
     override fun onDraw(canvas: Canvas) {
         if (pictureSize.width > 0) canvas.drawRoundRect(box, context.dp(CORNER_DP), context.dp(CORNER_DP), outline)
+        drawBackShadow(canvas)
     }
 
     // One picture, drawn at the place and size the snapshot gives it.

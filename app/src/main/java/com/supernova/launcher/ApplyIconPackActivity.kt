@@ -74,11 +74,14 @@ class ApplyIconPackActivity : AppCompatActivity() {
             ).show()
             // Straight to the home screen: the point of the button the user
             // pressed is to see the new icons, not to land back in a dashboard.
+            // Nebula: the running home screen comes forward and redraws its
+            // icons as it does for a pack picked in Settings; clearing its
+            // task built the whole home screen again.
             startActivity(
                 Intent(Intent.ACTION_MAIN)
                     .addCategory(Intent.CATEGORY_HOME)
                     .setPackage(packageName)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             )
             finish()
         }

@@ -24,7 +24,13 @@ import com.supernova.launcher.ui.LauncherViewModel
 internal object FolderOpenRows {
 
     private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.STATIC)
-    private val SIDES = listOf(FolderDirection.UP, FolderDirection.DOWN)
+    // Nebula: where a card opens, two choices (decision of 18 December): on
+    // the folder's own row, over its icon, or one row away from the finger.
+    // A look stored with UP or DOWN still opens that way and is named so,
+    // but neither is offered. A folder's own says AWAY, as its null follows
+    // the Folders page; the page's one row away is null, the default.
+    internal val SIDES = listOf(FolderDirection.ON_ICON, FolderDirection.AWAY)
+    internal val PAGE_SIDES = listOf(FolderDirection.ON_ICON, null)
 
     // The most rows a folder can be set to show.
     private const val MAX_ROWS = 8
@@ -73,6 +79,10 @@ internal object FolderOpenRows {
             val extras = DrawerExtras.of(viewModel.state.value.prefs)
             viewModel.set(Pref.drawerExtras, extras.copy(folderPage = change(extras.folderPage)).encode())
         }
+        fun extras(change: (DrawerExtras) -> DrawerExtras) {
+            val now = DrawerExtras.of(viewModel.state.value.prefs)
+            viewModel.set(Pref.drawerExtras, change(now).encode())
+        }
         val choose = Chooser(context, pick) { viewModel.state.value.prefs }
         return listOf(
             choose.row(R.string.folder_mode, OPENS, ::openLabel, { pageOpen(FolderLooks.page(it), it) }) {
@@ -81,16 +91,30 @@ internal object FolderOpenRows {
             choose.row(R.string.folder_look_grow, FolderGrow.entries, ::growLabel, { FolderLooks.page(it).growEdge }) {
                 edit { look -> look.copy(grow = it) }
             }.hiddenWhen { dependsOn(R.string.folder_mode, FolderLooks.page(it).open != FolderOpen.STATIC) }.nested(),
-            choose.row(R.string.folder_card_side, listOf(null) + SIDES, ::sideLabel, {
+            choose.row(R.string.folder_card_side, PAGE_SIDES, ::sideLabel, {
                 FolderLooks.page(it).direction
-            }) { edit { look -> look.copy(direction = it) } }
-                .hiddenWhen { dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.WINDOW) }
-                .nested(),
+            }) { edit { look -> look.copy(direction = it) } }.windowOnly(),
+            // Across the screen: over its icon's middle, or the screen's
+            // (Centered, which was a switch).
+            choose.row(R.string.folder_card_across, listOf(false, true), ::acrossLabel, {
+                DrawerExtras.of(it).folderCentred
+            }) { on -> extras { it.copy(folderCentred = on) } }.windowOnly(),
+            SettingItem.Toggle(
+                R.string.folder_arrow,
+                get = { DrawerExtras.of(it).folderArrow },
+                set = { on -> extras { it.copy(folderArrow = on) } },
+                subtitle = R.string.folder_arrow_summary
+            ).windowOnly(),
             choose.row(R.string.folder_look_rows, listOf(null) + (1..MAX_ROWS).toList(), { null }, {
                 FolderLooks.page(it).rows
             }) { edit { look -> look.copy(rows = it) } }
         )
     }
+
+    // A row of the Window way of opening only.
+    private fun SettingItem.windowOnly(): SettingItem =
+        hiddenWhen { dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.WINDOW) }
+            .nested()
 
     // Card and full screen are the old Window and Immersive; Static is the
     // page's look, the folder mode left as it was.
@@ -145,10 +169,14 @@ internal object FolderOpenRows {
     }
 
     private fun sideLabel(side: FolderDirection?): Int = when (side) {
-        null -> R.string.folder_direction_auto
+        null, FolderDirection.AWAY -> R.string.folder_opens_row_away
         FolderDirection.UP -> R.string.folder_direction_up
         FolderDirection.DOWN -> R.string.folder_direction_down
+        FolderDirection.ON_ICON -> R.string.folder_opens_on_row
     }
+
+    private fun acrossLabel(centred: Boolean): Int =
+        if (centred) R.string.folder_centred else R.string.folder_across_icon
 
     // A Folders page row: one of values, its label from a string, or the
     // number itself (null as many rows as fit).

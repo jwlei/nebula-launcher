@@ -9,6 +9,7 @@ import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import androidx.core.graphics.withClip
+import com.supernova.launcher.ui.backdrop.PointedDrawable
 
 // Nebula: a border along some sides of a surface only (BorderSides), drawn
 // over it as the view's foreground: a stroke can't leave sides out. It
@@ -38,14 +39,24 @@ class SideOutlineDrawable(
         path.rewind()
         path.addRoundRect(rect, radii, Path.Direction.CW)
         val sides = outline.sides
+        // Nebula: a plate with an arrow on an edge (PointedDrawable, an open
+        // folder's card): the line follows the arrow round, in the band of
+        // the side it stands on, which reaches out to its tip.
+        val plate = shapeOf() as? PointedDrawable
+        // Inside the edge, as the plate's own stroke is: along the shape
+        // drawn half the line's width in.
+        val pointed = plate?.pointedShape(half)
+        val up = plate?.arrow?.takeIf { pointed != null }?.let { if (it.up) it.heightPx else 0f } ?: 0f
+        val down = plate?.arrow?.takeIf { pointed != null }?.let { if (it.up) 0f else it.heightPx } ?: 0f
+        if (pointed != null) path.set(pointed)
         // Each side's band reaches as far in as its corners curve (radii
         // are x, y for top-left, top-right, bottom-right, bottom-left).
         val l = b.left.toFloat()
         val t = b.top.toFloat()
         val r = b.right.toFloat()
         val bt = b.bottom.toFloat()
-        if (sides.top) stroke(canvas, l, t, r, t + maxOf(radii[TL_Y], radii[TR_Y], widthPx))
-        if (sides.bottom) stroke(canvas, l, bt - maxOf(radii[BR_Y], radii[BL_Y], widthPx), r, bt)
+        if (sides.top) stroke(canvas, l, t - up, r, t + maxOf(radii[TL_Y], radii[TR_Y], widthPx))
+        if (sides.bottom) stroke(canvas, l, bt - maxOf(radii[BR_Y], radii[BL_Y], widthPx), r, bt + down)
         if (sides.left) stroke(canvas, l, t, l + maxOf(radii[TL_X], radii[BL_X], widthPx), bt)
         if (sides.right) stroke(canvas, r - maxOf(radii[TR_X], radii[BR_X], widthPx), t, r, bt)
     }
@@ -59,7 +70,7 @@ class SideOutlineDrawable(
     private fun radii(box: RectF): FloatArray {
         val shape = shapeOf()
         val max = minOf(box.width(), box.height()) / 2
-        val own = shape?.cornerRadii ?: FloatArray(CORNERS) { shape?.cornerRadius ?: 0f }
+        val own = shape?.radiiOrNull() ?: FloatArray(CORNERS) { shape?.cornerRadius ?: 0f }
         return FloatArray(CORNERS) { minOf(own.getOrElse(it) { 0f }, max) }
     }
 

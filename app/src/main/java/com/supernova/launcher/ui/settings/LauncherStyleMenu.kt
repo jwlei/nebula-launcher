@@ -46,6 +46,18 @@ class LauncherStyleMenu(
             R.string.home_list_settings, R.drawable.ic_settings_style,
             R.string.home_list_settings_summary, page = R.string.home_list
         ).shownFor(LauncherMode.LIST),
+        link(
+            HomeListPage.BACKGROUNDS, R.drawable.ic_settings_style,
+            R.string.list_page_backgrounds_summary, page = HomeListPage.BACKGROUNDS
+        ).shownFor(LauncherMode.LIST),
+        link(
+            HomeListPage.LETTERS, R.drawable.ic_settings_search,
+            R.string.list_page_letters_summary, page = HomeListPage.LETTERS
+        ).shownFor(LauncherMode.LIST),
+        link(
+            HomeListPage.BEHAVIOR, R.drawable.ic_settings_gestures,
+            R.string.list_page_behavior_summary, page = HomeListPage.BEHAVIOR
+        ).shownFor(LauncherMode.LIST),
         SettingItem.Header(R.string.mode_index),
         link(
             R.string.mode_index_settings, R.drawable.ic_settings_search,
@@ -95,8 +107,10 @@ class LauncherStyleMenu(
     )
 
     companion object {
-        // A style's own page: opened from its card, not listed as the other
+        // A style's own pages: opened from its card, not listed as the other
         // sections are.
-        val PAGES = setOf(R.string.home_list)
+        val PAGES = setOf(
+            R.string.home_list, HomeListPage.BACKGROUNDS, HomeListPage.LETTERS, HomeListPage.BEHAVIOR
+        )
     }
 }

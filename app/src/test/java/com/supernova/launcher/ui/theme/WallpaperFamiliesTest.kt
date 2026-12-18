@@ -54,4 +54,19 @@ class WallpaperFamiliesTest {
         assertTrue(families.all { it.solids.isEmpty() })
         assertEquals(2, families.single().gradients.size)
     }
+
+    // Nebula: a wallpaper's three colours are often shades of one: those
+    // that look alike are offered once, as are gradients drawn alike.
+    @Test
+    fun coloursAndGradientsThatLookAlikeAreShownOnce() {
+        val teal = 0xFF028497.toInt()
+        val tealToo = 0xFF06779C.toInt()
+        val navy = 0xFF013D60.toInt()
+        assertEquals(listOf(teal, navy), WallpaperFamilies.distinct(listOf(teal, tealToo, navy)))
+
+        val groups = WallpaperFamilies.alikeGroups(
+            listOf(intArrayOf(teal, navy), intArrayOf(navy, teal), intArrayOf(tealToo, navy))
+        )
+        assertEquals(listOf(listOf(0, 2), listOf(1)), groups)
+    }
 }

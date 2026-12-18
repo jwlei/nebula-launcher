@@ -54,5 +54,5 @@ internal object SystemColour {
         return if (next == styles) emptyList() else listOf(PrefWrite(Pref.styleConfig, next.encode()))
     }
 
-    private fun wearsPreset(prefs: LauncherPrefs): Boolean = ColorPresets.of(prefs)?.look != null
+    private fun wearsPreset(prefs: LauncherPrefs): Boolean = ColorPresets.of(prefs)?.theme != null
 }

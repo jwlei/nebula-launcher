@@ -31,6 +31,9 @@ object StyleCopy {
             surface = colors.surface, text = colors.text, accent = colors.accent,
             textAlpha = colors.textAlpha, accentAlpha = colors.accentAlpha, minContrast = colors.minContrast
         )
+
+        // Onto a surface that is only a fill (the home screen's tint).
+        fun ontoFill(style: SurfaceStyle): SurfaceStyle = style.copy(surface = colors.surface)
     }
 
     class Offer(val names: List<String>, val look: Look)
@@ -44,9 +47,12 @@ object StyleCopy {
         SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
     ).map { Source(it) }
 
-    // Not the home screen, a tint over the wallpaper, nor Settings, which
-    // is solid.
-    fun offeredFor(surface: SurfaceId): Boolean = surface != SurfaceId.HOME && surface != SurfaceId.SETTINGS
+    // Not Settings, which is solid. The home screen, a tint over the
+    // wallpaper, takes a copy's colour, opacity and blur (Look.ontoFill).
+    fun offeredFor(surface: SurfaceId): Boolean = surface != SurfaceId.SETTINGS
+
+    // Whether Material You colours it: not the home screen's tint, nor Settings.
+    fun inPalette(surface: SurfaceId): Boolean = surface != SurfaceId.HOME && surface != SurfaceId.SETTINGS
 
     // What there is to copy for a surface, or a kind, the one being edited
     // left out. Those drawn alike are one, with all their names: a surface

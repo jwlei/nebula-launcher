@@ -3,7 +3,9 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DeviceProfile
+import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.onboarding.OnboardingChoices
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.SearchBarConfig
 import kotlinx.coroutines.flow.Flow
@@ -24,10 +26,18 @@ class RowReset(
     companion object {
         // What a fresh install on this screen starts with, as Backup's
         // Reset to default writes it (LauncherViewModel.resetToDefaults).
-        fun defaults(context: Context): LauncherPrefs =
-            DeviceProfile.forDevice(context.applicationContext).applyTo(LauncherPrefs()).copy(
+        fun defaults(context: Context): LauncherPrefs = fresh(DeviceProfile.forDevice(context.applicationContext))
+
+        // The screen's grid and the default search bar, with the first run's
+        // start over them (OnboardingChoices.start): the Nebula preset and
+        // Roomy. With no wallpaper to read, its colours are the wallpaper's
+        // and the accent the start's own.
+        fun fresh(profile: DeviceProfile): LauncherPrefs {
+            val plain = profile.applyTo(LauncherPrefs()).copy(
                 searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig.FRESH).encode()
             )
+            return LauncherPreferences.applied(plain, OnboardingChoices.start(plain, null, emptyMap(), profile))
+        }
 
         // The rows of a page that read differently from target, in page
         // order. A row no setting can bring back (visibleIf) is left alone.

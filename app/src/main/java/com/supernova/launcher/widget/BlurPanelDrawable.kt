@@ -28,7 +28,7 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
 
     // The panel's look, read again (BlurPanels.save).
     fun refresh() {
-        config = BlurPanels.of(view.context, id)
+        config = WidgetLooks.worn(view.context, BlurPanels.of(view.context, id))
         val density = view.resources.displayMetrics.density
         inner.setColor(HexColor.parse(config.color) ?: android.graphics.Color.TRANSPARENT)
         inner.cornerRadius = config.cornerDp * density

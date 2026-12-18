@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
@@ -8,6 +10,7 @@ import android.widget.TextView
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FrequentAppsRowView
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -23,7 +26,9 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 internal class DrawerDockPreview(
     private val panel: LinearLayout,
     private val labels: List<TextView>,
-    prefs: LauncherPrefs
+    prefs: LauncherPrefs,
+    // The panel's background made one that draws the dock's own blur.
+    blurred: (Drawable) -> Drawable
 ) {
     private val context = panel.context
     private val text = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text
@@ -32,7 +37,12 @@ internal class DrawerDockPreview(
         val dock = dock(prefs)
         val look = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         if (dock.background) {
-            panel.background = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
+            val plain = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
+            panel.background = blurred(plain)
+            SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
+        } else if (look.outline.widthDp > 0) {
+            // A border with no background, round a clear shape.
+            panel.background = SurfaceShapes.background(Color.TRANSPARENT, null, radius(dock))
             SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
         }
     }
@@ -42,7 +52,8 @@ internal class DrawerDockPreview(
 
     fun tick(prefs: LauncherPrefs) {
         val dock = dock(prefs)
-        val pad = context.dp(dock.paddingDp)
+        // The dock's padding and the room its row of cells keeps itself.
+        val pad = context.dp(dock.paddingDp + FrequentAppsRowView.Room.VERTICAL_DP)
         panel.setPadding(0, pad, 0, pad)
         (panel.background as? GradientDrawable)?.cornerRadius = radius(dock)
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->

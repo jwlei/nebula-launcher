@@ -20,6 +20,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.search.AccentFold
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
@@ -119,6 +120,8 @@ class SearchController(
         // Nebula: search stays open, and says so, when nothing opened.
         fun open(action: SearchResult.Action) {
             val context = binding.root.context
+            // Nebula: the app it lands in may be private ("Open in" one).
+            if (PackageLock.guardStart(context, action.intent) { open(action) }) return
             if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
                 dismiss()
             } else {
@@ -129,15 +132,15 @@ class SearchController(
         var lastResults: List<SearchResult> = emptyList()
         var appliedStyle: List<Any?>? = null
 
-        // Nebula (D1): where this session started, for its Search the web.
-        var origin: SearchOrigin = SearchOrigin.OTHER
+        // Nebula: the query an Enter is waiting on, until the slower
+        // providers answer it (SearchOrchestrator.enterWaits).
+        var enterQuery: String? = null
 
-        // The prefs this session reads: its origin's web switch in place.
-        fun prefs(): com.supernova.launcher.data.LauncherPrefs =
-            WebSearch.session(viewModel.state.value.prefs, origin)
+        // The prefs this session reads: the same for every search.
+        fun prefs(): com.supernova.launcher.data.LauncherPrefs = viewModel.state.value.prefs
 
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
-        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null) { origin }
+        val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
         val adapter: SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
                 viewModel.state.value.pausedApps
@@ -171,7 +174,6 @@ class SearchController(
             onEmptyQuery = { it.adapter.clear() }
         )
         surface.adapter.showNoMatches = false
-        surface.origin = SearchOrigin.DRAWER_BAR
         drawerSurface = surface
         return object : DrawerSearch {
             override fun query(text: String) = onQueryChanged(surface, text)
@@ -184,7 +186,8 @@ class SearchController(
     // agree on which apps matched.
     private val appProvider = AppSearchProvider(
         apps = { viewModel.searchableApps() },
-        launchCounts = { viewModel.launchCounts() }
+        launchCounts = { viewModel.launchCounts() },
+        readings = com.supernova.launcher.search.LabelReadings.system()
     )
 
     var isOpen = false
@@ -235,17 +238,15 @@ class SearchController(
 
     // A pinned recent search lands here: open as usual, then type the query in
     // so the results are already on screen.
-    fun open(query: String, origin: SearchOrigin = SearchOrigin.OTHER) {
-        open(origin)
+    fun open(query: String) {
+        open()
         val ui = ensureInflated()
         ui.searchInput.setText(query)
         ui.searchInput.setSelection(query.length)
     }
 
-    // origin: what opened it (D1), whose Search the web it follows.
-    fun open(origin: SearchOrigin = SearchOrigin.OTHER) {
+    fun open() {
         val ui = ensureInflated()
-        if (!isOpen) overlaySurface?.origin = origin
         applyStyle(ui)
         applyImeOptions(ui)
         if (isOpen) {
@@ -286,10 +287,15 @@ class SearchController(
         }
     }
 
+    // Nebula: Back while the window is open: a typed query goes first, as
+    // in the drawer (SearchBack), and the next Back closes the window.
+    fun back() = SearchBack.back({ SearchBack.emptied(overlay?.searchInput?.text) }, ::hide)
+
     fun hide() {
         if (!isOpen) return
         isOpen = false
         overlaySurface?.topHitShortcuts?.clear()
+        overlaySurface?.enterQuery = null
         onHidden()
         val ui = overlay ?: return
         overlaySurface?.orchestrator?.cancel()
@@ -325,12 +331,20 @@ class SearchController(
     private fun windowMode(): Boolean =
         viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
 
+    // Nebula: the floating window's gap above or below it. A short window (a
+    // phone on its side) keeps both small: the full gaps, and the keyboard,
+    // left its list less than a row.
+    private fun windowGapDp(full: Float): Float =
+        if (binding.root.resources.configuration.screenHeightDp < SHORT_WINDOW_DP) WINDOW_GAP_SHORT_DP else full
+
     // The window rotated or was resized. The tiles' columns follow the
     // drawer's, which follow the width, and a query's rows were cut to the
     // old count, so a surface showing results runs its query again.
     fun onWindowResized() {
         overlaySurface?.appliedStyle = null
         drawerSurface?.appliedStyle = null
+        // Nebula: the window's gaps follow the height (windowGapDp).
+        overlay?.let(::applyStyle)
         refresh()
     }
 
@@ -363,6 +377,8 @@ class SearchController(
         val ui = ViewSearchOverlayBinding.bind(root)
         overlay = ui
         root.visibility = View.GONE
+        // Nebula: named once hidden, so TalkBack says it each time search opens.
+        PaneTitles.name(root, binding.root.context.getString(R.string.settings_section_search))
         // The floating window's surroundings: a tap there closes search,
         // where before it reached the icons and dock left showing.
         binding.searchBackdrop.setOnClickListener { hide() }
@@ -407,18 +423,16 @@ class SearchController(
             val query = text?.toString().orEmpty()
             onQueryChanged(surface, query)
         }
-        ui.searchInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                onSearchAction(surface)
-                true
-            } else {
-                false
-            }
+        // Nebula: a hardware keyboard's Enter too (SearchKeys).
+        ui.searchInput.setOnEditorActionListener { _, actionId, event ->
+            SearchKeys.onEditorAction(actionId, event) { onSearchAction(surface) }
         }
+        // Nebula: arrow keys through the results, Enter on the focused one.
+        SearchKeys.attach(ui.searchInput, ui.searchResults)
         return ui
     }
 
-    private fun buildOrchestrator(hasCards: Boolean, origin: () -> SearchOrigin): SearchOrchestrator {
+    private fun buildOrchestrator(hasCards: Boolean): SearchOrchestrator {
         val context = binding.root.context
         val immediate = listOf(
             MathSearchProvider(),
@@ -448,6 +462,8 @@ class SearchController(
                 }
             ),
             PhoneSettingsProvider(context),
+            // Nebula: "Open in <app>" for a site an installed app handles.
+            com.supernova.launcher.search.SiteAppProvider(context),
             ContactSearchProvider(context.applicationContext) {
                 viewModel.state.value.prefs.searchContactCards
             }
@@ -456,26 +472,14 @@ class SearchController(
             immediateProviders = immediate,
             asyncProviders = async,
             scope = scope,
-            isEnabled = { id -> providerEnabled(id, hasCards, origin()) }
+            isEnabled = { id ->
+                SearchSwitches.on(id, viewModel.state.value.prefs, hasCards)
+            }
         )
     }
 
-    private fun providerEnabled(id: String, hasCards: Boolean, origin: SearchOrigin): Boolean {
-        val prefs = WebSearch.session(viewModel.state.value.prefs, origin)
-        return when (id) {
-            MathSearchProvider.ID -> prefs.searchCalculator
-            QuickActionProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.actions
-            PhoneSettingsProvider.ID -> SearchBarConfig.decode(prefs.searchBarConfig).finds.phoneSettings
-            ShortcutSearchProvider.ID -> prefs.searchShortcuts
-            com.supernova.launcher.search.FolderSearchProvider.ID -> prefs.searchFolders
-            com.supernova.launcher.search.CardSearchProvider.ID -> prefs.searchCards && hasCards
-            ContactSearchProvider.ID -> prefs.searchContacts
-            WebSearchProvider.ID -> prefs.searchWeb
-            else -> true
-        }
-    }
-
     private fun onQueryChanged(surface: Surface, query: String) {
+        if (surface.enterQuery != query.trim()) surface.enterQuery = null
         if (query.isBlank()) {
             surface.orchestrator.cancel()
             surface.topHitShortcuts.clear()
@@ -488,12 +492,16 @@ class SearchController(
                 surface.lastResults = results
                 submitResults(surface, query.trim())
                 showCompletion(surface, query, results)
+                // Nebula: an Enter that waited for the slower providers.
+                if (surface.orchestrator.settled && surface.enterQuery == query.trim()) onSearchAction(surface)
             }
         }
     }
 
     private fun submitResults(surface: Surface, query: String) {
         val prefs = surface.prefs()
+        // Nebula: "No matches" waits until the slower providers have answered.
+        surface.adapter.settled = surface.orchestrator.settled
         surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
@@ -507,12 +515,15 @@ class SearchController(
         surface.adapter.tileLook = drawerTiles?.invoke()
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
-            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns
+            prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
+            // The drawer's text turns to the wallpaper's below a third opaque.
+            prefs.drawerBgOpacity
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
         val styles = Styles.resolve(binding.root.context, prefs)
-        val plate = styles.of(SurfaceId.DRAWER)
+        // Nebula: the window's plate, denser where blur can't draw (BlurFallback).
+        val plate = styles.searchWindow
         val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
         surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
@@ -529,9 +540,9 @@ class SearchController(
         val ghost = surface.ghost
         val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
         val label = app?.label
-        if (query.isEmpty() || label == null || label.length <= query.length ||
-            !label.startsWith(query, ignoreCase = true)
-        ) {
+        // Nebula: accents aside, as the search itself matches ("musi" begins
+        // Música); the rest shown is the name's own letters.
+        if (query.isEmpty() || label == null || !AccentFold.goesOn(label, query)) {
             ghost.text = null
             return
         }
@@ -552,8 +563,9 @@ class SearchController(
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
+        // Nebula: accents aside, as the search itself matches.
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && it.label.startsWith(query, ignoreCase = true) }
+            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && AccentFold.startsWith(it.label, query) }
         val shortcuts = surface.topHitShortcuts.forApp(app) {
             submitResults(surface, surface.input.text.toString().trim())
         }
@@ -574,7 +586,13 @@ class SearchController(
     // drawer's enter-to-launch feel, extended.
     private fun onSearchAction(surface: Surface) {
         val query = surface.input.text?.toString().orEmpty().trim()
-        if (query.isEmpty()) return
+        // Nebula: with nothing to open yet and the slower providers still to
+        // answer, Enter waits for them (a contact, a setting, a shortcut)
+        // rather than searching the web; the results callback runs it again.
+        val waits = query.isNotEmpty() &&
+            SearchOrchestrator.enterWaits(surface.lastResults, surface.orchestrator.settled)
+        surface.enterQuery = if (waits) query else null
+        if (query.isEmpty() || waits) return
         when (val first = SearchResult.firstOpenable(surface.lastResults)) {
             is SearchResult.App -> {
                 onLaunchApp(null, first.app)
@@ -616,19 +634,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            runLogged("dial contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number"))
-                )
-            }
+            start("dial contact", Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number")))
             surface.dismiss()
         },
         onContactMessage = { number ->
-            runLogged("message contact") {
-                binding.root.context.startActivity(
-                    Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number"))
-                )
-            }
+            start("message contact", Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")))
             surface.dismiss()
         },
         onChip = { chip, query ->
@@ -707,9 +717,15 @@ class SearchController(
 
     private fun openContact(contact: SearchResult.Contact) {
         val uri = ContactsContract.Contacts.getLookupUri(contact.contactId, contact.lookupKey)
-        runLogged("open contact") {
-            binding.root.context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-        }
+        start("open contact", Intent(Intent.ACTION_VIEW, uri))
+    }
+
+    // Nebula: the contacts app, dialer or messages app a contact's row
+    // opens may be private: behind its lock, as its icon is.
+    private fun start(what: String, intent: Intent) {
+        val context = binding.root.context
+        if (PackageLock.guardStart(context, intent) { start(what, intent) }) return
+        runLogged(what) { context.startActivity(intent) }
     }
 
     private fun copyToClipboard(value: String) {
@@ -731,11 +747,11 @@ class SearchController(
         val density = view.resources.displayMetrics.density
         val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
         if (windowMode()) {
-            val panelTop = (WINDOW_TOP_DP * density).toInt()
+            val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
             val top = (bars.top - panelTop).coerceAtLeast(0)
             view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
             val reserve = maxOf(
-                (WINDOW_BOTTOM_DP * density).toInt(),
+                (windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(),
                 imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
             )
             val pill = (WINDOW_PILL_DP * density).toInt()
@@ -764,7 +780,7 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint
+            prefs.searchWindowHint, prefs.drawerBgOpacity, windowGapDp(WINDOW_TOP_DP)
         )
         if (key == appliedStyle) return
         appliedStyle = key
@@ -775,7 +791,8 @@ class SearchController(
         // a deliberate user choice and passes through.
         // WINDOW mode (D2) floats the panel as a rounded inset card instead
         // of the full-screen sheet.
-        val resolved = styles.of(SurfaceId.DRAWER)
+        // Nebula: denser where its blur can't draw (BlurFallback.searchFloored).
+        val resolved = styles.searchWindow
         val bar = styles.of(SurfaceId.SEARCH_BAR)
         val windowMode = windowMode()
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
@@ -783,8 +800,8 @@ class SearchController(
             val side = if (windowMode) binding.root.dp(14f).toInt() else 0
             params.leftMargin = side
             params.rightMargin = side
-            params.topMargin = if (windowMode) binding.root.dp(WINDOW_TOP_DP).toInt() else 0
-            params.bottomMargin = if (windowMode) binding.root.dp(WINDOW_BOTTOM_DP).toInt() else 0
+            params.topMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_TOP_DP)).toInt() else 0
+            params.bottomMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_BOTTOM_DP)).toInt() else 0
             // The floating card wraps its list; the full-screen sheet fills
             // the window.
             params.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
@@ -877,6 +894,9 @@ class SearchController(
         const val WINDOW_PILL_DP = 68f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
+        // A window under this tall (dp) takes the small gap on both sides.
+        const val SHORT_WINDOW_DP = 480
+        const val WINDOW_GAP_SHORT_DP = 16f
         const val RESULTS_FOOT_DP = 24f
         const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3

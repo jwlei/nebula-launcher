@@ -77,6 +77,19 @@ class AppMatcherTest {
         assertNull(AppMatcher.match("Play Store", "   "))
     }
 
+    // Nebula: accents aside, as contact and Settings search; the bold still
+    // lands on the label's own letters.
+    @Test
+    fun accentsDoNotMatter() {
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Música", "musica"))
+        assertEquals(listOf(0 until 6), ranges("Música", "musica"))
+        assertEquals(AppMatcher.TIER_PREFIX, tier("Cafe", "café"))
+        assertEquals(listOf(3 until 6), ranges("Mi Música", "mus"))
+        assertEquals(listOf("Écran"), AppMatcher.filter(listOf("Écran", "Chrome"), "ecran") { it })
+        // A Korean syllable stays whole on both sides.
+        assertEquals(AppMatcher.TIER_PREFIX, tier("카카오톡", "카카"))
+    }
+
     @Test
     fun providerRanksByTierThenLaunchesThenName() {
         val apps = listOf("Olauncher", "Play Console", "Play Store", "Pro Launcher").map {

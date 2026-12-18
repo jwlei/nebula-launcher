@@ -806,9 +806,6 @@
     <string name="search_bar_chip_voice">Pesquisa por voz</string>
     <string name="search_bar_chip_assistant">Assistente</string>
     <string name="search_bar_chip_date">Data</string>
-    <string name="drawer_search_global">Usar a pesquisa global na gaveta</string>
-    <string name="drawer_keyboard_turns_off_global">Isso também desativa “Usar a pesquisa global na gaveta”, para você digitar na barra de pesquisa da própria gaveta. Se ativar de novo, o teclado deixa de abrir com a gaveta.</string>
-    <string name="turn_on">Ativar</string>
     <string name="search_web_for">Pesquisar “%2$s” com %1$s</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">Atalho do app</string>
@@ -985,8 +982,6 @@
     <string name="onboarding_privacy_link"><u>Política de privacidade</u></string>
     <string name="onboarding_previous">Voltar</string>
     <string name="onboarding_skip">Pular</string>
-    <string name="onboarding_look_title">Escolha um ponto de partida</string>
-    <string name="onboarding_look_summary">Um toque muda o visual da tela inteira. Ajuste os detalhes nas próximas etapas.</string>
     <string name="onboarding_look_classic">Clássico</string>
     <string name="onboarding_look_glass">Vidro</string>
     <string name="onboarding_look_quiet">Discreto</string>
@@ -1022,8 +1017,6 @@
     <string name="next">Avançar</string>
     <string name="share_backup">Compartilhar backup</string>
     <string name="reset_to_default">Redefinir para o padrão</string>
-    <string name="reset_to_default_subtitle">Apaga o layout e todas as preferências</string>
-    <string name="reset_to_default_message">O layout da tela inicial será apagado, e todas as preferências serão redefinidas. Antes disso, uma cópia será salva em Backups automáticos para que você possa restaurá-la.</string>
     <string name="reset_done">Launcher redefinido para o padrão</string>
     <string name="reset_failed">Falha ao redefinir: %1$s</string>
     <string name="quick_start">Início rápido</string>
@@ -1060,6 +1053,7 @@
     </plurals>
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Pesquisar widgets</string>
+    <string name="search_shortcuts_hint">Pesquisar atalhos</string>
     <string name="edit_home_page">Página principal</string>
     <string name="edit_make_home_page">Definir como página principal</string>
     <string name="edit_home_page_set">Definida como página principal</string>

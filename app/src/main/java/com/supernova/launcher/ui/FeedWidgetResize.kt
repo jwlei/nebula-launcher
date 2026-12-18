@@ -9,6 +9,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import com.supernova.launcher.feed.FeedCard
 
 // Resizing a feed card's widget from the feed itself, as the home screen
@@ -93,6 +94,7 @@ class FeedWidgetResize(
     }
 
     fun hide() {
+        releaseSize()
         widget.removeOnLayoutChangeListener(follow)
         list.removeOnScrollListener(scrolled)
         (parent as? ViewGroup)?.removeView(this)
@@ -140,6 +142,8 @@ class FeedWidgetResize(
                 edge = held
                 startY = event.y
                 startHeight = widget.height
+                // Nebula: no size told to the widget until the lift.
+                widget.setTag(R.id.tag_size_held, true)
             }
             MotionEvent.ACTION_MOVE -> edge?.let { held ->
                 applyHeight(held, heightFor(held, event.y))
@@ -149,10 +153,20 @@ class FeedWidgetResize(
                 edge = null
                 val height = heightFor(held, event.y)
                 applyHeight(held, height)
+                releaseSize()
                 card.onCommit(height)
             }
         }
         return true
+    }
+
+    // Nebula: the widget is told its size once, when the drag ends
+    // (WidgetController.cardWidgetView), not at every step of it: a layout
+    // with the hold gone tells it the height it ended at.
+    private fun releaseSize() {
+        if (widget.getTag(R.id.tag_size_held) == null) return
+        widget.setTag(R.id.tag_size_held, null)
+        widget.requestLayout()
     }
 
     // The top edge grows the widget upwards, so the list scrolls by what

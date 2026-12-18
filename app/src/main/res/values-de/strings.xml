@@ -788,9 +788,6 @@
     <string name="search_bar_chip_voice">Sprachsuche</string>
     <string name="search_bar_chip_assistant">Assistent</string>
     <string name="search_bar_chip_date">Datum</string>
-    <string name="drawer_search_global">Drawer-Suche öffnet die globale Suche</string>
-    <string name="drawer_keyboard_turns_off_global">Damit wird auch „Drawer-Suche öffnet die globale Suche“ ausgeschaltet, sodass du in der Suchleiste des Drawers tippen kannst. Schaltest du das wieder ein, öffnet sich die Tastatur nicht mehr mit dem Drawer.</string>
-    <string name="turn_on">Einschalten</string>
     <string name="search_web_for">„%2$s“ mit %1$s suchen</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
     <string name="search_demo_shortcut">App-Verknüpfung</string>
@@ -966,8 +963,6 @@
     <string name="onboarding_privacy_link"><u>Datenschutzerklärung</u></string>
     <string name="onboarding_previous">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>
-    <string name="onboarding_look_title">Womit möchtest du anfangen?</string>
-    <string name="onboarding_look_summary">Einmal tippen, und der ganze Bildschirm sieht anders aus. Den Feinschliff machst du in den nächsten Schritten.</string>
     <string name="onboarding_look_classic">Klassisch</string>
     <string name="onboarding_look_glass">Glas</string>
     <string name="onboarding_look_quiet">Dezent</string>
@@ -1003,8 +998,6 @@
     <string name="next">Weiter</string>
     <string name="share_backup">Sicherung teilen</string>
     <string name="reset_to_default">Auf Standard zurücksetzen</string>
-    <string name="reset_to_default_subtitle">Löscht das Layout und alle Einstellungen</string>
-    <string name="reset_to_default_message">Dadurch wird das Layout des Startbildschirms gelöscht und jede Einstellung zurückgesetzt. Der aktuelle Stand wird vorher unter „Automatische Sicherungen“ gespeichert, sodass du ihn wiederherstellen kannst.</string>
     <string name="reset_done">Launcher auf Standard zurückgesetzt</string>
     <string name="reset_failed">Zurücksetzen fehlgeschlagen: %1$s</string>
     <string name="quick_start">Schnellstart</string>
@@ -1040,6 +1033,7 @@
     </plurals>
     <string name="edit_widgets_title">Widgets</string>
     <string name="search_widgets_hint">Widgets suchen</string>
+    <string name="search_shortcuts_hint">Verknüpfungen suchen</string>
     <string name="edit_home_page">Startseite</string>
     <string name="edit_make_home_page">Als Startseite festlegen</string>
     <string name="edit_home_page_set">Als Startseite festgelegt</string>

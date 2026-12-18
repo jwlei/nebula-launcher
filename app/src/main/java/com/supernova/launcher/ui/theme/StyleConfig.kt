@@ -25,8 +25,9 @@ enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = 
     LETTERS(blurInStyle = true),
     LIST_PANEL(blurInStyle = true),
     LIST_APPS(blurInStyle = true),
-    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its own.
-    DRAWER_DOCK(follows = DRAWER)
+    // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its
+    // own; then its blur is the wallpaper's picture behind it, in its style.
+    DRAWER_DOCK(follows = DRAWER, blurInStyle = true)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
@@ -120,6 +121,13 @@ data class StyleConfig(
     // (MaterialOverrides): a surface's, and a folder icon's ("#AARRGGBB").
     val over: Map<SurfaceId, SurfaceStyle> = emptyMap(),
     val folderIconOver: String? = null,
+    // Nebula: and a kind's, worn by each of its surfaces that has no style
+    // of its own: the search bars' together, one bar overriding them.
+    val generalOver: Map<SurfaceGroup, SurfaceStyle> = emptyMap(),
+    // Nebula: a surface with a style of its own drawn as another instead,
+    // following that one (the Same look as row): the drawer dock as the
+    // home dock.
+    val sameAs: Map<SurfaceId, SurfaceId> = emptyMap(),
     // Nebula: room in and around surfaces, where a pref doesn't hold it
     // (SurfaceSpacing). Their shape, not their theme: set whichever style
     // colours them.
@@ -175,8 +183,11 @@ data class StyleConfig(
 
 
     // The style a surface is drawn with: its own, or the one it follows.
-    fun effective(id: SurfaceId): SurfaceStyle =
-        if (isOwn(id)) styleFor(id) else requireNotNull(followed(id))
+    // Nebula: or, with its own on, that of the surface picked (sameAs).
+    fun effective(id: SurfaceId): SurfaceStyle = when {
+        !isOwn(id) -> requireNotNull(followed(id))
+        else -> shownAs(id)?.let(::effective) ?: styleFor(id)
+    }
 
     // Everything but the blurs, for a preview that rebuilds for a new style
     // and only redraws for a blur.
@@ -219,6 +230,8 @@ data class StyleConfig(
 // Nebula: what a surface's own style starts as: the one it followed, its blur
 // left to the pref where it has one, a folder's corners its own.
 private fun startOf(id: SurfaceId, before: SurfaceStyle, ownCorners: List<Float>?): SurfaceStyle {
-    val start = if (id.blurInStyle) before else before.copy(blur = null)
+    // The drawer dock starts with none: it lies on the drawer, whose blur
+    // already shows through it.
+    val start = if (id.blurInStyle && id != SurfaceId.DRAWER_DOCK) before else before.copy(blur = null)
     return if (id == SurfaceId.FOLDER) start.copy(cornerRadii = ownCorners) else start
 }

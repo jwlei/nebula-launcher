@@ -8,25 +8,47 @@ package com.supernova.launcher.data
 fun DrawerDock.cells(tab: String?, columns: Int): List<String?> {
     val out = MutableList<String?>(columns) { null }
     var at = 0
-    for (key in entriesFor(tab)) {
+    for (key in entriesFor(tab).take(fitting(tab, columns))) {
         val span = spanOf(key)
-        if (at + span > columns) break
         if (!DrawerDock.isGap(key)) repeat(span) { out[at + it] = key }
         at += span
     }
     return out
 }
 
+// How many of the tab's entries fit in columns, counted from the first. The
+// rest wait for a wider drawer (more columns, landscape, smaller icons): they
+// are not shown, but they are kept.
+fun DrawerDock.fitting(tab: String?, columns: Int): Int = fitting(entriesFor(tab), columns)
+
+// The same for a tab's keys already read (the row sliding in with a tab).
+fun DrawerDock.fitting(keys: List<String>, columns: Int): Int {
+    var at = 0
+    keys.forEachIndexed { index, key ->
+        val span = spanOf(key)
+        if (at + span > columns) return index
+        at += span
+    }
+    return keys.size
+}
+
+// The entries kept but not shown, past the columns, empty cells left out:
+// the dock's "+n" lists them (DrawerDockRow).
+fun DrawerDock.overflow(keys: List<String>, columns: Int): List<String> =
+    keys.drop(fitting(keys, columns)).filterNot(DrawerDock::isGap)
+
 // Put at column, from where it was or from outside the dock. One of its
 // size there, moved within the dock, trades places with it; else what is
 // there moves along to the right, into the empty cells, the rest staying
-// where they are. With no room for it, as it was.
+// where they are. With no room for it, as it was. The entries that don't
+// fit in columns stay after the ones placed.
 fun DrawerDock.withPlaced(tab: String?, key: String, column: Int, columns: Int): DrawerDock {
     val span = spanOf(key)
     val start = column.coerceIn(0, (columns - span).coerceAtLeast(0))
     val cells = cells(tab, columns)
     val placed = swapped(cells, key, start, span) ?: pushed(cells, key, start, span, columns)
-    return placed?.let { with(tab, laidOut(it)) } ?: this
+    val waiting = entriesFor(tab).drop(fitting(tab, columns)).filter { it != key }
+    return placed?.let { with(tab, gapsNumbered(laidOut(it) + waiting)) } ?: this
 }
 
 // The two traded, for one of its size where it goes, moved within the dock.

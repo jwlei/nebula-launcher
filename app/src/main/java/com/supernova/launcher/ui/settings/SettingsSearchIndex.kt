@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
+import java.text.Normalizer
 
 // A flat, resolved-string index over every catalogue row, built once and
 // searched by plain substring, word by word. Matching is title + section
@@ -18,18 +19,24 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         val row: SettingItem,
         val sectionLabel: String,
         val itemLabel: String,
-        // Lowercased "item section" haystack, prepared once at build time so
+        // The "item section" haystack, folded (fold) once here so
         // per-keystroke matching allocates nothing per entry.
-        val haystack: String,
+        haystack: String,
         // The row's fixed description, as shown, or "" for none.
         val description: String = ""
     ) {
+        val haystack: String = fold(haystack)
+
+        // Nebula: the title and the page alone, folded, for the ranking.
+        internal val title: String = fold(itemLabel)
+        internal val page: String = fold(sectionLabel)
+
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
         // The description's lowercased words, matched from their start.
         internal val descriptionWords: List<String> =
-            description.lowercase().split(WORD_BREAK).filter { it.isNotEmpty() }
+            fold(description).split(WORD_BREAK).filter { it.isNotEmpty() }
 
         // The setting that hides the row now, if one does: the row is still
         // offered, and the hit names that setting and leads to it (#133).
@@ -47,27 +54,50 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
         // Icon labels: a row's title doesn't repeat its page's name.
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
+        // Nebula: each in any of its forms, and the hits ranked (SearchMatch).
+        val words = SearchMatch.words(query)
         if (words.isEmpty()) return emptyList()
-        val byTitle = ArrayList<Hit>()
-        val byDescription = ArrayList<Hit>()
+        val found = ArrayList<Pair<Hit, Int>>()
         for (entry in entries) {
             // visibleIf is what no setting can change (Android version,
             // work apps): a row it rules out isn't offered (#126).
-            val offered = entry.row.visibleIf(prefs)
-            if (offered && words.all { entry.haystack.contains(it) }) {
-                byTitle.add(Hit(entry, byDescription = false))
-                if (byTitle.size >= limit) break
-            } else if (offered && words.all { entry.haystack.contains(it) || entry.describedBy(it) }) {
-                byDescription.add(Hit(entry, byDescription = true))
+            if (!entry.row.visibleIf(prefs)) continue
+            val byTitle = words.all { forms -> forms.any(entry.haystack::contains) }
+            if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
+                found += Hit(entry, byDescription = !byTitle) to
+                    SearchMatch.rank(
+                        entry.title, entry.page, words, byDescription = !byTitle,
+                        link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
+                    )
             }
         }
-        return (byTitle + byDescription).take(limit)
+        // Nebula: a page linked from two pages is one hit, the first (U12).
+        val links = HashSet<Int>()
+        return found.sortedBy { it.second }.map { it.first }
+            .filter { it.entry.row !is SettingItem.SectionLink || links.add(it.entry.row.title) }
+            .take(limit)
+    }
+
+    // Nebula: every row that isn't at its default (RowReset.changed), in
+    // catalogue order, each once though search finds some by more names:
+    // the list a search with nothing typed shows. fresh: a fresh install's.
+    fun changed(prefs: LauncherPrefs, fresh: LauncherPrefs): List<Hit> {
+        val seen = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<SettingItem, Boolean>())
+        return entries
+            .filter { seen.add(it.row) && RowReset.changed(listOf(it.row), prefs, fresh).isNotEmpty() }
+            .map { Hit(it, byDescription = false) }
     }
 
     companion object {
 
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
+
+        // Nebula: lowercased, without accents, and ß as ss, on both sides,
+        // so "grosse" finds Größe and "ecran" finds Écran.
+        internal fun fold(text: String): String =
+            Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+                .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
+                .replace("ß", "ss")
 
         // Short and filler words would pull in most descriptions.
         private const val MIN_DESCRIPTION_WORD = 3

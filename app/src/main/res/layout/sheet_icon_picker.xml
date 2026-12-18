@@ -12,23 +12,13 @@
         style="@style/SheetTitle"
         android:text="@string/pick_icon" />
 
+    <!-- Nebula: the sheets' shared search field, magnifier and all. -->
     <EditText
         android:id="@+id/iconSearch"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="@dimen/space_md"
-        android:layout_marginTop="@dimen/space_sm"
-        android:background="@drawable/bg_search_card"
+        style="@style/SheetSearchField"
         android:hint="@string/search_icons_hint"
         android:importantForAutofill="no"
-        android:imeOptions="actionSearch"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingHorizontal="@dimen/space_ml"
-        android:paddingVertical="0dp"
-        android:textColor="@color/textPrimary"
-        android:textColorHint="@color/textSecondary"
-        android:textSize="@dimen/text_body" />
+        android:inputType="text" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/iconGrid"

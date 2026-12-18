@@ -20,6 +20,9 @@ data class DrawerExtras(
     // on the row above or below its icon, centred on the screen
     // (FolderLook.centred). Kept here as LauncherPrefs has no room.
     val folderCentred: Boolean = false,
+    // Folder settings' Show arrow: a card on the row above or below its
+    // icon wears a small arrow pointing at it (ui/FolderArrow).
+    val folderArrow: Boolean = false,
     // Nebula (F3): the Folders page's Static opening with its grow edge, a
     // card's side and the rows shown before scrolling, which were a
     // folder's own only: every folder that doesn't say follows these.
@@ -106,7 +109,12 @@ data class DrawerDock(
 
     fun holds(tab: String?, key: String): Boolean = key in entriesFor(tab)
 
-    fun isFull(tab: String?, columns: Int): Boolean = used(tab) >= columns
+    // Every widget held, in any scope, shown or not: the start-up sweep
+    // (WidgetIdSources) deletes any id it isn't told of.
+    fun widgetIds(): Set<Int> = entries.values.flatten().mapNotNullTo(HashSet(), ::widgetOf)
+
+    // Nothing more fits, an empty cell between entries counting as room.
+    fun isFull(tab: String?, columns: Int): Boolean = !fits(tab, columns, 1)
 
     // In the first empty cell, else at the end; already there, as it was.
     fun withAdded(tab: String?, key: String): DrawerDock {
@@ -118,14 +126,19 @@ data class DrawerDock(
 
     // Its cell is left empty, so the rest stay where they are ("x x o x");
     // an empty cell at the end goes.
-    fun withRemoved(tab: String?, key: String): DrawerDock {
-        val keys = entriesFor(tab).map { if (it == key) gapKey(0) else it }
-        return with(tab, gapsNumbered(keys)).let { it.copy(names = it.names - key, spans = it.spans - key) }
-    }
+    fun withRemoved(tab: String?, key: String): DrawerDock =
+        with(tab, emptied(entriesFor(tab), key)).let { it.copy(names = it.names - key, spans = it.spans - key) }
 
-    // Every scope's: an app uninstalled or a folder deleted.
-    fun withoutEverywhere(key: String): DrawerDock =
-        copy(entries = entries.mapValues { (_, keys) -> keys - key }.filterValues { it.isNotEmpty() })
+    // Every scope's: an app uninstalled or a folder deleted. Nebula: as
+    // withRemoved does it, so the others keep their cells.
+    fun withoutEverywhere(key: String): DrawerDock = copy(
+        entries = entries.mapValues { (_, keys) -> emptied(keys, key) }.filterValues { it.isNotEmpty() },
+        names = names - key,
+        spans = spans - key
+    )
+
+    private fun emptied(keys: List<String>, key: String): List<String> =
+        gapsNumbered(keys.map { if (it == key) gapKey(0) else it })
 
     internal fun with(tab: String?, keys: List<String>): DrawerDock {
         val scope = scopeOf(tab)
@@ -181,8 +194,9 @@ data class DrawerDock(
     }
 }
 
-// Each gap numbered by its column, the empty ones at the end dropped.
-private fun gapsNumbered(keys: List<String>): List<String> {
+// Each gap numbered by its place, so no two share a key, the empty ones at
+// the end dropped.
+internal fun gapsNumbered(keys: List<String>): List<String> {
     var column = 0
     return keys.dropLastWhile(DrawerDock::isGap).map { key ->
         (if (DrawerDock.isGap(key)) DrawerDock.gapKey(column) else key).also { column++ }

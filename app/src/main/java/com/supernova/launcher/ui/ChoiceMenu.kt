@@ -331,6 +331,9 @@ object ChoiceMenu {
                 addView(icon)
             }
             isClickable = true
+            // The tick is hidden from screen readers, so the row itself says
+            // which option is the current one.
+            isSelected = checked
             if (checked) {
                 setBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(
                     surface.accent, if (dark) CHECKED_ALPHA_DARK else CHECKED_ALPHA_LIGHT

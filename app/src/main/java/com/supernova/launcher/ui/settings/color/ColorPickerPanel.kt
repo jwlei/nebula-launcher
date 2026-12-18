@@ -8,6 +8,8 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ViewColorPickerBinding
+import com.supernova.launcher.ui.StepperSpeech
+import com.supernova.launcher.ui.TouchRoom
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.gradientPick
@@ -40,8 +42,6 @@ class ColorPickerPanel(
         // The opacity, in percent, as the Opacity bar or a hex sets it.
         fun onOpacity(percent: Int, live: Boolean)
 
-        fun onDone()
-
         // One of the presets, by its key.
         fun onPreset(key: String) = Unit
     }
@@ -73,14 +73,6 @@ class ColorPickerPanel(
             render()
         }
 
-    // Nebula: only the opacity to set: something else has the colour
-    // (Material You).
-    var colorsLocked = false
-        set(value) {
-            field = value
-            binding.colorCustom.isVisible = !value
-            binding.colorPalettePage.isVisible = !value
-        }
 
     // Nebula: the picked gradient's brightness, its bar's start (set before
     // show). A move is a colour picked: the gradient at that brightness,
@@ -124,14 +116,14 @@ class ColorPickerPanel(
         }
         binding.colorSample.background = sample
         binding.colorCustom.setOnClickListener { showTab(palette = binding.colorPickerPage.isVisible) }
-        binding.colorDone.setOnClickListener { listener.onDone() }
         binding.colorPlane.onChange = { saturation, brightness, done ->
             hsv[1] = saturation
             hsv[2] = brightness
             made(done)
         }
         binding.colorHue.kind = ColorBarView.Kind.HUE
-        binding.colorHue.step = 1f / FULL_HUE
+        // Nebula: ten degrees a swipe; one took 36 swipes to cross a colour.
+        binding.colorHue.step = HUE_STEP / FULL_HUE
         binding.colorHue.describe = { "${(it * FULL_HUE).roundToInt()}°" }
         binding.colorHue.onChange = { fraction, done ->
             hsv[0] = fraction * FULL_HUE
@@ -158,6 +150,23 @@ class ColorPickerPanel(
         }
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityDown, { step(-opacityStep) }, settle)
         com.supernova.launcher.ui.Steppers.hold(binding.colorOpacityUp, { step(opacityStep) }, settle)
+        StepperSpeech.name(binding.colorOpacityDown, binding.colorOpacityUp, R.string.style_opacity)
+        // The small buttons take a touch just beside them too, up to the
+        // bars and the hex field, which keep their own.
+        TouchRoom.attach(
+            binding.root,
+            others = {
+                listOf(
+                    binding.colorOpacity, binding.colorHex, binding.colorPlane, binding.colorHue,
+                    binding.colorPalettePage
+                )
+            }
+        ) {
+            listOf(
+                binding.colorCopyFrom, binding.colorCustom, binding.colorOpacityDown, binding.colorOpacityUp,
+                binding.colorCopy, binding.colorPaste
+            )
+        }
     }
 
     // Shows a colour from elsewhere (the setting's own, Default, a slot):
@@ -190,7 +199,7 @@ class ColorPickerPanel(
     // while the picker shows, and says where a tap goes.
     private fun showTab(palette: Boolean) {
         binding.colorPickerPage.isVisible = !palette
-        binding.colorPalettePage.isVisible = palette && !colorsLocked
+        binding.colorPalettePage.isVisible = palette
         binding.colorCustom.isActivated = !palette
         binding.colorCustom.alpha = if (palette) BUTTON_IDLE_ALPHA else 1f
         binding.colorCustom.contentDescription =
@@ -232,6 +241,7 @@ class ColorPickerPanel(
         binding.colorOpacity.color = rgb
         binding.colorOpacity.show(opacity / FULL.toFloat())
         binding.colorOpacityValue.text = context.getString(R.string.opacity_percent, opacity)
+        StepperSpeech.state(binding.colorOpacityDown, binding.colorOpacityUp, binding.colorOpacityValue.text)
         sample.color = if (opacityShown) argb else rgb
         hexRow.show(hex())
         binding.colorHeaderHex.text = hex()
@@ -259,6 +269,7 @@ class ColorPickerPanel(
         const val HSV_SIZE = 3
         const val FULL = 100
         const val FULL_HUE = 360f
+        const val HUE_STEP = 10f
         const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24
         const val RGB = 0x00FFFFFF

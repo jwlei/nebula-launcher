@@ -52,6 +52,11 @@ object CustomAccent {
         )
     }
 
+    // Whether a colour can be laid over the theme here at all (Android 11+);
+    // where not, the nearest curated accent stands in for a Custom one.
+    @android.annotation.SuppressLint("RestrictedApi")
+    fun canOverride(): Boolean = ColorResourcesOverride.getInstance() != null
+
     // Rewrites the given colours in this context's own resources (Android 11+,
     // through Material's resources-loader override); false where that isn't
     // possible.

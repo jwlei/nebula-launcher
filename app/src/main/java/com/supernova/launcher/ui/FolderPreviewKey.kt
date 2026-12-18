@@ -10,7 +10,7 @@ import com.supernova.launcher.data.NestedFolders
 object FolderPreviewKey {
 
     fun of(state: LauncherUiState, folderId: String, depth: Int = 0): String =
-        NestedFolders.members(state.model.items, folderId)
+        ownLook(state, folderId) + NestedFolders.members(state.model.items, folderId)
             .sortedBy { it.rank }
             .joinToString(",", prefix = "[", postfix = "]") {
                 // A shortcut member's Edit changes its tile in the preview.
@@ -23,4 +23,10 @@ object FolderPreviewKey {
                         ""
                     }
             }
+
+    // Nebula: the folder's own look too (its Edit sheet: Window opens and
+    // the rest). The bound icon opens the folder it was bound with, so a
+    // change applied only once the launcher started again.
+    private fun ownLook(state: LauncherUiState, folderId: String): String =
+        state.model.items.firstOrNull { it.id == folderId }?.folderLook?.hashCode()?.toString().orEmpty()
 }

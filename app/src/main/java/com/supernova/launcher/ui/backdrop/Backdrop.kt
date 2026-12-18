@@ -59,11 +59,13 @@ object Backdrop {
     fun supported(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
 
     fun wanted(): Boolean = supported() &&
-        (BackdropStrength.surfaces.any { BackdropStrength.of(prefs, it) > 0 } ||
+        (BackdropStrength.surfaces.any { BackdropStrength.picture(prefs, it) > 0 } ||
             com.supernova.launcher.widget.BlurPanels.anyBlur)
 
     fun update(next: LauncherPrefs) {
-        val changed = BackdropStrength.surfaces.any { BackdropStrength.of(next, it) != BackdropStrength.of(prefs, it) }
+        val changed = BackdropStrength.surfaces.any {
+            BackdropStrength.picture(next, it) != BackdropStrength.picture(prefs, it)
+        }
         prefs = next
         // Turned off too: the surfaces drop the blur they drew.
         if (changed) views.forEach(View::invalidate)

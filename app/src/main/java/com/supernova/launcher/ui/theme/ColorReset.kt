@@ -9,15 +9,25 @@ import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 
 // Nebula: Reset all colors on the Theme page: every colour, opacity and
-// blur set anywhere back to Nebula's own, and every surface that overrides
-// the theme back to following it, its own border with it. Glass, the general
-// styles' borders, corners and light or dark stay. A new setting of those
-// kinds goes in here too (ColorResetTest).
+// blur set anywhere back to the preset picked last (ActingPreset), or with
+// none to Nebula's own, and every surface that overrides the theme back to
+// following it, its own border with it. Nothing else: labels shown or
+// hidden, sizes, the grid, corners and light or dark stay. A new setting of
+// those kinds goes in here too (ColorResetTest).
 object ColorReset {
 
     private val plain = LauncherPrefs()
 
-    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
+    fun writes(prefs: LauncherPrefs): List<PrefWrite<*>> {
+        val acting = ActingPreset.of(StyleConfig.decode(prefs.styleConfig))
+        // Nebula's own, picked, is a preset as the others are here: back to
+        // its look, and still picked after (PlainLook.isPicked).
+        return if (acting == null) toPlain(prefs) else ColorPresets.writes(prefs, acting, corners = false)
+    }
+
+    // Every colour, opacity and blur back to Nebula's own: what a preset is
+    // then written over (ColorPresets.writes), so it shows everywhere.
+    fun toPlain(prefs: LauncherPrefs): List<PrefWrite<*>> = listOf(
         PrefWrite(Pref.styleConfig, StyleConfig.decode(prefs.styleConfig).withoutColors().encode()),
         PrefWrite(Pref.searchBarConfig, withoutTheme(SearchBarConfig.decode(prefs.searchBarConfig)).encode()),
         PrefWrite(Pref.homeScreens, HomeScreens.withList(prefs) { withoutColors() }.homeScreens),
@@ -30,6 +40,8 @@ object ColorReset {
         PrefWrite(Pref.folderGlassTint, plain.folderGlassTint),
         PrefWrite(Pref.iconGlassTint, plain.iconGlassTint),
         PrefWrite(Pref.labelColor, plain.labelColor),
+        PrefWrite(Pref.labelShadowColor, plain.labelShadowColor),
+        PrefWrite(Pref.labelShadowStrength, plain.labelShadowStrength),
         PrefWrite(Pref.badgeColor, plain.badgeColor),
         PrefWrite(Pref.badgeTextColor, plain.badgeTextColor),
         PrefWrite(Pref.pageIndicatorColor, plain.pageIndicatorColor),
@@ -39,18 +51,21 @@ object ColorReset {
         PrefWrite(Pref.dockBgOpacity, plain.dockBgOpacity),
         PrefWrite(Pref.drawerBgOpacity, plain.drawerBgOpacity),
         PrefWrite(Pref.folderGlassBlur, plain.folderGlassBlur),
+        PrefWrite(Pref.folderBehindBlur, plain.folderBehindBlur),
         PrefWrite(Pref.feedBgBlur, plain.feedBgBlur)
     ) + SurfaceId.entries.mapNotNull { surface ->
         BackdropStrength.pref(surface)?.let { PrefWrite(it, BackdropStrength.own(plain, surface)) }
     }
 
-    // The A-Z list's names and letters, in the labels' colour again.
+    // The A-Z list's names and letters in the labels' colour again, and its
+    // marked letter and search button in their surface's.
     private fun HomeList.withoutColors(): HomeList = copy(
         favoriteTiles = favoriteTiles.copy(color = ""), favoriteRows = favoriteRows.copy(color = ""),
-        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""), letters = letters.copy(color = "")
+        appRows = appRows.copy(color = ""), tiles = tiles.copy(color = ""),
+        letters = letters.copy(color = "", markColor = ""), search = search.copy(color = "", iconColor = "")
     )
 
-    private fun withoutTheme(bars: SearchBarConfig) = bars.copy(
+    internal fun withoutTheme(bars: SearchBarConfig) = bars.copy(
         desktop = bars.desktop.copy(glassTint = "", alpha = SearchBarConfig.DEFAULT.desktop.alpha),
         drawer = bars.drawer.copy(glassTint = "")
     )
@@ -72,6 +87,8 @@ fun StyleConfig.withoutColors(): StyleConfig {
         material = false,
         over = emptyMap(),
         folderIconOver = null,
+        generalOver = emptyMap(),
+        sameAs = emptyMap(),
         preset = null,
         baseColors = emptyMap()
     )

@@ -183,8 +183,7 @@ class LauncherPreferences(private val context: Context) {
     // dismissed keys are read (and [dismiss] joins them) in that same edit:
     // on a fresh install the launcher's own first pass can land after the
     // wizard's, and must still leave out the folders that one left out. A
-    // pass that started before Smart Folders went off (an import turns them
-    // off) writes nothing.
+    // pass that started before Smart Folders went off writes nothing.
     suspend fun replaceSmartGroups(groups: List<DrawerGroup>, dismiss: Set<String> = emptySet()) {
         context.supernovaStore.edit { prefs ->
             if (prefs[Pref.smartFolders.key] == false) return@edit
@@ -366,6 +365,13 @@ class LauncherPreferences(private val context: Context) {
         context.supernovaStore.edit {
             it[StoreKeys.onboardingDone] = true
             it[StoreKeys.homePromptShown] = true
+            // Nebula: a finished first run is never opened again on a step.
+            it.remove(StoreKeys.onboardingStep)
         }
     }
+
+    // Nebula: the step a first run was left on (OnboardingResume), or null.
+    suspend fun onboardingStep(): Int? = context.supernovaStore.data.first()[StoreKeys.onboardingStep]
+
+    suspend fun keepOnboardingStep(step: Int) = put(StoreKeys.onboardingStep, step)
 }

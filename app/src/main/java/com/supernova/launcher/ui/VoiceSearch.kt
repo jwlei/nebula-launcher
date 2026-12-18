@@ -14,12 +14,22 @@ object VoiceSearch {
 
     // The launcher: it takes the recognizer's answer back and searches it.
     interface Host {
-        fun startVoiceSearch(origin: SearchOrigin)
+        fun startVoiceSearch()
     }
 
-    // origin: the bar whose mic it is (D1).
-    fun start(context: Context, origin: SearchOrigin = SearchOrigin.OTHER) {
-        host(context)?.startVoiceSearch(origin) ?: webSearch(context)
+    fun start(context: Context) {
+        // Nebula: the app that listens may be a private one.
+        val listeners = listOf(listenIntent(), Intent(RecognizerIntent.ACTION_WEB_SEARCH))
+        if (!guard(context, listeners) { listen(context) }) listen(context)
+    }
+
+    // Nebula: PackageLock's guard for a start that tries one intent after
+    // another: the app of the first that resolves. True when it took over.
+    fun guard(context: Context, intents: List<Intent>, open: () -> Unit): Boolean =
+        PackageLock.guardPackage(context, intents.firstNotNullOfOrNull { PackageLock.targetOf(context, it) }, open)
+
+    private fun listen(context: Context) {
+        host(context)?.startVoiceSearch() ?: webSearch(context)
     }
 
     // The voice web search of whichever app offers one.

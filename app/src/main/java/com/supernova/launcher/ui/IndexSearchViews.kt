@@ -88,7 +88,7 @@ internal class IndexSearchViews(
             // A tile casts its shadow from its outline; the letter alone
             // casts one from its glyph.
             if (look.shadow && style == IndexTileStyle.PLAIN) {
-                setShadowLayer(context.dp(TEXT_SHADOW_DP), 0f, context.dp(1f), SHADOW_COLOR)
+                LabelShadow.layer(this, context.dp(TEXT_SHADOW_DP), context.dp(1f), SHADOW_COLOR)
             } else if (look.shadow) {
                 elevation = context.dp(ELEVATION_DP)
             }

@@ -192,6 +192,19 @@ data class LauncherModel(
     // Nebula: the launcher mode the items and pages above are for (modes/
     // LauncherModes), "" for the grid, and the other modes' by name.
     val mode: String = "",
+    val layouts: Map<String, HomeLayout> = emptyMap(),
+    // Nebula: the screen all of that is for (modes/ScreenLayouts), "" for
+    // the main one, and the other screens' home screens by key.
+    val screen: String = "",
+    val screens: Map<String, ScreenLayout> = emptyMap()
+)
+
+// Nebula: one screen's home screens while another screen shows: the mode it
+// was left in, that mode's layout and its other modes'.
+@Serializable
+data class ScreenLayout(
+    val mode: String = "",
+    val home: HomeLayout = HomeLayout(),
     val layouts: Map<String, HomeLayout> = emptyMap()
 )
 
@@ -405,6 +418,11 @@ data class LauncherPrefs(
     // "" = default white; else #AARRGGBB.
     val labelColor: String = "",
     val labelShadow: Boolean = false,
+    // Nebula: the shadow under text drawn on the wallpaper (LabelShadow):
+    // its colour, "" for each place's own dark one, and how strong, 50 as
+    // it always was.
+    val labelShadowColor: String = "",
+    val labelShadowStrength: Int = 50,
     val drawerLabels: Boolean = true,
     val folderLabels: Boolean = true,
     // ReshapeLegacy name (OFF/AUTO/ON); "" is OFF. ON additionally bakes a
@@ -468,6 +486,10 @@ data class LauncherPrefs(
     // Drop shadow under the folder card. Off flattens it onto the wallpaper,
     // which is what a translucent folder surface usually wants.
     val folderShadow: Boolean = true,
+    // Nebula: what lies behind an open folder (ui/FolderBehind): its shade
+    // in percent, DIM_AUTO until it is set, and its blur in percent.
+    val folderDim: Int = com.supernova.launcher.ui.FolderBehind.DIM_AUTO,
+    val folderBehindBlur: Int = 0,
     // Nebula: dp added inside the open folder's card, at the sides and at
     // the top and bottom, as the drawer's padding (0 = the card as it was).
     val folderPaddingH: Int = 0,
@@ -515,9 +537,10 @@ data class LauncherPrefs(
     // Badge folder icons with the summed unread count of their members.
     val folderBadges: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
-    // Nebula: Settings' colours, Nebula's own by default.
+    // Nebula: Settings' colours, Nebula's own by default (the row's
+    // Default), whatever the launcher's look or the wallpaper.
     val settingsColors: com.supernova.launcher.ui.theme.SettingsColors =
-        com.supernova.launcher.ui.theme.SettingsColors.DEFAULT,
+        com.supernova.launcher.ui.theme.SettingsColors.NEBULA,
     // SCHEDULE mode's dark window, minutes since midnight; end < start wraps
     // past midnight (defaults: 19:00-07:00).
     val themeScheduleStart: Int = 1140,
@@ -656,10 +679,13 @@ data class LauncherPrefs(
     // System chrome: status bar hidden on the launcher, forced icon tint
     // (ui/StatusBarIcons name; AUTO follows the theme), nav bar transparency.
     val hideStatusBar: Boolean = false,
-    val darkStatusIcons: StatusBarIcons = StatusBarIcons.AUTO,
+    // Nebula: the icons follow what is under the bars (the open drawer or
+    // search, else the wallpaper) until another choice is made; the theme's
+    // left them dark over a dark wallpaper or panel in light mode.
+    val darkStatusIcons: StatusBarIcons = StatusBarIcons.WALLPAPER,
     val transparentNav: Boolean = true,
     // Nav bar button tint (ui/NavBarButtons); AUTO follows the theme.
-    val navBarButtons: NavBarButtons = NavBarButtons.AUTO,
+    val navBarButtons: NavBarButtons = NavBarButtons.WALLPAPER,
     // The status bar's twin of transparentNav: off paints it black over the
     // wallpaper instead of letting the wallpaper through.
     val transparentStatus: Boolean = true,
@@ -848,7 +874,12 @@ data class BackupPayload(
     // Nebula: each widget's own look and Clock style, by its place in the
     // layout: they are kept by widget id, which no other phone shares
     // (widget/KeptLooks).
-    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap()
+    val widgetLooks: Map<String, com.supernova.launcher.widget.KeptLook> = emptyMap(),
+    // Nebula: the user's saved themes (ui/theme/SavedThemes), which are a
+    // file of their own and no setting. Read one by one, so a theme this
+    // build can't read is left out and the rest of the backup still restores.
+    @Serializable(with = com.supernova.launcher.ui.theme.ReadableThemes::class)
+    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList()
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

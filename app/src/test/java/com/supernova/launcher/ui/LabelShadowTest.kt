@@ -1,0 +1,77 @@
+package com.supernova.launcher.ui
+
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import org.junit.Test
+
+class LabelShadowTest {
+
+    private fun shows(
+        override: Boolean? = null,
+        pref: Boolean = false,
+        onWallpaper: Boolean = true,
+        lightText: Boolean = true,
+        lightWallpaper: Boolean = true
+    ) = LabelShadow.shows(override, pref, onWallpaper, lightText) { lightWallpaper }
+
+    @Test
+    fun lightLabelsOnALightWallpaperGetTheShadowWhileThePrefIsOff() {
+        assertTrue(shows())
+    }
+
+    @Test
+    fun aDarkWallpaperNeedsNoAutomaticShadow() {
+        assertFalse(shows(lightWallpaper = false))
+    }
+
+    @Test
+    fun darkLabelsAreLeftPlain() {
+        assertFalse(shows(lightText = false))
+    }
+
+    @Test
+    fun labelsOnAnAppSurfaceAreLeftPlain() {
+        assertFalse(shows(onWallpaper = false))
+    }
+
+    @Test
+    fun theOnPrefAlwaysDrawsIt() {
+        assertTrue(shows(pref = true, onWallpaper = false, lightText = false, lightWallpaper = false))
+    }
+
+    @Test
+    fun aSurfaceOverrideWinsEitherWay() {
+        assertFalse(shows(override = false, pref = true))
+        assertTrue(shows(override = true, onWallpaper = false, lightWallpaper = false))
+    }
+
+    @Test
+    fun theWallpaperIsNotReadWhenItCannotMatter() {
+        var reads = 0
+        LabelShadow.shows(null, pref = true, onWallpaper = true, lightText = true) { reads++; true }
+        LabelShadow.shows(null, pref = false, onWallpaper = false, lightText = true) { reads++; true }
+        assertEquals(0, reads)
+    }
+
+    // Nebula: the strength picked scales each place's own shadow, 50 as it
+    // always was and 0 none; a colour picked replaces the place's own.
+    @Test
+    fun theStrengthScalesAPlacesOwnShadowAndAColourReplacesIts() {
+        assertEquals(3f, LabelShadow.radius(3f, 50))
+        assertEquals(6f, LabelShadow.radius(3f, 100))
+        assertEquals(0f, LabelShadow.radius(3f, 0))
+        assertEquals(null, LabelShadow.lookOf("", 50).color)
+        assertEquals(0xFF112233.toInt(), LabelShadow.lookOf("#FF112233", 50).color)
+        assertEquals(100, LabelShadow.lookOf("", 400).strength)
+    }
+
+    // Nebula: a shadow fades with a see-through text (a Clock at low
+    // opacity), its colour kept; past the ends it is held in.
+    @Test
+    fun aShadowFadesWithItsText() {
+        assertEquals(0x4C112233, LabelShadow.faded(0x99112233.toInt(), 0.5f))
+        assertEquals(0x99112233.toInt(), LabelShadow.faded(0x99112233.toInt(), 2f))
+        assertEquals(0x00112233, LabelShadow.faded(0x99112233.toInt(), 0f))
+    }
+}

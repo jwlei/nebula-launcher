@@ -1,10 +1,13 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
 import com.supernova.launcher.data.cells
 import com.supernova.launcher.data.withPlaced
 import android.content.Context
+import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.SystemClock
@@ -101,7 +104,17 @@ class DrawerController(
 
     private fun newCellAdapter(): AppDrawerAdapter = AppDrawerAdapter(
         appCatalog = viewModel.appCatalog(),
-        decorateIcon = decorateIcon,
+        // Nebula: a hidden app shown by Show hidden apps carries a mark.
+        decorateIcon = { icon, app ->
+            val key = viewModel.hiddenKey(app)
+            decorateIcon(icon, app).let {
+                if (HiddenMark.marks(hiddenAppsShown, viewModel.state.value.prefs.hiddenApps, key)) {
+                    HiddenMark.of(context, it)
+                } else {
+                    it
+                }
+            }
+        },
         decorateFolderIcon = { icon, folder -> decorateFolderIcon(icon, folder.members) },
         onClick = { view, app -> onAppClick(view, app) },
         onLongPress = onAppLongPress,
@@ -111,6 +124,12 @@ class DrawerController(
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
     ).apply {
         onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
+        // Nebula: a screen reader says "hidden" after a marked app's name.
+        spokenName = { app ->
+            val hidden = viewModel.state.value.prefs.hiddenApps
+            val marked = HiddenMark.marks(hiddenAppsShown, hidden, viewModel.hiddenKey(app))
+            HiddenMark.spoken(context, app.label, marked)
+        }
     }
 
     // The search field's background; mutated in place by applyStyle so the
@@ -212,7 +231,6 @@ class DrawerController(
         binding.drawerTabsIndexStart, binding.drawerTabsIndexEnd
     )
 
-    private var searchGlobalOnTap = false
     // BOTTOM placement: the IME would cover the field (the window never
     // resizes), so while it is up the sheet pads clear of it and the row
     // rests on the keyboard, with the list ending above the row. Below API 30
@@ -993,11 +1011,15 @@ class DrawerController(
 
     private fun applyInsetPadding() {
         val rowBelowList = searchAtBottom && !searchRowLifted
-        val keyboardInset = if (rowBelowList) keyboardHeight else 0
+        // Nebula: a dock or tab bar at the foot comes up over the keyboard
+        // too, as a search row there does, rather than opening under it.
+        val footOverKeyboard = !rowBelowList && keyboardHeight > 0 && barBelowList()
+        val sheetOverKeyboard = rowBelowList || footOverKeyboard
+        val keyboardInset = if (sheetOverKeyboard) keyboardHeight else 0
         // A row resting at the bottom takes the navigation bar's inset itself,
         // unless the keyboard, which covers that bar, is under it.
         val rowOnNavBar = rowBelowList && keyboardInset == 0
-        val listInset = if (rowBelowList) 0 else barInsets.bottom
+        val listInset = if (sheetOverKeyboard) 0 else barInsets.bottom
         val liftedRow = if (searchRowLifted) context.dp(SEARCH_ROW_HEIGHT_DP) else 0
         // The drawer's own padding settings: the sides pull the columns in,
         // top and bottom the rows (the share-out in refreshGridRows and the
@@ -1010,7 +1032,6 @@ class DrawerController(
         val roomLeft = if (prefs.drawerScrollSide == DrawerScrollSide.LEFT) letterRoom else 0
         val roomRight = letterRoom - roomLeft
         val (topPad, bottomPad) = placeTabsInPadding(context.dp(prefs.drawerPaddingV))
-        val sheet = binding.drawerSheet
         // With nothing above it, the list runs up under the status bar and
         // comes to rest below it, as at the bottom (#513). Anything above the
         // list keeps the sheet's own room for the bar.
@@ -1027,7 +1048,7 @@ class DrawerController(
         // top): a list that nearly fit couldn't be dragged, so the drag that
         // drops the keyboard never came and its last rows stayed under it
         // (#284). A field at the bottom already sits the sheet above it.
-        val resultsInset = if (rowBelowList) listInset else maxOf(listInset, keyboardHeight)
+        val resultsInset = if (sheetOverKeyboard) listInset else maxOf(listInset, keyboardHeight)
         binding.drawerSearchResults.setPadding(0, listTopInset, 0, context.dp(18) + resultsInset)
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
@@ -1047,14 +1068,22 @@ class DrawerController(
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
         clipListAtDock(listInset)
+        padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
+        padFoot(rowOnNavBar, footOverKeyboard)
+    }
+
+    // Nebula: the scrollbar and the letters stop above a dock, as the list's
+    // rows do. above, below: what the list keeps clear at each end.
+    private fun padScrollers(above: Int, below: Int) {
         for (scroller in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
-            scroller.setPadding(
-                0,
-                context.dp(12) + topPad + listTopInset,
-                0,
-                context.dp(12) + listInset + bottomPad
-            )
+            scroller.setPadding(0, context.dp(12) + above, 0, context.dp(12) + below)
         }
+    }
+
+    // The search row, the tab bar and the dock, each clear of the
+    // navigation bar where it is the one resting on it.
+    private fun padFoot(rowOnNavBar: Boolean, footOverKeyboard: Boolean) {
+        val sheet = binding.drawerSheet
         // The 56dp field: 16dp over it, 12dp under it.
         binding.drawerSearchRow.setPadding(
             context.dp(16),
@@ -1063,15 +1092,27 @@ class DrawerController(
             context.dp(12) + if (rowOnNavBar) barInsets.bottom else 0
         )
         val tabsAtBottom = sheet.indexOfChild(binding.drawerTabsRow) == sheet.childCount - 1
-        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) barInsets.bottom else 0)
-        placeDockInset()
+        // Over the keyboard, which covers the navigation bar, no room for it.
+        val navUnder = if (footOverKeyboard) 0 else barInsets.bottom
+        binding.drawerTabsRow.setPadding(0, 0, 0, if (tabsAtBottom) navUnder else 0)
+        placeDockInset(navUnder)
     }
 
     // Nebula: the drawer dock at the foot, clear of the navigation bar.
-    private fun placeDockInset() {
+    private fun placeDockInset(navUnder: Int) {
         val sheet = binding.drawerSheet
         val dockAtBottom = sheet.indexOfChild(dockRow.view) == sheet.childCount - 1
-        dockRow.footInset = if (dockAtBottom) barInsets.bottom else 0
+        dockRow.footInset = if (dockAtBottom) navUnder else 0
+    }
+
+    // Nebula: whether the dock or the tab bar shows below the list, at the
+    // sheet's foot, where an open keyboard would cover it.
+    private fun barBelowList(): Boolean {
+        val sheet = binding.drawerSheet
+        val list = sheet.indexOfChild(binding.drawerListContainer)
+        return listOf(dockRow.view, binding.drawerTabsRow).any {
+            it.visibility == View.VISIBLE && sheet.indexOfChild(it) > list
+        }
     }
 
     // A tab bar at either end moves in with the apps (#353): the vertical
@@ -1277,22 +1318,17 @@ class DrawerController(
             updateFastScrollerVisibility()
             updateFrequentRow()
         }
-        // Global-on-tap mode makes the field non-focusable, so the tap never
-        // reaches the IME; the click routes to the global overlay instead.
-        binding.drawerSearch.setOnClickListener {
-            if (searchGlobalOnTap) onGlobalSearch()
-        }
         // The field is one text line tall inside the 56dp pill, so a tap on
         // the pill around it, or on the magnifier, landed on nothing and
         // brought no keyboard (#169). The whole pill answers like the field.
         // The pill's buttons take their own taps.
-        binding.drawerSearchField.setOnClickListener {
-            if (searchGlobalOnTap) onGlobalSearch() else showKeyboard()
-        }
+        binding.drawerSearchField.setOnClickListener { showKeyboard() }
         // A long press on the pill, or on the field while it is empty, opens
         // the bar's menu (#217). With text in the field the press stays the
         // system's: word selection, copy, cut.
         binding.drawerSearchField.setOnLongClickListener { onSearchBarLongPress(it); true }
+        // Nebula: the pill's 36dp buttons answer over 48dp (IndexInBar).
+        TouchRoom.attach(binding.drawerSearchField) { fieldButtons() }
         binding.drawerSearch.setOnLongClickListener {
             if (!binding.drawerSearch.text.isNullOrEmpty()) return@setOnLongClickListener false
             onSearchBarLongPress(binding.drawerSearchField)
@@ -1397,14 +1433,14 @@ class DrawerController(
                 }
             }
         })
-        binding.drawerSearch.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+        // Nebula: a hardware keyboard's Enter too, and the arrow keys through
+        // the results, as in the search window (SearchKeys).
+        binding.drawerSearch.setOnEditorActionListener { _, actionId, event ->
+            SearchKeys.onEditorAction(actionId, event) {
                 externalSearch?.submit() ?: adapter.firstVisibleApp()?.let { onAppClick(null, it) }
-                true
-            } else {
-                false
             }
         }
+        SearchKeys.attach(binding.drawerSearch, binding.drawerSearchResults)
         indexButtons.forEach { button -> button.setOnClickListener { showIndexSearch() } }
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
@@ -1421,13 +1457,15 @@ class DrawerController(
                 selectedTab = tab.tag
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
-                if (!sameTab) binding.drawerRecycler.scrollToPosition(0)
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
                     adapter.filter(query)
                     syncPages()
                 }
+                // Nebula: the paged style's first page too, once the pages are
+                // cut: its pager kept the page the last tab was left on.
+                if (!sameTab) scrollToStart()
                 if (slide) slideInTab(direction)
             }
 
@@ -1497,8 +1535,8 @@ class DrawerController(
         prepareContent(prefs)
         if (isPulling) return
         // A slide closing is turned round where it is (slideIn starts from
-        // the current progress).
-        val turnRound = isClosing && transition == DrawerTransition.SLIDE_UP
+        // the current progress). Nebula: a zoom or fade closing too.
+        val turnRound = isClosing
         isClosing = false
         if (!isVisible || turnRound) {
             // Focus (and the keyboard it may bring) waits for the settle:
@@ -1515,6 +1553,8 @@ class DrawerController(
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
         dateButton?.text = SearchBarButtons.dateText(context)
+        // Nebula: named here, while still hidden, so TalkBack says it as it shows.
+        PaneTitles.name(binding.drawerSheet, context.getString(R.string.settings_section_drawer))
         // Neighbour and spare pages for the paged style (stockSparePages).
         if (spareTiles > 0) stockSparePages(spareTiles)
         // Usage orders shift with every launch; those changes no longer
@@ -1592,7 +1632,7 @@ class DrawerController(
     private fun focusOnOpen(prefs: LauncherPrefs, forSearch: Boolean) {
         val wanted = (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
-        if (searchFieldVisible && !searchGlobalOnTap && wanted) {
+        if (searchFieldVisible && wanted) {
             binding.drawerSearch.requestFocus()
             showKeyboard()
         }
@@ -2002,13 +2042,17 @@ class DrawerController(
     private fun revealInPlace(prefs: LauncherPrefs, instant: Boolean = false, onSettled: (() -> Unit)? = null) {
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
+        // Nebula: one caught closing comes back from where it had got to.
+        val caught = sheet.visibility == View.VISIBLE
         ensureParkedExpanded()
         sheet.translationY = 0f
         val zoom = transition == DrawerTransition.ZOOM
         // Default pivot is the view centre, which is what ZOOM wants.
-        sheet.alpha = 0f
-        sheet.scaleX = if (zoom) ZOOM_FROM else 1f
-        sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+        if (!caught) {
+            sheet.alpha = 0f
+            sheet.scaleX = if (zoom) ZOOM_FROM else 1f
+            sheet.scaleY = if (zoom) ZOOM_FROM else 1f
+        }
         sheet.visibility = View.VISIBLE
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
         if (duration == 0L) {
@@ -2035,11 +2079,15 @@ class DrawerController(
         val sheet = binding.drawerSheet
         sheet.animate().cancel()
         val finish = Runnable {
+            isClosing = false
             parkSheet()
             resetSearch()
         }
         onOpenStateChanged?.invoke(false)
         val duration = if (instant) 0L else Animations.duration(prefs, TRANSITION_MS)
+        // Nebula: closing, as a slide out is: the fading sheet takes no
+        // touches, and a swipe up or an open turns it round (open).
+        isClosing = duration != 0L
         animateProgress(
             0f, duration, Motion.OUT,
             translate = false, content = false
@@ -2078,7 +2126,7 @@ class DrawerController(
     // the field (#165). So it waits for window focus if there is none, and
     // retries a few frames apart until the field is the one being served.
     private fun showKeyboard() {
-        if (!searchFieldVisible || searchGlobalOnTap) return
+        if (!searchFieldVisible) return
         if (!binding.drawerSearch.hasFocus()) binding.drawerSearch.requestFocus()
         cancelKeyboardRequest()
         keyboardTriesLeft = KEYBOARD_TRIES
@@ -2160,9 +2208,8 @@ class DrawerController(
         binding.drawerSearch.removeCallbacks(keyboardCheck)
     }
 
-    // The field takes typing (not hidden, not handing taps to the global
-    // search): the bar menu offers Paste only then.
-    val searchTypable: Boolean get() = searchFieldVisible && !searchGlobalOnTap
+    // The field takes typing (not hidden): the bar menu offers Paste only then.
+    val searchTypable: Boolean get() = searchFieldVisible
 
     // The bar menu's Paste: the text into the field as one line, the
     // keyboard up to go on typing.
@@ -2191,7 +2238,7 @@ class DrawerController(
     }
 
     fun focusSearch() {
-        if (searchFieldVisible && !searchGlobalOnTap) binding.drawerSearch.requestFocus()
+        if (searchFieldVisible) binding.drawerSearch.requestFocus()
     }
 
     // The private keyboard setting covers the drawer's own field too, not
@@ -2221,7 +2268,10 @@ class DrawerController(
         // in the list and the recents row alike.
         val pausedChanged = state.pausedApps != lastPaused
         lastPaused = state.pausedApps
-        if (pausedChanged) frequentRowKey = null
+        if (pausedChanged) {
+            frequentRowKey = null
+            dockRow.invalidate()
+        }
         val iconsChanged = state.iconGeneration != lastIconGeneration || pausedChanged
         lastIconGeneration = state.iconGeneration
         if (populated && !isVisible && !isPulling) {
@@ -2330,8 +2380,9 @@ class DrawerController(
         rebindRows()
         syncPages()
         // The recents row's icons carry badges too, and its key can't see a
-        // count move.
+        // count move. Nebula: nor can the drawer dock's.
         frequentRowKey = null
+        dockRow.invalidate()
         updateFrequentRow()
     }
 
@@ -2568,12 +2619,17 @@ class DrawerController(
     // tab (DrawerDockDrag).
     fun reorderDrag(anchor: View): LiveDragController.WindowDrag? {
         val list = binding.drawerRecycler
+        val root = binding.root as ViewGroup
+        val motion = { Animations.enabled(viewModel.state.value.prefs) }
+        // Under a locked desktop the drawer still rearranges, but nothing
+        // goes on to the home screen: no way there is shown or taken.
+        val home = HomeDropMark(root, list, motion, open = !viewModel.state.value.prefs.desktopLocked)
         return when {
             !canReorder() -> null
             anchor.isDescendantOf(list) ->
-                DrawerReorderDrag(list, adapter, binding.root as ViewGroup, { dockRow.view }, ::onReorderDrop)
+                DrawerReorderDrag(list, adapter, root, { dockRow.view }, home, ::onReorderDrop)
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
-                DrawerDockDrag.Parts(dockRow.cellsRow, binding.root as ViewGroup, dockColumns(), list, ::tabAt),
+                DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
                 ::onDockDrop
             )
             else -> null
@@ -2752,7 +2808,14 @@ class DrawerController(
         val cells = dockCells(prefs, dock)
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
-        dockRow.show(prefs, dock, dockEntries(keys, cells.columns), cells, key)
+        dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
+        // Nebula: those past the columns behind a "+n" (widgets have no menu row).
+        val waiting = dock.overflow(keys, cells.columns)
+            .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
+        dockRow.showOverflow(waiting.size) { anchor ->
+            // All of them: no columns to cut them to here.
+            DrawerDockOverflow.show(anchor, viewModel.state.value.prefs, dockEntries(waiting, Int.MAX_VALUE))
+        }
     }
 
     // The dock's cells: the drawer's columns, its icon box at the dock's
@@ -2776,7 +2839,10 @@ class DrawerController(
         val apps = viewModel.appsForPicking().associateBy(viewModel::hiddenKey)
         val folders = viewModel.drawerFolderGroups().associateBy { it.id }
         val catalog = viewModel.appCatalog()
-        return keys.take(columns).map { key ->
+        // As many as the cells hold (cells), a wide widget taking its width.
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        val shown = keys.take(dock.fitting(keys, columns))
+        return shown.map { key ->
             com.supernova.launcher.data.DrawerDock.appOf(key)?.let(apps::get)?.let { app ->
                 FrequentAppsRowView.Entry(
                     app.label,
@@ -2831,7 +2897,10 @@ class DrawerController(
         dock: com.supernova.launcher.data.DrawerDock,
         key: String
     ): FrequentAppsRowView.Entry? {
-        val content = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.let(items::widgetView) ?: return null
+        val id = com.supernova.launcher.data.DrawerDock.widgetOf(key) ?: return null
+        // One whose app is gone keeps its columns, as the dock lays them
+        // out, and says so: a press opens its menu, to take it off.
+        val content = items.widgetView(id) ?: missingWidget().apply { setOnClickListener { items.entryMenu(it, key) } }
         content.setOnLongClickListener { view ->
             items.entryMenu(view, key)
             true
@@ -2839,6 +2908,14 @@ class DrawerController(
         return FrequentAppsRowView.Entry(
             context.getString(R.string.widget), null, content = content, span = dock.spanOf(key)
         ) {}
+    }
+
+    private fun missingWidget(): View = android.widget.TextView(context).apply {
+        text = context.getString(R.string.card_widget_unavailable)
+        gravity = android.view.Gravity.CENTER
+        maxLines = 2
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, MISSING_WIDGET_TEXT_SP)
+        setTextColor(Styles.resolve(context, viewModel.state.value.prefs).of(SurfaceId.DRAWER_DOCK).text)
     }
 
     // A tab swipe carries a dock kept per tab with the list (DrawerDockRow
@@ -2860,7 +2937,7 @@ class DrawerController(
         // to come in from the first frame rather than once the swipe lands.
         if (own.isEmpty() && dockRow.view.visibility != View.VISIBLE) {
             placeDock(prefs)
-            dockRow.show(prefs, dock, emptyList(), dockCells(prefs, dock), EMPTY_DOCK)
+            dockRow.show(prefs, dock, { emptyList() }, dockCells(prefs, dock), EMPTY_DOCK)
         }
         val pageWidth = binding.drawerListContainer.width
         val passing = when {
@@ -2969,6 +3046,7 @@ class DrawerController(
     private fun styleKey(prefs: LauncherPrefs): String =
         listOf(
             prefs.styleConfig, prefs.labelSize, prefs.labelColor, prefs.labelShadow, prefs.labelFont,
+            prefs.labelShadowColor, prefs.labelShadowStrength,
             prefs.labelSingleLine, LabelStyler.evenRows(LabelContext.DRAWER, prefs),
             prefs.labelConfig, prefs.drawerLabels,
             prefs.badges, prefs.badgeStyle, prefs.badgeApps,
@@ -3242,7 +3320,6 @@ class DrawerController(
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
         if (!searchAtBottom) searchRowLifted = false
-        searchGlobalOnTap = searchConfig.globalOnTap
         // Hidden, the bar takes its whole row with it: the row's own padding
         // stayed behind as a strip the list couldn't use (#513).
         binding.drawerSearchRow.visibility =
@@ -3329,12 +3406,6 @@ class DrawerController(
             tabIndicatorColor = resolvedForBar.accent
             tabs.setSelectedTabIndicatorColor(tabIndicatorColor)
         }
-
-        // Focusability is the pre-IME interception point: a non-focusable
-        // EditText delivers a plain click and never starts an input connection.
-        binding.drawerSearch.isFocusable = !searchGlobalOnTap
-        binding.drawerSearch.isFocusableInTouchMode = !searchGlobalOnTap
-        binding.drawerSearch.isCursorVisible = !searchGlobalOnTap
 
         applyInsetPadding()
 
@@ -3424,7 +3495,8 @@ class DrawerController(
 
     // The one that shows, and the row it may have to itself.
     private fun placeIndexButtons(prefs: LauncherPrefs) {
-        val field = DrawerSearchRow.besideField(prefs)
+        // Nebula: at the bar's right end it is inside the bar (IndexInBar).
+        val field = IndexInBar.beside(prefs)
         val tabs = DrawerSearchRow.besideTabs(prefs)
         val shown = listOf(
             field == DrawerIndexButton.START, field == DrawerIndexButton.END,
@@ -3456,9 +3528,14 @@ class DrawerController(
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(
             binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
         )
-        // Elevation shadow under a translucent sheet reads as muddy.
-        binding.drawerSheet.elevation =
-            if (resolved.surface ushr 24 < 250) 0f else 12f * context.resources.displayMetrics.density
+        // Elevation shadow under a translucent sheet reads as muddy, so it
+        // goes, but not the elevation: touches go to the highest view first,
+        // and at 0 the home search bar's shadow (4dp) put it over the sheet,
+        // taking the taps on the drawer dock above it.
+        val shadow = if (resolved.surface ushr 24 < 250) Color.TRANSPARENT else Color.BLACK
+        binding.drawerSheet.elevation = SHEET_ELEVATION_DP * context.resources.displayMetrics.density
+        binding.drawerSheet.outlineAmbientShadowColor = shadow
+        binding.drawerSheet.outlineSpotShadowColor = shadow
         wallpaperBlur.setStrength(
             com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
             opaque = resolved.surface ushr 24 == 0xFF
@@ -3518,22 +3595,24 @@ class DrawerController(
         // Header action buttons (C10): inside the field, at its right end,
         // rebuilt on every paint; previous ones are tagged for removal.
         val field = binding.drawerSearchField
-        val actionTag = "drawer-action-button"
+        val actionTag = FIELD_BUTTON_TAG
         for (index in field.childCount - 1 downTo 0) {
             if (field.getChildAt(index).tag == actionTag) field.removeViewAt(index)
         }
         val actionButtons = SearchBarButtons.decode(prefs.drawerActionButtons)
+        // Nebula: Search by index, last, inside the bar (IndexInBar).
+        val index = IndexInBar.inside(prefs)
         // Buttons carry their own touch padding, so the field's end inset shrinks.
         field.setPaddingRelative(
             field.paddingStart, field.paddingTop,
-            ((if (actionButtons.isEmpty()) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
+            ((if (actionButtons.isEmpty() && !index) FIELD_END_DP else FIELD_END_WITH_BUTTONS_DP) * density).toInt(),
             field.paddingBottom
         )
         dateButton = null
         actionButtons.forEach { button ->
             lateinit var view: View
             view = SearchBarButtons.view(context, button, color) {
-                SearchBarButtons.run(view, button, viewModel.state.value.prefs, SearchOrigin.DRAWER_BAR)
+                SearchBarButtons.run(view, button, viewModel.state.value.prefs)
             }
             view.tag = actionTag
             val size = (SearchBarButtons.BUTTON_DP * density).toInt()
@@ -3541,6 +3620,18 @@ class DrawerController(
             field.addView(view, LinearLayout.LayoutParams(width, size))
             if (button == SearchBarChip.DATE) dateButton = view as android.widget.TextView
         }
+        if (index) {
+            val size = (SearchBarButtons.BUTTON_DP * density).toInt()
+            val view = IndexInBar.view(context, color) { showIndexSearch() }
+            view.tag = actionTag
+            field.addView(view, LinearLayout.LayoutParams(size, size))
+        }
+    }
+
+    // Nebula: the buttons inside the search pill, for their touch room.
+    private fun fieldButtons(): List<View> {
+        val field = binding.drawerSearchField
+        return (0 until field.childCount).map(field::getChildAt).filter { it.tag == FIELD_BUTTON_TAG }
     }
 
     // A new layout manager starts at the list's top. A style pass comes with
@@ -3574,8 +3665,9 @@ class DrawerController(
         val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
-        // Nebula: the letter column stands in for the scrollbar.
-        val letters = prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET
+        // Nebula: the letter column stands in for the scrollbar, on a list
+        // in name order.
+        val letters = AlphabetLook.lettered(prefs)
         binding.drawerFastScroller.visibility = if (show && !letters) View.VISIBLE else View.GONE
         binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
         if (show && !letters) binding.drawerFastScroller.updateThumb()
@@ -3583,9 +3675,13 @@ class DrawerController(
     }
 
     // Nebula: the scrollbar, its letter bubble and the letter column on
-    // the side the pref picks.
+    // the side the pref picks. Left and right are the screen's, as the list's
+    // room for the column (applyInsetPadding) and the views' own drawing
+    // (onLeft) are: in a right-to-left language the screen's left is the end.
     private fun placeFastScroller(left: Boolean) {
-        val edge = if (left) android.view.Gravity.START else android.view.Gravity.END
+        val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val atStart = left != rtl
+        val edge = if (atStart) android.view.Gravity.START else android.view.Gravity.END
         for (view in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
             val params = view.layoutParams as android.widget.FrameLayout.LayoutParams
             if (params.gravity != edge) {
@@ -3599,8 +3695,8 @@ class DrawerController(
         val params = bubble.layoutParams as android.widget.FrameLayout.LayoutParams
         val margin = context.resources.getDimensionPixelSize(R.dimen.space_ml)
         params.gravity = android.view.Gravity.TOP or edge
-        params.marginStart = if (left) margin else 0
-        params.marginEnd = if (left) 0 else margin
+        params.marginStart = if (atStart) margin else 0
+        params.marginEnd = if (atStart) 0 else margin
         bubble.layoutParams = params
         bubble.setBackgroundResource(
             if (left) R.drawable.bg_fast_scroll_bubble_start else R.drawable.bg_fast_scroll_bubble
@@ -4065,6 +4161,7 @@ class DrawerController(
         // The search field's end inset alone, and beside its action buttons
         // (36dp, padded), which sit inside it.
         const val FIELD_END_DP = 16
+        private const val FIELD_BUTTON_TAG = "drawer-action-button"
         // The row at rest away from the navigation bar: 16 + the 56dp field + 12.
         const val SEARCH_ROW_HEIGHT_DP = 84
         // How far in from the list's top and bottom edges its rows fade.
@@ -4084,6 +4181,7 @@ class DrawerController(
         const val OVER_DRAWER_ELEVATION_DP = 18f
         // How long a press waits for a tab swipe's settle, at most.
         const val TAB_HURRY_MS = 80L
+        const val SHEET_ELEVATION_DP = 12f
         // A swiped-to tab's list fades up from here as it settles.
         const val FAST_SCROLLER_FADE_MS = 150L
         // The letter column's room beside the list, and a percent as a share.
@@ -4096,6 +4194,8 @@ class DrawerController(
         // The panel put up empty for a swipe from a tab with no dock.
         const val EMPTY_DOCK = "empty"
         const val TAB_BUBBLE_ALPHA = 0x3D
+        // A drawer-dock widget whose app is gone: its words in place.
+        const val MISSING_WIDGET_TEXT_SP = 12f
 
         fun withAlpha(color: Int, alpha: Int): Int = androidx.core.graphics.ColorUtils.setAlphaComponent(color, alpha)
         // Repeats of the real page list that stand in for a wrap-around.

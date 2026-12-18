@@ -21,6 +21,7 @@ import com.supernova.launcher.databinding.ItemSettingSectionBinding
 import com.supernova.launcher.databinding.ItemSettingSliderBinding
 import com.supernova.launcher.databinding.ItemSettingStyleTargetBinding
 import com.supernova.launcher.databinding.ItemSettingToggleBinding
+import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 
 // Renders SettingItems from the latest LauncherPrefs snapshot. Prefs updates
@@ -37,18 +38,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // leads (SettingItem.waitsOn).
     var onShowRow: ((Int) -> Unit)? = null
 
-    // Nebula: a long press on a row that differs from its default, with the
-    // row and its view, for the activity to offer the reset (RowReset).
-    var onResetRow: ((SettingItem, View) -> Unit)? = null
-
-    // Nebula: what a fresh install starts with, for the long press and the
-    // bars' default marks; null until the activity sets it.
-    var defaults: LauncherPrefs? = null
-
     // Nebula: debuggable builds log rows nested under nothing (E6).
     var checksNests = false
 
-    private val longPress = RowLongPress({ defaults }) { item, view -> onResetRow?.invoke(item, view) }
 
     private var items: List<SettingItem> = emptyList()
     private var visible: List<SettingItem> = emptyList()
@@ -380,10 +372,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
             TYPE_TOGGLE -> ToggleHolder(
-                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showRow, longPress
+                ItemSettingToggleBinding.inflate(inflater, parent, false), ::toggleFold, ::showRow
             )
             TYPE_SLIDER -> SliderHolder(
-                ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow, longPress
+                ItemSettingSliderBinding.inflate(inflater, parent, false), previews, ::showRow
             )
             TYPE_PREVIEW -> PreviewHolder(ItemSettingPreviewBinding.inflate(inflater, parent, false), previews)
             TYPE_HEADER -> GroupLabelHolder(ItemSettingGroupLabelBinding.inflate(inflater, parent, false))
@@ -406,7 +398,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 ItemSettingSectionBinding.inflate(inflater, parent, false)
             ) { onRowTapped?.invoke(it) }
             else -> GroupRowHolder(
-                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleFold, longPress
+                ItemSettingGroupRowBinding.inflate(inflater, parent, false), ::showRow, ::toggleFold
             ) { onRowTapped?.invoke(it) }
         }
     }
@@ -544,9 +536,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val onShowRow: (Int) -> Unit,
-        private val longPress: RowLongPress
+        private val onShowRow: (Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        init {
+            // Nebula: an On track that stands out from the page (SwitchTrack).
+            com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.settingSwitch)
+        }
+
         fun bind(item: SettingItem.Toggle, prefs: LauncherPrefs, nest: Nest?) {
             bindIcon(item.icon)
             val titleText = item.titleText
@@ -583,7 +579,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingSwitch.isClickable = ownTaps
             binding.settingSwitch.isFocusable = ownTaps
             bindGreyed(blocked != null, waitsFor != null)
-            longPress.bind(binding.root, item, prefs)
         }
 
         private fun bindIcon(icon: Int) {
@@ -643,20 +638,21 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class SliderHolder(
         private val binding: ItemSettingSliderBinding,
         private val previews: PreviewController,
-        private val onShowRow: (Int) -> Unit,
-        private val longPress: RowLongPress
+        private val onShowRow: (Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
-        private val tick = DefaultTick(
-            binding.settingSeek,
-            androidx.core.graphics.ColorUtils.setAlphaComponent(
-                binding.root.context.getColor(R.color.settingsText), TICK_ALPHA
-            )
-        )
 
         // The bound item's max: Big grid can raise it, and a value set while
         // it was on keeps its room after it goes off, so a step from there
         // moves from the real value rather than from a clamped bar.
         private var max = 0
+
+        // Nebula: the steppers take a touch a little around them too, short
+        // of the bar.
+        init {
+            com.supernova.launcher.ui.TouchRoom.attach(binding.root, others = { listOf(binding.settingSeek) }) {
+                listOf(binding.stepDown, binding.stepUp)
+            }
+        }
 
         fun bind(item: SettingItem.Slider, prefs: LauncherPrefs) {
             binding.settingTitle.setText(item.title)
@@ -676,16 +672,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingNote.movementMethod =
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
             bindWaiting(item.waitingOn(prefs))
-            longPress.bind(binding.root, item, prefs)
-            val default = longPress.defaults()?.let { item.get(RowReset.defaultOf(item, prefs, it)) }
-            fun showTick(value: Int) {
-                tick.show(default?.let { DefaultTick.fractionOf(it, value, item.min, max) })
-            }
-            showTick(current)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
             androidx.core.view.ViewCompat.setStateDescription(binding.settingSeek, item.display(current))
+            StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(current))
             binding.stepDown.contentDescription = binding.root.context.getString(R.string.a11y_decrease, title)
             binding.stepUp.contentDescription = binding.root.context.getString(R.string.a11y_increase, title)
             binding.settingSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -693,8 +684,12 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     val value = item.min + progress
                     binding.settingValue.text = item.display(value)
                     androidx.core.view.ViewCompat.setStateDescription(seekBar, item.display(value))
-                    showTick(value)
-                    if (fromUser) previews.onTick(item, value)
+                    // A stepper's tap lands here too: its new value is spoken from the stepper.
+                    StepperSpeech.state(binding.stepDown, binding.stepUp, item.display(value))
+                    if (!fromUser) return
+                    previews.onTick(item, value)
+                    // No finger on it: an assistive change, with no release to write it.
+                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.set(value) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
@@ -714,7 +709,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 Steppers.tap(binding.stepUp) { onShowRow(waitsFor) }
             } else {
                 val commit = { item.set(item.min + binding.settingSeek.progress) }
-                // A tap moves the value by one, whatever the bar's step.
+                // A tap moves the value by one, as the bar does.
                 Steppers.hold(binding.stepDown, { step(item, -1) }, commit)
                 Steppers.hold(binding.stepUp, { step(item, 1) }, commit)
             }
@@ -759,7 +754,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val binding: ItemSettingGroupRowBinding,
         private val onShowRow: (Int) -> Unit,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val longPress: RowLongPress,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         // The layout's accent tint, which a warning's amber replaces.
@@ -819,7 +813,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                     true
                 }
             } else {
-                this.longPress.bind(binding.root, item, prefs)
+                binding.root.setOnLongClickListener(null)
+                binding.root.isLongClickable = false
             }
             FoldEnd(binding.groupRowChevron, binding.groupRowFold)
                 .bind(item, nest) { onToggleNest(item) }
@@ -962,6 +957,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         private val onToggle: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
+        init {
+            // Nebula: an On track that stands out from the page (SwitchTrack).
+            com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.labelSwitch)
+        }
 
         val header: View get() = binding.labelHeader
 
@@ -989,11 +988,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val size = item.size(prefs)
             if (!seek.isPressed) seek.progress = size - item.sizeMin
             binding.labelSizeValue.text = item.sizeDisplay(size)
+            StepperSpeech.name(binding.labelSizeDown, binding.labelSizeUp, R.string.label_size)
+            speakSize(item.sizeDisplay(size))
             seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                     val value = item.sizeMin + progress
                     binding.labelSizeValue.text = item.sizeDisplay(value)
-                    if (fromUser) previews.onTick(item.previewSize, value)
+                    speakSize(item.sizeDisplay(value))
+                    if (!fromUser) return
+                    previews.onTick(item.previewSize, value)
+                    if (!previews.isTracking) SliderCommit.later(seekBar) { item.setSize(value) }
                 }
 
                 override fun onStartTrackingTouch(seekBar: SeekBar) {
@@ -1021,6 +1025,13 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.labelShadowCell.setOnClickListener { binding.labelShadowCheck.toggle() }
             bindCheck(binding.labelSingleLineCheck, item.singleLine(prefs), item.setSingleLine)
             binding.labelSingleLineCell.setOnClickListener { binding.labelSingleLineCheck.toggle() }
+        }
+
+        // The size read out as the row shows it, on the bar and on its
+        // steppers, rather than as a percent of the bar.
+        private fun speakSize(shown: String) {
+            androidx.core.view.ViewCompat.setStateDescription(binding.labelSizeSeek, shown)
+            StepperSpeech.state(binding.labelSizeDown, binding.labelSizeUp, shown)
         }
 
         // As a Slider row's steppers: the bar and value move on every step,
@@ -1085,7 +1096,6 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         const val FLASH_FADE_MS = 750L
         const val TAG = "SettingsAdapter"
         // The default mark on a bar: the row's text colour at about half.
-        const val TICK_ALPHA = 140
         // Values longer than this, or too wide for their view, go under the
         // title, not on the right.
         const val TRAILING_VALUE_MAX = 24
