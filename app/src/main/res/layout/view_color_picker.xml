@@ -107,7 +107,8 @@
                 android:contentDescription="@string/stepper_decrease"
                 android:padding="10dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_step_minus" />
+                android:src="@drawable/ic_step_minus"
+                app:tint="@color/textPrimary" />
             <com.supernova.launcher.ui.settings.color.ColorBarView
                 android:id="@+id/colorOpacity"
                 android:layout_width="0dp"
@@ -123,7 +124,8 @@
                 android:contentDescription="@string/stepper_increase"
                 android:padding="10dp"
                 android:scaleType="fitCenter"
-                android:src="@drawable/ic_step_plus" />
+                android:src="@drawable/ic_step_plus"
+                app:tint="@color/textPrimary" />
         </LinearLayout>
     </LinearLayout>
     <LinearLayout

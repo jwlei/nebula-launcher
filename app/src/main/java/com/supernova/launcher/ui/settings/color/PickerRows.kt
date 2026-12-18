@@ -51,6 +51,9 @@ object PickerRows {
         ImageButton(context).apply {
             setBackgroundResource(R.drawable.bg_step_circle)
             setImageResource(icon)
+            // Nebula: the glyph's colour as a tint, so a sheet whose page it
+            // doesn't read on swaps it as it does the text (SettingsInk).
+            imageTintList = android.content.res.ColorStateList.valueOf(context.getColor(R.color.textPrimary))
             scaleType = ImageView.ScaleType.FIT_CENTER
             val pad = context.dp(STEPPER_PAD_DP)
             setPadding(pad, pad, pad, pad)

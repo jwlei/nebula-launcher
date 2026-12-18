@@ -55,7 +55,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         binding.samplesTitle.text = title
         binding.samplesAbout.text = about
         // Why a blur may show as a plain tint here.
-        binding.samplesBlurNote.isVisible = !SupernovaAccessibilityService.isEnabled(context)
+        blurNote(binding.samplesBlurNote)
         binding.samplesTitle.setTextColor(look.ink)
         listOf(binding.samplesAbout, binding.samplesBlurNote).forEach { it.setTextColor(look.muted) }
         binding.samplesGrid.background = look.plate(look.card, CARD_RADIUS_DP)
@@ -90,7 +90,7 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         val sheet = Sheets.open(context)
         binding.carouselTitle.text = title
         binding.carouselAbout.text = about
-        binding.carouselBlurNote.isVisible = !SupernovaAccessibilityService.isEnabled(context)
+        blurNote(binding.carouselBlurNote)
         binding.carouselTitle.setTextColor(look.ink)
         binding.sheetBack.imageTintList = ColorStateList.valueOf(look.ink)
         listOf(binding.carouselAbout, binding.carouselBlurNote).forEach { it.setTextColor(look.muted) }
@@ -121,7 +121,10 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
             binding.carouselApply.setOnClickListener {
                 pick.taken(SampleCarousel.centred(list))?.let { action.onApply(it, sheet::dismiss) }
             }
-            SampleCarousel.onSettled(list) { centred -> if (pick.settled(centred)) refresh() }
+            SampleCarousel.onSettled(list) { centred ->
+                val rested = samples.getOrNull(centred)
+                if (pick.settled(centred, takes = rested != null && !rested.chosen && !rested.direct)) refresh()
+            }
             refresh()
         }
         sheet.setContentView(binding.root)
@@ -129,6 +132,15 @@ class SampleSheet(private val look: PickerLook, private val columns: Int = 1, pr
         Sheets.fullPage(sheet)
         AppTraySheet.fillBars(sheet, look)
         sheet.show()
+    }
+
+    // Why a blur may show as a plain tint here: the service is off, or
+    // (Nebula) the phone is too old for Nebula to blur at all, which the
+    // note then says in place of pointing at a service that would not help.
+    private fun blurNote(note: TextView) {
+        val can = com.supernova.launcher.ui.backdrop.Backdrop.supported()
+        if (!can) note.setText(R.string.presets_no_blur_note)
+        note.isVisible = !can || !SupernovaAccessibilityService.isEnabled(context)
     }
 
     // The button dim and dead until a sample is picked, and that sample ringed.

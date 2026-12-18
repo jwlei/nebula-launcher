@@ -203,7 +203,8 @@
                     android:contentDescription="@string/stepper_decrease"
                     android:padding="@dimen/space_ms"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_step_minus" />
+                    android:src="@drawable/ic_step_minus"
+                    app:tint="@color/textPrimary" />
 
                 <SeekBar
                     android:id="@+id/contrastSeek"
@@ -221,7 +222,8 @@
                     android:contentDescription="@string/stepper_increase"
                     android:padding="@dimen/space_ms"
                     android:scaleType="fitCenter"
-                    android:src="@drawable/ic_step_plus" />
+                    android:src="@drawable/ic_step_plus"
+                    app:tint="@color/textPrimary" />
             </LinearLayout>
         </LinearLayout>
 

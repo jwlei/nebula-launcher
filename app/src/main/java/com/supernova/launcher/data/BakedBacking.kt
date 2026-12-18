@@ -163,11 +163,19 @@ internal object BakedBacking {
             content[RIGHT] - cleared.box[RIGHT] <= slack && content[BOTTOM] - cleared.box[BOTTOM] <= slack
 
     // Whether the cleared pixels fill at least share of a box's area.
-    fun covers(cleared: Cleared, box: IntArray, share: Float): Boolean {
+    // Nebula: with the picture as it was (solidIn), only its solid pixels
+    // count. A tile is solid; the faint white disc and long shadow that
+    // Android 9's own icons lay round a white glyph (Phone, Messages, Files,
+    // Camera) are not, and the flood that took the glyph took the disc with
+    // it, which read as a tile: the glyph was cleared away.
+    fun covers(cleared: Cleared, box: IntArray, share: Float, solidIn: IntArray? = null): Boolean {
         var inside = 0
         for (y in box[TOP]..box[BOTTOM]) {
             val row = y * cleared.width
-            for (x in box[LEFT]..box[RIGHT]) if (cleared.taken[row + x]) inside++
+            for (x in box[LEFT]..box[RIGHT]) {
+                val index = row + x
+                if (cleared.taken[index] && (solidIn == null || alpha(solidIn[index]) >= SEED_ALPHA)) inside++
+            }
         }
         val area = (box[RIGHT] - box[LEFT] + 1) * (box[BOTTOM] - box[TOP] + 1)
         return inside >= area * share

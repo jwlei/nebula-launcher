@@ -82,6 +82,7 @@ class StyleStage(
 
     companion object {
         private const val OPAQUE = 0xFF shl 24
+        private const val HALF = 0.5
         private const val STAGE_INSET_DP = 16
         private const val STAGE_RADIUS_DP = 20
 
@@ -90,12 +91,30 @@ class StyleStage(
         // (Sheets.fullPage) in the settings page's colour.
         fun paintSheet(context: Context, dialog: BottomSheetDialog, prefs: LauncherPrefs) {
             com.supernova.launcher.ui.Sheets.fullPage(dialog)
-            val page = ColorUtils.compositeColors(
-                Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
-                context.getColor(R.color.settingsPage) or OPAQUE
-            )
+            val page = sheetPage(context, prefs)
             dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
                 ?.backgroundTintList = ColorStateList.valueOf(page)
+            // Its text in the settings' ink where the theme's doesn't read on it.
+            com.supernova.launcher.ui.theme.SettingsInk.followSheet(
+                dialog, page, com.supernova.launcher.ui.theme.SettingsColors.scheme(context, prefs)
+            )
+            // Nebula: the clock and status icons over the page read on it.
+            // The sheet's window says nothing of them otherwise, and before
+            // Android 15 they then stayed white on a pale sheet.
+            dialog.window?.let { window ->
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                    .isAppearanceLightStatusBars = darkIconsOn(page)
+            }
         }
+
+        // Dark status icons on this page, as SettingsActivity has them on its own.
+        fun darkIconsOn(page: Int): Boolean =
+            com.supernova.launcher.ui.theme.ContrastRatio.luminance(page or OPAQUE) > HALF
+
+        // The colour a style sheet's page is painted (paintSheet).
+        fun sheetPage(context: Context, prefs: LauncherPrefs): Int = ColorUtils.compositeColors(
+            Styles.resolve(context, prefs).of(SurfaceId.SETTINGS).surface,
+            context.getColor(R.color.settingsPage) or OPAQUE
+        )
     }
 }

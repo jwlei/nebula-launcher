@@ -76,13 +76,20 @@ object AccentTheme {
         val scheme = SettingsColors.scheme(activity, prefs)
         val text = CustomAccent.textColors(activity, CustomAccent.settingsText(activity, prefs), scheme) +
             SettingsColors.resources(scheme)
+        // Nebula: where they can't be laid on (before Android 11), the text takes them by hand.
+        SettingsInk.follow(activity, text, CustomAccent.canOverride())
         if (custom == null) {
             overrideColors(activity, text)
             ThemeEngine.applyAccent(activity, worn.accent)
             return ThemeEngine.accentColor(activity, worn.accent)
         }
         applyCustom(activity, custom, text)
-        return custom
+        // Nebula: what was laid on, not what was asked for: where a colour
+        // can't be laid over the theme (before Android 11) that is the
+        // nearest curated accent, which is also what settingsColor answers.
+        // Returning the colour as picked never matched it there, and
+        // Settings recreated itself without end.
+        return colorOf(activity, worn)
     }
 
     // Any accent colour, with any other colours to rewrite in the same go

@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
@@ -53,8 +54,7 @@ class SettingsWindowPreview(context: Context) : View(context) {
     private val cardRect = RectF()
     private val title = context.getString(R.string.settings)
     private val group = context.getString(R.string.style_group_theme).uppercase()
-    private val rows =
-        listOf(R.string.accent_color, R.string.show_labels, R.string.themed_icons).map(context::getString)
+    private val rows = rowLabels(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU).map(context::getString)
     private val light = context.getString(R.string.theme_light)
     private val dark = context.getString(R.string.theme_dark)
 
@@ -185,6 +185,15 @@ class SettingsWindowPreview(context: Context) : View(context) {
         private const val SECONDARY_ALPHA = 0xB3
         private const val OPAQUE = 0xFF shl 24
         private const val TOP_DP = 12
+
+        // The rows' names: a swatch, a switch on and a switch off. Nebula:
+        // Themed icons only where the phone has them (Android 13 and up).
+        fun rowLabels(themedIcons: Boolean): List<Int> =
+            listOf(
+                R.string.accent_color,
+                R.string.show_labels,
+                if (themedIcons) R.string.themed_icons else R.string.icon_shadow
+            )
 
         // Settings as prefs would draw it in one mode: its colors, then the
         // Settings style over them, as SettingsActivity lays them on.
