@@ -5,34 +5,135 @@
   <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/jwlei/nebula-launcher"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a>
 </p>
 
-A customizable Android home screen. Nebula is a fork of
+Nebula is a private, open-source home screen for Android that can work and
+look exactly the way you want, so you find and launch your apps quickly, with
+a workflow that fits you best. It is a fork of
 [Supernova](https://github.com/tanujnotes/Supernova) by
-[tanujnotes](https://github.com/tanujnotes). It follows Supernova's updates
-and adds changes of its own, with a focus on a better user experience: extensive 
-previews that show your changes, expanded functionality and customization
-and a home screen that looks and works the way you like.
+[tanujnotes](https://github.com/tanujnotes): it follows Supernova's updates
+and adds its own work on top. Free, for Android 9 and newer.
 
-Nebula is its own app (`com.jwlei.nebula`), so you can install it beside
-the official Supernova and both keep working. Like Supernova, it has no ads,
-no tracking and no internet access.
+## Why Nebula
+
+A launcher has one job: getting you to the app you want, fast. Nebula lets
+you choose how. Keep your everyday apps and folders in a dock inside the app
+drawer, tap a letter to see only the apps that start with it, slide along the
+alphabet under your thumb, type a name, or swipe on an icon. Then make it
+look the way you want, one surface at a time.
+
+- **Private by design.** Nebula has no internet permission, so it cannot show
+  ads, track you or send anything off your phone. Every other permission
+  stays off until you turn on a feature that needs it, and private apps sit
+  behind your fingerprint, face or PIN.
+- **Works the way you want.** Find and launch apps your way: a grid, a list
+  or the alphabet as your home screen, a dock on the home screen and another
+  in the drawer, your own order for the drawer, search that also sets timers
+  and opens settings, and gestures on the screen and on every single icon.
+- **Looks the way you want.** Blur, glass, gradients, your phone's Material
+  You colors (on Nebula's widgets too) or pure black, minimal or dense, for
+  the whole launcher or one surface at a time.
+- **Effortless to change.** Every settings page previews the change on your
+  own wallpaper, Undo is one tap away, and any page can be reset. The first
+  run builds a finished look before Nebula becomes your home screen, and
+  imports your setup from Supernova, Nova Launcher, Lawnchair or Smart
+  Launcher.
+
+Nebula is its own app (`com.jwlei.nebula`), so it installs beside Supernova
+and both keep working.
 
 ## Gallery
 
 See it moving on the [Nebula page](https://www.jleiros.com/nebula/), with
 every preset, layout and icon pack.
 
-<p align="center">
-  <a href="https://www.jleiros.com/nebula/#widgets"><img src="docs/gallery/widgets.webp" alt="Frosted blur with Clock, Battery and At a glance widgets on panels that match the dock" width="200"></a>
-  <a href="https://www.jleiros.com/nebula/#material"><img src="docs/gallery/material-you.webp" alt="Material You: the launcher and themed icons recolor as the wallpaper changes" width="200"></a>
-  <a href="https://www.jleiros.com/nebula/#find"><img src="docs/gallery/search-by-index.webp" alt="Search by index: tapping S, M, G and B shows each letter's apps" width="200"></a>
-  <img src="docs/gallery/drawer-dock.webp" alt="The drawer dock holding the Games folder and four apps" width="200">
-</p>
-<p align="center">
-  <img src="docs/gallery/soft-blur.webp" alt="Soft blur: the wallpaper itself softened behind the home screen" width="160">
-  <img src="docs/gallery/gradient-drawer.webp" alt="The app drawer filled with a gradient from the wallpaper" width="160">
-  <img src="docs/gallery/color-order.webp" alt="The drawer in a custom order, sorted by icon color" width="160">
-  <img src="docs/gallery/a-z-list.webp" alt="The A-Z list launcher style" width="160">
-</p>
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/gallery/preset-clear-blur.webp" alt="The Clear blur preset: a blurred glass dock and search bar over the wallpaper" width="200"><br><b>Clear blur</b><br><sub>Preset: blurred glass over your wallpaper</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/gallery/preset-material-solid.webp" alt="The Material solid preset on a green wallpaper: the dock, search bar, widgets and tinted icons all take the wallpaper's colors" width="200"><br><b>Material solid</b><br><sub>Preset: surfaces, widgets and icons in your wallpaper's colors</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/gallery/color-picker.webp" alt="The color picker for the dock: opacity and blur sliders, colors from the wallpaper and the theme palette, and a preview of the dock above" width="200"><br><b>Color picker</b><br><sub>Colors from your wallpaper, with opacity and blur, for each surface</sub></td>
+    <td align="center" valign="top" width="25%"><img src="docs/gallery/live-preview.webp" alt="The Dock settings page with a preview of the dock on the wallpaper above the settings" width="200"><br><b>Live preview</b><br><sub>Every page shows the change on your own wallpaper as you make it</sub></td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%"><img src="docs/gallery/drawer-dock.webp" alt="The app drawer with a dock of its own at the bottom, holding the Games folder and four apps" width="200"><br><b>Drawer dock</b><br><sub>A dock inside the app drawer</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#find"><img src="docs/gallery/search-by-index.webp" alt="Search by index: tapping a letter shows the apps that start with it" width="200"></a><br><b>Search by index</b><br><sub>Tap a letter to see its apps</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#widgets"><img src="docs/gallery/widgets.webp" alt="Clock, Battery and At a glance widgets on panels that match the dock" width="200"></a><br><b>Widgets</b><br><sub>Built-in widgets that take the dock's look</sub></td>
+    <td align="center" valign="top" width="25%"><a href="https://www.jleiros.com/nebula/#material"><img src="docs/gallery/material-you.webp" alt="Material You: the launcher recolors as the wallpaper changes" width="200"></a><br><b>Material You</b><br><sub>The launcher follows your wallpaper's colors</sub></td>
+  </tr>
+</table>
+
+## Features
+
+Everything in Nebula today: what it shares with Supernova and what it adds.
+The [next section](#whats-different-from-supernova) lists the additions.
+
+**Home screen and dock**
+- Pages with a grid you size, widgets, folders and a search bar on top, at
+  the bottom or off.
+- A dock of up to three rows, as a pill, rounded or square, with its own
+  margins and padding.
+- A feed page beside the first home page, with cards for your calendar,
+  contacts and playing media.
+- Two more home styles in Labs (beta): an A to Z list with its letters down
+  the side, or Search by index as the home screen.
+- Landscape, in Labs.
+
+**App drawer**
+- A grid, a list or pages, sorted by name or in an order you drag into place.
+- Tabs and folders, and a dock of its own over the tab bar.
+- An alphabet bar that follows your finger, on the left or the right.
+- Hidden apps, and private apps behind your fingerprint, face or PIN.
+
+**Finding things**
+- Search for apps, contacts and phone settings.
+- Set a timer or an alarm, create an event or open a web address from the
+  search bar. Web results can be turned off.
+- Search by index: tap a letter to see only the apps that start with it.
+
+**Look**
+- Seven presets, from pure black to glass and blur, as starting points.
+- Color, opacity, blur, glass, borders and corners for the dock, drawer,
+  folders, menus, search bars, feed cards and widgets, each on its own or
+  following a general style.
+- Material You colors from your phone or your wallpaper, any color you pick,
+  or a gradient made from your wallpaper. Light and dark mode keep their own
+  values.
+- Icon packs, icon shapes and sizes, themed icons, glass icons, and your own
+  font for labels.
+
+**Widgets**
+- Any app's widgets, alone or in a stack of up to four that you swipe through.
+- Nebula's own: Clock, Calendar, Media player, Battery, At a glance, Photo
+  frame, Screen time and a blurred background panel.
+- One Style screen that gives any widget the color, blur and corners of the
+  rest of the launcher.
+
+**Folders**
+- Open as a window by the icon or as a full screen, with their own columns,
+  preview, colors and icon.
+- Swipe to open: a tap opens the folder's first app, a swipe up opens the
+  folder.
+
+**Gestures and actions**
+- Swipes, double tap, pinch and two fingers on the home screen, and five
+  gestures on every icon.
+- Actions for each: an app or shortcut, the drawer, search, notifications,
+  quick settings, recent apps, lock screen, flashlight, screenshot, camera,
+  media controls, volume and more.
+- The same actions for other apps such as Tasker, through intents
+  (`com.jwlei.nebula.action.*`).
+
+**Setting it up**
+- A first run that builds a finished look from live previews, and can be run
+  again later.
+- A preview on every settings page, Undo, Reset this page, a search over all
+  settings and a list of everything you changed.
+- Backups to a file, automatic backups before big changes, and import from
+  Supernova, Nova Launcher, Lawnchair and Smart Launcher.
+
+**Privacy**
+- No internet permission, no ads, no tracking, no account, no Google services
+  needed.
+- Contacts, calendar, notifications and accessibility are asked for only when
+  you turn on the feature that uses them.
 
 ## What's different from Supernova
 
@@ -44,8 +145,8 @@ every preset, layout and icon pack.
   them, and fold the preview to a strip or pin it open while you scroll.
 - **Improved onboarding.** Pick a finished look from real previews, and try
   Nebula before making it your home screen.
-- **Color presets.** Eleven ready-made looks, from pure black to glass and
-  soft blur.
+- **Color presets.** Seven ready-made looks, from pure black to glass and
+  blur.
 - **Blur for every surface.** Dock, drawer, folders, menus, search bars and
   feed, each with its own strength (needs the accessibility service).
 - **Material You compatible.** Use your phone's colors across the whole
@@ -95,8 +196,8 @@ every preset, layout and icon pack.
 
 See [CHANGELOG.md](CHANGELOG.md) for what each public release brings.
 
-Everything else comes from Supernova: see its
-[README](https://github.com/tanujnotes/Supernova#readme) for the features.
+Everything else in the [feature list](#features) comes from
+[Supernova](https://github.com/tanujnotes/Supernova).
 
 ## Install
 
@@ -106,8 +207,9 @@ Everything else comes from Supernova: see its
 
 Releases marked Pre-release are test builds from the `dev` branch.
 
-Nebula starts empty. To bring your setup across, export a backup from your
-launcher and import it in Nebula (Settings > Backup > Import backup):
+To bring your setup across, export a backup from your launcher and import it
+in Nebula: on the welcome page (Import your settings), or later in Settings >
+Backup > Import backup.
 
 - **Supernova:** the whole backup (Settings > Backup in Supernova)
 - **Nova Launcher, Lawnchair and Smart Launcher:** pick what to bring: the home
