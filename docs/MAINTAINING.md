@@ -282,7 +282,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.5.3, the next fix on 0.3.5 | `0.3.5.3` | 3503 |
-| Nebula 0.3.5.4, the first one F-Droid can reproduce | `0.3.5.4` | 3504 |
+| Nebula 0.3.5.5, the first one F-Droid can reproduce (0.3.5.4 was withdrawn the day it came out, for its store pictures) | `0.3.5.5` | 3505 |
 | Nebula 0.3.6 | `0.3.6` | 3600 |
 
 Tags and APK names are made from versionName (`nebula-v0.3.5`,

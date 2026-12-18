@@ -7,7 +7,7 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
-### 0.3.5.4 (2026-12-18)
+### 0.3.5.5 (2026-12-18)
 
 Added:
 - Seven curated and adjusted presets to start from, each shown as a small home screen, and any color, border or blur can be changed on top of one
