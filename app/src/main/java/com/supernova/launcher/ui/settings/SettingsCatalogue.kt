@@ -882,19 +882,16 @@ object SettingsCatalogue {
                 subPages.index(),
                 subPages.drawerDock(),
                 subPages.drawerGroups(),
-                hiddenApps.link(),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER),
-                SettingItem.Header(R.string.group_appearance),
+                hiddenApps.link()
+            ) + template.whose(SurfaceId.DRAWER) + SettingItem.Header(R.string.group_appearance) +
                 // Nebula: the drawer's blur is in its colour sheet, as every
-                // surface's is (B3); the old slider's name still finds it.
-                SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
-                BorderSettings.toggle(context, viewModel, SurfaceId.DRAWER),
-                BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER, actions.pickChoice).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.nested(),
+                // surface's is (B3); the old slider's name still finds it. It
+                // fills the screen: no corner or room rows on the template;
+                // its padding rows are the space between its apps.
+                template.look(
+                    SurfaceId.DRAWER, borderColor, SurfaceTemplate.Own(parts = emptySet()),
+                    SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur)
+                ) + listOf(
                 // Nebula: the old Layout group, 33 rows, is four (P1): what the
                 // drawer is, how it opens, its icons and labels, and scrolling.
                 SettingItem.Header(R.string.group_layout),
