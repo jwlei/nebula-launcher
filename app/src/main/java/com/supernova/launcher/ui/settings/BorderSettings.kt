@@ -209,10 +209,12 @@ object BorderSettings {
 }
 
 // Nebula: the border switch's name, told apart where one page has two (the
-// A-Z list's backgrounds), so the rows waiting on it lead to their own.
+// A-Z list's backgrounds, Search by index and its buttons), so the rows
+// waiting on it lead to their own.
 @androidx.annotation.StringRes
 internal fun borderTitle(surface: SurfaceId): Int = when (surface) {
     SurfaceId.LIST_PANEL -> R.string.list_panel_border
     SurfaceId.LIST_APPS -> R.string.list_container_border
+    SurfaceId.INDEX_TILE -> R.string.index_tile_border
     else -> R.string.surface_border
 }

@@ -211,6 +211,7 @@
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
     <string name="index_tiles">Letter buttons</string>
     <string name="index_tile_colors">Button colors</string>
+    <string name="index_tile_border">Button border</string>
     <string name="index_numbers_together">Numbers under one #</string>
     <string name="index_numbers_together_summary">One button for every app that starts with a number or a symbol</string>
     <string name="index_gap">Space between buttons</string>

@@ -1460,13 +1460,16 @@ object SettingsCatalogue {
                 ),
                 // The letters' buttons: coloured as Windows and menus until
                 // they have a style of their own.
-                SettingItem.Header(R.string.index_tiles),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX_TILE, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX_TILE, R.string.surface_same_as_index_tiles),
+                SettingItem.Header(R.string.index_tiles)
+            ) + template.whose(SurfaceId.INDEX_TILE, R.string.surface_same_as_index_tiles) + template.look(
+                SurfaceId.INDEX_TILE, borderColor, SurfaceTemplate.Own(parts = emptySet()),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX_TILE, R.string.index_tile_colors)
-                    .waitsOn(R.string.index_tile_style) {
-                        it.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
-                    },
+            ).map {
+                // Only a filled button has a colour and a border of its own.
+                it.waitsOn(R.string.index_tile_style) { prefs ->
+                    prefs.indexTileStyle != com.supernova.launcher.ui.IndexTileStyle.FILLED
+                }
+            } + listOf(
                 rows.choice(
                     R.string.index_tile_style, com.supernova.launcher.ui.IndexTileStyle.entries,
                     { it.indexTileStyle }, { EnumLabels.of(it) }

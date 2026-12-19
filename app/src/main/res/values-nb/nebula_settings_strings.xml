@@ -175,6 +175,7 @@
     <string name="reset_colors_failed">Ingenting ble tilbakestilt: øyeblikksbildet kunne ikke lagres</string>
     <string name="index_tiles">Bokstavknapper</string>
     <string name="index_tile_colors">Knappefarger</string>
+    <string name="index_tile_border">Kantlinje for knappene</string>
     <string name="index_numbers_together">Tall under én #</string>
     <string name="index_numbers_together_summary">Én knapp for alle apper som begynner med et tall eller et symbol</string>
     <string name="index_gap">Mellomrom mellom knappene</string>
