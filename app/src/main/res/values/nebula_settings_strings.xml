@@ -403,7 +403,8 @@
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
-    <string name="drawer_dock_padding">Padding</string>
+    <string name="drawer_dock_padding">Top and bottom padding</string>
+    <string name="drawer_dock_padding_side">Side padding</string>
     <string name="drawer_dock_margin_h">Side margin</string>
     <string name="drawer_dock_margin_v">Top and bottom margin</string>
     <string name="drawer_dock_per_tab">One dock per tab</string>

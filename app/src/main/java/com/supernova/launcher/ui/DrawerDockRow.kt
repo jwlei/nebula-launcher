@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
+import com.supernova.launcher.ui.settings.DrawerDockSpacing
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
@@ -89,7 +90,7 @@ class DrawerDockRow(private val context: Context) {
     val space: Int
         get() {
             val dock = shownDock?.takeIf { view.isVisible && ownShown } ?: return 0
-            return if (view.measuredHeight == 0) 0 else view.measuredHeight + 2 * context.dp(dock.marginVDp)
+            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + 2 * context.dp(dock.marginVDp)
         }
 
     // How far up from the list's foot the dock reaches, its margin over it
@@ -104,8 +105,8 @@ class DrawerDockRow(private val context: Context) {
     val reach: Int
         get() {
             val dock = shownDock ?: return 0
-            val height = view.measuredHeight
-            return if (height == 0) 0 else height + 2 * context.dp(dock.marginVDp) + footInset
+            val around = 2 * context.dp(dock.marginVDp) + footInset
+            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + around
         }
 
     // Told when space changes, so the list pads its end to match.
@@ -272,8 +273,12 @@ class DrawerDockRow(private val context: Context) {
             peek.translationX = 0f
             view.translationX = offset + side * pageWidth
         } else {
-            // Dock to dock: the panel stays, the rows pass through it.
-            view.clipChildren = true
+            // Dock to dock: the panel stays, the rows pass through it, as far
+            // as its icons reach past it with padding below 0.
+            view.clipBounds = android.graphics.Rect(
+                view.paddingLeft.coerceAtMost(0), view.paddingTop.coerceAtMost(0),
+                view.width - view.paddingRight.coerceAtMost(0), view.height - view.paddingBottom.coerceAtMost(0)
+            )
             view.translationX = 0f
             row.translationX = offset
             peek.translationX = offset + side * view.width
@@ -289,7 +294,7 @@ class DrawerDockRow(private val context: Context) {
         peek.visibility = View.GONE
         peek.translationX = 0f
         peekKey = null
-        view.clipChildren = false
+        view.clipBounds = null
         if (hideOnSettle || !ownShown) {
             hideOnSettle = false
             hide()
@@ -315,12 +320,15 @@ class DrawerDockRow(private val context: Context) {
 
     // Round it the dock's margins, the drawer's side padding added, so its
     // cells stay over the columns, and its foot the dock's margin above the
-    // list's (Overlay sets its top); inside it the dock's padding.
+    // list's (Overlay sets its top); inside it the dock's padding. Side
+    // padding below 0 moves the panel's ends in by as much as its margin and
+    // its cells back out by its padding, so they keep over the columns.
     private fun place(dock: DrawerDock) {
-        val side = (shownCells?.sidePx ?: 0) + context.dp(dock.marginHDp)
+        val inward = context.dp(DrawerDockSpacing.side(dock))
+        val side = (shownCells?.sidePx ?: 0) + context.dp(dock.marginHDp) - inward
         val bottom = context.dp(dock.marginVDp) + footInset
-        val pad = context.dp(dock.paddingDp)
-        view.setPadding(0, pad, 0, pad)
+        val pad = context.dp(DrawerDockSpacing.vertical(dock))
+        view.setPadding(inward, pad, inward, pad)
         val lp = view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         if (lp.leftMargin == side && lp.rightMargin == side && lp.bottomMargin == bottom) return
         lp.leftMargin = side

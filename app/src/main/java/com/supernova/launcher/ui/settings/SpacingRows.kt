@@ -51,11 +51,11 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgMarginSide = dp) })
         ),
         row(
-            R.string.dock_bg_padding_top, 0..DockFrame.PADDING_MAX, DockFrame::bgTop,
+            R.string.dock_bg_padding_top, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgTop,
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingTop = dp) })
         ),
         row(
-            R.string.dock_bg_padding_bottom, 0..DockFrame.PADDING_MAX, DockFrame::bgBottom,
+            R.string.dock_bg_padding_bottom, DockFrame.BG_PADDING_MIN..DockFrame.PADDING_MAX, DockFrame::bgBottom,
             pinned(set(SurfaceId.DOCK) { dp -> copy(bgPaddingBottom = dp) })
         )
     )
@@ -123,7 +123,10 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     )
 
     private companion object {
-        const val DOCK_MARGIN_MAX = 48
+        // Wide enough for a dock no wider than its icons: five 48dp icons
+        // leave a phone's dock some 65dp at each side. The icons shrink to
+        // fit a slot narrower than they are (dockIconBoxPx).
+        const val DOCK_MARGIN_MAX = SurfaceSpacing.MARGIN_MAX
         const val INDEX_GAP_MAX = 48
     }
 }

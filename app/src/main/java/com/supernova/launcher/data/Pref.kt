@@ -136,7 +136,8 @@ object Pref {
     // The drawer's letter column, as a share of the screen's height.
     const val ALPHABET_HEIGHT_MIN = 30
     const val ALPHABET_HEIGHT_MAX = 100
-    private const val DOCK_MARGIN_MAX = 48
+    // Up to the room a dock of a few icons needs to be no wider than them.
+    private const val DOCK_MARGIN_MAX = 96
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_PRECISION_MAX = 8
     private const val WIDGET_RADIUS_MAX = 32

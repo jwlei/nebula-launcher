@@ -334,7 +334,8 @@
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
-    <string name="drawer_dock_padding">Avstand</string>
+    <string name="drawer_dock_padding">Avstand over og under</string>
+    <string name="drawer_dock_padding_side">Sideavstand</string>
     <string name="drawer_dock_margin_h">Sidemarg</string>
     <string name="drawer_dock_margin_v">Topp- og bunnmarg</string>
     <string name="drawer_dock_per_tab">Én dokk per fane</string>

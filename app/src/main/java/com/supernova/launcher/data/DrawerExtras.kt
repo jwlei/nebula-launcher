@@ -85,12 +85,15 @@ data class DrawerDock(
     val entries: Map<String, List<String>> = emptyMap(),
     // The dock's own options, as the home dock has them (DrawerDockRow):
     // a background panel, its ends round (pill) or at radiusDp, room inside
-    // it (paddingDp, above and below the icons) and round it (marginHDp,
-    // marginVDp), the icons' size against the drawer's in percent, labels.
+    // it (paddingDp, above and below the icons; paddingSideDp, 0 or less, at
+    // its ends) and round it (marginHDp, marginVDp), the icons' size against
+    // the drawer's in percent, labels. Padding below 0 brings the panel in
+    // over its icons, which stay where they are.
     val background: Boolean = true,
     val pill: Boolean = false,
     val radiusDp: Int = RADIUS_DEFAULT,
     val paddingDp: Int = 0,
+    val paddingSideDp: Int = 0,
     val marginHDp: Int = 0,
     val marginVDp: Int = MARGIN_V_DEFAULT,
     val iconScale: Int = SCALE_DEFAULT,

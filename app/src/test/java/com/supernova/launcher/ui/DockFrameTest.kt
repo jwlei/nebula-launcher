@@ -64,6 +64,24 @@ class DockFrameTest {
         assertEquals(listOf(0, 4, 16, 16, 0), bare.all())
     }
 
+    // Below 0 the background comes in over the icons' own room: the view's
+    // padding goes below 0, and the icons still stand 16 up from the margin.
+    @Test
+    fun aBackgroundBelowZeroWrapsTheIconsAlone() {
+        val tight = frame(top = -6, bottom = -6)
+        assertEquals(listOf(24, 0, -6, -6, 22), tight.all())
+        assertEquals(16, tight.padBottom + tight.lift)
+    }
+
+    // The bars go to -16 and no further, whatever is stored.
+    @Test
+    fun theBackgroundsPaddingStopsAtItsMinimum() {
+        val stored = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.DOCK) {
+            it.copy(bgPaddingTop = -40, bgPaddingBottom = -8)
+        }
+        assertEquals(listOf(-16, -8), listOf(DockFrame.bgTop(stored), DockFrame.bgBottom(stored)))
+    }
+
     // Until the background has a margin of its own, background and icons
     // run edge to edge; with one, the icons take the side margin.
     @Test
