@@ -660,6 +660,13 @@
         <item quantity="one">%1$s, %2$d varsel</item>
         <item quantity="other">%1$s, %2$d varsler</item>
     </plurals>
+    <string name="surface_same_as_widgets">Moduler ser ut som</string>
+    <string name="surface_margin_top">Toppmarg</string>
+    <string name="surface_margin_bottom">Bunnmarg</string>
+    <string name="surface_margin_side">Sidemarg</string>
+    <string name="surface_padding_top">Toppavstand</string>
+    <string name="surface_padding_bottom">Bunnavstand</string>
+    <string name="surface_padding_side">Sideavstand</string>
     <string name="tab_short">Fane</string>
     <string name="move_to_tab">Flytt til fane</string>
     <string name="moved_to_tab">Flyttet til %1$s</string>

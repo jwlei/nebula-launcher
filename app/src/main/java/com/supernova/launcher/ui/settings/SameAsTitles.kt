@@ -16,6 +16,7 @@ internal object SameAsTitles {
         SurfaceId.DOCK -> R.string.surface_same_as_dock
         SurfaceId.DRAWER -> R.string.surface_same_as_drawer
         SurfaceId.DRAWER_DOCK -> R.string.surface_same_as_drawer_dock
+        SurfaceId.WIDGETS -> R.string.surface_same_as_widgets
         SurfaceId.FOLDER -> R.string.surface_same_as_folders
         SurfaceId.POPUP -> R.string.surface_same_as_popup
         SurfaceId.SEARCH_BAR -> R.string.surface_same_as_search_bar

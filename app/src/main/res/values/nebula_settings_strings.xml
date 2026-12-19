@@ -812,6 +812,13 @@
         <item quantity="other">%1$s, %2$d notifications</item>
     </plurals>
     <!-- TalkBack: what is otherwise only seen. A greyed app, a search's result count, a control named from its row ("Border, Expand"). -->
+    <string name="surface_same_as_widgets">Widgets look the same as</string>
+    <string name="surface_margin_top">Top margin</string>
+    <string name="surface_margin_bottom">Bottom margin</string>
+    <string name="surface_margin_side">Side margin</string>
+    <string name="surface_padding_top">Top padding</string>
+    <string name="surface_padding_bottom">Bottom padding</string>
+    <string name="surface_padding_side">Side padding</string>
     <string name="tab_short">Tab</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="moved_to_tab">Moved to %1$s</string>

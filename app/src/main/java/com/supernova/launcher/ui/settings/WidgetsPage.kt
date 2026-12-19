@@ -6,19 +6,25 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.WidgetPrecisionText
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the home screen's widgets, a page under Home screen (B2): what
-// every widget takes unless it is given its own in its Style sheet.
+// every widget takes unless it is given its own in its Style sheet. Their
+// look is a surface's (WIDGETS), on the rows every surface page has
+// (SurfaceTemplate); what is only a widget's follows.
 internal class WidgetsPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val rows: SettingsCatalogue.Rows
+    private val rows: SettingsCatalogue.Rows,
+    private val template: SurfaceTemplate
 ) {
 
-    fun section(): SettingsSection = SettingsSection(
+    fun section(borderColor: BorderSettings.ColorRow): SettingsSection = SettingsSection(
         R.string.widgets_page,
+        listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
+            template.rows(SurfaceId.WIDGETS, borderColor) +
+            SettingItem.Header(R.string.widgets_page) +
         listOf(
-            SettingItem.Preview(PreviewKind.WIDGETS),
             // The steps widgets move and resize in (WidgetUnits), each named
             // by the step it snaps to.
             rows.choiceText(

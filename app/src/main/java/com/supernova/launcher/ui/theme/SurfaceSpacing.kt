@@ -31,7 +31,13 @@ data class Spacing(
     // the screen's sides, and how far it reaches above and below them.
     val bgMarginSide: Int? = null,
     val bgPaddingTop: Int? = null,
-    val bgPaddingBottom: Int? = null
+    val bgPaddingBottom: Int? = null,
+    // Nebula: the room every surface built on the template has
+    // (SurfaceTemplate), with marginBottom, marginSide and paddingBottom
+    // above: out from its edges, and in from them to what it holds.
+    val marginTop: Int? = null,
+    val paddingTop: Int? = null,
+    val paddingSide: Int? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not

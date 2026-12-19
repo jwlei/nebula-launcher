@@ -520,7 +520,7 @@ object SettingsCatalogue {
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
-        val widgetsPage = WidgetsPage(context, viewModel, rows)
+        val widgetsPage = WidgetsPage(context, viewModel, rows, SurfaceTemplate(context, viewModel, actions))
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
         val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
@@ -530,7 +530,7 @@ object SettingsCatalogue {
         LauncherSettingsPage.section(context, viewModel, actions),
         LauncherSettingsPage.animationsSection(context, viewModel, actions),
         hiddenApps.section(),
-        widgetsPage.section(),
+        widgetsPage.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
         // Nebula: the drawer dock's page, opened from the App drawer's.
         drawerDock.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
         SettingsSection(

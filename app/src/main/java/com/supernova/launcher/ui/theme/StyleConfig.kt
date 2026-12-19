@@ -27,7 +27,10 @@ enum class SurfaceId(val follows: SurfaceId? = null, val blurInStyle: Boolean = 
     LIST_APPS(blurInStyle = true),
     // Nebula: the drawer's dock (DrawerDock), as the drawer until it has its
     // own; then its blur is the wallpaper's picture behind it, in its style.
-    DRAWER_DOCK(follows = DRAWER, blurInStyle = true)
+    DRAWER_DOCK(follows = DRAWER, blurInStyle = true),
+    // Nebula: the home screen's widgets, a look any widget can wear in place
+    // of its own (WidgetLooks); as the cards until it has its own style.
+    WIDGETS(follows = CARDS, blurInStyle = true)
 }
 
 // Tonal-palette roles, matching Material's accent1/accent2/neutral1/neutral2
