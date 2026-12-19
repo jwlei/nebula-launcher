@@ -14,14 +14,14 @@ object WidgetDrag {
 
     // Nebula: how near the page's middle, on screen, a let-go widget is
     // pulled onto it (Axis.start): only on a grid finer than whole cells,
-    // and only where it can be placed (a 24th of a cell, WidgetUnits.FINE).
+    // and only where it can be placed (a 600th of a cell, WidgetUnits.FINE).
     const val SNAP_DP = 8f
     private const val ON_STEP = 0.02f
 
     // The steps a drag moves a widget in: WidgetUnits.forWidget's, less
     // Fine positioning's own (WidgetUnits.FINE). A finely placed widget
     // moves by its precision's steps from where it is (Axis), which keeps
-    // its offset, rather than a 24th of a cell at a time.
+    // its offset, rather than a 600th of a cell at a time.
     fun steps(item: LauncherItem, prefs: LauncherPrefs, cellWidth: Float, cellHeight: Float): WidgetUnits.Steps {
         val set = WidgetUnits.steps(item.widgetPrecision ?: prefs.widgetPrecision, prefs.subgrid, cellWidth, cellHeight)
         val own = WidgetUnits.of(item)

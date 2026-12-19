@@ -687,10 +687,10 @@ class WidgetController(
         // than the ones it sits on (WidgetResizeUnits, #536).
         val shown = viewModel.state.value
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        val units = WidgetResizeUnits.of(
-            shown.model.items.firstOrNull { it.id == item.id } ?: item, shown.prefs,
-            cellWidth.toFloat(), cellHeight.toFloat()
-        )
+        val saved = shown.model.items.firstOrNull { it.id == item.id } ?: item
+        // Nebula: and snaps to coarser steps on a finely placed widget.
+        val steps = WidgetResizeUnits.frame(saved, shown.prefs, cellWidth.toFloat(), cellHeight.toFloat())
+        val units = steps.units
         fun rect(cellX: Int, cellY: Int, spanX: Int, spanY: Int) = WorkspaceGeometry.CellRect(
             cellX / units.x.toFloat(), cellY / units.y.toFloat(),
             (cellX + spanX) / units.x.toFloat(), (cellY + spanY) / units.y.toFloat()
@@ -703,12 +703,12 @@ class WidgetController(
             roomProvider = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 WorkspaceGeometry.resizeRoom(
-                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), units,
+                    state.model, item.page, item.id, rect(cellX, cellY, spanX, spanY), steps.snaps,
                     state.prefs.gridCols, state.prefs.gridRows
                 )
             },
             snapDurationMs = Animations.duration(viewModel.state.value.prefs, RESIZE_SNAP_MS),
-            units = units,
+            steps = steps,
             onCommit = { cellX, cellY, spanX, spanY ->
                 val state = viewModel.state.value
                 val current = state.model.items.firstOrNull { it.id == item.id }

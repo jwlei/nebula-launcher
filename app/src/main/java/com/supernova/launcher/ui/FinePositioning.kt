@@ -14,9 +14,9 @@ import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
 
 // Nebula: Fine positioning, from a widget's long-press menu. The panel
-// (FinePositionPanel) nudges the widget in 24ths of a cell, past the grid's
-// edge if asked, as far as FinePlacement allows. The widget moves live, by
-// its layout params, as a resize frame moves it; the place is saved once,
+// (FinePositionPanel) nudges the widget in hundredths of a cell, past the
+// grid's edge if asked, as far as FinePlacement allows. The widget moves
+// live, by its layout params, as a resize frame moves it; the place is saved once,
 // as the panel closes: a write per step would rebuild the page at every
 // tap, and many times a second while an arrow is held. The placement grid
 // shows round it meanwhile, as in a drag.

@@ -14,17 +14,19 @@ import kotlin.math.roundToInt
 // checks that place it ask about its part on the grid. All in cells.
 object FinePlacement {
 
-    // A nudge's steps per cell (WidgetUnits.FINE): a tap moves one, a held
-    // arrow a quarter of a cell.
+    // A nudge's steps per cell (WidgetUnits.FINE): a tap moves a hundredth
+    // of a cell, a held arrow a quarter.
     const val STEPS = WidgetUnits.FINE
-    const val TAP = 1
-    const val HOLD = STEPS / 4
+    private const val HUNDREDTHS = 100
+    private const val QUARTERS = 4
+    const val TAP = STEPS / HUNDREDTHS
+    const val HOLD = STEPS / QUARTERS
 
     // The least of a widget's width, and of its height, that stays on the grid.
     private const val KEEP = 0.5f
 
-    // Float slack, far below a step.
-    private const val SLACK = 0.001f
+    // Float slack in cells, far below a step (a 600th of a cell).
+    private const val SLACK = 0.0001f
 
     // Wholly on the grid.
     fun inGrid(rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean =
@@ -87,18 +89,20 @@ object FinePlacement {
     }
 
     // `rect` moved `dx` and `dy` steps, its size kept, its start on a step
-    // and inside the bounds.
+    // and inside the bounds. Worked out in whole steps, as a widget's place
+    // and size are stored, so no number of taps drifts off them.
     fun nudged(rect: WorkspaceGeometry.CellRect, dx: Int, dy: Int, cols: Int, rows: Int): WorkspaceGeometry.CellRect {
-        fun stepped(start: Float, by: Int, range: ClosedFloatingPointRange<Float>): Float {
-            val least = ceil(range.start * STEPS - SLACK).toInt()
-            val most = floor(range.endInclusive * STEPS + SLACK).toInt()
-            return ((start * STEPS).roundToInt() + by).coerceIn(least, max(least, most)) / STEPS.toFloat()
+        fun stepped(from: Float, to: Float, by: Int, count: Int): Pair<Float, Float> {
+            val range = range(to - from, count)
+            val least = ceil((range.start - SLACK) * STEPS).toInt()
+            val most = floor((range.endInclusive + SLACK) * STEPS).toInt()
+            val start = ((from * STEPS).roundToInt() + by).coerceIn(least, max(least, most))
+            val size = ((to - from) * STEPS).roundToInt()
+            return start / STEPS.toFloat() to (start + size) / STEPS.toFloat()
         }
-        val width = rect.right - rect.left
-        val height = rect.bottom - rect.top
-        val left = stepped(rect.left, dx, range(width, cols))
-        val top = stepped(rect.top, dy, range(height, rows))
-        return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
+        val (left, right) = stepped(rect.left, rect.right, dx, cols)
+        val (top, bottom) = stepped(rect.top, rect.bottom, dy, rows)
+        return WorkspaceGeometry.CellRect(left, top, right, bottom)
     }
 
     // As far as `dx` and `dy` steps take the widget, one way at a time:

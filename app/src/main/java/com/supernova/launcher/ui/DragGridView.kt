@@ -239,7 +239,7 @@ class DragGridView @JvmOverloads constructor(
 
     // The steps between the cells' edges, each axis on its own. Nebula: not
     // where they would lie closer than FINE_GAP_DP (Fine positioning's
-    // 24ths): they would only grey the page.
+    // 600ths): they would only grey the page.
     private fun drawFineLines(canvas: Canvas, cellW: Float, cellH: Float) {
         val least = FINE_GAP_DP * density
         val across = if (cellW / fineX >= least) cols * fineX else 0

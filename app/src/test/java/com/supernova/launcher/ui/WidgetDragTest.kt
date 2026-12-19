@@ -6,7 +6,8 @@ import org.junit.Test
 // Where a dragged widget lands along one axis (WidgetDrag), in cells.
 class WidgetDragTest {
 
-    private val fine = 1f / 24
+    // A tap of Fine positioning.
+    private val fine = 0.01f
 
     // On its steps, a drag lands where it always did: on the nearest step.
     @Test
@@ -51,8 +52,10 @@ class WidgetDragTest {
     @Test
     fun noSnapOnWholeCellsOrOffTheSteps() {
         assertEquals(1f, WidgetDrag.Axis(0f, 2f, 5, 1).start(1.45f, 0.5f), 0f)
-        // 25/24 wide on five cells: its middle is on 48ths.
+        // 25/24 wide on five cells: its middle is on 48ths, off the 600ths.
         val wide = 25f / 24
         assertEquals(2f, WidgetDrag.Axis(0f, wide, 5, 2).start(1.98f, 0.1f), 0.0001f)
+        // 1.02 wide: its middle, 1.99, is on them.
+        assertEquals(1.99f, WidgetDrag.Axis(0f, 1.02f, 5, 2).start(2.02f, 0.1f), 0.0001f)
     }
 }

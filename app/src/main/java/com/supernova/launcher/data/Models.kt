@@ -98,7 +98,8 @@ data class LauncherItem(
     val widgetScale: Int? = null,
     // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
     // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
-    // 8, and 24 for one placed with Fine positioning (WidgetUnits.FINE).
+    // 8, and 600 for one placed with Fine positioning (WidgetUnits.FINE;
+    // 24 from an earlier build, still read as it is).
     // WorkspaceGeometry.itemRect reads them; nothing else should use
     // those four fields raw. halfCells is what builds before them read: it
     // is written for halves both ways (WidgetUnits.withSteps).

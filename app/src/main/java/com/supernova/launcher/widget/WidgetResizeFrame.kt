@@ -7,6 +7,7 @@ import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
 import kotlin.math.roundToInt
@@ -38,13 +39,19 @@ class WidgetResizeFrame(
     private val snapDurationMs: Long = 0L,
     // Steps per cell across and down: the widget's precision
     // (WidgetUnits). cellX, spanX and the rest, and what roomProvider and
-    // onCommit are handed, all count these steps.
-    units: WidgetUnits.Steps = WidgetUnits.Steps(1, 1),
+    // onCommit are handed, all count these steps (steps.units). Nebula: an
+    // edge snaps to steps.snaps, the same but on a widget placed with Fine
+    // positioning, and roomProvider's answer counts those.
+    steps: WidgetResizeUnits.Frame = WidgetResizeUnits.Frame(WidgetUnits.Steps(1, 1)),
     private val onCommit: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit
 ) : View(context) {
 
-    private val unitsX = units.x
-    private val unitsY = units.y
+    private val unitsX = steps.units.x
+    private val unitsY = steps.units.y
+    private val snapsX = steps.snaps.x
+    private val snapsY = steps.snaps.y
+    private val strideX = steps.strideX
+    private val strideY = steps.strideY
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
@@ -176,8 +183,8 @@ class WidgetResizeFrame(
         startCellY = cellY
         startSpanX = spanX
         startSpanY = spanY
-        cellWidthPx = (cellSize(canvas.width, cells.cols) / unitsX).coerceAtLeast(1)
-        cellHeightPx = (cellSize(canvas.height, cells.rows) / unitsY).coerceAtLeast(1)
+        cellWidthPx = (cellSize(canvas.width, cells.cols) / snapsX).coerceAtLeast(1)
+        cellHeightPx = (cellSize(canvas.height, cells.rows) / snapsY).coerceAtLeast(1)
         room = roomProvider(cellX, cellY, spanX, spanY)
     }
 
@@ -225,24 +232,26 @@ class WidgetResizeFrame(
     }
 
     private fun applyDrag(dx: Float, dy: Float) {
-        val cellsX = (dx / cellWidthPx).roundToInt()
-        val cellsY = (dy / cellHeightPx).roundToInt()
+        val cellsX = (dx / cellWidthPx).roundToInt() * strideX
+        val cellsY = (dy / cellHeightPx).roundToInt() * strideY
+        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX)
+        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY)
 
         var newCellX = cellX
         var newSpanX = spanX
         if (dragRight) {
-            newSpanX = (startSpanX + cellsX).coerceIn(MIN_SPAN, startSpanX + room.right)
+            newSpanX = (startSpanX + cellsX).coerceIn(leastX, startSpanX + room.right * strideX)
         } else if (dragLeft) {
-            newSpanX = (startSpanX - cellsX).coerceIn(MIN_SPAN, startSpanX + room.left)
+            newSpanX = (startSpanX - cellsX).coerceIn(leastX, startSpanX + room.left * strideX)
             newCellX = startCellX + (startSpanX - newSpanX)
         }
 
         var newCellY = cellY
         var newSpanY = spanY
         if (dragBottom) {
-            newSpanY = (startSpanY + cellsY).coerceIn(MIN_SPAN, startSpanY + room.bottom)
+            newSpanY = (startSpanY + cellsY).coerceIn(leastY, startSpanY + room.bottom * strideY)
         } else if (dragTop) {
-            newSpanY = (startSpanY - cellsY).coerceIn(MIN_SPAN, startSpanY + room.top)
+            newSpanY = (startSpanY - cellsY).coerceIn(leastY, startSpanY + room.top * strideY)
             newCellY = startCellY + (startSpanY - newSpanY)
         }
 
@@ -307,8 +316,6 @@ class WidgetResizeFrame(
         private const val HANDLE_RADIUS_DP = 9.5f
         // How far either side of an edge a press still takes it.
         private const val GRAB_BAND_DP = 24f
-        // One step: a cell, or half a cell with subgrid positioning.
-        private const val MIN_SPAN = 1
         private const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
         private const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
         private const val EDGE_COLOR = 0x66000000

@@ -18,15 +18,17 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.FinePlacement
+import com.supernova.launcher.data.FineReadout
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import java.math.BigDecimal
 
 // Nebula: Fine positioning's panel (FinePositioning). It is the long-press
 // menu's plate (the POPUP surface's colours, corners, border and blur,
 // through MenuPlate, at the menu style's corner radius and lift) and opens
 // where that menu opened, beside the widget: a back chevron and a title,
 // where the widget is in cells, and four arrows in a cross. A tap on an arrow
-// moves the widget one step (FinePlacement.TAP), a hold a quarter of a cell,
+// moves the widget a hundredth of a cell (FinePlacement.TAP), a hold a quarter,
 // again and again while held (NudgeButton). Back and a tap outside close it.
 class FinePositionPanel(
     private val activity: Activity,
@@ -102,12 +104,12 @@ class FinePositionPanel(
 
     fun dismiss() = popup.dismiss()
 
-    // The widget's place in cells, as the panel reads it out.
+    // The widget's place in cells, as the panel reads it out: in hundredths
+    // (FineReadout), so a tap changes it by exactly 0.01.
     fun showAt(x: Float, y: Float) {
         val locale = java.util.Locale.getDefault()
-        readout.text = activity.getString(
-            R.string.fine_position_readout, "%.2f".format(locale, x), "%.2f".format(locale, y)
-        )
+        fun read(at: Float) = "%.2f".format(locale, BigDecimal.valueOf(FineReadout.hundredths(at).toLong(), 2))
+        readout.text = activity.getString(R.string.fine_position_readout, read(x), read(y))
     }
 
     // Opens beside `widget` (its rect in the window), as the long-press

@@ -32,12 +32,15 @@ object WidgetUnits {
     // The smallest span a widget can be sized to: one step of the finest.
     const val MIN_SPAN = 1f / EIGHTH
 
-    // Nebula: Fine positioning's steps (FinePlacement): a 24th of a cell,
-    // the finest step every level's steps fall on, so a nudge never rounds
-    // off an edge a widget's precision put it on. Not a level to pick.
-    const val FINE = 24
+    // Nebula: Fine positioning's steps (FinePlacement): a 600th of a cell,
+    // the coarsest step that both a hundredth (a tap) and every level's
+    // steps fall on, so a nudge never rounds off an edge a widget's
+    // precision put it on. 24ths, which an earlier build saved, fall on it
+    // too. Not a level to pick.
+    const val FINE = 600
 
-    // How far off a step an edge can be and still be on it, in steps.
+    // How far off a step an edge can be and still be on it, in Fine
+    // positioning's steps (onStep).
     private const val ON_STEP = 0.02f
 
     data class Steps(val x: Int, val y: Int) {
@@ -78,9 +81,15 @@ object WidgetUnits {
     // a step, Fine positioning's last; the finest level, rounded, when none
     // does.
     fun levelFor(from: Float, to: Float): Int =
-        (LEVELS + FINE).firstOrNull { level -> onStep(from * level) && onStep(to * level) } ?: LEVELS.last()
+        (LEVELS + FINE).firstOrNull { level -> onStep(from, level) && onStep(to, level) } ?: LEVELS.last()
 
-    private fun onStep(steps: Float): Boolean = abs(steps - steps.roundToInt()) < ON_STEP
+    // Whether `cells` lies on one of a level's steps. The slack is the same
+    // in cells at every level, a sliver of a Fine positioning step: counted
+    // in a level's own steps it let a hundredth off a whole cell pass as on it.
+    private fun onStep(cells: Float, level: Int): Boolean {
+        val steps = cells * level
+        return abs(steps - steps.roundToInt()) < ON_STEP * level / FINE
+    }
 
     // The widget on these steps. halfCells is written for halves both ways,
     // the only steps an older build reads.
