@@ -8,6 +8,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.SpokenRole
 
 // The A-Z list's rows (ListRow) as views.
 class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAdapter.Holder>() {
@@ -94,6 +95,8 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
             view.wear(look, rows, label, indent = row is ListRow.Member)
         }
         view.shown = row
+        // A folder's row opens and closes its apps under it: said, as well as seen.
+        if (row is ListRow.Folder) SpokenRole.folds(view, row.open) else SpokenRole.plain(view)
         if (view.icon.isVisible) {
             // Late, the row draws it only if it still shows the same thing.
             val redraw = { if (view.shown == row) view.icon.setImageDrawable(iconOf(row) {}) }

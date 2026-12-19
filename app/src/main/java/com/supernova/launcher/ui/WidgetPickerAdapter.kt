@@ -247,6 +247,7 @@ class WidgetPickerAdapter(
             }
             binding.headerCount.text = parts.joinToString(", ")
             binding.headerChevron.rotation = if (entry.expanded) 180f else 0f
+            SpokenRole.folds(binding.root, entry.expanded)
             binding.root.setOnClickListener { toggle(entry.key) }
         }
     }

@@ -11,6 +11,7 @@ import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.PressScale
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.SettingsCatalogue
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.GradientDirection
 import com.supernova.launcher.ui.theme.ColorSpec
@@ -100,7 +101,12 @@ internal class PaletteSwatches(
     private fun fixed(color: Int): Swatch {
         val hex = HexColor.format(color or OPAQUE)
         val spec = ColorSpec(fixed = hex)
-        return Swatch(color or OPAQUE, hex, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
+        // Nebula: named for a screen reader, which read the hex out a letter
+        // at a time: the name the fixed colours go by, or else the colour
+        // family it is in ("Blue"), as a gradient's ends are named.
+        val name = SettingsCatalogue.colorLabel(context, hex, 0).takeUnless { it.startsWith("#") }
+            ?: ColorNames.name(context, color or OPAQUE)
+        return Swatch(color or OPAQUE, name, { isSelected(spec) }, { onPick(spec, color or OPAQUE) })
     }
 
     private fun preset(item: Preset): Swatch =
@@ -124,6 +130,7 @@ internal class PaletteSwatches(
         setTextColor(context.getColor(R.color.textSecondary))
         textSizeOf(R.dimen.text_secondary)
         setPadding(0, context.dp(LABEL_TOP_DP), 0, context.dp(LABEL_BOTTOM_DP))
+        androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
 
     // Nebula: the Wallpaper section: the wallpaper's colours, and under them

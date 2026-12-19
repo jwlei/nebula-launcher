@@ -34,12 +34,15 @@
                 android:layout_marginHorizontal="@dimen/space_ml"
                 android:layout_marginVertical="@dimen/space_sm"
                 android:background="@drawable/bg_card_preview_well"
+                android:contentDescription="@string/a11y_preview"
+                android:importantForAccessibility="yes"
                 android:padding="@dimen/space_ms">
 
                 <FrameLayout
                     android:id="@+id/cardPreview"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:importantForAccessibility="noHideDescendants" />
             </FrameLayout>
 
             <!-- A widget card: the widget, and Change to pick another. -->

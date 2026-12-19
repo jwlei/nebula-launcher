@@ -254,6 +254,7 @@ class ActivitiesPickerSheet private constructor(
                 binding.headerCount.text =
                     binding.root.resources.getQuantityString(R.plurals.activity_count, count, count)
                 binding.headerChevron.rotation = if (row.expanded) EXPANDED_CHEVRON else 0f
+                SpokenRole.folds(binding.root, row.expanded)
                 bindIcon(binding.headerIcon, row.app, null)
                 binding.root.setOnClickListener {
                     bindingAdapterPosition.takeIf { it != RecyclerView.NO_POSITION }?.let(::toggle)

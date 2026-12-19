@@ -14,7 +14,10 @@ object HomePageActions {
     private val OFFERED = listOf(
         GestureAction.OPEN_DRAWER to R.string.action_open_drawer,
         GestureAction.OPEN_SEARCH to R.string.action_open_search,
-        GestureAction.OPEN_FEED to R.string.action_open_feed
+        GestureAction.OPEN_FEED to R.string.action_open_feed,
+        // Where pages are moved, removed and made the home page with
+        // buttons: in edit mode a page is moved by dragging it.
+        GestureAction.DESKTOP_PREVIEWS to R.string.action_desktop_previews
     )
 
     // A page is bound again on every change to it; it takes the actions once.

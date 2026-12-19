@@ -11,6 +11,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.widget.ImageViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
@@ -614,6 +616,12 @@ class SearchResultsAdapter(
         private fun reset(isFolder: Boolean = false) {
             // Hidden while it was dragged.
             binding.root.alpha = 1f
+            // A row of another kind was named here: without a name of its
+            // own this one would be read out as that one.
+            binding.root.contentDescription = null
+            ViewCompat.replaceAccessibilityAction(
+                binding.root, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK, null, null
+            )
             binding.resultLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, labelSizePx)
             binding.resultLabel.typeface = labelTypeface
             binding.resultLabel.setShadowLayer(0f, 0f, 0f, 0)
@@ -720,6 +728,13 @@ class SearchResultsAdapter(
                 callbacks.onRemoveRecent(query)
                 true
             }
+            // The hold takes it out of the list, which nothing else says.
+            ViewCompat.replaceAccessibilityAction(
+                binding.root,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_LONG_CLICK,
+                binding.root.context.getString(R.string.remove),
+                null
+            )
         }
 
         fun bindWeb(web: SearchResult.Web) {

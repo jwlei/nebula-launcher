@@ -115,6 +115,14 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
             ?: 0
     }
 
+    // Nebula: an app's count where it is no home item, the drawer's tiles:
+    // what withBadge draws on them, for a screen reader to say.
+    fun badgeCount(packageName: String, className: String?, userSerial: Long): Int {
+        val prefs = viewModel.state.value.prefs
+        if (!prefs.badges || !badgeAllowed(prefs, packageName, className, userSerial)) return 0
+        return SupernovaNotificationListener.badgeState.value.count(badgeTarget(packageName, userSerial, null))
+    }
+
     // Wraps an icon in a badge with a known count. Folders have no single
     // app, so a Dynamic badge is a dot in the badge color there.
     fun badgeDrawable(icon: Drawable, count: Int): Drawable =

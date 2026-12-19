@@ -129,6 +129,28 @@ class SourceRulesTest {
         assertTrue("editModeRoot must stay unclickable", editMode.androidAttr("clickable") != "true")
     }
 
+    @Test
+    fun `switches and checkboxes in layouts have a spoken name`() {
+        // On its own a switch is a TalkBack stop that says only "switch,
+        // off". Give it a contentDescription or text, or, where its row is
+        // the switch, take it out of focus (focusable="false").
+        val toggles = setOf("SwitchCompat", "Switch", "SwitchMaterial", "MaterialSwitch", "CheckBox", "RadioButton")
+        val unnamed = layouts.listFiles { file -> file.extension == "xml" }.orEmpty().sorted().flatMap { file ->
+            val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+                .newDocumentBuilder().parse(file)
+            val all = doc.getElementsByTagName("*")
+            (0 until all.length).map { all.item(it) as Element }
+                .filter { it.tagName.substringAfterLast('.') in toggles }
+                .filter { toggle ->
+                    toggle.androidAttr("contentDescription").isEmpty() && toggle.androidAttr("text").isEmpty() &&
+                        toggle.androidAttr("focusable") != "false" &&
+                        toggle.androidAttr("importantForAccessibility") !in setOf("no", "noHideDescendants")
+                }
+                .map { "${file.name}: ${it.androidAttr("id")}" }
+        }
+        assertEquals("name these for TalkBack", emptyList<String>(), unnamed)
+    }
+
     private fun viewWithId(layout: String, id: String): Element {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File(layouts, layout))

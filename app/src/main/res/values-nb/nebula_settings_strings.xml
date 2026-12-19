@@ -659,6 +659,21 @@
         <item quantity="one">%1$s, %2$d varsel</item>
         <item quantity="other">%1$s, %2$d varsler</item>
     </plurals>
+    <string name="a11y_paused_app">%1$s, satt på pause</string>
+    <plurals name="a11y_search_results">
+        <item quantity="one">%d treff</item>
+        <item quantity="other">%d treff</item>
+    </plurals>
+    <string name="a11y_show_setting">Vis %1$s</string>
+    <string name="a11y_close_search">Lukk søket</string>
+    <string name="a11y_step_of">Trinn %1$d av %2$d</string>
+    <string name="a11y_zoom_in">Zoom inn</string>
+    <string name="a11y_zoom_out">Zoom ut</string>
+    <string name="drawer_all_hidden_shown">Alle, viser skjulte apper</string>
+    <plurals name="drawer_dock_more_count">
+        <item quantity="one">Vis %d til i skuffedokken</item>
+        <item quantity="other">Vis %d til i skuffedokken</item>
+    </plurals>
     <string name="color_plane_more_saturated">Mer mettet</string>
     <string name="color_plane_less_saturated">Mindre mettet</string>
     <string name="color_plane_brighter">Lysere</string>

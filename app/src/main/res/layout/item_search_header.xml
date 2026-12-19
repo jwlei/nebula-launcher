@@ -4,6 +4,7 @@
     android:id="@+id/headerLabel"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
     android:paddingHorizontal="@dimen/space_lg"
     android:paddingTop="@dimen/space_ml"
     android:paddingBottom="@dimen/space_sm"

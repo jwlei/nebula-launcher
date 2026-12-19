@@ -309,6 +309,12 @@ class SupernovaPopupMenu(
                     removeNotificationRow(row)
                 }
             )
+            // The same for a screen reader, which has no swipe to give it.
+            ViewCompat.addAccessibilityAction(row, context.getString(R.string.remove)) { _, _ ->
+                onSwipeAway()
+                removeNotificationRow(row)
+                true
+            }
         }
         rowCount++
     }
@@ -424,9 +430,11 @@ class SupernovaPopupMenu(
                 setPaddingRelative(paddingStart + context.dp(FOLD_INDENT_DP), paddingTop, paddingEnd, paddingBottom)
             }
         }
+        SpokenRole.folds(head, expanded = false)
         head.setOnClickListener {
             val open = inner.first().visibility != View.VISIBLE
             inner.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
+            SpokenRole.folds(head, open)
             // It points the way the card grows: up for a menu over its icon.
             val turned = open != (placed?.above == true)
             chevron.animate().rotation(if (turned) HALF_TURN else 0f).setDuration((FOLD_TURN_MS * speed).toLong())

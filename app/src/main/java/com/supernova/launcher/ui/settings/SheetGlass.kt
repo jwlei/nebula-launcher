@@ -4,6 +4,8 @@ import android.content.Context
 import android.graphics.Color
 import android.view.View
 import android.widget.SeekBar
+import android.widget.TextView
+import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPrefs
@@ -69,9 +71,10 @@ internal class SheetGlass private constructor(
             onGlass(id == R.id.glassOn)
         }
         binding.glassFrost.max = PaneGlass.FROST_MAX / PaneGlass.FROST_STEP
+        binding.glassFrost.contentDescription = context.getString(R.string.glass_frost)
         binding.glassFrost.setOnSeekBarChangeListener(Seek { step, done ->
             val frost = step * PaneGlass.FROST_STEP
-            binding.glassFrostLabel.text = valueLine(R.string.glass_frost, frostLabel(frost))
+            show(binding.glassFrostLabel, binding.glassFrost, R.string.glass_frost, frostLabel(frost))
             if (done) write(PaneGlass.edit(stored(), frost = frost))
         })
         val blurs = surface == SurfaceId.FOLDER && WindowBlur.isSupported(context)
@@ -79,10 +82,13 @@ internal class SheetGlass private constructor(
             it.visibility = if (blurs) View.VISIBLE else View.GONE
         }
         binding.glassBlur.max = BackdropSettings.FULL_PERCENT
+        binding.glassBlur.contentDescription = context.getString(R.string.folder_glass_blur_title)
         binding.glassBlur.setOnSeekBarChangeListener(Seek { percent, done ->
             val strength = BackdropSettings.strength(percent)
-            binding.glassBlurLabel.text =
-                valueLine(R.string.folder_glass_blur_title, BackdropSettings.label(context, strength))
+            show(
+                binding.glassBlurLabel, binding.glassBlur, R.string.folder_glass_blur_title,
+                BackdropSettings.label(context, strength)
+            )
             if (done) viewModel.set(Pref.folderGlassBlur, strength)
         })
         binding.glassTintRow.setOnClickListener { pickTint() }
@@ -94,10 +100,12 @@ internal class SheetGlass private constructor(
         binding.glassOptions.visibility = if (on) View.VISIBLE else View.GONE
         val frost = PaneGlass.of(stored(prefs))?.frost ?: stored(prefs).frost
         binding.glassFrost.progress = frost / PaneGlass.FROST_STEP
-        binding.glassFrostLabel.text = valueLine(R.string.glass_frost, frostLabel(frost))
+        show(binding.glassFrostLabel, binding.glassFrost, R.string.glass_frost, frostLabel(frost))
         binding.glassBlur.progress = BackdropSettings.percent(prefs.folderGlassBlur)
-        binding.glassBlurLabel.text =
-            valueLine(R.string.folder_glass_blur_title, BackdropSettings.label(context, prefs.folderGlassBlur))
+        show(
+            binding.glassBlurLabel, binding.glassBlur, R.string.folder_glass_blur_title,
+            BackdropSettings.label(context, prefs.folderGlassBlur)
+        )
         binding.glassTintValue.text = tintLabel(PaneGlass.tintText(stored(prefs)))
     }
 
@@ -114,8 +122,12 @@ internal class SheetGlass private constructor(
         }
     }
 
-    private fun valueLine(title: Int, value: String): String =
-        context.getString(R.string.style_glass_value, context.getString(title), value)
+    // A bar's value: on the line over it, and read out from the bar as that
+    // line says it, not as a percent of the bar.
+    private fun show(line: TextView, bar: SeekBar, title: Int, value: String) {
+        line.text = context.getString(R.string.style_glass_value, context.getString(title), value)
+        ViewCompat.setStateDescription(bar, value)
+    }
 
     // Frost: Clear at none, Frosted at full, a percent between.
     private fun frostLabel(frost: Int): String = when (frost) {
@@ -130,13 +142,23 @@ internal class SheetGlass private constructor(
 
     // A bar: each step shown, the last one written.
     private class Seek(private val moved: (Int, Boolean) -> Unit) : SeekBar.OnSeekBarChangeListener {
+        private var tracking = false
+
         override fun onProgressChanged(bar: SeekBar, progress: Int, fromUser: Boolean) {
-            if (fromUser) moved(progress, false)
+            if (!fromUser) return
+            moved(progress, false)
+            // No finger on it: an assistive change, with no release to write it.
+            if (!tracking) SliderCommit.later(bar) { moved(bar.progress, true) }
         }
 
-        override fun onStartTrackingTouch(bar: SeekBar) = Unit
+        override fun onStartTrackingTouch(bar: SeekBar) {
+            tracking = true
+        }
 
-        override fun onStopTrackingTouch(bar: SeekBar) = moved(bar.progress, true)
+        override fun onStopTrackingTouch(bar: SeekBar) {
+            tracking = false
+            moved(bar.progress, true)
+        }
     }
 
     companion object {

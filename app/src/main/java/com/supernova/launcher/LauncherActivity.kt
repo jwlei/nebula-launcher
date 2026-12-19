@@ -78,6 +78,7 @@ import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
 import com.supernova.launcher.ui.withBadgeCount
+import com.supernova.launcher.ui.withPaused
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
@@ -2063,6 +2064,7 @@ class LauncherActivity :
             onSearchBarLongPress = ::showDrawerSearchBarMenu
         )
         drawer.dockItems = drawerDockItems()
+        drawer.badgeCount = { itemIcons.badgeCount(it.packageName, it.className, it.userSerial) }
         // Covers every close path (back, close button, drag-dismiss); opening
         // is also triggered directly from openDrawer for immediacy.
         drawer.onFolderTouched = folderPopup::onFolderTouched
@@ -6166,7 +6168,8 @@ class LauncherActivity :
     private fun itemDescription(item: LauncherItem): String {
         val label = viewModel.overrideFor(item)?.customLabel ?: item.label
         val name = if (item.itemType == ItemType.FOLDER) folderDescription(label) else label
-        return resources.withBadgeCount(name, itemIcons.badgeCount(item))
+        val paused = viewModel.state.value.pausedApps.isPaused(item.userSerial, item.packageName)
+        return resources.withBadgeCount(resources.withPaused(name, paused), itemIcons.badgeCount(item))
     }
 
     override fun viewForItem(item: LauncherItem): View {

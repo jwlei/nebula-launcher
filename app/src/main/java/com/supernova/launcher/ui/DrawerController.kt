@@ -124,11 +124,14 @@ class DrawerController(
         onFolderLongPress = { view, folder -> onFolderLongPress(view, folder.group, folder.members) }
     ).apply {
         onFolderTouched = { folder, down -> this@DrawerController.onFolderTouched?.invoke(folder.members.size, down) }
-        // Nebula: a screen reader says "hidden" after a marked app's name.
+        // Nebula: a screen reader says "hidden" after a marked app's name,
+        // "paused" after a greyed one's, and the count its badge shows.
         spokenName = { app ->
-            val hidden = viewModel.state.value.prefs.hiddenApps
-            val marked = HiddenMark.marks(hiddenAppsShown, hidden, viewModel.hiddenKey(app))
-            HiddenMark.spoken(context, app.label, marked)
+            val state = viewModel.state.value
+            val marked = HiddenMark.marks(hiddenAppsShown, state.prefs.hiddenApps, viewModel.hiddenKey(app))
+            val name = HiddenMark.spoken(context, app.label, marked).toString()
+            val paused = state.pausedApps.isPaused(app.userSerial, app.packageName)
+            context.resources.withBadgeCount(context.resources.withPaused(name, paused), badgeCount(app))
         }
     }
 
@@ -1189,6 +1192,11 @@ class DrawerController(
 
     // Nebula: the drawer dock (DrawerDockRow), with the top row: whatever
     // brings that up to date brings the dock too.
+    private val filterSpeech = SearchSpeech()
+
+    // Nebula: the count an app's badge shows (ItemIcons), for its spoken name.
+    var badgeCount: (LaunchableApp) -> Int = { 0 }
+
     private val dockRow = DrawerDockRow(context).apply {
         // The list pads its end for a dock over it, and stops when none: at
         // once, in the frame the dock comes or goes, unless a layout pass is
@@ -1314,6 +1322,12 @@ class DrawerController(
             } else {
                 adapter.filter(query)
                 syncPages()
+                // Nebula: how many it left, for a screen reader.
+                if (query.isBlank()) {
+                    filterSpeech.clear()
+                } else {
+                    filterSpeech.found(binding.drawerRecycler, adapter.shownKeys().size)
+                }
             }
             updateFastScrollerVisibility()
             updateFrequentRow()
@@ -3142,15 +3156,15 @@ class DrawerController(
         hiddenAppsShown = show
         val tabs = binding.drawerTabs
         (0 until tabs.tabCount).mapNotNull { tabs.getTabAt(it) }.firstOrNull { it.tag == null }
-            ?.let { labelTab(it, allTabLabel(), viewModel.state.value.prefs.drawerTabContent) }
+            ?.let { labelTab(it, allTabLabel(), viewModel.state.value.prefs.drawerTabContent, allTabSpoken()) }
         if (populated) submit() else needsRefresh = true
     }
 
     // Icon only: the name stays as the tab's description, for TalkBack and
     // the tooltip.
-    private fun labelTab(tab: TabLayout.Tab, label: String, content: DrawerTabContent) {
+    private fun labelTab(tab: TabLayout.Tab, label: String, content: DrawerTabContent, spoken: String = label) {
         tab.text = if (content.showsLabel) label else null
-        tab.contentDescription = label
+        tab.contentDescription = spoken
     }
 
     // What a group tab's picked icon is, so picking another rebuilds the bar.
@@ -3159,6 +3173,11 @@ class DrawerController(
 
     private fun allTabLabel(): String =
         binding.root.context.getString(R.string.drawer_all) + if (hiddenAppsShown) "*" else ""
+
+    // The star in words: read out it is "All star", or just "All".
+    private fun allTabSpoken(): String = binding.root.context.getString(
+        if (hiddenAppsShown) R.string.drawer_all_hidden_shown else R.string.drawer_all
+    )
 
     // The bar's tabs in order: All, Work, the group tabs (none while the bar
     // is off), Private. Added unselected; see rebuildTabs.
@@ -3171,14 +3190,14 @@ class DrawerController(
     ) {
         val tabs = binding.drawerTabs
         val context = binding.root.context
-        fun add(tag: Any?, label: String, icon: () -> Drawable) {
+        fun add(tag: Any?, label: String, spoken: String = label, icon: () -> Drawable) {
             val tab = tabs.newTab().also { it.tag = tag }
-            labelTab(tab, label, content)
+            labelTab(tab, label, content, spoken)
             if (content.showsIcon) tab.icon = icon()
             tabs.addTab(tab, false)
         }
         if (all) {
-            add(null, allTabLabel()) { TabIcons.glyph(context, TabIcons.ALL) }
+            add(null, allTabLabel(), allTabSpoken()) { TabIcons.glyph(context, TabIcons.ALL) }
         }
         if (work) {
             add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }

@@ -58,6 +58,11 @@ internal class GroupPreviewHolder(
         binding.root.clipToOutline = row.barHidden
         binding.previewScroll.isVisible = !row.barHidden
         binding.previewApps.isVisible = !row.barHidden && row.apps.isNotEmpty()
+        // A picture of the tab bar: one stop for a screen reader, "Preview",
+        // not a tab and five apps that take no tap.
+        binding.previewScroll.contentDescription = binding.root.context.getString(R.string.a11y_preview)
+        binding.previewTabs.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        binding.previewApps.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         if (row.barHidden) return
         val inflater = LayoutInflater.from(binding.root.context)
         binding.previewTabs.removeAllViews()

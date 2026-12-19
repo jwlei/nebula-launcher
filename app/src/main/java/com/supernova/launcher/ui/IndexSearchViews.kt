@@ -125,6 +125,7 @@ internal class IndexSearchViews(
         typeface = Typeface.create(font, Typeface.BOLD)
         maxLines = 1
         ellipsize = TextUtils.TruncateAt.END
+        SpokenRole.heading(this)
     }
 
     fun button(icon: Int, description: String, onTap: () -> Unit): ImageView = ImageView(context).apply {

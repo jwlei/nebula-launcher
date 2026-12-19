@@ -20,7 +20,13 @@ object MoveActions {
         for ((id, label, delta) in MOVES) {
             ViewCompat.replaceAccessibilityAction(
                 view, AccessibilityActionCompat(id, null), view.context.getString(label)
-            ) { _, _ -> step(delta) }
+            ) { _, _ ->
+                // Said from the window: a move may redraw the list, row and all.
+                val window = view.rootView
+                step(delta).also { moved ->
+                    if (moved) window.announceForAccessibility(view.context.getString(R.string.a11y_moved))
+                }
+            }
         }
     }
 }

@@ -810,6 +810,23 @@
         <item quantity="one">%1$s, %2$d notification</item>
         <item quantity="other">%1$s, %2$d notifications</item>
     </plurals>
+    <!-- TalkBack: what is otherwise only seen. A greyed app, a search's result count, a control named from its row ("Border, Expand"). -->
+    <string name="a11y_paused_app">%1$s, paused</string>
+    <plurals name="a11y_search_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="a11y_named" translatable="false">%1$s, %2$s</string>
+    <string name="a11y_show_setting">Show %1$s</string>
+    <string name="a11y_close_search">Close search</string>
+    <string name="a11y_step_of">Step %1$d of %2$d</string>
+    <string name="a11y_zoom_in">Zoom in</string>
+    <string name="a11y_zoom_out">Zoom out</string>
+    <string name="drawer_all_hidden_shown">All, showing hidden apps</string>
+    <plurals name="drawer_dock_more_count">
+        <item quantity="one">Show %d more in the drawer dock</item>
+        <item quantity="other">Show %d more in the drawer dock</item>
+    </plurals>
     <string name="color_plane_more_saturated">More saturated</string>
     <string name="color_plane_less_saturated">Less saturated</string>
     <string name="color_plane_brighter">Brighter</string>

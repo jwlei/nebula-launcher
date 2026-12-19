@@ -625,6 +625,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                 host.onCanvasLongPress()
                 true
             }
+            canvas.spokenName = { canvas.context.getString(R.string.page_desc, page + 1, realPageCount) }
             // Drops arrive through the activity's drag layer, which finds the
             // page under the finger itself; the page tags itself so it can.
             canvas.setTag(R.id.tag_page, page)

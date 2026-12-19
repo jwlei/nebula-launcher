@@ -54,6 +54,7 @@ class DrawerDockRow(private val context: Context) {
         setPadding(padH, 0, padH, 0)
         minHeight = context.dp(MORE_HEIGHT_DP)
         contentDescription = context.getString(R.string.drawer_dock_more_description)
+        SpokenRole.button(this)
     }
 
     val view: FrameLayout = Overlay(context).apply {
@@ -199,6 +200,8 @@ class DrawerDockRow(private val context: Context) {
         more.isVisible = count > 0
         if (count <= 0) return
         more.text = context.getString(R.string.drawer_dock_more, count)
+        // Its name hides the "+3" from a screen reader, so the name counts them.
+        more.contentDescription = context.resources.getQuantityString(R.plurals.drawer_dock_more_count, count, count)
         more.setTextColor(textColor)
         more.background = GradientDrawable().apply {
             cornerRadius = context.dp(MORE_HEIGHT_DP).toFloat()

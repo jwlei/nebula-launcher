@@ -333,6 +333,7 @@
                     android:id="@+id/reshapeSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/reshape"
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 
@@ -404,6 +405,7 @@
                     android:id="@+id/swipeToOpenSwitch"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:contentDescription="@string/swipe_to_open_folder"
                     android:layout_marginStart="@dimen/space_ms" />
             </LinearLayout>
 

@@ -10,6 +10,8 @@ import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
+import androidx.core.view.ViewCompat
+import com.supernova.launcher.R
 
 // The wallpaper crop screen's image: it fills the screen, which is the
 // frame, and a drag moves it while a pinch zooms it. It always covers the
@@ -42,6 +44,26 @@ class WallpaperCropView @JvmOverloads constructor(
             return true
         }
     })
+
+    // Nebula: a screen reader can neither drag nor pinch, and was left with
+    // the centred crop alone. The same moves as its actions: the picture a
+    // step up, down, left or right, and in or out about the middle.
+    init {
+        val moves = listOf(
+            R.string.a11y_move_left to { moveBy(-width / MOVE_PARTS, 0f) },
+            R.string.a11y_move_right to { moveBy(width / MOVE_PARTS, 0f) },
+            R.string.a11y_move_up to { moveBy(0f, -height / MOVE_PARTS) },
+            R.string.a11y_move_down to { moveBy(0f, height / MOVE_PARTS) },
+            R.string.a11y_zoom_in to { zoomBy(ZOOM_STEP, width / 2f, height / 2f) },
+            R.string.a11y_zoom_out to { zoomBy(1f / ZOOM_STEP, width / 2f, height / 2f) }
+        )
+        for ((label, move) in moves) {
+            ViewCompat.addAccessibilityAction(this, context.getString(label)) { _, _ ->
+                move()
+                true
+            }
+        }
+    }
 
     fun setImage(bitmap: Bitmap) {
         image = bitmap
@@ -112,5 +134,9 @@ class WallpaperCropView @JvmOverloads constructor(
     private companion object {
         // How far past covering the frame a pinch may zoom in.
         const val MAX_ZOOM = 6f
+
+        // A screen reader's step: this part of the frame, and this much zoom.
+        const val MOVE_PARTS = 8f
+        const val ZOOM_STEP = 1.25f
     }
 }

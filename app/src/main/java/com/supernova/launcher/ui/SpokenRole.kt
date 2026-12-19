@@ -1,0 +1,59 @@
+package com.supernova.launcher.ui
+
+import android.view.View
+import android.widget.Button
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.supernova.launcher.R
+
+// Nebula: what a screen reader calls a view that is drawn as one thing and
+// acts as another. A text that takes a tap is read as plain text, with
+// nothing to say it does anything; a title is read as one more line, and
+// can't be jumped to as a heading.
+object SpokenRole {
+
+    // A text or a box that acts as a button. Set before any accessibility
+    // action is added to the view: those build on the delegate set here.
+    fun button(view: View) {
+        ViewCompat.setAccessibilityDelegate(view, object : AccessibilityDelegateCompat() {
+            override fun onInitializeAccessibilityNodeInfo(host: View, info: AccessibilityNodeInfoCompat) {
+                super.onInitializeAccessibilityNodeInfo(host, info)
+                info.className = Button::class.java.name
+            }
+        })
+    }
+
+    fun heading(view: View) = ViewCompat.setAccessibilityHeading(view, true)
+
+    // A row that opens and closes what is under it. Which it is now is only
+    // drawn, by its chevron: said too, with what a tap will do.
+    fun folds(row: View, expanded: Boolean) {
+        val context = row.context
+        ViewCompat.setStateDescription(
+            row, context.getString(if (expanded) R.string.a11y_expanded else R.string.a11y_collapsed)
+        )
+        ViewCompat.replaceAccessibilityAction(
+            row,
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+            context.getString(if (expanded) R.string.a11y_collapse else R.string.a11y_expand),
+            null
+        )
+    }
+
+    // A reused row that folds nothing now.
+    fun plain(row: View) {
+        ViewCompat.setStateDescription(row, null)
+        ViewCompat.replaceAccessibilityAction(
+            row, AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK, null, null
+        )
+    }
+
+    // Has the screen reader read from this view on: what a tap put on screen
+    // in place of the view it was on. Does nothing with no screen reader.
+    fun readFrom(view: View) {
+        view.post {
+            view.performAccessibilityAction(AccessibilityNodeInfoCompat.ACTION_ACCESSIBILITY_FOCUS, null)
+        }
+    }
+}

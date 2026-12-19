@@ -538,6 +538,7 @@ class AppDrawerAdapter(
                     layoutParams = RecyclerView.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                     )
+                    SpokenRole.heading(this)
                 }
             )
             TYPE_WEB -> MarksHolder(FrequentAppsRowView(parent.context).apply {
@@ -731,6 +732,9 @@ class AppDrawerAdapter(
         fun bind(folder: FolderEntry) {
             binding.appLabel.text = folder.group.name
             styleLabel(binding.appLabel, inGrid = false)
+            // As the tile: "Folder: name", not a name that could be an app's.
+            binding.root.contentDescription =
+                binding.root.context.getString(R.string.folder_desc, folder.group.name)
             binding.appIcon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             sizeIcon(binding.root, binding.appIcon, baseIconPx, keepInsideTile = false)
             binding.appIcon.setImageDrawable(decorateFolderIcon(folder.icon, folder))
@@ -772,6 +776,7 @@ class AppDrawerAdapter(
                     background = getDrawable(0)
                 }
                 isClickable = true
+                SpokenRole.button(this)
             })
         }
     ) {

@@ -5,14 +5,17 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.Bundle
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewTreeObserver
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.TextView
 import androidx.core.animation.doOnEnd
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -83,12 +86,19 @@ class FastScrollerView @JvmOverloads constructor(
     private var dragging = false
     private var dragSections: List<FastScrollMath.Section> = emptyList()
     private var bubbleShown = false
+    // Nebula: the letter a screen reader's last step went to; -1 with none.
+    private var stepped = -1
 
     fun attach(recycler: RecyclerView, letterBubble: TextView) {
         list = recycler
         bubble = letterBubble
         recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateThumb()
+
+            // A finger moved the list: the next step starts from where it is.
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) stepped = -1
+            }
         })
         // The list fills after it has its size - the drawer submits its apps
         // as it opens - so its own layout changes miss that; every layout
@@ -290,6 +300,56 @@ class FastScrollerView @JvmOverloads constructor(
             }
             start()
         }
+    }
+
+    // Nebula: for a screen reader the bar is one control, "Letters: M", that
+    // its scroll actions move a letter at a time (TalkBack: a swipe up or
+    // down, or the volume keys), as the letter column is
+    // (AlphabetScrollerView): a thumb to drag isn't to be had. A list not
+    // sorted by name has no letters, and the bar is then nothing to it.
+    override fun onInitializeAccessibilityNodeInfo(info: AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        val letters = sections()
+        if (letters.isEmpty()) return
+        val at = letterAt(letters)
+        info.className = android.widget.SeekBar::class.java.name
+        info.contentDescription = context.getString(R.string.letters_at, letters[at].label)
+        if (at < letters.lastIndex) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
+        if (at > 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
+    }
+
+    override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean = when (action) {
+        AccessibilityNodeInfo.ACTION_SCROLL_FORWARD -> stepBy(1)
+        AccessibilityNodeInfo.ACTION_SCROLL_BACKWARD -> stepBy(-1)
+        else -> super.performAccessibilityAction(action, arguments)
+    }
+
+    // The letter last stepped to, or the one the list's first row is under.
+    // The last letters can't reach the top of the list, so where the list
+    // stands doesn't tell them apart: the step taken does.
+    private fun letterAt(letters: List<FastScrollMath.Section>): Int {
+        if (stepped in letters.indices) return stepped
+        val first = list?.getChildAt(0)?.let { list?.getChildAdapterPosition(it) } ?: 0
+        return letters.indexOfLast { it.position <= first }.coerceAtLeast(0)
+    }
+
+    private fun stepBy(by: Int): Boolean {
+        val recycler = list
+        val letters = sections()
+        val from = letterAt(letters)
+        val next = (from + by).coerceIn(0, (letters.size - 1).coerceAtLeast(0))
+        if (recycler == null || letters.isEmpty() || next == from) return false
+        onDragStart()
+        recycler.stopScroll()
+        val layout = recycler.layoutManager as? DrawerLayoutManager
+        if (layout != null) {
+            layout.scrollToOffset(layout.offsetOf(letters[next].position))
+        } else {
+            recycler.scrollToPosition(letters[next].position)
+        }
+        stepped = next
+        announceForAccessibility(letters[next].label)
+        return true
     }
 
     override fun onDetachedFromWindow() {

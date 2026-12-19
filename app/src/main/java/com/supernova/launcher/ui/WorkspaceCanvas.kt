@@ -94,6 +94,17 @@ class WorkspaceCanvas @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
+    // Nebula: the page's name for a screen reader, "Page 2 of 3". Without
+    // one the page had nothing to say and was passed over, and with it the
+    // hold that opens edit mode and the page's actions (HomePageActions).
+    // Asked for as it is read, so a page added elsewhere is counted.
+    var spokenName: (() -> CharSequence)? = null
+
+    override fun onInitializeAccessibilityNodeInfo(info: android.view.accessibility.AccessibilityNodeInfo) {
+        super.onInitializeAccessibilityNodeInfo(info)
+        spokenName?.invoke()?.let { info.contentDescription = it }
+    }
+
     // An icon's tile wraps it tightly, so a corner badge (#250) reaches past
     // the tile's edge, as an icon's shadow nearly does; nothing here may
     // cut it.

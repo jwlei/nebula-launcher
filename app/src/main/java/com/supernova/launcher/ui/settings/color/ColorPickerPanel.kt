@@ -124,7 +124,13 @@ class ColorPickerPanel(
         binding.colorHue.kind = ColorBarView.Kind.HUE
         // Nebula: ten degrees a swipe; one took 36 swipes to cross a colour.
         binding.colorHue.step = HUE_STEP / FULL_HUE
-        binding.colorHue.describe = { "${(it * FULL_HUE).roundToInt()}°" }
+        // The degrees, and the colour they are: "120°, Green".
+        binding.colorHue.describe = {
+            val hue = Color.HSVToColor(floatArrayOf(it * FULL_HUE, 1f, 1f))
+            binding.root.context.getString(
+                R.string.a11y_named, "${(it * FULL_HUE).roundToInt()}°", ColorNames.name(binding.root.context, hue)
+            )
+        }
         binding.colorHue.onChange = { fraction, done ->
             hsv[0] = fraction * FULL_HUE
             // A grey has no hue to show: moving Hue gives it some.

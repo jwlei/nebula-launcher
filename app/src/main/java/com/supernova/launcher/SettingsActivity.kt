@@ -61,6 +61,7 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.WindowBlur
@@ -1171,11 +1172,19 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsTitlePlace.isVisible = page.place != null
         page.place?.let(binding.settingsTitlePlace::setText)
         binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
+        sayPage(binding.settingsTitle.text)
     }
+
+    // Nebula: a page opens in the list already on screen, which a screen
+    // reader takes for nothing new. Named as a pane, the list has its new
+    // page said as it comes (PaneTitles).
+    private fun sayPage(title: CharSequence) = com.supernova.launcher.ui.PaneTitles.name(binding.settingsRecycler, title)
 
     // A group's own page goes by the group's name.
     private fun applyGroupsTitle() {
-        if (onGroupsPage()) binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_groups)
+        if (!onGroupsPage()) return
+        binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_groups)
+        sayPage(binding.settingsTitle.text)
     }
 
     private fun pickPhoto(
@@ -1269,11 +1278,15 @@ class SettingsActivity : AppCompatActivity() {
             listsResults = true
             // Results span every section, so a section's pinned preview goes.
             bindPreviewPane(section)
-            adapter.submit(searchResultItems(), viewModel.state.value.prefs)
+            val results = searchResultItems()
+            adapter.submit(results, viewModel.state.value.prefs)
             // Nebula: only a new query goes back to the top.
             val input = if (section == null) binding.rootSearchInput else binding.settingsSearchInput
             val query = input.text?.toString().orEmpty()
-            if (query != resultsQuery) binding.settingsRecycler.scrollToPosition(0)
+            if (query != resultsQuery) {
+                binding.settingsRecycler.scrollToPosition(0)
+                sayResults(query, results)
+            }
             resultsQuery = query
             return
         }
@@ -1496,6 +1509,7 @@ class SettingsActivity : AppCompatActivity() {
         val root = section == null && asPage == null
         binding.rootTitle.isVisible = root
         binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
+        if (root) sayPage(binding.rootTitle.text)
         ChangedPage.toolbar(binding, asPage, searchActive)
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
@@ -1652,6 +1666,22 @@ class SettingsActivity : AppCompatActivity() {
     private fun sectionSubtitle(@androidx.annotation.StringRes sectionTitle: Int): CharSequence? =
         ROOT_SECTIONS[sectionTitle]?.second?.let(::getString)
 
+    // Nebula: what a new query found, for a screen reader: the list under
+    // the field changes with every letter and nothing said so. The notice
+    // that nothing matched is a row of its own, and is said as it reads.
+    private fun sayResults(query: String, results: List<SettingItem>) {
+        if (query.isBlank()) return
+        val nothing = getString(R.string.settings_search_no_matches, query.trim())
+        val none = results.size == 1 && (results.first() as? SettingItem.Row)?.titleText?.toString() == nothing
+        binding.settingsRecycler.announceForAccessibility(
+            if (none) {
+                nothing
+            } else {
+                resources.getQuantityString(R.plurals.a11y_search_results, results.size, results.size)
+            }
+        )
+    }
+
     private fun searchResultItems(): List<SettingItem> {
         // The pill is the search field under the large header; a section screen
         // searches from its toolbar.
@@ -1763,6 +1793,9 @@ class SettingsActivity : AppCompatActivity() {
     private fun setSearchActive(active: Boolean) {
         if (searchActive == active) return
         searchActive = active
+        // Nebula: the toolbar's button ends the search it began, and says so.
+        binding.settingsSearchButton.contentDescription =
+            getString(if (active) R.string.a11y_close_search else R.string.settings_search_hint)
         val imm = getSystemService(InputMethodManager::class.java)
         if (currentSection == null) {
             // The pill: typing is what starts a search there, so only the
@@ -1880,6 +1913,10 @@ class SettingsActivity : AppCompatActivity() {
         }
         // A payload rebinds the row in place, so the flash isn't crossfaded.
         adapter.notifyItemChanged(position, SHOW_ROW)
+        // Nebula: the flash is only seen: a screen reader goes on from the row.
+        binding.settingsRecycler.post {
+            binding.settingsRecycler.findViewHolderForAdapterPosition(position)?.itemView?.let(SpokenRole::readFrom)
+        }
     }
 
     // Whether all of a row shows, clear of the group label stuck over the
@@ -2144,6 +2181,8 @@ class SettingsActivity : AppCompatActivity() {
             }
             cutToggles.forEachIndexed { index, view ->
                 view.text = getString(EnumLabels.of(cuts[index]))
+                // Which corner it is, said with its cut: "Top left, Round".
+                view.contentDescription = getString(R.string.a11y_named, getString(cornerNames[index]), view.text)
             }
             dialogBinding.shapePreview.spec = current()
         }
@@ -2161,6 +2200,7 @@ class SettingsActivity : AppCompatActivity() {
             Steppers.hold(plus, { nudge(RADIUS_STEP) })
             StepperSpeech.name(minus, plus, cornerNames[index])
             StepperSpeech.live(values[index])
+            SpokenRole.button(cutToggles[index])
             cutToggles[index].setOnClickListener {
                 cuts[index] = CornerCut.entries[(cuts[index].ordinal + 1) % CornerCut.entries.size]
                 refresh()

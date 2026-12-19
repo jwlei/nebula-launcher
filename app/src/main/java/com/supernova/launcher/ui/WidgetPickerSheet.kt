@@ -138,6 +138,8 @@ object WidgetPickerSheet {
         binding: SheetWidgetPickerBinding,
         adapter: WidgetPickerAdapter
     ) {
+        // Said as it shows: a search that emptied the list was only seen.
+        StepperSpeech.live(binding.widgetPickerEmpty)
         adapter.onNoMatches = { none ->
             if (!adapter.isEmpty) {
                 binding.widgetPickerEmpty.text = activity.getString(

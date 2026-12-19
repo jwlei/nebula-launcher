@@ -68,6 +68,8 @@ class DesktopPreviewsOverlay(
             setBackgroundColor(SCRIM_COLOR)
             isClickable = true
             setOnClickListener { dismiss() }
+            // Named, so a screen reader says what opened (PaneTitles).
+            PaneTitles.name(this, context.getString(R.string.action_desktop_previews))
         }
         val scroll = HorizontalScrollView(context).apply {
             isHorizontalScrollBarEnabled = false
@@ -245,7 +247,11 @@ class DesktopPreviewsOverlay(
                 if (page == default) "★" else "☆",
                 R.string.set_default_page
             ) { host.setDefaultPage(page) }.apply {
-                if (page == default) setTextColor(accent)
+                if (page == default) {
+                    setTextColor(accent)
+                    // The filled star, in words: this one is the home page.
+                    androidx.core.view.ViewCompat.setStateDescription(this, context.getString(R.string.edit_home_page))
+                }
             }
         )
         if (pages > 1) {

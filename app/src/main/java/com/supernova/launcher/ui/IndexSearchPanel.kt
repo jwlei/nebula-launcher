@@ -192,14 +192,18 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         }
         panel = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            // Taps between the tiles stay on the panel, not off it.
+            // Taps between the tiles stay on the panel, not off it. Not a
+            // stop for a screen reader, which would read it as a button
+            // named after the title.
             isClickable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
             addView(scroll, LinearLayout.LayoutParams(MATCH, WRAP))
         }
         return Root().apply {
             // A tap off the panel closes it, and keeps off the list's views.
             isClickable = true
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             setOnClickListener { host.close() }
             addView(panel, FrameLayout.LayoutParams(MATCH, WRAP, Gravity.BOTTOM))
             // No taller than the list's room, less the header.
@@ -220,6 +224,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     }
 
     private fun showTiles() {
+        val left = shownKey
         shownKey = null
         val prefs = host.prefs()
         val title = if (prefs.indexTitle) {
@@ -231,6 +236,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val (grid, side) = views.tileGrid(groups.size, look.width, prefs)
         scroll.hold(null, 0)
         val tiles = groups.map { (key, _) -> views.letterTile(key, side, look.tiles) { showLetter(key) } }
+        // Back from a letter: a screen reader goes on from that letter's
+        // tile. The view it was on, in the letter's list, is gone.
+        tiles.getOrNull(groups.indexOfFirst { it.first == left })?.let(SpokenRole::readFrom)
         body.setPadding(look.room.side, 0, look.room.side, 0)
         val rows = views.rows(tiles, grid.columns, side)
         // Rows the letters leave empty go above them, so the tiles stay at
@@ -244,12 +252,13 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         shownKey = key
         // The way back to the letters comes in before the drawer's button,
         // which keeps its place at the end.
+        val title = views.title(LETTER_SP).apply {
+            text = key
+            // The letter goes back to the tiles, as Back does.
+            setOnClickListener { showTiles() }
+        }
         setHeader(
-            views.title(LETTER_SP).apply {
-                text = key
-                // The letter goes back to the tiles, as Back does.
-                setOnClickListener { showTiles() }
-            },
+            title,
             views.button(R.drawable.ic_index, context.getString(R.string.index_search_back)) { showTiles() },
             drawerButton
         )
@@ -259,6 +268,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         // In the letters' own room, so the header stays where it was.
         scroll.hold(look.room.fill, lettersHeight)
         fill(listOf(list))
+        // The tile that was tapped is gone: a screen reader goes on from
+        // the letter, over its apps.
+        SpokenRole.readFrom(title)
     }
 
     private fun setHeader(title: View, vararg buttons: View) {
