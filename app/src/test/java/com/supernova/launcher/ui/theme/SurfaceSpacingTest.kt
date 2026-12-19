@@ -50,6 +50,14 @@ class SurfaceSpacingTest {
         assertEquals(24 to 40, after.side to after.foot)
     }
 
+    // The home bar's Side margin row reads what it draws until it is set.
+    @Test
+    fun theHomeBarsSideMarginRowReadsWhatItDrawsUntilSet() {
+        assertEquals(SurfaceSpacing.barSide(LauncherPrefs()), SurfaceSpacing.BAR_UNSET.marginSide)
+        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.SEARCH_BAR) { it.copy(marginSide = 30) }
+        assertEquals(30, SurfaceSpacing.barSide(set))
+    }
+
     @Test
     fun theIndexKeepsOneSizeFilledFromTheTop() {
         val before = SurfaceSpacing.index(LauncherPrefs())

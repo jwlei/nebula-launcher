@@ -112,7 +112,10 @@ object SurfaceSpacing {
     // Search by index: the hidden apps among the rest, with no hold (IndexReveal).
     fun alwaysFindsHidden(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).alwaysHidden ?: false
 
-    // The home screen's search bar: its sides.
+    // The home screen's search bar: its sides; BAR_UNSET what its Side
+    // margin row (SurfaceTemplate) reads while it is unset.
+    val BAR_UNSET = Spacing(marginSide = BAR_SIDE)
+
     fun barSide(prefs: LauncherPrefs): Int =
         (of(prefs, SurfaceId.SEARCH_BAR).marginSide ?: BAR_SIDE).coerceIn(0, MARGIN_MAX)
 }

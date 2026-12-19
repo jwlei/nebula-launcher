@@ -14,8 +14,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the bars for room in and around a surface (SurfaceSpacing): the
-// dock's padding over and under its icons and its margins, Search by index's
-// and the home screen's search bar's. Always on their page; greyed where the
+// dock's padding over and under its icons and its margins, and Search by
+// index's gap. Always on their page; greyed where the
 // dock's background leaves no edge to keep clear of.
 class SpacingRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
@@ -65,11 +65,6 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     fun indexGap(): SettingItem = row(
         R.string.index_gap, 0..INDEX_GAP_MAX,
         { SurfaceSpacing.index(it).gap }, set(SurfaceId.INDEX) { dp -> copy(gap = dp) }
-    )
-
-    fun homeBar(): SettingItem = row(
-        R.string.margin_side, 0..SurfaceSpacing.MARGIN_MAX,
-        SurfaceSpacing::barSide, set(SurfaceId.SEARCH_BAR) { dp -> copy(marginSide = dp) }
     )
 
     // A background that runs to the screen's edges rests on the navigation

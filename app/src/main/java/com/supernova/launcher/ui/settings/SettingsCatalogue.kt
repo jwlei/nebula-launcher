@@ -446,6 +446,15 @@ object SettingsCatalogue {
         needsOff(R.string.icon_glass, SearchBarPrefs.drawerBar(it).pane != null)
     }
 
+    // Nebula: a bar's border is drawn round its fill only: none on the
+    // home bar's wireframe or round the drawer field's outline.
+    private val desktopWireframeHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+        needsOff(R.string.search_bar_wireframe, SearchBarPrefs.desktopBar(it).wireframe)
+    }
+    private val drawerOutlineHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
+        needsOn(R.string.drawer_bar_filled, !SearchBarPrefs.drawerBar(it).filled)
+    }
+
     // A stored color's name: Default, a curated color by name, any other by
     // hex, with its opacity when it isn't solid ("Red, 50%", "#3F51B5").
     fun colorLabel(context: Context, stored: String, default: Int): String {
@@ -525,6 +534,7 @@ object SettingsCatalogue {
         val template = SurfaceTemplate(context, viewModel, actions)
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
+        val searchBars = SearchBarRooms(context, rows)
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
@@ -1355,24 +1365,16 @@ object SettingsCatalogue {
                 SearchRows.shown({ SearchBarPrefs.desktopBar(it).isShown }) { on ->
                     rows.editDesktopBar { it.withShown(on) }
                 },
-                SurfaceRows.own(context, viewModel, SurfaceId.SEARCH_BAR, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.SEARCH_BAR),
+            ) + template.whose(SurfaceId.SEARCH_BAR) + listOf(
                 desktopBarPlacement(R.string.search_bar_place).waitsOnDesktopBar(),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.SEARCH_BAR).searchableBy(R.string.glass_keywords)
                     .waitsOnDesktopBar(),
-                SettingItem.Slider(
-                    R.string.style_corner_radius, min = 0, max = DesktopSearchBarConfig.MAX_RADIUS,
-                    get = { SearchBarPrefs.desktopBar(it).radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS) },
-                    set = { v -> rows.editDesktopBar { it.copy(radius = v) } },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> SearchBarPrefs.withDesktopBar(p) { it.copy(radius = v) } }
-                ).waitsOnDesktopBar(),
-                SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.dp(context, com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(it))
-                }.waitsOnDesktopBar(),
-                SpacingRows(context, viewModel).homeBar().waitsOnDesktopBar().nested()
-            ) + listOf(
+                searchBars.home.waitsOnDesktopBar()
+                // Glass and the wireframe draw no border of their own.
+            ) + template.border(SurfaceId.SEARCH_BAR, borderColor).map {
+                it.hiddenWhen(desktopGlassHidden).hiddenWhen(desktopWireframeHidden).waitsOnDesktopBar()
+            } + listOf(
                 // Glass takes the place of wireframe and shadow; they keep
                 // their settings, out of sight, while it is on.
                 SettingItem.Toggle(
@@ -1396,7 +1398,7 @@ object SettingsCatalogue {
             ) + SettingsFold.ofSwitches(
                 context, R.string.search_bar_chips,
                 SearchBarButtons.ROWS.map { rows.barChip(it).waitsOnDesktopBar() }
-            )
+            ) + template.spacing(SurfaceId.SEARCH_BAR, searchBars.homeRoom).map { it.waitsOnDesktopBar() }
         ),
         // The drawer field's own page, opened from the App drawer page.
         SettingsSection(
@@ -1405,30 +1407,22 @@ object SettingsCatalogue {
                 // Nebula: the whole drawer, with the field in its place on it.
                 SettingItem.Preview(PreviewKind.DRAWER),
                 SearchRows.drawerBar(viewModel),
-                SurfaceRows.own(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.DRAWER_SEARCH_BAR),
+            ) + template.whose(SurfaceId.DRAWER_SEARCH_BAR) + listOf(
                 drawerBarPlacement(R.string.search_bar_place).waitsOnDrawerField(),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.DRAWER_SEARCH_BAR).searchableBy(R.string.glass_keywords)
-                    .waitsOnDrawerField()
-            ) + listOf(
+                    .waitsOnDrawerField(),
                 // Glass takes the place of the filled box and the outline.
                 SettingItem.Toggle(
                     R.string.drawer_bar_filled,
                     get = { SearchBarPrefs.drawerBar(it).filled },
                     set = { on -> rows.editDrawerBar { it.copy(filled = on) } }
                 ).hiddenWhen(drawerGlassHidden).waitsOnDrawerField(),
-                // An unset radius draws as the full pill, so it reads as one.
-                SettingItem.Slider(
-                    R.string.style_corner_radius, min = 0, max = DrawerSearchBarConfig.MAX_RADIUS,
-                    get = {
-                        (SearchBarPrefs.drawerBar(it).radius ?: DrawerSearchBarConfig.MAX_RADIUS)
-                            .coerceIn(0, DrawerSearchBarConfig.MAX_RADIUS)
-                    },
-                    set = { v -> rows.editDrawerBar { it.copy(radius = v) } },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> SearchBarPrefs.withDrawerBar(p) { it.copy(radius = v) } }
-                ).waitsOnDrawerField(),
+                searchBars.drawer.waitsOnDrawerField()
+                // Only a filled field, not glass, draws a border.
+            ) + template.border(SurfaceId.DRAWER_SEARCH_BAR, borderColor).map {
+                it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()
+            } + listOf(
                 SettingItem.Toggle(
                     R.string.drawer_bar_hint,
                     get = { SearchBarPrefs.drawerBar(it).hint },
