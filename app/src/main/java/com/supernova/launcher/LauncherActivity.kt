@@ -1929,7 +1929,14 @@ class LauncherActivity :
         // Build the neighbour page before the fling starts instead of during
         // it, and stop the default cross-fade on page rebinds.
         binding.workspacePager.offscreenPageLimit = 1
+        // Nebula: a widget placed with Fine positioning may hang over the
+        // page's top, behind the status bar, or its foot: neither the pager
+        // nor its list cuts it there. Each page cuts its own sides
+        // (WorkspacePagerAdapter), so it never shows on the page beside it.
+        binding.workspacePager.clipChildren = false
         (binding.workspacePager.getChildAt(0) as? androidx.recyclerview.widget.RecyclerView)?.apply {
+            clipChildren = false
+            clipToPadding = false
             itemAnimator = null
             // The pager's list takes focus when the drawer's search field
             // lets it go (a drag out of search results, say), and with keys
