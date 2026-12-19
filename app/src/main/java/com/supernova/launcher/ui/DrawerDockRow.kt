@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.settings.DrawerDockSpacing
+import com.supernova.launcher.ui.theme.SurfaceRoom
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
@@ -81,7 +82,7 @@ class DrawerDockRow(private val context: Context) {
         set(value) {
             if (field == value) return
             field = value
-            shownDock?.let(::place)
+            if (shownDock != null) place(shownRoom)
         }
 
     // The room the list leaves at its end for the tab's own dock: the panel
@@ -89,8 +90,9 @@ class DrawerDockRow(private val context: Context) {
     // brings one in over a tab without.
     val space: Int
         get() {
-            val dock = shownDock?.takeIf { view.isVisible && ownShown } ?: return 0
-            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + 2 * context.dp(dock.marginVDp)
+            val shown = shownDock != null && view.isVisible && ownShown
+            if (!shown || view.measuredHeight == 0) return 0
+            return DrawerDockSpacing.extent(view) + DrawerDockSpacing.around(context, shownRoom)
         }
 
     // How far up from the list's foot the dock reaches, its margin over it
@@ -109,8 +111,8 @@ class DrawerDockRow(private val context: Context) {
     // tab's own: what a neighbouring tab's list pads its end by.
     val room: Int
         get() {
-            val dock = shownDock ?: return 0
-            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + 2 * context.dp(dock.marginVDp)
+            if (shownDock == null || view.measuredHeight == 0) return 0
+            return DrawerDockSpacing.extent(view) + DrawerDockSpacing.around(context, shownRoom)
         }
 
     // Told when space changes, so the list pads its end to match.
@@ -118,6 +120,9 @@ class DrawerDockRow(private val context: Context) {
     private var lastSpace = 0
 
     private var shownDock: DrawerDock? = null
+
+    // Nebula: its room as drawn (DrawerDockSpacing.room), set with the dock.
+    private var shownRoom = SurfaceRoom()
     private var shownCells: Cells? = null
     private var textColor = 0
 
@@ -162,8 +167,9 @@ class DrawerDockRow(private val context: Context) {
         hideOnSettle = false
         view.visibility = View.VISIBLE
         shownDock = dock
+        shownRoom = DrawerDockSpacing.room(prefs, dock)
         shownCells = cells
-        place(dock)
+        place(shownRoom)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         textColor = resolved.text
         val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
@@ -323,16 +329,16 @@ class DrawerDockRow(private val context: Context) {
     }
 
     // Round it the dock's margins, the drawer's side padding added, so its
-    // cells stay over the columns, and its foot the dock's margin above the
-    // list's (Overlay sets its top); inside it the dock's padding. Side
-    // padding below 0 moves the panel's ends in by as much as its margin and
-    // its cells back out by its padding, so they keep over the columns.
-    private fun place(dock: DrawerDock) {
-        val inward = context.dp(DrawerDockSpacing.side(dock))
-        val side = (shownCells?.sidePx ?: 0) + context.dp(dock.marginHDp) - inward
-        val bottom = context.dp(dock.marginVDp) + footInset
-        val pad = context.dp(DrawerDockSpacing.vertical(dock))
-        view.setPadding(inward, pad, inward, pad)
+    // cells stay over the columns, and its foot the dock's bottom margin
+    // above the list's (Overlay sets its top; its top margin is in space);
+    // inside it the dock's padding. Side padding below 0 moves the panel's
+    // ends in by as much as its margin and its cells back out by its
+    // padding, so they keep over the columns.
+    private fun place(room: SurfaceRoom) {
+        val inward = context.dp(room.paddingSide)
+        val side = (shownCells?.sidePx ?: 0) + context.dp(room.marginSide) - inward
+        val bottom = context.dp(room.marginBottom) + footInset
+        view.setPadding(inward, context.dp(room.paddingTop), inward, context.dp(room.paddingBottom))
         val lp = view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         if (lp.leftMargin == side && lp.rightMargin == side && lp.bottomMargin == bottom) return
         lp.leftMargin = side

@@ -337,10 +337,6 @@
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
-    <string name="drawer_dock_padding">Avstand over og under</string>
-    <string name="drawer_dock_padding_side">Sideavstand</string>
-    <string name="drawer_dock_margin_h">Sidemarg</string>
-    <string name="drawer_dock_margin_v">Topp- og bunnmarg</string>
     <string name="drawer_dock_per_tab">Én dokk per fane</string>
     <string name="drawer_dock_per_tab_summary">Hver fane har sin egen dokk, som glir med fanen. Av: én fast dokk for alle faner</string>
     <string name="drawer_dock_add">Legg til i skuffedokken</string>
@@ -498,7 +494,6 @@
     <string name="spacing_side">Side</string>
     <string name="spacing_across">Bortover</string>
     <string name="spacing_down">Nedover</string>
-    <string name="spacing_gap">Mellomrom</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
     <string name="folder_behind_dim">Gjør mørkere bak mappen</string>
     <string name="folder_behind_blur">Uskarphet bak mappen</string>

@@ -406,10 +406,6 @@
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
-    <string name="drawer_dock_padding">Top and bottom padding</string>
-    <string name="drawer_dock_padding_side">Side padding</string>
-    <string name="drawer_dock_margin_h">Side margin</string>
-    <string name="drawer_dock_margin_v">Top and bottom margin</string>
     <string name="drawer_dock_per_tab">One dock per tab</string>
     <string name="drawer_dock_per_tab_summary">Each tab keeps its own dock, which slides with the tab. Off: one static dock for all tabs</string>
     <string name="drawer_dock_add">Add to drawer dock</string>
@@ -876,7 +872,6 @@
     <string name="spacing_side">Side</string>
     <string name="spacing_across">Across</string>
     <string name="spacing_down">Down</string>
-    <string name="spacing_gap">Gap</string>
     <!-- Home screen's link to Icons and labels: the icon size, which is set there. -->
     <string name="icons_link_state">Icon size %1$d%%</string>
     <!-- Folders: what lies behind an open folder, darkened and blurred (ui/FolderBehind). -->

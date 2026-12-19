@@ -53,18 +53,18 @@ internal class DrawerDockPreview(
 
     fun tick(prefs: LauncherPrefs) {
         val dock = dock(prefs)
+        val room = DrawerDockSpacing.room(prefs, dock)
         // The dock's padding and the room its row of cells keeps itself.
-        val pad = context.dp(DrawerDockSpacing.vertical(dock) + FrequentAppsRowView.Room.VERTICAL_DP)
-        val inward = context.dp(DrawerDockSpacing.side(dock))
-        panel.setPadding(inward, pad, inward, pad)
+        val cells = FrequentAppsRowView.Room.VERTICAL_DP
+        val inward = context.dp(room.paddingSide)
+        panel.setPadding(inward, context.dp(room.paddingTop + cells), inward, context.dp(room.paddingBottom + cells))
         // Padding below 0: the icons reach past the panel.
         panel.clipChildren = false
         panel.clipToPadding = false
         (panel.background as? GradientDrawable)?.cornerRadius = radius(dock)
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val side = context.dp(prefs.drawerPaddingH + dock.marginHDp) - inward
-            val vertical = context.dp(dock.marginVDp)
-            lp.setMargins(side, vertical, side, vertical)
+            val side = context.dp(prefs.drawerPaddingH + room.marginSide) - inward
+            lp.setMargins(side, context.dp(room.marginTop), side, context.dp(room.marginBottom))
             panel.layoutParams = lp
         }
         // After the drawer's own label styling, which colours them as its own.

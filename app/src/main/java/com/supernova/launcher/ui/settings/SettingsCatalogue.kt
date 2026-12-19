@@ -535,7 +535,7 @@ object SettingsCatalogue {
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
         val searchBars = SearchBarRooms(context, rows)
-        val drawerDock = DrawerDockSettings(context, viewModel, actions)
+        val drawerDock = DrawerDockSettings(context, viewModel, template)
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
         // edges as they were, and the gap between its letters.
@@ -554,7 +554,7 @@ object SettingsCatalogue {
         hiddenApps.section(),
         widgetsPage.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
         // Nebula: the drawer dock's page, opened from the App drawer's.
-        drawerDock.section { t, c, d, p -> rows.color(t, c, default = d, onPick = p) },
+        drawerDock.section(borderColor),
         SettingsSection(
             R.string.settings_section_home,
             listOfNotNull(
