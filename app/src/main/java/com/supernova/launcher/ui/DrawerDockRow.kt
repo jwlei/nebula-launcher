@@ -103,10 +103,14 @@ class DrawerDockRow(private val context: Context) {
     // how far up a neighbouring tab's list, sliding in with a dock of its
     // own, stops its rows.
     val reach: Int
+        get() = room.let { if (it == 0) 0 else it + footInset }
+
+    // The room such a dock takes at the list's end, as space does for the
+    // tab's own: what a neighbouring tab's list pads its end by.
+    val room: Int
         get() {
             val dock = shownDock ?: return 0
-            val around = 2 * context.dp(dock.marginVDp) + footInset
-            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + around
+            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + 2 * context.dp(dock.marginVDp)
         }
 
     // Told when space changes, so the list pads its end to match.

@@ -499,13 +499,19 @@ class DrawerController(
     // frame. A tab with no dock of its own runs to the foot. The list too,
     // the moment its tab changes: it kept the last tab's cut and fade until
     // the dock's room came round in a later layout, and they showed on a tab
-    // with no dock for a frame or more.
+    // with no dock for a frame or more. The neighbour's end pads for its
+    // own tab's dock, not the list's: with the list's dock room, a tab with
+    // no dock had its last row past its end, faded, until the swipe landed.
     private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
         val cut = if (docked) dockRow.reach else 0
         peek.bottomCut = cut
         peek.fadeBottom = context.dp(LIST_FADE_DP) + if (cut > 0) 0 else listInsetPx
+        if (peek !== binding.drawerRecycler) {
+            val end = binding.drawerRecycler.paddingBottom - dockRow.space + if (docked) dockRow.room else 0
+            if (peek.paddingBottom != end) peek.setPadding(peek.paddingLeft, peek.paddingTop, peek.paddingRight, end)
+        }
     }
 
     private fun showTabPeek(index: Int): EdgeFadeRecyclerView {
