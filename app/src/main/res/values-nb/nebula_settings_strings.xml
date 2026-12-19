@@ -722,4 +722,9 @@
     <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->
     <string name="fine_position_readout">X %1$s · Y %2$s</string>
     <string name="fine_position_jump">Hopp en kvart celle</string>
+    <!-- Themed icons: where their colors come from, and whether they sit on a plate -->
+    <string name="themed_icon_from_theme">Tema</string>
+    <string name="themed_icon_color">Farge på temaikoner</string>
+    <string name="themed_icon_plate">Plate</string>
+    <string name="themed_icon_plate_summary">Av viser ikonet alene, uten bakgrunn og uten ikonform</string>
 </resources>

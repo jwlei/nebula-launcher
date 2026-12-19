@@ -111,6 +111,18 @@ class IconRenderer(context: Context) {
     // IconPackRepository.artBox); null for one that can't be measured.
     var packArtBox: (pack: String) -> Float? = { null }
 
+    // Nebula: how wide the pack's typical icon comes out, as a share of the
+    // icon: its width on its own canvas times the scale the whole pack is
+    // drawn at (asIsFraction, with the pack as the set). Null for a pack that
+    // can't be measured. A themed icon with no plate is drawn this wide.
+    fun packArtShare(pack: String, shape: IconShape, customShape: CustomShapeSpec?): Float? {
+        val box = packArtBox(pack) ?: return null
+        val (scale, maskBox) = adaptiveFootprint(shape, customShape)
+        val full = 1f / scale
+        val drawn = if (normalizeSize) minOf(full, maskBox / box) else full
+        return (box * drawn).coerceAtMost(1f)
+    }
+
     // A legacy icon drawn as it is, by the as-is rule: Reshape legacy Off, or
     // Auto for one it can't reshape (a logo, not a tile or a disc).
     private fun legacyAsIs(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?): Drawable =

@@ -29,6 +29,7 @@ import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -400,6 +401,17 @@ object EnumLabels {
         ReshapeLegacy.OFF -> R.string.old_style_as_is
         ReshapeLegacy.AUTO -> R.string.old_style_same_size
         ReshapeLegacy.ON -> R.string.old_style_plate
+    }
+
+    // Nebula: where the themed icons' colours come from (ThemedIconRows).
+    @StringRes
+    fun of(source: ThemedIconLook.Source): Int = when (source) {
+        ThemedIconLook.Source.THEME -> R.string.themed_icon_from_theme
+        ThemedIconLook.Source.SYSTEM -> R.string.palette_system
+        ThemedIconLook.Source.WALLPAPER -> R.string.palette_wallpaper
+        ThemedIconLook.Source.OWN -> R.string.palette_one_color
+        ThemedIconLook.Source.WHITE -> R.string.color_white
+        ThemedIconLook.Source.BLACK -> R.string.color_black
     }
 
     @StringRes

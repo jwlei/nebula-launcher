@@ -1965,6 +1965,9 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.themedIconsAutogen, it) },
                     visibleIf = { android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU }
                 ).hiddenWhen { needsOn(R.string.themed_icons, !it.themedIcons) }.nested(),
+                // Nebula: the themed icons' colours and plate.
+                ThemedIconRows.colors(context, viewModel, actions),
+                ThemedIconRows.plate(viewModel),
                 OldStyleIcons.row(viewModel, rows),
                 OldStyleIcons.fit(viewModel),
                 SettingItem.Row(

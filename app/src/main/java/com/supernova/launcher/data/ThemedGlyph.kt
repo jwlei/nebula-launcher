@@ -113,8 +113,9 @@ object ThemedGlyph {
         return inside > 0 && filled >= inside * BLOCK_FILL
     }
 
-    // 0-255, weighted the way the eye sees the three channels.
-    private fun lightness(p: Int): Int {
+    // 0-255, weighted the way the eye sees the three channels. Nebula: a bare
+    // glyph's tint (BareGlyphs) tells a light glyph colour from a dark by it.
+    internal fun lightness(p: Int): Int {
         val red = Pixels.channel(p, RED_SHIFT) * RED_WEIGHT
         val green = Pixels.channel(p, GREEN_SHIFT) * GREEN_WEIGHT
         return (red + green + Pixels.channel(p, 0) * BLUE_WEIGHT) / WEIGHTS

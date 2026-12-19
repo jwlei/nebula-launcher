@@ -52,8 +52,8 @@ class AppCatalog(
     // apps match the system's themed-icon look. Colors come from the palette.
     @Volatile private var themedIcons: Boolean = false
     @Volatile private var themedIconsAutogen: Boolean = false
-    private var themedIconBg: Int = 0
-    private var themedIconFg: Int = 0
+    // Nebula: the plate and glyph colours, and whether the plate is left off.
+    private var themedTint = ThemedTint(plate = 0, glyph = 0)
     // An eighth of the heap holds every icon of a large app list; the old
     // fixed 4 MB thrashed at ~55 icons and turned scrolling into re-renders.
     private val iconCacheKb =
@@ -282,11 +282,14 @@ class AppCatalog(
     // moves, or its file changes, with every update), its edits, the
     // resolution, and the themed colors where they reach it. Null when the
     // app's package can't be read: then it isn't kept.
+    // Nebula: with the colors, whether the plate was left off, which reaches
+    // the same icons the colors do.
     private fun diskStamp(job: RenderJob, override: AppOverride?): String? {
         val sourceDir = job.info?.applicationInfo?.sourceDir ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
+        val tint = with(themedTint) { "$plate/$glyph/$bare" }
         return "$sourceDir|${java.io.File(sourceDir).lastModified()}|${override?.hashCode()}|" +
-            "${iconRenderer.resolutionScale}|" + (if (themed) "$themedIconBg/$themedIconFg" else "") +
+            "${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
             iconPacks.systemColorsFor(override?.iconPackPackage)
     }
 
@@ -407,6 +410,9 @@ class AppCatalog(
         return runLogged("render icon") {
             when {
                 gallery != null -> pickedPicture(gallery.bitmap, effectiveShape)
+                // Nebula: a themed icon with no plate is its glyph alone: no
+                // shape, glass or pack plate, but the icons' shadow.
+                source is BareGlyph -> iconRenderer.renderRaw(source)
                 ownIcon -> iconRenderer.renderOwnIcon(source, effectiveShape, customShapeSpec, glass)
                 artPack != null -> iconRenderer.renderPackArt(source, effectiveShape, customShapeSpec, artPack)
                 else -> iconRenderer.render(source, decoration, effectiveShape, customShapeSpec, glass)
@@ -511,19 +517,17 @@ class AppCatalog(
     // dark or light theme, so a system theme switch (with Schedule or Auto,
     // the first use each morning and evening) used to drop every icon and
     // render them all again, the home screen's on the main thread.
+    // Nebula: the plate left off or put back reaches the same icons the
+    // colors do, and goes the same way.
     fun applyThemedIcons(
         enabled: Boolean,
-        background: Int,
-        foreground: Int,
+        tint: ThemedTint,
         autogen: Boolean = false
     ): Boolean = synchronized(renderLock) {
-        if (enabled == themedIcons && background == themedIconBg && foreground == themedIconFg &&
-            autogen == themedIconsAutogen
-        ) return false
+        if (enabled == themedIcons && tint == themedTint && autogen == themedIconsAutogen) return false
         val wasEnabled = themedIcons
         themedIcons = enabled
-        themedIconBg = background
-        themedIconFg = foreground
+        themedTint = tint
         themedIconsAutogen = autogen
         if (!wasEnabled && !enabled) return evictForcedThemed()
         iconCache.evictAll()
@@ -572,12 +576,21 @@ class AppCatalog(
         val shipsMono = (icon as? android.graphics.drawable.AdaptiveIconDrawable)?.monochrome != null
         return if (shipsMono || themedIconsAutogen || force) {
             runLogged("tint themed icon") {
-                val painter = ThemedIconPainter(context.resources, themedIconBg, themedIconFg)
+                val painter = themedPainter()
                 painter.themedLayer(icon, ThemedGlyph::forApp) ?: painter.tintedCopy(icon)
             }.getOrNull()
         } else {
             null
         }
+    }
+
+    // Nebula: a glyph with no plate is as wide as the loaded pack's own art,
+    // so the icons made for the apps the pack misses sit as the pack's do;
+    // with no pack, or one that can't be measured, its own size.
+    private fun themedPainter(): ThemedIconPainter {
+        val packSize = iconPacks.loadedPack()?.takeIf { themedTint.bare }
+            ?.let { iconRenderer.packArtShare(it, iconShape, customShapeSpec) }
+        return ThemedIconPainter(context.resources, themedTint, packSize ?: BareGlyphs.FITTED_SIZE)
     }
 
     fun applyIconShadow(value: Boolean) = synchronized(renderLock) {
@@ -800,8 +813,7 @@ class AppCatalog(
         return synchronized(renderLock) {
             runLogged("render shortcut icon") {
                 ShortcutIcons(iconRenderer, customShapeSpec, shortcutShape(item), ::packDrawable, ::pickedPicture) {
-                    ThemedIconPainter(context.resources, themedIconBg, themedIconFg)
-                        .themedLayer(it, ThemedGlyph::forShortcut) ?: it
+                    themedPainter().themedLayer(it, ThemedGlyph::forShortcut) ?: it
                 }.draw(edit, live ?: own?.toDrawable(context.resources), own.takeIf { item.shortcutId != null })
             }.getOrNull()
         }

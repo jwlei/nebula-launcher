@@ -730,7 +730,7 @@ class LauncherViewModel(
     private fun themedIconSignature(prefs: com.supernova.launcher.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
         return "${prefs.themedIcons}|${prefs.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night"
+            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night|${prefs.themedIconLook}"
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -770,29 +770,39 @@ class LauncherViewModel(
     private fun applyLook(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
         val look = iconLook(prefs)
         val packEvicted = catalog.applyNight(isNightMode(prefs), look.systemColors)
-        val themedEvicted =
-            catalog.applyThemedIcons(prefs.themedIcons, look.plate, look.glyph, prefs.themedIconsAutogen)
+        val themedEvicted = catalog.applyThemedIcons(
+            prefs.themedIcons,
+            com.supernova.launcher.data.ThemedTint(look.plate, look.glyph, look.bare),
+            prefs.themedIconsAutogen
+        )
         val outdated = look.outdates(drawnLook, prefs.themedIcons, prefs.iconPack.isNotBlank())
         drawnLook = look
         return packEvicted || themedEvicted || outdated
     }
 
     private fun iconLook(prefs: com.supernova.launcher.data.LauncherPrefs): com.supernova.launcher.ui.theme.IconLook {
-        val (plate, glyph) = themedIconColors(prefs)
+        val worn = com.supernova.launcher.data.ThemedIconLook.of(prefs)
+        val (plate, glyph) = themedIconColors(prefs, worn)
         return com.supernova.launcher.ui.theme.IconLook(
-            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication())
+            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate
         )
     }
 
     // Android's themed-icon colors from the palette (ThemedColors): a tonal
     // plate with a contrasting tinted glyph, flipped for dark mode.
-    private fun themedIconColors(prefs: com.supernova.launcher.data.LauncherPrefs): Pair<Int, Int> {
+    // Nebula: the palette is the one the icons' own look names (the theme's
+    // unless it says otherwise), or none for its fixed white and black.
+    private fun themedIconColors(
+        prefs: com.supernova.launcher.data.LauncherPrefs,
+        worn: com.supernova.launcher.data.ThemedIconLook
+    ): Pair<Int, Int> {
+        worn.fixed()?.let { return it }
+        val theme = prefs.paletteSource to prefs.paletteSeed
+        val (mode, seed) = worn.palette(theme.first, theme.second) ?: theme
         val app = getApplication<Application>()
         val night = isNightMode(prefs)
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-            com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
-            prefs.paletteSource,
-            prefs.paletteSeed
+            com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night), mode, seed
         )
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)
