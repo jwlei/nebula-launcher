@@ -5,6 +5,7 @@ import android.content.res.ColorStateList
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -27,9 +28,10 @@ import java.math.BigDecimal
 // menu's plate (the POPUP surface's colours, corners, border and blur,
 // through MenuPlate, at the menu style's corner radius and lift) and opens
 // where that menu opened, beside the widget: a back chevron and a title,
-// where the widget is in cells, and four arrows in a cross. A tap on an arrow
-// moves the widget a hundredth of a cell (FinePlacement.TAP), a hold a quarter,
-// again and again while held (NudgeButton). Back and a tap outside close it.
+// where the widget is in cells, and four arrows on plates in a cross. A tap
+// on an arrow moves the widget a hundredth of a cell (FinePlacement.TAP), a
+// hold a quarter, again and again while held (NudgeButton). Back and a tap
+// outside close it.
 class FinePositionPanel(
     private val activity: Activity,
     surface: ResolvedSurface,
@@ -42,9 +44,13 @@ class FinePositionPanel(
 
     private val density = activity.resources.displayMetrics.density
     private val ink = surface.text
-    // The arrows' press ripple, round them as on a toolbar.
+    // The back chevron's press ripple, round it as on a toolbar, and the
+    // arrows', kept to their plates as on the menu's rows.
     private val ripple = TypedValue().also {
         activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, it, true)
+    }.resourceId
+    private val plateRipple = TypedValue().also {
+        activity.theme.resolveAttribute(android.R.attr.selectableItemBackground, it, true)
     }.resourceId
     private val readout = TextView(activity).apply {
         setTextColor(ink)
@@ -180,8 +186,21 @@ class FinePositionPanel(
     }
 
     // One of the cross's arrows, at `gravity`, moving by `nudge`'s steps.
+    // Nebula: on a rounded plate, a tile of the menu's (MenuPlate.tile)
+    // that deepens while held, the ripple over it and clipped to it.
     private fun arrow(label: Int, gravity: Int, turn: Float, nudge: (Int) -> Unit) {
-        val button = glyph(turn).apply { contentDescription = activity.getString(label) }
+        val button = glyph(turn).apply {
+            contentDescription = activity.getString(label)
+            background = GradientDrawable().apply {
+                cornerRadius = dp(PLATE_CORNER_DP).toFloat()
+                color = ColorStateList(
+                    arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                    intArrayOf(MenuPlate.tile(ink, pressed = true), MenuPlate.tile(ink))
+                )
+            }
+            foreground = plateRipple.takeIf { it != 0 }?.let(activity::getDrawable)
+            clipToOutline = true
+        }
         NudgeButton(button, activity.getString(R.string.fine_position_jump), nudge)
         cross.addView(button, FrameLayout.LayoutParams(dp(BUTTON_DP), dp(BUTTON_DP), gravity))
     }
@@ -210,7 +229,10 @@ class FinePositionPanel(
         const val HEADER_START_DP = 12
         const val GAP_DP = 4
         const val BUTTON_DP = 48
-        const val CROSS_DP = BUTTON_DP * 3
+        // Nebula: the arrows' plates, their corners and the room between them.
+        const val PLATE_CORNER_DP = 12
+        const val PLATE_GAP_DP = 4
+        const val CROSS_DP = BUTTON_DP * 3 + PLATE_GAP_DP * 2
         const val EDGE_DP = 8
         const val READOUT_SP = 14f
         const val TITLE_SP = 13f

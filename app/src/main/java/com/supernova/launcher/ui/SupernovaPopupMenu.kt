@@ -628,7 +628,7 @@ class SupernovaPopupMenu(
             parent.addView(row)
             return
         }
-        row.background = GradientDrawable().apply { setColor((0x1F shl 24) or (textColor and 0xFFFFFF)) }
+        row.background = GradientDrawable().apply { setColor(MenuPlate.tile(textColor)) }
         (row.layoutParams as LinearLayout.LayoutParams).topMargin = if (tiles.isNotEmpty()) context.dp(2) else 0
         tiles.addView(row)
     }
