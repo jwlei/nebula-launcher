@@ -56,6 +56,8 @@ class FinePositionPanel(
         setTextColor(ink)
         setTextSize(TypedValue.COMPLEX_UNIT_SP, READOUT_SP)
         setPadding(dp(HEADER_START_DP), 0, dp(HEADER_START_DP), dp(GAP_DP))
+        // In the middle, over the cross.
+        gravity = Gravity.CENTER_HORIZONTAL
         // A screen reader says where the widget is now after each step.
         ViewCompat.setAccessibilityLiveRegion(this, ViewCompat.ACCESSIBILITY_LIVE_REGION_POLITE)
     }
