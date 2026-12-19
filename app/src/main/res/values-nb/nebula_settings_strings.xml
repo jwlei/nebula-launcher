@@ -111,6 +111,8 @@
     <string name="list_container">Appbeholder</string>
     <string name="list_container_show">Bakgrunn bak appene</string>
     <string name="list_container_colors">Farger for appbeholderen</string>
+    <string name="list_panel_border">Kantlinje for hele listen</string>
+    <string name="list_container_border">Kantlinje for appbeholderen</string>
     <string name="list_apps_layout">Apper under hver bokstav</string>
     <string name="list_letters">Bokstaver</string>
     <string name="list_letter_scroll">Rulling mellom bokstaver</string>

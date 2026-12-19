@@ -150,11 +150,8 @@ class HomeListPage(
                 R.string.letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
                 onPick = viewModel::setLettersSide
             ),
-            items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } },
-            SurfaceRows.own(context, viewModel, SurfaceId.LETTERS, actions),
-            SurfaceRows.sameAs(context, viewModel, SurfaceId.LETTERS),
-            SurfaceRows.colors(context, actions, SurfaceId.LETTERS, R.string.list_letters_colors)
-        )
+            items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } }
+        ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors)
     }
 
     // The button under the letters: the LETTERS surface's colours unless it
@@ -260,6 +257,7 @@ private class HomeListItems(
     private val actions: SettingsCatalogue.Actions,
     private val colorRow: BorderSettings.ColorRow
 ) {
+    private val template = SurfaceTemplate(context, viewModel, actions)
 
     fun edit(change: HomeList.() -> HomeList) =
         viewModel.set(Pref.homeScreens, HomeScreens.withList(viewModel.state.value.prefs, change).homeScreens)
@@ -276,18 +274,29 @@ private class HomeListItems(
         SettingItem.Header(R.string.list_panel),
         toggle(R.string.list_panel_show, { it.panel }) { copy(panel = it) },
         toggle(R.string.list_panel_nav, { it.behindNav }) { copy(behindNav = it) }
-            .waitsOn(R.string.list_panel_show) { !of(it).panel },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_PANEL, actions),
-        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_PANEL, R.string.surface_same_as_list_panel),
-        SurfaceRows.colors(context, actions, SurfaceId.LIST_PANEL, R.string.list_panel_colors)
-            .waitsOn(R.string.list_panel_show) { !of(it).panel },
+            .waitsOn(R.string.list_panel_show) { !of(it).panel }
+    ) + surface(
+        SurfaceId.LIST_PANEL, R.string.list_panel_colors, R.string.surface_same_as_list_panel
+    ) { it.waitsOn(R.string.list_panel_show) { prefs -> !of(prefs).panel } } + listOf(
         SettingItem.Header(R.string.list_container),
-        toggle(R.string.list_container_show, { it.container }) { copy(container = it) },
-        SurfaceRows.own(context, viewModel, SurfaceId.LIST_APPS, actions),
-        SurfaceRows.sameAs(context, viewModel, SurfaceId.LIST_APPS, R.string.surface_same_as_list_container),
-        SurfaceRows.colors(context, actions, SurfaceId.LIST_APPS, R.string.list_container_colors)
-            .waitsOn(R.string.list_container_show) { !of(it).container }
-    )
+        toggle(R.string.list_container_show, { it.container }) { copy(container = it) }
+    ) + surface(
+        SurfaceId.LIST_APPS, R.string.list_container_colors, R.string.surface_same_as_list_container
+    ) { it.waitsOn(R.string.list_container_show) { prefs -> !of(prefs).container } }
+
+    // Nebula: one of the list's surfaces on the template (SurfaceTemplate):
+    // whose style it wears, its colours, named apart on a page of several,
+    // and its border. No corner or room rows: the list sets their shape and
+    // room itself. drawn: what its colours and border wait on.
+    fun surface(
+        surface: SurfaceId,
+        @StringRes colors: Int,
+        @StringRes sameAs: Int = SameAsTitles.of(surface),
+        drawn: (SettingItem) -> SettingItem = { it }
+    ): List<SettingItem> = template.whose(surface, sameAs) + template.look(
+        surface, colorRow, SurfaceTemplate.Own(parts = emptySet()),
+        SurfaceRows.colors(context, actions, surface, colors)
+    ).map(drawn)
 
     fun dp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
         slider(title, range, get, { context.getString(R.string.list_dp, it) }, set)

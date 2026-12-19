@@ -57,7 +57,7 @@ object BorderSettings {
         surface: SurfaceId,
         group: SurfaceGroup? = null
     ): SettingItem.Toggle = SettingItem.Toggle(
-        R.string.surface_border,
+        borderTitle(surface),
         subtitleText = { BorderLayer.note(context, it, surface, group) },
         get = { (styleOf(it, surface, group).borderWidth ?: 0) > 0 },
         set = { on ->
@@ -139,7 +139,7 @@ object BorderSettings {
         WIDTHS.indexOf((styleOf(prefs, surface, group).borderWidth ?: 0).coerceIn(WIDTHS.first(), WIDTHS.last()))
 
     internal fun needsBorder(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SettingItem.HiddenBy? =
-        SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
+        SettingItem.HiddenBy(borderTitle(surface), SettingItem.HiddenBy.Needs.ON)
             .takeIf { (styleOf(prefs, surface, group).borderWidth ?: 0) == 0 }
 
     // Default: the surface's text, faint, as drawn without a colour.
@@ -206,4 +206,13 @@ object BorderSettings {
             ?: MaterialOverrides.withEdited(config, surface, change(MaterialOverrides.edited(config, surface)))
         viewModel.set(Pref.styleConfig, changed.encode())
     }
+}
+
+// Nebula: the border switch's name, told apart where one page has two (the
+// A-Z list's backgrounds), so the rows waiting on it lead to their own.
+@androidx.annotation.StringRes
+internal fun borderTitle(surface: SurfaceId): Int = when (surface) {
+    SurfaceId.LIST_PANEL -> R.string.list_panel_border
+    SurfaceId.LIST_APPS -> R.string.list_container_border
+    else -> R.string.surface_border
 }

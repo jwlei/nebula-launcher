@@ -138,6 +138,8 @@
     <string name="list_container">App container</string>
     <string name="list_container_show">Background behind the apps</string>
     <string name="list_container_colors">App container colors</string>
+    <string name="list_panel_border">Whole list border</string>
+    <string name="list_container_border">App container border</string>
     <string name="list_apps_layout">Apps under each letter</string>
     <string name="list_letters">Letters</string>
     <string name="list_letter_scroll">Scrolling between letters</string>
