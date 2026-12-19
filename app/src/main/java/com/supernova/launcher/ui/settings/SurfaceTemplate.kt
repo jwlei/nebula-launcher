@@ -16,41 +16,108 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 // style it wears (Own style, Same look as), then Appearance: its colours,
 // opacity and blur (the Style sheet), its corners and its border; then its
 // room, out from it and in from it, top, bottom and sides apart. A surface
-// page adds what is its own around them.
+// page adds what is its own around them, and leaves out a part it can't
+// draw (Own.parts), so no row does nothing.
 internal class SurfaceTemplate(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val actions: SettingsCatalogue.Actions
 ) {
 
+    // The template's rows a surface may go without: a corner kept in its
+    // style, and each side of its room.
+    enum class Part(@StringRes val title: Int, @StringRes val short: Int, val margin: Boolean) {
+        CORNER(R.string.style_corner_radius, R.string.style_corner_radius, false),
+        MARGIN_TOP(R.string.surface_margin_top, R.string.tab_bar_top, true),
+        MARGIN_BOTTOM(R.string.surface_margin_bottom, R.string.tab_bar_bottom, true),
+        MARGIN_SIDE(R.string.surface_margin_side, R.string.spacing_side, true),
+        PADDING_TOP(R.string.surface_padding_top, R.string.tab_bar_top, false),
+        PADDING_BOTTOM(R.string.surface_padding_bottom, R.string.tab_bar_bottom, false),
+        PADDING_SIDE(R.string.surface_padding_side, R.string.spacing_side, false);
+
+        // The side's amount in a surface's spacing, null while unset.
+        fun read(spacing: Spacing): Int? = when (this) {
+            MARGIN_TOP -> spacing.marginTop
+            MARGIN_BOTTOM -> spacing.marginBottom
+            MARGIN_SIDE -> spacing.marginSide
+            PADDING_TOP -> spacing.paddingTop
+            PADDING_BOTTOM -> spacing.paddingBottom
+            PADDING_SIDE -> spacing.paddingSide
+            CORNER -> null
+        }
+
+        fun write(spacing: Spacing, dp: Int): Spacing = when (this) {
+            MARGIN_TOP -> spacing.copy(marginTop = dp)
+            MARGIN_BOTTOM -> spacing.copy(marginBottom = dp)
+            MARGIN_SIDE -> spacing.copy(marginSide = dp)
+            PADDING_TOP -> spacing.copy(paddingTop = dp)
+            PADDING_BOTTOM -> spacing.copy(paddingBottom = dp)
+            PADDING_SIDE -> spacing.copy(paddingSide = dp)
+            CORNER -> spacing
+        }
+
+        companion object {
+            val ALL = entries.toSet()
+            val MARGINS = listOf(MARGIN_TOP, MARGIN_BOTTOM, MARGIN_SIDE)
+            val PADDINGS = listOf(PADDING_TOP, PADDING_BOTTOM, PADDING_SIDE)
+
+            // The rows' titles, for a page that greys some of them.
+            fun titles(parts: List<Part>): Set<Int> = parts.map { it.title }.toSet()
+        }
+    }
+
     // What a surface has in place of the template's own: its corner row
     // (one kept elsewhere than its style), the room it has while none is
-    // set, and the least its padding goes to (0 where it can't pull in).
+    // set (so an old pref keeps its value), the least its padding goes to
+    // (0 where it can't pull in), which parts it has, a side's own bounds
+    // where they differ, and rows of its room that are its own (a gap),
+    // in the fold after the template's.
     class Own(
         val corner: SettingItem? = null,
         val room: (LauncherPrefs) -> Spacing = { Spacing() },
-        val paddingMin: Int = SurfaceSpacing.PADDING_MIN
-    )
+        val paddingMin: Int = SurfaceSpacing.PADDING_MIN,
+        val parts: Set<Part> = Part.ALL,
+        val limits: Map<Part, IntRange> = emptyMap(),
+        val roomRows: List<SettingItem> = emptyList()
+    ) {
+        fun range(part: Part): IntRange =
+            limits[part] ?: if (part.margin) 0..SurfaceSpacing.MARGIN_MAX else paddingMin..SurfaceSpacing.PADDING_MAX
+    }
 
     fun rows(surface: SurfaceId, borderColor: BorderSettings.ColorRow, own: Own = Own()): List<SettingItem> =
-        whose(surface) + appearance(surface, borderColor, own.corner) + spacing(surface, own)
+        whose(surface) + SettingItem.Header(R.string.group_appearance) + look(surface, borderColor, own) +
+            spacing(surface, own)
 
-    fun whose(surface: SurfaceId): List<SettingItem> = listOf(
+    // title: the Same look as row's, where a page names it apart.
+    fun whose(surface: SurfaceId, @StringRes title: Int = SameAsTitles.of(surface)): List<SettingItem> = listOf(
         SurfaceRows.own(context, viewModel, surface, actions),
-        SurfaceRows.sameAs(context, viewModel, surface)
+        SurfaceRows.sameAs(context, viewModel, surface, title)
     )
 
-    // Nebula: the border rows set the surface's own border whether it has
-    // its own style or follows another (BorderLayer); its type and sides
-    // only where it can fade or run along some sides.
     fun appearance(
         surface: SurfaceId,
         borderColor: BorderSettings.ColorRow,
         corner: SettingItem? = null
-    ): List<SettingItem> = listOfNotNull(
-        SettingItem.Header(R.string.group_appearance),
-        SurfaceRows.colors(context, actions, surface),
-        corner ?: corners(surface).ownOnly(surface),
+    ): List<SettingItem> =
+        listOf(SettingItem.Header(R.string.group_appearance)) + look(surface, borderColor, Own(corner = corner))
+
+    // The Appearance group's rows without its header, for a page that has
+    // its own (several surfaces on one page): the colours (colors, where
+    // the page names its row), the corner and the border.
+    fun look(
+        surface: SurfaceId,
+        borderColor: BorderSettings.ColorRow,
+        own: Own = Own(),
+        colors: SettingItem = SurfaceRows.colors(context, actions, surface)
+    ): List<SettingItem> =
+        listOfNotNull(colors, own.corner ?: corners(surface).takeIf { Part.CORNER in own.parts }) +
+            border(surface, borderColor)
+
+    // Nebula: the border rows set the surface's own border whether it has
+    // its own style or follows another (BorderLayer); its type and sides
+    // only where it can fade or run along some sides. Not nested under the
+    // colours: they stay open while the surface follows another style.
+    fun border(surface: SurfaceId, borderColor: BorderSettings.ColorRow): List<SettingItem> = listOfNotNull(
         BorderSettings.toggle(context, viewModel, surface),
         // Checked before building: the rows refuse any other surface.
         if (surface in SurfaceBorder.FADING) {
@@ -74,56 +141,61 @@ internal class SurfaceTemplate(
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, surface, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { prefs, v -> withCorner(prefs, surface, v) }
-    )
+    ).ownOnly(surface)
 
-    // Padding & margins, folded: the margin out from the surface's top,
-    // bottom and sides, then its padding in from them.
-    fun spacing(surface: SurfaceId, own: Own = Own()): List<SettingItem> {
-        val margin = Room(surface, own, 0, SurfaceSpacing.MARGIN_MAX)
-        val padding = Room(surface, own, own.paddingMin, SurfaceSpacing.PADDING_MAX)
-        return listOf(
-            SettingItem.Header(R.string.group_layout),
-            SettingsFold.head(R.string.padding_margins) { summary(it, margin, padding) },
-            SettingsFold.label(R.string.widget_margin),
-            margin.row(R.string.surface_margin_top, { it.marginTop }) { s, v -> s.copy(marginTop = v) },
-            margin.row(R.string.surface_margin_bottom, { it.marginBottom }) { s, v -> s.copy(marginBottom = v) },
-            margin.row(R.string.surface_margin_side, { it.marginSide }) { s, v -> s.copy(marginSide = v) },
-            SettingsFold.label(R.string.padding),
-            padding.row(R.string.surface_padding_top, { it.paddingTop }) { s, v -> s.copy(paddingTop = v) },
-            padding.row(R.string.surface_padding_bottom, { it.paddingBottom }) { s, v -> s.copy(paddingBottom = v) },
-            padding.row(R.string.surface_padding_side, { it.paddingSide }) { s, v -> s.copy(paddingSide = v) }
-        )
+    // The Layout group with the room's fold, none with no room to set.
+    fun spacing(surface: SurfaceId, own: Own = Own()): List<SettingItem> =
+        room(surface, own).let { if (it.isEmpty()) it else listOf(SettingItem.Header(R.string.group_layout)) + it }
+
+    // Padding and margins, folded, for a page with a Layout group of its
+    // own: the margin out from the surface's top, bottom and sides, then
+    // its padding in from them, each one the surface has.
+    fun room(surface: SurfaceId, own: Own = Own()): List<SettingItem> {
+        val margins = Part.MARGINS.filter { it in own.parts }
+        val paddings = Part.PADDINGS.filter { it in own.parts }
+        if (margins.isEmpty() && paddings.isEmpty() && own.roomRows.isEmpty()) return emptyList()
+        val room = Room(surface, own)
+        return listOf(SettingsFold.head(R.string.padding_margins) { summary(it, room, margins, paddings) }) +
+            block(R.string.widget_margin, margins, room) + block(R.string.padding, paddings, room) +
+            own.roomRows.map { it.nested(it.nestLevel + 1) }
     }
 
-    // One kind of room's rows, margin or padding: each reads the surface's
-    // set amount, else the one it has unset, and writes its own.
-    private inner class Room(
-        private val surface: SurfaceId,
-        private val own: Own,
-        private val min: Int,
-        private val max: Int
-    ) {
-        fun dp(prefs: LauncherPrefs, get: (Spacing) -> Int?): Int =
-            (get(SurfaceSpacing.of(prefs, surface)) ?: get(own.room(prefs)) ?: 0).coerceIn(min, max)
+    private fun block(@StringRes label: Int, parts: List<Part>, room: Room): List<SettingItem> =
+        if (parts.isEmpty()) emptyList() else listOf(SettingsFold.label(label)) + parts.map(room::row)
 
-        fun row(@StringRes title: Int, get: (Spacing) -> Int?, put: (Spacing, Int) -> Spacing): SettingItem =
-            SettingItem.Slider(
-                title, min = min, max = max,
-                get = { dp(it, get) },
-                set = { v ->
-                    val next = SurfaceSpacing.with(viewModel.state.value.prefs, surface) { put(it, v) }
-                    viewModel.set(Pref.styleConfig, next.styleConfig)
-                },
-                display = { context.getString(R.string.padding_dp_value, it) },
-                preview = { prefs, v -> SurfaceSpacing.with(prefs, surface) { put(it, v) } }
-            ).nested()
+    // Each side's row reads the surface's set amount, else the one it has
+    // unset, and writes its own.
+    private inner class Room(private val surface: SurfaceId, private val own: Own) {
+        fun dp(prefs: LauncherPrefs, part: Part): Int =
+            (part.read(SurfaceSpacing.of(prefs, surface)) ?: part.read(own.room(prefs)) ?: 0)
+                .coerceIn(own.range(part))
+
+        fun row(part: Part): SettingItem = SettingItem.Slider(
+            part.title, min = own.range(part).first, max = own.range(part).last,
+            get = { dp(it, part) },
+            set = { v ->
+                val next = SurfaceSpacing.with(viewModel.state.value.prefs, surface) { part.write(it, v) }
+                viewModel.set(Pref.styleConfig, next.styleConfig)
+            },
+            display = { context.getString(R.string.padding_dp_value, it) },
+            preview = { prefs, v -> SurfaceSpacing.with(prefs, surface) { part.write(it, v) } }
+        ).nested()
     }
 
-    private fun summary(prefs: LauncherPrefs, margin: Room, padding: Room): String = SettingsFold.pair(
-        context, R.string.widget_margin, margin.dp(prefs) { it.marginSide }, margin.dp(prefs) { it.marginTop }
-    ) + " · " + SettingsFold.pair(
-        context, R.string.padding, padding.dp(prefs) { it.paddingSide }, padding.dp(prefs) { it.paddingTop }
-    )
+    // "Margin 8 × 4 · Padding 8 × 4", side by top; a surface with other
+    // sides names each ("Side 24 · Bottom 16").
+    private fun summary(prefs: LauncherPrefs, room: Room, margins: List<Part>, paddings: List<Part>): String =
+        listOf(R.string.widget_margin to margins, R.string.padding to paddings)
+            .filter { (_, parts) -> parts.isNotEmpty() }
+            .joinToString(" · ") { (name, parts) ->
+                if (parts.size == Part.MARGINS.size) {
+                    SettingsFold.pair(context, name, room.dp(prefs, parts.last()), room.dp(prefs, parts.first()))
+                } else {
+                    parts.joinToString(" · ") {
+                        context.getString(R.string.fold_named_value, context.getString(it.short), room.dp(prefs, it))
+                    }
+                }
+            }
 
     companion object {
         const val CORNER_MAX = 64
