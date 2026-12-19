@@ -281,7 +281,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 
 | Release | versionName | versionCode |
 |---|---|---|
-| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ... also after 0.3.5.2 | that of the last public release: 3500, then 3502, then 3503 |
+| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ..., then after a fix release on its name: `0.3.5.6-dev.50` | that of the last public release: 3500, then 3502, then 3503 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.5.3, the next fix on 0.3.5 | `0.3.5.3` | 3503 |
@@ -300,8 +300,10 @@ the same. The title and the APK's name have the version
 (`nebula-0.3.5-dev.3.apk`), so a downloaded file says which build it is. n starts at 1 for each
 upstream version and only goes up, also after that version's public release; the
 tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it. A dev
-build is named on upstream's version, not on a fix release's (`0.3.5-dev.30`
-after 0.3.5.2, never `0.3.5.2-dev.30`, which would read as older than the fix).
+build is named after the release it follows, a fix release's too
+(`0.3.5.6-dev.50` after 0.3.5.6), and its number counts on across them, so the
+higher number is always the newer build. What installs over what goes by
+versionCode, not the name.
 
 Every build on one upstream version has the same app id, key and versionCode,
 so each installs over the last, dev or public (Android refuses only a lower

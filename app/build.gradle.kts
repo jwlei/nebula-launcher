@@ -26,7 +26,7 @@ val nebulaRelease = Properties().apply {
 }
 
 // Nebula: -PnebulaDev=2 makes the second test build on this version
-// (0.3.5-dev.2). It has the same version code as the release, so test builds
+// (0.3.5.6-dev.2). It has the same version code as the release, so test builds
 // use up no public numbers and each installs over the other.
 // Without it, as F-Droid builds, the build is a public release.
 val nebulaDev = providers.gradleProperty("nebulaDev").orNull?.also {
@@ -65,9 +65,9 @@ android {
             "nebula/release.properties has versionCode $nebulaCode, under $shippedCode, which is already released"
         }
         versionCode = nebulaCode
-        // A test build counts on upstream's version (0.3.5-dev.30), also after
-        // a fix release (0.3.5.2), so its name never reads as older than the fix.
-        versionName = if (nebulaDev != null) upstreamName else nebulaName
+        // A test build is named after the release it follows, a fix release's
+        // too (0.3.5.6-dev.50); its number counts on across them.
+        versionName = nebulaName
         versionNameSuffix = nebulaDev?.let { "-dev.$it" }
         // For app/src/androidTest (SmokeTest): read its warning before
         // running it on a phone in use.
