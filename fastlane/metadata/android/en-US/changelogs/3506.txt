@@ -1,0 +1,14 @@
+Added:
+- Better support for screen readers: every drag and gesture has an action
+- The dock and drawer dock can wrap their background round the icons alone
+- An app's menu can add it to an existing folder
+
+Fixed:
+- A drawer tab without a dock no longer flashes the last dock's fade
+- A folder's arrow comes with the card and points at its icon
+
+Adjusted:
+- An app dragged in the drawer goes home only after a hold at the top
+- The drawer's Home screen plate is shorter and lets the top row show
+- The tab highlight moves with a swipe between drawer tabs
+- The accessibility notice names every gesture it is used for
