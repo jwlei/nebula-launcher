@@ -263,15 +263,8 @@
     <string name="stack_previous">Forrige modul</string>
 
     <string name="widget_style">Stil</string>
-    <string name="widget_look">Utseende</string>
-    <string name="widget_look_target">Bruk på</string>
-    <string name="widget_look_background">Bakgrunn</string>
-    <string name="widget_look_content">Innhold</string>
-    <string name="widget_look_blur">Uskarphet</string>
-    <string name="widget_look_follow">Følg temaet</string>
     <string name="widget_look_back_shadow">Bakgrunnsskygge</string>
     <string name="widget_look_content_shadow">Innholdsskygge</string>
-    <string name="widget_layout">Oppsett</string>
     <string name="widget_margin">Marg</string>
     <string name="widget_scale">Skala</string>
 

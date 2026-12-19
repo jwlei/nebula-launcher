@@ -324,15 +324,8 @@
     <!-- Any widget's Style screen (ui/WidgetStyleScreen): its own section,
          its look (WidgetLooks) and its layout. -->
     <string name="widget_style">Style</string>
-    <string name="widget_look">Look</string>
-    <string name="widget_look_target">Apply to</string>
-    <string name="widget_look_background">Background</string>
-    <string name="widget_look_content">Content</string>
-    <string name="widget_look_blur">Blur</string>
-    <string name="widget_look_follow">Follow the theme</string>
     <string name="widget_look_back_shadow">Background shadow</string>
     <string name="widget_look_content_shadow">Content shadow</string>
-    <string name="widget_layout">Layout</string>
     <string name="widget_margin">Margin</string>
     <string name="widget_scale">Scale</string>
 

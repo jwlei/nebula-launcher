@@ -23,7 +23,7 @@ internal class WidgetsPage(
     fun section(borderColor: BorderSettings.ColorRow): SettingsSection = SettingsSection(
         R.string.widgets_page,
         listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-            template.rows(SurfaceId.WIDGETS, borderColor, own()) +
+            rooms(borderColor) +
             SettingItem.Header(R.string.widgets_page) +
         listOf(
             // The steps widgets move and resize in (WidgetUnits), each named
@@ -40,6 +40,13 @@ internal class WidgetsPage(
             )
         )
     )
+
+    // The template's rows, their fold found by "Widget padding" too, the
+    // setting its margins were.
+    private fun rooms(borderColor: BorderSettings.ColorRow): List<SettingItem> =
+        template.rows(SurfaceId.WIDGETS, borderColor, own()).onEach {
+            if (it.title == R.string.padding_margins) it.searchableBy(R.string.widget_padding)
+        }
 
     // What is the widgets' own on the template: the corner every widget is
     // cut to, whoever's style its look wears, each margin from the Widget
