@@ -25,6 +25,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -767,7 +768,7 @@ class SupernovaPopupMenu(
         ViewCompat.setAccessibilityPaneTitle(root, context.getString(R.string.a11y_item_menu))
         val reader = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
         if (reader?.isTouchExplorationEnabled != true) return
-        places.keys.firstOrNull { it.visibility == View.VISIBLE }?.let(SpokenRole::readFrom)
+        places.keys.firstOrNull { it.isVisible }?.let(SpokenRole::readFrom)
     }
 
     fun dismiss() = popup.dismiss()
