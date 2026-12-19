@@ -137,7 +137,7 @@ object PermissionPrompts {
     fun explainAccessibility(activity: Activity) {
         MaterialAlertDialogBuilder(activity)
             .setTitle(R.string.accessibility_needed_title)
-            .setMessage(R.string.nebula_accessibility_needed_message)
+            .setMessage(R.string.nebula_accessibility_disclosure)
             .setPositiveButton(R.string.accessibility_agree) { _, _ ->
                 // Nebula: an install from outside the Play Store gets the
                 // greyed-out switch's help first, as notification access does.
