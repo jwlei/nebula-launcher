@@ -520,8 +520,20 @@ object SettingsCatalogue {
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
         val subPages = SubPageLinks(context, viewModel, actions)
-        val widgetsPage = WidgetsPage(context, viewModel, rows, SurfaceTemplate(context, viewModel, actions))
+        // Nebula: the rows every surface page has, and the colour row its
+        // border's colour is picked on.
+        val template = SurfaceTemplate(context, viewModel, actions)
+        val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
+        val widgetsPage = WidgetsPage(context, viewModel, rows, template)
         val drawerDock = DrawerDockSettings(context, viewModel, actions)
+        // Nebula: Search by index on the template: no corner of its own (it
+        // fills the drawer), its side and bottom margins in from the drawer's
+        // edges as they were, and the gap between its letters.
+        val indexRoom = SurfaceTemplate.Own(
+            room = { SurfaceSpacing.INDEX_UNSET },
+            parts = setOf(SurfaceTemplate.Part.MARGIN_SIDE, SurfaceTemplate.Part.MARGIN_BOTTOM),
+            roomRows = listOf(SpacingRows(context, viewModel).indexGap())
+        )
         val listPage = HomeListPage(context, viewModel, actions) { title, current, default, onPick ->
             rows.color(title, current, default = default, onPick = onPick)
         }
@@ -1439,17 +1451,9 @@ object SettingsCatalogue {
                 SettingItem.Preview(PreviewKind.INDEX),
                 SearchRows.index(viewModel),
                 // Nebula (H3): one placement, by the tab bar or the search bar.
-                IndexPlaceRow.row(context, viewModel, actions.pickChoice),
-                SurfaceRows.own(context, viewModel, SurfaceId.INDEX, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX),
-                SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.INDEX),
-                BorderSettings.toggle(context, viewModel, SurfaceId.INDEX),
-                BorderSettings.thickness(context, viewModel, SurfaceId.INDEX, actions.pickChoice).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.INDEX, actions.pickChoice).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.INDEX) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.nested(),
+                IndexPlaceRow.row(context, viewModel, actions.pickChoice)
+            ) + template.whose(SurfaceId.INDEX) + SettingItem.Header(R.string.group_appearance) +
+                template.look(SurfaceId.INDEX, borderColor, indexRoom) + listOf(
                 SettingItem.Toggle(
                     R.string.index_show_title,
                     get = { it.indexTitle },
@@ -1515,17 +1519,7 @@ object SettingsCatalogue {
                     preview = { p, v -> p.copy(indexRows = v) },
                     note = { context.getString(R.string.index_rows_summary) }
                 )
-            ) + SettingsFold.of(
-                R.string.padding_margins,
-                summary = {
-                    val room = com.supernova.launcher.ui.theme.SurfaceSpacing.index(it)
-                    SettingsFold.named(
-                        context, R.string.spacing_gap to room.gap,
-                        R.string.spacing_side to room.side, R.string.tab_bar_bottom to room.foot
-                    )
-                },
-                rows = SpacingRows(context, viewModel).index()
-            ) + SettingsFold.of(
+            ) + template.room(SurfaceId.INDEX, indexRoom) + SettingsFold.of(
                 // A letter's apps: their room, then how they are set out,
                 // folded (I2).
                 R.string.index_apps, summary = { null },

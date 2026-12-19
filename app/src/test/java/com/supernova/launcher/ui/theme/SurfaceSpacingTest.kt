@@ -37,6 +37,19 @@ class SurfaceSpacingTest {
         assertEquals(listOf(24, 16, 4, 4), listOf(after.side, after.foot, after.gap, after.rowGap))
     }
 
+    // Its Side and Bottom margin rows (SurfaceTemplate) read what it draws
+    // until they are set, and one set leaves the other.
+    @Test
+    fun theIndexsMarginRowsReadWhatItDrawsUntilSet() {
+        val before = SurfaceSpacing.index(LauncherPrefs())
+        val unset = SurfaceSpacing.INDEX_UNSET
+        assertEquals(before.side to before.foot, unset.marginSide to unset.marginBottom)
+
+        val set = SurfaceSpacing.with(LauncherPrefs(), SurfaceId.INDEX) { it.copy(marginBottom = 40) }
+        val after = SurfaceSpacing.index(set)
+        assertEquals(24 to 40, after.side to after.foot)
+    }
+
     @Test
     fun theIndexKeepsOneSizeFilledFromTheTop() {
         val before = SurfaceSpacing.index(LauncherPrefs())

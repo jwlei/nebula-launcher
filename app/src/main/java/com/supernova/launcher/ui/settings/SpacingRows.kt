@@ -60,19 +60,11 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         )
     )
 
-    fun index(): List<SettingItem> = listOf(
-        row(
-            R.string.index_gap, 0..INDEX_GAP_MAX,
-            { SurfaceSpacing.index(it).gap }, set(SurfaceId.INDEX) { dp -> copy(gap = dp) }
-        ),
-        row(
-            R.string.margin_side, 0..SurfaceSpacing.MARGIN_MAX,
-            { SurfaceSpacing.index(it).side }, set(SurfaceId.INDEX) { dp -> copy(marginSide = dp) }
-        ),
-        row(
-            R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
-            { SurfaceSpacing.index(it).foot }, set(SurfaceId.INDEX) { dp -> copy(marginBottom = dp) }
-        )
+    // Search by index's gap between its letters; its margins are the
+    // template's rows (SurfaceTemplate).
+    fun indexGap(): SettingItem = row(
+        R.string.index_gap, 0..INDEX_GAP_MAX,
+        { SurfaceSpacing.index(it).gap }, set(SurfaceId.INDEX) { dp -> copy(gap = dp) }
     )
 
     fun homeBar(): SettingItem = row(

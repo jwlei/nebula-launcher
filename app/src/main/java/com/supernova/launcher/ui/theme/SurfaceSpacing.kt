@@ -92,6 +92,10 @@ object SurfaceSpacing {
         val fill: IndexFill
     )
 
+    // Nebula: what its Side and Bottom margin rows (SurfaceTemplate) read
+    // while they are unset.
+    val INDEX_UNSET = Spacing(marginSide = INDEX_SIDE, marginBottom = INDEX_FOOT)
+
     fun index(prefs: LauncherPrefs): Index {
         val set = of(prefs, SurfaceId.INDEX)
         fun dp(value: Int?, default: Int) = (value ?: default).coerceIn(0, MARGIN_MAX)
