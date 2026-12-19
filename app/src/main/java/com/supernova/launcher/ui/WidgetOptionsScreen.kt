@@ -201,6 +201,7 @@ class WidgetOptionsScreen(
             }, LinearLayout.LayoutParams(activity.dp(BUTTON_DP), activity.dp(BUTTON_DP)))
             addView(TextView(activity).apply {
                 text = title
+                SpokenRole.heading(this)
                 setTextAppearance(com.google.android.material.R.style.TextAppearance_MaterialComponents_Headline6)
                 setTextColor(Color.WHITE)
                 maxLines = 1

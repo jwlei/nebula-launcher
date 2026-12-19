@@ -59,10 +59,14 @@ class DrawerDockSettings(
             SettingsFold.head(R.string.padding_margins) {
                 val dock = dock(it)
                 SettingsFold.named(context, R.string.padding to dock.paddingDp) + " · " +
+                    SettingsFold.named(context, R.string.spacing_side to dock.paddingSideDp) + " · " +
                     SettingsFold.pair(context, R.string.widget_margin, dock.marginHDp, dock.marginVDp)
             },
-            slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }) { copy(paddingDp = it) }
+            slider(R.string.drawer_dock_padding, ROOM_MAX, { it.paddingDp }, Pref.PADDING_MIN) { copy(paddingDp = it) }
                 .hiddenWhen(noBackground).nested(),
+            slider(R.string.drawer_dock_padding_side, 0, { it.paddingSideDp }, DrawerDockSpacing.SIDE_MIN) {
+                copy(paddingSideDp = it)
+            }.hiddenWhen(noBackground).nested(),
             slider(R.string.drawer_dock_margin_h, ROOM_MAX, { it.marginHDp }) { copy(marginHDp = it) }.nested(),
             slider(R.string.drawer_dock_margin_v, ROOM_MAX, { it.marginVDp }) { copy(marginVDp = it) }.nested(),
             SettingItem.Slider(
@@ -89,9 +93,17 @@ class DrawerDockSettings(
         subtitle = subtitle
     )
 
-    private fun slider(title: Int, max: Int, get: (DrawerDock) -> Int, change: DrawerDock.(Int) -> DrawerDock) =
+    // Padding goes below 0, to bring the panel in over its icons; margins
+    // start at 0.
+    private fun slider(
+        title: Int,
+        max: Int,
+        get: (DrawerDock) -> Int,
+        min: Int = 0,
+        change: DrawerDock.(Int) -> DrawerDock
+    ) =
         SettingItem.Slider(
-            title, min = 0, max = max,
+            title, min = min, max = max,
             get = { get(dock(it)) },
             set = { v -> write { change(v) } },
             display = { context.getString(R.string.padding_dp_value, it) },
@@ -125,6 +137,22 @@ class DrawerDockSettings(
         const val SCALE_MIN = 50
         const val SCALE_MAX = 150
     }
+}
+
+// Nebula: the drawer dock's padding as drawn, kept to what its bars offer:
+// below 0 the panel comes in over its icons (DrawerDockRow.place).
+internal object DrawerDockSpacing {
+    // At the ends, past a wide column's empty room to the icon.
+    const val SIDE_MIN = -32
+
+    fun vertical(dock: DrawerDock): Int = dock.paddingDp.coerceIn(Pref.PADDING_MIN, DrawerDockSettings.ROOM_MAX)
+
+    fun side(dock: DrawerDock): Int = dock.paddingSideDp.coerceIn(SIDE_MIN, 0)
+
+    // The panel's height with what its icons reach past it, so the list
+    // still stops above them.
+    fun extent(panel: android.view.View): Int =
+        panel.measuredHeight - panel.paddingTop.coerceAtMost(0) - panel.paddingBottom.coerceAtMost(0)
 }
 
 // Nebula (H1): the drawer dock's one Corner radius: Full is the pill,

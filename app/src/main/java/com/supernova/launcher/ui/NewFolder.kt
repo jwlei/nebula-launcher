@@ -19,13 +19,15 @@ class NewFolder(private val activity: AppCompatActivity, private val viewModel: 
         // As a drawer folder's Select apps: the Work tab keeps its own.
         val apps = if (viewModel.workTabActive()) viewModel.personalApps() else viewModel.visibleApps()
         val inTab = tab?.let { apps.filter { app -> viewModel.isPicked(GroupPick.App(app), it) }.toSet() }.orEmpty()
-        // From a tab, its own apps until all are asked for; one with none yet
-        // lists them as the main list does.
-        val filter = if (tab != null && inTab.isNotEmpty()) {
-            ChecklistFilter.inTab<LaunchableApp>(tab.name) { it !in inTab }
-        } else {
-            val others = viewModel.drawerGroups()
-            ChecklistFilter.ungrouped(activity) { app -> others.any { viewModel.isPicked(GroupPick.App(app), it) } }
+        // The apps of the list it is made in until all are asked for: a
+        // tab's own, or the main list's. A tab with none yet lists them all.
+        val filter = when {
+            tab == null -> {
+                val off = viewModel.offMainList()
+                ChecklistFilter.inGroup<LaunchableApp>(activity) { app -> off(GroupPick.App(app)) }
+            }
+            inTab.isNotEmpty() -> ChecklistFilter.inGroup(activity) { it !in inTab }
+            else -> null
         }
         pick(apps, first, filter) { folder, _ -> viewModel.addDrawerFolder(folder, tab?.id) }
     }

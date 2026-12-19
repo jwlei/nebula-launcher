@@ -9,5 +9,5 @@
     android:canRetrieveWindowContent="false"
     android:canTakeScreenshot="true"
     android:isAccessibilityTool="false"
-    android:description="@string/nebula_accessibility_description"
+    android:description="@string/nebula_accessibility_service_summary"
     tools:ignore="UnusedAttribute" />

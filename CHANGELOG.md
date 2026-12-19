@@ -7,6 +7,24 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.6 (2026-12-19)
+
+Added:
+- Better support for screen readers: the long-press menu is announced and read in full, apps in the drawer, a folder's apps and feed cards move with Move earlier and Move later, an icon's swipes, a list row's swipes and the home screen's own gestures are actions, and a feed widget resizes in steps
+- Screen readers hear what was only drawn: result counts, paused apps, notification counts, open or closed sections, and the name of every switch; the letter bar, wallpaper crop, notification dismiss and widget stacks work without gestures
+- The dock and drawer dock padding can go below zero, so the background wraps the icons alone, the drawer dock has a side padding, and the dock can be made much narrower
+- An app's menu can add it to an existing folder, and a folder's app list shows what is in the tab it sits in
+
+Fixed:
+- A drawer tab without a dock no longer shows the last dock's fade for a moment
+- A folder's arrow comes with the opening card and leans to point at its icon
+
+Adjusted:
+- An app dragged in the drawer goes to the home screen only after a short hold at the top, and letting go sooner puts it back
+- The drawer's Home screen plate is shorter and see-through, so the top row shows and can be dropped on
+- The tab highlight moves to the next tab halfway through a swipe
+- The accessibility notice names the Power menu and screenshot gestures too
+
 ### 0.3.5.5 (2026-12-18)
 
 Added:

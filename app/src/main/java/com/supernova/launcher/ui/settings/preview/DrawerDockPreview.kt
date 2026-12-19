@@ -11,6 +11,7 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.FrequentAppsRowView
+import com.supernova.launcher.ui.settings.DrawerDockSpacing
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -53,11 +54,15 @@ internal class DrawerDockPreview(
     fun tick(prefs: LauncherPrefs) {
         val dock = dock(prefs)
         // The dock's padding and the room its row of cells keeps itself.
-        val pad = context.dp(dock.paddingDp + FrequentAppsRowView.Room.VERTICAL_DP)
-        panel.setPadding(0, pad, 0, pad)
+        val pad = context.dp(DrawerDockSpacing.vertical(dock) + FrequentAppsRowView.Room.VERTICAL_DP)
+        val inward = context.dp(DrawerDockSpacing.side(dock))
+        panel.setPadding(inward, pad, inward, pad)
+        // Padding below 0: the icons reach past the panel.
+        panel.clipChildren = false
+        panel.clipToPadding = false
         (panel.background as? GradientDrawable)?.cornerRadius = radius(dock)
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
-            val side = context.dp(prefs.drawerPaddingH + dock.marginHDp)
+            val side = context.dp(prefs.drawerPaddingH + dock.marginHDp) - inward
             val vertical = context.dp(dock.marginVDp)
             lp.setMargins(side, vertical, side, vertical)
             panel.layoutParams = lp

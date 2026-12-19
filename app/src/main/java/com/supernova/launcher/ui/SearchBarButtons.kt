@@ -99,7 +99,13 @@ object SearchBarButtons {
         if (onClick == null) {
             view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         } else {
-            view.contentDescription = context.getString(label(chip))
+            // The date is read as it shows, "19 Dec", and as a button: a
+            // name over it ("Date") would be read in its place.
+            if (chip == SearchBarChip.DATE) {
+                SpokenRole.button(view)
+            } else {
+                view.contentDescription = context.getString(label(chip))
+            }
             view.background = borderlessRipple(context)
             view.setOnClickListener { onClick() }
         }

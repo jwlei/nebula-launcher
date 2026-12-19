@@ -1,5 +1,6 @@
 package com.supernova.launcher.modes
 
+import com.supernova.launcher.ui.withBadgeCount
 import android.annotation.SuppressLint
 import android.graphics.drawable.Drawable
 import android.view.View
@@ -8,6 +9,7 @@ import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.SpokenRole
 
 // The A-Z list's rows (ListRow) as views.
 class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAdapter.Holder>() {
@@ -21,6 +23,10 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
         // A favorite widget, or null while it can't be shown.
         fun widget(widget: FavoriteWidget): View?
         fun onMissing(widget: FavoriteWidget)
+        // Nebula: what a screen reader is told of an app's row besides its
+        // name: its notification count, and its swipes as actions.
+        fun badgeCount(app: LaunchableApp): Int = 0
+        fun bound(view: AppRow, row: ListRow) = Unit
     }
 
     class Holder(view: View) : RecyclerView.ViewHolder(view)
@@ -94,6 +100,10 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
             view.wear(look, rows, label, indent = row is ListRow.Member)
         }
         view.shown = row
+        // A folder's row opens and closes its apps under it: said, as well as seen.
+        if (row is ListRow.Folder) SpokenRole.folds(view, row.open) else SpokenRole.plain(view)
+        row.app?.let { app -> view.contentDescription = view.resources.withBadgeCount(label, host.badgeCount(app)) }
+        host.bound(view, row)
         if (view.icon.isVisible) {
             // Late, the row draws it only if it still shows the same thing.
             val redraw = { if (view.shown == row) view.icon.setImageDrawable(iconOf(row) {}) }

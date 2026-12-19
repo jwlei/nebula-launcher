@@ -105,6 +105,8 @@ class SearchController(
         // What an empty query shows.
         val onEmptyQuery: (Surface) -> Unit
     ) {
+        val speech = SearchSpeech()
+
         // A query that led somewhere is kept for the empty window's
         // Recent searches.
         fun afterLaunch() {
@@ -482,6 +484,7 @@ class SearchController(
         if (surface.enterQuery != query.trim()) surface.enterQuery = null
         if (query.isBlank()) {
             surface.orchestrator.cancel()
+            surface.speech.clear()
             surface.topHitShortcuts.clear()
             surface.lastResults = emptyList()
             surface.ghost.text = null
@@ -492,6 +495,11 @@ class SearchController(
                 surface.lastResults = results
                 submitResults(surface, query.trim())
                 showCompletion(surface, query, results)
+                // Nebula: said once every provider has answered. A web
+                // search's row is always there, and is no match.
+                if (surface.orchestrator.settled) {
+                    surface.speech.found(surface.results, results.count { it !is SearchResult.Web })
+                }
                 // Nebula: an Enter that waited for the slower providers.
                 if (surface.orchestrator.settled && surface.enterQuery == query.trim()) onSearchAction(surface)
             }
@@ -826,6 +834,9 @@ class SearchController(
         ui.searchPill.background = windowBarBackground(prefs, bar)
         ui.searchPill.elevation = windowBarElevation(prefs)
         ui.searchInput.hint = if (prefs.searchWindowHint) binding.root.context.getString(R.string.search_hint) else null
+        // With its hint off the field keeps its name for TalkBack, as the drawer's does.
+        ui.searchInput.contentDescription =
+            if (prefs.searchWindowHint) null else binding.root.context.getString(R.string.search_hint)
         ui.searchInput.setTextColor(bar.text)
         ui.searchInput.setHintTextColor((0x99 shl 24) or (bar.text and 0xFFFFFF))
         ui.searchGhost.setTextColor((0x80 shl 24) or (bar.text and 0xFFFFFF))

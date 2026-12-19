@@ -42,6 +42,15 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     // the card with it.
     var onFrame: (() -> Unit)? = null
 
+    // Nebula: once, as an opening card is all but its whole shape
+    // (SHAPED_AT). That is little over a third through its time: the rest
+    // is the last of the way, the spring's small step past the end and
+    // back. From then it is clipped by nothing (the few pixels its edges
+    // gain at once are lost in the move), so what its plate draws outside
+    // it (its arrow) can show, and comes with the card, not after it.
+    var onShaped: (() -> Unit)? = null
+    private var shaping = false
+
     init {
         // The icon alone, not its label or the rest of its cell. A folder
         // opened from somewhere else (a search result) comes out of the
@@ -84,18 +93,24 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
     }
 
     fun open(durationMs: Long, onOpen: () -> Unit) {
+        shaping = true
         run(1f, durationMs, SPRING) {
-            // The card's own background shapes it again, as it resizes.
-            card.outlineProvider = ViewOutlineProvider.BACKGROUND
-            card.clipToOutline = false
+            unclip()
             onOpen()
         }.start()
+    }
+
+    // The card's own background shapes it again, as it resizes.
+    private fun unclip() {
+        card.outlineProvider = ViewOutlineProvider.BACKGROUND
+        card.clipToOutline = false
     }
 
     // Back into the icon, from wherever the card is: still opening, lifted
     // clear of the keyboard, or moved as it resized. Not started.
     fun close(durationMs: Long): Animator {
         running?.cancel()
+        shaping = false
         // Only an open card is ever lifted or moved.
         if (progress >= 1f) {
             restX = card.translationX
@@ -144,6 +159,11 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         val contents = ((value - CONTENTS_FROM) / (CONTENTS_TO - CONTENTS_FROM)).coerceIn(0f, 1f)
         card.children.forEach { it.alpha = contents }
         card.invalidateOutline()
+        if (shaping && value >= SHAPED_AT) {
+            shaping = false
+            unclip()
+            onShaped?.invoke()
+        }
         onFrame?.invoke()
     }
 
@@ -153,6 +173,9 @@ class FolderReveal(private val card: ViewGroup, anchor: View, private val corner
         const val CLOSE_MS = Motion.MEDIUM_MS
 
         private const val FALLBACK_ICON_DP = 48
+
+        // How far open a card is taken as shaped (onShaped).
+        const val SHAPED_AT = 0.9f
 
         // The part of the way over which the contents fade in, or out.
         private const val CONTENTS_FROM = 0.15f

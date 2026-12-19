@@ -25,6 +25,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
+import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.theme.ResolvedSurface
@@ -309,6 +310,12 @@ class SupernovaPopupMenu(
                     removeNotificationRow(row)
                 }
             )
+            // The same for a screen reader, which has no swipe to give it.
+            ViewCompat.addAccessibilityAction(row, context.getString(R.string.remove)) { _, _ ->
+                onSwipeAway()
+                removeNotificationRow(row)
+                true
+            }
         }
         rowCount++
     }
@@ -420,13 +427,17 @@ class SupernovaPopupMenu(
         foldChevrons += chevron
         val inner = fold.rows.map { row ->
             buildRow(row.label, MenuIcon.Glyph(row.icon), sub = true, row.onClick).apply {
+                // Shown as "Home" under Add to; heard as "Add to Home".
+                contentDescription = row.full
                 visibility = View.GONE
                 setPaddingRelative(paddingStart + context.dp(FOLD_INDENT_DP), paddingTop, paddingEnd, paddingBottom)
             }
         }
+        SpokenRole.folds(head, expanded = false)
         head.setOnClickListener {
             val open = inner.first().visibility != View.VISIBLE
             inner.forEach { it.visibility = if (open) View.VISIBLE else View.GONE }
+            SpokenRole.folds(head, open)
             // It points the way the card grows: up for a menu over its icon.
             val turned = open != (placed?.above == true)
             chevron.animate().rotation(if (turned) HALF_TURN else 0f).setDuration((FOLD_TURN_MS * speed).toLong())
@@ -736,6 +747,7 @@ class SupernovaPopupMenu(
         ) {
             popup.showAtLocation(appWindow, Gravity.NO_GRAVITY, cardLeft - pad, cardTop - pad)
         }
+        speakOpened(root)
         // Nebula: a fold opened later grows it only as far as its side's
         // room, then it scrolls, instead of pushing it off the screen.
         val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
@@ -748,6 +760,16 @@ class SupernovaPopupMenu(
     private fun slabs(): List<com.supernova.launcher.ui.backdrop.BackdropDrawable> =
         (bubble?.let { sequenceOf<View>(it) } ?: content.children)
             .mapNotNull { it.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable }.toList()
+
+    // Nebula: a screen reader hears the menu open, and goes on from its first
+    // action: the window takes no focus of its own (it opens under the
+    // still-held press), so its reading stayed on the icon held.
+    private fun speakOpened(root: View) {
+        ViewCompat.setAccessibilityPaneTitle(root, context.getString(R.string.a11y_item_menu))
+        val reader = context.getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+        if (reader?.isTouchExplorationEnabled != true) return
+        places.keys.firstOrNull { it.isVisible }?.let(SpokenRole::readFrom)
+    }
 
     fun dismiss() = popup.dismiss()
 

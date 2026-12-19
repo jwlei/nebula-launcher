@@ -51,29 +51,40 @@ object FolderPlacement {
 
     // Show arrow's arrow: where the middle of its base meets the card's
     // edge, and whether it points down (a card above its icon) or up.
-    class Arrow(val centerX: Int, val edgeY: Int, val down: Boolean)
+    // slant: how far its tip leans to the side for each pixel it is high,
+    // rightwards above 0; 0 for one that stands straight.
+    class Arrow(val centerX: Int, val edgeY: Int, val down: Boolean, val slant: Float = 0f)
 
     // For a card at left and top. Over the icon's middle, but inset from the
-    // card's sides, clear of its round corners. Null for a card that lies
-    // over its icon (On the icon, or no room on either row): there is
+    // card's sides, clear of its round corners; kept off the middle by a
+    // corner (an icon in the screen's first or last column, under a wide
+    // card), it leans to point at it all the same. Null for a card that
+    // lies over its icon (On the icon, or no room on either row): there is
     // nothing to point at. Null too for one whose span across the screen
-    // leaves the icon's middle out (Centered, an icon by the screen's edge):
-    // kept to the card's edge it pointed at another icon, or at nothing.
+    // leaves the icon's middle out (Centered, an icon by the screen's edge).
     fun arrow(left: Int, top: Int, card: Card, icon: Box, inset: Int): Arrow? {
         val first = left + inset
         val x = icon.centerX.coerceIn(first, (left + card.width - inset).coerceAtLeast(first))
+        val foot = top + card.height
         return when {
             icon.centerX !in left..left + card.width -> null
-            top + card.height <= icon.top -> Arrow(x, top + card.height, down = true)
-            top >= icon.bottom -> Arrow(x, top, down = false)
+            foot <= icon.top -> Arrow(x, foot, down = true, slant = slant(x, foot, icon))
+            top >= icon.bottom -> Arrow(x, top, down = false, slant = slant(x, top, icon))
             else -> null
         }
     }
 
+    // Along the line from the arrow's base to the icon's middle, as far as
+    // an arrow can lean and still be one.
+    private fun slant(x: Int, edgeY: Int, icon: Box): Float {
+        val along = kotlin.math.abs(icon.centerY - edgeY).coerceAtLeast(1)
+        return ((icon.centerX - x).toFloat() / along).coerceIn(-MAX_SLANT, MAX_SLANT)
+    }
+
     // The arrow as the card's plate takes it (PointedDrawable): on the top
-    // edge for a card under its icon, its tip from the card's left.
+    // edge for a card under its icon, its base's middle from the card's left.
     fun onCard(arrow: Arrow, cardLeft: Int, heightPx: Float) = com.supernova.launcher.ui.backdrop.PointedDrawable
-        .Arrow(up = !arrow.down, tipX = (arrow.centerX - cardLeft).toFloat(), heightPx = heightPx)
+        .Arrow(!arrow.down, (arrow.centerX - cardLeft).toFloat(), heightPx, lean = arrow.slant * heightPx)
 
     // Whether a card at translationY is at its rest, restingY (null: not
     // placed yet, so taken as at rest). Lifted over the keyboard it is not.
@@ -81,6 +92,9 @@ object FolderPlacement {
         restingY == null || kotlin.math.abs(translationY - restingY) < REST_SLOP
 
     private const val REST_SLOP = 1f
+
+    // The most an arrow leans: its tip this many times its height aside.
+    private const val MAX_SLANT = 1.5f
 
     private fun staticTop(grow: FolderGrow, ceiling: Int, floor: Int, cardH: Int): Int = when (grow) {
         FolderGrow.TOP -> ceiling

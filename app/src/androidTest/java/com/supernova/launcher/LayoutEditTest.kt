@@ -15,6 +15,9 @@ import com.supernova.launcher.data.AccessibleMoves
 import com.supernova.launcher.data.BackupPayload
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.ui.FolderCardFollow
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
@@ -189,6 +192,117 @@ class LayoutEditTest {
         assertNotNull("the icon didn't move to ${target.cellX},${target.cellY}", moved)
     }
 
+    // A home gesture as settings has it is an action on the page, named for
+    // the gesture and what it runs: TalkBack keeps the swipe for itself.
+    @Test
+    fun aHomeGestureIsAnActionOnThePage() {
+        runBlocking { graph.preferences.set(Pref.gestureBindings, setOf("SWIPE_DOWN:EXPAND_NOTIFICATIONS")) }
+        val spoken = context.getString(
+            R.string.a11y_named,
+            context.getString(R.string.gesture_swipe_down),
+            context.getString(R.string.action_expand_notifications)
+        )
+        val page = awaitNode { node -> node.actionList.any { it.label == spoken } }
+        assertNotNull("no page offers \"$spoken\"", page)
+    }
+
+    // The long-press menu is a pane of its own, called Options, so a screen
+    // reader says it opened.
+    @Test
+    fun theLongPressMenuIsNamed() {
+        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
+        val icon = iconsOnPage(modelBefore.defaultPage).firstOrNull()
+        assumeNotNull("no icon on the main page", icon)
+        val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon!!.label }
+        assertNotNull("the icon has no accessibility node", node)
+        assertTrue("no long press", node!!.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
+        val title = context.getString(R.string.a11y_item_menu)
+        val menu = awaitNode { it.paneTitle?.toString() == title }
+        device.pressBack()
+        assertNotNull("no pane called \"$title\"", menu)
+    }
+
+    // An app in an open folder moves a place on by its action, as a drag in
+    // the card would move it.
+    @Test
+    fun aFolderAppMovesByItsScreenReaderAction() {
+        assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
+        // A folder of two of its own in a free cell of the main page; the
+        // layout goes back as it was after (putTheLayoutBack).
+        val page = modelBefore.defaultPage
+        val free = WorkspaceGeometry.findFreeCell(modelBefore, page, 1, 1, prefsBefore.gridCols, prefsBefore.gridRows)
+        assumeNotNull("no free cell on the main page", free)
+        val folder = LauncherItem(
+            id = "a11y-folder-fixture", itemType = ItemType.FOLDER, label = "Reader folder",
+            page = page, cellX = free!!.first, cellY = free.second
+        )
+        val members = listOf("Alpha", "Beta").mapIndexed { rank, name ->
+            LauncherItem(
+                id = "a11y-member-$rank", itemType = ItemType.SHORTCUT, label = "$name fixture",
+                intentUri = "https://example.com/$rank", container = ContainerType.FOLDER,
+                folderId = folder.id, rank = rank
+            )
+        }
+        runBlocking {
+            val raw = Json.encodeToString(
+                BackupPayload(1, 0L, modelBefore.copy(items = modelBefore.items + folder + members), prefsBefore)
+            )
+            graph.repository.importBackup(raw, { _, _ -> true }, { _, _ -> true })
+        }
+        assertTrue("the folder didn't show", device.wait(Until.hasObject(By.descContains(folder.label)), WAIT_MS))
+        device.waitForIdle()
+        val first = members.first()
+        val icon = findNode(instrumentation.uiAutomation.rootInActiveWindow) {
+            it.contentDescription?.contains(folder.label) == true && it.isClickable
+        }
+        assertNotNull("the folder has no accessibility node", icon)
+        assertTrue("the folder didn't open", icon!!.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+        val later = context.getString(R.string.a11y_move_later)
+        val member = awaitNode { node ->
+            node.contentDescription?.startsWith(first.label) == true && node.actionList.any { it.label == later }
+        }
+        assertNotNull("${first.label} doesn't offer \"$later\"", member)
+        assertTrue("the action wasn't taken", member!!.performAction(member.actionList.first { it.label == later }.id))
+        val moved = runBlocking {
+            repeat(POLLS) {
+                val order = FolderCardFollow.homeMembers(graph.repository.modelFlow.first().items, folder.id)
+                if (order?.getOrNull(1)?.id == first.id) return@runBlocking order
+                delay(POLL_MS)
+            }
+            null
+        }
+        device.pressBack()
+        assertNotNull("${first.label} isn't second in the folder", moved)
+    }
+
+    // An app in the drawer moves a place on by its action: the drawer's own
+    // order then holds, as after a drag.
+    @Test
+    fun aDrawerAppMovesByItsScreenReaderAction() {
+        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        val open = context.getString(R.string.action_open_drawer)
+        val page = awaitNode { node -> node.actionList.any { it.label == open } }
+        assertNotNull("no page offers \"$open\"", page)
+        assertTrue("the drawer didn't open", page!!.performAction(page.actionList.first { it.label == open }.id))
+        assertTrue("the drawer didn't show", shows("drawerSheet"))
+        device.waitForIdle()
+        val later = context.getString(R.string.a11y_move_later)
+        val app = awaitNode { node -> node.actionList.any { it.label == later } }
+        assertNotNull("no app in the drawer offers \"$later\"", app)
+        assertTrue("the action wasn't taken", app!!.performAction(app.actionList.first { it.label == later }.id))
+        val custom = runBlocking {
+            var prefs = graph.preferences.snapshot()
+            repeat(POLLS) {
+                if (prefs.drawerSort == DrawerSort.CUSTOM && prefs.drawerExtras != prefsBefore.drawerExtras) return@runBlocking prefs
+                delay(POLL_MS)
+                prefs = graph.preferences.snapshot()
+            }
+            null
+        }
+        device.pressBack()
+        assertNotNull("the drawer's own order wasn't stored", custom)
+    }
+
     @Test
     fun importPreviewWritesNothingAndDropsMissingAppsAndEmptyFolders() = runBlocking {
         // No package, so nothing to find missing: it stays.
@@ -274,6 +388,22 @@ class LayoutEditTest {
             delay(POLL_MS)
         }
         null
+    }
+
+    // A node in any window on screen, the menus' and the folder's included,
+    // waited for as they open.
+    private fun awaitNode(matches: (AccessibilityNodeInfo) -> Boolean): AccessibilityNodeInfo? {
+        val automation = instrumentation.uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        repeat(POLLS) {
+            instrumentation.uiAutomation.windows.forEach { window ->
+                findNode(window.root, matches)?.let { return it }
+            }
+            Thread.sleep(POLL_MS)
+        }
+        return null
     }
 
     private fun findNode(

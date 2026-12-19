@@ -77,6 +77,9 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         // the actions of the stack ("Widget stack, 2 of 3").
         ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_next)) { _, _ -> turnBy(NEXT) }
         ViewCompat.addAccessibilityAction(this, context.getString(R.string.stack_previous)) { _, _ -> turnBy(-NEXT) }
+        // A stop of its own: with no tap to take it was read as part of
+        // the page, and its actions were out of reach.
+        ViewCompat.setScreenReaderFocusable(this, true)
     }
 
     // As a swipe that way would turn it. dx: NEXT for the next one.

@@ -361,6 +361,11 @@
 
     <!-- The app list with a tray of what is picked (ui/AppChecklist). -->
     <string name="checklist_ungrouped">Not in other groups</string>
+    <string name="checklist_in_group">In this group</string>
+    <!-- Add to > Existing folder, in an app's drawer menu. -->
+    <string name="existing_folder">Existing folder</string>
+    <string name="add_to_existing_folder">Add to existing folder</string>
+    <string name="added_to_folder">Added to %1$s</string>
     <string name="tray_empty">Tap apps below to pick them</string>
     <string name="tray_take_out">Take out %1$s</string>
     <!-- Save, and how many are picked. -->
@@ -398,7 +403,8 @@
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
-    <string name="drawer_dock_padding">Padding</string>
+    <string name="drawer_dock_padding">Top and bottom padding</string>
+    <string name="drawer_dock_padding_side">Side padding</string>
     <string name="drawer_dock_margin_h">Side margin</string>
     <string name="drawer_dock_margin_v">Top and bottom margin</string>
     <string name="drawer_dock_per_tab">One dock per tab</string>
@@ -804,6 +810,26 @@
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d notification</item>
         <item quantity="other">%1$s, %2$d notifications</item>
+    </plurals>
+    <!-- TalkBack: what is otherwise only seen. A greyed app, a search's result count, a control named from its row ("Border, Expand"). -->
+    <string name="a11y_move_earlier">Move earlier</string>
+    <string name="a11y_move_later">Move later</string>
+    <string name="a11y_item_menu">Options</string>
+    <string name="a11y_paused_app">%1$s, paused</string>
+    <plurals name="a11y_search_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <string name="a11y_named" translatable="false">%1$s, %2$s</string>
+    <string name="a11y_show_setting">Show %1$s</string>
+    <string name="a11y_close_search">Close search</string>
+    <string name="a11y_step_of">Step %1$d of %2$d</string>
+    <string name="a11y_zoom_in">Zoom in</string>
+    <string name="a11y_zoom_out">Zoom out</string>
+    <string name="drawer_all_hidden_shown">All, showing hidden apps</string>
+    <plurals name="drawer_dock_more_count">
+        <item quantity="one">Show %d more in the drawer dock</item>
+        <item quantity="other">Show %d more in the drawer dock</item>
     </plurals>
     <string name="color_plane_more_saturated">More saturated</string>
     <string name="color_plane_less_saturated">Less saturated</string>

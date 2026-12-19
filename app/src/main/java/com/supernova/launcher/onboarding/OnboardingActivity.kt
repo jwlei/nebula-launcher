@@ -168,6 +168,7 @@ class OnboardingActivity : AppCompatActivity() {
         }
         binding.onboardingBack.setOnClickListener { goTo(step - 1) }
         binding.onboardingSkip.setOnClickListener { goTo(STEP_DONE) }
+        OnboardingSpeech.buttons(binding)
         binding.onboardingNext.setOnClickListener {
             if (step == STEP_DONE) askHomeRoleThen { finishOnboarding() } else goTo(step + 1)
         }
@@ -471,6 +472,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun showStep(animate: Boolean) {
         val welcome = binding.onboardingWelcome.root
+        OnboardingSpeech.step(binding, step, STEP_DONE)
         if (step == STEP_WELCOME) {
             welcome.animate().cancel()
             welcome.visibility = View.VISIBLE
@@ -511,7 +513,6 @@ class OnboardingActivity : AppCompatActivity() {
             binding.onboardingPanel.alpha = 0f
             binding.onboardingPanel.animate().alpha(1f).setDuration(FADE_MS).start()
         }
-        binding.onboardingTitle.sendAccessibilityEvent(android.view.accessibility.AccessibilityEvent.TYPE_VIEW_FOCUSED)
     }
 
     private fun buildStep() {
@@ -726,7 +727,7 @@ class OnboardingActivity : AppCompatActivity() {
                 textSize = SMALL_SP
             }, tiles.wrap().apply { topMargin = dp(OnboardingTiles.GAP_DP) })
             val isChosen = { prefs: LauncherPrefs -> OnboardingChoices.Density.of(prefs, profile) == density }
-            tiles.tile(getString(density.labelRes), column, DENSITY_TILE_DP, isChosen) {
+            tiles.tile(OnboardingSpeech.grid(this, density.labelRes, cols, rows), column, DENSITY_TILE_DP, isChosen) {
                 choose(density.writes(profile))
             }
         }

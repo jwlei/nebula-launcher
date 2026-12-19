@@ -514,6 +514,9 @@ class FolderPopup(private val context: Context) {
             }
             val opening = FolderReveal(binding.folderCard, anchor, cornerPx)
             opening.onFrame = ::coverBlur
+            // As the card comes to its shape, not after the spring has
+            // settled: that long after the card it came as a flicker.
+            opening.onShaped = { pointer?.show((SCRIM_MS * speed).toLong(), settling = true) }
             reveal = opening
             opening.prepare()
             // With its first frame, as the menus do: a new window takes a few
@@ -526,7 +529,7 @@ class FolderPopup(private val context: Context) {
                 behind?.fadeIn(openMs)
                 opening.open(openMs) {
                     settled = true
-                    pointer?.show((SCRIM_MS * speed).toLong())
+                    pointer?.rested()
                     // Resized while it opened: where it rests now.
                     if (!immersive) place(binding.folderCard)
                     coverBlur()

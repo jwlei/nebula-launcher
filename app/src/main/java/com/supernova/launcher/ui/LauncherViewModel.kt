@@ -1644,6 +1644,14 @@ class LauncherViewModel(
             .flatMapTo(mutableSetOf()) { it.members }
     }
 
+    // Whether the main list leaves a row out: an app or folder a tab took
+    // out of it, or one inside a folder that keeps its contents to itself.
+    fun offMainList(): (GroupPick) -> Boolean {
+        val off = isolatedTabKeys() +
+            drawerFolderGroups().filter(::leavesMainList).flatMapTo(mutableSetOf()) { it.members }
+        return { memberKey(it) in off }
+    }
+
     // The drawer folders a list shows: a tab's own, or for the main list
     // (null) every folder no tab took out of it.
     // A folder inside another folder (#229) shows there, not on the main list.

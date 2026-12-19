@@ -1,5 +1,8 @@
 package com.supernova.launcher.modes
 
+import com.supernova.launcher.R
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.LaunchableApp
@@ -34,6 +37,26 @@ class ListTouches(
 
     fun hold(from: View, row: ListRow) {
         if (row is ListRow.Folder) host.editFavorites() else row.app?.let { host.holdApp(from, it) }
+    }
+
+    // Nebula: the row's sideways swipes as actions ("Swipe left, Hide"): a
+    // screen reader keeps such swipes for itself. Read again when one runs,
+    // as the row may show another app by then.
+    fun speak(row: AppRow) {
+        val context = row.context
+        for (toRight in listOf(false, true)) {
+            val id = if (toRight) R.id.a11y_gesture_right else R.id.a11y_gesture_left
+            val chosen = if (toRight) list.swipeRight else list.swipeLeft
+            if (swipeAction(row, toRight) == null) {
+                ViewCompat.removeAccessibilityAction(row, id)
+                continue
+            }
+            val way = context.getString(if (toRight) R.string.gesture_swipe_right else R.string.gesture_swipe_left)
+            val spoken = context.getString(R.string.a11y_named, way, context.getString(chosen.label))
+            ViewCompat.replaceAccessibilityAction(row, AccessibilityActionCompat(id, null), spoken) { _, _ ->
+                swipeAction(row, toRight)?.invoke() != null
+            }
+        }
     }
 
     fun swipeAction(row: AppRow, toRight: Boolean): (() -> Unit)? {

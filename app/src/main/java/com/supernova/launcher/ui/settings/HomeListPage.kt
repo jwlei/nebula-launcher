@@ -251,13 +251,7 @@ private fun label(scroll: LetterScroll): Int = when (scroll) {
     LetterScroll.SMOOTH -> R.string.list_letter_scroll_smooth
 }
 
-private fun label(swipe: RowSwipe): Int = when (swipe) {
-    RowSwipe.NONE -> R.string.list_swipe_none
-    RowSwipe.MENU -> R.string.list_swipe_menu
-    RowSwipe.FAVORITE -> R.string.list_swipe_favorite
-    RowSwipe.APP_INFO -> R.string.list_swipe_info
-    RowSwipe.HIDE -> R.string.list_swipe_hide
-}
+private fun label(swipe: RowSwipe): Int = swipe.label
 
 // The page's kinds of row, each reading and writing one value of the list.
 private class HomeListItems(

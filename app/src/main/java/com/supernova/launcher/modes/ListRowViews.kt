@@ -111,6 +111,8 @@ class LetterRow(context: Context) : AppCompatTextView(context) {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
         isAllCaps = true
         setPadding(0, dp(TOP_DP), 0, dp(BOTTOM_DP))
+        // A heading, so a screen reader can go from letter to letter.
+        androidx.core.view.ViewCompat.setAccessibilityHeading(this, true)
     }
 
     fun wear(look: ListLook, label: String) {

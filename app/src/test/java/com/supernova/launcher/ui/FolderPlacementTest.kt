@@ -169,6 +169,36 @@ class FolderPlacementTest {
     }
 
     @Test
+    fun `an arrow over its icon's middle stands straight`() {
+        assertEquals(0f, arrow(top = 592, icon = Box(450, 900, 100, 100))!!.slant)
+    }
+
+    @Test
+    fun `an arrow a corner keeps off its icon's middle leans along the line to it`() {
+        // From the card's foot at 892 to the icon's middle at 950: 58 down.
+        val right = arrow(top = 592, icon = Box(640, 900, 100, 100))!!
+        assertEquals((690 - 660) / 58f, right.slant)
+        val left = arrow(top = 592, icon = Box(255, 900, 100, 100))!!
+        assertEquals((305 - 340) / 58f, left.slant)
+        // Under its icon it leans the same way, up at it.
+        val under = arrow(top = 1008, icon = Box(640, 900, 100, 100))!!
+        assertEquals((690 - 660) / 58f, under.slant)
+    }
+
+    @Test
+    fun `an arrow leans no further than it can and still be one`() {
+        val card = FolderPlacement.Card(400, 300)
+        val near = FolderPlacement.arrow(300, 592, card, Box(250, 893, 100, 10), inset = 200)!!
+        assertEquals(-1.5f, near.slant)
+    }
+
+    @Test
+    fun `a leaning arrow is handed to the card with its tip that far aside`() {
+        val leaning = FolderPlacement.Arrow(centerX = 340, edgeY = 600, down = true, slant = -0.5f)
+        assertEquals(-8f, FolderPlacement.onCard(leaning, 300, 16f).lean)
+    }
+
+    @Test
     fun `a centred card's arrow points at its icon, in the same box as the card's place`() {
         val icon = Box(560, 300, 100, 100)
         val card = FolderPlacement.Card(400, 300)

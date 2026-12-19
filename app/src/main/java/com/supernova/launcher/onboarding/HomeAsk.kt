@@ -38,6 +38,8 @@ internal class HomeAsk {
     // The step's line, made with the step.
     fun bind(view: TextView) {
         note = view
+        // A no changes the line and where the button leads: said as it changes.
+        view.accessibilityLiveRegion = android.view.View.ACCESSIBILITY_LIVE_REGION_POLITE
         show(view)
     }
 

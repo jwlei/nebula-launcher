@@ -128,7 +128,14 @@ enum class ListGrow { TOP, CENTER, BOTTOM }
 enum class LetterScroll { SNAP, SMOOTH }
 
 // What swiping an app's row sideways does.
-enum class RowSwipe { NONE, MENU, FAVORITE, APP_INFO, HIDE }
+// label: its name, in settings and as a row's action for a screen reader.
+enum class RowSwipe(@androidx.annotation.StringRes val label: Int) {
+    NONE(com.supernova.launcher.R.string.list_swipe_none),
+    MENU(com.supernova.launcher.R.string.list_swipe_menu),
+    FAVORITE(com.supernova.launcher.R.string.list_swipe_favorite),
+    APP_INFO(com.supernova.launcher.R.string.list_swipe_info),
+    HIDE(com.supernova.launcher.R.string.list_swipe_hide)
+}
 
 @Serializable
 data class AppRowLook(

@@ -1,5 +1,7 @@
 package com.supernova.launcher.ui
 
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
+import androidx.core.view.ViewCompat
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
@@ -91,6 +93,37 @@ class FeedWidgetResize(
         )
         widget.addOnLayoutChangeListener(follow)
         list.addOnScrollListener(scrolled)
+        offerSteps()
+    }
+
+    // Nebula: a screen reader can't pull a handle. The frame is read out as
+    // Resize, its widget a step taller or shorter at a time, and Dismiss puts
+    // it away; the reading starts on it.
+    private fun offerSteps() {
+        contentDescription = context.getString(R.string.card_menu_resize)
+        val step = { sign: Int ->
+            val height = (widget.height + sign * context.dp(STEP_DP)).coerceIn(heights.first, heights.last)
+            if (height != widget.height) {
+                applyHeight(Edge.BOTTOM, height)
+                releaseSize()
+                card.onCommit(height)
+                announceForAccessibility(context.getString(R.string.a11y_resized))
+            }
+            height != widget.height
+        }
+        for ((id, label, sign) in listOf(
+            Triple(R.id.a11y_taller, R.string.a11y_taller, 1),
+            Triple(R.id.a11y_shorter, R.string.a11y_shorter, -1)
+        )) {
+            ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat(id, null), context.getString(label)) {
+                _, _ -> step(sign)
+            }
+        }
+        ViewCompat.replaceAccessibilityAction(this, AccessibilityActionCompat.ACTION_DISMISS, null) { _, _ ->
+            hide()
+            true
+        }
+        SpokenRole.readFrom(this)
     }
 
     fun hide() {
@@ -202,6 +235,8 @@ class FeedWidgetResize(
             (px / context.resources.displayMetrics.density).toInt()
                 .coerceIn(FeedCard.WIDGET_HEIGHT_MIN_DP, FeedCard.WIDGET_HEIGHT_MAX_DP)
 
+        // A screen reader's Make taller or shorter.
+        private const val STEP_DP = 24
         private const val HANDLE_RADIUS_DP = 9.5f
         private const val OUTLINE_STROKE_DP = 2f
         private const val SHADE_STROKE_DP = 5f

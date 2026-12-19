@@ -779,6 +779,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             interactive = false
             isClickable = false
             isLongClickable = false
+            // A picture of the bar: its buttons do nothing here, and are no
+            // stops for a screen reader.
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         }
         searchBar = bar
         addView(
@@ -1490,6 +1493,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) {},
             com.supernova.launcher.ui.SearchMarks.MARK_DP
         )
+        // Pictures too: taps on them go nowhere.
+        marks.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         return marks
     }
 

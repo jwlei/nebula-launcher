@@ -33,6 +33,16 @@ class FeedCardOrder(
         }
     }
 
+    // One place up or down among the cards shown.
+    fun moveBy(key: String, delta: Int): Boolean {
+        val keys = adapter.rowsShown.mapNotNull { it.key }
+        val moved = ListMoveActions.moved(keys, key, delta) ?: return false
+        val at = moved.indexOf(key)
+        val above = moved.getOrNull(at - 1)
+        if (above != null) placeNextTo(key, above, after = true) else placeNextTo(key, moved[at + 1], after = false)
+        return true
+    }
+
     // Stores `key` right before or after `target` in the full order (hidden
     // built-ins and disabled cards keep their places around them).
     private fun placeNextTo(key: String, target: String, after: Boolean) {

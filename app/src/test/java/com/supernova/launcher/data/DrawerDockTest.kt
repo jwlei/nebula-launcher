@@ -196,4 +196,14 @@ class DrawerDockTest {
         assertEquals(setOf(7, 9), dock.widgetIds())
         assertEquals(setOf(7, 9), dock.copy(perTab = false).widgetIds())
     }
+
+    // Padding below 0 brings the panel in over its icons, but no further
+    // than its bars go; at the ends only inward.
+    @Test
+    fun paddingIsKeptToWhatItsBarsOffer() {
+        val dock = DrawerDock(paddingDp = -40, paddingSideDp = 12)
+        assertEquals(-16, com.supernova.launcher.ui.settings.DrawerDockSpacing.vertical(dock))
+        assertEquals(0, com.supernova.launcher.ui.settings.DrawerDockSpacing.side(dock))
+        assertEquals(-32, com.supernova.launcher.ui.settings.DrawerDockSpacing.side(dock.copy(paddingSideDp = -50)))
+    }
 }

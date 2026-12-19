@@ -114,11 +114,19 @@ object FolderPlaces {
     fun paths(folder: DrawerGroup, groups: List<DrawerGroup>): List<String> =
         parents(folder, groups).map { pathTo(it, groups, mutableSetOf(folder.id)) }
 
-    private fun parents(folder: DrawerGroup, groups: List<DrawerGroup>): List<DrawerGroup> {
+    // A folder's name after where it sits, the first place if several
+    // ("Other › Google"): a list of folders with two of a name tells them apart.
+    fun fullName(folder: DrawerGroup, groups: List<DrawerGroup>): String =
+        paths(folder, groups).firstOrNull()?.let { it + STEP + folder.name } ?: folder.name
+
+    // The tabs and folders a folder sits in, in the order given.
+    fun holding(folder: DrawerGroup, groups: List<DrawerGroup>): List<DrawerGroup> {
         val key = TabFolders.keyOf(folder.id)
         return groups.filter { it.id != folder.id && key in it.members }
-            .sortedBy { it.type != DrawerGroupType.TAB }
     }
+
+    private fun parents(folder: DrawerGroup, groups: List<DrawerGroup>): List<DrawerGroup> =
+        holding(folder, groups).sortedBy { it.type != DrawerGroupType.TAB }
 
     // A loop a backup brought in stops at a folder already on the path.
     private fun pathTo(group: DrawerGroup, groups: List<DrawerGroup>, seen: MutableSet<String>): String {

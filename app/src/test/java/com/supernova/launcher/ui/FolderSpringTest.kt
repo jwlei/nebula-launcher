@@ -20,6 +20,13 @@ class FolderSpringTest {
         assertTrue("peak $peak", peak > 1.005f && peak < 1.03f)
     }
 
+    // What the card's arrow comes with (FolderReveal.onShaped), not the end.
+    @Test
+    fun `the card is taken as shaped little over a third through its time`() {
+        val first = (0..100).first { FolderSpring.at(it / 100f) >= FolderReveal.SHAPED_AT }
+        assertTrue("first at $first", first in 35..42)
+    }
+
     @Test
     fun `is neither over at once nor slow to start`() {
         assertTrue(FolderSpring.at(0.1f) in 0.1f..0.3f)

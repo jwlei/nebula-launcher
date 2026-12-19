@@ -231,6 +231,10 @@ class DrawerReorderDrag(
         end()
     }
 
+    // Home only after a hold on the plate (HomeDropMark).
+    override val exitDelayMs: Long get() = HomeDropMark.HOLD_MS
+    override val leavesOnRelease: Boolean get() = false
+
     override fun pictureRect(): RectF? {
         val bounds = picture?.bounds ?: return null
         val hostAt = IntArray(2).also(host::getLocationOnScreen)

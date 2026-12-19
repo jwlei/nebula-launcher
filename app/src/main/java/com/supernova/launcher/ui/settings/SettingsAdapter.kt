@@ -506,6 +506,26 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         }
     }
 
+    // Nebula: a row waiting on another is only dimmed, and its tap leads to
+    // that row. A screen reader says what it waits on, "Needs Border on",
+    // and that the tap shows it, in place of a row that reads as working.
+    private object WaitingRow {
+        fun say(root: View, waitsFor: Int) {
+            val context = root.context
+            androidx.core.view.ViewCompat.setStateDescription(
+                root, context.getString(R.string.settings_search_needs_on, context.getString(waitsFor))
+            )
+            androidx.core.view.ViewCompat.replaceAccessibilityAction(
+                root,
+                androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_CLICK,
+                context.getString(R.string.a11y_show_setting, context.getString(waitsFor)), null
+            )
+        }
+
+        // Rows are reused: one that waits on nothing says nothing of it.
+        fun clear(root: View) = com.supernova.launcher.ui.SpokenRole.plain(root)
+    }
+
     // A switch's nested rows: whether any shows (something to open), and
     // whether they are open.
     private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long)
@@ -513,7 +533,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // The chevron that opens or closes the rows nested under a row whose own
     // tap does something else, in place of the row's own chevron.
     private class FoldEnd(private val chevron: View, private val fold: View) {
-        fun bind(item: SettingItem, nest: Nest?, toggle: () -> Unit) {
+        fun bind(item: SettingItem, nest: Nest?, row: CharSequence, toggle: () -> Unit) {
             val shown = when {
                 nest == null -> View.GONE
                 nest.opens -> View.VISIBLE
@@ -527,8 +547,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 return
             }
             ChevronTurn.set(fold, item, nest.expanded, nest.turnMs)
-            fold.contentDescription =
-                fold.context.getString(if (nest.expanded) R.string.a11y_collapse else R.string.a11y_expand)
+            // Named from its row: on its own it is only "Expand".
+            val verb = fold.context.getString(if (nest.expanded) R.string.a11y_collapse else R.string.a11y_expand)
+            fold.contentDescription = fold.context.getString(R.string.a11y_named, row, verb)
             fold.setOnClickListener { toggle() }
         }
     }
@@ -578,7 +599,16 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val ownTaps = (open != null || opensNest) && waitsFor == null
             binding.settingSwitch.isClickable = ownTaps
             binding.settingSwitch.isFocusable = ownTaps
+            bindSpoken(ownTaps, waitsFor)
             bindGreyed(blocked != null, waitsFor != null)
+        }
+
+        // A switch with taps of its own is a stop of its own for a screen
+        // reader, which would say "switch, off" and not which one. A row
+        // that waits on another says what on (bindNest has set its state).
+        private fun bindSpoken(ownTaps: Boolean, waitsFor: Int?) {
+            binding.settingSwitch.contentDescription = if (ownTaps) binding.settingTitle.text else null
+            if (waitsFor != null) WaitingRow.say(binding.root, waitsFor)
         }
 
         private fun bindIcon(icon: Int) {
@@ -727,9 +757,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.settingSeek.isEnabled = waitsFor == null
             if (waitsFor != null) {
                 binding.root.setOnClickListener { onShowRow(waitsFor) }
+                WaitingRow.say(binding.root, waitsFor)
             } else {
                 binding.root.setOnClickListener(null)
                 binding.root.isClickable = false
+                WaitingRow.clear(binding.root)
             }
         }
 
@@ -817,7 +849,24 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.isLongClickable = false
             }
             FoldEnd(binding.groupRowChevron, binding.groupRowFold)
-                .bind(item, nest) { onToggleNest(item) }
+                .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
+            bindSpoken(item, nest, waitsFor)
+        }
+
+        // What the row's tap does, where only its look says so: it waits on
+        // another row, or it is a fold's head, open or closed. A head's
+        // chevron is the same tap again, and no stop of its own.
+        private fun bindSpoken(item: SettingItem.Row, nest: Nest?, waitsFor: Int?) {
+            val folds = waitsFor == null && item.look.folds && nest?.opens == true
+            binding.groupRowFold.importantForAccessibility =
+                if (folds) View.IMPORTANT_FOR_ACCESSIBILITY_NO else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            when {
+                waitsFor != null -> WaitingRow.say(binding.root, waitsFor)
+                folds -> com.supernova.launcher.ui.SpokenRole.folds(binding.root, nest?.expanded == true)
+                else -> com.supernova.launcher.ui.SpokenRole.plain(binding.root)
+            }
+            // A block's label inside a fold is a heading over its rows.
+            androidx.core.view.ViewCompat.setAccessibilityHeading(binding.settingTitle, item.look.label)
         }
 
         private fun bindTitle(item: SettingItem.Row) {
@@ -928,9 +977,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     ) : RecyclerView.ViewHolder(binding.root) {
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs, nest: Nest?) {
             binding.styleTargetChevron.visibility = View.VISIBLE
-            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold)
-                .bind(item, nest) { onToggleNest(item) }
             binding.settingTitle.setText(item.title)
+            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold)
+                .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             val subtitle = item.subtitle?.invoke(prefs)
             binding.settingSubtitle.text = subtitle
             binding.settingSubtitle.visibility = if (subtitle == null) View.GONE else View.VISIBLE
@@ -1015,6 +1064,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             Steppers.hold(binding.labelSizeUp, { stepSize(item, 1) }, commitSize)
 
             binding.labelFontValue.text = item.font(prefs)
+            // The box's name stands in for the texts in it: the font goes into it.
+            binding.labelFontBox.contentDescription = binding.root.context.getString(
+                R.string.a11y_named, binding.root.context.getString(R.string.label_font), item.font(prefs)
+            )
             // The font menu drops out of the box itself.
             binding.labelFontBox.setOnClickListener {
                 onTap(it)

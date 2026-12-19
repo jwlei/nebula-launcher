@@ -179,6 +179,15 @@ class LiveDragController(
         // to take over from; then handOff, which drops it.
         fun pictureRect(): RectF?
         fun handOff()
+
+        // How long the finger stays out of the window's area before the
+        // home screen takes the drag.
+        val exitDelayMs: Long get() = WINDOW_EXIT_DELAY_MS
+
+        // Let go out of the window's area before that delay is up: true, the
+        // home screen takes it there and then; false, it goes back as it was,
+        // so only a held finger takes it home.
+        val leavesOnRelease: Boolean get() = true
     }
 
     private val context: Context get() = binding.root.context
@@ -564,7 +573,7 @@ class LiveDragController(
                     windowExitPending = false
                 } else if (!windowExitPending && !state.stays) {
                     windowExitPending = true
-                    edgeFlipHandler.postDelayed(windowExit, WINDOW_EXIT_DELAY_MS)
+                    edgeFlipHandler.postDelayed(windowExit, state.drag.exitDelayMs)
                 }
             }
             MotionEvent.ACTION_UP -> releaseWindowDrag(state, ev, rawX, rawY)
@@ -582,6 +591,13 @@ class LiveDragController(
         if (inside || state.stays) {
             endWindowDrag()
             state.drag.drop()
+            return
+        }
+        // Nebula: the drawer's way home asks for a hold: let go on it too
+        // soon, and the icon stays where it was.
+        if (!state.drag.leavesOnRelease) {
+            endWindowDrag()
+            state.drag.cancel()
             return
         }
         handOffWindowDrag(ev)

@@ -41,6 +41,7 @@
 <li>Folders that each look, lay out and open their own way</li>
 <li>Tabs, a Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
+<li>Works with screen readers: every drag and gesture also has an action</li>
 </ul>
 
 <p><b>Find your apps</b></p>
