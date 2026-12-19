@@ -244,15 +244,20 @@ class WorkspaceDrops(
     // Nebula: the steps count from where the widget is, which is the same
     // for one on them and keeps a finely placed one's offset (Fine
     // positioning). It lands on the grid, or no further past its edge than
-    // it already hung (WidgetDrag).
+    // it already hung, and on a fine grid is pulled onto the page's middle
+    // when it is let go right by it (WidgetDrag).
     private fun widgetDropRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
         val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
         val steps = widgetSteps(item)
         val width = rect.right - rect.left
         val height = rect.bottom - rect.top
-        val left = WidgetDrag.Axis(rect.left, width, prefs.gridCols, steps.x).start(rawCellX - HALF_CELL)
-        val top = WidgetDrag.Axis(rect.top, height, prefs.gridRows, steps.y).start(rawCellY - HALF_CELL)
+        val (cellWidth, cellHeight) = host.cellSizePx()
+        val snap = context.resources.displayMetrics.density * WidgetDrag.SNAP_DP
+        val left = WidgetDrag.Axis(rect.left, width, prefs.gridCols, steps.x)
+            .start(rawCellX - HALF_CELL, snap / cellWidth.coerceAtLeast(1))
+        val top = WidgetDrag.Axis(rect.top, height, prefs.gridRows, steps.y)
+            .start(rawCellY - HALF_CELL, snap / cellHeight.coerceAtLeast(1))
         return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
     }
 

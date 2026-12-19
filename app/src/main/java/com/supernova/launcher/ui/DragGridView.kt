@@ -29,6 +29,9 @@ import kotlin.math.min
 //
 // While a widget is dragged or resized, faint lines also mark the steps of
 // its precision between the cells (WidgetUnits); icons never see them.
+// Nebula: on those steps, and in Fine positioning, the outline layer also
+// shows when the widget has as much room on one side of the page as on the
+// other (EvenMarks).
 //
 // A page carries two of these, fed the same updates: one under the page's
 // items draws the sparkles (app:gridLayer="sparkles"), one over them draws the
@@ -79,6 +82,14 @@ class DragGridView @JvmOverloads constructor(
 
     // Between the first update() and dismiss().
     private var showing = false
+
+    // Nebula: the even-room hint, in the accent (DragGridOverlay sets it).
+    private val evenMarks = EvenMarks(density)
+    var evenColor: Int
+        get() = evenMarks.color
+        set(value) {
+            evenMarks.color = value
+        }
 
     init {
         context.withStyledAttributes(attrs, R.styleable.DragGridView) {
@@ -189,6 +200,7 @@ class DragGridView @JvmOverloads constructor(
         if (cols <= 0 || rows <= 0 || grid.isEmpty) return
         if (drawsOutline) {
             if (hasOutline) canvas.drawRect(outline, outlinePaint)
+            if (hasOutline) evenMarks.draw(canvas, grid, outline, across = fineX > 1, down = fineY > 1)
             return
         }
         val cellW = grid.width() / cols

@@ -19,6 +19,11 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
     private val gridRect = RectF()
     private val pageLocation = IntArray(2)
 
+    // Nebula: the accent for the even-room hint (EvenMarks), worked out
+    // again only when the prefs change.
+    private var accentOf: LauncherPrefs? = null
+    private var accent = 0
+
     // One frame of the gesture: the grid on the page holding `canvas`, over
     // that canvas's cells, with the sparkles brightest at the screen point
     // (rawX, rawY) and the cells of `target` outlined (null for none). The
@@ -46,7 +51,12 @@ internal class DragGridOverlay(private val currentPrefs: () -> LauncherPrefs) {
         )
         val slideMs = Animations.duration(prefs, SLIDE_MS)
         val fadeMs = Animations.duration(prefs, FADE_MS)
+        if (prefs !== accentOf) {
+            accentOf = prefs
+            accent = com.supernova.launcher.ui.theme.AccentTheme.color(page.context, prefs)
+        }
         for (id in LAYERS) {
+            page.findViewById<DragGridView>(id)?.evenColor = accent
             page.findViewById<DragGridView>(id)?.update(
                 prefs.gridCols, prefs.gridRows, gridRect,
                 (rawX - pageLocation[0]) / scale.x, (rawY - pageLocation[1]) / scale.y,
