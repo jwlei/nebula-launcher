@@ -319,6 +319,21 @@ class AppDrawerAdapter(
         notifyItemMoved(from, to)
     }
 
+    // An app's row put in or taken out by a drag (DrawerReorderDrag): one
+    // held over another tab shows in that tab's list until it is let go.
+    fun insertShown(app: LaunchableApp, at: Int) {
+        val position = at.coerceIn(0, displayItems.size)
+        displayItems.add(position, Entry(app))
+        notifyItemInserted(position)
+    }
+
+    fun removeShown(key: String) {
+        val position = displayItems.indexOfFirst { (it is Entry || it is FolderEntry) && keyOf(it) == key }
+        if (position < 0) return
+        displayItems.removeAt(position)
+        notifyItemRemoved(position)
+    }
+
     // The row at an adapter position: its key, and whether it is a folder.
     fun itemKeyAt(position: Int): String? = displayItems.getOrNull(position)
         ?.takeIf { it is Entry || it is FolderEntry }?.let(::keyOf)

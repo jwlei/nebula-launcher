@@ -2670,7 +2670,9 @@ class DrawerController(
         return when {
             !canReorder() -> null
             anchor.isDescendantOf(list) ->
-                DrawerReorderDrag(list, adapter, root, { dockRow.view }, home, ::onReorderDrop)
+                DrawerReorderDrag(
+                    list, adapter, root, DrawerReorderDrag.Ways({ dockRow.view }, home, reorderTabs), ::onReorderDrop
+                )
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
                 ::onDockDrop
@@ -2690,6 +2692,31 @@ class DrawerController(
             if (rect.contains(rawX.toInt(), rawY.toInt())) (tab.tag ?: Unit) to rect else null
         }
     }
+
+    // The tab bar to a drag in the list (DrawerReorderDrag.Tabs): All and
+    // the group tabs, which an app moves between.
+    private val reorderTabs = object : DrawerReorderDrag.Tabs {
+        override fun at(rawX: Float, rawY: Float): DrawerReorderDrag.TabSpot? =
+            tabAt(rawX, rawY)?.let { (tag, _) -> spot(tag.takeUnless { it == Unit }) }
+
+        override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
+
+        override fun select(spot: DrawerReorderDrag.TabSpot) {
+            binding.drawerTabs.getTabAt(spot.index)?.select()
+        }
+
+        private fun spot(tag: Any?): DrawerReorderDrag.TabSpot? {
+            val tabs = binding.drawerTabs
+            val index = (0 until tabs.tabCount).firstOrNull { sameTab(tabs.getTabAt(it)?.tag, tag) }
+            val view = index?.let { tabs.getTabAt(it)?.view }
+            val movable = tag == null || tag is DrawerGroup
+            return if (index == null || view == null || !movable) null
+            else DrawerReorderDrag.TabSpot(view, index, (tag as? DrawerGroup)?.let(::storedTab))
+        }
+    }
+
+    // Add to > Tab and a drag held over a tab both move an app this way.
+    val tabMove = TabMove(context, viewModel, binding.root, context.dp(OVER_DRAWER_ELEVATION_DP).toFloat())
 
     private fun onDockDrop(drop: DrawerDockDrag.Drop) {
         val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
@@ -2779,6 +2806,15 @@ class DrawerController(
                 drop.folder.id, mapOf(com.supernova.launcher.data.GroupPick.App(drop.held) to true)
             )
             is DrawerReorderDrag.Drop.ToDock -> dropOnDock(extras, tab, drop)
+            is DrawerReorderDrag.Drop.ToTab -> {
+                // Where it was let go, under a custom order; otherwise the
+                // tab's sort places it.
+                if (prefs.drawerSort == DrawerSort.CUSTOM) {
+                    draggedOrder = tab to drop.keys
+                    viewModel.set(Prefs.drawerExtras, extras.withOrder(tab, drop.keys).encode())
+                }
+                tabMove.move(drop.app, drop.from, drop.to)
+            }
         }
     }
 

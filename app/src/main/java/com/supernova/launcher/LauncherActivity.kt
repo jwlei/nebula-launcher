@@ -4136,9 +4136,21 @@ class LauncherActivity :
             val full = getString(R.string.add_to_existing_folder)
             menu.add(getString(R.string.existing_folder), R.drawable.ic_menu_add, full) { existing.pick(app) }
         }
+        addTabRow(menu, app, inList)
         if (!inList) return
         menu.add(getString(R.string.new_folder_group), R.drawable.ic_menu_new_folder) {
             newFolder.inDrawer(drawer.groupShown, app)
+        }
+    }
+
+    // Add to > Tab: the drawer's tabs, to move the app to one (TabMove), from
+    // the tab it was held in; from anywhere else, as if from All. Only while
+    // the drawer has group tabs.
+    private fun addTabRow(menu: SupernovaPopupMenu.Fold, app: LaunchableApp, inList: Boolean) {
+        if (viewModel.drawerTabGroups().isEmpty()) return
+        val shown = if (inList) drawer.groupShown else null
+        menu.add(getString(R.string.tab_short), R.drawable.ic_menu_add, getString(R.string.move_to_tab)) {
+            drawer.tabMove.pick(app, shown)
         }
     }
 
@@ -4354,7 +4366,7 @@ class LauncherActivity :
         // Nebula: every place it can go in one Add to row, which opens them.
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
-                .app(menu, app, this)
+                .app(menu, app, this, offerAdd = false)
             if (!homeClosed) {
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
                     placeTapped(viewModel.state.value.currentPage) { spot ->

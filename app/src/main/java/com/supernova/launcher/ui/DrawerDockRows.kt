@@ -22,10 +22,22 @@ class DrawerDockRows(
 ) {
 
     // fold: the menu's Add to, which takes the adding row as "Dock".
-    fun app(menu: SupernovaPopupMenu, app: LaunchableApp, fold: SupernovaPopupMenu.Fold? = null) = row(
-        menu, DrawerDock.appKey(app.userSerial, app.packageName, app.className),
-        R.string.drawer_dock_add, R.string.drawer_dock_remove, fold
-    )
+    // offerAdd false: only Remove from the dock, for a menu whose Add to
+    // leaves the dock to a drag (an app's, which has Tab there instead).
+    fun app(
+        menu: SupernovaPopupMenu,
+        app: LaunchableApp,
+        fold: SupernovaPopupMenu.Fold? = null,
+        offerAdd: Boolean = true
+    ) {
+        val key = DrawerDock.appKey(app.userSerial, app.packageName, app.className)
+        if (offerAdd || held(key)) row(menu, key, R.string.drawer_dock_add, R.string.drawer_dock_remove, fold)
+    }
+
+    private fun held(key: String): Boolean {
+        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
+        return dock.enabled && drawer.isVisible && dock.holds(drawer.dockTab, key)
+    }
 
     fun folder(menu: SupernovaPopupMenu, group: DrawerGroup, fold: SupernovaPopupMenu.Fold? = null) = row(
         menu, DrawerDock.folderKey(group.id), R.string.drawer_dock_move, R.string.drawer_dock_move_back, fold
