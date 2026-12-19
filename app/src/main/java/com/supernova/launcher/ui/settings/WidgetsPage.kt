@@ -6,6 +6,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.WidgetPrecisionText
+import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the home screen's widgets, a page under Home screen (B2): what
@@ -22,7 +23,7 @@ internal class WidgetsPage(
     fun section(borderColor: BorderSettings.ColorRow): SettingsSection = SettingsSection(
         R.string.widgets_page,
         listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-            template.rows(SurfaceId.WIDGETS, borderColor) +
+            template.rows(SurfaceId.WIDGETS, borderColor, own()) +
             SettingItem.Header(R.string.widgets_page) +
         listOf(
             // The steps widgets move and resize in (WidgetUnits), each named
@@ -32,29 +33,31 @@ internal class WidgetsPage(
                 label = { level -> WidgetPrecisionText.name(context, viewModel.state.value.prefs, level) },
                 subtitle = { summary(it) }
             ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords),
-            // Nebula (I1): folded. The per-widget sheet calls it Margin:
-            // the same here.
-            SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, it.widgetPadding) },
-            SettingItem.Slider(
-                R.string.widget_margin,
-                min = 0, max = 24,
-                get = { it.widgetPadding },
-                set = { viewModel.set(Pref.widgetPadding, it) },
-                display = { context.getString(R.string.padding_dp_value, it) }
-            ).searchableBy(R.string.widget_padding).nested(),
-            SettingItem.Slider(
-                R.string.widget_corner_radius,
-                min = 0, max = 32,
-                get = { it.widgetCornerRadius },
-                set = { viewModel.set(Pref.widgetCornerRadius, it) },
-                display = { context.getString(R.string.padding_dp_value, it) }
-            ),
             SettingItem.Toggle(
                 R.string.widget_overlap,
                 get = { it.widgetOverlap },
                 set = { viewModel.set(Pref.widgetOverlap, it) }
             )
         )
+    )
+
+    // What is the widgets' own on the template: the corner every widget is
+    // cut to, whoever's style its look wears, each margin from the Widget
+    // padding setting until it is set, and no padding below zero (a view
+    // has none).
+    private fun own() = SurfaceTemplate.Own(
+        corner = SettingItem.Slider(
+            R.string.widget_corner_radius,
+            min = 0, max = 32,
+            get = { it.widgetCornerRadius },
+            set = { viewModel.set(Pref.widgetCornerRadius, it) },
+            display = { context.getString(R.string.padding_dp_value, it) }
+        ),
+        room = { prefs ->
+            val all = prefs.widgetPadding
+            Spacing(marginTop = all, marginBottom = all, marginSide = all)
+        },
+        paddingMin = 0
     )
 
     // What the precision does: the row's value, and its link's state on

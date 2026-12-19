@@ -90,14 +90,15 @@ class WidgetGridPreview(context: Context) : View(context) {
         val realCell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows)?.first?.toFloat()
             ?: (resources.displayMetrics.widthPixels / cols.toFloat())
         val scale = cellW / realCell
-        val inset = dp(prefs.widgetPadding) * scale
+        val room = com.supernova.launcher.ui.theme.WidgetRoom.margin(prefs)
+        val inset = dp(room.side) * scale
         val radius = dp(prefs.widgetCornerRadius) * scale
         val span = WidgetGridSample.place(cols, steps)
         rect.set(
             left + span.left * cellW + inset,
-            top + span.top * cellH + inset,
+            top + span.top * cellH + dp(room.top) * scale,
             left + (span.left + span.width) * cellW - inset,
-            top + (span.top + span.height) * cellH - inset
+            top + (span.top + span.height) * cellH - dp(room.bottom) * scale
         )
         if (rect.width() <= 0f || rect.height() <= 0f) return
         canvas.drawRoundRect(rect, radius, radius, card)

@@ -9,6 +9,8 @@ import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.WidgetRoom
 
 // Nebula: any widget's own look, kept as a Blur panel's is (BlurPanels, by
 // widget id): a background of tint and blurred wallpaper behind it, padding
@@ -30,12 +32,24 @@ object WidgetLooks {
 
     private val followed = java.util.concurrent.ConcurrentHashMap<LookSource, Followed>()
 
+    // The Widgets surface's border, which a look wearing its colours is
+    // drawn with, and its padding, every widget's unless its look has its
+    // own. Only the launcher draws them, so they are kept here alone.
+    data class Shared(val outline: SurfaceBorder.Outline, val padding: WidgetRoom)
+
+    @Volatile
+    var shared = Shared(SurfaceBorder.Outline.NONE, WidgetRoom.NONE)
+        private set
+
     // From WidgetTheme.sync, with each change of settings or wallpaper: the
     // looks that take their colours from elsewhere are drawn again when
     // those moved. The system's and the wallpaper's are worked out only
     // once a look has asked for them (followedOf).
-    fun follow(context: Context, widgets: ResolvedSurface) {
-        val moved = listOf(LookSource.THEME, LookSource.SYSTEM, LookSource.WALLPAPER).map { source ->
+    fun follow(context: Context, widgets: ResolvedSurface, padding: WidgetRoom) {
+        val next = Shared(widgets.outline, padding)
+        val reshaped = next != shared
+        shared = next
+        val moved = listOf(reshaped) + listOf(LookSource.THEME, LookSource.SYSTEM, LookSource.WALLPAPER).map { source ->
             when {
                 source == LookSource.THEME -> keep(context, source, Followed(widgets.surface, widgets.text))
                 followed.containsKey(source) -> keep(context, source, tones(context, source))
@@ -115,8 +129,9 @@ object WidgetLooks {
             else -> host.background = BlurPanelDrawable(host, id)
         }
         val density = context.resources.displayMetrics.density
-        val padding = if (panel || look == null) 0 else (look.paddingDp * density).toInt()
-        host.setPadding(padding, padding, padding, padding)
+        // Its look's own padding, else the Widgets surface's.
+        val own = look?.paddingDp?.takeIf { it > 0 }?.let { WidgetRoom(it, it, it) }
+        pad(host, if (panel) WidgetRoom.NONE else own ?: shared.padding, density)
         // A Clock takes the content's colour as its text's (ClockDecor), on
         // a fresh update, which sets its own colours first (a look taken off
         // gives them back), and its shadow as its text's; anything else
@@ -136,4 +151,9 @@ object WidgetLooks {
             BlurPanelConfig.BLUR_MAX
         host.contentShadow = look?.contentShadow?.takeIf { it.shown && !ownText }
     }
+}
+
+private fun pad(host: SupernovaWidgetHostView, room: WidgetRoom, density: Float) {
+    fun px(dp: Int) = (dp * density).toInt()
+    host.setPadding(px(room.side), px(room.top), px(room.side), px(room.bottom))
 }

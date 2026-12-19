@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
@@ -572,8 +573,11 @@ class WidgetController(
     // Nebula: the cell a widget sits in, for its Style screen's preview: its
     // view, and the margin (per-widget padding) on each side.
     fun cellOf(widgetView: View): android.util.Size {
-        val inset = 2 * ((widgetView.layoutParams as? WorkspaceCanvas.WidgetParams)?.inset ?: 0)
-        return android.util.Size(widgetView.width + inset, widgetView.height + inset)
+        val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
+        return android.util.Size(
+            widgetView.width + 2 * (params?.inset ?: 0),
+            widgetView.height + (params?.insetTop ?: 0) + (params?.insetBottom ?: 0)
+        )
     }
 
     // Nebula: the Layout section of a widget's Style screen. Margin is the
@@ -585,7 +589,7 @@ class WidgetController(
 
     private inner class LayoutSection(private val item: LauncherItem, private val widgetView: View) : StyleSection {
         private val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
-        private val originalInset = params?.inset
+        private val originalInset = params?.let { Triple(it.inset, it.insetTop, it.insetBottom) }
         private val originalMargin = viewModel.widgetPaddingDp(item)
         private val originalScale = WidgetScale.percent(item)
         private val originalPrecision = item.widgetPrecision
@@ -636,9 +640,11 @@ class WidgetController(
             ) { precision = it }
         }
 
-        private fun previewMargin(dp: Int) {
+        private fun previewMargin(dp: Int) = previewRoom(WidgetRoom(dp, dp, dp))
+
+        private fun previewRoom(room: WidgetRoom) {
             params ?: return
-            params.inset = activity.dp(dp)
+            params.room(activity.dp(room.side), activity.dp(room.top), activity.dp(room.bottom))
             widgetView.requestLayout()
         }
 
@@ -651,7 +657,7 @@ class WidgetController(
         }
 
         override fun reset() {
-            previewMargin(viewModel.state.value.prefs.widgetPadding)
+            previewRoom(WidgetRoom.margin(viewModel.state.value.prefs))
             previewScale(WidgetScale.NONE)
             viewModel.setWidgetPadding(item.id, null)
             viewModel.setWidgetScale(item.id, null)
@@ -660,7 +666,7 @@ class WidgetController(
 
         override fun cancel() {
             if (params != null && originalInset != null) {
-                params.inset = originalInset
+                params.room(originalInset.first, originalInset.second, originalInset.third)
                 widgetView.requestLayout()
             }
             previewScale(originalScale)

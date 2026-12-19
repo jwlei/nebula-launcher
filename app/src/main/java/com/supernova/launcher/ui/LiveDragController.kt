@@ -28,6 +28,7 @@ import androidx.core.view.drawToBitmap
 import androidx.core.view.isVisible
 import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
@@ -963,9 +964,9 @@ class LiveDragController(
         is DragPayload.NewWidget -> {
             val prefs = viewModel.state.value.prefs
             val (cellWidth, cellHeight) = host.currentCellSizePx()
-            val inset = context.dp(prefs.widgetPadding)
-            val boxW = (cellWidth * payload.spanX - inset * 2).coerceAtLeast(context.dp(48))
-            val boxH = (cellHeight * payload.spanY - inset * 2).coerceAtLeast(context.dp(48))
+            val room = WidgetRoom.margin(prefs)
+            val boxW = (cellWidth * payload.spanX - context.dp(room.side) * 2).coerceAtLeast(context.dp(48))
+            val boxH = (cellHeight * payload.spanY - context.dp(room.top + room.bottom)).coerceAtLeast(context.dp(48))
             val drawable = (anchor as? android.widget.ImageView)?.drawable
                 ?: runCatching { context.packageManager.getApplicationIcon(payload.info.provider.packageName) }.getOrNull()
                 ?: AppCompatResources.getDrawable(context, R.drawable.ic_widget)
@@ -1535,9 +1536,10 @@ class LiveDragController(
         }
         if (widget != null) {
             // A placed widget keeps its own padding; a new one has the setting's.
-            val paddingDp = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
-                ?.let(viewModel::widgetPaddingDp) ?: prefs.widgetPadding
-            val inset = context.dp(paddingDp)
+            val room = WidgetRoom.margin(
+                prefs, (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.widgetPadding
+            )
+            val inset = context.dp(room.side)
             // The cells the drop takes, as the hover outlined them: a placed
             // widget may sit on half cells.
             val cells = drops.hoverTargetRect(payload, p[0].toInt(), p[1].toInt(), p[4], p[5])?.first
@@ -1547,8 +1549,8 @@ class LiveDragController(
                     widget.first, widget.second
                 )
             return RectF(
-                cells.left * cellW + inset, cells.top * cellH + inset,
-                cells.right * cellW - inset, cells.bottom * cellH - inset
+                cells.left * cellW + inset, cells.top * cellH + context.dp(room.top),
+                cells.right * cellW - inset, cells.bottom * cellH - context.dp(room.bottom)
             )
         }
         // The canvas centres the item on its snapped point and pulls it back

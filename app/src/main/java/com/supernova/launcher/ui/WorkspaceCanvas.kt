@@ -193,6 +193,17 @@ class WorkspaceCanvas @JvmOverloads constructor(
         var cellY = cellY.toFloat()
         var spanX = spanX.toFloat()
         var spanY = spanY.toFloat()
+
+        // Nebula: the inset above and below, where they differ from the
+        // sides' (the Widgets surface's margins, WidgetRoom).
+        var insetTop = inset
+        var insetBottom = inset
+
+        fun room(side: Int, top: Int = side, bottom: Int = side) {
+            inset = side
+            insetTop = top
+            insetBottom = bottom
+        }
     }
 
     // The canvas matches its page, so it is always measured at an exact size:
@@ -205,9 +216,10 @@ class WorkspaceCanvas @JvmOverloads constructor(
         for (i in 0 until childCount) {
             val params = getChildAt(i).layoutParams as? WidgetParams ?: continue
             params.leftMargin = widgetOrigin(params.cellX, params.cols, width, params.inset)
-            params.topMargin = widgetOrigin(params.cellY, params.rows, height, params.inset)
+            params.topMargin = widgetOrigin(params.cellY, params.rows, height, params.insetTop)
             params.width = widgetSize(params.spanX, params.cols, width, params.inset)
-            params.height = widgetSize(params.spanY, params.rows, height, params.inset)
+            params.height =
+                max(1, widgetSize(params.spanY, params.rows, height, 0) - params.insetTop - params.insetBottom)
         }
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         for (i in 0 until childCount) {

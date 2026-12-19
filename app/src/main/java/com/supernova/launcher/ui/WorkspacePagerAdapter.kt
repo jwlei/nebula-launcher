@@ -10,6 +10,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.isBlurPanel
@@ -385,7 +386,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val prefs = state.prefs
         return "$items|$stack|${prefs.gridRows}x${prefs.gridCols}|${prefs.iconScale}|" +
             "${prefs.showLabels}|${prefs.subgrid}|${prefs.desktopPaddingH},${prefs.desktopPaddingV}|" +
-            "${prefs.widgetPadding},${prefs.widgetCornerRadius}|" +
+            "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
             "${prefs.labelShadowColor},${prefs.labelShadowStrength}|" +
             "${prefs.iconSwipeIndicator}|" +
@@ -562,8 +563,13 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                             child,
                             WorkspaceCanvas.WidgetParams(
                                 0, 0, 1, 1, cols, rows,
-                                ((item.widgetPadding ?: state.prefs.widgetPadding) * density).toInt()
+                                0
                             ).apply {
+                                val room = WidgetRoom.margin(state.prefs, item.widgetPadding)
+                                room(
+                                    (room.side * density).toInt(), (room.top * density).toInt(),
+                                    (room.bottom * density).toInt()
+                                )
                                 // Nebula: as far over the grid's edge as Fine
                                 // positioning lets it hang (FinePlacement); the
                                 // fitted model keeps every other widget on it.

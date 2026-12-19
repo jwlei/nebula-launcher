@@ -836,8 +836,9 @@ class LauncherViewModel(
         return true
     }
 
-    // A widget's padding in dp: its own, or the Widget padding setting's.
-    fun widgetPaddingDp(item: LauncherItem): Int = item.widgetPadding ?: state.value.prefs.widgetPadding
+    // A widget's padding in dp: its own, or the Widgets surface's at its sides.
+    fun widgetPaddingDp(item: LauncherItem): Int =
+        com.supernova.launcher.ui.theme.WidgetRoom.margin(state.value.prefs, item.widgetPadding).side
 
     // Null goes back to following the setting.
     fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }
