@@ -682,12 +682,12 @@ class SettingsActivity : AppCompatActivity() {
             showWhatsNew = {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(getString(R.string.about_whats_new_title, SupernovaApp.versionLabel(this).orEmpty()))
-                    .setMessage(
-                        com.supernova.launcher.ui.settings.AboutLinks.releaseNotes(this)
-                            ?: getString(R.string.about_whats_new_none)
-                    )
+                    .setMessage(com.supernova.launcher.ui.settings.AboutLinks.whatsNew(this))
                     .setPositiveButton(R.string.ok, null)
                     .show()
+                    // The full changelog's link on top takes a tap.
+                    .findViewById<android.widget.TextView>(android.R.id.message)
+                    ?.movementMethod = android.text.method.LinkMovementMethod.getInstance()
             },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,

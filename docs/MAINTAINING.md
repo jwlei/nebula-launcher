@@ -32,7 +32,7 @@ conflict on the next merge.
 | An opacity for a style's text and accent | `SurfaceStyle.textAlpha`/`accentAlpha`, `ui/theme/SurfaceAlpha.kt`, applied last in `SurfaceStyleResolver`; the Style sheet's Text and Accent slots show the opacity bar |
 | The colour picker (saturation square, hue and opacity bars, hex, palette) | `ui/settings/color/` (`PickerRows` builds the bars with minus and plus), each opened as a full page by `Sheets.fullPage` through `StyleStage.paintSheet`; used by `ColorSheet`, `StylePickerSheet`, `SolidColorSheet` and the Blur panel |
 | Blur panel widget: Nebula's own widget provider, drawn by Nebula's host view; panels lie under other items and never block them | `widget/BlurPanel*.kt`, `widget/BlurPanels.kt` (looks by widget id, in their own shared prefs), `res/xml/blur_panel_info.xml`, `data/BlurPanelItems.kt`; one line each in `SupernovaWidgetHost`, `WidgetController`, `WorkspacePagerAdapter`, `WorkspaceGeometry`, `Backdrop.wanted` and `WidgetPickerGroups`. `widget/KeptLooks.kt` (tested) carries each widget's look and Clock style through a backup by the widget's place in the layout (`widgetLooks` in `BackupPayload`, one line each in `LauncherRepository.encodeBackup` and `restore`), puts them back when a restored widget is bound again (`WidgetController.boundAgain`), follows Android's own restore to the widgets' new ids (`adoptHostRestoredIds`; the two shared-prefs files are in `backup_rules.xml` and `data_extraction_rules.xml`) and drops the look of a widget that goes (`releaseId`, the start-up sweep, `SupernovaWidgetHost.allocateAppWidgetId`) |
-| What's new grouped by Supernova version | `ui/settings/ReleaseNotes.kt`, read from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` |
+| What's new for the installed release, under a link to the full changelog | `ui/settings/ReleaseNotes.kt`, `AboutLinks.whatsNew`, read from `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` |
 | Borders on the dock, drawer, folders, popup menu and feed cards: Off, Thin or Thick, and the sides of the dock, drawer, drawer dock and folders | `ui/theme/SurfaceBorder.kt` (`SURFACES`, `SIDED`), `BorderSides.kt`, `SideOutlineDrawable.kt` (some sides only, as the view's foreground); Faded blur is `BorderType.FADE`, drawn by `ui/backdrop/EdgeFade.kt` in `BackdropDrawable`, its row `ui/settings/BorderTypeRow.kt`; one `SurfaceBorder.apply` line in `DrawerController`, `FolderPopup`, `FeedAdapter`, `CardViewBinder`, `SupernovaPopupMenu` and `ui/MenuPlate.kt` (the choice menu's plate, solid inside Settings); `SurfaceStyle.borderWidth`/`borderColor`/`borderSides`; rows from `ui/settings/BorderSettings.kt` |
 | The dock's background as a pill (one Corner radius slider ending at Full; the drawer dock's the same), its distance from the edges, padding below 0, and its own side margin and top and bottom padding apart from its icons' (in place of Supernova's inset switch, whose pref `dockBgPadding` stays as their default) | prefs `dockBgPill`, `dockMargin`, the pill's own radius in `Spacing.pillRadius`; the background's room in `Spacing.bgMarginSide`, `bgPaddingTop`, `bgPaddingBottom`, laid out by `ui/DockFrame.kt` (which keeps the icons put, `BottomChrome.Spec.dockLift`); `ui/DockPill.kt` (radius, `cornerDp` and `cornerWrites` behind `ui/settings/DockCornerRow.kt`, square bottom, padding that may be negative); the spacing rows folded in `ui/settings/DockSpacingFold.kt` wherever the dock is drawn: `LauncherActivity`, `SettingsPreviewView`, `HomePreviewView`; `BottomChrome.Spec.dockMargin`; `Pref.PADDING_MIN` on the folder and dock padding, taken from the folder card's padding in `FolderPopup.cardPadPx` |
 | The drawer's fast scroller as a letter column, on either side, with its own letter colour | prefs `drawerScrollStyle`, `drawerScrollSide`, `drawerAlphabetColor`, `drawerAlphabetHeight`, `drawerAlphabetAutoHide`, `drawerAlphabetHaptic`, `drawerAlphabetBubble` (`AlphabetLook`; the list makes room for the column in `DrawerController.alphabetRoomPx`); `ui/AlphabetScrollerView.kt`, `AlphabetMath.kt`, `LabelSections.alphabet`; `FastScrollerView.onLeft`; `DrawerController.placeFastScroller` |
@@ -320,8 +320,8 @@ A **fix release** is a public release on an upstream version that already has
 one. Add one to `versionCode` and write the revision onto `versionName` (3502
 to 3503, `0.3.5.2` to `0.3.5.3`), in the commit that carries its notes; the rest
 is a public release like any other. Its notes file holds only what is new since
-the last public release: What's new adds the files of one upstream version
-together.
+the last public release: What's new shows the installed release's file alone,
+under a link to the full changelog.
 
 To **withdraw** a public release, delete the GitHub release and its tag
 (`gh release delete nebula-v<version> --cleanup-tag`), and take out its notes
@@ -361,9 +361,9 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      and gather small things of a kind into one (`ReleaseNotesTest` checks the
      form). The README and the store text hold the whole feature list. Said as what
      Nebula does now, not as what it has in place of Supernova's.
-     Settings > About > What's new lists every release on the installed
-     Supernova version together, part by part (`ReleaseNotes`), so each file
-     holds only its own release's changes.
+     Settings > About > What's new shows the installed release's file alone,
+     under a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.whatsNew`),
+     so each file holds only its own release's changes.
    - `CHANGELOG.md`: the release under its Supernova version's heading
      (0.x.x), with the date and the same three parts in the same style, more
      than fifteen lines in a part if there are; "Unreleased" is kept as short.

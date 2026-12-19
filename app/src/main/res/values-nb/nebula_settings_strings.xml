@@ -660,6 +660,7 @@
         <item quantity="one">%1$s, %2$d varsel</item>
         <item quantity="other">%1$s, %2$d varsler</item>
     </plurals>
+    <string name="about_full_changelog">Hele endringsloggen</string>
     <string name="a11y_move_earlier">Flytt tidligere</string>
     <string name="a11y_move_later">Flytt senere</string>
     <string name="a11y_item_menu">Valg</string>
