@@ -367,7 +367,8 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    - `CHANGELOG.md`: the release under its Supernova version's heading
      (0.x.x), with the date and the same three parts in the same style, more
      than fifteen lines in a part if there are; "Unreleased" is kept as short.
-     The GitHub release's text is this entry.
+     The GitHub release's text is the What's new file, under a link to this
+     file.
    - `README.md` ("What's different from Supernova") for a feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.
