@@ -68,11 +68,12 @@ internal class FolderStylePage(
         rows.slider(R.string.drawer_padding_v, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
             it.folderPaddingV
         }, dp),
+        // Unset, the Folders page's edge: its Side and Top padding.
         rows.slider(R.string.folder_margin_h, MARGIN, own({ it.marginH }) { l, v -> l.copy(marginH = v) }, {
-            it.folderMarginH
+            FolderSpacing.of(it).marginH
         }, dp),
         rows.slider(R.string.folder_margin_v, MARGIN, own({ it.marginV }) { l, v -> l.copy(marginV = v) }, {
-            it.folderMarginV
+            FolderSpacing.of(it).marginV
         }, dp)
     )
 

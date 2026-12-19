@@ -129,8 +129,7 @@ class FolderPopup(private val context: Context) {
         // says this name as it does.
         PaneTitles.name(binding.root, context.folderDescription(title))
         val cardH = context.dp(spacing.cardPadH)
-        val cardV = context.dp(spacing.cardPadV)
-        binding.folderCard.setPadding(cardH, cardV, cardH, cardV)
+        binding.folderCard.setPadding(cardH, context.dp(spacing.cardPadV), cardH, context.dp(spacing.cardPadBottom))
         val cellPadH = cellPadPx(context, spacing.paddingH)
         adapter.cellPaddingPx = cellPadH to cellPadPx(context, spacing.paddingV)
 

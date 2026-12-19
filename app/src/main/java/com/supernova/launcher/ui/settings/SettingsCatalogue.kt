@@ -535,6 +535,7 @@ object SettingsCatalogue {
         val borderColor = BorderSettings.ColorRow { t, c, d, p -> rows.color(t, c, default = d, onPick = p) }
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
         val searchBars = SearchBarRooms(context, rows)
+        val folderWindow = FolderWindowRows(context, viewModel)
         val drawerDock = DrawerDockSettings(context, viewModel, template)
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
@@ -1662,57 +1663,19 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_folders,
             listOf(
-                SettingItem.Preview(PreviewKind.FOLDER),
-                SurfaceRows.own(context, viewModel, SurfaceId.FOLDER, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.FOLDER),
+                SettingItem.Preview(PreviewKind.FOLDER)
+            ) + template.whose(SurfaceId.FOLDER) + listOf(
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
-                SettingItem.Slider(
-                    R.string.folder_window_radius,
-                    min = 0, max = 32,
-                    get = {
-                        com.supernova.launcher.ui.theme.StyleConfig.decode(it.styleConfig)
-                            .styleFor(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
-                            .cornerRadii?.firstOrNull()?.roundToInt() ?: 24
-                    },
-                    set = { v ->
-                        val prefs = viewModel.state.value.prefs
-                        val config = com.supernova.launcher.ui.theme.StyleConfig.decode(prefs.styleConfig)
-                        val style = config.styleFor(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
-                        viewModel.set(
-                            Pref.styleConfig,
-                            config.with(
-                                com.supernova.launcher.ui.theme.SurfaceId.FOLDER,
-                                style.copy(cornerRadii = List(4) { v.toFloat() })
-                            ).encode()
-                        )
-                    },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v ->
-                        val config = com.supernova.launcher.ui.theme.StyleConfig.decode(p.styleConfig)
-                        val folder = com.supernova.launcher.ui.theme.SurfaceId.FOLDER
-                        p.copy(
-                            styleConfig = config.with(
-                                folder, config.styleFor(folder).copy(cornerRadii = List(4) { v.toFloat() })
-                            ).encode()
-                        )
-                    }
-                ),
+                folderWindow.corner,
                 // Glass has no shadow (FolderPopup).
                 SettingItem.Toggle(
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
+                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) }
                 // After the window's shape and shadow, as on the other pages.
-                BorderSettings.toggle(context, viewModel, SurfaceId.FOLDER),
-                BorderTypeRow.row(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
-                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.nested()
-            ) + listOf(
+            ) + template.border(SurfaceId.FOLDER, borderColor) + listOf(
                 // The open folder.
                 SettingItem.Header(R.string.group_folder_window),
                 SettingItem.Slider(
@@ -1722,47 +1685,10 @@ object SettingsCatalogue {
                     get = { it.folderColumns },
                     set = { viewModel.set(Pref.folderColumns, it) },
                     display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
-                ),
-                // Nebula (I1): the card's room, folded.
-                SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.pair(context, R.string.padding, it.folderPaddingH, it.folderPaddingV) + " · " +
-                        SettingsFold.pair(context, R.string.widget_margin, it.folderMarginH, it.folderMarginV)
-                },
-                SettingItem.Slider(
-                    R.string.drawer_padding_h,
-                    // Below 0 draws the card in closer to the icons.
-                    min = Pref.PADDING_MIN, max = 48,
-                    get = { it.folderPaddingH },
-                    set = { viewModel.set(Pref.folderPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(folderPaddingH = v) }
-                ).nested(),
-                SettingItem.Slider(
-                    R.string.drawer_padding_v,
-                    min = Pref.PADDING_MIN, max = 48,
-                    get = { it.folderPaddingV },
-                    set = { viewModel.set(Pref.folderPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(folderPaddingV = v) }
-                ).nested(),
-                // Nebula: the card's edge to its content, apart from the gap
-                // between icons that the padding sets.
-                SettingItem.Slider(
-                    R.string.folder_margin_h,
-                    min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
-                    get = { it.folderMarginH },
-                    set = { viewModel.set(Pref.folderMarginH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(folderMarginH = v) }
-                ).nested(),
-                SettingItem.Slider(
-                    R.string.folder_margin_v,
-                    min = 0, max = com.supernova.launcher.ui.FolderSpacing.MARGIN_MAX,
-                    get = { it.folderMarginV },
-                    set = { viewModel.set(Pref.folderMarginV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) },
-                    preview = { p, v -> p.copy(folderMarginV = v) }
-                ).nested(),
+                )
+                // Nebula (I1): the card's room, folded: its padding on the
+                // template, then the gap between its icons.
+            ) + template.room(SurfaceId.FOLDER, folderWindow.own) + listOf(
                 SettingItem.Toggle(
                     R.string.icon_size_own,
                     get = { !it.folderMatchDesktop },

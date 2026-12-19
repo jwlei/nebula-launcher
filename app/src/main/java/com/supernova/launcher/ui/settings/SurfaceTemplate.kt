@@ -157,7 +157,7 @@ internal class SurfaceTemplate(
         val room = Room(surface, own)
         return listOf(SettingsFold.head(R.string.padding_margins) { summary(it, room, margins, paddings) }) +
             block(R.string.widget_margin, margins, room) + block(R.string.padding, paddings, room) +
-            own.roomRows.map { it.nested(it.nestLevel + 1) }
+            own.roomRows.map { it.nested(maxOf(it.nestLevel, 1)) }
     }
 
     private fun block(@StringRes label: Int, parts: List<Part>, room: Room): List<SettingItem> =

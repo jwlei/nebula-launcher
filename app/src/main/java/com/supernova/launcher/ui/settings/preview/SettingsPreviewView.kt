@@ -575,8 +575,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderCard?.let { card ->
             val spacing = com.supernova.launcher.ui.FolderSpacing.of(prefs)
             val cardH = dp(spacing.cardPadH)
-            val cardV = dp(spacing.cardPadV)
-            card.setPadding(cardH, cardV, cardH, cardV)
+            card.setPadding(cardH, dp(spacing.cardPadV), cardH, dp(spacing.cardPadBottom))
         }
         if (folderColumnCount > 0) {
             val cell = com.supernova.launcher.ui.FolderPopup
