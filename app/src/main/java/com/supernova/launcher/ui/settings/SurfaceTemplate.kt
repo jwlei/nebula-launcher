@@ -50,21 +50,21 @@ internal class SurfaceTemplate(
     ): List<SettingItem> = listOfNotNull(
         SettingItem.Header(R.string.group_appearance),
         SurfaceRows.colors(context, actions, surface),
-        (corner ?: corners(surface).ownOnly(surface)).nested(),
-        BorderSettings.toggle(context, viewModel, surface).nested(),
+        corner ?: corners(surface).ownOnly(surface),
+        BorderSettings.toggle(context, viewModel, surface),
         // Checked before building: the rows refuse any other surface.
         if (surface in SurfaceBorder.FADING) {
-            BorderTypeRow.row(context, viewModel, surface, actions.pickChoice).nested(2)
+            BorderTypeRow.row(context, viewModel, surface, actions.pickChoice).nested()
         } else {
             null
         },
-        BorderSettings.thickness(context, viewModel, surface, actions.pickChoice).nested(2),
+        BorderSettings.thickness(context, viewModel, surface, actions.pickChoice).nested(),
         if (surface in SurfaceBorder.SIDED) {
-            BorderSettings.sides(context, viewModel, surface, actions.pickChoice).nested(2)
+            BorderSettings.sides(context, viewModel, surface, actions.pickChoice).nested()
         } else {
             null
         },
-        BorderSettings.color(context, viewModel, surface, row = borderColor).nested(2)
+        BorderSettings.color(context, viewModel, surface, row = borderColor).nested()
     )
 
     // One radius for all four corners, kept in the surface's own style.
