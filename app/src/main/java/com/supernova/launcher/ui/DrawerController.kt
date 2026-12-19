@@ -524,6 +524,7 @@ class DrawerController(
         if (peek.isGone) return
         peek.visibility = View.GONE
         peekIndex = -1
+        tabIndicatorPoint = null
         binding.drawerSheet.clipChildren = true
         dockRow.settle()
         // The bar's indicator back under the selected tab.
@@ -675,12 +676,24 @@ class DrawerController(
         val current = tabs.selectedTabPosition
         if (current < 0 || abs(next - current) != 1) return
         val f = fraction.coerceIn(0f, 1f)
+        val point = if (next > current) current to f else next to 1f - f
+        tabIndicatorPoint = point
         // The labels' highlight goes over at the halfway point with the
         // indicator, rather than only once the swipe has landed.
-        if (next > current) {
-            tabs.setScrollPosition(current, f, true)
-        } else {
-            tabs.setScrollPosition(next, 1f - f, true)
+        tabs.setScrollPosition(point.first, point.second, true)
+    }
+
+    // Where a swipe has the indicator, while one does: tab and offset.
+    private var tabIndicatorPoint: Pair<Int, Float>? = null
+
+    // TabLayout snaps its indicator to the nearest whole tab on every layout
+    // of its strip, and the highlight going over halfway lays it out: the
+    // pill showed at the swipe's far tab for a frame. Put back where the
+    // swipe has it, in the same layout, before that frame is drawn.
+    private fun holdTabIndicatorThroughLayout() {
+        val tabs = binding.drawerTabs
+        tabs.getChildAt(0)?.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            tabIndicatorPoint?.let { (tab, offset) -> tabs.setScrollPosition(tab, offset, false) }
         }
     }
 
@@ -1463,8 +1476,10 @@ class DrawerController(
         }
         SearchKeys.attach(binding.drawerSearch, binding.drawerSearchResults)
         indexButtons.forEach { button -> button.setOnClickListener { showIndexSearch() } }
+        holdTabIndicatorThroughLayout()
         binding.drawerTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
+                tabIndicatorPoint = null
                 val direction = swipeDirection.takeIf { it != 0 }
                     ?: Integer.signum(tab.position - shownTabIndex)
                 val slide = !rebuildingTabs && shownTabIndex >= 0 && direction != 0
