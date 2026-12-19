@@ -1558,8 +1558,7 @@ object SettingsCatalogue {
                         set = { viewModel.set(Pref.feedEnabled, it) }
                     )
                 )
-                add(SurfaceRows.own(context, viewModel, SurfaceId.CARDS, actions))
-                add(SurfaceRows.sameAs(context, viewModel, SurfaceId.CARDS))
+                addAll(template.whose(SurfaceId.CARDS))
                 add(
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
@@ -1584,27 +1583,14 @@ object SettingsCatalogue {
                 add(FeedBackground.row(context, viewModel, actions).waitsOn(R.string.feed_enabled, feedOff))
                 // The cards' own colours and opacity, while they don't follow
                 // the general style (the page's first row), then their border,
-                // theirs either way (BorderLayer).
-                add(
-                    SurfaceRows.colors(context, actions, SurfaceId.CARDS, R.string.feed_card_colors)
-                        .waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
-                    BorderSettings.toggle(context, viewModel, SurfaceId.CARDS)
-                        .waitsOn(R.string.feed_enabled, feedOff)
-                )
-                add(
-                    BorderTypeRow.row(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
-                        .waitsOn(R.string.feed_enabled, feedOff).nested()
-                )
-                add(
-                    BorderSettings.thickness(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
-                        .waitsOn(R.string.feed_enabled, feedOff).nested()
-                )
-                add(
-                    BorderSettings.color(context, viewModel, SurfaceId.CARDS) { t, c, d, p ->
-                        rows.color(t, c, default = d, onPick = p)
-                    }.waitsOn(R.string.feed_enabled, feedOff).nested()
+                // theirs either way (BorderLayer), on the template. No corner
+                // or room rows: each kind of card keeps its own (CardViewBinder,
+                // the ready-made cards' layouts).
+                addAll(
+                    template.look(
+                        SurfaceId.CARDS, borderColor, SurfaceTemplate.Own(parts = emptySet()),
+                        SurfaceRows.colors(context, actions, SurfaceId.CARDS, R.string.feed_card_colors)
+                    ).map { it.waitsOn(R.string.feed_enabled, feedOff) }
                 )
                 // The feed bar's own buttons; gone with the bar.
                 addAll(
