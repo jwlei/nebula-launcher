@@ -43,10 +43,20 @@ import kotlin.math.roundToInt
 object StylePickerSheet {
 
     // Nebula: a style kept outside the config, edited here as the surface's
-    // own would be: one folder's (FolderLook.style). opened: what it has, null
-    // for none yet, which starts from the surface as drawn; save: the whole
-    // style, on each change.
-    class OwnStyle(val title: CharSequence, val opened: SurfaceStyle?, val save: (SurfaceStyle) -> Unit) : Edited
+    // own would be: one folder's (FolderLook.style), one widget's look
+    // (WidgetLookRows). opened: what it has, null for none yet, which starts
+    // from the surface as drawn; slots: which colours it has; save: the
+    // whole style, on each change.
+    class OwnStyle(
+        val title: CharSequence,
+        val opened: SurfaceStyle?,
+        val slots: Slots = Slots.ALL,
+        val save: (SurfaceStyle) -> Unit
+    ) : Edited {
+        // All three; a widget's background and content colour (no accent,
+        // nor a minimum contrast); a Blur panel's background alone.
+        enum class Slots { ALL, SURFACE_TEXT, SURFACE }
+    }
 
     // Nebula: what the sheet edits besides a surface's own style (null): a
     // kind's general style, or one kept outside the config (OwnStyle).
@@ -344,8 +354,8 @@ object StylePickerSheet {
 
         // Minimum contrast: 0 to 60 tones in steps of 5, 0 being off.
         fun renderContrast() {
-            binding.contrastRow.visibility =
-                if (slot == Slot.TEXT) android.view.View.VISIBLE else android.view.View.GONE
+            val contrast = slot == Slot.TEXT && own?.slots != OwnStyle.Slots.SURFACE_TEXT
+            binding.contrastRow.visibility = if (contrast) android.view.View.VISIBLE else android.view.View.GONE
             val value = style.minContrast ?: 0
             binding.contrastValue.text = if (value == 0) {
                 context.getString(R.string.mode_off)
@@ -482,14 +492,14 @@ object StylePickerSheet {
             onDismiss()
         }
 
-        if (group == null && surfaceId == SurfaceId.HOME) {
+        if (group == null && surfaceId == SurfaceId.HOME || own?.slots == OwnStyle.Slots.SURFACE) {
             // A background behind the icons: a color and how much of the
             // wallpaper it hides, and nothing that needs text.
             listOf(
                 binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
             ).forEach { it.visibility = android.view.View.GONE }
         }
-        if (group == null && (surfaceId in NO_ACCENT)) {
+        if (group == null && (surfaceId in NO_ACCENT) || own?.slots == OwnStyle.Slots.SURFACE_TEXT) {
             // The dock's Text colours its labels on a plate; nothing on it
             // takes an accent, nor on Search by index or its buttons.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }

@@ -847,11 +847,9 @@ class LauncherViewModel(
     }
 
     // A widget's padding in dp: its own, or the Widgets surface's at its sides.
-    fun widgetPaddingDp(item: LauncherItem): Int =
-        com.supernova.launcher.ui.theme.WidgetRoom.margin(state.value.prefs, item.widgetPadding).side
-
-    // Null goes back to following the setting.
-    fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }
+    // Nebula: a widget's own margins; null goes back to the Widgets surface's.
+    fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
+        persist { repository.setWidgetMargins(itemId, room) }
 
     // Nebula: null goes back to 100 %.
     fun setWidgetScale(itemId: String, percent: Int?) = persist { repository.setWidgetScale(itemId, percent) }

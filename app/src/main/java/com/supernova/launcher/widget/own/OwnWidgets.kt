@@ -24,7 +24,7 @@ import java.util.concurrent.Executors
 
 // Nebula: the widgets Nebula brings beside the Clock and Calendar: Media
 // player, Battery, At a glance, Photo frame and Screen time. Each is an
-// ordinary widget (it works in any launcher), set from its Style screen
+// ordinary widget (it works in any launcher), set from its page in Settings
 // (OwnWidgetSettings), and drawn on one background thread: a drawing reads
 // the calendar, app usage or a picture file.
 enum class OwnWidget(

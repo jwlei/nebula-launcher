@@ -145,9 +145,9 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a row's or a page's reset to defaults (E2).
     private lateinit var resets: com.supernova.launcher.ui.settings.SettingsResets
 
-    // Nebula (F2): the Folders page for one folder, while one is open; its
-    // section joins the catalogue's for as long as it is.
-    private var folderPage: com.supernova.launcher.ui.settings.FolderStylePage? = null
+    // Nebula (F2): the page for one folder or one widget, while one is open;
+    // its section joins the catalogue's for as long as it is.
+    private var itemPage: com.supernova.launcher.ui.settings.ItemPage? = null
     private lateinit var catalogueActions: SettingsCatalogue.Actions
 
     // Nebula: the preview scrolling away with the rows (U3).
@@ -810,7 +810,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         styleMenu = LauncherStyleMenu(this, viewModel, actions)
         catalogueActions = actions
-        folderPage = folderPageFor(savedInstanceState?.getString(STATE_FOLDER))
+        itemPage = itemPageFor(savedInstanceState?.getString(STATE_FOLDER))
         pendingPick = com.supernova.launcher.ui.settings.PendingPick.parse(
             savedInstanceState?.getString(STATE_PENDING_PICK)
         )
@@ -880,8 +880,8 @@ class SettingsActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
         binding.settingsMoreButton.setOnClickListener { button ->
-            val folder = folderPage?.takeIf { currentSection?.title == it.section.title }
-            if (folder != null) folder.offerReset(button) else currentSection?.let { resets.offerPage(it, button) }
+            val item = itemPage?.takeIf { currentSection?.title == it.section.title }
+            if (item != null) item.offerReset(button) else currentSection?.let { resets.offerPage(it, button) }
         }
         binding.settingsSearchInput.doAfterTextChanged {
             if (searchActive) render()
@@ -1069,7 +1069,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
-        folderPage?.let { outState.putString(STATE_FOLDER, it.target.key()) }
+        itemPage?.let { outState.putString(STATE_FOLDER, it.key()) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
         outState.putIntArray(STATE_TRAIL, trail.save())
@@ -1113,8 +1113,9 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
-        // Nebula: the home screen's widgets.
-        R.string.widgets_page to R.string.settings_section_home
+        // Nebula: the home screen's widgets, and one widget's own page.
+        R.string.widgets_page to R.string.settings_section_home,
+        com.supernova.launcher.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1154,21 +1155,26 @@ class SettingsActivity : AppCompatActivity() {
         restoredGroup = null
     }
 
-    // The catalogue's pages, and one folder's while it is open.
+    // The catalogue's pages, and one folder's or widget's while it is open.
     private fun catalogue(): List<SettingsSection> =
         SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = catalogueActions) +
-            listOfNotNull(folderPage?.section)
+            listOfNotNull(itemPage?.section)
 
-    private fun folderPageFor(key: String?): com.supernova.launcher.ui.settings.FolderStylePage? =
-        com.supernova.launcher.ui.settings.FolderTarget.fromKey(key)?.let {
-            com.supernova.launcher.ui.settings.FolderStylePage(this, viewModel, catalogueActions, it, resets)
-        }
+    // A widget's page keeps its look outside the prefs: a change there
+    // shows the rows and the preview again by itself.
+    private fun itemPageFor(key: String?): com.supernova.launcher.ui.settings.ItemPage? =
+        com.supernova.launcher.ui.settings.ItemPage.of(
+            key,
+            com.supernova.launcher.ui.settings.ItemPage.Host(this, viewModel, catalogueActions, resets) {
+                adapter.updatePrefs(viewModel.state.value.prefs)
+                bindPreviewPane(currentSection)
+            }
+        )
 
     private fun showTitle(@androidx.annotation.StringRes section: Int) {
         val page = com.supernova.launcher.ui.settings.PageTitle.of(section)
         binding.settingsTitle.setText(page.title)
-        folderPage?.takeIf { section == com.supernova.launcher.ui.settings.FolderStylePage.TITLE }
-            ?.let { binding.settingsTitle.text = it.title() }
+        itemPage?.takeIf { section == it.section.title }?.let { binding.settingsTitle.text = it.title() }
         binding.settingsTitlePlace.isVisible = page.place != null
         page.place?.let(binding.settingsTitlePlace::setText)
         binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
@@ -1641,9 +1647,9 @@ class SettingsActivity : AppCompatActivity() {
                     )
                 )
             }
-            // One folder's page draws that folder.
-            val folder = folderPage?.takeIf { section?.title == it.section.title }
-            previews.shown = folder?.let { it::shown } ?: { it }
+            // One folder's or widget's page draws that one.
+            val item = itemPage?.takeIf { section?.title == it.section.title }
+            previews.shown = item?.let { it::shown } ?: { it }
             previews.attach(view, preview.kind)
             fitPaneTo(view)
         }
@@ -1847,13 +1853,13 @@ class SettingsActivity : AppCompatActivity() {
         // A drawer tab's or folder's menu: the Drawer groups page, on that
         // group's own page when it gives one's id ("" is the list).
         val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
-        val folder = folderPageFor(intent.getStringExtra(EXTRA_FOLDER))
-        if (folder != null) {
-            folderPage = folder
+        val item = itemPageFor(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
+        if (item != null) {
+            itemPage = item
             sections = catalogue()
         }
         val page = when {
-            folder != null -> com.supernova.launcher.ui.settings.FolderStylePage.TITLE
+            item != null -> item.section.title
             intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false) -> R.string.desktop_search_bar
             group != null -> R.string.drawer_groups
             else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
@@ -3324,6 +3330,9 @@ class SettingsActivity : AppCompatActivity() {
 
         // Nebula (F2): one folder's Folders page (FolderTarget.key).
         const val EXTRA_FOLDER = "extra_folder"
+
+        // Nebula: one widget's page (WidgetTarget.key), from its Style row.
+        const val EXTRA_WIDGET = "extra_widget"
 
         // Widest the settings content column grows in landscape, as a
         // multiple of the display's short edge - the width it has in

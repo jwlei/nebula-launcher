@@ -85,7 +85,12 @@ data class LauncherItem(
     val swipeToOpen: Boolean = false,
     // Widgets only, per-widget padding: this widget's inset in dp
     // inside its cells. Null follows the Widget padding setting.
+    // Nebula: from before its sides came apart (widgetMargins), read as all
+    // three while those are unset (ownMargins); a new margin clears it.
     val widgetPadding: Int? = null,
+    // Nebula, widgets only: its own margin above, below and at its sides
+    // (OwnRoom); null, or a side unset, follows the Widgets surface.
+    val widgetMargins: OwnRoom? = null,
     // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
     val stacked: List<StackedWidget> = emptyList(),
     // Nebula: a Widget stack placed as one (from the picker), or one whose

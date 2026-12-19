@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ownMargins
 import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.view.View
@@ -367,7 +368,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
-                    "${it.gestureKey},${it.widgetPadding}," +
+                    "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId},${it.stacked},${it.stackStyle},${it.widgetScale}" +
                     // Pausing an app greys its icon.
@@ -565,7 +566,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                                 0, 0, 1, 1, cols, rows,
                                 0
                             ).apply {
-                                val room = WidgetRoom.margin(state.prefs, item.widgetPadding)
+                                val room = WidgetRoom.margin(state.prefs, item.ownMargins)
                                 room(
                                     (room.side * density).toInt(), (room.top * density).toInt(),
                                     (room.bottom * density).toInt()

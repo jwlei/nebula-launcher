@@ -25,13 +25,11 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.R
-import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.StackedWidget
 import com.supernova.launcher.data.WidgetScale
 import com.supernova.launcher.data.WidgetStacks
@@ -568,109 +566,6 @@ class WidgetController(
     fun restoreBuiltInSearchBar() {
         val id = viewModel.state.value.prefs.searchBarWidgetId
         viewModel.setSearchBarWidget(0, "", expectedId = id)
-    }
-
-    // Nebula: the cell a widget sits in, for its Style screen's preview: its
-    // view, and the margin (per-widget padding) on each side.
-    fun cellOf(widgetView: View): android.util.Size {
-        val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
-        return android.util.Size(
-            widgetView.width + 2 * (params?.inset ?: 0),
-            widgetView.height + (params?.insetTop ?: 0) + (params?.insetBottom ?: 0)
-        )
-    }
-
-    // Nebula: the Layout section of a widget's Style screen. Margin is the
-    // per-widget padding inside its cells, as an amount: the Widget padding
-    // setting (0 by default) sets every widget's, and this one's can differ;
-    // Default goes back to following the setting. Scale is the content's
-    // zoom, on each widget of a stack. Both show on the widget as they move.
-    fun layoutSection(item: LauncherItem, widgetView: View): StyleSection = LayoutSection(item, widgetView)
-
-    private inner class LayoutSection(private val item: LauncherItem, private val widgetView: View) : StyleSection {
-        private val params = widgetView.layoutParams as? WorkspaceCanvas.WidgetParams
-        private val originalInset = params?.let { Triple(it.inset, it.insetTop, it.insetBottom) }
-        private val originalMargin = viewModel.widgetPaddingDp(item)
-        private val originalScale = WidgetScale.percent(item)
-        private val originalPrecision = item.widgetPrecision
-        private var margin = originalMargin
-        private var scale = originalScale
-        private var precision = originalPrecision
-        private val hosts = WidgetStacks.ids(item).mapNotNull { id ->
-            (widgetHostViews[id] as? com.supernova.launcher.widget.SupernovaWidgetHostView)?.let { id to it }
-        }
-
-        override val title: CharSequence = activity.getString(R.string.widget_layout)
-
-        override fun addRows(rows: DialogRows) {
-            rows.addSlider(
-                SliderSpec(R.string.widget_margin, 0..LauncherRepository.MAX_WIDGET_PADDING_DP, 1) {
-                    activity.getString(R.string.padding_dp_value, it)
-                },
-                margin
-            ) {
-                margin = it
-                previewMargin(it)
-            }
-            rows.addSlider(
-                SliderSpec(R.string.widget_scale, WidgetScale.MIN..WidgetScale.MAX, WidgetScale.STEP) {
-                    activity.getString(R.string.opacity_percent, it)
-                },
-                scale
-            ) {
-                scale = it
-                previewScale(it)
-            }
-            // Its own steps for moves and resizes (WidgetUnits); Default
-            // follows Widget precision, its step in brackets. One for a stack.
-            val prefs = viewModel.state.value.prefs
-            val levels: List<Int?> = listOf(null) + WidgetUnits.LEVELS.filter { it > 1 }
-            rows.addChoice(
-                R.string.widget_precision_own,
-                levels.map { it to (it ?: 0) },
-                precision,
-                label = { level ->
-                    if (level == 0) {
-                        val followed = WidgetPrecisionText.step(activity, prefs, prefs.widgetPrecision)
-                        activity.getString(R.string.widget_precision_default, followed)
-                    } else {
-                        WidgetPrecisionText.step(activity, prefs, level)
-                    }
-                }
-            ) { precision = it }
-        }
-
-        private fun previewMargin(dp: Int) = previewRoom(WidgetRoom(dp, dp, dp))
-
-        private fun previewRoom(room: WidgetRoom) {
-            params ?: return
-            params.room(activity.dp(room.side), activity.dp(room.top), activity.dp(room.bottom))
-            widgetView.requestLayout()
-        }
-
-        private fun previewScale(percent: Int) = hosts.forEach { (id, host) -> setScale(host, id, percent) }
-
-        override fun save() {
-            if (margin != originalMargin) viewModel.setWidgetPadding(item.id, margin)
-            if (scale != originalScale) viewModel.setWidgetScale(item.id, scale)
-            if (precision != originalPrecision) viewModel.setWidgetPrecision(item.id, precision)
-        }
-
-        override fun reset() {
-            previewRoom(WidgetRoom.margin(viewModel.state.value.prefs))
-            previewScale(WidgetScale.NONE)
-            viewModel.setWidgetPadding(item.id, null)
-            viewModel.setWidgetScale(item.id, null)
-            viewModel.setWidgetPrecision(item.id, null)
-        }
-
-        override fun cancel() {
-            if (params != null && originalInset != null) {
-                params.room(originalInset.first, originalInset.second, originalInset.third)
-                widgetView.requestLayout()
-            }
-            previewScale(originalScale)
-        }
     }
 
     // The open frame's steps, for the grid's fine lines; null on whole cells.

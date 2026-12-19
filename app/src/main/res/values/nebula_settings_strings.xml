@@ -825,6 +825,14 @@
     <string name="widget_look_colors_from">Colors from</string>
     <string name="widget_look_own_color">Own color</string>
     <string name="widget_look_theme">Widgets look</string>
+    <!-- Nebula: one widget's own page in Settings, opened from its Style row (WidgetStylePage). -->
+    <string name="widget_style_page">This widget</string>
+    <string name="widget_style_title">Widgets · %1$s</string>
+    <string name="widget_look_from">From %1$s</string>
+    <string name="widget_effects">Effects</string>
+    <string name="widget_look_content_blur">Content blur</string>
+    <string name="widget_look_shadow_color">Shadow color</string>
+    <string name="widget_style_reset_done">Widget back to its defaults</string>
     <string name="tab_short">Tab</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="moved_to_tab">Moved to %1$s</string>

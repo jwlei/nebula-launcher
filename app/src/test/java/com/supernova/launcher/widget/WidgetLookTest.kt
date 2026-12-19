@@ -1,5 +1,6 @@
 package com.supernova.launcher.widget
 
+import com.supernova.launcher.data.OwnRoom
 import com.supernova.launcher.ui.theme.GradientPick
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
@@ -134,6 +135,31 @@ class WidgetLookTest {
         assertEquals(0xFFFF0000.toInt(), ClockDecor.chosenColor(BlurPanelConfig(contentColor = "#00FF0000")))
         assertEquals(0x7FFFFFFF, ClockDecor.textColorOf(null, own = -1, opacity = 50))
         assertNull(ClockDecor.chosenColor(BlurPanelConfig()))
+    }
+
+    // The one padding a look had before its sides came apart is all three;
+    // sides set clear it, and a look from before reads with no border.
+    @Test
+    fun aLooksOldPaddingIsEverySideUntilItsSidesAreSet() {
+        val old = json.decodeFromString<BlurPanelConfig>("""{"color":"#33FFFFFF","paddingDp":10}""")
+        assertEquals(OwnRoom(10, 10, 10), old.ownPadding())
+        assertNull(old.borderWidth)
+        assertNull(old.borderColor)
+        val set = old.withPadding(OwnRoom(top = 4))
+        assertEquals(0, set.paddingDp)
+        assertEquals(OwnRoom(top = 4), set.ownPadding())
+        assertNull(BlurPanelConfig().ownPadding())
+        assertNull(old.withPadding(OwnRoom()).ownPadding())
+    }
+
+    @Test
+    fun aLooksSidesAndBorderAreKeptAndBounded() {
+        val look = BlurPanelConfig(padding = OwnRoom(side = 99), borderWidth = 9, borderColor = "#FF102030")
+        val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), look))
+        assertEquals(look, back)
+        val bounded = look.bounded()
+        assertEquals(OwnRoom(side = BlurPanelConfig.PADDING_MAX_DP), bounded.padding)
+        assertEquals(com.supernova.launcher.ui.theme.SurfaceBorder.MAX_DP, bounded.borderWidth)
     }
 
     @Test

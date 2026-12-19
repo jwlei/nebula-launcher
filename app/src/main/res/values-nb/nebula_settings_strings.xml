@@ -673,6 +673,14 @@
     <string name="widget_look_colors_from">Farger fra</string>
     <string name="widget_look_own_color">Egen farge</string>
     <string name="widget_look_theme">Modulenes utseende</string>
+    <!-- Nebula: one widget's own page in Settings, opened from its Style row (WidgetStylePage). -->
+    <string name="widget_style_page">Denne modulen</string>
+    <string name="widget_style_title">Moduler · %1$s</string>
+    <string name="widget_look_from">Fra %1$s</string>
+    <string name="widget_effects">Effekter</string>
+    <string name="widget_look_content_blur">Uskarphet på innholdet</string>
+    <string name="widget_look_shadow_color">Skyggefarge</string>
+    <string name="widget_style_reset_done">Modulen er tilbake til standard</string>
     <string name="tab_short">Fane</string>
     <string name="move_to_tab">Flytt til fane</string>
     <string name="moved_to_tab">Flyttet til %1$s</string>

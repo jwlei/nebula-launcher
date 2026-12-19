@@ -4620,12 +4620,18 @@ class LauncherActivity :
             ItemType.WIDGET -> {
                 // The one a stack shows.
                 val shown = com.supernova.launcher.data.WidgetStacks.only(item, widgets.shownIn(item))
-                // Nebula: every widget's settings in one screen (a Clock's
-                // style, a stack's, a Blur panel's, the look any widget can
-                // have), locked or not; its margin and scale only unlocked.
-                menu.addRow(getString(R.string.widget_style), R.drawable.ic_menu_edit) {
-                    com.supernova.launcher.ui.WidgetStyleScreen(this, viewModel, widgets)
-                        .show(item, widgets.stackView(item) ?: anchor, layout = !locked)
+                // Nebula: every widget's settings on its own page in Settings
+                // (its look as a surface's, a Clock's style, a stack's),
+                // locked or not; its layout rows wait while it is locked.
+                shown.appWidgetId?.let { widgetId ->
+                    menu.addRow(getString(R.string.widget_style), R.drawable.ic_menu_edit) {
+                        val target = com.supernova.launcher.ui.settings.WidgetTarget(item.id, widgetId)
+                        startActivity(
+                            Intent(this, SettingsActivity::class.java)
+                                .putExtra(SettingsActivity.EXTRA_WIDGET, target.key())
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        )
+                    }
                 }
                 if (!locked) {
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
@@ -4667,7 +4673,7 @@ class LauncherActivity :
                 }
                 // The widget's own settings screen, for widgets that offer it
                 // after they are placed.
-                // A Blur panel's are in its Style screen.
+                // A Blur panel's are on its page in Settings (Style).
                 if (!com.supernova.launcher.widget.BlurPanels.isPanel(shown.widgetProvider) && widgets.isReconfigurable(shown.appWidgetId)) {
                     menu.addRow(getString(R.string.widget_settings), R.drawable.ic_menu_edit) {
                         widgets.openWidgetSettings(shown.appWidgetId)

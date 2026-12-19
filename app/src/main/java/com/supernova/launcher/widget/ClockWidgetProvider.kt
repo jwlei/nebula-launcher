@@ -118,7 +118,7 @@ open class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         // The date's pattern for `dateStyle` in the phone's language: the
-        // widget's TextClocks and the Style screen's examples both read it.
+        // widget's TextClocks and the widget page's examples both read it.
         fun datePattern(dateStyle: ClockStyle.DateStyle): String =
             DateFormat.getBestDateTimePattern(Locale.getDefault(), dateStyle.skeleton)
 

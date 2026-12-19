@@ -34,9 +34,8 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
         inner.setColor(HexColor.parse(config.color) ?: android.graphics.Color.TRANSPARENT)
         inner.cornerRadius = config.cornerDp * density
         inner.strength = BlurPanelConfig.strength(config.blur)
-        // A look wearing the theme's Widgets look has its border too.
-        val outline = if (config.source == LookSource.THEME) WidgetLooks.shared.outline else SurfaceBorder.Outline.NONE
-        SurfaceBorder.apply(inner, outline, density)
+        // Its own border, over the Widgets look's while it wears that.
+        SurfaceBorder.apply(inner, WidgetBorder.outline(config, WidgetLooks.shared.outline), density)
         place(bounds)
         invalidateSelf()
     }

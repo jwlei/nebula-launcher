@@ -5,7 +5,7 @@ import androidx.core.content.edit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Nebula: one Clock widget's look, set from its hold menu (ui/ClockSection).
+// Nebula: one Clock widget's look, set on its page in Settings (ui/settings/ClockRows).
 // The layout, size and opacity go in the widget's own views, so they show in
 // any launcher; the font, spacing, gradient and shadow are put on by Nebula's
 // host view (ClockDecor), which a widget's views can't ask for.

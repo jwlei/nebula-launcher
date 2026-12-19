@@ -29,11 +29,11 @@ internal class FolderStylePage(
     private val actions: SettingsCatalogue.Actions,
     val target: FolderTarget,
     private val resets: SettingsResets
-) {
+) : ItemPage {
     private val rows = FolderStyleRows(context, viewModel, target, resets, actions.pickChoice)
     private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
 
-    val section: SettingsSection by lazy {
+    override val section: SettingsSection by lazy {
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
@@ -43,15 +43,16 @@ internal class FolderStylePage(
     }
 
     // "Folders · Work"; the folder gone, the page's own name.
-    fun title(): String = target.name(viewModel)?.let { context.getString(R.string.folder_style_title, it) }
+    override fun title(): String = target.name(viewModel)?.let { context.getString(R.string.folder_style_title, it) }
         ?: context.getString(TITLE)
 
     // What the preview draws: this folder as it opens.
-    fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
+    override fun shown(prefs: LauncherPrefs): LauncherPrefs = FolderLooks.prefs(prefs, rows.look())
 
+    override fun key(): String = target.key()
 
     // The page menu's Reset this folder.
-    fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
+    override fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
         if (rows.look().isDefault) {
             Toast.makeText(context, R.string.folder_style_reset_nothing, Toast.LENGTH_SHORT).show()
         } else {

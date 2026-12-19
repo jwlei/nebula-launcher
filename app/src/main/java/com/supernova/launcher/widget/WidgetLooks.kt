@@ -16,8 +16,8 @@ import com.supernova.launcher.ui.theme.WidgetRoom
 // widget id): a background of tint and blurred wallpaper behind it, padding
 // between that and the widget, a tint, a blur and a shadow on the widget's
 // content, and a shadow under the background. A widget with none stored has
-// none of it, and is drawn as it always was. Set in the widget's Style
-// screen (ui/WidgetStyleScreen).
+// none of it, and is drawn as it always was. Set on the widget's own page in
+// Settings (ui/settings/WidgetStylePage).
 object WidgetLooks {
 
     // The colours a look wears that doesn't pick its own (LookSource): the
@@ -129,9 +129,8 @@ object WidgetLooks {
             else -> host.background = BlurPanelDrawable(host, id)
         }
         val density = context.resources.displayMetrics.density
-        // Its look's own padding, else the Widgets surface's.
-        val own = look?.paddingDp?.takeIf { it > 0 }?.let { WidgetRoom(it, it, it) }
-        pad(host, if (panel) WidgetRoom.NONE else own ?: shared.padding, density)
+        // Its look's own padding on each side it set, else the Widgets surface's.
+        pad(host, if (panel) WidgetRoom.NONE else shared.padding.over(look?.ownPadding()), density)
         // A Clock takes the content's colour as its text's (ClockDecor), on
         // a fresh update, which sets its own colours first (a look taken off
         // gives them back), and its shadow as its text's; anything else

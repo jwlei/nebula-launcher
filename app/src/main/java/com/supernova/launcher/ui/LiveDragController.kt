@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ownMargins
 import android.animation.Animator
 import android.animation.ObjectAnimator
 import android.animation.ValueAnimator
@@ -1537,7 +1538,7 @@ class LiveDragController(
         if (widget != null) {
             // A placed widget keeps its own padding; a new one has the setting's.
             val room = WidgetRoom.margin(
-                prefs, (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.widgetPadding
+                prefs, (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }?.ownMargins
             )
             val inset = context.dp(room.side)
             // The cells the drop takes, as the hover outlined them: a placed

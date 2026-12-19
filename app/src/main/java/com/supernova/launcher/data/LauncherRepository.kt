@@ -10,6 +10,7 @@ import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.modes.PieceRoom
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
@@ -629,8 +630,11 @@ class LauncherRepository(private val context: Context) {
         return saved
     }
 
-    suspend fun setWidgetPadding(itemId: String, paddingDp: Int?) =
-        editWidget(itemId) { it.copy(widgetPadding = paddingDp?.coerceIn(0, MAX_WIDGET_PADDING_DP)) }
+    // Nebula: a widget's own margins, each side apart; the one Margin from
+    // before goes, its sides now in these.
+    suspend fun setWidgetMargins(itemId: String, room: OwnRoom?) = editWidget(itemId) {
+        it.copy(widgetMargins = room?.bounded(0, SurfaceSpacing.MARGIN_MAX)?.orNull(), widgetPadding = null)
+    }
 
     // Nebula: the widget's content zoom (WidgetScale); null is 100 %.
     suspend fun setWidgetScale(itemId: String, percent: Int?) =
@@ -1920,8 +1924,5 @@ class LauncherRepository(private val context: Context) {
         // reference launcher has no limit (#453: still adding at 27 pages);
         // this only stops a runaway, such as an import's stray page number.
         const val MAX_PAGES = 100
-        // The top of the Widget padding bar, which a widget's own padding
-        // shares.
-        const val MAX_WIDGET_PADDING_DP = 24
     }
 }

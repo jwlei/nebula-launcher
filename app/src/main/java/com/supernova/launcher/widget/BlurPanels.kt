@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.Context
 import android.view.View
 import androidx.core.content.edit
+import com.supernova.launcher.data.OwnRoom
 import com.supernova.launcher.ui.theme.HexColor
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -47,8 +48,23 @@ data class BlurPanelConfig(
     val followStyle: Boolean = false,
     // Nebula: where those colours come from (LookSource), by name; null is
     // a look from before the choice: the theme's with followStyle, else its own.
-    val colorsFrom: String? = null
+    val colorsFrom: String? = null,
+    // Nebula: its own padding, each side apart (OwnRoom); a side unset is
+    // the Widgets surface's. paddingDp is the one amount from before, every
+    // side's while this is unset (ownPadding).
+    val padding: OwnRoom? = null,
+    // Nebula: its own border (WidgetBorder), each part null for the Widgets
+    // look's while it wears that, else none: a width in dp (0: none here) and
+    // a colour "#AARRGGBB".
+    val borderWidth: Int? = null,
+    val borderColor: String? = null
 ) {
+    // Its padding of its own: the sides set, else the one amount from before.
+    fun ownPadding(): OwnRoom? = padding ?: paddingDp.takeIf { it > 0 }?.let(OwnRoom::all)
+
+    // With these sides its own; the amount from before goes with them.
+    fun withPadding(room: OwnRoom?): BlurPanelConfig = copy(padding = room?.orNull(), paddingDp = 0)
+
     val source: LookSource
         get() = LookSource.of(colorsFrom) ?: if (followStyle) LookSource.THEME else LookSource.OWN
 
@@ -100,6 +116,8 @@ data class BlurPanelConfig(
         marginXDp = marginXDp.coerceIn(0, MARGIN_MAX_DP),
         marginYDp = marginYDp.coerceIn(0, MARGIN_MAX_DP),
         paddingDp = paddingDp.coerceIn(0, PADDING_MAX_DP),
+        padding = padding?.bounded(0, PADDING_MAX_DP)?.orNull(),
+        borderWidth = borderWidth?.coerceIn(0, com.supernova.launcher.ui.theme.SurfaceBorder.MAX_DP),
         contentBlur = contentBlur.coerceIn(0, BLUR_MAX),
         contentShadow = contentShadow.bounded(),
         backShadow = backShadow.bounded()

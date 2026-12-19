@@ -1,7 +1,12 @@
 package com.supernova.launcher.ui.theme
 
+import com.supernova.launcher.data.ItemType
+import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.OwnRoom
+import com.supernova.launcher.data.ownMargins
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class WidgetRoomTest {
@@ -16,11 +21,33 @@ class WidgetRoomTest {
         assertEquals(WidgetRoom(side = 6, top = 20, bottom = 6), WidgetRoom.margin(top))
     }
 
-    // A widget's own margin is one amount for every side, over the surface's.
+    // A widget's own margin on each side it set, the surface's on the rest.
     @Test
-    fun aWidgetsOwnMarginIsEverySides() {
+    fun aWidgetsOwnMarginsAreEachSidesOverTheSurfaces() {
         val prefs = SurfaceSpacing.with(LauncherPrefs()) { it.copy(marginTop = 20, marginSide = 4) }
-        assertEquals(WidgetRoom(9, 9, 9), WidgetRoom.margin(prefs, own = 9))
+        assertEquals(WidgetRoom(9, 9, 9), WidgetRoom.margin(prefs, OwnRoom(9, 9, 9)))
+        assertEquals(WidgetRoom(side = 4, top = 2, bottom = 0), WidgetRoom.margin(prefs, OwnRoom(top = 2)))
+    }
+
+    // The one Margin a widget had before its sides came apart is all three,
+    // until a side is set; a side set clears it.
+    @Test
+    fun aWidgetsOldMarginIsEverySideUntilItsSidesAreSet() {
+        val old = LauncherItem(id = "w", itemType = ItemType.WIDGET, widgetPadding = 7)
+        assertEquals(OwnRoom(7, 7, 7), old.ownMargins)
+        assertEquals(WidgetRoom(7, 7, 7), WidgetRoom.margin(LauncherPrefs(), old.ownMargins))
+        val set = old.copy(widgetMargins = OwnRoom(side = 3))
+        assertEquals(OwnRoom(side = 3), set.ownMargins)
+        assertNull(LauncherItem(id = "w", itemType = ItemType.WIDGET).ownMargins)
+    }
+
+    // A look's own padding goes over the surface's, side by side, never
+    // below zero.
+    @Test
+    fun aLooksOwnPaddingIsEachSideOverTheSurfaces() {
+        val shared = WidgetRoom(side = 6, top = 4, bottom = 4)
+        assertEquals(shared, shared.over(null))
+        assertEquals(WidgetRoom(side = 6, top = 12, bottom = 0), shared.over(OwnRoom(top = 12, bottom = -5)))
     }
 
     // A view has no padding below zero, whatever is stored.
