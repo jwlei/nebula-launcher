@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Clock line in a widget picker (previewLayout): the time and
+     the date (live) as widget_clock_line draws them, on the panel as the
+     Clock's preview is, so its white text shows on a light picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_widget_panel"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/space_md"
+    android:paddingVertical="@dimen/space_xs">
+
+    <TextClock
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="h:mm"
+        android:format24Hour="HH:mm"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:textColor="@color/widgetText"
+        android:textSize="28sp"
+        android:textStyle="bold" />
+
+    <TextClock
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:format12Hour="EEE, d MMMM"
+        android:format24Hour="EEE, d MMMM"
+        android:gravity="end|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="@color/widgetText"
+        android:textSize="15sp" />
+</LinearLayout>

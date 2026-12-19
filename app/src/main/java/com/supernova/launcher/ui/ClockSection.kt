@@ -9,7 +9,13 @@ import com.supernova.launcher.widget.ClockWidgetProvider
 // Nebula: a Clock widget's own section of its Style screen. Each change is
 // stored and the widget drawn again at once, which the screen's preview
 // shows; Back stores the style it had back.
-class ClockSection(private val activity: AppCompatActivity, private val widgetId: Int) : StyleSection {
+// Nebula: fresh is the style Default goes back to: the Clock line's own for
+// a Clock line.
+class ClockSection(
+    private val activity: AppCompatActivity,
+    private val widgetId: Int,
+    private val fresh: ClockStyle
+) : StyleSection {
 
     private val original = ClockStyles.of(activity, widgetId)
     private var style = original
@@ -28,6 +34,7 @@ class ClockSection(private val activity: AppCompatActivity, private val widgetId
             listOf(
                 ClockStyle.DatePlace.BELOW to R.string.clock_date_below,
                 ClockStyle.DatePlace.ABOVE to R.string.clock_date_above,
+                ClockStyle.DatePlace.BESIDE to R.string.clock_date_beside,
                 ClockStyle.DatePlace.HIDDEN to R.string.clock_date_hidden
             ),
             style.date
@@ -70,7 +77,7 @@ class ClockSection(private val activity: AppCompatActivity, private val widgetId
         rows.addSwitch(R.string.clock_alarm, style.showAlarm) { apply(style.copy(showAlarm = it)) }
     }
 
-    override fun reset() = apply(ClockStyle())
+    override fun reset() = apply(fresh)
 
     override fun cancel() = apply(original)
 

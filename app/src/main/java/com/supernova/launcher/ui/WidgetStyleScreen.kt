@@ -34,10 +34,12 @@ class WidgetStyleScreen(
         val widgetId = shown.appWidgetId
         val panel = BlurPanels.isPanel(shown.widgetProvider)
         val prefs = viewModel.state.value.prefs
-        val clock = widgetId != null && shown.widgetProvider == ClockWidgetProvider.component(activity)
+        // Nebula: the Clock or the Clock line, and the style its Default goes back to.
+        val clockDefault = widgetId?.let { ClockWidgetProvider.defaultStyle(activity, shown.widgetProvider) }
+        val clock = clockDefault != null
         val sections = buildList {
-            if (widgetId != null && clock) {
-                add(ClockSection(activity, widgetId))
+            if (widgetId != null && clockDefault != null) {
+                add(ClockSection(activity, widgetId, clockDefault))
             }
             widgetId?.let { OwnWidgetSections.of(activity, shown.widgetProvider, it) }?.let(::add)
             (widgetView as? WidgetStackView)?.takeIf { WidgetStacks.isStack(item) }?.let {

@@ -357,6 +357,24 @@
                 android:resource="@xml/clock_widget_info" />
         </receiver>
 
+        <!-- Nebula: the Clock line: the Clock at four cells by one, the time
+             and the date in one line. Hears what the Clock hears. -->
+        <receiver
+            android:name="com.supernova.launcher.widget.ClockLineWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_clock_line_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/clock_line_widget_info" />
+        </receiver>
+
         <!-- Nebula: the Calendar widget: today's date and the week's events,
              listed by its service, kept current by its job (content watch on
              the calendar), and its way to ask for calendar access. -->

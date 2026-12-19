@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Clock line (ClockLineWidgetProvider): the Clock at four cells
+     by one, the time and the date in one line. Its time and date tick by
+     themselves, so it never asks to be updated on a schedule. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:description="@string/widget_clock_line_description"
+    android:initialLayout="@layout/widget_clock_line"
+    android:minWidth="250dp"
+    android:minHeight="40dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewImage="@drawable/preview_widget_clock"
+    android:previewLayout="@layout/widget_clock_line_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    tools:targetApi="s" />

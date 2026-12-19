@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.provider.AlarmClock
 import android.text.format.DateFormat
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import com.supernova.launcher.R
 import java.util.Locale
@@ -19,8 +20,9 @@ import java.util.Locale
 // is set. The time and date are TextClocks, which the host keeps ticking;
 // this only sets the date's pattern (its style, in the language), the alarm
 // line, the text sizes for the widget's size and the taps. A tap on the time
-// opens the clock app's alarms, one on the date the calendar.
-class ClockWidgetProvider : AppWidgetProvider() {
+// opens the clock app's alarms, one on the date the calendar. Open for the
+// Clock line (ClockLineWidgetProvider), the same Clock in one row.
+open class ClockWidgetProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, appWidgetIds: IntArray) {
         appWidgetIds.forEach { update(context, manager, it) }
@@ -36,10 +38,11 @@ class ClockWidgetProvider : AppWidgetProvider() {
     ) = update(context, manager, appWidgetId)
 
     // The next alarm changed, or the clock, its zone or the language: every
-    // Clock widget again. (These broadcasts may reach a manifest receiver.)
+    // Clock widget of this receiver again (each kind hears these itself).
+    // (These broadcasts may reach a manifest receiver.)
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
-        if (intent.action in REFRESH_ON) updateAll(context)
+        if (intent.action in REFRESH_ON) updateKind(context, javaClass)
     }
 
     companion object {
@@ -51,26 +54,27 @@ class ClockWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_LOCALE_CHANGED
         )
 
-        // The time's size in dp for a widget this many dp tall and wide: it
-        // fills about half the height, and four digits fit the width. In dp,
-        // not sp: worked out from the widget's box, it must fit that box at
-        // any font size.
-        private const val TIME_OF_HEIGHT = 0.5f
-        private const val TIME_OF_WIDTH = 0.28f
-        private const val TIME_MIN_DP = 28f
-        private const val TIME_MAX_DP = 200f
-        private const val DATE_OF_TIME = 0.28f
-        private const val DATE_MIN_DP = 12f
+        // Nebula: the Clock's receivers, each with the style a widget of it
+        // starts with.
+        private val KINDS = mapOf(
+            ClockWidgetProvider::class.java to ClockStyle(),
+            ClockLineWidgetProvider::class.java to ClockStyle.LINE
+        )
 
-        fun updateAll(context: Context) {
+        fun updateAll(context: Context) = KINDS.keys.forEach { updateKind(context, it) }
+
+        private fun updateKind(context: Context, kind: Class<*>) {
             val manager = AppWidgetManager.getInstance(context)
-            manager.getAppWidgetIds(ComponentName(context, ClockWidgetProvider::class.java))
-                .forEach { update(context, manager, it) }
+            manager.getAppWidgetIds(ComponentName(context, kind)).forEach { update(context, manager, it) }
         }
 
-        // As LauncherItem.widgetProvider holds it.
-        fun component(context: Context): String =
-            ComponentName(context, ClockWidgetProvider::class.java).flattenToString()
+        // Nebula: the style a Clock of this provider (as
+        // LauncherItem.widgetProvider holds it) starts with, which Default
+        // goes back to; null for any other widget.
+        fun defaultStyle(context: Context, provider: String?): ClockStyle? =
+            KINDS.entries.firstOrNull { ComponentName(context, it.key).flattenToString() == provider }?.value
+
+        fun isClock(className: String): Boolean = KINDS.keys.any { it.name == className }
 
         // One widget again, as its style was just changed.
         fun update(context: Context, appWidgetId: Int) =
@@ -78,53 +82,38 @@ class ClockWidgetProvider : AppWidgetProvider() {
 
         private fun update(context: Context, manager: AppWidgetManager, appWidgetId: Int) {
             val style = ClockStyles.of(context, appWidgetId)
-            val views = RemoteViews(context.packageName, R.layout.widget_clock)
+            val kind = ClockLayouts.kind(style)
+            val views = RemoteViews(context.packageName, ClockViews.layout(kind))
+            val dates = ClockViews.dates(kind)
             val datePattern = datePattern(style.dateStyle)
-            val shownDate = when (style.date) {
-                ClockStyle.DatePlace.BELOW -> R.id.widgetClockDate
-                ClockStyle.DatePlace.ABOVE -> R.id.widgetClockDateAbove
-                ClockStyle.DatePlace.HIDDEN -> null
-            }
-            listOf(R.id.widgetClockDate, R.id.widgetClockDateAbove).forEach { date ->
+            val shownDate = ClockLayouts.shownDate(style)
+            dates.forEach { (slot, date) ->
                 views.setCharSequence(date, "setFormat12Hour", datePattern)
                 views.setCharSequence(date, "setFormat24Hour", datePattern)
-                val visible = if (date == shownDate) android.view.View.VISIBLE else android.view.View.GONE
-                views.setViewVisibility(date, visible)
+                views.setViewVisibility(date, if (slot == shownDate) View.VISIBLE else View.GONE)
             }
-            views.setInt(R.id.widgetClockRoot, "setGravity", gravityOf(style.align))
+            if (kind == ClockLayouts.Kind.STACKED) {
+                views.setInt(R.id.widgetClockRoot, "setGravity", ClockViews.gravityOf(style.align))
+            }
 
             val options = manager.getAppWidgetOptions(appWidgetId)
             val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT).takeIf { it > 0 } ?: DEFAULT_DP
             val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH).takeIf { it > 0 } ?: DEFAULT_DP
-            val fit = minOf(height * TIME_OF_HEIGHT, width * TIME_OF_WIDTH)
-            val time = (fit * style.size / ClockStyle.FIT_SIZE).coerceIn(TIME_MIN_DP, TIME_MAX_DP)
-            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_DIP, time)
-            val dateDp = (fit * DATE_OF_TIME).coerceAtLeast(DATE_MIN_DP)
-            views.setTextViewTextSize(R.id.widgetClockDate, TypedValue.COMPLEX_UNIT_DIP, dateDp)
-            views.setTextViewTextSize(R.id.widgetClockDateAbove, TypedValue.COMPLEX_UNIT_DIP, dateDp)
+            val sizes = ClockLayouts.sizes(kind, width, height, style.size)
+            views.setTextViewTextSize(R.id.widgetClockTime, TypedValue.COMPLEX_UNIT_DIP, sizes.timeDp)
+            dates.values.forEach { views.setTextViewTextSize(it, TypedValue.COMPLEX_UNIT_DIP, sizes.dateDp) }
+            // Nebula: in a line the alarm is as large as the date beside it.
+            if (kind != ClockLayouts.Kind.STACKED) {
+                views.setTextViewTextSize(R.id.widgetClockAlarm, TypedValue.COMPLEX_UNIT_DIP, sizes.dateDp)
+            }
 
             val alarm = nextAlarm(context)?.takeIf { style.showAlarm }
             views.setTextViewText(R.id.widgetClockAlarm, alarm.orEmpty())
-            val alarmShown = if (alarm == null) android.view.View.GONE else android.view.View.VISIBLE
-            views.setViewVisibility(R.id.widgetClockAlarm, alarmShown)
+            views.setViewVisibility(R.id.widgetClockAlarm, if (alarm == null) View.GONE else View.VISIBLE)
             views.setTextViewCompoundDrawablesRelative(R.id.widgetClockAlarm, R.drawable.ic_widget_alarm, 0, 0, 0)
 
-            val text = WidgetTheme.onWallpaper(context)
-            // Nebula: the look's text colour, as ClockDecor puts it on.
-            val main = ClockDecor.textColor(context, appWidgetId, text.main, style.opacity)
-            views.setTextColor(R.id.widgetClockTime, main)
-            views.setTextColor(R.id.widgetClockDate, main)
-            views.setTextColor(R.id.widgetClockDateAbove, main)
-            views.setTextColor(
-                R.id.widgetClockAlarm, ClockDecor.textColor(context, appWidgetId, text.secondary, style.opacity)
-            )
-
-            val alarms = WidgetIntents.opens(context, "clock/alarms", Intent(AlarmClock.ACTION_SHOW_ALARMS))
-            views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)
-            views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, "clock/next-alarm"))
-            val calendar = WidgetIntents.calendarToday(context, REQUEST_CALENDAR)
-            views.setOnClickPendingIntent(R.id.widgetClockDate, calendar)
-            views.setOnClickPendingIntent(R.id.widgetClockDateAbove, calendar)
+            ClockViews.colour(context, views, appWidgetId, style.opacity, dates.values)
+            ClockViews.taps(context, views, dates.values)
             manager.updateAppWidget(appWidgetId, views)
         }
 
@@ -132,12 +121,6 @@ class ClockWidgetProvider : AppWidgetProvider() {
         // widget's TextClocks and the Style screen's examples both read it.
         fun datePattern(dateStyle: ClockStyle.DateStyle): String =
             DateFormat.getBestDateTimePattern(Locale.getDefault(), dateStyle.skeleton)
-
-        private fun gravityOf(align: ClockStyle.Align): Int = when (align) {
-            ClockStyle.Align.START -> android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
-            ClockStyle.Align.CENTER -> android.view.Gravity.CENTER
-            ClockStyle.Align.END -> android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
-        }
 
         // "Wed 07:30" for the next alarm the system knows of, in the
         // phone's 12 or 24 hour clock; null with none set.
@@ -149,8 +132,55 @@ class ClockWidgetProvider : AppWidgetProvider() {
         }
 
         private const val DEFAULT_DP = 110
-        private const val REQUEST_CALENDAR = 2
     }
+}
+
+// Nebula: what the Clock's views are beyond their text sizes: the layout a
+// kind draws and its date views, the colours and the taps.
+private object ClockViews {
+
+    fun layout(kind: ClockLayouts.Kind): Int = LAYOUTS.getValue(kind)
+
+    // The date views in the kind's layout, by slot.
+    fun dates(kind: ClockLayouts.Kind): Map<ClockLayouts.DateSlot, Int> =
+        DATES.filterKeys { kind != ClockLayouts.Kind.LINE_CENTERED || it == ClockLayouts.DateSlot.AFTER }
+
+    fun colour(context: Context, views: RemoteViews, widgetId: Int, opacity: Int, dates: Collection<Int>) {
+        val text = WidgetTheme.onWallpaper(context)
+        // Nebula: the look's text colour, as ClockDecor puts it on.
+        val main = ClockDecor.textColor(context, widgetId, text.main, opacity)
+        (dates + R.id.widgetClockTime).forEach { views.setTextColor(it, main) }
+        views.setTextColor(R.id.widgetClockAlarm, ClockDecor.textColor(context, widgetId, text.secondary, opacity))
+    }
+
+    fun taps(context: Context, views: RemoteViews, dates: Collection<Int>) {
+        val alarms = WidgetIntents.opens(context, "clock/alarms", Intent(AlarmClock.ACTION_SHOW_ALARMS))
+        views.setOnClickPendingIntent(R.id.widgetClockTime, alarms)
+        views.setOnClickPendingIntent(R.id.widgetClockAlarm, WidgetIntents.nextAlarm(context, "clock/next-alarm"))
+        val calendar = WidgetIntents.calendarToday(context, REQUEST_CALENDAR)
+        dates.forEach { views.setOnClickPendingIntent(it, calendar) }
+    }
+
+    fun gravityOf(align: ClockStyle.Align): Int = when (align) {
+        ClockStyle.Align.START -> android.view.Gravity.START or android.view.Gravity.CENTER_VERTICAL
+        ClockStyle.Align.CENTER -> android.view.Gravity.CENTER
+        ClockStyle.Align.END -> android.view.Gravity.END or android.view.Gravity.CENTER_VERTICAL
+    }
+
+    private val LAYOUTS = mapOf(
+        ClockLayouts.Kind.STACKED to R.layout.widget_clock,
+        ClockLayouts.Kind.LINE to R.layout.widget_clock_line,
+        ClockLayouts.Kind.LINE_CENTERED to R.layout.widget_clock_line_center
+    )
+
+    // Above or left of the time, below or right of it. The centered line
+    // has the one after the time alone.
+    private val DATES = mapOf(
+        ClockLayouts.DateSlot.BEFORE to R.id.widgetClockDateAbove,
+        ClockLayouts.DateSlot.AFTER to R.id.widgetClockDate
+    )
+
+    private const val REQUEST_CALENDAR = 2
 }
 
 // Nebula: the taps the Clock and Calendar widgets hand the host, as

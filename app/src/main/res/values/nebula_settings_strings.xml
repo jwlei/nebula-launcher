@@ -337,6 +337,9 @@
     <string name="clock_date">Date</string>
     <string name="clock_date_below">Below</string>
     <string name="clock_date_above">Above</string>
+    <string name="clock_date_beside">Beside, in one line</string>
+    <string name="widget_clock_line_title">Clock line</string>
+    <string name="widget_clock_line_description">The time and the date in one line</string>
     <string name="clock_date_hidden">Hidden</string>
     <string name="clock_date_style">Date format</string>
     <string name="clock_align">Align</string>

@@ -275,6 +275,9 @@
     <string name="clock_date">Dato</string>
     <string name="clock_date_below">Under</string>
     <string name="clock_date_above">Over</string>
+    <string name="clock_date_beside">Ved siden av, på én linje</string>
+    <string name="widget_clock_line_title">Klokkelinje</string>
+    <string name="widget_clock_line_description">Klokkeslettet og datoen på én linje</string>
     <string name="clock_date_hidden">Skjult</string>
     <string name="clock_date_style">Datoformat</string>
     <string name="clock_align">Justering</string>

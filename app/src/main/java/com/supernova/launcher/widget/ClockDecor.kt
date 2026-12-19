@@ -62,9 +62,9 @@ object ClockDecor {
     // for none, which leaves the widget's own.
     internal fun chosenColor(look: BlurPanelConfig?): Int? = look?.contentColor?.let(HexColor::parse)?.or(OPAQUE)
 
+    // Nebula: the Clock line too.
     fun isClock(context: Context, info: android.appwidget.AppWidgetProviderInfo?): Boolean =
-        info?.provider?.packageName == context.packageName &&
-            info.provider.className == ClockWidgetProvider::class.java.name
+        info?.provider?.packageName == context.packageName && ClockWidgetProvider.isClock(info.provider.className)
 
     // content: the widget's views as applied; does nothing to anything else.
     fun decorate(content: View, widgetId: Int) {
@@ -75,7 +75,12 @@ object ClockDecor {
             content.findViewById<TextView>(R.id.widgetClockDate),
             content.findViewById<TextView>(R.id.widgetClockDateAbove)
         )
-        time.typeface = face
+        // Nebula: a line's time a step bolder than its date, so it reads first.
+        time.typeface = if (ClockLayouts.kind(style) == ClockLayouts.Kind.STACKED) {
+            face
+        } else {
+            Typeface.create(face, ClockLayouts.lineTimeWeight(style.font), false)
+        }
         time.letterSpacing = if (style.tight) TIGHT_SPACING else 0f
         dates.forEach { it.typeface = face }
         val lines = listOf(time) + dates + listOfNotNull(content.findViewById<TextView>(R.id.widgetClockAlarm))
