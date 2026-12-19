@@ -91,7 +91,7 @@ class HomeDropMark(
         mark.filled = 0f
         if (on) {
             host.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-            filling = play(LiveDragController.WINDOW_EXIT_DELAY_MS) { mark.filled = it }
+            filling = play(HOLD_MS) { mark.filled = it }
         }
         host.invalidate()
     }
@@ -144,6 +144,7 @@ class HomeDropMark(
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, TEXT_SP, context.resources.displayMetrics)
             typeface = Typeface.DEFAULT_BOLD
         }
+        private val shadow = context.dp(SHADOW_DP).toFloat()
         private val box = RectF()
         private val shape = Path()
         private var words: CharSequence = label
@@ -195,6 +196,9 @@ class HomeDropMark(
             }
             text.color = color
             text.alpha = (FULL * shade).toInt()
+            // The light words keep readable over the icons that show through
+            // the plate; the dark ones lie on the solid fill.
+            if (color == LIGHT) text.setShadowLayer(shadow, 0f, 0f, SHADOW) else text.clearShadowLayer()
             val baseline = box.centerY() - (text.descent() + text.ascent()) / 2
             canvas.drawText(words, 0, words.length, (left + iconSize + between).toFloat(), baseline, text)
         }
@@ -207,22 +211,33 @@ class HomeDropMark(
         override fun getOpacity() = PixelFormat.TRANSLUCENT
     }
 
-    private companion object {
+    companion object {
+        // How long a finger holds on the plate before the icon goes to the
+        // home screen: long enough that passing over it, or dropping on the
+        // top row just under it, takes nothing away. The drags that show the
+        // plate wait this long (exitDelayMs) and let go early stays put.
+        const val HOLD_MS = 600L
+
         // How far down from the list's top a hold counts; the plate fills
-        // it but for GAP_DP above and below and SIDE_DP at each side.
-        const val ZONE_DP = 88
-        const val GAP_DP = 8
-        const val SIDE_DP = 16
-        const val RADIUS_DP = 24
-        const val EDGE_DP = 2
-        const val ICON_DP = 28
-        const val BETWEEN_DP = 10
-        const val TEXT_SP = 17f
-        const val ENTER_MS = 180L
-        const val PLATE = 0xE6101014.toInt()
-        const val LIGHT = 0xFFFFFFFF.toInt()
-        const val DARK = 0xFF101014.toInt()
-        const val FULL = 255
+        // it but for GAP_DP above and below and SIDE_DP at each side. Short,
+        // so the top row under it is still a place to drop on.
+        private const val ZONE_DP = 56
+        private const val GAP_DP = 6
+        private const val SIDE_DP = 16
+        private const val RADIUS_DP = 24
+        private const val EDGE_DP = 2
+        private const val ICON_DP = 28
+        private const val BETWEEN_DP = 10
+        private const val TEXT_SP = 17f
+        private const val SHADOW_DP = 4
+        private const val SHADOW = 0xCC000000.toInt()
+        private const val ENTER_MS = 180L
+        // Half see-through: the plate lies over the list's top row, which
+        // shows through it rather than being hidden.
+        private const val PLATE = 0x80101014.toInt()
+        private const val LIGHT = 0xFFFFFFFF.toInt()
+        private const val DARK = 0xFF101014.toInt()
+        private const val FULL = 255
 
         fun house(context: Context, color: Int): Drawable? =
             AppCompatResources.getDrawable(context, R.drawable.ic_home_house)?.mutate()?.apply { setTint(color) }
