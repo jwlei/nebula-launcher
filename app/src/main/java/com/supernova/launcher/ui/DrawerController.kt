@@ -496,7 +496,10 @@ class DrawerController(
 
     // The neighbour's list stops at a dock it slides in with, as the list
     // does (clipListAtDock); the dock may have only now measured, so each
-    // frame. A tab with no dock of its own runs to the foot.
+    // frame. A tab with no dock of its own runs to the foot. The list too,
+    // the moment its tab changes: it kept the last tab's cut and fade until
+    // the dock's room came round in a later layout, and they showed on a tab
+    // with no dock for a frame or more.
     private fun cutPeekAtDock(peek: EdgeFadeRecyclerView, index: Int) {
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
         val docked = dock.enabled && dock.entriesFor(dockKey(binding.drawerTabs.getTabAt(index)?.tag)).isNotEmpty()
@@ -525,7 +528,7 @@ class DrawerController(
         dockRow.settle()
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
-        if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, false)
+        if (tabs.selectedTabPosition >= 0) tabs.setScrollPosition(tabs.selectedTabPosition, 0f, true)
     }
 
     private fun newTabPeek(): EdgeFadeRecyclerView {
@@ -672,10 +675,12 @@ class DrawerController(
         val current = tabs.selectedTabPosition
         if (current < 0 || abs(next - current) != 1) return
         val f = fraction.coerceIn(0f, 1f)
+        // The labels' highlight goes over at the halfway point with the
+        // indicator, rather than only once the swipe has landed.
         if (next > current) {
-            tabs.setScrollPosition(current, f, false)
+            tabs.setScrollPosition(current, f, true)
         } else {
-            tabs.setScrollPosition(next, 1f - f, false)
+            tabs.setScrollPosition(next, 1f - f, true)
         }
     }
 
@@ -1469,6 +1474,7 @@ class DrawerController(
                 // list stays where it was (#432).
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
                 selectedTab = tab.tag
+                cutPeekAtDock(binding.drawerRecycler, tab.position)
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
                 // submit() has cut the pages; only a query filters again.
