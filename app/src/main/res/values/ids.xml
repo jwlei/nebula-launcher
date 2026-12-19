@@ -57,4 +57,26 @@
     <!-- Accessibility action on a swipe-to-open folder inside a folder: it
          opens, as its tap launches the first app. -->
     <item name="a11y_open_folder" type="id" />
+    <!-- Accessibility actions for an icon's own swipes and double tap
+         (IconGestureActions). -->
+    <item name="a11y_gesture_up" type="id" />
+    <item name="a11y_gesture_down" type="id" />
+    <item name="a11y_gesture_left" type="id" />
+    <item name="a11y_gesture_right" type="id" />
+    <item name="a11y_gesture_double_tap" type="id" />
+    <!-- Accessibility actions for the home screen's own gestures, as set in
+         settings (HomePageActions). -->
+    <item name="a11y_home_swipe_up" type="id" />
+    <item name="a11y_home_swipe_down" type="id" />
+    <item name="a11y_home_double_tap" type="id" />
+    <item name="a11y_home_pinch_in" type="id" />
+    <item name="a11y_home_pinch_out" type="id" />
+    <item name="a11y_home_two_finger_swipe_up" type="id" />
+    <item name="a11y_home_two_finger_swipe_down" type="id" />
+    <item name="a11y_home_swipe_left" type="id" />
+    <item name="a11y_home_swipe_right" type="id" />
+    <item name="a11y_home_double_tap_swipe_up" type="id" />
+    <item name="a11y_home_double_tap_swipe_down" type="id" />
+    <item name="a11y_home_two_finger_rotate_cw" type="id" />
+    <item name="a11y_home_two_finger_rotate_ccw" type="id" />
 </resources>

@@ -660,6 +660,10 @@ class FeedController(
         val list = pane.feedRecycler
         list.layoutManager = FeedLayoutManager(context) { list.widgetHolds && !cardDrag.holding }
         cardDrag.attach(pane.feedRecycler)
+        // Nebula: a card a place up or down without a drag, for a screen reader.
+        ListMoveActions.attach(pane.feedRecycler, { adapter.rowsShown.getOrNull(it.bindingAdapterPosition)?.key }) {
+            key, delta -> cardOrder.moveBy(key, delta)
+        }
         pane.feedSearchBar.onTap = { host.onOpenSearch() }
         pane.feedSearchBar.prefs = { viewModel.state.value.prefs }
         // The feed's Settings button opens the Feed page.

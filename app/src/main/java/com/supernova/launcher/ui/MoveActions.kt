@@ -10,14 +10,21 @@ import com.supernova.launcher.R
 // every bind: each replaces the pair before rather than adding to it.
 object MoveActions {
 
-    private val MOVES = listOf(
+    val MOVES = listOf(
         Triple(R.id.a11y_move_up, R.string.a11y_move_up, -1),
         Triple(R.id.a11y_move_down, R.string.a11y_move_down, 1)
     )
 
+    // Earlier and later, for a grid or list read in order rather than up
+    // and down (ListMoveActions).
+    val ORDER = listOf(
+        Triple(R.id.a11y_move_up, R.string.a11y_move_earlier, -1),
+        Triple(R.id.a11y_move_down, R.string.a11y_move_later, 1)
+    )
+
     // step moves the row by delta and says whether it could.
-    fun set(view: View, step: (delta: Int) -> Boolean) {
-        for ((id, label, delta) in MOVES) {
+    fun set(view: View, moves: List<Triple<Int, Int, Int>> = MOVES, step: (delta: Int) -> Boolean) {
+        for ((id, label, delta) in moves) {
             ViewCompat.replaceAccessibilityAction(
                 view, AccessibilityActionCompat(id, null), view.context.getString(label)
             ) { _, _ ->
@@ -28,5 +35,10 @@ object MoveActions {
                 }
             }
         }
+    }
+
+    // A recycled row that no longer moves.
+    fun clear(view: View) {
+        for ((id, _, _) in MOVES) ViewCompat.removeAccessibilityAction(view, id)
     }
 }

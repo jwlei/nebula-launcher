@@ -1235,6 +1235,8 @@ class DrawerController(
             insets
         }
         binding.drawerRecycler.adapter = adapter
+        // Nebula: the list's own order without a drag, for a screen reader.
+        ListMoveActions.attach(binding.drawerRecycler, ::orderKey, ::moveInOrder)
         // Full-list rebinds shouldn't cross-fade every tile. The view cache
         // stays at its default: a cached tile serves only its own position
         // again, so a deep one (24) held the tiles a fling scrolled away
@@ -2693,6 +2695,21 @@ class DrawerController(
             viewModel.appsForPicking().firstOrNull { viewModel.hiddenKey(it) == appKey }
         } ?: return
         viewModel.setGroupMembership(group.id, mapOf(com.supernova.launcher.data.GroupPick.App(app) to true))
+    }
+
+    // An app's or folder's key, while the drawer's order may be changed.
+    private fun orderKey(holder: RecyclerView.ViewHolder): String? {
+        val at = holder.bindingAdapterPosition
+        val item = adapter.appAt(at) != null || adapter.folderAt(at) != null
+        val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
+        return adapter.itemKeyAt(at).takeIf { item && !locked }
+    }
+
+    // As a drag's drop would, one place over in the order shown.
+    private fun moveInOrder(key: String, delta: Int): Boolean {
+        val keys = if (canReorder()) ListMoveActions.moved(adapter.shownKeys(), key, delta) else null
+        keys?.let { onReorderDrop(DrawerReorderDrag.Drop.Reordered(it)) }
+        return keys != null
     }
 
     private fun canReorder(): Boolean {

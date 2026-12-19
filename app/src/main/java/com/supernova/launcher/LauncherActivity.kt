@@ -5307,6 +5307,7 @@ class LauncherActivity :
     // their own pictures, and a folder inside (#369) as its preview, as it
     // would show on home, with its apps' summed badge.
     private fun drawFolderTiles(adapter: FolderMemberAdapter) {
+        adapter.badgeCount = { itemIcons.badgeCount(it) }
         adapter.decorateIcon = { icon, member ->
             if (member.itemType == ItemType.FOLDER) {
                 val count = if (icon != null) itemIcons.folderBadgeCount(member) else 0
@@ -5504,7 +5505,7 @@ class LauncherActivity :
         reorder = (popup?.contentView as? ViewGroup)?.let { content ->
             FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }) { order ->
                 viewModel.reorderFolder(folder.id, order)
-            }
+            }.also { speakFolderMoves(content, adapter, folder.id) }
         }
         activeFolderPopup = popup
         activeFolderAdapter = adapter
@@ -5514,6 +5515,22 @@ class LauncherActivity :
                 .follow(lifecycleScope, viewModel.state) {
                     com.supernova.launcher.ui.FolderCardFollow.homeMembers(it.model.items, folder.id)
                 }
+        }
+    }
+
+    // Nebula: a folder's apps a place at a time, for a screen reader, as a
+    // drag in the card moves them (FolderReorderDrag).
+    private fun speakFolderMoves(content: ViewGroup, adapter: FolderMemberAdapter, folderId: String) {
+        val grid = content.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.folderGrid) ?: return
+        com.supernova.launcher.ui.ListMoveActions.attach(
+            grid, { adapter.members.getOrNull(it.bindingAdapterPosition)?.id }
+        ) { id, delta ->
+            val order = com.supernova.launcher.ui.ListMoveActions.moved(adapter.members.map { it.id }, id, delta)
+            order?.let {
+                adapter.move(adapter.positionOf(id), it.indexOf(id))
+                viewModel.reorderFolder(folderId, it)
+            }
+            order != null
         }
     }
 
@@ -5655,6 +5672,7 @@ class LauncherActivity :
         adapter.onFolderTouched = { item, down ->
             folderPopup.onFolderTouched(held[item.id]?.members?.size ?: 0, down)
         }
+        adapter.badgeCount = { itemIcons.badgeCount(it) }
         adapter.decorateIcon = { icon, member ->
             itemIcons.withBadge(icon, member)
         }
@@ -6353,6 +6371,13 @@ class LauncherActivity :
         inFolder: (() -> Unit)? = null
     ) {
         val bound = item.boundGestures
+        // Nebula: a screen reader keeps swipes and double taps for itself.
+        // A swipe-to-open folder's swipe up is its Open folder action.
+        val opens = item.itemType == ItemType.FOLDER && item.swipeToOpen
+        val spoken = if (opens) bound - IconGesture.UP else bound
+        com.supernova.launcher.ui.IconGestureActions.set(view, spoken, { item.gestureLabel(it) }) {
+            runIconGesture(view, item, it, inFolder, openFolder)
+        }
         if (bound.isEmpty()) return
         val swipes = bound - IconGesture.DOUBLE_TAP
         var startY = 0f
@@ -6729,7 +6754,9 @@ class LauncherActivity :
             page.onPageTap = { event -> sendWallpaperTap(page, event) }
             page.onRoomChanged = { onCanvasRoomChanged() }
             // Nebula: the drawer, search and feed as TalkBack actions on the page.
-            com.supernova.launcher.ui.HomePageActions.attach(page, actions)
+            com.supernova.launcher.ui.HomePageActions.attach(page, actions) {
+                com.supernova.launcher.gesture.GestureDefaults.decode(viewModel.state.value.prefs.gestureBindings)
+            }
         }
         widgets.onPageBound(canvas)
     }

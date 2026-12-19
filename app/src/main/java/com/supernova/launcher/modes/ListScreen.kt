@@ -44,6 +44,9 @@ class ListScreen(
             }
         }
         override fun onMissing(widget: FavoriteWidget) = host.addWidget(widget)
+        override fun badgeCount(app: LaunchableApp): Int =
+            icons.badgeCount(app.packageName, app.className, app.userSerial)
+        override fun bound(view: AppRow, row: ListRow) = touches.speak(view)
     })
 
     private var rows = ListRows(emptyList(), LabelSections::of)

@@ -33,6 +33,9 @@ class FolderMemberAdapter(
     // drawer; set before the first bind.
     var decorateIcon: (Drawable?, LauncherItem) -> Drawable? = { icon, _ -> icon }
 
+    // Nebula: a member's notification count, said after its name.
+    var badgeCount: (LauncherItem) -> Int = { 0 }
+
     // A member shortcut's own stored picture, as the home screen draws it;
     // null falls back to its app's icon. Set before the first bind.
     var shortcutIcon: (LauncherItem) -> Drawable? = { null }
@@ -174,8 +177,8 @@ class FolderMemberAdapter(
             val own = ownEdit(item)?.customLabel
             val name = own ?: item.label
             binding.label.text = own ?: item.shownLabel
-            binding.root.contentDescription =
-                if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
+            val spoken = if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
+            binding.root.contentDescription = binding.root.resources.withBadgeCount(spoken, badgeCount(item))
         }
 
         // A folder opens on a tap, unless it is swipe-to-open: its tap opens
