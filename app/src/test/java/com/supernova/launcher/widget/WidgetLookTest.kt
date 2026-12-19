@@ -111,6 +111,20 @@ class WidgetLookTest {
         assertEquals(following, WidgetLooks.worn(following, null))
     }
 
+    // Colors from: a look from before the choice is the theme's with Follow
+    // the theme on, else its own; a picked source wears that source's
+    // colours, and one this build doesn't know is read as the old flag.
+    @Test
+    fun aLooksColoursComeFromItsSource() {
+        assertEquals(LookSource.OWN, BlurPanelConfig().source)
+        assertEquals(LookSource.THEME, BlurPanelConfig(followStyle = true).source)
+        assertEquals(LookSource.WALLPAPER, BlurPanelConfig().from(LookSource.WALLPAPER).source)
+        assertFalse(BlurPanelConfig(followStyle = true).from(LookSource.SYSTEM).followStyle)
+        assertEquals(LookSource.OWN, BlurPanelConfig(colorsFrom = "LATER").source)
+        val tones = WidgetLooks.Followed(surface = 0xFF112233.toInt(), text = 0xFFFFFFFF.toInt())
+        assertEquals("#FF112233", WidgetLooks.worn(BlurPanelConfig().from(LookSource.SYSTEM), tones).color)
+    }
+
     // A Clock's text has one opacity, its style's: the look's colour is taken
     // solid, so the two never multiply, and no look leaves its own colour.
     @Test

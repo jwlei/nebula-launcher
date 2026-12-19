@@ -44,11 +44,22 @@ data class BlurPanelConfig(
     val backShadow: WidgetShadow = WidgetShadow(),
     // The background, and a Clock's text, in the theme's colours as they are
     // when drawn (WidgetLooks.worn), not in color and contentColor.
-    val followStyle: Boolean = false
+    val followStyle: Boolean = false,
+    // Nebula: where those colours come from (LookSource), by name; null is
+    // a look from before the choice: the theme's with followStyle, else its own.
+    val colorsFrom: String? = null
 ) {
+    val source: LookSource
+        get() = LookSource.of(colorsFrom) ?: if (followStyle) LookSource.THEME else LookSource.OWN
+
+    // followStyle goes along, for a build from before the choice reading
+    // this look (a backup restored there).
+    fun from(source: LookSource): BlurPanelConfig =
+        copy(colorsFrom = source.name, followStyle = source == LookSource.THEME)
+
     // Whether there is a background for its shadow to fall from.
-    fun castsShadow(): Boolean =
-        backShadow.shown && (followStyle || blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0)
+    fun castsShadow(): Boolean = backShadow.shown &&
+        (source != LookSource.OWN || blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0)
 
     // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =

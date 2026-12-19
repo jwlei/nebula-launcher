@@ -667,6 +667,9 @@
     <string name="surface_padding_top">Toppavstand</string>
     <string name="surface_padding_bottom">Bunnavstand</string>
     <string name="surface_padding_side">Sideavstand</string>
+    <string name="widget_look_colors_from">Farger fra</string>
+    <string name="widget_look_own_color">Egen farge</string>
+    <string name="widget_look_theme">Modulenes utseende</string>
     <string name="tab_short">Fane</string>
     <string name="move_to_tab">Flytt til fane</string>
     <string name="moved_to_tab">Flyttet til %1$s</string>

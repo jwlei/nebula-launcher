@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.TonalPalette
 import com.supernova.launcher.ui.theme.WallpaperGradient
 import com.supernova.launcher.ui.theme.gradientPick
+import com.supernova.launcher.widget.LookSource
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.WidgetShadow
@@ -67,8 +68,8 @@ class LookSection(
         activity.getString(if (panel) R.string.blur_panel_title else R.string.widget_look)
 
     override fun addRows(rows: DialogRows) {
-        rows.addSwitch(R.string.widget_look_follow, look.followStyle) {
-            change(look.copy(followStyle = it))
+        rows.addChoice(R.string.widget_look_colors_from, SOURCES, look.source) {
+            change(look.from(it))
             showTarget()
         }
         if (!panel) {
@@ -139,7 +140,8 @@ class LookSection(
     // gradients are the background's, and a Clock's text's. A colour the
     // theme gives (Follow the theme) has no picker.
     private fun showTarget() {
-        val themed = look.followStyle && (target == Target.BACKGROUND || (target == Target.CONTENT && clock))
+        val given = target == Target.BACKGROUND || (target == Target.CONTENT && clock)
+        val themed = look.source != LookSource.OWN && given
         pickerRow.isVisible = !themed
         blurRow.isVisible = !onShadow
         strengthRow.isVisible = onShadow
@@ -237,6 +239,14 @@ class LookSection(
     }
 
     private companion object {
+        // Colors from: the look's own, the theme's Widgets look, or
+        // Material's tones of the system's or the wallpaper's colours.
+        val SOURCES = listOf(
+            LookSource.OWN to R.string.widget_look_own_color,
+            LookSource.THEME to R.string.widget_look_theme,
+            LookSource.SYSTEM to R.string.palette_system,
+            LookSource.WALLPAPER to R.string.palette_wallpaper
+        )
         const val PERCENT = 100
         const val OPAQUE = 0xFF
         const val ALPHA_SHIFT = 24

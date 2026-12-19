@@ -819,6 +819,9 @@
     <string name="surface_padding_top">Top padding</string>
     <string name="surface_padding_bottom">Bottom padding</string>
     <string name="surface_padding_side">Side padding</string>
+    <string name="widget_look_colors_from">Colors from</string>
+    <string name="widget_look_own_color">Own color</string>
+    <string name="widget_look_theme">Widgets look</string>
     <string name="tab_short">Tab</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="moved_to_tab">Moved to %1$s</string>
