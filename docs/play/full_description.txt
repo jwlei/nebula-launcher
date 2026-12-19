@@ -1,0 +1,50 @@
+Make it yours. Keep it yours. Keep it fast.
+
+Nebula is a home screen you can shape down to the last border and blur, with a live preview of every change. It has no internet permission, so nothing you do on it leaves your phone. And it is built light, so it starts fast and stays quick.
+
+<b>Make it yours</b>
+• Live previews: every settings page shows its change on your own wallpaper, with undo and reset
+• Seven presets to start from, and every part of one is yours to change
+• My themes: save a whole look under a name and switch between them
+• Blur, clear or smoked glass, Material You tones or true black, for each surface on its own
+• Dock, drawer, folders, menus, search bars and widgets: each with its own color, opacity, blur, corners and borders
+• Gradients made from your wallpaper, or any color you pick
+• Icon packs, icon shapes, tinted icons and your own font for app names
+
+<b>Keep it yours</b>
+• No internet permission: Nebula cannot send anything anywhere
+• No account, no ads, no analytics
+• Private apps behind your fingerprint, face or PIN
+• Every other permission is optional and used only by the feature that asks for it
+• Open source under the AGPL-3.0
+
+<b>Keep it fast</b>
+• A small app, optimized at build time, with start-up code compiled ahead of time
+• Icons cached and loaded off the main thread
+• Nothing running in the background unless a feature you turn on needs it
+
+<b>Home screen and drawer</b>
+• Adjustable grid, icon size, labels and margins
+• A dock of up to three rows, and a dock inside the app drawer too
+• Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame and Screen time widgets
+• Folders that each look, lay out and open their own way
+• Tabs, a Work tab and hidden apps
+• Gestures on the home screen and on every single icon
+
+<b>Find your apps</b>
+• Search by index: tap a letter to see only the apps that start with it
+• An alphabet bar in the drawer, on either side
+• Search that also opens settings pages and web addresses, sets timers and alarms, and creates events
+
+<b>Yours to keep</b>
+• Back up and restore your whole setup to a file
+• Automatic backups before a preset, a reset or an import
+• Import a backup from Supernova, or parts of one from Nova Launcher, Lawnchair or Smart Launcher
+• In ten languages
+
+Nebula is built on Supernova by tanujnotes, an open source launcher. It takes in every update from there and adds its own.
+
+<b>Permissions</b>
+Contacts for search and the feed, calendar for the events card and Calendar widget, phone for direct dial shortcuts, notification access for badges and what is playing, usage access for the Screen time widget. The accessibility service or device admin is used for gestures that lock the screen, open recent apps, quick settings or the power menu, or take a screenshot, and the accessibility service takes a picture of your wallpaper for blur. It reads no screen content and nothing you type. All of these are off until you turn the feature on.
+
+Source, issues and the privacy policy: https://github.com/jwlei/nebula-launcher
