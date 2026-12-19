@@ -1079,6 +1079,14 @@ class LauncherViewModel(
         edit: (List<com.supernova.launcher.data.StackedWidget>) -> List<com.supernova.launcher.data.StackedWidget>
     ) = persist { repository.editStack(itemId, edit) }
 
+    // Nebula: a widget onto `rect` from Fine positioning (FinePlacement).
+    fun placeWidgetFinely(itemId: String, rect: WorkspaceGeometry.CellRect, onRefused: () -> Unit = {}) {
+        val prefs = state.value.prefs
+        viewModelScope.launch {
+            if (!repository.placeWidgetFinely(itemId, rect, prefs.gridCols, prefs.gridRows)) onRefused()
+        }
+    }
+
     fun resizeWidget(
         itemId: String,
         rect: WorkspaceGeometry.CellRect,

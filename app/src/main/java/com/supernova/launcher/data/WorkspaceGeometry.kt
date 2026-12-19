@@ -97,10 +97,14 @@ object WorkspaceGeometry {
         return kotlin.math.abs(halves - halves.roundToInt()) < ALIGN_TOLERANCE
     }
 
+    // Nebula: a widget placed past the edge with Fine positioning fits
+    // where it hangs (FinePlacement).
     private fun fits(item: LauncherItem, cols: Int, rows: Int): Boolean {
         val x = item.workspaceX
         val y = item.workspaceY
-        return inBounds(itemRect(item, cols, rows), cols, rows) &&
+        val rect = itemRect(item, cols, rows)
+        if (item.overhangs && item.itemType == ItemType.WIDGET) return FinePlacement.within(rect, cols, rows)
+        return inBounds(rect, cols, rows) &&
             (item.itemType == ItemType.WIDGET || x == null || y == null ||
                 onOwnGrid(x * cols, item.cellX, item.spanX) && onOwnGrid(y * rows, item.cellY, item.spanY))
     }
@@ -305,10 +309,22 @@ object WorkspaceGeometry {
         val top = (rect.top * steps.y).roundToInt()
         val right = (rect.right * steps.x).roundToInt()
         val bottom = (rect.bottom * steps.y).roundToInt()
+        // Nebula: on the grid, as every placement is; the few that may
+        // leave a widget past its edge (FinePlacement) mark it after.
         return WidgetUnits.withSteps(
-            item.copy(cellX = left, cellY = top, spanX = max(1, right - left), spanY = max(1, bottom - top)), steps
+            item.copy(
+                cellX = left, cellY = top, spanX = max(1, right - left), spanY = max(1, bottom - top),
+                overhangs = false
+            ),
+            steps
         )
     }
+
+    // Nebula: widgetOn for a placement that keeps a widget where it hangs
+    // over the grid's edge (Fine positioning, and a drag or a push of one
+    // placed so): marked when `rect` is past the edge.
+    fun widgetOverhanging(item: LauncherItem, rect: CellRect, cols: Int, rows: Int): LauncherItem =
+        widgetOn(item, rect).copy(overhangs = !FinePlacement.inGrid(rect, cols, rows))
 
     // resizeRoom in the widget's precision `steps` per cell, across and
     // down: how many free steps lie beyond each edge of `rect` before
@@ -325,6 +341,11 @@ object WorkspaceGeometry {
         val stepX = 1f / steps.x
         val stepY = 1f / steps.y
         val exclude = setOf(itemId)
+        // Nebula: the strips beside a widget hanging over the grid's edge
+        // (FinePlacement) are looked at on the grid only; past an edge it
+        // has no room to grow, as before.
+        val across = CellRect(max(rect.left, 0f), rect.top, minOf(rect.right, cols.toFloat()), rect.bottom)
+        val down = CellRect(rect.left, max(rect.top, 0f), rect.right, minOf(rect.bottom, rows.toFloat()))
         fun free(area: CellRect) = isAreaFree(model, page, area, cols, rows, exclude)
         fun count(next: (Int) -> CellRect): Int {
             var n = 0
@@ -333,13 +354,13 @@ object WorkspaceGeometry {
         }
         // isAreaFree already refuses an area past the grid edge.
         return ResizeRoom(
-            left = count { n -> CellRect(rect.left - (n + 1) * stepX, rect.top, rect.left - n * stepX, rect.bottom) },
-            top = count { n -> CellRect(rect.left, rect.top - (n + 1) * stepY, rect.right, rect.top - n * stepY) },
+            left = count { n -> CellRect(rect.left - (n + 1) * stepX, down.top, rect.left - n * stepX, down.bottom) },
+            top = count { n -> CellRect(across.left, rect.top - (n + 1) * stepY, across.right, rect.top - n * stepY) },
             right = count { n ->
-                CellRect(rect.right + n * stepX, rect.top, rect.right + (n + 1) * stepX, rect.bottom)
+                CellRect(rect.right + n * stepX, down.top, rect.right + (n + 1) * stepX, down.bottom)
             },
             bottom = count { n ->
-                CellRect(rect.left, rect.bottom + n * stepY, rect.right, rect.bottom + (n + 1) * stepY)
+                CellRect(across.left, rect.bottom + n * stepY, across.right, rect.bottom + (n + 1) * stepY)
             }
         )
     }
@@ -501,6 +522,9 @@ object WorkspaceGeometry {
         // terminates: an ever-growing shift walks off the grid and fails.
         val shifts = mutableMapOf<String, Int>()
         val queue = ArrayDeque<Pair<String, Int>>()
+        // Nebula: a widget hanging over the grid's edge keeps to its own
+        // bounds as it is pushed (FinePlacement).
+        val overhanging = statics.filter { it.overhangs }.mapTo(HashSet()) { it.id }
         blockers.forEach { queue += it.id to requiredShift(rects.getValue(it.id), target, dir) }
 
         while (queue.isNotEmpty()) {
@@ -508,11 +532,8 @@ object WorkspaceGeometry {
             if ((shifts[id] ?: 0) >= needed) continue
             shifts[id] = needed
             val moved = offsetRect(rects.getValue(id), dir, needed)
-            if (moved.left < -EPSILON || moved.top < -EPSILON ||
-                moved.right > cols + EPSILON || moved.bottom > rows + EPSILON
-            ) {
-                return null
-            }
+            val fits = if (id in overhanging) FinePlacement.within(moved, cols, rows) else inBounds(moved, cols, rows)
+            if (!fits) return null
             for (other in statics) {
                 if (other.id == id) continue
                 val otherRect = offsetRect(rects.getValue(other.id), dir, shifts[other.id] ?: 0)

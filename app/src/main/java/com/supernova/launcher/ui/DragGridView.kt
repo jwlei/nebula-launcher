@@ -225,14 +225,19 @@ class DragGridView @JvmOverloads constructor(
         fineY = fine?.y ?: 1
     }
 
-    // The steps between the cells' edges, each axis on its own.
+    // The steps between the cells' edges, each axis on its own. Nebula: not
+    // where they would lie closer than FINE_GAP_DP (Fine positioning's
+    // 24ths): they would only grey the page.
     private fun drawFineLines(canvas: Canvas, cellW: Float, cellH: Float) {
-        for (i in 1 until cols * fineX) {
+        val least = FINE_GAP_DP * density
+        val across = if (cellW / fineX >= least) cols * fineX else 0
+        val down = if (cellH / fineY >= least) rows * fineY else 0
+        for (i in 1 until across) {
             if (i % fineX == 0) continue
             val x = grid.left + i * cellW / fineX
             canvas.drawLine(x, grid.top, x, grid.bottom, finePaint)
         }
-        for (i in 1 until rows * fineY) {
+        for (i in 1 until down) {
             if (i % fineY == 0) continue
             val y = grid.top + i * cellH / fineY
             canvas.drawLine(grid.left, y, grid.right, y, finePaint)
@@ -258,6 +263,7 @@ class DragGridView @JvmOverloads constructor(
         const val MIN_STRENGTH = 0.02f
         const val FINE_ALPHA = 40
         const val FINE_STROKE_DP = 0.75f
+        const val FINE_GAP_DP = 6f
 
         // The side curves' control points, as fractions of the radius: near
         // the axis for sharp tips, further out for a full body - a ✦.

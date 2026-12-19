@@ -582,8 +582,10 @@ class LauncherRepository(private val context: Context) {
                 ?: return@mutateFitted current
             val width = (rect.right - rect.left).coerceIn(WidgetUnits.MIN_SPAN, cols.toFloat())
             val height = (rect.bottom - rect.top).coerceIn(WidgetUnits.MIN_SPAN, rows.toFloat())
-            val left = rect.left.coerceIn(0f, cols - width)
-            val top = rect.top.coerceIn(0f, rows - height)
+            // Nebula: one hanging over the grid's edge (Fine positioning)
+            // keeps to its own bounds, not the grid's.
+            val left = rect.left.coerceIn(if (widget.overhangs) FinePlacement.range(width, cols) else 0f..cols - width)
+            val top = rect.top.coerceIn(if (widget.overhangs) FinePlacement.range(height, rows) else 0f..rows - height)
             val area = WorkspaceGeometry.CellRect(left, top, left + width, top + height)
             // Items already under the widget were let in there (widget
             // overlap, overlap when placing); like the frame's room check,
@@ -592,19 +594,37 @@ class LauncherRepository(private val context: Context) {
             val underneath = WorkspaceGeometry.idsOverlapping(
                 current, widget.page, WorkspaceGeometry.itemRect(widget, cols, rows), cols, rows
             )
-            if (!WorkspaceGeometry.isAreaFree(
-                    current, widget.page, area, cols, rows, underneath + widget.id,
-                    ignoreItems = WorkspaceGeometry.allowPlacementOverlap
-                )
-            ) {
+            if (!FinePlacement.hasRoom(current, widget, area, cols to rows, underneath + widget.id)) {
                 return@mutateFitted current
             }
             saved = true
             current.copy(
                 items = current.items.map {
-                    if (it.id == itemId) WorkspaceGeometry.widgetOn(it, area) else it
+                    if (it.id == itemId) WorkspaceGeometry.widgetOverhanging(it, area, cols, rows) else it
                 }
             )
+        }
+        return saved
+    }
+
+    // Nebula: a widget onto `rect` (in cells) from Fine positioning, which
+    // may leave it past the grid's edge (FinePlacement). False when it was
+    // refused (the spot was taken meanwhile), so the caller can put it back.
+    suspend fun placeWidgetFinely(itemId: String, rect: WorkspaceGeometry.CellRect, cols: Int, rows: Int): Boolean {
+        var saved = false
+        mutateFitted(cols, rows) { current ->
+            val widget = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
+                ?: return@mutateFitted current
+            val placed = WorkspaceGeometry.widgetOverhanging(widget, rect, cols, rows)
+            val underneath = WorkspaceGeometry.idsOverlapping(
+                current, widget.page, WorkspaceGeometry.itemRect(widget, cols, rows), cols, rows
+            )
+            val clear = FinePlacement.hasRoom(
+                current, placed.copy(overhangs = true), rect, cols to rows, underneath + itemId
+            )
+            if (!clear) return@mutateFitted current
+            saved = true
+            current.copy(items = current.items.map { if (it.id == itemId) placed else it })
         }
         return saved
     }
@@ -1372,7 +1392,9 @@ class LauncherRepository(private val context: Context) {
             val current = applyDisplacement(original, displace, itemId, cols, rows) ?: original
             val moving = current.items.firstOrNull { it.id == itemId && it.itemType == ItemType.WIDGET }
                 ?: return@mutateFitted original
-            val moved = WorkspaceGeometry.widgetOn(moving.copy(page = page), rect)
+            // Nebula: one dropped where it hung over the grid's edge stays
+            // there (WorkspaceDrops.widgetDropRect lets no other drop past it).
+            val moved = WorkspaceGeometry.widgetOverhanging(moving.copy(page = page), rect, cols, rows)
             val placed = resolvePlacement(current, moved, cols, rows) ?: return@mutateFitted original
             current.copy(items = current.items.map { if (it.id == placed.id) placed else it })
         }
@@ -1602,10 +1624,15 @@ class LauncherRepository(private val context: Context) {
             val updated = current.copy(
                 items = current.items.map { item ->
                     val m = byId[item.id] ?: return@map item
-                    if (WidgetUnits.fine(item)) {
-                        return@map WorkspaceGeometry.widgetOn(
-                            item, WorkspaceGeometry.displaced(WorkspaceGeometry.itemRect(item, cols, rows), m)
-                        )
+                    // Nebula: and one hanging over the grid's edge (Fine
+                    // positioning), which the clamps below would pull in.
+                    if (WidgetUnits.fine(item) || item.overhangs) {
+                        val rect = WorkspaceGeometry.displaced(WorkspaceGeometry.itemRect(item, cols, rows), m)
+                        return@map if (item.overhangs && !m.snapToCell) {
+                            WorkspaceGeometry.widgetOverhanging(item, rect, cols, rows)
+                        } else {
+                            WorkspaceGeometry.widgetOn(item, rect)
+                        }
                     }
                     val newCellX = (item.cellX + m.dCellX).coerceIn(0, (cols - item.spanX).coerceAtLeast(0))
                     val newCellY = (item.cellY + m.dCellY).coerceIn(0, (rows - item.spanY).coerceAtLeast(0))
@@ -1629,10 +1656,8 @@ class LauncherRepository(private val context: Context) {
             )
             val valid = displace.all { m ->
                 val item = updated.items.first { it.id == m.itemId }
-                WorkspaceGeometry.isAreaFree(
-                    updated, item.page, WorkspaceGeometry.itemRect(item, cols, rows),
-                    cols, rows, setOfNotNull(item.id, movingId)
-                )
+                val rect = WorkspaceGeometry.itemRect(item, cols, rows)
+                FinePlacement.isFree(updated, item, rect, cols to rows, setOfNotNull(item.id, movingId))
             }
             return if (valid) updated else null
         }
@@ -1708,14 +1733,9 @@ class LauncherRepository(private val context: Context) {
             val rect = WorkspaceGeometry.itemRect(item, cols, rows)
             val exclude = setOf(item.id)
             // Overlap-when-placing keeps the requested spot whenever it is inside
-            // the grid, occupied or not.
-            if (WorkspaceGeometry.isAreaFree(
-                    current, item.page, rect, cols, rows, exclude,
-                    ignoreItems = WorkspaceGeometry.allowPlacementOverlap
-                )
-            ) {
-                return item
-            }
+            // the grid, occupied or not. Nebula: or, for a widget hanging over
+            // its edge, inside its own bounds (FinePlacement).
+            if (FinePlacement.hasRoom(current, item, rect, cols to rows, exclude)) return item
 
             // A widget on half cells settles on whole ones when it has to
             // move somewhere else.

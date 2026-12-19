@@ -18,6 +18,7 @@ import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ViewWorkspaceAddPageBinding
@@ -50,6 +51,9 @@ internal fun snapToHalfCell(normalized: Float, cellCount: Int): Float {
 // Converts a raw canvas position into the cell + snapped float coordinates a
 // drop produces, plus the unsnapped position in cell units (for the folder
 // centre test): [cellX, cellY, workspaceX, workspaceY, rawCellX, rawCellY].
+// Nebula: the unsnapped position is not held to the canvas: a widget placed
+// past its edge with Fine positioning is aimed from there when it is dragged
+// (WorkspaceDrops.widgetDropRect). No folder's centre is that far out.
 // Shared by the page's tap path and the drag layer's hover/drop path so both
 // agree on where a point lands.
 internal fun workspacePlacement(
@@ -78,7 +82,7 @@ internal fun workspacePlacement(
         wx = (cellX + 0.5f) / cols
         wy = (cellY + 0.5f) / rows
     }
-    return floatArrayOf(cellX.toFloat(), cellY.toFloat(), wx, wy, x / cellWidth, y / cellHeight)
+    return floatArrayOf(cellX.toFloat(), cellY.toFloat(), wx, wy, rawX / cellWidth, rawY / cellHeight)
 }
 
 // The same placement from a live canvas and the current prefs.
@@ -560,8 +564,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                                 0, 0, 1, 1, cols, rows,
                                 ((item.widgetPadding ?: state.prefs.widgetPadding) * density).toInt()
                             ).apply {
-                                this.cellX = rect.left.coerceIn(0f, cols - MIN_WIDGET_SPAN)
-                                this.cellY = rect.top.coerceIn(0f, rows - MIN_WIDGET_SPAN)
+                                // Nebula: as far over the grid's edge as Fine
+                                // positioning lets it hang (FinePlacement); the
+                                // fitted model keeps every other widget on it.
+                                this.cellX = rect.left.coerceIn(FinePlacement.range(spanX, cols))
+                                this.cellY = rect.top.coerceIn(FinePlacement.range(spanY, rows))
                                 this.spanX = spanX
                                 this.spanY = spanY
                             }

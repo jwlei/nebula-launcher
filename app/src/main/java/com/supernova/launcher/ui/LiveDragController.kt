@@ -899,7 +899,8 @@ class LiveDragController(
         val item = (payload as? DragPayload.ExistingItem)?.let { itemById(it.itemId) }
             ?.takeIf { it.itemType == ItemType.WIDGET } ?: return null
         val (cellWidth, cellHeight) = host.currentCellSizePx()
-        return WidgetUnits.forWidget(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())
+        // Nebula: the steps it moves in (WidgetDrag.steps).
+        return WidgetDrag.steps(item, prefs, cellWidth.toFloat(), cellHeight.toFloat())
             .takeIf { it.fine }
     }
 

@@ -98,12 +98,17 @@ data class LauncherItem(
     val widgetScale: Int? = null,
     // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
     // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
-    // 8. WorkspaceGeometry.itemRect reads them; nothing else should use
+    // 8, and 24 for one placed with Fine positioning (WidgetUnits.FINE).
+    // WorkspaceGeometry.itemRect reads them; nothing else should use
     // those four fields raw. halfCells is what builds before them read: it
     // is written for halves both ways (WidgetUnits.withSteps).
     val unitsX: Int = 1,
     val unitsY: Int = 1,
     val halfCells: Boolean = false,
+    // Nebula, widgets only: placed with Fine positioning partly past the
+    // grid's edge (FinePlacement). Fitting keeps it there instead of pulling
+    // it back onto the grid, which it does for one a smaller grid cut off.
+    val overhangs: Boolean = false,
     // Nebula, widgets only: its own Widget precision, steps per cell across;
     // null follows the setting.
     val widgetPrecision: Int? = null,

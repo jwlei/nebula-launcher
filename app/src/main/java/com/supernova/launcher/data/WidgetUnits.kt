@@ -32,6 +32,11 @@ object WidgetUnits {
     // The smallest span a widget can be sized to: one step of the finest.
     const val MIN_SPAN = 1f / EIGHTH
 
+    // Nebula: Fine positioning's steps (FinePlacement): a 24th of a cell,
+    // the finest step every level's steps fall on, so a nudge never rounds
+    // off an edge a widget's precision put it on. Not a level to pick.
+    const val FINE = 24
+
     // How far off a step an edge can be and still be on it, in steps.
     private const val ON_STEP = 0.02f
 
@@ -70,9 +75,10 @@ object WidgetUnits {
     }
 
     // The fewest steps per cell that put both `from` and `to` (in cells) on
-    // a step; the finest, rounded, when none does.
+    // a step, Fine positioning's last; the finest level, rounded, when none
+    // does.
     fun levelFor(from: Float, to: Float): Int =
-        LEVELS.firstOrNull { level -> onStep(from * level) && onStep(to * level) } ?: LEVELS.last()
+        (LEVELS + FINE).firstOrNull { level -> onStep(from * level) && onStep(to * level) } ?: LEVELS.last()
 
     private fun onStep(steps: Float): Boolean = abs(steps - steps.roundToInt()) < ON_STEP
 

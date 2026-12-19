@@ -299,6 +299,13 @@ class LauncherActivity :
         return own
     }
 
+    // Nebula: a widget's Fine positioning panel, from its long-press menu.
+    private val finePositioning by lazy {
+        com.supernova.launcher.ui.FinePositioning(this, viewModel) { itemId ->
+            workspaceAdapter.invalidatePagesWith { it.id == itemId }
+        }
+    }
+
     // Nebula: the Private apps card (ui/AppLock), the private space's kind.
     private val lockedAppsCard by lazy {
         com.supernova.launcher.ui.LockedAppsCard(this, viewModel, folderPopup, privateSpaceCard.host)
@@ -1051,6 +1058,7 @@ class LauncherActivity :
         activeFolderPopup?.dismiss(animate = false)
         activeFolderPopup = null
         widgets.dismissResizeFrame()
+        finePositioning.dismiss()
         if (desktopPreviews.isShowing) desktopPreviews.dismiss(instant = true)
         // Edit mode's page zoom, sheet height and chip row were all worked
         // out for the old window; left open, the page sat off-centre under
@@ -1290,6 +1298,8 @@ class LauncherActivity :
 
     override fun onDestroy() {
         liveLaunchers.removeAll { it.get() == null || it.get() === this }
+        // Nebula: its window would outlive the activity.
+        finePositioning.dismiss()
         // A recreate (a theme flip, an accent change) can come with the feed
         // showing; its media and calendar listeners are registered with the
         // system and would keep this activity alive for good.
@@ -3538,6 +3548,7 @@ class LauncherActivity :
             closed = true
         }
         if (widgets.dismissResizeFrame()) closed = true
+        if (finePositioning.dismiss()) closed = true
         if (homePieces.home(animate, keepPage)) closed = true
         reopenDockIfAutoClosed()
         if (::feed.isInitialized && feed.isOpen) {
@@ -4619,6 +4630,10 @@ class LauncherActivity :
                 if (!locked) {
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
+                    }
+                    // Nebula: nudged in small steps, past the grid's edge too.
+                    menu.addRow(getString(R.string.fine_position), R.drawable.ic_menu_fine_position) {
+                        finePositioning.show(item, widgets.stackView(item) ?: anchor)
                     }
                     widgetStacks.addRows(menu, item)
                     // The quickmenu pair, for a widget that overlaps other
@@ -6771,6 +6786,7 @@ class LauncherActivity :
             }
         }
         widgets.onPageBound(canvas)
+        finePositioning.onPageBound(canvas)
     }
 
     // Hands a tap on the home screen to the wallpaper (#379). A live

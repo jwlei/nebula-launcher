@@ -894,4 +894,9 @@
     <!-- Decisions of 18 December: settings, folders and first run -->
     <string name="folder_opens_on_row">On the folder\'s row</string>
     <string name="folder_opens_row_away">One row away</string>
+    <!-- Fine positioning: a widget nudged from its long-press menu -->
+    <string name="fine_position">Fine positioning</string>
+    <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->
+    <string name="fine_position_readout">X %1$s · Y %2$s</string>
+    <string name="fine_position_jump">Jump a quarter of a cell</string>
 </resources>
