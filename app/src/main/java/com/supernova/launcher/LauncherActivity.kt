@@ -4094,6 +4094,7 @@ class LauncherActivity :
             groupShortcuts = viewModel.state.value.prefs.popupGroupShortcuts
         )
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
+        menu.room = com.supernova.launcher.ui.PopupRoom.of(viewModel.state.value.prefs)
         // Same dismiss contract PopupMenu had; the armed-drag interplay
         // (activeItemPopup dismissal in routeItemGesture) relies on it.
         menu.setOnDismissListener { if (drag.activeItemPopup === menu) drag.activeItemPopup = null }

@@ -18,6 +18,7 @@ object DrawerDockOverflow {
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), Animations.factor(prefs),
             cardBackground = prefs.popupCardBg, style = prefs.popupStyle
         )
+        menu.room = PopupRoom.of(prefs)
         rows.forEach { entry -> menu.addShortcut(entry.label, entry.icon) { entry.onTap(anchor) } }
         menu.show(anchor)
     }

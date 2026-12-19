@@ -536,6 +536,13 @@ object SettingsCatalogue {
         val widgetsPage = WidgetsPage(context, viewModel, rows, template)
         val searchBars = SearchBarRooms(context, rows)
         val folderWindow = FolderWindowRows(context, viewModel)
+        // Nebula: the long-press menu has no corner or margins of its own on
+        // the template; its padding, each side its style's until set.
+        val popupRoom = SurfaceTemplate.Own(
+            room = com.supernova.launcher.ui.PopupRoom::unset,
+            paddingMin = 0,
+            parts = SurfaceTemplate.Part.PADDINGS.toSet()
+        )
         val drawerDock = DrawerDockSettings(context, viewModel, template)
         // Nebula: Search by index on the template: no corner of its own (it
         // fills the drawer), its side and bottom margins in from the drawer's
@@ -2072,17 +2079,9 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.group_popup,
             listOf(
-                SettingItem.Preview(PreviewKind.ICON_ROW),
-                SurfaceRows.own(context, viewModel, SurfaceId.POPUP, actions),
-                SurfaceRows.sameAs(context, viewModel, SurfaceId.POPUP),
-                SettingItem.Header(R.string.group_appearance),
-                SurfaceRows.colors(context, actions, SurfaceId.POPUP),
-                BorderSettings.toggle(context, viewModel, SurfaceId.POPUP),
-                BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice).nested(),
-                BorderSettings.thickness(context, viewModel, SurfaceId.POPUP, actions.pickChoice).nested(),
-                BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
-                    rows.color(t, c, default = d, onPick = p)
-                }.nested(),
+                SettingItem.Preview(PreviewKind.ICON_ROW)
+            ) + template.whose(SurfaceId.POPUP) + SettingItem.Header(R.string.group_appearance) +
+                template.look(SurfaceId.POPUP, borderColor, popupRoom) + listOf(
                 SettingItem.Header(R.string.group_popup_menu),
                 SettingItem.Row(
                     R.string.popup_menu_rows,
@@ -2130,7 +2129,7 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     needsOff(R.string.popup_group_shortcuts, it.popupGroupShortcuts && it.popupStyle.canGroup)
                 }
-            )
+            ) + template.spacing(SurfaceId.POPUP, popupRoom)
         ),
         SettingsSection(
             R.string.gestures,

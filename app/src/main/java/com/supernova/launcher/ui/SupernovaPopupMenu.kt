@@ -174,14 +174,21 @@ class SupernovaPopupMenu(
     private val content = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         minimumWidth = context.dp(216)
-        when (style) {
-            // Pills carry the surface per row; the container stays bare.
-            PopupMenuStyle.PILLS -> setPadding(0, context.dp(2), 0, context.dp(2))
-            PopupMenuStyle.BLOCK, PopupMenuStyle.ANDROID12 -> {
-                setPadding(0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8), 0, context.dp(if (style == PopupMenuStyle.ANDROID12) 10 else 8))
+        // Pills carry the surface per row; the container stays all but bare.
+        val edge = context.dp(PopupRoom.edgeDp(style))
+        setPadding(0, edge, 0, edge)
+    }
+
+    // Nebula: the padding set on the menu's page (PopupRoom), in place of
+    // its style's. Set before the menu shows.
+    var room: com.supernova.launcher.ui.theme.SurfaceRoom? = null
+        set(value) {
+            field = value
+            value?.let {
+                val side = context.dp(it.paddingSide)
+                content.setPadding(side, context.dp(it.paddingTop), side, context.dp(it.paddingBottom))
             }
         }
-    }
 
     // Menus stay short (<= ~12 rows) but notifications + shortcuts can push a
     // small screen past its height; the scroll container caps it.
