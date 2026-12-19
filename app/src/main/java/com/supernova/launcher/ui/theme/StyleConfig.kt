@@ -142,7 +142,10 @@ data class StyleConfig(
     // Nebula: a surface's colour while no style colours it, as "#AARRGGBB":
     // the drawer's and the folder's from before the style engine, which
     // were prefs of their own (RetiredPrefs).
-    val baseColors: Map<SurfaceId, String> = emptyMap()
+    val baseColors: Map<SurfaceId, String> = emptyMap(),
+    // Nebula: a surface's own border while it follows another style
+    // (OwnBorder), drawn over the colours it follows.
+    val borders: Map<SurfaceId, OwnBorder> = emptyMap()
 ) {
 
     // The surface's own style, as its page edits it.
@@ -158,9 +161,10 @@ data class StyleConfig(
 
     // The style a surface is drawn with while it has none of its own: the
     // surface it follows' or its kind's general one. Null for one that
-    // follows nothing.
+    // follows nothing. Nebula: with its own border over it (OwnBorder).
     private fun followed(id: SurfaceId): SurfaceStyle? =
-        id.follows?.let(::effective) ?: SurfaceGroup.of(id)?.let(::generalFor)
+        (id.follows?.let(::effective) ?: SurfaceGroup.of(id)?.let(::generalFor))
+            ?.let { style -> borders[id]?.over(style) ?: style }
 
     // One that follows nothing (the home screen, Settings) is always its own.
     fun isOwn(id: SurfaceId): Boolean = followed(id) == null || (own?.contains(id) ?: (id in surfaces))

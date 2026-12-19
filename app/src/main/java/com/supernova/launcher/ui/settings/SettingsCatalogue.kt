@@ -743,23 +743,23 @@ object SettingsCatalogue {
             ) + listOf(
                 // Last of the background's rows, after its shape, as on the
                 // other pages: the outline goes round whatever shape it has.
-                BorderSettings.toggle(viewModel, SurfaceId.DOCK)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
+                BorderSettings.toggle(context, viewModel, SurfaceId.DOCK)
+                    .hiddenWhen(dockBgHidden).waitsOn(R.string.dock_enabled, dockOff).nested(),
                 // Hidden with the background too, as the switch and colour are:
                 // with no background there is no border to have a thickness or sides.
                 BorderTypeRow.row(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.thickness(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.sides(context, viewModel, SurfaceId.DOCK, actions.pickChoice)
-                    .ownOnly(SurfaceId.DOCK).hiddenWhen(dockBgHidden)
+                    .hiddenWhen(dockBgHidden)
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 BorderSettings.color(context, viewModel, SurfaceId.DOCK, dockBgHidden) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
                 }
-                    .ownOnly(SurfaceId.DOCK).waitsOn(R.string.dock_enabled, dockOff).nested(2),
+                    .waitsOn(R.string.dock_enabled, dockOff).nested(2),
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.dock_count,
@@ -859,14 +859,12 @@ object SettingsCatalogue {
                 // Nebula: the drawer's blur is in its colour sheet, as every
                 // surface's is (B3); the old slider's name still finds it.
                 SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur),
-                BorderSettings.toggle(viewModel, SurfaceId.DRAWER).ownOnly(SurfaceId.DRAWER),
-                BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
-                    .ownOnly(SurfaceId.DRAWER).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice)
-                    .ownOnly(SurfaceId.DRAWER).nested(),
+                BorderSettings.toggle(context, viewModel, SurfaceId.DRAWER),
+                BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER, actions.pickChoice).nested(),
+                BorderSettings.sides(context, viewModel, SurfaceId.DRAWER, actions.pickChoice).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.DRAWER) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.DRAWER).nested(),
+                }.nested(),
                 // Nebula: the old Layout group, 33 rows, is four (P1): what the
                 // drawer is, how it opens, its icons and labels, and scrolling.
                 SettingItem.Header(R.string.group_layout),
@@ -1446,14 +1444,12 @@ object SettingsCatalogue {
                 SurfaceRows.sameAs(context, viewModel, SurfaceId.INDEX),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.INDEX),
-                BorderSettings.toggle(viewModel, SurfaceId.INDEX).ownOnly(SurfaceId.INDEX),
-                BorderSettings.thickness(context, viewModel, SurfaceId.INDEX, actions.pickChoice)
-                    .ownOnly(SurfaceId.INDEX).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.INDEX, actions.pickChoice)
-                    .ownOnly(SurfaceId.INDEX).nested(),
+                BorderSettings.toggle(context, viewModel, SurfaceId.INDEX),
+                BorderSettings.thickness(context, viewModel, SurfaceId.INDEX, actions.pickChoice).nested(),
+                BorderSettings.sides(context, viewModel, SurfaceId.INDEX, actions.pickChoice).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.INDEX) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.INDEX).nested(),
+                }.nested(),
                 SettingItem.Toggle(
                     R.string.index_show_title,
                     get = { it.indexTitle },
@@ -1590,28 +1586,29 @@ object SettingsCatalogue {
                 // fives as the drawer's) and, where the phone blurs behind a
                 // window, its blur, in one sheet.
                 add(FeedBackground.row(context, viewModel, actions).waitsOn(R.string.feed_enabled, feedOff))
-                // The cards' own colours and opacity, then their border, while
-                // they don't follow the general style (the page's first row).
+                // The cards' own colours and opacity, while they don't follow
+                // the general style (the page's first row), then their border,
+                // theirs either way (BorderLayer).
                 add(
                     SurfaceRows.colors(context, actions, SurfaceId.CARDS, R.string.feed_card_colors)
                         .waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
-                    BorderSettings.toggle(viewModel, SurfaceId.CARDS)
-                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff)
+                    BorderSettings.toggle(context, viewModel, SurfaceId.CARDS)
+                        .waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(
                     BorderTypeRow.row(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
-                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
+                        .waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 add(
                     BorderSettings.thickness(context, viewModel, SurfaceId.CARDS, actions.pickChoice)
-                        .ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
+                        .waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 add(
                     BorderSettings.color(context, viewModel, SurfaceId.CARDS) { t, c, d, p ->
                         rows.color(t, c, default = d, onPick = p)
-                    }.ownOnly(SurfaceId.CARDS).waitsOn(R.string.feed_enabled, feedOff).nested()
+                    }.waitsOn(R.string.feed_enabled, feedOff).nested()
                 )
                 // The feed bar's own buttons; gone with the bar.
                 addAll(
@@ -1720,16 +1717,13 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.folderShadow, it) }
                 ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
                 // After the window's shape and shadow, as on the other pages.
-                BorderSettings.toggle(viewModel, SurfaceId.FOLDER).ownOnly(SurfaceId.FOLDER),
-                BorderTypeRow.row(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER).nested(),
-                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER).nested(),
-                BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice)
-                    .ownOnly(SurfaceId.FOLDER).nested(),
+                BorderSettings.toggle(context, viewModel, SurfaceId.FOLDER),
+                BorderTypeRow.row(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
+                BorderSettings.thickness(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
+                BorderSettings.sides(context, viewModel, SurfaceId.FOLDER, actions.pickChoice).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.FOLDER) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.FOLDER).nested()
+                }.nested()
             ) + listOf(
                 // The open folder.
                 SettingItem.Header(R.string.group_folder_window),
@@ -2166,14 +2160,12 @@ object SettingsCatalogue {
                 SurfaceRows.sameAs(context, viewModel, SurfaceId.POPUP),
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.POPUP),
-                BorderSettings.toggle(viewModel, SurfaceId.POPUP).ownOnly(SurfaceId.POPUP),
-                BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
-                    .ownOnly(SurfaceId.POPUP).nested(),
-                BorderSettings.thickness(context, viewModel, SurfaceId.POPUP, actions.pickChoice)
-                    .ownOnly(SurfaceId.POPUP).nested(),
+                BorderSettings.toggle(context, viewModel, SurfaceId.POPUP),
+                BorderTypeRow.row(context, viewModel, SurfaceId.POPUP, actions.pickChoice).nested(),
+                BorderSettings.thickness(context, viewModel, SurfaceId.POPUP, actions.pickChoice).nested(),
                 BorderSettings.color(context, viewModel, SurfaceId.POPUP) { t, c, d, p ->
                     rows.color(t, c, default = d, onPick = p)
-                }.ownOnly(SurfaceId.POPUP).nested(),
+                }.nested(),
                 SettingItem.Header(R.string.group_popup_menu),
                 SettingItem.Row(
                     R.string.popup_menu_rows,

@@ -14,8 +14,10 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // in the colour sheet), which starts the card without a label over it and
 // opens onto the surfaces it covers (SettingsBlocks), each saying whether it follows that style or has its own, with a
 // tap to its page. The kind's border stands beside it with an icon of its
-// own, in view while the surfaces are folded: it is part of the general style, and
-// a surface with its own style has its border on its page. Only the kind's row shows the colour
+// own, in view while the surfaces are folded: it is part of the general style,
+// drawn on every surface that follows it (and on those following one of them)
+// until that surface's page sets a border of its own, with or without its own
+// style (BorderLayer). Only the kind's row shows the colour
 // icon: the surfaces under it take its colours unless they have their own.
 // They follow the launcher's colours; the home screen's tint belongs to no
 // kind, and closes the page on a card of its own, without a label as the
@@ -69,7 +71,7 @@ class ThemeCards(
             )
         )
         val border = listOfNotNull(
-            BorderSettings.toggle(viewModel, sample, group).withIcon(R.drawable.ic_style_border),
+            BorderSettings.toggle(context, viewModel, sample, group).withIcon(R.drawable.ic_style_border),
             if (sample in SurfaceBorder.FADING) {
                 BorderTypeRow.row(context, viewModel, sample, actions.pickChoice, group).nested()
             } else {

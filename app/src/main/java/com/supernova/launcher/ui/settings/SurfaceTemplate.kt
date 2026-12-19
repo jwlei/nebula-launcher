@@ -8,6 +8,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
@@ -30,15 +31,27 @@ internal class SurfaceTemplate(
         SurfaceRows.sameAs(context, viewModel, surface)
     )
 
-    fun appearance(surface: SurfaceId, borderColor: BorderSettings.ColorRow): List<SettingItem> = listOf(
+    // Nebula: the border rows set the surface's own border whether it has
+    // its own style or follows another (BorderLayer); its type and sides
+    // only where it can fade or run along some sides.
+    fun appearance(surface: SurfaceId, borderColor: BorderSettings.ColorRow): List<SettingItem> = listOfNotNull(
         SettingItem.Header(R.string.group_appearance),
         SurfaceRows.colors(context, actions, surface),
         corners(surface).ownOnly(surface).nested(),
-        BorderSettings.toggle(viewModel, surface).ownOnly(surface).nested(),
-        BorderTypeRow.row(context, viewModel, surface, actions.pickChoice).ownOnly(surface).nested(2),
-        BorderSettings.thickness(context, viewModel, surface, actions.pickChoice).ownOnly(surface).nested(2),
-        BorderSettings.sides(context, viewModel, surface, actions.pickChoice).ownOnly(surface).nested(2),
-        BorderSettings.color(context, viewModel, surface, row = borderColor).ownOnly(surface).nested(2)
+        BorderSettings.toggle(context, viewModel, surface).nested(),
+        // Checked before building: the rows refuse any other surface.
+        if (surface in SurfaceBorder.FADING) {
+            BorderTypeRow.row(context, viewModel, surface, actions.pickChoice).nested(2)
+        } else {
+            null
+        },
+        BorderSettings.thickness(context, viewModel, surface, actions.pickChoice).nested(2),
+        if (surface in SurfaceBorder.SIDED) {
+            BorderSettings.sides(context, viewModel, surface, actions.pickChoice).nested(2)
+        } else {
+            null
+        },
+        BorderSettings.color(context, viewModel, surface, row = borderColor).nested(2)
     )
 
     // One radius for all four corners, kept in the surface's own style.

@@ -13,9 +13,13 @@ object MaterialOverrides {
 
     // The style a surface is drawn with, as its style sets it: with Material
     // You on, its colours are only those picked over it, the rest blank.
+    // Nebula: a border colour set on a following surface (OwnBorder) stays
+    // over it, as the rest of that border does.
     fun worn(config: StyleConfig, id: SurfaceId): SurfaceStyle {
         val style = config.effective(id)
-        return if (applies(config, id)) tinted(style, picked(config, id)) else style
+        if (!applies(config, id)) return style
+        val tinted = tinted(style, picked(config, id))
+        return config.ownBorderColor(id)?.let { OwnBorder(color = it).over(tinted) } ?: tinted
     }
 
     // The surface's own style as its page edits it, and put back.

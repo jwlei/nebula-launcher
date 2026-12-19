@@ -874,6 +874,9 @@ class SearchController(
                 setStroke(binding.root.dp(2f).toInt(), (alpha shl 24) or (bar.text and 0xFFFFFF))
             } else {
                 SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, (alpha shl 24) or (bar.surface and 0xFFFFFF))
+                // Nebula: and its border, as the home bar's.
+                val density = binding.root.resources.displayMetrics.density
+                com.supernova.launcher.ui.theme.SurfaceBorder.apply(this, bar.outline, density)
             }
         }
     }

@@ -25,7 +25,12 @@ class ResolvedSurface(
     // Nebula: the opacity its style sets, or null for the surface's own (the
     // home search bar draws its own opacity unless the style sets one).
     val styledAlpha: Float? = null
-)
+) {
+    // Nebula: the same with another outline: a following surface's own
+    // border over the look it follows (OwnBorder).
+    fun outlined(outline: SurfaceBorder.Outline): ResolvedSurface =
+        ResolvedSurface(surface, text, accent, cornerRadiiDp, textPicked, outline, styledAlpha)
+}
 
 class ResolvedStyles(
     private val surfaces: Map<SurfaceId, ResolvedSurface>,
@@ -58,12 +63,19 @@ class ResolvedStyles(
 // coloured.
 private val MENU_PLATES = listOf(SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_APPS)
 
+// Nebula: one with a border of its own while it follows (StyleConfig.borders)
+// has that drawn over the look it follows; styles: what each is drawn with.
 private inline fun ownOr(
     config: StyleConfig,
+    styles: Map<SurfaceId, SurfaceStyle>,
     id: SurfaceId,
     followed: ResolvedSurface,
     own: (SurfaceId) -> ResolvedSurface
-): ResolvedSurface = if (config.isOwn(id)) own(id) else followed
+): ResolvedSurface = when {
+    config.isOwn(id) -> own(id)
+    id in config.borders -> followed.outlined(SurfaceBorder.outline(id, styles.getValue(id), followed.text))
+    else -> followed
+}
 
 // Nebula: a surface picked to be drawn as another (StyleConfig.sameAs)
 // takes that one's look whole, its defaults too: the drawer dock as the
@@ -251,7 +263,7 @@ object Styles {
         // Nebula: the drawer's, but for what their own style sets (Search by
         // index, the drawer dock).
         val drawerAlpha = drawerAlpha(styles, prefs)
-        val index = ownOr(config, SurfaceId.INDEX, drawer) {
+        val index = ownOr(config, styles, SurfaceId.INDEX, drawer) {
             val text = plateText(styles.getValue(it), onWallpaper)
             resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent, text)
         }
@@ -281,7 +293,7 @@ object Styles {
             ),
             SurfaceId.DRAWER_SEARCH_BAR to field(drawer),
             SurfaceId.DOCK to resolved(SurfaceId.DOCK, DOCK_BASE, onWallpaper, prefs.dockBgOpacity),
-            SurfaceId.DRAWER_DOCK to ownOr(config, SurfaceId.DRAWER_DOCK, drawer) {
+            SurfaceId.DRAWER_DOCK to ownOr(config, styles, SurfaceId.DRAWER_DOCK, drawer) {
                 resolved(it, drawer.surface, drawer.text, drawerAlpha, drawer.accent)
             },
             SurfaceId.FOLDER to resolved(SurfaceId.FOLDER, folderLegacy, folderText, null),
@@ -289,7 +301,7 @@ object Styles {
             SurfaceId.CARDS to cards,
             // Nebula: widgets, as the cards until their own style.
             SurfaceId.WIDGETS to
-                ownOr(config, SurfaceId.WIDGETS, cards) { plate(it, cards.surface, cards.text, cards.accent) },
+                ownOr(config, styles, SurfaceId.WIDGETS, cards) { plate(it, cards.surface, cards.text, cards.accent) },
             SurfaceId.SEARCH_BAR to resolved(SurfaceId.SEARCH_BAR, themeSurface, themeText, null),
             // Nebula: the Settings colors' own page and text, worked out
             // here so a context without their override agrees.

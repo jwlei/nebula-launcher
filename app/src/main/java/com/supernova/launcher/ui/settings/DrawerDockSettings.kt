@@ -47,13 +47,10 @@ class DrawerDockSettings(
                 preview = { prefs, v -> prefs.withDock { withCorner(v) } }
             ).searchableBy(R.string.dock_corner_keywords).nested(),
             // Its border shows with no background too, round the same shape.
-            BorderSettings.toggle(viewModel, SurfaceId.DRAWER_DOCK).ownOnly(SurfaceId.DRAWER_DOCK).nested(),
-            BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
-                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
-            BorderSettings.sides(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice)
-                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
-            BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, row = borderColor)
-                .ownOnly(SurfaceId.DRAWER_DOCK).nested(),
+            BorderSettings.toggle(context, viewModel, SurfaceId.DRAWER_DOCK).nested(),
+            BorderSettings.thickness(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice).nested(),
+            BorderSettings.sides(context, viewModel, SurfaceId.DRAWER_DOCK, actions.pickChoice).nested(),
+            BorderSettings.color(context, viewModel, SurfaceId.DRAWER_DOCK, row = borderColor).nested(),
             SettingItem.Header(R.string.group_layout),
             // Nebula (I1): its room, folded; the padding is the background's.
             SettingsFold.head(R.string.padding_margins) {

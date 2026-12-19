@@ -5,8 +5,11 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.BorderLayer.layered
+import com.supernova.launcher.ui.theme.BorderPart
 import com.supernova.launcher.ui.theme.BorderSides
 import com.supernova.launcher.ui.theme.MaterialOverrides
+import com.supernova.launcher.ui.theme.OwnBorder
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -15,6 +18,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.ui.theme.ThemeDefaults
 import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.borderSwitched
 import com.supernova.launcher.ui.theme.inMode
 import com.supernova.launcher.ui.theme.pickedIn
 
@@ -22,7 +26,9 @@ import com.supernova.launcher.ui.theme.pickedIn
 // switch, with its type (BorderTypeRow), its thickness (Thin, Thick, Extra thick), its sides (where
 // SurfaceBorder.SIDED) and its colour folded under it while it is on. All
 // are kept in the surface's style, as its corner radius is,
-// or with a group, in that kind's general style (Theme page).
+// or with a group, in that kind's general style (Theme page). They show the
+// border drawn, and set one while the surface follows another style too:
+// its own border then (BorderLayer), over the colours it follows.
 
 object BorderSettings {
 
@@ -43,24 +49,31 @@ object BorderSettings {
         BorderSides.LEFT_RIGHT to R.string.border_sides_left_right
     )
 
-    // The border on or off; on starts Thin.
+    // The border on or off; on starts Thin. Nebula: while the surface
+    // follows another style, it says whose border it is (BorderLayer.note).
     fun toggle(
+        context: Context,
         viewModel: LauncherViewModel,
         surface: SurfaceId,
         group: SurfaceGroup? = null
-    ) = SettingItem.Toggle(
+    ): SettingItem.Toggle = SettingItem.Toggle(
         R.string.surface_border,
+        subtitleText = { BorderLayer.note(context, it, surface, group) },
         get = { (styleOf(it, surface, group).borderWidth ?: 0) > 0 },
-        set = { on -> edit(viewModel, surface, group) { it.copy(borderWidth = SurfaceBorder.THIN_DP.takeIf { on }) } }
+        set = { on ->
+            edit(viewModel, surface, group, { borderSwitched(surface, on) }) {
+                it.copy(borderWidth = SurfaceBorder.THIN_DP.takeIf { on })
+            }
+        }
     ).apply {
         // Its thickness goes with it: a reset, or its undo, isn't just Thin.
         fun width(prefs: LauncherPrefs) = styleOf(prefs, surface, group).borderWidth?.takeIf { it > 0 }
         resettable(
             RowReset({ a, b -> width(a) != width(b) }, ThemeDefaults::onto) { then ->
-                edit(viewModel, surface, group) { it.copy(borderWidth = width(then)) }
+                edit(viewModel, surface, group, { it }) { it.copy(borderWidth = width(then)) }
             }
         )
-    }
+    }.layered(viewModel, surface, group, BorderPart.WIDTH)
 
     // How thick the border is, while there is one.
     fun thickness(
@@ -77,7 +90,11 @@ object BorderSettings {
                 Choice(
                     R.string.border_thickness, WIDTH_LABELS.map(context::getString),
                     widthIndex(viewModel.state.value.prefs, surface, group),
-                    { i -> edit(viewModel, surface, group) { it.copy(borderWidth = WIDTHS[i]) } }
+                    { i ->
+                        edit(viewModel, surface, group, { it.copy(width = WIDTHS[i]) }) {
+                            it.copy(borderWidth = WIDTHS[i])
+                        }
+                    }
                 )
             )
         }
@@ -106,12 +123,14 @@ object BorderSettings {
                         sides.indexOf(now),
                         { i ->
                             val picked = sides[i].takeIf { it != BorderSides.ALL }?.name
-                            edit(viewModel, surface, group) { it.copy(borderSides = picked) }
+                            edit(viewModel, surface, group, { it.copy(sides = sides[i].name) }) {
+                                it.copy(borderSides = picked)
+                            }
                         }
                     )
                 )
             }
-        ).hiddenWhen { needsBorder(it, surface, group) }
+        ).hiddenWhen { needsBorder(it, surface, group) }.layered(viewModel, surface, group, BorderPart.SIDES)
     }
 
     // The offered thickness for the one stored, the widest for any from
@@ -150,28 +169,36 @@ object BorderSettings {
             { styleOf(it, surface, group).inMode(night).borderColor.orEmpty() },
             SurfaceBorder.color(SurfaceStyle(), Styles.resolve(context, viewModel.state.value.prefs).of(surface).text)
         ) { hex ->
-            edit(viewModel, surface, group) {
+            // Following, Default is the surface's text, faint, as drawn without a colour.
+            edit(viewModel, surface, group, { it.copy(color = hex) }) {
                 it.pickedIn(night, it.inMode(night).copy(borderColor = hex.ifEmpty { null }))
             }
         }
         built.reset?.let { built.resettable(RowReset(it.differs, ThemeDefaults::onto, it.apply)) }
         return built
             .hiddenWhen { needsBorder(it, surface, group) ?: BorderTypeRow.needsLine(it, surface, group) }
+            .layered(viewModel, surface, group, BorderPart.COLOR)
     }
 
     // The style the rows show: the one the surface is drawn with (its own,
-    // or the one it follows, while they only read), or the general one.
+    // or the one it follows with its own border over it), or the general one.
     internal fun styleOf(prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): SurfaceStyle {
         val config = StyleConfig.decode(prefs.styleConfig)
         return group?.let { MaterialOverrides.editedGeneral(config, it) } ?: MaterialOverrides.worn(config, surface)
     }
 
+    // layered: the change to the surface's own border while it follows
+    // (BorderLayer); change: to its style, or the kind's on the Theme page.
     internal fun edit(
         viewModel: LauncherViewModel,
         surface: SurfaceId,
         group: SurfaceGroup?,
+        layered: StyleConfig.(OwnBorder) -> OwnBorder,
         change: (SurfaceStyle) -> SurfaceStyle
     ) {
+        if (BorderLayer.following(viewModel.state.value.prefs, surface, group)) {
+            return BorderLayer.edit(viewModel, surface, layered)
+        }
         val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
         val changed = group?.let { kind ->
             MaterialOverrides.withEditedGeneral(config, kind, change(MaterialOverrides.editedGeneral(config, kind)))

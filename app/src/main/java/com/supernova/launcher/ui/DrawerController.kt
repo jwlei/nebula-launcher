@@ -3657,7 +3657,8 @@ class DrawerController(
         }
         if (searchConfig.filled) {
             searchPill.setColor(resolvedField.surface)
-            searchPill.setStroke(0, android.graphics.Color.TRANSPARENT)
+            // Nebula: the Bars border (SurfaceBorder), none by default.
+            com.supernova.launcher.ui.theme.SurfaceBorder.apply(searchPill, resolvedField.outline, density)
         } else {
             searchPill.setColor(android.graphics.Color.TRANSPARENT)
             searchPill.setStroke(

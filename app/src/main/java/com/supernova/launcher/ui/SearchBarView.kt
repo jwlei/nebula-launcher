@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.SurfaceBorder
 
 // The desktop/dock search bar pill: SEARCH_BAR surface colors plus per-config
 // radius, opacity, wireframe, shadow or glass, and optional action chips. The bar tap
@@ -115,7 +116,7 @@ class SearchBarView @JvmOverloads constructor(
     fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface) {
         // The accent too: a coloured logo wears it, and changing the bar's
         // accent in the Style tab left the old colour on the logo.
-        val key = listOf(config, resolved.surface, resolved.text, resolved.accent)
+        val key = listOf(config, resolved.surface, resolved.text, resolved.accent, resolved.outline)
         if (key != applied) {
             applied = key
 
@@ -136,7 +137,8 @@ class SearchBarView @JvmOverloads constructor(
                     pill.setStroke(dp(2), (alpha shl 24) or (resolved.text and 0xFFFFFF))
                 } else {
                     pill.setColor((alpha shl 24) or (resolved.surface and 0xFFFFFF))
-                    pill.setStroke(0, 0)
+                    // Nebula: the Bars border (SurfaceBorder), none by default.
+                    SurfaceBorder.apply(pill, resolved.outline, resources.displayMetrics.density)
                 }
                 if (background !== pill) background = pill
                 elevation = if (config.shadow) dp(4).toFloat() else 0f

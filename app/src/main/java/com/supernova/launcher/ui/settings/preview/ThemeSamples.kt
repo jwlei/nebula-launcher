@@ -22,11 +22,13 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.theme.OwnBorder
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.withBorder
 
 // Nebula: the Theme page's preview. One rounded box, as wide as the cards
 // under it, filled with the wallpaper (WallpaperBox), and each kind's
@@ -109,8 +111,11 @@ internal class ThemeSamples(
 
     fun tick(prefs: LauncherPrefs) {
         // Each sample surface as if it followed its general style.
+        // Nebula: without a border of its own over it (OwnBorder).
         val config = SurfaceGroup.entries
-            .fold(StyleConfig.decode(prefs.styleConfig)) { c, g -> c.withOwn(g.sample, false) }
+            .fold(StyleConfig.decode(prefs.styleConfig)) { c, g ->
+                c.withOwn(g.sample, false).withBorder(g.sample, OwnBorder.NONE)
+            }
         val general = prefs.copy(styleConfig = config.encode())
         val styles = Styles.resolve(context, general)
         samples.forEach { sample ->

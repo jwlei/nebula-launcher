@@ -859,7 +859,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             cornerRadius = (config.radius ?: max).coerceIn(0, max) * density
             if (config.filled) {
                 setColor(surface.surface)
-                setStroke(0, android.graphics.Color.TRANSPARENT)
+                // Nebula: the Bars border, as the drawer draws it.
+                com.supernova.launcher.ui.theme.SurfaceBorder.apply(this, surface.outline, density)
             } else {
                 setColor(android.graphics.Color.TRANSPARENT)
                 setStroke(dp(2), (DRAWER_STROKE_ALPHA shl 24) or (surface.text and 0xFFFFFF))

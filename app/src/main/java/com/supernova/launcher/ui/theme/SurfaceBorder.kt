@@ -6,9 +6,11 @@ import android.view.View
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.EdgeFade
 
-// Nebula: an outline round a surface, set on its page: the dock, folders,
-// the popup menu, the app drawer and the feed's cards. The search bars have
-// their own (wireframe, filled), and the home screen is the wallpaper.
+// Nebula: an outline round a surface, set on its page or on its kind's
+// general style (Theme page): the dock, folders, the popup menu, the app
+// drawer, the feed's cards, Search by index's letters and the A-Z list's.
+// A filled search bar takes it too; an outlined one keeps its own line, and
+// the home screen is the wallpaper.
 // The style holds it (SurfaceStyle.borderWidth/borderColor), the resolver
 // reads it (ResolvedSurface.outline), and each
 // surface strokes its background with it once the background is final: a
@@ -31,10 +33,14 @@ object SurfaceBorder {
     }
 
     // The surfaces that offer one.
+    // Nebula: and the bars and Search by index's letters, so their kind's
+    // border (Bars, Windows and menus) is drawn on them too.
+    private val SMALL =
+        setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.LETTERS, SurfaceId.INDEX_TILE)
     val SURFACES = setOf(
         SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.DRAWER, SurfaceId.CARDS, SurfaceId.INDEX,
         SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK, SurfaceId.WIDGETS
-    )
+    ) + SMALL
 
     // The ones whose border can run along some sides only: drawn as their
     // view's foreground (apply(view, ...)).
@@ -42,8 +48,9 @@ object SurfaceBorder {
 
     // The ones that can fade into the wallpaper. Not the drawer, nor
     // Search by index in it: it fills the screen, and its blur is the
-    // window's, the same all over.
-    val FADING = SURFACES - SurfaceId.DRAWER - SurfaceId.INDEX
+    // window's, the same all over. Nebula: nor the bars and letters, too
+    // small to fade.
+    val FADING = SURFACES - SurfaceId.DRAWER - SurfaceId.INDEX - SMALL
 
     // Off, Thin, Thick and Extra thick. A wider one stored before is the last.
     const val THIN_DP = 1
