@@ -4513,7 +4513,9 @@ class LauncherActivity :
         }
         // Its page in Settings > Drawer groups: name, icon, tab or folder,
         // apps, and Delete.
-        menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_settings) { openDrawerGroupSettings(group.id) }
+        menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_folder_settings) {
+            openDrawerGroupSettings(group.id)
+        }
         // The Drawer groups list, as a tab's menu has it.
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
         menu.show(anchor, menuTouchX)
@@ -4636,7 +4638,7 @@ class LauncherActivity :
                 }
                 // Nebula: and Edit folder, its own page in Settings (how it
                 // opens and looks), which Edit's Style row also leads to.
-                menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_settings) {
+                menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_folder_settings) {
                     val target = com.supernova.launcher.ui.settings.FolderTarget.Placed(item.id)
                     startActivity(
                         Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_FOLDER, target.key())
