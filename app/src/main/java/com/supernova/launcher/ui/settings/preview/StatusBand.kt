@@ -27,11 +27,13 @@ internal class StatusBand(context: Context) : View(context) {
     }
     private val signal = Path()
     private val battery = RectF()
-    private val time = android.text.format.DateFormat.getTimeFormat(context).format(
+    // In the app's own language, as its other times are (AppFormat).
+    private val time = com.supernova.launcher.AppFormat.time(
+        context,
         Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, SAMPLE_HOUR)
             set(Calendar.MINUTE, SAMPLE_MINUTE)
-        }.time
+        }.timeInMillis
     )
 
     init {
