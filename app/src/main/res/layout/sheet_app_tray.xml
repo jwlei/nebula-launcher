@@ -81,6 +81,7 @@
     <EditText
         android:id="@+id/appTraySearch"
         style="@style/SheetSearchField"
+        android:importantForAutofill="no"
         android:layout_marginHorizontal="@dimen/settings_gutter"
         android:layout_marginTop="0dp"
         android:hint="@string/search_apps" />

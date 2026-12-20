@@ -26,6 +26,9 @@ object Haptics {
     }
 
     // The constants by Android version, apart for the tests. null: none.
+    // The newer ones are plain numbers, read only where sdk says they exist:
+    // lint can't see that through the parameter.
+    @android.annotation.SuppressLint("InlinedApi")
     internal fun dropConstant(landed: Boolean, sdk: Int): Int? = when {
         sdk >= Build.VERSION_CODES.R ->
             if (landed) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.REJECT
@@ -33,6 +36,7 @@ object Haptics {
         else -> null
     }
 
+    @android.annotation.SuppressLint("InlinedApi")
     internal fun gestureConstant(sdk: Int): Int =
         if (sdk >= Build.VERSION_CODES.R) HapticFeedbackConstants.GESTURE_START else HapticFeedbackConstants.VIRTUAL_KEY
 }

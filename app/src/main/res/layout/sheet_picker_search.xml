@@ -3,6 +3,7 @@
      (SheetSearchField). No saved state, as with drawerSearch. -->
 <EditText xmlns:android="http://schemas.android.com/apk/res/android"
     style="@style/SheetSearchField"
+    android:importantForAutofill="no"
     android:layout_marginTop="@dimen/space_xs"
     android:layout_marginBottom="@dimen/space_ms"
     android:hint="@string/search_apps"
