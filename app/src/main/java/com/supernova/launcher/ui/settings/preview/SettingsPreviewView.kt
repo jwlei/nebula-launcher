@@ -24,7 +24,6 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
-import com.supernova.launcher.ui.MenuPlace
 import com.supernova.launcher.ui.SearchBarButtons
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
@@ -187,6 +186,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var badgeLetter = ""
     private var badgeIconColor: Int? = null
     private var swipeIcon: ImageView? = null
+    // Nebula: the long-press menu, its room set again as the padding moves.
+    private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
 
     // Base RGB plus any explicit style-config alpha, captured at bind so a
     // tick can recombine the surface color without re-resolving.
@@ -342,6 +343,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         badgeIcon = null
         badgeRaw = null
         swipeIcon = null
+        popupMenu = null
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -351,6 +353,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
+                popupMenu?.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
             }
             PreviewKind.HOME, PreviewKind.WIDGETS -> tickHome(prefs)
             PreviewKind.DOCK -> tickDock(prefs)
@@ -786,7 +789,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(row, stripParams())
     }
 
-    // The long-press menu as the popup settings build it; inert.
+    // The long-press menu as the popup settings build it, with the rows a
+    // home app's menu has (PreviewMenuRows); inert.
     private fun popupPreview(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>): View {
         val menu = com.supernova.launcher.ui.SupernovaPopupMenu(
             context, Styles.resolve(context, prefs).of(SurfaceId.POPUP), speed = 0f,
@@ -798,16 +802,18 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.actionIcons = prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
-        if (prefs.popupNotifications) {
+        popupMenu = menu
+        val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
+        if (shown.notification) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),
                 context.getString(R.string.preview_popup_notification)
             ) {}
         }
-        menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
-        menu.addRow(context.getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {}
-        menu.addRow(context.getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE) {}
-        menu.addRow(context.getString(R.string.edit), R.drawable.ic_menu_edit) {}
+        shown.rows.forEach { menu.addRow(context.getString(it.label), it.icon, it.place) {} }
+        if (shown.shortcut) {
+            menu.addShortcut(context.getString(R.string.search_demo_shortcut), apps.lastOrNull()?.second?.copied()) {}
+        }
         return menu.previewView().apply {
             isClickable = false
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS

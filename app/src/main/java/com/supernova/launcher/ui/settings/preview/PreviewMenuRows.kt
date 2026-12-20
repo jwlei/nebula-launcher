@@ -1,0 +1,43 @@
+package com.supernova.launcher.ui.settings.preview
+
+import com.supernova.launcher.R
+import com.supernova.launcher.ui.MenuPlace
+import com.supernova.launcher.ui.PopupExtraRow
+import com.supernova.launcher.ui.PopupRows
+
+// Nebula: the rows the long-press menu's preview shows: those a home app's
+// menu has (LauncherActivity's item menu), in its order. Remove, as a home
+// icon's menu never uninstalls; the extra rows and the app's shortcut only
+// as Menu rows sets them. A sample notification on top while notifications
+// are set to show.
+internal object PreviewMenuRows {
+
+    enum class Row(val label: Int, val icon: Int, val place: MenuPlace = MenuPlace.ACTION) {
+        REMOVE(R.string.remove, R.drawable.ic_menu_remove_item, MenuPlace.REMOVE),
+        NEW_FOLDER(R.string.new_folder_group, R.drawable.ic_menu_new_folder),
+        APP_INFO(R.string.app_info, R.drawable.ic_menu_info, MenuPlace.APP_INFO),
+        EDIT(R.string.edit, R.drawable.ic_menu_edit),
+        STORE(R.string.popup_row_store, R.drawable.ic_menu_store),
+        CLOSE_APP(R.string.popup_row_close_app, R.drawable.ic_menu_close_app),
+        RELAUNCH(R.string.popup_row_relaunch, R.drawable.ic_menu_relaunch),
+        SAVE_APK(R.string.popup_row_save_apk, R.drawable.ic_menu_save)
+    }
+
+    data class Shown(val notification: Boolean, val rows: List<Row>, val shortcut: Boolean)
+
+    // The extra rows in the order the menu adds them (addExtraRows).
+    private val extras = listOf(
+        PopupExtraRow.PLAY_STORE to Row.STORE,
+        PopupExtraRow.CLOSE_APP to Row.CLOSE_APP,
+        PopupExtraRow.RELAUNCH to Row.RELAUNCH,
+        PopupExtraRow.SAVE_APK to Row.SAVE_APK
+    )
+
+    // popupItemsHome as stored: "" is the home menu's defaults.
+    fun of(popupItemsHome: String, notifications: Boolean): Shown {
+        val set = PopupRows.decode(popupItemsHome, PopupRows.homeDefaults)
+        val rows = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT) +
+            extras.filter { it.first in set }.map { it.second }
+        return Shown(notifications, rows, shortcut = PopupExtraRow.SHORTCUTS in set)
+    }
+}
