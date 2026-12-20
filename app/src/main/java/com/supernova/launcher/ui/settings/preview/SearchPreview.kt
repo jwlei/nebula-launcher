@@ -80,7 +80,7 @@ internal class SearchPreview(
     }
 
     fun show(typing: Boolean) {
-        val typed = SearchPreviewSamples.typed(context, viewModel, prefs, columns).takeIf { typing }
+        val typed = if (typing) SearchPreviewSamples.typed(context, viewModel, prefs, columns) else null
         if (typed != null) {
             ui.searchInput.setText(typed.query)
             adapter.submitResults(typed.results, typed.query, typed.topHit, prefs, prefs.searchAppsOneRow)
