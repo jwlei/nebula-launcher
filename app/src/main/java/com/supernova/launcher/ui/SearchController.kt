@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
@@ -13,7 +12,6 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.ImageViewCompat
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
@@ -33,11 +31,6 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.ui.theme.Styles
-import com.supernova.launcher.ui.backdrop.BackdropDrawable
-import com.supernova.launcher.ui.backdrop.CastShadow
-import com.supernova.launcher.ui.theme.SurfaceGradients
-import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.theme.SurfaceShadows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -532,44 +525,15 @@ class SearchController(
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
-        val styles = Styles.resolve(binding.root.context, prefs)
-        // Nebula: the window's plate, denser where blur can't draw (BlurFallback).
-        val plate = styles.searchWindow
-        val cards = styles.of(SurfaceId.CARDS)
         surface.adapter.columns = columns
-        surface.adapter.setAppearance(plate.accent, plate.text, cards.surface, cards.text)
-        surface.cards?.setAppearance(cards.surface, cards.text, cards.accent, cards.outline)
+        // Nebula: the window's plate, denser where blur can't draw (BlurFallback).
+        SearchWindowLook.paintResults(surface.adapter, surface.cards, Styles.resolve(binding.root.context, prefs))
     }
 
-    // Inline completion: when the best match starts with what was
-    // typed, its remaining letters appear after the caret, dimmed. Enter
-    // already launches that app. The ghost keeps the typed letters as
-    // transparent text so the remainder lands exactly where the field's
-    // own text ends; it stays hidden when the line would not fit, since the
-    // field would scroll and the ghost would not.
-    private fun showCompletion(surface: Surface, query: String, results: List<SearchResult>) {
-        val ghost = surface.ghost
-        val app = (results.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-        val label = app?.label
-        // Nebula: accents aside, as the search itself matches ("musi" begins
-        // Música); the rest shown is the name's own letters.
-        if (query.isEmpty() || label == null || !AccentFold.goesOn(label, query)) {
-            ghost.text = null
-            return
-        }
-        val full = query + label.substring(query.length)
-        val available = ghost.width - ghost.paddingLeft - ghost.paddingRight
-        if (available > 0 && ghost.paint.measureText(full) > available) {
-            ghost.text = null
-            return
-        }
-        ghost.text = android.text.SpannableString(full).apply {
-            setSpan(
-                android.text.style.ForegroundColorSpan(android.graphics.Color.TRANSPARENT),
-                0, query.length, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
-        }
-    }
+    // Inline completion: the best match's remaining letters after the
+    // caret, dimmed (SearchWindowLook.complete). Enter already launches it.
+    private fun showCompletion(surface: Surface, query: String, results: List<SearchResult>) =
+        SearchWindowLook.complete(surface.ghost, query, results)
 
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
@@ -796,19 +760,11 @@ class SearchController(
         if (key == appliedStyle) return
         appliedStyle = key
         val styles = Styles.resolve(binding.root.context, prefs)
-        // Search window: the plate wears the drawer's surface and the
-        // pill on it the search bar's, so the two read as bar-on-drawer the
-        // way the drawer's own field does. A style-picker alpha below 1.0 is
-        // a deliberate user choice and passes through.
-        // WINDOW mode (D2) floats the panel as a rounded inset card instead
-        // of the full-screen sheet.
-        // Nebula: denser where its blur can't draw (BlurFallback.searchFloored).
-        val resolved = styles.searchWindow
-        val bar = styles.of(SurfaceId.SEARCH_BAR)
+        // Search window: the plate and the pill on it (SearchWindowLook).
         val windowMode = windowMode()
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
         if (params != null) {
-            val side = if (windowMode) binding.root.dp(14f).toInt() else 0
+            val side = if (windowMode) binding.root.dp(SearchWindowLook.SIDE_DP).toInt() else 0
             params.leftMargin = side
             params.rightMargin = side
             params.topMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_TOP_DP)).toInt() else 0
@@ -825,66 +781,10 @@ class SearchController(
             list.weight = if (windowMode) 0f else 1f
             ui.searchResults.layoutParams = list
         }
-        if (windowMode) {
-            ui.root.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, binding.root.dp(24f), SurfaceId.DRAWER
-            )
-            ui.root.clipToOutline = true
-        } else {
-            com.supernova.launcher.ui.theme.SurfaceShapes.fill(ui.root, resolved.surface, SurfaceId.DRAWER)
-            ui.root.clipToOutline = false
-        }
-        ui.searchPill.background = windowBarBackground(prefs, bar)
-        ui.searchPill.elevation = windowBarElevation(prefs)
-        // Nebula: a shadow painted round it reaches past it (CastShadow).
-        ui.root.clipChildren = (ui.searchPill.background as? BackdropDrawable)?.shadow == null
-        ui.searchInput.hint = if (prefs.searchWindowHint) binding.root.context.getString(R.string.search_hint) else null
-        // With its hint off the field keeps its name for TalkBack, as the drawer's does.
-        ui.searchInput.contentDescription =
-            if (prefs.searchWindowHint) null else binding.root.context.getString(R.string.search_hint)
-        ui.searchInput.setTextColor(bar.text)
-        ui.searchInput.setHintTextColor((0x99 shl 24) or (bar.text and 0xFFFFFF))
-        ui.searchGhost.setTextColor((0x80 shl 24) or (bar.text and 0xFFFFFF))
-        ui.searchGhost.typeface = ui.searchInput.typeface
-        val iconTint = ColorStateList.valueOf(SearchBarButtons.iconTint(bar.text))
-        ImageViewCompat.setImageTintList(ui.searchIcon, iconTint)
+        SearchWindowLook.paint(ui, prefs, styles, windowMode)
         overlaySurface?.let { surface ->
             surface.appliedStyle = null
             styleSurface(surface)
-        }
-    }
-
-    // The home bar's shadow, as SearchBarView draws it: none on glass, which
-    // would show it through (#324: the window took the bar's shape but not
-    // its shadow).
-    private fun windowBarElevation(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val shadow = SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)?.builtIn == true && config.pane == null
-        return if (shadow) binding.root.dp(BAR_SHADOW_DP) else 0f
-    }
-
-    // The window's bar is the home bar opened up: the same glass or fill,
-    // radius, opacity, outline and shadow.
-    private fun windowBarBackground(
-        prefs: com.supernova.launcher.data.LauncherPrefs,
-        bar: com.supernova.launcher.ui.theme.ResolvedSurface
-    ): android.graphics.drawable.Drawable {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val radius = binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
-        val alpha = (config.alpha.coerceIn(0f, 1f) * OPAQUE).toInt()
-        config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }
-        // Nebula: one that paints the home bar's shadow where it has one.
-        val density = binding.root.resources.displayMetrics.density
-        val painted = CastShadow.painted(binding.root, prefs, SurfaceId.SEARCH_BAR)?.takeIf { !config.wireframe }
-        return CastShadow.shape(SurfaceId.SEARCH_BAR, painted).apply {
-            cornerRadius = radius
-            if (config.wireframe) {
-                setStroke(binding.root.dp(2f).toInt(), (alpha shl 24) or (bar.text and 0xFFFFFF))
-            } else {
-                SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, (alpha shl 24) or (bar.surface and 0xFFFFFF))
-                // Nebula: and its border, as the home bar's.
-                com.supernova.launcher.ui.theme.SurfaceBorder.apply(this, bar.outline, density)
-            }
         }
     }
 
@@ -906,7 +806,6 @@ class SearchController(
 
 
     private companion object {
-        const val OPAQUE = 255
         // WINDOW mode's floating card: its distance from the window's top and
         // bottom edges, the room the pill takes, and the gap it keeps above
         // the keyboard.
@@ -919,7 +818,6 @@ class SearchController(
         const val SHORT_WINDOW_DP = 480
         const val WINDOW_GAP_SHORT_DP = 16f
         const val RESULTS_FOOT_DP = 24f
-        const val BAR_SHADOW_DP = 4f
         const val TOP_HIT_MIN_CHARS = 3
     }
 }
