@@ -1160,10 +1160,6 @@
     <string name="variant_original_hint">Ikonet slik appen laget det. Bare en form valgt her blir brukt.</string>
     <string name="edit_preview">Forhåndsvisning</string>
     <string name="edit_name">Navn</string>
-    <string name="edit_no_changes">Ingen endringer</string>
-    <string name="edit_change_renamed">Nytt navn</string>
-    <string name="edit_change_hidden">Navnet er skjult</string>
-    <string name="edit_change_icon">Ikon: %1$s</string>
     <string name="edit_shape_default">Standard (startskjermappens form)</string>
     <plurals name="save_changes">
         <item quantity="one">Lagre %d endring</item>

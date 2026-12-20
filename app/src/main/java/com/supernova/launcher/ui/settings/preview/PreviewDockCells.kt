@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.drawable.Drawable
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.ui.ItemIcons
@@ -18,7 +19,8 @@ internal object PreviewDockCells {
 
     // icon null: a cell left empty, or a widget's `span` cells (the preview
     // draws no widget).
-    class Cell(val label: CharSequence, val icon: Drawable?, val span: Int = 1)
+    // key: the entry's own (DrawerDock), which the Edit sheet finds its item by.
+    class Cell(val label: CharSequence, val icon: Drawable?, val span: Int = 1, val key: String? = null)
 
     class Shown(val cells: List<Cell>, val more: Int)
 
@@ -37,14 +39,18 @@ internal object PreviewDockCells {
         private val folders = viewModel.drawerFolderGroups().associateBy { it.id }
         private val icons = ItemIcons(context, viewModel)
 
-        fun cell(key: String): Cell = app(key) ?: folder(key) ?: shortcut(key)
+        fun cell(key: String): Cell = (app(key) ?: folder(key) ?: shortcut(key))
+            ?.let { Cell(it.label, it.icon, key = key) }
             ?: Cell("", null, DrawerDock.widgetOf(key)?.let { dock.spanOf(key) } ?: 1)
 
         private fun app(key: String): Cell? =
             DrawerDock.appOf(key)?.let(apps::get)?.let { Cell(it.label, catalog.cachedIcon(it) ?: catalog.iconFor(it)) }
 
         private fun folder(key: String): Cell? = DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
-            Cell(group.shownLabel, icons.drawerFolderIcon(group, viewModel.drawerFolderApps(group)))
+            val members = viewModel.drawerFolderApps(group)
+            // A swipe-to-open folder wears its first app's icon until it has its own.
+            val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) && !group.hasCustomIcon }
+            Cell(group.shownLabel, first?.let(catalog::iconFor) ?: icons.drawerFolderIcon(group, members))
         }
 
         // Its own icon, else its app's, as the dock draws it.

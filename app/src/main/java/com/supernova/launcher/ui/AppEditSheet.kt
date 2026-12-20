@@ -88,7 +88,7 @@ object AppEditSheet {
         val current = shortcut?.edit ?: openingEdit(viewModel, app, placed, rawLabel)
 
         dressForPreview(context, viewModel, dialog, binding)
-        EditPreviewLook.dress(binding, viewModel.state.value.prefs, place)
+        EditPreviewLook.dress(binding, viewModel, place)
         if (viewModel.state.value.prefs.labsShowComponent && app != null && shortcut == null) {
             binding.editComponent.text = "${app.packageName}/${app.className}"
             binding.editComponent.visibility = android.view.View.VISIBLE

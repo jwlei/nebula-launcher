@@ -108,8 +108,13 @@ data class DrawerDock(
     val spans: Map<String, Int> = emptyMap(),
     // An entry's own swipes and double tap, by its key and then by the
     // gesture's name (IconGesture), as a home dock icon has them on its item.
-    val gestures: Map<String, Map<String, DockGesture>> = emptyMap()
+    val gestures: Map<String, Map<String, DockGesture>> = emptyMap(),
+    // The folders, by key, with Swipe to open folder on, as a home folder
+    // has it (LauncherItem.swipeToOpen): a tap opens the folder's first app
+    // and a swipe up the folder, whose icon is that app's until it has its own.
+    val swipeOpen: Set<String> = emptySet()
 ) {
+
 
     // Where a tab's entries are kept: tab is the tab's key (DrawerController
     // .dockTab), null the main list.
@@ -138,7 +143,10 @@ data class DrawerDock(
     // an empty cell at the end goes.
     fun withRemoved(tab: String?, key: String): DrawerDock =
         with(tab, emptied(entriesFor(tab), key)).let {
-            it.copy(names = it.names - key, spans = it.spans - key, gestures = it.gestures - key)
+            it.copy(
+                names = it.names - key, spans = it.spans - key, gestures = it.gestures - key,
+                swipeOpen = it.swipeOpen - key
+            )
         }
 
     // Every scope's: an app uninstalled or a folder deleted. Nebula: as
@@ -147,7 +155,8 @@ data class DrawerDock(
         entries = entries.mapValues { (_, keys) -> emptied(keys, key) }.filterValues { it.isNotEmpty() },
         names = names - key,
         spans = spans - key,
-        gestures = gestures - key
+        gestures = gestures - key,
+        swipeOpen = swipeOpen - key
     )
 
     private fun emptied(keys: List<String>, key: String): List<String> =
@@ -222,6 +231,11 @@ data class DockGesture(val target: String, val label: String? = null) {
     }
 }
 
+fun DrawerDock.opensOnSwipe(key: String): Boolean = key in swipeOpen
+
+fun DrawerDock.withSwipeOpen(key: String, on: Boolean): DrawerDock =
+    copy(swipeOpen = if (on) swipeOpen + key else swipeOpen - key)
+
 fun DrawerDock.gestureOf(key: String, gesture: IconGesture): DockGesture? = gestures[key]?.get(gesture.name)
 
 // target null takes the gesture off the entry.
@@ -232,10 +246,17 @@ fun DrawerDock.withGesture(key: String, gesture: IconGesture, target: String?, l
 }
 
 // The entry as the home screen's gesture code reads an icon: an item that
-// holds nothing but the entry's gestures and its app's profile.
-fun DrawerDock.gestureItem(key: String, userSerial: Long = 0L): LauncherItem =
+// holds nothing but the entry's gestures and its app's profile. opens: as a
+// swipe-to-open folder, whose swipe up is its own (opensOnSwipe), for the
+// icon's touch handling alone: the action picker keeps the plain one.
+fun DrawerDock.gestureItem(key: String, userSerial: Long = 0L, opens: Boolean = false): LauncherItem =
     IconGesture.entries.fold(
-        LauncherItem(id = DockGesture.itemId(key), itemType = ItemType.APP, userSerial = userSerial)
+        LauncherItem(
+            id = DockGesture.itemId(key),
+            itemType = if (opens) ItemType.FOLDER else ItemType.APP,
+            userSerial = userSerial,
+            swipeToOpen = opens
+        )
     ) { item, gesture ->
         gestureOf(key, gesture)?.let { item.withGesture(gesture, it.target, it.label) } ?: item
     }

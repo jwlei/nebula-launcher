@@ -1039,10 +1039,6 @@
     <string name="variant_original_hint">L’icône telle que l’appli l’a créée. Seule une forme choisie ici s’applique.</string>
     <string name="edit_preview">Aperçu</string>
     <string name="edit_name">Nom</string>
-    <string name="edit_no_changes">Aucune modification</string>
-    <string name="edit_change_renamed">Renommée</string>
-    <string name="edit_change_hidden">Nom masqué</string>
-    <string name="edit_change_icon">Icône : %1$s</string>
     <string name="edit_shape_default">Par défaut (forme du lanceur)</string>
     <plurals name="save_changes">
         <item quantity="one">Enregistrer %d modification</item>

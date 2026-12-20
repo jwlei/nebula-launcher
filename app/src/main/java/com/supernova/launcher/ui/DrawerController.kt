@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
@@ -2963,12 +2964,24 @@ class DrawerController(
                 }
             } ?: com.supernova.launcher.data.DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
                 val members = viewModel.drawerFolderApps(group)
+                // Nebula: Swipe to open folder, as a home folder's: a tap
+                // opens its first app, whose icon it wears until it has its
+                // own, and a swipe up the folder.
+                val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) }
+                val icon = first?.takeIf { !group.hasCustomIcon }
+                    ?.let { decorateIcon(catalog.cachedIcon(it) ?: catalog.iconFor(it), it) }
+                    ?: decorateFolderIcon(buildFolderIcon(group, members, null), members)
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
-                    decorateFolderIcon(buildFolderIcon(group, members, null), members),
+                    icon,
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
-                ) { view -> onFolderClick(view, group, members) }.apply {
-                    onBound = { view -> dockItems?.bindGestures(view, key, 0L) }
+                ) { view ->
+                    if (first != null) onAppClick(view, first) else onFolderClick(view, group, members)
+                }.apply {
+                    onBound = { view ->
+                        val open = { onFolderClick(view, group, members) }
+                        dockItems?.bindGestures(view, key, 0L, open.takeIf { first != null })
+                    }
                 }
             } ?: otherDockEntry(key) ?: emptyDockCell()
         }
@@ -2993,7 +3006,8 @@ class DrawerController(
 
         // An app's or a folder's cell, just built: its own swipes and double
         // tap (DrawerDock.gestures), run as a home dock icon's are.
-        fun bindGestures(view: View, key: String, userSerial: Long)
+        // openFolder: a swipe-to-open folder's swipe up.
+        fun bindGestures(view: View, key: String, userSerial: Long, openFolder: (() -> Unit)? = null)
     }
 
     // Whether the view is one of the dock's cells, or in one: an app is in

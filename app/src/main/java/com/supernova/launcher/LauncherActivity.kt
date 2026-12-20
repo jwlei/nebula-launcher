@@ -4365,7 +4365,8 @@ class LauncherActivity :
             return
         }
         val key = DrawerDock.appKey(app.userSerial, app.packageName, app.className)
-        AppEditSheet.place = com.supernova.launcher.ui.EditPreviewLook.Place.DRAWER_DOCK
+        AppEditSheet.place =
+            com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(key, drawer.dockTab, drawer.dockColumns())
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true,
             swipeLabels = { dockGesture(key, it)?.label },
@@ -4502,8 +4503,13 @@ class LauncherActivity :
         if (drawer.inDock(anchor)) {
             val key = DrawerDock.folderKey(group.id)
             menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                FolderEditSheet.showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto).withGestures(
-                    FolderEditSheet.DockGestures(
+                FolderEditSheet.showDrawerFolder(
+                    this, lifecycleScope, viewModel, group, ::pickPhoto,
+                    FolderEditSheet.Docked(
+                        key,
+                        com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(
+                            key, drawer.dockTab, drawer.dockColumns()
+                        ),
                         label = { dockGesture(key, it)?.label },
                         target = { dockGesture(key, it)?.target },
                         onEdit = { gesture, onPicked -> editDockGesture(key, 0L, gesture, onPicked) }
@@ -5945,9 +5951,12 @@ class LauncherActivity :
 
         // No home swipe or drawer pull to take the directions from here:
         // the cell holds the finger as a folder's tile does (inFolder).
-        override fun bindGestures(view: View, key: String, userSerial: Long) {
+        override fun bindGestures(view: View, key: String, userSerial: Long, openFolder: (() -> Unit)?) {
             val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-            attachIconSwipe(view, dock.gestureItem(key, userSerial), inFolder = {})
+            attachIconSwipe(
+                view, dock.gestureItem(key, userSerial, opens = openFolder != null),
+                openFolder = openFolder?.let { open -> { _ -> open() } }, inFolder = {}
+            )
         }
     }
 

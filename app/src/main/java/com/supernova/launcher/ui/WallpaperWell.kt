@@ -23,8 +23,17 @@ class WallpaperWell @JvmOverloads constructor(
     private val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
     }
+    private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
     private val radius = RADIUS_DP * resources.displayMetrics.density
+
+    // Nebula: a colour laid over the hole, 0 for none: the drawer's, for an
+    // item that lies on the drawer and not on the wallpaper (EditPreviewLook).
+    var wash: Int = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
 
     init {
         setWillNotDraw(false)
@@ -33,6 +42,10 @@ class WallpaperWell @JvmOverloads constructor(
     override fun dispatchDraw(canvas: Canvas) {
         box.set(0f, 0f, width.toFloat(), height.toFloat())
         canvas.drawRoundRect(box, radius, radius, clear)
+        if (wash != 0) {
+            fill.color = wash
+            canvas.drawRoundRect(box, radius, radius, fill)
+        }
         super.dispatchDraw(canvas)
     }
 

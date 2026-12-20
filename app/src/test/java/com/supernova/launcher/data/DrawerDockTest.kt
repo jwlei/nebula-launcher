@@ -232,6 +232,28 @@ class DrawerDockTest {
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
     }
 
+    @Test
+    fun `swipe to open folder is kept per folder, and its swipe up is the folder's own`() {
+        val folder = DrawerDock.folderKey("games")
+        val dock = DrawerDock().withAdded(null, folder).withSwipeOpen(folder, true)
+        assertTrue(dock.opensOnSwipe(folder))
+        assertFalse(dock.opensOnSwipe(app))
+        // The touch handling reads it as a home folder with the switch on;
+        // the action picker's item stays a plain one.
+        val opening = dock.gestureItem(folder, opens = true)
+        assertEquals(ItemType.FOLDER, opening.itemType)
+        assertEquals(setOf(IconGesture.UP), opening.boundGestures)
+        assertTrue(dock.gestureItem(folder).boundGestures.isEmpty())
+        // Off again, or its entry gone, leaves nothing behind.
+        assertTrue(dock.withSwipeOpen(folder, false).swipeOpen.isEmpty())
+        assertTrue(dock.withRemoved(null, folder).swipeOpen.isEmpty())
+        assertTrue(dock.withoutEverywhere(folder).swipeOpen.isEmpty())
+        // Stored and read back with the rest, and off for a dock stored before it.
+        val extras = DrawerExtras(dock = dock)
+        assertEquals(extras, DrawerExtras.decode(extras.encode()))
+        assertTrue(DrawerExtras.decode("{\"dock\":{\"enabled\":true}}").dock.swipeOpen.isEmpty())
+    }
+
     // The long-press menu's arrow is on until set off, also for extras
     // stored before it could be, and off is kept.
     @Test

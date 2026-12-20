@@ -41,14 +41,6 @@ internal class FolderEditPreview(
         }
         val renamed = state.name != opened.name
         val iconChanged = state.icon != opened.icon
-        AppEditDraft.showChanges(
-            binding.previewChanges,
-            buildList {
-                if (renamed) add(context.getString(R.string.edit_change_renamed))
-                if (state.hidden) add(context.getString(R.string.edit_change_hidden))
-                if (state.icon.isCustom) add(context.getString(R.string.edit_change_icon, binding.iconValue.text))
-            }
-        )
         val count = listOf(renamed, state.hidden != opened.hidden, iconChanged).count { it }
         binding.saveButton.text = if (count == 0) {
             context.getString(R.string.save)

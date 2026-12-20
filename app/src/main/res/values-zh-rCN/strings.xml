@@ -1001,10 +1001,6 @@
     <string name="variant_original_hint">应用自带的原始图标。只有在此处选择的形状会生效。</string>
     <string name="edit_preview">预览</string>
     <string name="edit_name">名称</string>
-    <string name="edit_no_changes">没有更改</string>
-    <string name="edit_change_renamed">已重命名</string>
-    <string name="edit_change_hidden">已隐藏名称</string>
-    <string name="edit_change_icon">图标：%1$s</string>
     <string name="edit_shape_default">默认（启动器的形状）</string>
     <plurals name="save_changes">
         <item quantity="other">保存 %d 项更改</item>
