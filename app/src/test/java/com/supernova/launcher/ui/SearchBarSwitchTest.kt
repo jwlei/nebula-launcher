@@ -18,8 +18,19 @@ class SearchBarSwitchTest {
     }
 
     @Test
-    fun aHomeBarNeverPlacedStartsUnderTheDock() {
-        assertEquals("DOCK_BELOW", DesktopSearchBarConfig().withShown(true).placement)
+    fun aHomeBarNeverPlacedStartsAtTheBottom() {
+        assertEquals("PERSISTENT", DesktopSearchBarConfig().withShown(true).placement)
+    }
+
+    // Settings offers Top, Above dock, Bottom and Home screen widget: a bar
+    // still stored as Below dock shows there as Bottom.
+    @Test
+    fun aBarStoredBelowTheDockShowsAsBottom() {
+        val stored = DesktopSearchBarConfig(placement = "DOCK_BELOW")
+        assertEquals(SearchBarPlacement.DOCK_BELOW, stored.place)
+        assertEquals(SearchBarPlacement.PERSISTENT, stored.place.offered)
+        val shown = SearchBarPlacement.entries.map { it.offered } - SearchBarPlacement.NONE
+        assertEquals(true, SearchBarPlacement.OFFERED.containsAll(shown))
     }
 
     @Test
@@ -46,5 +57,21 @@ class SearchBarSwitchTest {
     @Test
     fun aDrawerBarHiddenBeforeTheSwitchComesBackAtTheTop() {
         assertEquals(DrawerBarPlacement.TOP, DrawerSearchBarConfig(enabled = false).withShown(true).place)
+    }
+
+    // Placed freely, from Settings or the bar's menu: the fixed place it had
+    // is kept, through being turned off and on, for Back to its fixed place.
+    @Test
+    fun aBarPlacedFreelyKeepsItsFixedPlaceForTheWayBack() {
+        val top = DesktopSearchBarConfig(placement = "TOP")
+        val free = top.placedAt(SearchBarPlacement.WIDGET)
+        assertEquals("WIDGET", free.placement)
+        assertEquals(SearchBarPlacement.TOP, free.fixedPlace)
+        val again = free.withShown(false).withShown(true)
+        assertEquals("WIDGET", again.placement)
+        assertEquals(SearchBarPlacement.TOP, again.fixedPlace)
+        assertEquals("TOP", again.placedAt(again.fixedPlace).placement)
+        // One that never had a fixed place goes to the bottom.
+        assertEquals(SearchBarPlacement.PERSISTENT, DesktopSearchBarConfig(placement = "WIDGET").fixedPlace)
     }
 }

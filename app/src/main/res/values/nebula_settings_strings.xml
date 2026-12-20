@@ -50,7 +50,7 @@
     <string name="launch_preview_at_yours">App animation preview, at your speed. Tap for normal speed.</string>
     <string name="launch_preview_at_normal">App animation preview, at normal speed. Tap for your speed.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
-    <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
+    <string name="needs_bar_off_dock_bottom">Not while the search bar is at the bottom</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->
     <string name="backdrop_warning_title">Blur can\'t show your wallpaper</string>
     <string name="backdrop_warning_service">Turn on Nebula\'s accessibility service, which takes a picture of the wallpaper for blur. Tap to see how.</string>
@@ -569,6 +569,15 @@
     <string name="drawer_infinite">Infinite scroll in the drawer</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>
     <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
+    <!-- The home search bar's menu: onto the page, moved and resized as a widget is, and back. -->
+    <string name="search_bar_place_free">Place freely</string>
+    <string name="search_bar_place_fixed">Back to fixed place</string>
+    <!-- Search bar placement: on a home screen page, where Place freely put it. There is one
+         search bar: placed freely it is on that page alone, not on every page as a fixed one is. -->
+    <string name="search_bar_free">Placed freely, on one page</string>
+    <string name="search_bar_free_hint">The search bar is now on one page only. Hold it to move or resize it.</string>
+    <!-- The freely placed search bar removed from the page, with Undo. -->
+    <string name="search_bar_removed">Search bar turned off</string>
     <!-- A Search window style: the window stands on the keyboard and grows up as its list fills. -->
     <string name="search_window_low">Window above the keyboard</string>
     <string name="search_window_hint">Show “Search” in the search window</string>

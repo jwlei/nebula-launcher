@@ -476,6 +476,19 @@ object EnumLabels {
         SearchBarPlacement.WIDGET -> R.string.search_bar_widget
     }
 
+    // Nebula: as Settings names it: Top and Bottom as the drawer's bar has
+    // them, Placed freely, and a bar still stored as Below dock is Bottom
+    // (SearchBarPlacement.offered).
+    @StringRes
+    fun offered(placement: SearchBarPlacement): Int = when (placement.offered) {
+        SearchBarPlacement.TOP -> R.string.tab_bar_top
+        SearchBarPlacement.PERSISTENT -> R.string.tab_bar_bottom
+        // The bar itself on the page, as its menu's Place freely puts it:
+        // "widget" is the one that can stand in for the bar.
+        SearchBarPlacement.WIDGET -> R.string.search_bar_free
+        else -> of(placement)
+    }
+
     @StringRes
     fun of(font: LabelFont): Int = when (font) {
         LabelFont.DEFAULT -> R.string.font_default

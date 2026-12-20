@@ -36,7 +36,7 @@
     <string name="launch_preview_normal_speed">Normal hastighet</string>
     <string name="launch_preview_at_yours">Forhåndsvisning av appanimasjonen, med din hastighet. Trykk for normal hastighet.</string>
     <string name="launch_preview_at_normal">Forhåndsvisning av appanimasjonen, med normal hastighet. Trykk for din hastighet.</string>
-    <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er under dokken</string>
+    <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er nederst</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>
     <string name="backdrop_warning_missing">Det finnes ikke noe bilde av bakgrunnen din ennå. Trykk for å ta det.</string>
@@ -464,6 +464,11 @@
     <string name="drawer_infinite">Uendelig rulling i skuffen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
     <string name="drawer_bar_hint">Vis «Søk» i feltet i skuffen</string>
+    <string name="search_bar_place_free">Plasser fritt</string>
+    <string name="search_bar_place_fixed">Tilbake til fast plass</string>
+    <string name="search_bar_free">Plassert fritt, på én side</string>
+    <string name="search_bar_free_hint">Søkefeltet er nå bare på én side. Hold det inne for å flytte det eller endre størrelsen.</string>
+    <string name="search_bar_removed">Søkefeltet er slått av</string>
     <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
     <string name="launcher_palette">Palett for startskjermappen</string>

@@ -511,16 +511,27 @@ object SettingsCatalogue {
                 drawerBarLabel
             ) { placement -> rows.editDrawerBar { it.placedAt(placement) } }
         }
-        // The desktop bar's placement, on its own page and on Home screen.
+        // The desktop bar's placement. Not Home screen widget while a widget
+        // stands in for the bar: the piece on the page is the bar itself.
+        // The choice already shown writes nothing: a bar still stored as
+        // Below dock stays so until another place is picked.
         val desktopBarPlacement = { title: Int ->
+            val replaced = viewModel.state.value.prefs.searchBarWidgetId != 0
             rows.choice(
-                title,
-                listOf(
-                    SearchBarPlacement.DOCK_ABOVE, SearchBarPlacement.DOCK_BELOW,
-                    SearchBarPlacement.PERSISTENT, SearchBarPlacement.TOP
-                ),
-                { SearchBarPrefs.desktopBar(it).place }, { EnumLabels.of(it) }
-            ) { placement -> rows.editDesktopBar { it.placedAt(placement) } }
+                title, SearchBarPlacement.OFFERED.filterNot { it == SearchBarPlacement.WIDGET && replaced },
+                { SearchBarPrefs.desktopBar(it).place.offered }, { EnumLabels.offered(it) }
+            ) { placement ->
+                val free = placement == SearchBarPlacement.WIDGET
+                val stands = viewModel.state.value.prefs.searchBarWidgetId != 0
+                rows.editDesktopBar {
+                    if (it.place.offered == placement || free && stands) it else it.placedAt(placement)
+                }
+                // It lands on the home screen, out of sight from here.
+                if (free && !stands) {
+                    val hint = R.string.search_bar_free_hint
+                    android.widget.Toast.makeText(context, hint, android.widget.Toast.LENGTH_LONG).show()
+                }
+            }
         }
         val fitHint = IconFitHint(context)
         val stylePage = LauncherStylePage(viewModel)

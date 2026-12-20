@@ -12,6 +12,7 @@ object HomePieceLabels {
         HomePiece.LETTERS -> R.string.piece_letters
         HomePiece.SEARCH -> R.string.piece_search
         HomePiece.INDEX -> R.string.action_index_search
+        HomePiece.BAR -> R.string.desktop_search_bar
     }
 
     @StringRes

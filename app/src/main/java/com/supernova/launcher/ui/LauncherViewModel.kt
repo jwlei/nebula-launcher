@@ -1154,6 +1154,28 @@ class LauncherViewModel(
         repository.addListLauncher(piece, prefs.gridCols, prefs.gridRows, displace)
     }
 
+    // Nebula: the home search bar's settings, written back whole.
+    fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) = set(
+        Pref.searchBarConfig,
+        com.supernova.launcher.ui.settings.SearchBarPrefs.withDesktopBar(state.value.prefs, change).searchBarConfig
+    )
+
+    // The home search bar as a piece of the home screen that shows, a row
+    // wide on that page, at its top or its foot (BarPieceSync).
+    fun addBarPiece(page: Int, atTop: Boolean) = persist {
+        val prefs = state.value.prefs
+        val piece = com.supernova.launcher.modes.PiecePlaces.bar(
+            page, if (atTop) 0 else prefs.gridRows - 1, prefs.gridCols,
+            pieceName(com.supernova.launcher.modes.HomePiece.BAR)
+        )
+        repository.addBarPiece(piece, prefs.gridCols, prefs.gridRows)
+    }
+
+    fun removeBarPiece(onDone: () -> Unit) = persist {
+        repository.removeBarPiece()
+        onDone()
+    }
+
     // The List launcher's letters on the left or right of its frame.
     fun setLettersSide(left: Boolean) = persist {
         val prefs = com.supernova.launcher.modes.HomeScreens.withList(preferences.snapshot()) {

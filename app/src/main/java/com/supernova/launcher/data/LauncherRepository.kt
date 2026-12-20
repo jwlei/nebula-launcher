@@ -861,6 +861,29 @@ class LauncherRepository(private val context: Context) {
         return added
     }
 
+    // Nebula: the home search bar as a piece of this home screen
+    // (BarPieceSync), near the row asked for. One a home screen: asked for
+    // again, nothing is added.
+    suspend fun addBarPiece(piece: LauncherItem, cols: Int, rows: Int) {
+        mutateFitted(cols, rows) { current ->
+            if (current.items.any { it.homePiece == HomePiece.BAR }) return@mutateFitted current
+            // A free row first, whatever Overlap when placing allows: it
+            // wasn't dropped there by hand.
+            val free = WorkspaceGeometry.nearestFreeCell(
+                current, piece.page, piece.spanX / 2f, piece.cellY + piece.spanY / 2f,
+                piece.spanX, piece.spanY, cols, rows
+            )?.let { piece.copy(cellX = it.first, cellY = it.second) }
+            current.copy(items = current.items + (free ?: resolvePlacement(current, piece, cols, rows) ?: piece))
+        }
+    }
+
+    suspend fun removeBarPiece() {
+        mutate { current ->
+            current.items.filter { it.homePiece == HomePiece.BAR }
+                .fold(current) { model, item -> ItemRemoval.removed(model, item.id) }
+        }
+    }
+
     suspend fun fillListDock() {
         mutate { current -> com.supernova.launcher.modes.ListDock.filled(current, ::id) }
     }
@@ -1784,7 +1807,10 @@ class LauncherRepository(private val context: Context) {
             dockSlots: Int
         ): LauncherModel {
             val existing = current.items.map { it.id }.toSet()
-            val toRestore = items.filter { it.id !in existing }
+            // Nebula: one search bar a home screen: not a second, where the
+            // bar was set free again before the Undo (BarPieceSync).
+            val hasBar = current.items.any { it.homePiece == HomePiece.BAR }
+            val toRestore = items.filter { it.id !in existing && !(hasBar && it.homePiece == HomePiece.BAR) }
             if (toRestore.isEmpty()) return current
             val takenRanks = current.items.filter { it.container == ContainerType.DOCK }.map { it.rank }.toMutableSet()
             val placed = toRestore.map { item ->

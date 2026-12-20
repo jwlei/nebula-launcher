@@ -25,6 +25,9 @@ class DockShapeTest {
         assertEquals(BarSlot.BOTTOM, DockShape.slot(SearchBarPlacement.PERSISTENT, dockEnabled = false))
         assertEquals(BarSlot.TOP, DockShape.slot(SearchBarPlacement.TOP, dockEnabled = false))
         assertNull(DockShape.slot(SearchBarPlacement.WIDGET, dockEnabled = true))
+        // Still read: a bar stored below the dock leaves with it, as it did.
+        assertEquals(BarSlot.BELOW_DOCK, DockShape.slot(SearchBarPlacement.DOCK_BELOW, dockEnabled = true))
+        assertNull(DockShape.slot(SearchBarPlacement.DOCK_BELOW, dockEnabled = false))
     }
 
     // Behind-nav wins over resting on the bar; a bar under the dock, a

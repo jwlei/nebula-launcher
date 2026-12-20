@@ -11,6 +11,7 @@ import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
+import com.supernova.launcher.modes.BarPieceSync.Step
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.ui.theme.AccentTheme
 import android.app.WallpaperManager
@@ -154,6 +155,9 @@ import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
+import com.supernova.launcher.ui.fixedPlace
+import com.supernova.launcher.ui.placedAt
+import com.supernova.launcher.ui.withShown
 import com.supernova.launcher.ui.SearchBack
 import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
@@ -402,7 +406,7 @@ class LauncherActivity :
     // Nebula: the list, the index and what goes with them, in the launcher
     // modes that have them.
     private val homePieces by lazy {
-        com.supernova.launcher.modes.HomePieces(this, viewModel, itemIcons, homePiecesHost)
+        com.supernova.launcher.modes.HomePieces(this, viewModel, itemIcons, homePiecesHost, ::onHomeBarTap)
     }
 
     private val homePiecesHost = object : com.supernova.launcher.modes.HomePieces.Host {
@@ -433,6 +437,10 @@ class LauncherActivity :
 
     // A piece's rows in its menu, beside those every widget has.
     private fun addPieceRows(menu: SupernovaPopupMenu, piece: HomePiece) {
+        if (piece == HomePiece.BAR) {
+            addBarPieceRows(menu)
+            return
+        }
         if (piece == HomePiece.LIST) {
             menu.addRow(getString(R.string.list_favorites_edit), R.drawable.ic_menu_edit) { showFavorites() }
         }
@@ -440,6 +448,22 @@ class LauncherActivity :
         menu.addRow(getString(R.string.settings), R.drawable.ic_menu_settings) {
             startActivity(
                 Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_SECTION_TITLE_RES, page)
+            )
+        }
+    }
+
+    // The freely placed search bar's own rows: back to the fixed place it
+    // had (at the bottom when it never had one), and its settings.
+    // The way back takes it off the page: not on a locked home screen.
+    private fun addBarPieceRows(menu: SupernovaPopupMenu) {
+        if (!desktopLocked) {
+            menu.addRow(getString(R.string.search_bar_place_fixed), R.drawable.ic_menu_to_back) {
+                viewModel.editDesktopBar { it.placedAt(it.fixedPlace) }
+            }
+        }
+        menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
+            startActivity(
+                Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_OPEN_SEARCH_BAR, true)
             )
         }
     }
@@ -1305,6 +1329,7 @@ class LauncherActivity :
                 applyDockChrome(viewModel.state.value.prefs)
                 if (::drawer.isInitialized) drawer.invalidateStyle()
                 if (::search.isInitialized) search.invalidateStyle()
+                homePieces.invalidateStyle()
                 if (::feed.isInitialized) feed.invalidateStyle()
                 workspaceAdapter.invalidateAll()
             }
@@ -2233,15 +2258,64 @@ class LauncherActivity :
         // A drawer field that is hidden, or hands its taps to the search
         // window, would leave a plain drawer with nothing to type in: the
         // bar opens the search window then too (#520).
-        binding.desktopSearchBar.onTap = {
-            if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) {
-                search.open()
-            } else {
-                openDrawer(forSearch = true)
-            }
-        }
+        binding.desktopSearchBar.onTap = ::onHomeBarTap
         binding.desktopSearchBar.prefs = { viewModel.state.value.prefs }
         binding.desktopSearchBar.onLongPress = { anchor -> showSearchBarMenu(anchor) }
+    }
+
+    // The home search bar tapped, in its fixed place or as a piece of the
+    // page (BarPiece).
+    private fun onHomeBarTap() {
+        if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) {
+            search.open()
+        } else {
+            openDrawer(forSearch = true)
+        }
+    }
+
+    // Nebula: the bar's setting and its piece on the page kept in step
+    // (BarPieceSync): where the piece was just put by hand (on the page, or
+    // off it) until the setting has followed, and where a bar set free from
+    // its menu goes (page, and whether at its top).
+    private var barByHand: Boolean? = null
+    private var barSpot: Pair<Int, Boolean>? = null
+
+    // The home screen last synced: each style and each screen (unfolded,
+    // sideways) has a layout of its own, with or without the piece, and the
+    // hand's word is about the one it was given on.
+    private var barLayout: String? = null
+
+    // The bar's piece is being taken off the page (false) or put back
+    // (true) by hand, with these items.
+    private fun barPieceByHand(items: List<LauncherItem>, onPage: Boolean) {
+        if (items.any { it.homePiece == HomePiece.BAR }) barByHand = onPage
+    }
+
+    private fun syncBarPiece(state: com.supernova.launcher.ui.LauncherUiState) {
+        val sync = com.supernova.launcher.modes.BarPieceSync
+        val layout = state.model.mode + "/" + state.model.screen
+        // Not while another style's or screen's layout is on its way in.
+        val now = sync.seen(state.prefs, state.model).takeIf { modeAsked == null && screenAsked == null }
+        if (now == null || layout != barLayout) barByHand = null
+        barLayout = layout
+        if (now == null) return
+        when (sync.next(now, barByHand)) {
+            Step.NONE -> Unit
+            Step.ADD_PIECE -> {
+                val spot = barSpot ?: (state.currentPage to false)
+                viewModel.addBarPiece(spot.first, spot.second)
+            }
+            Step.REMOVE_PIECE -> {
+                val page = state.model.items.firstOrNull { it.homePiece == HomePiece.BAR }?.desktopPage()
+                viewModel.removeBarPiece { removeEmptyPages(emptied = page) }
+            }
+            Step.BAR_OFF -> viewModel.editDesktopBar { it.withShown(false) }
+            Step.BAR_FREE -> viewModel.editDesktopBar { it.withShown(true).placedAt(SearchBarPlacement.WIDGET) }
+        }
+        if (sync.settled(now, barByHand)) barByHand = null
+        // Kept until the piece stands: the setting lands a state or two
+        // after the menu's row.
+        if (now.has) barSpot = null
     }
 
     // The Direct dial intent waiting on the phone permission. Refused, it
@@ -2581,6 +2655,7 @@ class LauncherActivity :
                     }
                     drawer.onState(state)
                     homePieces.onState(state)
+                    syncBarPiece(state)
                     // Search lists what the apps, the hidden set, app edits
                     // and the drawer's groups made; a change to any of them
                     // (Hide, Edit or Rename from one of its own menus, an
@@ -3167,7 +3242,8 @@ class LauncherActivity :
         // Desktop search bar placement. DOCK_ABOVE/DOCK_BELOW only exist
         // relative to a visible dock; PERSISTENT degrades to the bare bottom
         // when the dock is off. TOP is pinned under the status bar whatever
-        // the dock does. WIDGET is a later phase and renders nothing.
+        // the dock does. WIDGET has no slot: the bar is a piece of a home
+        // screen page then (BarPiece).
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
         val slot = com.supernova.launcher.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dockEnabled)
         val topBar = if (slot == BarSlot.TOP) {
@@ -3906,6 +3982,23 @@ class LauncherActivity :
         if (viewModel.state.value.prefs.searchBarWidgetId != 0) {
             menu.addRow(getString(R.string.search_bar_restore), R.drawable.ic_menu_remove) {
                 widgets.restoreBuiltInSearchBar()
+            }
+        }
+        // Nebula: onto this page as a piece, where it is moved, resized and
+        // nudged as a widget is (BarPiece); its fixed place is kept for the
+        // way back.
+        // Not a widget standing in for the bar: the piece is the bar itself.
+        // Nor on a locked home screen, which takes no new item.
+        if (viewModel.state.value.prefs.searchBarWidgetId == 0 && !desktopLocked) {
+            menu.addRow(getString(R.string.search_bar_place_free), R.drawable.ic_menu_fine_position) {
+                val state = viewModel.state.value
+                val bar = SearchBarConfig.decode(state.prefs.searchBarConfig).desktop
+                val from = SearchBarPlacement.fromName(bar.placement)
+                barSpot = state.currentPage to (from == SearchBarPlacement.TOP)
+                viewModel.editDesktopBar { it.placedAt(SearchBarPlacement.WIDGET) }
+                // There is one search bar: from here on it is on this page
+                // alone, where a fixed one shows on every page.
+                Toast.makeText(this, R.string.search_bar_free_hint, Toast.LENGTH_LONG).show()
             }
         }
         menu.addRow(getString(R.string.search_bar_settings), R.drawable.ic_menu_settings) {
@@ -4888,6 +4981,7 @@ class LauncherActivity :
                 val folder = viewModel.state.value.model.items.firstOrNull { it.id == folderId }
                 if (folder != null && folderMembers.size == 2) listOf(folder) + folderMembers + members else null
             }
+        barPieceByHand(listOf(item), onPage = false)
         viewModel.removeItem(item.id)
         if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
             if (widget) widgets.releaseWidget(item)
@@ -4895,13 +4989,16 @@ class LauncherActivity :
             return
         }
         val host = window ?: binding.root
+        // Nebula: the search bar taken off the page is the bar turned off.
+        val said = if (item.homePiece == HomePiece.BAR) R.string.search_bar_removed else R.string.item_removed
         val snackbar = Snackbar
-            .make(host, R.string.item_removed, UNDO_DURATION_MS)
+            .make(host, said, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
                 val before = viewModel.state.value.model
                 if (dissolved != null) {
                     viewModel.restoreFolder(dissolved)
                 } else {
+                    barPieceByHand(listOf(item), onPage = true)
                     viewModel.restoreItems(listOf(item) + members)
                     onUndo?.invoke(before)
                 }
@@ -5026,6 +5123,7 @@ class LauncherActivity :
     // has gone, `onUndo` once Undo is tapped.
     private fun removePageWithUndo(page: Int, onUndo: () -> Unit = {}, onRemoved: () -> Unit = {}) {
         val count = workspaceAdapter.realPageCount
+        barPieceByHand(viewModel.state.value.model.items.filter { it.desktopPage() == page }, onPage = false)
         viewModel.removePageWithItems(page) { removed ->
             onRemoved()
             removed.widgets.forEach(widgets::onWidgetItemRemoved)
@@ -5035,6 +5133,7 @@ class LauncherActivity :
             }
             val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)
                 .setAction(R.string.undo) {
+                    barPieceByHand(removed.items, onPage = true)
                     viewModel.restorePage(removed)
                     followRemovedPages(count, removed.page)
                     onUndo()
@@ -6314,7 +6413,11 @@ class LauncherActivity :
     override fun viewForItem(item: LauncherItem): View {
         if (item.itemType == ItemType.WIDGET) {
             val view = homePieces.viewFor(item) ?: widgets.buildWidgetView(item)
-            return view.also { itemMoves.attachWidget(it, item.id) }
+            // Nebula: on the bar itself where it is the piece: a screen
+            // reader lands on the bar, not on the frame round it.
+            val handle = (view as? com.supernova.launcher.modes.BarPiece)?.handle ?: view
+            itemMoves.attachWidget(handle, item.id)
+            return view
         }
 
         val iconBinding = ItemIconBinding.inflate(LayoutInflater.from(this))

@@ -21,7 +21,9 @@ class HomePieces(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val icons: ItemIcons,
-    private val host: Host
+    private val host: Host,
+    // The home search bar tapped, where it is a piece (BarPiece).
+    private val tapBar: () -> Unit = {}
 ) {
 
     interface Host {
@@ -46,6 +48,7 @@ class HomePieces(
 
     private val listScreen = lazy { ListScreen(context, viewModel, icons, host) }
     private val index = lazy { IndexPiece(context, viewModel, host) }
+    private val bar = lazy { BarPiece(context, { viewModel.state.value.prefs }, tapBar) }
 
     // What a layout from before the List launcher was one frame still names,
     // until ListFrameMerge has had it: drawn as nothing.
@@ -66,6 +69,7 @@ class HomePieces(
             HomePiece.LIST -> listScreen.value.frame
             HomePiece.LETTERS, HomePiece.SEARCH -> retired.value
             HomePiece.INDEX -> index.value
+            HomePiece.BAR -> bar.value.also { it.wear(viewModel.state.value.prefs) }
         }
         view.onHold = { host.holdPiece(it, item) }
         return view
@@ -75,6 +79,15 @@ class HomePieces(
         listOnHome = state.model.items.any { it.homePiece == HomePiece.LIST }
         if (listShows) listScreen.value.onState(state)
         if (mode == LauncherMode.INDEX) index.value.wear(state.prefs)
+        if (bar.isInitialized()) bar.value.wear(state.prefs)
+    }
+
+    // The wallpaper's colours changed: the bar wears them at the next state.
+    fun invalidateStyle() {
+        if (bar.isInitialized()) {
+            bar.value.forget()
+            bar.value.wear(viewModel.state.value.prefs)
+        }
     }
 
     fun refreshIcons() {
