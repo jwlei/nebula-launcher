@@ -81,6 +81,9 @@ internal class ThemeSamples(
     fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
+        // The pill lies over the padding, which a view group otherwise
+        // cuts its children at.
+        clipToPadding = false
         // The picture taken of the wallpaper, where there is one, over the
         // window's own wallpaper the box shows through.
         background = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
