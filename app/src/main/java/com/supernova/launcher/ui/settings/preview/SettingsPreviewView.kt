@@ -963,6 +963,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         val grid = WidgetGridPreview(context).also { widgetGrid = it }
         grid.lines = shown == null
+        // Nebula: its plate blurs as the Widgets look's does.
+        blurs += grid.plate to SurfaceId.WIDGETS
         addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 

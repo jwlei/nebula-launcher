@@ -12,12 +12,19 @@ import com.supernova.launcher.AppFormat
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.WidgetRoom
 
 // Nebula: the Widgets page's preview. A few rows of the home grid, at the
 // desktop cells' shape, with the cells' lines, the precision's steps between
 // them, and a clock widget snapped to those steps (WidgetGridSample), in the
 // page's margin and corner radius scaled to the drawing.
+// Nebula: the clock wears the Widgets look as a widget following it does
+// (WidgetLooks.follow): its colours, text, blur, border and padding.
 class WidgetGridPreview(context: Context) : View(context) {
 
     private var prefs: LauncherPrefs? = null
@@ -36,20 +43,28 @@ class WidgetGridPreview(context: Context) : View(context) {
         color = ColorUtils.setAlphaComponent(Color.WHITE, STEP_ALPHA)
         strokeWidth = dp(STEP_LINE_DP)
     }
-    private val card = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ColorUtils.setAlphaComponent(Color.BLACK, CARD_ALPHA)
-    }
+    // The widget's plate in the Widgets look, its blur set by the preview's
+    // tick (SettingsPreviewView.blurs).
+    val plate = BackdropDrawable(SurfaceId.WIDGETS).apply { host = this@WidgetGridPreview }
+    private var outline = SurfaceBorder.Outline.NONE
+    private var padding = WidgetRoom.NONE
     private val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textAlign = Paint.Align.CENTER
     }
     private val rect = RectF()
+    private val inner = RectF()
     private val grid = RectF()
 
     // Every slider frame lands here: only a new grid changes the height.
     fun show(prefs: LauncherPrefs) {
         val old = this.prefs
         this.prefs = prefs
+        val look = Styles.resolve(context, prefs).of(SurfaceId.WIDGETS)
+        plate.setColor(look.surface)
+        text.color = look.text
+        outline = look.outline
+        padding = WidgetRoom.padding(prefs)
         if (old == null || old.gridCols != prefs.gridCols || old.gridRows != prefs.gridRows) requestLayout()
         invalidate()
     }
@@ -105,8 +120,20 @@ class WidgetGridPreview(context: Context) : View(context) {
             top + (span.top + span.height) * cellH - dp(room.bottom) * scale
         )
         if (rect.width() <= 0f || rect.height() <= 0f) return
-        canvas.drawRoundRect(rect, radius, radius, card)
+        drawPlate(canvas, radius, scale)
         drawClock(canvas)
+    }
+
+    // The plate at rect, its border and padding at the drawing's scale.
+    private fun drawPlate(canvas: Canvas, radius: Float, scale: Float) {
+        plate.cornerRadius = radius
+        plate.setBounds(rect.left.toInt(), rect.top.toInt(), rect.right.toInt(), rect.bottom.toInt())
+        SurfaceBorder.apply(plate, outline, resources.displayMetrics.density * scale)
+        plate.draw(canvas)
+        inner.set(
+            rect.left + dp(padding.side) * scale, rect.top + dp(padding.top) * scale,
+            rect.right - dp(padding.side) * scale, rect.bottom - dp(padding.bottom) * scale
+        )
     }
 
     // Across `grid`: the cells' lines, and the steps' fainter ones between.
@@ -128,18 +155,19 @@ class WidgetGridPreview(context: Context) : View(context) {
         val now = System.currentTimeMillis()
         val time = AppFormat.time(context, now)
         val date = AppFormat.date(context, now, DATE_SKELETON)
-        val room = rect.width() * TEXT_WIDTH_SHARE
+        if (inner.isEmpty) return
+        val room = inner.width() * TEXT_WIDTH_SHARE
         text.typeface = Typeface.create("sans-serif-light", Typeface.NORMAL)
-        text.textSize = fit(time, rect.height() * TIME_HEIGHT_SHARE, room)
+        text.textSize = fit(time, inner.height() * TIME_HEIGHT_SHARE, room)
         val timeSize = text.textSize
-        val dateSize = fit(date, rect.height() * DATE_HEIGHT_SHARE, room)
+        val dateSize = fit(date, inner.height() * DATE_HEIGHT_SHARE, room)
         val gap = dateSize * LINE_GAP
         val block = timeSize + gap + dateSize
-        val baseline = rect.centerY() - block / 2 + timeSize * CAP_SHARE
-        canvas.drawText(time, rect.centerX(), baseline, text)
+        val baseline = inner.centerY() - block / 2 + timeSize * CAP_SHARE
+        canvas.drawText(time, inner.centerX(), baseline, text)
         text.typeface = Typeface.DEFAULT
         text.textSize = dateSize
-        canvas.drawText(date, rect.centerX(), baseline + gap + dateSize, text)
+        canvas.drawText(date, inner.centerX(), baseline + gap + dateSize, text)
     }
 
     // `wanted` text size, made smaller until `line` fits `room` across.
@@ -156,7 +184,6 @@ class WidgetGridPreview(context: Context) : View(context) {
         const val STEP_LINE_DP = 0.8f
         const val CELL_ALPHA = 0x80
         const val STEP_ALPHA = 0x38
-        const val CARD_ALPHA = 0x8C
         const val TEXT_WIDTH_SHARE = 0.86f
         const val TIME_HEIGHT_SHARE = 0.42f
         const val DATE_HEIGHT_SHARE = 0.14f
