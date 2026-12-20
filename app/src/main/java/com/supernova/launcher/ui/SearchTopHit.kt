@@ -1,0 +1,14 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.search.AccentFold
+
+// Nebula: when the best app match becomes the top hit, a card carrying the
+// app's own shortcuts: once the query is a few letters and the app's name
+// starts with it, accents aside, as the search matches. Shared by the
+// window (SearchController.topHit) and its settings preview.
+object SearchTopHit {
+
+    const val MIN_CHARS = 3
+
+    fun takes(label: String, query: String): Boolean = query.length >= MIN_CHARS && AccentFold.startsWith(label, query)
+}

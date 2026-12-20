@@ -10,34 +10,37 @@ import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.dp
 
-// Nebula: the two chips over Search by index's preview, Index list and App
-// list, in the surface's own text colour as they stand on it.
+// Nebula: the two chips over a preview that shows one of two states (Search
+// by index's Index list and App list, the search window empty and typing),
+// in the surface's own text colour as they stand on it. second: whether
+// the second state is picked.
 @SuppressLint("ViewConstructor") // Only ever made in code.
-internal class IndexPreviewChips(
+internal class PreviewChips(
     context: Context,
     private val textColor: Int,
-    private val onPick: (apps: Boolean) -> Unit
+    labels: Pair<Int, Int>,
+    private val onPick: (second: Boolean) -> Unit
 ) : LinearLayout(context) {
 
-    private val letters = chip(R.string.index_preview_letters, apps = false)
-    private val apps = chip(R.string.index_preview_apps, apps = true)
+    private val firstChip = chip(labels.first, second = false)
+    private val secondChip = chip(labels.second, second = true)
 
     init {
         // The preview's pin is at the other end.
         setPadding(context.dp(SIDE_DP), context.dp(TOP_DP), context.dp(SIDE_DP), 0)
-        addView(letters)
-        addView(apps)
+        addView(firstChip)
+        addView(secondChip)
     }
 
-    fun show(showsApps: Boolean) {
-        wear(letters, picked = !showsApps)
-        wear(apps, picked = showsApps)
+    fun show(second: Boolean) {
+        wear(firstChip, picked = !second)
+        wear(secondChip, picked = second)
     }
 
-    private fun chip(label: Int, apps: Boolean): TextView =
+    private fun chip(label: Int, second: Boolean): TextView =
         (LayoutInflater.from(context).inflate(R.layout.item_group_chip, this, false) as TextView).apply {
             setText(label)
-            setOnClickListener { onPick(apps) }
+            setOnClickListener { onPick(second) }
         }
 
     private fun wear(chip: TextView, picked: Boolean) {

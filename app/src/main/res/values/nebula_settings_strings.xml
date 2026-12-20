@@ -234,6 +234,9 @@
     <!-- The two chips over Search by index's preview: the letters, and a letter's apps. -->
     <string name="index_preview_letters">Letters</string>
     <string name="index_preview_apps">Apps</string>
+    <!-- The two chips over the Search page's preview: the window as it opens, and with a query typed. -->
+    <string name="search_preview_empty">Empty</string>
+    <string name="search_preview_typing">Typing</string>
     <!-- The dock's background as a pill: how round it is, and the bar's end, its ends as round as they go. -->
     <!-- Room in and around a surface. -->
     <string name="dock_padding_top">Top padding</string>

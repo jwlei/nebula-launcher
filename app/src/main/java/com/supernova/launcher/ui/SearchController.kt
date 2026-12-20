@@ -18,7 +18,6 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
-import com.supernova.launcher.search.AccentFold
 import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
@@ -538,9 +537,9 @@ class SearchController(
     // Top hit: once the query is a few letters and the best match
     // starts with it, that app becomes a card carrying its own shortcuts.
     private fun topHit(surface: Surface, query: String): SearchResultsAdapter.TopHit? {
-        // Nebula: accents aside, as the search itself matches.
+        // Nebula: accents aside, as the search itself matches (SearchTopHit).
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
-            ?.takeIf { query.length >= TOP_HIT_MIN_CHARS && AccentFold.startsWith(it.label, query) }
+            ?.takeIf { SearchTopHit.takes(it.label, query) }
         val shortcuts = surface.topHitShortcuts.forApp(app) {
             submitResults(surface, surface.input.text.toString().trim())
         }
@@ -818,6 +817,5 @@ class SearchController(
         const val SHORT_WINDOW_DP = 480
         const val WINDOW_GAP_SHORT_DP = 16f
         const val RESULTS_FOOT_DP = 24f
-        const val TOP_HIT_MIN_CHARS = 3
     }
 }

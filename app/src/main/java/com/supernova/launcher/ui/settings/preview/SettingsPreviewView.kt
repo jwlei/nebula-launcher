@@ -116,7 +116,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var indexPreview: IndexPreview? = null
     // What it shows, kept as a changed setting builds it anew.
     private val indexPage = IndexPreviewPage()
-    private var indexChips: IndexPreviewChips? = null
+    private var indexChips: PreviewChips? = null
     // Nebula: the Widgets page's grid and sample widget.
     private var widgetGrid: WidgetGridPreview? = null
     // Nebula: the widget a widget's page shows in place of the sample, set
@@ -143,8 +143,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var folderStage: FolderStage? = null
     // Search preview: the result rows keyed by the toggle that owns them, so a
     // tick can show and hide them without rebuilding the window.
-    private val searchRows = mutableMapOf<String, View>()
-    private var searchAppsSecondRow: View? = null
+    // Nebula: whether the Search page's preview shows a query typed, kept
+    // as a changed setting builds it anew, and its chips.
+    private val searchPage = SearchPreviewPage()
+    private var searchChips: PreviewChips? = null
     // Desktop search bar preview: the bar itself, and the surface it wears,
     // resolved once at bind so a slider frame only re-applies the config.
     private var searchBar: SearchBarView? = null
@@ -319,9 +321,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderStage = null
         folderOwnBlur = null
         folderBuilt = null
-        searchRows.clear()
         searchFillsScreen = false
-        searchAppsSecondRow = null
+        searchChips = null
         searchBar = null
         searchBarSurface = null
         drawerField = null
@@ -352,7 +353,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> tickDock(prefs)
             PreviewKind.FOLDER -> tickFolder(prefs)
             PreviewKind.DRAWER -> tickDrawer(prefs)
-            PreviewKind.SEARCH -> tickSearch(prefs)
+            // Nebula: built whole by bind (SearchPreview); no slider on its page.
+            PreviewKind.SEARCH -> Unit
             PreviewKind.SEARCH_BAR -> searchBarSurface?.let { surface ->
                 val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
                 // None leaves the strip empty, as the drawer's Hidden does.
@@ -703,22 +705,6 @@ class SettingsPreviewView @JvmOverloads constructor(
                     edgePx = com.supernova.launcher.ui.FolderPopup.GLASS_EDGE_DP * resources.displayMetrics.density
                 )
         }
-    }
-
-    private fun tickSearch(prefs: LauncherPrefs) {
-        searchAppsSecondRow?.visibility = if (prefs.searchAppsOneRow) GONE else VISIBLE
-        searchRows["calc"]?.visibility = if (prefs.searchCalculator) VISIBLE else GONE
-        searchRows["contact"]?.visibility =
-            if (prefs.searchContacts && !prefs.searchContactCards) VISIBLE else GONE
-        searchRows["contactCard"]?.visibility =
-            if (prefs.searchContacts && prefs.searchContactCards) VISIBLE else GONE
-        searchRows["shortcut"]?.visibility = if (prefs.searchShortcuts) VISIBLE else GONE
-        searchRows["folder"]?.visibility = if (prefs.searchFolders) VISIBLE else GONE
-        searchRows["card"]?.visibility = if (prefs.searchCards) VISIBLE else GONE
-        // Nebula: web search can be off.
-        searchRows["web"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
-        searchRows["marks"]?.visibility = if (prefs.searchWeb) VISIBLE else GONE
-        styleLabels(prefs, visible = true)
     }
 
     // Nebula: the surface's colour again (the drawer's, Search by index's, the
@@ -1581,247 +1567,38 @@ class SettingsPreviewView @JvmOverloads constructor(
         return nameRow
     }
 
-    // Search demo: the window as it opens, with a stock query and
-    // the result kinds each provider toggle contributes.
+    // Nebula: the search window itself (SearchPreview), at the screen's
+    // width shrunk into the card, with chips to show it typed in or as it
+    // opens. Full screen, the preview wears its plate so it fills the card.
     private fun buildSearch(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
-        // As SearchController styles the window: the drawer's surface under
-        // the results, the search bar's on the pill (#334).
-        val styles = Styles.resolve(context, prefs)
-        val resolved = styles.of(SurfaceId.DRAWER)
-        val bar = styles.of(SurfaceId.SEARCH_BAR)
-        val density = resources.displayMetrics.density
-        // WINDOW floats an inset rounded card; IMMERSIVE fills the screen. Same
-        // split the real overlay makes.
-        val windowMode = prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
-        searchFillsScreen = !windowMode
-
-        val panel = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-                resolved.surface, null, if (windowMode) 24f * density else 0f, SurfaceId.DRAWER
-            )
-            val pad = dp(12)
-            setPadding(pad, pad, pad, pad)
+        searchPage.follow(prefs)
+        val preview = SearchPreview(context, viewModel, prefs)
+        searchFillsScreen = preview.plate != null
+        preview.plate?.let { plate ->
+            background = plate
+            surfaceBg = plate
         }
-        surfaceBg = panel.background
-
-        panel.addView(searchField(prefs, bar))
-        panel.addView(searchAppResults(viewModel))
-        searchRows["calc"] = searchResultRow(
-            resolved, R.drawable.ic_menu_info, context.getString(R.string.search_demo_calc)
-        ).also { panel.addView(it) }
-        searchRows["shortcut"] = searchResultRow(
-            resolved, R.drawable.ic_menu_open, context.getString(R.string.search_demo_shortcut)
-        ).also { panel.addView(it) }
-        searchRows["contact"] = searchResultRow(
-            resolved, R.drawable.ic_action_phone, context.getString(R.string.search_demo_contact)
-        ).also { panel.addView(it) }
-        searchRows["contactCard"] = searchContactCard(resolved).also { panel.addView(it) }
-        searchRows["folder"] = searchResultRow(
-            resolved, R.drawable.ic_folder, context.getString(R.string.search_demo_folder)
-        ).also { panel.addView(it) }
-        searchCardRow(viewModel, resolved)?.let { row ->
-            searchRows["card"] = row
-            panel.addView(row)
+        val ink = if (searchFillsScreen) {
+            Styles.resolve(context, prefs).searchWindow.text
+        } else {
+            context.getColor(R.color.onWallpaper)
         }
-        searchRows["web"] = searchResultRow(
-            resolved, R.drawable.ic_search,
-            context.getString(
-                R.string.search_web_for,
-                com.supernova.launcher.search.WebEngine.of(prefs).name,
-                SEARCH_DEMO_QUERY
-            )
-        ).also { panel.addView(it) }
-        searchMarks(prefs, resolved)?.let {
-            searchRows["marks"] = it
-            panel.addView(it, matchWidth())
+        val labels = R.string.search_preview_empty to R.string.search_preview_typing
+        val chips = PreviewChips(context, ink, labels) { typing ->
+            searchPage.pick(typing)
+            searchChips?.show(typing)
+            preview.show(typing)
         }
-
-        addSearchStage(panel, windowMode)
-    }
-
-    // A window floats inset over the wallpaper; full screen runs edge to
-    // edge, the preview itself wearing the surface so it fills the card at
-    // any height.
-    private fun addSearchStage(panel: View, windowMode: Boolean) {
-        val stage = FrameLayout(context)
-        val inset = if (windowMode) dp(8) else 0
-        val side = if (windowMode) dp(14) else 0
-        stage.addView(
-            panel,
-            LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
-                setMargins(side, inset, side, inset)
-            }
+        searchChips = chips
+        chips.show(searchPage.typing)
+        preview.show(searchPage.typing)
+        val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+        column.addView(chips)
+        column.addView(
+            FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
+                .apply { addView(preview.view) }
         )
-        if (!windowMode) {
-            background = panel.background
-            panel.background = null
-        }
-        addView(stage, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
-    }
-
-    // One of the feed's own cards, when there is one to find.
-    private fun searchCardRow(
-        viewModel: LauncherViewModel,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
-    ): View? {
-        val card = viewModel.feedCards().firstOrNull { it.enabled && it.name.isNotBlank() } ?: return null
-        return searchResultRow(resolved, R.drawable.ic_action_feed, card.name)
-    }
-
-    // The providers' marks under the web row, as the chips set them.
-    private fun searchMarks(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View? {
-        if (com.supernova.launcher.search.SearchChip.decode(prefs.searchChips).isEmpty()) return null
-        val marks = com.supernova.launcher.ui.FrequentAppsRowView(context)
-        marks.bind(
-            com.supernova.launcher.ui.SearchMarks.entries(
-                context, prefs, com.supernova.launcher.data.IconRenderer(context), resolved.accent
-            ) {},
-            com.supernova.launcher.ui.SearchMarks.MARK_DP
-        )
-        // Pictures too: taps on them go nowhere.
-        marks.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        return marks
-    }
-
-    private fun searchField(prefs: LauncherPrefs, resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val pad = dp(8)
-            setPadding(pad, pad, pad, pad)
-            // The window's pill: the desktop bar's radius, opacity and
-            // outline (SearchController.windowBarBackground).
-            val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-            val alpha = (config.alpha.coerceIn(0f, 1f) * OPAQUE).toInt()
-            background = GradientDrawable().apply {
-                cornerRadius = dp(config.radius.coerceIn(0, MAX_PILL_RADIUS_DP)).toFloat()
-                if (config.wireframe) {
-                    setStroke(dp(2), (alpha shl 24) or (resolved.text and 0xFFFFFF))
-                } else {
-                    setColor((alpha shl 24) or (resolved.surface and 0xFFFFFF))
-                }
-            }
-        }
-        val icon = ImageView(context).apply {
-            setImageResource(R.drawable.ic_search)
-            imageTintList = android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(resolved.text))
-        }
-        row.addView(icon, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
-        val text = TextView(context).apply {
-            text = SEARCH_DEMO_QUERY
-            setTextColor(resolved.text)
-            maxLines = 1
-        }
-        row.addView(text)
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            addView(
-                row,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = dp(8) }
-            )
-        }
-    }
-
-    private fun searchAppResults(viewModel: LauncherViewModel): View {
-        val holder = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-        val apps = sampleApps(viewModel, SEARCH_DEMO_COLS * 2)
-        repeat(2) { rowIndex ->
-            val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-            repeat(SEARCH_DEMO_COLS) { col ->
-                val (app, icon) = apps.getOrNull(rowIndex * SEARCH_DEMO_COLS + col) ?: return@repeat
-                row.addView(iconColumn(icon.copied(), app.label), slotParams())
-            }
-            holder.addView(
-                row,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
-            if (rowIndex == 1) searchAppsSecondRow = row
-        }
-        return holder
-    }
-
-    // Contact card view: the same result drawn as a card with call/message
-    // affordances instead of a plain row.
-    private fun searchContactCard(resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
-        val card = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val pad = dp(8)
-            setPadding(pad, pad, pad, pad)
-            background = GradientDrawable().apply {
-                cornerRadius = dp(14).toFloat()
-                setColor((0x1F shl 24) or (resolved.text and 0xFFFFFF))
-            }
-        }
-        val avatar = ImageView(context).apply {
-            setImageResource(R.drawable.ic_action_phone)
-            imageTintList = android.content.res.ColorStateList.valueOf(resolved.accent)
-        }
-        card.addView(avatar, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(10) })
-        val text = TextView(context).apply {
-            text = context.getString(R.string.search_demo_contact)
-            setTextColor(resolved.text)
-            maxLines = 1
-        }
-        card.addView(
-            text,
-            LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        )
-        repeat(2) {
-            val action = View(context).apply {
-                background = GradientDrawable().apply {
-                    cornerRadius = dp(9).toFloat()
-                    setColor((0x40 shl 24) or (resolved.accent and 0xFFFFFF))
-                }
-            }
-            card.addView(
-                action,
-                LinearLayout.LayoutParams(dp(18), dp(18)).apply { marginStart = dp(6) }
-            )
-        }
-        return LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(4))
-            addView(
-                card,
-                LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-            )
-        }
-    }
-
-    private fun searchResultRow(
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
-        iconRes: Int,
-        label: String
-    ): View {
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            val pad = dp(6)
-            setPadding(0, pad, 0, pad)
-        }
-        val icon = ImageView(context).apply {
-            setImageResource(iconRes)
-            imageTintList = android.content.res.ColorStateList.valueOf(resolved.text)
-        }
-        row.addView(icon, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(10) })
-        val text = com.supernova.launcher.ui.FadingTextView(context).apply {
-            this.text = label
-            setTextColor(resolved.text)
-            maxLines = 1
-        }
-        row.addView(text)
-        return row
+        addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
 
     // The drawer's top as the drawer lays it out, at the screen's width and
@@ -1838,7 +1615,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             tile.background = tile.background?.let { blurred(it, SurfaceId.INDEX_TILE) }
         }
         indexPreview = preview
-        val chips = IndexPreviewChips(context, resolved.text) { apps ->
+        val labels = R.string.index_preview_letters to R.string.index_preview_apps
+        val chips = PreviewChips(context, resolved.text, labels) { apps ->
             indexPage.pick(apps)
             indexPage.last?.let(::tick)
         }
@@ -2459,20 +2237,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FOLDER_TITLE_PAD_DP = 8
         const val FOLDER_ELEVATION_DP = 8
         // The real window's fallback radius.
-        const val SEARCH_DEMO_COLS = 5
         // The Home strip's height and the range of
         // desktop columns it mirrors, one icon per column.
         const val HOME_HEIGHT_DP = 144
         const val INK_SP = 16f
         const val INK_PAD_DP = 16
         const val DOCK_WALLPAPER_ABOVE_DP = 12
-        const val OPAQUE = 255
-        const val MAX_PILL_RADIUS_DP = com.supernova.launcher.ui.DesktopSearchBarConfig.MAX_RADIUS
         const val HOME_MIN_COLS = 3
         const val HOME_MAX_COLS = 7
         // A desktop icon's padding (item_icon.xml).
         const val HOME_ITEM_PADDING_DP = 4
-        const val SEARCH_DEMO_QUERY = "cal"
         // The Home strip's edge scrims and page indicator, and the pages
         // the indicator counts.
         const val HOME_SCRIM_DP = 28

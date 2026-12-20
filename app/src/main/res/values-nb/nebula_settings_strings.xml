@@ -194,6 +194,9 @@
     <string name="index_hide_private">Skjul de private appene igjen</string>
     <string name="index_preview_letters">Bokstaver</string>
     <string name="index_preview_apps">Apper</string>
+    <!-- The two chips over the Search page's preview: the window as it opens, and with a query typed. -->
+    <string name="search_preview_empty">Tom</string>
+    <string name="search_preview_typing">Skriver</string>
     <string name="dock_padding_top">Avstand øverst</string>
     <string name="dock_padding_bottom">Avstand nederst</string>
     <string name="margin_side">Sidemarg</string>

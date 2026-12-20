@@ -37,7 +37,7 @@ internal class TopHitShortcuts(private val scope: CoroutineScope, private val ca
     private fun load(app: LaunchableApp, key: Pair<Long, String>, onReady: () -> Unit) {
         pending = scope.launch {
             val shortcuts = withContext(Dispatchers.IO) {
-                runLogged("load top search hit shortcuts") { read(app) }.getOrDefault(emptyList())
+                runLogged("load top search hit shortcuts") { read(catalog, app) }.getOrDefault(emptyList())
             }
             if (activeKey == key) {
                 cache[key] = shortcuts
@@ -46,20 +46,22 @@ internal class TopHitShortcuts(private val scope: CoroutineScope, private val ca
         }
     }
 
-    private fun read(app: LaunchableApp): List<SearchResult.Shortcut> =
-        catalog.appShortcuts(app.packageName, app.userSerial)
-            .take(MAX_SHORTCUTS)
-            .map { shortcut ->
-                SearchResult.Shortcut(
-                    packageName = app.packageName,
-                    shortcutId = shortcut.id,
-                    label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString(),
-                    userSerial = app.userSerial,
-                    icon = catalog.shortcutIcon(shortcut)
-                )
-            }
+    companion object {
+        private const val MAX_SHORTCUTS = 6
 
-    private companion object {
-        const val MAX_SHORTCUTS = 6
+        // Nebula: the app's own shortcuts the card carries, read at once;
+        // the settings preview's card too (SearchPreviewSamples).
+        fun read(catalog: AppCatalog, app: LaunchableApp): List<SearchResult.Shortcut> =
+            catalog.appShortcuts(app.packageName, app.userSerial)
+                .take(MAX_SHORTCUTS)
+                .map { shortcut ->
+                    SearchResult.Shortcut(
+                        packageName = app.packageName,
+                        shortcutId = shortcut.id,
+                        label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString(),
+                        userSerial = app.userSerial,
+                        icon = catalog.shortcutIcon(shortcut)
+                    )
+                }
     }
 }
