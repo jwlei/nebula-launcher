@@ -582,7 +582,8 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                                 // positioning lets it hang (FinePlacement); the
                                 // fitted model keeps every other widget on it.
                                 this.cellX = rect.left.coerceIn(FinePlacement.range(spanX, cols))
-                                this.cellY = rect.top.coerceIn(FinePlacement.range(spanY, rows))
+                                val down = FinePlacement.range(spanY, rows, FinePlacement.TOP_REACH)
+                                this.cellY = rect.top.coerceIn(down)
                                 this.spanX = spanX
                                 this.spanY = spanY
                             }

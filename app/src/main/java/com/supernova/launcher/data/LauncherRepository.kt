@@ -586,7 +586,9 @@ class LauncherRepository(private val context: Context) {
             // Nebula: one hanging over the grid's edge (Fine positioning)
             // keeps to its own bounds, not the grid's.
             val left = rect.left.coerceIn(if (widget.overhangs) FinePlacement.range(width, cols) else 0f..cols - width)
-            val top = rect.top.coerceIn(if (widget.overhangs) FinePlacement.range(height, rows) else 0f..rows - height)
+            val over = FinePlacement.range(height, rows, FinePlacement.TOP_REACH)
+            val down = if (widget.overhangs) over else 0f..rows - height
+            val top = rect.top.coerceIn(down)
             val area = WorkspaceGeometry.CellRect(left, top, left + width, top + height)
             // Items already under the widget were let in there (widget
             // overlap, overlap when placing); like the frame's room check,

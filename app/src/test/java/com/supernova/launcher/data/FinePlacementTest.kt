@@ -15,6 +15,8 @@ class FinePlacementTest {
     private fun widget(x: Int = 0, y: Int = 0, w: Int = 2, h: Int = 2) =
         LauncherItem(id = "w", itemType = ItemType.WIDGET, cellX = x, cellY = y, spanX = w, spanY = h)
 
+    private val grid get() = FinePlacement.Bounds(cols, rows)
+
     private fun rect(left: Float, top: Float, width: Float, height: Float) =
         WorkspaceGeometry.CellRect(left, top, left + width, top + height)
 
@@ -32,8 +34,8 @@ class FinePlacementTest {
         assertEquals(FinePlacement.STEPS, FinePlacement.HOLD * 4)
         val tap = FinePlacement.TAP
         val hold = FinePlacement.HOLD
-        assertRect(rect(-0.01f, 0f, 2f, 2f), FinePlacement.nudged(rect(0f, 0f, 2f, 2f), -tap, 0, cols, rows))
-        assertRect(rect(1f, 1.25f, 2f, 2f), FinePlacement.nudged(rect(1f, 1f, 2f, 2f), 0, hold, cols, rows))
+        assertRect(rect(-0.01f, 0f, 2f, 2f), FinePlacement.nudged(rect(0f, 0f, 2f, 2f), -tap, 0, grid))
+        assertRect(rect(1f, 1.25f, 2f, 2f), FinePlacement.nudged(rect(1f, 1f, 2f, 2f), 0, hold, grid))
     }
 
     // A hundred taps are a cell to the float: each nudge starts again from
@@ -41,7 +43,7 @@ class FinePlacementTest {
     @Test
     fun tapsAddUpExactly() {
         var at = rect(0f, 0f, 2f, 2f)
-        repeat(100) { at = FinePlacement.nudged(at, FinePlacement.TAP, 0, cols, rows) }
+        repeat(100) { at = FinePlacement.nudged(at, FinePlacement.TAP, 0, grid) }
         assertEquals(1f, at.left, 0f)
         assertEquals(3f, at.right, 0f)
     }
@@ -58,7 +60,7 @@ class FinePlacementTest {
         var at = rect(1f / 3, 0f, 1f, 1f)
         repeat(50) {
             val before = FineReadout.hundredths(at.left)
-            at = FinePlacement.nudged(at, FinePlacement.TAP, 0, cols, rows)
+            at = FinePlacement.nudged(at, FinePlacement.TAP, 0, grid)
             assertEquals(before + 1, FineReadout.hundredths(at.left))
         }
     }
@@ -68,12 +70,29 @@ class FinePlacementTest {
     @Test
     fun aNudgeStopsWithHalfTheWidgetOnTheGrid() {
         val far = FinePlacement.STEPS * 10
-        assertRect(rect(-1f, 0f, 2f, 2f), FinePlacement.nudged(rect(0f, 0f, 2f, 2f), -far, 0, cols, rows))
-        assertRect(rect(4f, 5f, 2f, 2f), FinePlacement.nudged(rect(3f, 4f, 2f, 2f), far, far, cols, rows))
+        assertRect(rect(-1f, 0f, 2f, 2f), FinePlacement.nudged(rect(0f, 0f, 2f, 2f), -far, 0, grid))
+        assertRect(rect(4f, 5f, 2f, 2f), FinePlacement.nudged(rect(3f, 4f, 2f, 2f), far, far, grid))
         assertTrue(FinePlacement.within(rect(-1f, -1f, 2f, 2f), cols, rows))
         assertFalse(FinePlacement.within(rect(-1.05f, 0f, 2f, 2f), cols, rows))
         assertFalse(FinePlacement.inGrid(rect(-1f / 24, 0f, 2f, 2f), cols, rows))
         assertTrue(FinePlacement.inGrid(rect(3f, 4f, 2f, 2f), cols, rows))
+    }
+
+    // Upwards it goes on to the top of the screen, however little of it
+    // that leaves on the grid: a one-row widget rises past half its height
+    // where the screen reaches that far, and no further than the screen.
+    @Test
+    fun aNudgeUpStopsAtTheTopOfTheScreen() {
+        val far = FinePlacement.STEPS * 10
+        val low = rect(0f, 0f, 4f, 0.88f)
+        assertRect(rect(0f, -0.44f, 4f, 0.88f), FinePlacement.nudged(low, 0, -far, grid))
+        assertRect(rect(0f, -0.65f, 4f, 0.88f), FinePlacement.nudged(low, 0, -far, grid.copy(above = 0.65f)))
+        // What was put there stays valid wherever the model is read.
+        assertTrue(FinePlacement.within(rect(0f, -0.65f, 4f, 0.88f), cols, rows))
+        assertFalse(FinePlacement.within(rect(0f, -1.05f, 4f, 0.88f), cols, rows))
+        // Never past half of it sideways or down.
+        assertFalse(FinePlacement.within(rect(-2.05f, 0f, 4f, 0.88f), cols, rows))
+        assertFalse(FinePlacement.within(rect(0f, rows - 0.4f, 4f, 0.88f), cols, rows))
     }
 
     // A widget on eighths or thirds keeps its span exact: every level's
@@ -115,7 +134,7 @@ class FinePlacementTest {
         assertEquals(saved, WorkspaceGeometry.fitted(model, cols, rows).items.single())
         val still = WorkspaceGeometry.widgetOverhanging(saved, at, cols, rows)
         assertRect(at, WorkspaceGeometry.itemRect(still, cols, rows))
-        val tapped = FinePlacement.nudged(at, FinePlacement.TAP, 0, cols, rows)
+        val tapped = FinePlacement.nudged(at, FinePlacement.TAP, 0, grid)
         assertRect(rect(-1f / 24 + 0.01f, 0.125f, 2f, 1.375f), tapped)
         val moved = WorkspaceGeometry.widgetOverhanging(saved, tapped, cols, rows)
         assertEquals(-19, moved.cellX)
@@ -140,12 +159,12 @@ class FinePlacementTest {
         val icon = LauncherItem(id = "i", itemType = ItemType.APP, cellX = 3, cellY = 0)
         val model = LauncherModel(items = listOf(widget(), icon), pageCount = 1)
         val moved = FinePlacement.nudge(
-            model, widget(), rect(0f, 0f, 2f, 2f), FinePlacement.HOLD * 5 to 0, cols to rows
+            model, widget(), rect(0f, 0f, 2f, 2f), FinePlacement.HOLD * 5 to 0, grid
         )
         // The geometry lets neighbours share an edge, and a little more
         // (its EPSILON, 0.08 a side): 0.16 of a cell here, to a 600th.
         assertEquals(1.16f, moved.left, 1f / 600)
-        val still = FinePlacement.nudge(model, widget(), rect(0f, 0f, 2f, 2f), 0 to 0, cols to rows)
+        val still = FinePlacement.nudge(model, widget(), rect(0f, 0f, 2f, 2f), 0 to 0, grid)
         assertRect(rect(0f, 0f, 2f, 2f), still)
     }
 

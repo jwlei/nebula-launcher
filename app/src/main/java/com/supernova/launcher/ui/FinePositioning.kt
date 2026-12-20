@@ -96,7 +96,8 @@ class FinePositioning(
         val grid = state.prefs.gridCols to state.prefs.gridRows
         val model = WorkspaceGeometry.fitted(state.model, grid.first, grid.second)
         val item = model.items.firstOrNull { it.id == open.itemId } ?: return open.rect
-        return FinePlacement.nudge(model, item, open.rect, dx to dy, grid)
+        val bounds = FinePlacement.Bounds(grid.first, grid.second, screenAbove(open.view, grid.second))
+        return FinePlacement.nudge(model, item, open.rect, dx to dy, bounds)
     }
 
     // The widget onto the session's cells, live; the readout, the grid and
@@ -148,4 +149,16 @@ class FinePositioning(
         // (DragGridView), they mark it as a fine move.
         val FINE = WidgetUnits.Steps(WidgetUnits.FINE, WidgetUnits.FINE)
     }
+}
+
+// Nebula: how far over the first row the screen's top is, in cells, for a
+// widget on its page: from where the page starts on the screen, and the
+// widget's own top margin, so what is seen of it can touch the top.
+private fun screenAbove(widget: View, rows: Int): Float {
+    val canvas = widget.parent as? ViewGroup
+    val cell = (canvas?.height ?: 0) / rows.coerceAtLeast(1).toFloat()
+    if (canvas == null || cell <= 0f) return 0f
+    val top = IntArray(2).also(canvas::getLocationOnScreen)[1]
+    val margin = (widget.layoutParams as? WorkspaceCanvas.WidgetParams)?.insetTop ?: 0
+    return ((top + margin) / cell).coerceAtLeast(0f)
 }
