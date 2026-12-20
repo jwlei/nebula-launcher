@@ -3854,31 +3854,19 @@ class DrawerController(
         return context.dp(AlphabetLook.roomDp(prefs))
     }
 
-    // Columns for the current window. Landscape has a grid of its own, as
-    // the reference does (#472): a landscape count set there is used as it
-    // is. Left at Auto, the portrait count stands in for it, scaled: taken
-    // literally in landscape it stretches four columns over a window twice
-    // as wide, so it keeps the cell the size it has in portrait. With no
-    // count set at all, both orientations derive from the available width.
+    // Columns for the current window (DrawerColumns): the grid's width
+    // without the drawer's padding, and the portrait window the sheet is
+    // already clear of the side insets in.
     private fun columnCount(prefs: LauncherPrefs): Int {
-        if (isLandscape() && prefs.drawerColumnsLand > 0) return prefs.drawerColumnsLand
         val metrics = context.resources.displayMetrics
-        // The automatic cell grows with the icon it has to hold, and starts
-        // wider on a tablet: ten 48dp icons across a 10" screen is a contact
-        // sheet, not a drawer.
-        val baseCellDp = if (com.supernova.launcher.data.DeviceProfile.isWide(context)) WIDE_CELL_DP else MIN_CELL_DP
-        val minCellPx = (metrics.density * baseCellDp * iconScale(prefs).coerceAtLeast(1f)).toInt().coerceAtLeast(1)
-        val width = gridWidthPx(padded = false)
-        if (prefs.drawerColumns <= 0) return (width / minCellPx).coerceAtLeast(3)
-        if (!isLandscape()) return prefs.drawerColumns
-        // The portrait window is the short edge of this display, minus the
-        // side insets the sheet is already clear of.
         val portraitWidth = minOf(metrics.widthPixels, metrics.heightPixels)
             .minus(barInsets.left + barInsets.right)
             .coerceAtLeast(1)
-        val cell = (portraitWidth.toFloat() / prefs.drawerColumns).coerceAtLeast(1f)
-        // Never below the columns asked for, even past MAX_COLUMNS.
-        return (width / cell).roundToInt().coerceIn(prefs.drawerColumns, maxOf(prefs.drawerColumns, MAX_COLUMNS))
+        val window = DrawerColumns.Window(
+            gridWidthPx(padded = false), portraitWidth, metrics.density,
+            com.supernova.launcher.data.DeviceProfile.isWide(context), isLandscape()
+        )
+        return DrawerColumns.count(prefs, window)
     }
 
     // For search's app tiles, which line up with the drawer's grid.
@@ -3891,8 +3879,7 @@ class DrawerController(
     // The drawer's own icon size, or the desktop's when it follows that.
     // This is the size asked for: the grid is laid out against it, so a
     // home cell shrinking an icon never moves the drawer's columns or rows.
-    private fun iconScale(prefs: LauncherPrefs): Float =
-        if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
+    private fun iconScale(prefs: LauncherPrefs): Float = DrawerColumns.iconScale(prefs)
 
     // The size the drawer DRAWS an icon at: while it follows the desktop,
     // the desktop's drawn icon, which a cell too small for the size has
@@ -4276,11 +4263,6 @@ class DrawerController(
         const val KEYBOARD_CHECKS = 2
         // Launcher3's MAX_TRACK_ALPHA.
         const val FAST_SCROLL_TRACK_ALPHA = 30
-        // Narrowest a drawer cell is allowed to get when the column count is
-        // derived from the width rather than set, and the ceiling on the
-        // count landscape scaling may reach.
-        const val MIN_CELL_DP = 72f
-        const val WIDE_CELL_DP = 96f
         // The icon box and the minimum height item_drawer_app declares.
         const val TILE_ICON_DP = 48
         const val TILE_MIN_HEIGHT_DP = 98
@@ -4297,7 +4279,6 @@ class DrawerController(
         const val FIELD_END_WITH_BUTTONS_DP = 4
         // item_drawer_app's 4dp side padding, both sides.
         const val TILE_SIDE_PADDING_DP = 8
-        const val MAX_COLUMNS = 12
         // A switched-to tab's list starts a quarter of its width aside and
         // settles in this long (before the animation speed pref).
         const val TAB_SLIDE_FRACTION = 0.25f

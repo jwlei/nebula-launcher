@@ -1840,8 +1840,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         val list = prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.VERTICAL_LIST
-        val scale = if (prefs.drawerMatchDesktop) prefs.iconScale else prefs.drawerIconScale
-        val columns = drawerColumns(prefs, scale)
+        val columns = drawerColumns(prefs)
         val apps = sampleApps(viewModel, columns)
         val items = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -2142,12 +2141,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
     }
 
-    // The drawer's own column count: the one set, or as many automatic
-    // cells as the width holds (DrawerController.columnCount).
-    private fun drawerColumns(prefs: LauncherPrefs, iconScale: Float): Int {
-        if (prefs.drawerColumns > 0) return prefs.drawerColumns
-        val cell = (dp(DRAWER_MIN_CELL_DP) * iconScale.coerceAtLeast(1f)).toInt().coerceAtLeast(1)
-        return (resources.displayMetrics.widthPixels / cell).coerceAtLeast(DRAWER_MIN_COLUMNS)
+    // The drawer's own column count, as the drawer works it out
+    // (DrawerColumns), across the screen.
+    private fun drawerColumns(prefs: LauncherPrefs): Int {
+        val window = com.supernova.launcher.ui.DrawerColumns.Window.screen(context)
+        return com.supernova.launcher.ui.DrawerColumns.count(prefs, window)
     }
 
     // A list-style row: the icon with its name beside it
@@ -2397,8 +2395,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DRAWER_ROW_GAP_DP = 12
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
-        const val DRAWER_MIN_CELL_DP = 72
-        const val DRAWER_MIN_COLUMNS = 3
         const val DRAWER_LIST_ROWS = 3
         const val DRAWER_LIST_ICON_DP = 40
         const val DRAWER_LIST_PAD_V_DP = 8
