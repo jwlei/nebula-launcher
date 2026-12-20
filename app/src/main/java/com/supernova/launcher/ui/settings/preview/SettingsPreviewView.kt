@@ -242,7 +242,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                 com.supernova.launcher.ui.SearchBarPlacement.PERSISTENT -> StageMap.BOTTOM
                 else -> StageMap.CENTER
             }
-            else -> return
+            else -> {
+                standOnDrawerSide(kind, prefs)
+                return
+            }
         }
         stageMap = map
         // The Home and Widgets previews' own background already draws the
@@ -261,6 +264,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             drawable.stage = screen
             drawable.stageMap = map
         }
+    }
+
+    // Nebula: a preview of the drawer's side, pinned, stands on the window's
+    // wallpaper, blurred (SettingsActivity.showPreviewBlur): the drawer's
+    // dim goes over it, or the floating search window's backdrop. A colour
+    // sheet's frame draws its own (PreviewFrame).
+    private fun standOnDrawerSide(kind: PreviewKind, prefs: LauncherPrefs) {
+        if (pane == null) return
+        val scrim = com.supernova.launcher.ui.settings.PreviewBehind.scrim(context, kind, prefs)
+        if (scrim != android.graphics.Color.TRANSPARENT) wallpaper = android.graphics.drawable.ColorDrawable(scrim)
     }
 
     // Nebula: the Theme page's samples, or the Settings look page's window.

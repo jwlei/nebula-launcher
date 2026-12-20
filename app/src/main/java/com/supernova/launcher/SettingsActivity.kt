@@ -1598,7 +1598,8 @@ class SettingsActivity : AppCompatActivity() {
             com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
             opaque = SurfaceOpacity.isOpaque(prefs, surface)
         )
-        previewBlur.setProgress(if (kind in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER) 1f else 0f)
+        // Nebula: not under the floating search window (PreviewBehind).
+        previewBlur.setProgress(if (com.supernova.launcher.ui.settings.PreviewBehind.blurs(kind, prefs)) 1f else 0f)
     }
 
     private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
