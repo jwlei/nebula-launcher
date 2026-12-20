@@ -53,7 +53,8 @@ internal object DockSpacingFold {
         min = 0, max = PADDING_H_MAX,
         get = { it.dockPaddingH },
         set = { viewModel.set(Pref.dockPaddingH, it) },
-        display = { context.getString(R.string.padding_dp_value, it) }
+        display = { context.getString(R.string.padding_dp_value, it) },
+        preview = { p, v -> p.copy(dockPaddingH = v) }
     )
 
     // The icons' side, top and bottom, as the fold's closed value.

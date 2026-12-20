@@ -28,16 +28,17 @@ internal class ItemSamples(private val context: Context, private val viewModel: 
             ItemType.SHORTCUT -> icons.intentItemIcon(item) ?: app?.let { catalog.iconFor(it) }
             else -> app?.let { catalog.iconFor(it, viewModel.overrideFor(item)) }
         }
-        return label(item) to icon?.copied()
+        return label(item, app) to icon?.copied()
     }
 
     // An app of the drawer's (a drawer folder's member), as its grid has it.
     fun of(app: LaunchableApp): Pair<String, Drawable?> =
         (if (app.hideLabel) "" else app.label) to catalog.iconFor(app)?.copied()
 
-    private fun label(item: LauncherItem): String {
+    private fun label(item: LauncherItem, app: LaunchableApp?): String {
         val edit = viewModel.overrideFor(item)
-        return if (edit?.hideLabel == true) "" else edit?.customLabel ?: item.shownLabel
+        if (edit?.hideLabel == true) return ""
+        return edit?.customLabel ?: item.shownLabel.ifEmpty { app?.label.orEmpty() }
     }
 
     private fun Drawable.copied(): Drawable = constantState?.newDrawable(context.resources)?.mutate() ?: this

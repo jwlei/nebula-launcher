@@ -3142,12 +3142,7 @@ class LauncherActivity :
     private fun barPlacementOf(
         prefs: LauncherPrefs,
         bar: com.supernova.launcher.ui.DesktopSearchBarConfig
-    ): SearchBarPlacement =
-        if (HomeScreens.mode(prefs) == LauncherMode.GRID) {
-            SearchBarPlacement.fromName(bar.placement)
-        } else {
-            SearchBarPlacement.NONE
-        }
+    ): SearchBarPlacement = com.supernova.launcher.ui.DockShape.barPlacement(prefs, bar)
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(
@@ -3179,14 +3174,7 @@ class LauncherActivity :
         // when the dock is off. TOP is pinned under the status bar whatever
         // the dock does. WIDGET is a later phase and renders nothing.
         val barConfig = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val slot = when (barPlacementOf(prefs, barConfig)) {
-            SearchBarPlacement.NONE, SearchBarPlacement.WIDGET -> null
-            SearchBarPlacement.DOCK_ABOVE -> if (prefs.dockEnabled) BarSlot.ABOVE_DOCK else null
-            SearchBarPlacement.DOCK_BELOW -> if (prefs.dockEnabled) BarSlot.BELOW_DOCK else null
-            SearchBarPlacement.PERSISTENT ->
-                if (prefs.dockEnabled) BarSlot.BELOW_DOCK else BarSlot.BOTTOM
-            SearchBarPlacement.TOP -> BarSlot.TOP
-        }
+        val slot = com.supernova.launcher.ui.DockShape.slot(barPlacementOf(prefs, barConfig), prefs.dockEnabled)
         val topBar = if (slot == BarSlot.TOP) {
             BottomChrome.topBar(resources.displayMetrics.density, systemInsets.top)
         } else {
@@ -3214,17 +3202,12 @@ class LauncherActivity :
         val shared = if (slot != null && topBar == null && phoneSideBySide(prefs)) sharedRowPx(prefs) else null
         val sideBySide = shared != null
         // Behind-nav mode drops the side and bottom margins so the background
-        // slab runs flush to the window's bottom edge. Neither edge-to-edge
-        // style fits a dock that has only part of a row.
-        val dockBehindNav = !sideBySide && prefs.dockBgBehindNav &&
-            prefs.dockBgStyle != DockBgStyle.NONE &&
-            slot != BarSlot.BELOW_DOCK
-        // A background with no side margin: the slab spans the full width
-        // and rests on the navigation bar rather than floating clear of it.
-        // Behind-nav is the stronger version of the same thing, so it wins.
-        val dockFullBleed = !sideBySide && DockFrame.bgSide(prefs) == 0 && !dockBehindNav &&
-            prefs.dockBgStyle != DockBgStyle.NONE &&
-            slot != BarSlot.BELOW_DOCK
+        // slab runs flush to the window's bottom edge; with no side margin
+        // the slab spans the full width and rests on the navigation bar
+        // (DockShape.edges, which the Dock page's preview reads too).
+        val edges = com.supernova.launcher.ui.DockShape.edges(prefs, slot, sideBySide)
+        val dockBehindNav = edges.behindNav
+        val dockFullBleed = edges.fullBleed
         val frame = dockFrame(prefs, edgeToEdge = dockBehindNav || dockFullBleed, behindNav = dockBehindNav)
         val padV = frame.padTop
         val padBottom = frame.padBottom
@@ -3233,7 +3216,7 @@ class LauncherActivity :
         // Behind the navigation bar the dock's bottom corners are the
         // screen's own, unless it is Nebula's pill (DockPill), which stays
         // round. Its top corners keep the Background radius, square at 0.
-        val screenCornered = dockBehindNav && screenCorners.known && !prefs.dockBgPill
+        val screenCornered = com.supernova.launcher.ui.DockShape.screenCornered(prefs, edges, screenCorners)
         val dockRadius = if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
             dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
         } else {
@@ -3378,19 +3361,11 @@ class LauncherActivity :
             .apply(binding.root, com.supernova.launcher.ui.theme.SurfaceId.HOME)
         val resolvedDock = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
-        val squareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, dockBehindNav || dockFullBleed)
         // [TL, TR, BR, BL]. A dock behind the navigation bar meets the
         // screen's bottom corners, so its bottom ones take the screen's
         // radius on their side; its top ones are the Background radius the
         // user set. Where the phone reports none, a square bottom as before.
-        val dockRadii = if (screenCornered) {
-            val left = screenCorners.bottomLeft.toFloat()
-            val right = screenCorners.bottomRight.toFloat()
-            floatArrayOf(dockRadius, dockRadius, right, left)
-        } else {
-            val bottom = if (squareBottom) 0f else dockRadius
-            floatArrayOf(dockRadius, dockRadius, bottom, bottom)
-        }
+        val dockRadii = com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners, dockRadius)
         binding.dockBar.background = when (prefs.dockBgStyle) {
             DockBgStyle.NONE -> null
             DockBgStyle.ROUNDED, DockBgStyle.SQUARE ->
@@ -3412,30 +3387,16 @@ class LauncherActivity :
     }
 
     // Extra top padding that keeps the end icons clear of a behind-nav dock's
-    // top corners, rounded at topRadius (the Background radius): the icons
-    // at either end sit under the arc, and a big radius would have them
-    // touch it; at 0 there is no arc and no room is added. An
-    // icon's corner keeps as much room from the arc as the icon has from the
-    // dock's straight edges, the nearer of its top and its side. Icon shapes
-    // vary (the system's, a custom one, a per-app one), so each icon is taken
-    // as a square rounded at DOCK_ICON_CORNER of its size, which squircles and
-    // circles both fit inside.
+    // top corners (DockShape.cornerRoomPx).
     private fun dockCornerRoomPx(prefs: LauncherPrefs, topRadius: Int, padTop: Int, padLeft: Int, padRight: Int): Int {
-        if (topRadius <= 0) return 0
         val width = binding.root.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        val slot = (width - padLeft - padRight) / prefs.dockCount.coerceAtLeast(1).toFloat()
-        val box = dockIconBoxPx(prefs).toFloat()
-        val iconCorner = box * DOCK_ICON_CORNER
-        val iconTop = (padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)).toFloat()
-        fun side(corner: Int, pad: Int): Float {
-            val iconSide = pad + (slot - box) / 2f
-            return com.supernova.launcher.ui.ScreenCorners.extraTop(
-                corner.toFloat(), iconSide + iconCorner, iconCorner, iconTop,
-                gap = minOf(iconTop, iconSide).coerceAtLeast(0f)
+        val iconTop = padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
+        return com.supernova.launcher.ui.DockShape.cornerRoomPx(
+            topRadius,
+            com.supernova.launcher.ui.DockShape.Row(
+                width, padLeft, padRight, prefs.dockCount, dockIconBoxPx(prefs), iconTop
             )
-        }
-        val extra = maxOf(side(topRadius, padLeft), side(topRadius, padRight))
-        return kotlin.math.ceil(extra).toInt()
+        )
     }
 
     private fun openDrawer(forSearch: Boolean = false) {
@@ -6931,9 +6892,6 @@ class LauncherActivity :
         private const val DOCK_SLIDE_MS = 300L
         // The dock background's room above and below the icons.
         private const val DOCK_BG_PADDING_V_DP = 8
-        // The corner rounding an icon is taken to have, as a share of its
-        // size, when keeping it clear of a behind-nav dock's corners.
-        private const val DOCK_ICON_CORNER = 0.2f
 
         // The dim behind a dialog that previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f

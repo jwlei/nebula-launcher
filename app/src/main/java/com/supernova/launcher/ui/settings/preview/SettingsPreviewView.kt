@@ -170,7 +170,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
     // corners (behind the navigation bar, or not inset).
-    private var dockSquareBottom = false
     // Folder window: its cells, re-sized as the icon size bar moves, the
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
@@ -312,7 +311,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerTabsView = null
         listIconViews.clear()
         homeRow = null
-        dockSquareBottom = false
         folderCells.clear()
         folderColumnCount = 0
         folderNameRow = null
@@ -544,10 +542,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Nebula: its shadow, as the dock paints it (CastShadow).
         (surfaceBg as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
             com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DOCK)
-        // The radius bar ticks here too.
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
-            roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())
-        }
+        // The radius bar ticks here too, in placeDock (roundDock).
+        tickDockSearch(prefs)
         dockBar?.let { bar ->
             placeDock(bar, prefs)
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(
@@ -581,14 +577,25 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
     }
 
-    private fun roundDock(radius: Float) {
+    // Nebula: the dock's corners as the home screen draws them, the screen's
+    // own at its bottom behind the navigation bar (DockShape.radii).
+    private fun roundDock(prefs: LauncherPrefs, edges: com.supernova.launcher.ui.DockShape.Edges) {
         val bg = surfaceBg as? GradientDrawable ?: return
-        if (dockSquareBottom) {
-            bg.cornerRadii = floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
-        } else {
-            bg.cornerRadius = radius
-        }
+        val r = com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners(), dockRadiusPx(prefs))
+        // GradientDrawable wants each corner twice, [TL, TL, TR, TR, ...].
+        bg.cornerRadii = r.flatMap { listOf(it, it) }.toFloatArray()
     }
+
+    private fun dockRadiusPx(prefs: LauncherPrefs): Float =
+        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
+            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
+        } else {
+            0f
+        }
+
+    // The screen's bottom corners, none until the preview is on screen.
+    private fun screenCorners(): com.supernova.launcher.ui.ScreenCorners =
+        com.supernova.launcher.ui.ScreenCorners.of(rootWindowInsets)
 
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
@@ -1057,11 +1064,6 @@ class SettingsPreviewView @JvmOverloads constructor(
     // running under it (behind nav), and the dock's own padding inside.
     private fun buildDock(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
-        dockSquareBottom = com.supernova.launcher.ui.DockPill.squareBottom(prefs, behindNav || fullBleed)
         // Nebula: in rows as the dock has them (DockRows).
         val bar = com.supernova.launcher.ui.DockGridLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -1069,7 +1071,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         dockBar = bar
-        dockBackground(prefs, resolved)?.let { plain ->
+        dockBackground(prefs, resolved, dockEdges(prefs))?.let { plain ->
             val drawable = blurred(plain, SurfaceId.DOCK)
             surfaceBg = drawable
             bar.background = drawable
@@ -1084,14 +1086,58 @@ class SettingsPreviewView @JvmOverloads constructor(
             val (label, icon) = dockSlot(index, own) { apps } ?: return@repeat
             // A dock item's own padding, which its box stays inside, so a
             // big icon stops growing where the dock's does.
-            val column = iconColumn(icon, label, keepInsideSlot = true)
+            // Two label lines, as item_icon.xml has them (LabelStyler).
+            val column = iconColumn(icon, label, labelLines = 2, keepInsideSlot = true)
             val padV = dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
             column.setPadding(dp(DOCK_ITEM_PADDING_H_DP), padV, dp(DOCK_ITEM_PADDING_H_DP), padV)
             slotViews += column
             bar.addView(column, slotParams())
         }
         addDockContent(bar, side = 0, bottom = 0, inks = if (showsInks) inkPlate(prefs, resolved) else null)
+        addDockSearchBar(bar)
         placeDock(bar, prefs)
+        // The screen's corners are known once the preview is on screen.
+        bar.post { if (dockBar === bar) placeDock(bar, prefs) }
+    }
+
+    // Nebula: the dock page's search bar in its look and side inset.
+    private fun tickDockSearch(prefs: LauncherPrefs) {
+        val bar = searchBar ?: return
+        val look = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
+        bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, look)
+        val inset = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs))
+        (bar.layoutParams as? MarginLayoutParams)?.let { room ->
+            room.leftMargin = inset
+            room.rightMargin = inset
+            bar.layoutParams = room
+        }
+    }
+
+    // Nebula: the home search bar where it sits beside the dock (above or
+    // under it), inert, so its slot moves the dock as on the home screen.
+    private fun addDockSearchBar(bar: View) {
+        val content = bar.parent as? LinearLayout ?: return
+        val search = SearchBarView(context).apply {
+            interactive = false
+            isClickable = false
+            isLongClickable = false
+            importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            visibility = GONE
+        }
+        searchBar = search
+        content.addView(search, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, dp(SEARCH_BAR_HEIGHT_DP)))
+    }
+
+    // The dock's edges as the home screen works them out, with the search
+    // bar's slot beside a dock that is on (the preview always shows it).
+    private fun dockEdges(prefs: LauncherPrefs): com.supernova.launcher.ui.DockShape.Edges =
+        com.supernova.launcher.ui.DockShape.edges(prefs, dockBarSlot(prefs), sideBySide = false)
+
+    private fun dockBarSlot(prefs: LauncherPrefs): com.supernova.launcher.ui.BottomChrome.BarSlot? {
+        val bar = SearchBarConfig.decode(prefs.searchBarConfig).desktop
+        return com.supernova.launcher.ui.DockShape.slot(
+            com.supernova.launcher.ui.DockShape.barPlacement(prefs, bar), dockEnabled = true
+        )
     }
 
     // The dock's margins and padding as the home screen works them out
@@ -1099,8 +1145,11 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun placeDock(bar: View, prefs: LauncherPrefs) {
         val spacing = com.supernova.launcher.ui.theme.SurfaceSpacing
         val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        val behindNav = bg && prefs.dockBgBehindNav
-        val fullBleed = bg && DockFrame.bgSide(prefs) == 0 && !behindNav
+        // Nebula: the edges, corners and search bar as the home screen has
+        // them (DockShape, BottomChrome).
+        val slot = dockBarSlot(prefs)
+        val edges = com.supernova.launcher.ui.DockShape.edges(prefs, slot, sideBySide = false)
+        val behindNav = edges.behindNav
         val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
         val density = resources.displayMetrics.density
         fun pad(value: Int, own: Int) = com.supernova.launcher.ui.DockPill.paddingPx(value, own, density)
@@ -1108,7 +1157,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val frame = DockFrame.of(
             DockFrame.Spec(
                 background = bg,
-                edgeToEdge = behindNav || fullBleed,
+                edgeToEdge = edges.toBottom,
                 behindNav = behindNav,
                 side = DockFrame.Room(iconSide + pad(prefs.dockPaddingH, 0), dp(DockFrame.bgSide(prefs))),
                 top = DockFrame.Room(pad(prefs.dockPaddingV, room), DockFrame.ownTop(prefs)?.let { dp(it) }),
@@ -1125,14 +1174,75 @@ class SettingsPreviewView @JvmOverloads constructor(
         } else {
             maxOf(navBarInset(), dp(com.supernova.launcher.ui.settings.PreviewFold.ROOM_DP))
         }
-        bar.setPadding(frame.padSide, frame.padTop, frame.padSide, frame.padBottom + if (behindNav) nav else 0)
-        val bottom = dockBottom(behindNav, fullBleed, nav, dp(spacing.dockBottomMargin(prefs)))
+        val cornerRoom = dockCornerRoom(prefs, edges, frame)
+        val padBottom = frame.padBottom + if (behindNav) nav else 0
+        bar.setPadding(frame.padSide, frame.padTop + cornerRoom, frame.padSide, padBottom)
+        val chrome = com.supernova.launcher.ui.BottomChrome.layout(
+            com.supernova.launcher.ui.BottomChrome.Spec(
+                density = density, landscape = false, navInset = nav, dockEnabled = true, dockOverlay = false,
+                dockBehindNav = behindNav, dockFullBleed = edges.fullBleed,
+                dockMargin = dp(spacing.dockBottomMargin(prefs)),
+                // Nothing stands on the dock here, so its height is left out:
+                // the bar above it is placed from its top.
+                dockHeight = 0, dockIconInset = 0, dockBare = !bg, slot = slot,
+                arrowWanted = false, arrowHeight = 0, indicatorOn = false, pagePadding = 0, dockLift = frame.lift
+            )
+        )
         (bar.layoutParams as? MarginLayoutParams)?.let { params ->
             params.leftMargin = frame.margin
             params.rightMargin = frame.margin
-            params.bottomMargin = if (behindNav) bottom else (bottom + frame.lift).coerceAtLeast(0)
             bar.layoutParams = params
         }
+        placeDockSearch(bar, slot, chrome)
+        roundDock(prefs, edges)
+    }
+
+    // Nebula: the room a behind-nav dock keeps its end icons clear of its
+    // rounded top corners with, as the home screen does (DockShape.cornerRoomPx).
+    private fun dockCornerRoom(
+        prefs: LauncherPrefs,
+        edges: com.supernova.launcher.ui.DockShape.Edges,
+        frame: DockFrame.Frame
+    ): Int {
+        if (!com.supernova.launcher.ui.DockShape.screenCornered(prefs, edges, screenCorners())) return 0
+        val width = resources.displayMetrics.widthPixels
+        val count = prefs.dockCount.coerceAtLeast(1)
+        val scale = if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
+        val slotLimit = (width - 2 * frame.padSide) / count - dp(DOCK_ITEM_PADDING_H_DP * 2)
+        val box = minOf((dp(ICON_BASE_DP) * scale).toInt(), slotLimit.coerceAtLeast(1))
+        val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
+        return com.supernova.launcher.ui.DockShape.cornerRoomPx(
+            dockRadiusPx(prefs).toInt(),
+            com.supernova.launcher.ui.DockShape.Row(width, frame.padSide, frame.padSide, count, box, iconTop)
+        )
+    }
+
+    // The dock's and the search bar's distances from the bottom (chrome),
+    // the bar shown above or under the dock, or hidden in no slot by it.
+    private fun placeDockSearch(
+        bar: View,
+        slot: com.supernova.launcher.ui.BottomChrome.BarSlot?,
+        chrome: com.supernova.launcher.ui.BottomChrome.Result
+    ) {
+        val dock = bar.layoutParams as? MarginLayoutParams ?: return
+        val search = searchBar
+        val content = bar.parent as? LinearLayout
+        val above = slot == com.supernova.launcher.ui.BottomChrome.BarSlot.ABOVE_DOCK
+        val below = slot == com.supernova.launcher.ui.BottomChrome.BarSlot.BELOW_DOCK
+        dock.bottomMargin = chrome.dockBottom
+        dock.topMargin = if (above) 0 else dp(DOCK_WALLPAPER_ABOVE_DP)
+        if (search != null && content != null) {
+            search.visibility = if (above || below) VISIBLE else GONE
+            content.removeView(search)
+            content.addView(search, content.indexOfChild(bar) + if (below) 1 else 0)
+            (search.layoutParams as? MarginLayoutParams)?.let { params ->
+                params.topMargin = if (above) dp(DOCK_WALLPAPER_ABOVE_DP) else 0
+                params.bottomMargin = if (above) chrome.barBottom - chrome.dockBottom else chrome.barBottom
+                search.layoutParams = params
+            }
+            if (below) dock.bottomMargin = chrome.dockBottom - chrome.barBottom - dp(SEARCH_BAR_HEIGHT_DP)
+        }
+        bar.layoutParams = dock
     }
 
     // Nebula: a panel of the dock's own look that says Text and Accent, each
@@ -1166,13 +1276,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         return plate
     }
 
-    // The dock's distance from the preview's bottom edge.
-    private fun dockBottom(behindNav: Boolean, fullBleed: Boolean, nav: Int, margin: Int): Int = when {
-        behindNav -> 0
-        fullBleed -> nav
-        else -> nav + margin
-    }
-
     // The dock's own first page when it has anything on it, an empty slot
     // where it has a gap; sample apps on an empty dock.
     private fun dockSlot(
@@ -1194,20 +1297,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val count = com.supernova.launcher.data.DockRows.perPage(prefs)
         val items = viewModel.dockItems().filter { it.rank in 0 until count && it.itemType != ItemType.WIDGET }
         if (items.isEmpty()) return null
-        val catalog = viewModel.appCatalog()
-        val icons = com.supernova.launcher.ui.ItemIcons(context, viewModel)
-        val apps = viewModel.state.value.apps
-        return items.associate { item ->
-            val app = apps.firstOrNull {
-                it.packageName == item.packageName && it.className == item.className && it.userSerial == item.userSerial
-            }
-            val icon = when (item.itemType) {
-                ItemType.FOLDER -> icons.folderPreviewDrawable(item)
-                ItemType.SHORTCUT -> icons.intentItemIcon(item) ?: app?.let { catalog.iconFor(it) }
-                else -> app?.let { catalog.iconFor(it, viewModel.overrideFor(item)) }
-            }
-            item.rank to ((item.shownLabel.ifEmpty { app?.label.orEmpty() }) to icon)
-        }
+        // Nebula: with each item's own name, or none where it hides it (ItemSamples).
+        val samples = ItemSamples(context, viewModel)
+        return items.associate { item -> item.rank to samples.of(item) }
     }
 
     // The dock at the screen's width, shrunk into the card at its foot.
@@ -1234,15 +1326,13 @@ class SettingsPreviewView @JvmOverloads constructor(
     // edges (LauncherActivity.dockBackgroundDrawable).
     private fun dockBackground(
         prefs: LauncherPrefs,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        edges: com.supernova.launcher.ui.DockShape.Edges
     ): Drawable? {
-        val radius = when (prefs.dockBgStyle) {
-            DockBgStyle.NONE -> return null
-            DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
-            DockBgStyle.SQUARE -> 0f
-        }
+        if (prefs.dockBgStyle == DockBgStyle.NONE) return null
+        val radius = dockRadiusPx(prefs)
         return com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            resolved.surface, if (dockSquareBottom) floatArrayOf(radius, radius, 0f, 0f) else null, radius
+            resolved.surface, com.supernova.launcher.ui.DockShape.radii(prefs, edges, screenCorners(), radius), radius
         )
     }
 
@@ -2347,7 +2437,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val MAX_ICON_SCALE = 2f
         const val ROOM_SHARE = 0.5f
         // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
-        const val DOCK_ITEM_PADDING_H_DP = 2
+        // A dock item's side padding, as the dock's (IconFitRoom.PADDING_DP).
+        const val DOCK_ITEM_PADDING_H_DP = IconFitRoom.PADDING_DP
         // The apps the closed icon shows, which the window's automatic
         // column count is worked out for.
         const val FOLDER_SAMPLE_APPS = 9
