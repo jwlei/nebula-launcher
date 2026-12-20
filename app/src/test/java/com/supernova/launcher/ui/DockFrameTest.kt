@@ -109,4 +109,20 @@ class DockFrameTest {
         assertEquals(16, DockFrame.iconSide(moved))
         assertEquals(listOf(0, 12), listOf(DockFrame.bgSide(moved), DockFrame.bgTop(moved)))
     }
+
+    // The home screen and the first run's preview build the dock's frame
+    // from its settings the same way (DockFrame.of with prefs).
+    @Test
+    fun theSettingsFrameTheDockInPixels() {
+        val bare = DockFrame.of(LauncherPrefs(dockPaddingH = 6, dockPaddingV = 4), 2f, false, false)
+        assertEquals(listOf(0, 12, 8, 0), listOf(bare.margin, bare.padSide, bare.padTop, bare.lift))
+
+        val on = LauncherPrefs(dockBgStyle = DockBgStyle.ROUNDED, dockPaddingV = 4)
+        val framed = DockFrame.of(on, 2f, false, false)
+        // Edge to edge until the background has a margin; 8dp of room over its icons.
+        assertEquals(listOf(0, 0, 24), listOf(framed.margin, framed.padSide, framed.padTop))
+        val inset = SurfaceSpacing.with(on, SurfaceId.DOCK) { it.copy(bgMarginSide = 12) }
+        assertEquals(24, DockFrame.of(inset, 2f, false, false).margin)
+        assertEquals(0, DockFrame.of(inset, 2f, true, false).margin)
+    }
 }

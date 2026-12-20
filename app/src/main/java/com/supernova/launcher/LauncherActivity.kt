@@ -155,7 +155,6 @@ import com.supernova.launcher.ui.SearchController
 import com.supernova.launcher.ui.ScrollEffect
 import com.supernova.launcher.ui.WorkspacePagerAdapter
 import com.supernova.launcher.ui.reason
-import com.supernova.launcher.ui.theme.SurfaceSpacing
 import com.supernova.launcher.ui.theme.ThemeEngine
 import com.supernova.launcher.widget.WidgetResizeFrame
 import kotlinx.coroutines.Dispatchers
@@ -3002,35 +3001,9 @@ class LauncherActivity :
     // background spans the width, so its slots stand on the grid's columns;
     // a background stands its own margin in from the edges, unless it runs
     // edge to edge, and its icons keep theirs.
-    private fun dockFrame(prefs: LauncherPrefs, edgeToEdge: Boolean, behindNav: Boolean): DockFrame.Frame {
-        val density = resources.displayMetrics.density
-        val bg = prefs.dockBgStyle != DockBgStyle.NONE
-        // A background gets room above and below the icons, so they don't
-        // touch its edges.
-        val room = if (bg) dp(DOCK_BG_PADDING_V_DP) else 0
-        val iconSide = if (bg) dp(DockFrame.iconSide(prefs)) else 0
-        return DockFrame.of(
-            DockFrame.Spec(
-                background = bg,
-                edgeToEdge = edgeToEdge,
-                behindNav = behindNav,
-                side = DockFrame.Room(iconSide + dockPadHPx(prefs), dp(DockFrame.bgSide(prefs))),
-                top = DockFrame.Room(
-                    com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingV, room, density),
-                    DockFrame.ownTop(prefs)?.let(::dp)
-                ),
-                bottom = DockFrame.Room(
-                    com.supernova.launcher.ui.DockPill
-                        .paddingPx(SurfaceSpacing.dockBottomPadding(prefs), room, density),
-                    DockFrame.ownBottom(prefs)?.let(::dp)
-                )
-            )
-        )
-    }
-
-    // The dock's side padding: a value below 0 is none.
-    private fun dockPadHPx(prefs: LauncherPrefs): Int =
-        com.supernova.launcher.ui.DockPill.paddingPx(prefs.dockPaddingH, 0, resources.displayMetrics.density)
+    // Nebula: as the first run's home screen has it too (DockFrame.of).
+    private fun dockFrame(prefs: LauncherPrefs, edgeToEdge: Boolean, behindNav: Boolean): DockFrame.Frame =
+        DockFrame.of(prefs, resources.displayMetrics.density, edgeToEdge, behindNav)
 
     // Width the dock has for its slots: its laid-out width once it has one,
     // else the window minus the margins applyDockChrome is about to give it.
@@ -6889,8 +6862,6 @@ class LauncherActivity :
         private const val DOCK_SLOT_PADDING_V_DP = 2
         // A dock page turn; Launcher3 settles a flicked page in about this.
         private const val DOCK_SLIDE_MS = 300L
-        // The dock background's room above and below the icons.
-        private const val DOCK_BG_PADDING_V_DP = 8
 
         // The dim behind a dialog that previews on the home screen.
         private const val PREVIEW_DIALOG_DIM = 0.15f

@@ -20,7 +20,7 @@ object DockFrame {
     // up from its bottom).
     const val BG_PADDING_MIN = -16
     // The background's own room above and below its icons, which the stored
-    // icon padding is counted from (LauncherActivity.DOCK_BG_PADDING_V_DP).
+    // icon padding is counted from (of, below).
     private const val ROOM = 8
 
     // One side of the dock, in px: where the icons' edge is, from the
@@ -56,6 +56,30 @@ object DockFrame {
         // bottom whatever its padding, so the icons keep their own.
         val bottom = if (s.behindNav) s.bottom.icons else s.bottom.background ?: s.bottom.icons
         return Frame(margin, padSide, s.top.background ?: s.top.icons, bottom, s.bottom.icons - bottom)
+    }
+
+    // Nebula: the frame the home screen gives its dock as set, in px
+    // (LauncherActivity), also the first run's home screen's
+    // (HomePreviewView). A background gets ROOM above and below the icons,
+    // so they don't touch its edges.
+    fun of(prefs: LauncherPrefs, density: Float, edgeToEdge: Boolean, behindNav: Boolean): Frame {
+        fun px(dp: Int): Int = (dp * density).toInt()
+        val bg = prefs.dockBgStyle != DockBgStyle.NONE
+        val room = if (bg) px(ROOM) else 0
+        val iconSide = if (bg) px(iconSide(prefs)) else 0
+        return of(
+            Spec(
+                background = bg,
+                edgeToEdge = edgeToEdge,
+                behindNav = behindNav,
+                side = Room(iconSide + DockPill.paddingPx(prefs.dockPaddingH, 0, density), px(bgSide(prefs))),
+                top = Room(DockPill.paddingPx(prefs.dockPaddingV, room, density), ownTop(prefs)?.let(::px)),
+                bottom = Room(
+                    DockPill.paddingPx(SurfaceSpacing.dockBottomPadding(prefs), room, density),
+                    ownBottom(prefs)?.let(::px)
+                )
+            )
+        )
     }
 
     // The icons' gap to the screen's sides, in dp, under a background. Until
