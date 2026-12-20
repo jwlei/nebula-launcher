@@ -569,6 +569,8 @@
     <string name="drawer_infinite">Infinite scroll in the drawer</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>
     <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
+    <!-- A Search window style: the window stands on the keyboard and grows up as its list fills. -->
+    <string name="search_window_low">Window above the keyboard</string>
     <string name="search_window_hint">Show “Search” in the search window</string>
     <string name="launcher_palette">Launcher palette</string>
     <string name="home_page_transition">Home page transition</string>

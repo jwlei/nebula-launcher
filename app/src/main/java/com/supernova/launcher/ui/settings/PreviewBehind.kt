@@ -5,7 +5,6 @@ import android.graphics.Color
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.ui.DrawerOpenCurve
 
 // Nebula: what lies between the wallpaper and a preview of the drawer's
@@ -30,5 +29,5 @@ object PreviewBehind {
     }
 
     private fun floats(kind: PreviewKind, prefs: LauncherPrefs): Boolean =
-        kind == PreviewKind.SEARCH && prefs.searchWindowMode == SearchWindowMode.WINDOW
+        kind == PreviewKind.SEARCH && prefs.searchWindowMode.floats
 }

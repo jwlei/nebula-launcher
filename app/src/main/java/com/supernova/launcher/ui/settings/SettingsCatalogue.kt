@@ -1330,13 +1330,13 @@ object SettingsCatalogue {
                 // How the window looks and behaves, apart from what it finds.
                 SettingItem.Header(R.string.group_search_window),
                 rows.choice(
-                    R.string.search_window_mode, SearchWindowMode.entries,
-                    { it.searchWindowMode },
+                    R.string.search_window_mode, com.supernova.launcher.ui.SearchWindowLook.modes(),
+                    { com.supernova.launcher.ui.SearchWindowLook.mode(it) },
                     {
-                        if (it == SearchWindowMode.WINDOW) {
-                            R.string.search_window_window
-                        } else {
-                            R.string.search_window_immersive
+                        when (it) {
+                            SearchWindowMode.IMMERSIVE -> R.string.search_window_immersive
+                            SearchWindowMode.WINDOW -> R.string.search_window_window
+                            SearchWindowMode.WINDOW_LOW -> R.string.search_window_low
                         }
                     }
                 ) { viewModel.set(Pref.searchWindowMode, it) },

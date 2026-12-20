@@ -10,7 +10,6 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.ui.BoundedRecyclerView
 import com.supernova.launcher.ui.DrawerColumns
@@ -31,7 +30,10 @@ internal class SearchPreview(
     private val prefs: LauncherPrefs
 ) {
     private val ui = ViewSearchOverlayBinding.inflate(LayoutInflater.from(context))
-    private val windowMode = prefs.searchWindowMode == SearchWindowMode.WINDOW
+    private val windowMode = prefs.searchWindowMode.floats
+
+    // The window on the keyboard, its field under its list.
+    private val up = SearchWindowLook.growsUp(prefs)
     private val columns = DrawerColumns.count(prefs, DrawerColumns.Window.screen(context))
     private val adapter = SearchResultsAdapter(viewModel.appCatalog(), SearchPreviewSamples.callbacks()) {
         viewModel.state.value.pausedApps
@@ -50,18 +52,22 @@ internal class SearchPreview(
 
     init {
         val styles = Styles.resolve(context, prefs)
+        SearchWindowLook.arrange(ui, up)
         SearchWindowLook.paint(ui, prefs, styles, windowMode)
         plate = if (windowMode) null else ui.root.background.also { ui.root.background = null }
         val cards = SearchPreviewSamples.cardBinder(viewModel)
         SearchWindowLook.paintResults(adapter, cards, styles)
         adapter.setCardBinder(cards)
         adapter.columns = columns
+        adapter.growsUp = up
         ui.searchInput.isFocusable = false
         ui.searchResults.apply {
             maxHeight = BoundedRecyclerView.NO_CAP
+            // Its foot is its far end: the top, under the field.
+            if (up) setPadding(0, paddingBottom, 0, 0)
             isNestedScrollingEnabled = false
             itemAnimator = null
-            layoutManager = LinearLayoutManager(context)
+            layoutManager = LinearLayoutManager(context).apply { reverseLayout = up }
             adapter = this@SearchPreview.adapter
             layoutParams = (layoutParams as LinearLayout.LayoutParams).apply {
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
@@ -75,6 +81,7 @@ internal class SearchPreview(
             ui.root,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
                 setMargins(side, gap, side, gap)
+                if (up) gravity = android.view.Gravity.BOTTOM
             }
         )
     }

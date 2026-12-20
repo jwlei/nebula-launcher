@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
@@ -262,24 +263,17 @@ class SearchController(
         // last time.
         ui.searchResults.scrollToPosition(0)
         ui.root.visibility = View.VISIBLE
-        ui.root.animate().cancel()
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
         backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
-        if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, OPEN_MS)
-            ui.root.alpha = 0f
-            ui.root.translationY = binding.root.dp(24f)
-            ui.root.animate()
-                .alpha(1f).translationY(0f)
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .start()
+        val ms = motionMs(OPEN_MS)
+        // The keyboard's ride owns it from here (SearchWindowRide).
+        if (growsUp()) ui.root.translationY = 0f
+        motion().open(ui.root, ms)
+        if (ms > 0L) {
             backdrop.alpha = 0f
-            backdrop.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
+            backdrop.animate().alpha(1f).setDuration(ms).setInterpolator(Motion.OUT).start()
         } else {
-            ui.root.alpha = 1f
-            ui.root.translationY = 0f
             backdrop.alpha = 1f
         }
         ui.searchInput.requestFocus()
@@ -306,31 +300,48 @@ class SearchController(
         ui.searchGhost.text = null
         ui.searchInput.clearFocus()
         imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
-        ui.root.animate().cancel()
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
-        if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
-            ui.root.animate()
-                .alpha(0f).translationY(binding.root.dp(16f))
-                .setDuration(duration)
-                .setInterpolator(Motion.OUT)
-                .withEndAction { if (!isOpen) ui.root.visibility = View.GONE }
+        val ms = motionMs(CLOSE_MS)
+        motion().close(ui.root, ms) { if (!isOpen) ui.root.visibility = View.GONE }
+        if (ms > 0L && backdrop.visibility == View.VISIBLE) {
+            backdrop.animate().alpha(0f).setDuration(ms).setInterpolator(Motion.OUT)
+                .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
                 .start()
-            if (backdrop.visibility == View.VISIBLE) {
-                backdrop.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
-                    .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
-                    .start()
-            }
         } else {
-            ui.root.alpha = 0f
-            ui.root.visibility = View.GONE
             backdrop.visibility = View.GONE
         }
     }
 
-    private fun windowMode(): Boolean =
-        viewModel.state.value.prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW
+    // 0 with animations off: it is there, or gone, at once.
+    private fun motionMs(base: Long): Long {
+        val prefs = viewModel.state.value.prefs
+        return if (Animations.enabled(prefs)) Animations.duration(prefs, base) else 0L
+    }
+
+    private fun motion(): SearchWindowMotion = when {
+        !windowMode() -> SearchWindowMotion.SHEET
+        growsUp() -> SearchWindowMotion.UP
+        else -> SearchWindowMotion.DOWN
+    }
+
+    private fun windowMode(): Boolean = SearchWindowLook.mode(viewModel.state.value.prefs).floats
+
+    // Nebula: the window stands on the keyboard, its field under its list,
+    // and grows up as the list fills (SearchWindowMode.WINDOW_LOW).
+    private fun growsUp(): Boolean = SearchWindowLook.growsUp(viewModel.state.value.prefs)
+
+    // What the window that grows up stands on: the keyboard, or the screen's
+    // foot, and its gap; kept from the last insets for a restyle before the
+    // next.
+    private var windowFootPx = 0
+
+    // The keyboard's ride, and a taller cap for the list that waits for its
+    // end: the keyboard going down frees its height at once, while the card
+    // is still riding down with it, and a full list would reach over the
+    // status bar meanwhile.
+    private var ride: SearchWindowRide? = null
+    private var laterCap: Int? = null
 
     // Nebula: the floating window's gap above or below it. A short window (a
     // phone on its side) keeps both small: the full gaps, and the keyboard,
@@ -398,6 +409,21 @@ class SearchController(
             insets
         }
         root.requestApplyInsets()
+        // Nebula: the floating window grows out of its field's edge, and the
+        // one on the keyboard rides it (SearchWindowMotion, SearchWindowRide).
+        root.addOnLayoutChangeListener { card, _, _, _, _, _, _, _, _ ->
+            card.pivotX = card.width / 2f
+            card.pivotY = if (growsUp()) card.height.toFloat() else 0f
+        }
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            // While it shows, closing too: it fades out as the keyboard goes.
+            val rides = SearchWindowRide(root, { growsUp() && root.isVisible }) {
+                laterCap?.let { ui.searchResults.maxHeight = it }
+                laterCap = null
+            }
+            ride = rides
+            ViewCompat.setWindowInsetsAnimationCallback(root, rides)
+        }
 
         val surface = Surface(
             ui.searchInput, ui.searchGhost, ui.searchResults, cardBinder,
@@ -726,20 +752,7 @@ class SearchController(
         val density = view.resources.displayMetrics.density
         val imeHeight = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
         if (windowMode()) {
-            val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
-            val top = (bars.top - panelTop).coerceAtLeast(0)
-            view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
-            val reserve = maxOf(
-                (windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(),
-                imeHeight + (WINDOW_IME_GAP_DP * density).toInt()
-            )
-            val pill = (WINDOW_PILL_DP * density).toInt()
-            val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
-                ?: view.resources.displayMetrics.heightPixels
-            ui.searchResults.maxHeight = (screen - panelTop - top - pill - reserve).coerceAtLeast(0)
-            // The last row's own spacing already sits under it; the card
-            // ends a step below, near its side margins.
-            ui.searchResults.setPadding(0, 0, 0, (WINDOW_FOOT_DP * density).toInt())
+            padWindow(ui, view, bars, gutter, imeHeight)
             return
         }
         // Navigation buttons (tappableElement; 0 for a gesture handle)
@@ -751,6 +764,53 @@ class SearchController(
         val covered = (maxOf(nav, imeHeight) - buttons).coerceAtLeast(0)
         ui.searchResults.maxHeight = BoundedRecyclerView.NO_CAP
         ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
+    }
+
+    // WINDOW mode's card is sized by its list, which is capped where the
+    // keyboard (or the card's own bottom gap) begins. The one that grows up
+    // stands on the keyboard instead, by its bottom margin, and is capped
+    // where the status bar ends.
+    private fun padWindow(
+        ui: ViewSearchOverlayBinding,
+        view: View,
+        bars: androidx.core.graphics.Insets,
+        gutter: Int,
+        imeHeight: Int
+    ) {
+        val density = view.resources.displayMetrics.density
+        val up = growsUp()
+        val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
+        val gap = (WINDOW_IME_GAP_DP * density).toInt()
+        val top = if (up) 0 else (bars.top - panelTop).coerceAtLeast(0)
+        view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
+        val reserve = if (up) {
+            maxOf(bars.bottom, imeHeight) + gap
+        } else {
+            maxOf((windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(), imeHeight + gap)
+        }
+        if (up) standOn(view, reserve)
+        val head = if (up) maxOf(panelTop, bars.top + gap) else panelTop + top
+        val pill = (WINDOW_PILL_DP * density).toInt()
+        val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
+            ?: view.resources.displayMetrics.heightPixels
+        val cap = (screen - head - pill - reserve).coerceAtLeast(0)
+        // Taller while the card still rides the keyboard down: at its end.
+        val capped = ui.searchResults.maxHeight
+        val grows = capped != BoundedRecyclerView.NO_CAP && cap > capped
+        laterCap = cap.takeIf { up && grows && ride?.busy == true }
+        if (laterCap == null) ui.searchResults.maxHeight = cap
+        // The last row's own spacing already sits under it; the card
+        // ends a step past it, near its side margins.
+        val foot = (WINDOW_FOOT_DP * density).toInt()
+        ui.searchResults.setPadding(0, if (up) foot else 0, 0, if (up) 0 else foot)
+    }
+
+    private fun standOn(view: View, foot: Int) {
+        windowFootPx = foot
+        val params = view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
+        if (params.bottomMargin == foot) return
+        params.bottomMargin = foot
+        view.layoutParams = params
     }
 
     private fun applyStyle(ui: ViewSearchOverlayBinding) {
@@ -766,13 +826,22 @@ class SearchController(
         val styles = Styles.resolve(binding.root.context, prefs)
         // Search window: the plate and the pill on it (SearchWindowLook).
         val windowMode = windowMode()
+        val up = growsUp()
+        SearchWindowLook.arrange(ui, up)
+        (ui.searchResults.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
         val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
+        (params as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.gravity =
+            if (up) android.view.Gravity.BOTTOM else android.view.Gravity.TOP
         if (params != null) {
             val side = if (windowMode) binding.root.dp(SearchWindowLook.SIDE_DP).toInt() else 0
             params.leftMargin = side
             params.rightMargin = side
             params.topMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_TOP_DP)).toInt() else 0
-            params.bottomMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_BOTTOM_DP)).toInt() else 0
+            params.bottomMargin = when {
+                up -> windowFootPx
+                windowMode -> binding.root.dp(windowGapDp(WINDOW_BOTTOM_DP)).toInt()
+                else -> 0
+            }
             // The floating card wraps its list; the full-screen sheet fills
             // the window.
             params.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
@@ -787,6 +856,7 @@ class SearchController(
         }
         SearchWindowLook.paint(ui, prefs, styles, windowMode)
         overlaySurface?.let { surface ->
+            surface.adapter.growsUp = up
             surface.appliedStyle = null
             styleSurface(surface)
         }

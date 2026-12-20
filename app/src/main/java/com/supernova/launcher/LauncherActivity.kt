@@ -6441,7 +6441,7 @@ class LauncherActivity :
     // drawer: in Window style, or where the drawer has no field to type in
     // (#520).
     private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean =
-        prefs.searchWindowMode == com.supernova.launcher.data.SearchWindowMode.WINDOW ||
+        prefs.searchWindowMode.floats ||
             !com.supernova.launcher.ui.DrawerSearchRow.hasField(prefs)
 
     // Wallpapers: the installed wallpaper apps, or an image from any folder.

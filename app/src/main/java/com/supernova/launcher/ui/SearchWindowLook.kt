@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.Drawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
@@ -12,17 +11,14 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.SearchWindowMode
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.search.AccentFold
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
-import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.theme.ResolvedStyles
 import com.supernova.launcher.ui.theme.ResolvedSurface
-import com.supernova.launcher.ui.theme.SurfaceBorder
-import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.theme.SurfaceShadows
 import com.supernova.launcher.ui.theme.SurfaceShapes
 
 // Nebula: the search window painted from the styles, shared by the window
@@ -40,10 +36,44 @@ object SearchWindowLook {
 
     // The home bar's built-in lift, as SearchBarView draws it.
     const val BAR_SHADOW_DP = 4f
-    private const val WIRE_DP = 2f
     private const val HINT_ALPHA = 0x99
     private const val GHOST_ALPHA = 0x80
-    private const val OPAQUE = 255
+
+    // The window as this phone shows it: the keyboard's height is only told
+    // from Android 11 on (ime() insets), and before that the window on the
+    // keyboard is the one at the top.
+    fun mode(prefs: LauncherPrefs): SearchWindowMode {
+        val told = android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
+        return if (prefs.searchWindowMode == SearchWindowMode.WINDOW_LOW && !told) {
+            SearchWindowMode.WINDOW
+        } else {
+            prefs.searchWindowMode
+        }
+    }
+
+    fun growsUp(prefs: LauncherPrefs): Boolean = mode(prefs) == SearchWindowMode.WINDOW_LOW
+
+    // The styles Settings offers here.
+    fun modes(): List<SearchWindowMode> = SearchWindowMode.entries.filter {
+        it != SearchWindowMode.WINDOW_LOW || android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R
+    }
+
+    // The field over the list, or under it for the window that grows up,
+    // its wider gap toward the card's edge either way.
+    fun arrange(ui: ViewSearchOverlayBinding, up: Boolean) {
+        val root = ui.root
+        val pill = ui.searchPill
+        if ((root.indexOfChild(pill) > 0) != up) {
+            root.removeView(pill)
+            root.addView(pill, if (up) root.childCount else 0)
+        }
+        val edge = root.resources.getDimensionPixelSize(R.dimen.space_sm)
+        val list = root.resources.getDimensionPixelSize(R.dimen.space_xs)
+        val params = pill.layoutParams as android.view.ViewGroup.MarginLayoutParams
+        params.topMargin = if (up) list else edge
+        params.bottomMargin = if (up) edge else list
+        pill.layoutParams = params
+    }
 
     fun paint(ui: ViewSearchOverlayBinding, prefs: LauncherPrefs, styles: ResolvedStyles, windowMode: Boolean) {
         val root = ui.root
@@ -56,8 +86,9 @@ object SearchWindowLook {
             SurfaceShapes.fill(root, plate.surface, SurfaceId.DRAWER)
             root.clipToOutline = false
         }
-        ui.searchPill.background = barBackground(root, prefs, bar)
-        ui.searchPill.elevation = barElevation(root, prefs)
+        ui.searchPill.background = SearchFieldLook.background(root, prefs, bar)
+        ui.searchPill.elevation = SearchFieldLook.elevation(root, prefs, bar)
+        if (windowMode) SearchFieldLook.clearShadow(ui)
         // A shadow painted round it reaches past it (CastShadow).
         root.clipChildren = (ui.searchPill.background as? BackdropDrawable)?.shadow == null
         paintField(ui, prefs, bar)
@@ -103,37 +134,5 @@ object SearchWindowLook {
         ui.searchGhost.typeface = ui.searchInput.typeface
         val tint = ColorStateList.valueOf(SearchBarButtons.iconTint(bar.text))
         ImageViewCompat.setImageTintList(ui.searchIcon, tint)
-    }
-
-    // The home bar's shadow, as SearchBarView draws it: none on glass, which
-    // would show it through (#324: the window took the bar's shape but not
-    // its shadow).
-    private fun barElevation(view: View, prefs: LauncherPrefs): Float {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val shadow = SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)?.builtIn == true && config.pane == null
-        return if (shadow) view.dp(BAR_SHADOW_DP) else 0f
-    }
-
-    // The window's bar is the home bar opened up: the same glass or fill,
-    // radius, opacity, outline and shadow. The opacity is the style's where
-    // it sets one, as the home bar's is (SearchBarView), else the bar's own.
-    private fun barBackground(view: View, prefs: LauncherPrefs, bar: ResolvedSurface): Drawable {
-        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val radius = view.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
-        val alpha = ((bar.styledAlpha ?: config.alpha).coerceIn(0f, 1f) * OPAQUE).toInt()
-        config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }
-        // One that paints the home bar's shadow where it has one.
-        val painted = CastShadow.painted(view, prefs, SurfaceId.SEARCH_BAR)?.takeIf { !config.wireframe }
-        val density = view.resources.displayMetrics.density
-        return CastShadow.shape(SurfaceId.SEARCH_BAR, painted).apply {
-            cornerRadius = radius
-            if (config.wireframe) {
-                setStroke((WIRE_DP * density).toInt(), ColorUtils.setAlphaComponent(bar.text, alpha))
-            } else {
-                SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, ColorUtils.setAlphaComponent(bar.surface, alpha))
-                // And its border, as the home bar's.
-                SurfaceBorder.apply(this, bar.outline, density)
-            }
-        }
     }
 }

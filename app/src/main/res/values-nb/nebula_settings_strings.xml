@@ -464,6 +464,7 @@
     <string name="drawer_infinite">Uendelig rulling i skuffen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
     <string name="drawer_bar_hint">Vis «Søk» i feltet i skuffen</string>
+    <string name="search_window_low">Vindu over tastaturet</string>
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
     <string name="launcher_palette">Palett for startskjermappen</string>
     <string name="home_page_transition">Sideovergang på startskjermen</string>

@@ -5,6 +5,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import androidx.core.view.ViewCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 
 // Nebula: the search window from a keyboard or D-pad (tablets, DeX). Down
@@ -16,7 +17,11 @@ internal object SearchKeys {
 
     fun attach(input: EditText, results: RecyclerView) {
         input.setOnKeyListener { _, keyCode, event ->
-            keyCode == KeyEvent.KEYCODE_DPAD_DOWN && event.action == KeyEvent.ACTION_DOWN && focusFirst(results)
+            // Nebula: up, where the results stand over the field (the
+            // window that grows up from the keyboard).
+            val over = (results.layoutManager as? LinearLayoutManager)?.reverseLayout == true
+            val into = if (over) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
+            keyCode == into && event.action == KeyEvent.ACTION_DOWN && focusFirst(results)
         }
         // Only keys no result took: letters, digits, Delete.
         ViewCompat.addOnUnhandledKeyEventListener(results) { _, event ->

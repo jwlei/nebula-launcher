@@ -589,7 +589,7 @@
     <string name="themed_icons_autogen">Lag temaikoner som mangler</string>
     <string name="search_window_mode">Stil på søkevinduet</string>
     <string name="search_window_immersive">Fullskjerm</string>
-    <string name="search_window_window">Vindu</string>
+    <string name="search_window_window">Vindu øverst</string>
     <string name="search_apps_one_row">Begrens apper til én rad</string>
     <string name="search_apps_one_row_summary">Appresultater i én rad som ruller sidelengs</string>
     <string name="contact_call">Ring</string>

@@ -172,6 +172,28 @@ class SearchResultsAdapter(
 
     override fun getItemId(position: Int): Long = rowIds[position]
 
+    // Nebula: the window that stands on the keyboard: its list is laid out
+    // from the bottom up, so a header goes after the rows it names.
+    var growsUp = false
+
+    // The rows answer a query, best first: its grid then fills from the
+    // field's side too. The empty field's list of every app reads from the
+    // top, as a list does.
+    private var ranked = false
+
+    private fun rowsSubmitted() {
+        if (growsUp) {
+            val turned = SearchGrowUp.headersLast(
+                rows,
+                header = { it is Row.Header || it === Row.RecentHeader },
+                named = { it is Row.Recent || it is Row.ProviderIcons }
+            )
+            rows.clear()
+            rows.addAll(turned)
+        }
+        notifyRowsChanged()
+    }
+
     // Every submit ends here: one id per row, from what the row shows, made
     // unique within the list.
     private fun notifyRowsChanged() {
@@ -267,6 +289,7 @@ class SearchResultsAdapter(
         prefs: LauncherPrefs,
         oneRowApps: Boolean = false
     ) {
+        ranked = true
         this.prefs = prefs
         rows.clear()
         results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }
@@ -303,7 +326,7 @@ class SearchResultsAdapter(
         } else {
             rows.addAll(webRows)
         }
-        notifyRowsChanged()
+        rowsSubmitted()
     }
 
     // An embedded surface with an empty query shows nothing of its own.
@@ -323,6 +346,7 @@ class SearchResultsAdapter(
         folders: List<SearchResult.Folder> = emptyList(),
         recents: List<String> = emptyList()
     ) {
+        ranked = false
         this.prefs = prefs
         rows.clear()
         if (recents.isNotEmpty()) {
@@ -335,7 +359,7 @@ class SearchResultsAdapter(
             rows.add(Row.Divider)
             rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
         }
-        notifyRowsChanged()
+        rowsSubmitted()
     }
 
     override fun getItemCount(): Int = rows.size
@@ -497,6 +521,7 @@ class SearchResultsAdapter(
     private inner class GridHolder(private val grid: SearchGridView) : RecyclerView.ViewHolder(grid) {
         fun bind(apps: List<SearchResult.App>, folders: List<SearchResult.Folder>) {
             grid.columns = columns
+            grid.bottomUp = growsUp && ranked
             // The drawer's side padding once it is wider than the grid's own,
             // so the tiles sit in the drawer's columns.
             val side = (gridSideDp() * grid.resources.displayMetrics.density).toInt()
