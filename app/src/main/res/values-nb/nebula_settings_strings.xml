@@ -31,6 +31,7 @@
     <string name="schedule_summary">Mørk fra %1$s til %2$s, lys resten av døgnet.</string>
     <string name="border_thickness">Tykkelse</string>
     <string name="settings_preview_mode">Forhåndsvisning av innstillingene, %1$s. Trykk for å se den andre.</string>
+    <string name="theme_preview_mode">Forhåndsvisning av temaet, %1$s. Trykk for å se den andre.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er under dokken</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>
