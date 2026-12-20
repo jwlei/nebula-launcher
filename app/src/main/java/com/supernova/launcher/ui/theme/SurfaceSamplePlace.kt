@@ -25,7 +25,17 @@ internal enum class SurfaceSamplePlace(
     // The open drawer and the pages like it: a sheet that runs off the foot.
     PAGE(left = 0f, top = 0.12f, right = 1f, bottom = 1.2f, radius = 14f),
     WINDOW(left = 0.14f, top = 0.12f, right = 0.86f, bottom = 0.88f, radius = 12f),
-    COLUMN(left = 0.78f, top = 0.08f, right = 0.94f, bottom = 0.92f, radius = 10f);
+    COLUMN(left = 0.78f, top = 0.08f, right = 0.94f, bottom = 0.92f, radius = 10f),
+
+    // Nebula: a feed card or a widget, wide and not as tall.
+    CARD(left = 0.06f, top = 0.2f, right = 0.94f, bottom = 0.8f, radius = 16f),
+
+    // One of Search by index's letter buttons.
+    TILE(left = 0.3f, top = 0.18f, right = 0.7f, bottom = 0.82f, radius = 12f),
+
+    // The whole screen: the home screen's tint over the wallpaper, Settings'
+    // page.
+    SCREEN(left = 0f, top = 0f, right = 1f, bottom = 1f, radius = 0f);
 
     fun area(width: Float, height: Float) = Box(width * left, height * top, width * right, height * bottom)
 
@@ -34,12 +44,17 @@ internal enum class SurfaceSamplePlace(
         // stands on a plate is laid out for this height.
         const val HEIGHT_DP = 132
 
+        // Every surface named, so a new one is placed on purpose rather
+        // than drawn as a menu.
         fun of(surface: SurfaceId): SurfaceSamplePlace = when (surface) {
             SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR -> BAR
             SurfaceId.DOCK, SurfaceId.DRAWER_DOCK -> DOCK
             SurfaceId.DRAWER, SurfaceId.INDEX, SurfaceId.LIST_PANEL -> PAGE
             SurfaceId.LETTERS -> COLUMN
-            else -> WINDOW
+            SurfaceId.CARDS, SurfaceId.WIDGETS -> CARD
+            SurfaceId.INDEX_TILE -> TILE
+            SurfaceId.HOME, SurfaceId.SETTINGS -> SCREEN
+            SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.LIST_APPS -> WINDOW
         }
     }
 }

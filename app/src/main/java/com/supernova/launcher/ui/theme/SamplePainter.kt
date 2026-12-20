@@ -36,6 +36,7 @@ internal class SamplePainter(private val view: View) {
     private val shape = Path()
     private val from = Rect()
     private val box = RectF()
+    private val edges = SampleEdges(view.resources.displayMetrics.density, LINE_SHARE)
 
     init {
         view.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -54,20 +55,23 @@ internal class SamplePainter(private val view: View) {
         }
     }
 
+    // Nebula: with its border as the surface draws it (SampleEdges): along
+    // the sides it is set to, or faded out into the wallpaper.
     fun plate(canvas: Canvas, plate: Plate) {
         val fill = plate.fill
         round(plate.area, plate.radiusDp)
+        val outline = plate.resolved.outline
+        val layer = if (outline.fades) canvas.saveLayer(null, null) else null
         val seeThrough = Color.alpha(fill) in 1 until OPAQUE
         if (plate.blur > 0 && seeThrough) canvas.withClip(shape) { wallpaper(this, plate.blur) }
         paint.color = fill
         canvas.drawPath(shape, paint)
-        val outline = plate.resolved.outline
-        if (outline.widthDp <= 0 || outline.fades) return
-        paint.style = Paint.Style.STROKE
-        paint.strokeWidth = dp(outline.widthDp * LINE_SHARE)
-        paint.color = outline.color
-        canvas.drawPath(shape, paint)
-        paint.style = Paint.Style.FILL
+        if (layer != null) {
+            edges.fade(canvas, plate.area, dp(plate.radiusDp), outline)
+            canvas.restoreToCount(layer)
+        } else {
+            edges.line(canvas, plate.area, dp(plate.radiusDp), outline, shape)
+        }
     }
 
     // Text, as a line from left, its middle at y.
