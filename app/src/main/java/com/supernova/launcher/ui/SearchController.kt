@@ -463,12 +463,7 @@ class SearchController(
         }
         for (list in listOf(ui.searchResults, ui.searchPinned)) {
             list.addOnScrollListener(dropsKeyboard)
-            // Nebula: each list is cut at its own edges, whatever the
-            // window lets out round the field for its painted shadow
-            // (SearchWindowLook.paint): the rows scrolled over the field.
-            list.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
-                view.clipBounds = android.graphics.Rect(0, 0, view.width, view.height)
-            }
+            list.cutAtOwnEdges()
         }
 
         ui.searchInput.doAfterTextChanged { text ->
@@ -809,6 +804,8 @@ class SearchController(
         val covered = (maxOf(nav, imeHeight) - buttons).coerceAtLeast(0)
         ui.searchResults.maxHeight = BoundedRecyclerView.NO_CAP
         ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
+        // Nebula: its rows fade out under the line and at the foot, as the drawer's.
+        ui.searchResults.fadeEdges(covered)
         // Nebula: what stays put leaves the list under it a few rows of the
         // screen, over the keyboard too: past that it scrolls in its place.
         val screen = (view.parent as? View)?.height?.takeIf { it > 0 } ?: view.resources.displayMetrics.heightPixels
@@ -833,6 +830,7 @@ class SearchController(
         val gap = (WINDOW_IME_GAP_DP * density).toInt()
         val top = if (up) 0 else (bars.top - panelTop).coerceAtLeast(0)
         view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
+        ui.searchResults.fadeEdges(null)
         val reserve = if (up) {
             maxOf(bars.bottom, imeHeight) + gap
         } else {

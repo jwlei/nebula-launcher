@@ -4306,7 +4306,7 @@ class DrawerController(
         // The row at rest away from the navigation bar: 16 + the 56dp field + 12.
         const val SEARCH_ROW_HEIGHT_DP = 84
         // How far in from the list's top and bottom edges its rows fade.
-        const val LIST_FADE_DP = 32
+        const val LIST_FADE_DP = EdgeFadeRecyclerView.EDGE_DP
         const val FIELD_END_WITH_BUTTONS_DP = 4
         // item_drawer_app's 4dp side padding, both sides.
         const val TILE_SIDE_PADDING_DP = 8
