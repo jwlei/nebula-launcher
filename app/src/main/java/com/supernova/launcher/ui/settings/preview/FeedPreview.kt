@@ -96,7 +96,8 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
         bar.visibility = if (prefs.feedShowSearch) VISIBLE else GONE
         val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
         val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop.copy(chips = buttons)
-        bar.apply(config, styles.of(SurfaceId.SEARCH_BAR))
+        val cast = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+        bar.apply(config, styles.of(SurfaceId.SEARCH_BAR), cast)
         val look = styles.of(SurfaceId.CARDS)
         cards.forEach { card ->
             card.plate.setColor(look.surface)

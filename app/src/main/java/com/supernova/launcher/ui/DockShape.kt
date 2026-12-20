@@ -21,11 +21,7 @@ internal object DockShape {
 
     // The bar's placement as the home screen has it: none but in the grid.
     fun barPlacement(prefs: LauncherPrefs, bar: DesktopSearchBarConfig): SearchBarPlacement =
-        if (HomeScreens.mode(prefs) == LauncherMode.GRID) {
-            SearchBarPlacement.fromName(bar.placement)
-        } else {
-            SearchBarPlacement.NONE
-        }
+        SearchBarPlacement.onHome(prefs, bar)
 
     // Where the bar lands against the dock. DOCK_ABOVE/DOCK_BELOW only
     // exist beside a visible dock; PERSISTENT goes to the bare bottom
