@@ -7,6 +7,35 @@ version it is built on: what it added, what it fixed and what it adjusted.
 
 ## 0.3.5 (built on Supernova v0.3.5)
 
+### 0.3.5.7 (2026-12-21)
+
+Added:
+- Shadows for the dock, search bars, drawer dock and long-press menu
+- Shadow direction, for these and for widget backgrounds and content
+- Fine positioning for widgets, in tiny steps and past the grid's edge
+- Widgets have their own look, and each widget its own style page
+- Clock line widget: time and date in one slim row
+- More color choices for themed icons, with or without a plate
+- Search bar can be placed freely on a page, moved and resized
+- Search window that sits on the keyboard and grows up
+- Hold an app over a drawer tab to move it there
+- Separate setting for page transitions in the app drawer
+- Uninstall available in a home app's menu
+
+Fixed:
+- Home icons that could be left empty
+- Widgets cut off at the top of the home screen
+- Search results scrolling over the search field
+- Strong shadows being cut off
+
+Adjusted:
+- Improved live previews for home, dock, drawer, folders, widgets and search
+- Improved preview collapse on scroll behaviour
+- App drawer dock icons work like home dock icons, with gestures
+- Improved and streamlined interface for surface pages and Edit sheets
+- Recents stay in place in full-screen search, and its list fades out
+- Simpler search bar placement: Top, Above dock, Bottom or freely
+
 ### 0.3.5.6 (2026-12-19)
 
 Added:
