@@ -237,7 +237,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             ) {
                 com.supernova.launcher.ui.SearchBarPlacement.TOP -> StageMap.TOP
                 com.supernova.launcher.ui.SearchBarPlacement.DOCK_ABOVE,
-                com.supernova.launcher.ui.SearchBarPlacement.DOCK_BELOW -> StageMap.BOTTOM
+                com.supernova.launcher.ui.SearchBarPlacement.DOCK_BELOW,
+                // Nebula: the persistent bar sits at the screen's foot too.
+                com.supernova.launcher.ui.SearchBarPlacement.PERSISTENT -> StageMap.BOTTOM
                 else -> StageMap.CENTER
             }
             else -> return
