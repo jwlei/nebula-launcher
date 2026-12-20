@@ -55,20 +55,23 @@ class ShapeSwatchView(context: Context) : View(context) {
     }
 
     // The shape at size x size; the platform's mask for System.
-    private fun pathOf(size: Float): Path {
-        shape.pathFor(size, custom)?.let { return it }
-        val mask = AdaptiveIconDrawable(Color.BLACK.toDrawable(), null).iconMask
-        val scale = size / MASK_SIZE
-        return Path(mask).apply { transform(Matrix().apply { setScale(scale, scale) }) }
-    }
+    private fun pathOf(size: Float): Path = shape.pathFor(size, custom) ?: systemMask(size)
 
     private companion object {
         const val SHAPE_DP = 28f
         const val RING_DP = 2f
         const val OUTLINE_DP = 2f
         const val CORNER_DP = 14f
-
-        // AdaptiveIconDrawable's mask is drawn in a 100 x 100 box.
-        const val MASK_SIZE = 100f
     }
+}
+
+// AdaptiveIconDrawable's mask is drawn in a 100 x 100 box.
+private const val MASK_SIZE = 100f
+
+// Nebula: the phone's own icon mask at size x size, what System draws
+// (IconShape.SYSTEM has no path of its own); every shape swatch shares it.
+fun systemMask(size: Float): Path {
+    val mask = AdaptiveIconDrawable(Color.BLACK.toDrawable(), null).iconMask
+    val scale = size / MASK_SIZE
+    return Path(mask).apply { transform(Matrix().apply { setScale(scale, scale) }) }
 }
