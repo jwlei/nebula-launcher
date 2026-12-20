@@ -278,6 +278,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // page's preview held goes.
     private fun forget() {
         background = null
+        // Nebula: a sheet's border on some sides only (tickSheet).
+        foreground = null
         wallpaper = null
         homeScrims = false
         statusBand = null
@@ -354,7 +356,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                 }
             }
             PreviewKind.INDEX -> {
-                tickSurface(prefs, SurfaceId.INDEX)
+                tickSheet(prefs, SurfaceId.INDEX)
                 // Its tiles are made anew, and their blurs with them.
                 blurs.removeAll { (_, surface) -> surface == SurfaceId.INDEX_TILE }
                 indexPage.follow(prefs)
@@ -715,8 +717,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
     }
 
+    // Nebula: the drawer's or Search by index's sheet, edge to edge, its
+    // colour and border as the sheet has them (SheetPaint).
+    private fun tickSheet(prefs: LauncherPrefs, surface: SurfaceId) {
+        com.supernova.launcher.ui.theme.SheetPaint.paint(this, Styles.resolve(context, prefs).of(surface), surface)
+    }
+
     private fun tickDrawer(prefs: LauncherPrefs) {
-        tickSurface(prefs, SurfaceId.DRAWER)
+        tickSheet(prefs, SurfaceId.DRAWER)
         val scale = if (prefs.drawerMatchDesktop) {
             prefs.iconScale * desktopDrawnFit(prefs)
         } else {

@@ -3629,13 +3629,8 @@ class DrawerController(
         // Mutate the shape's color rather than replacing the background, so
         // bg_drawer's 24dp top corners survive.
         val resolved = Styles.resolve(context, prefs).of(surface)
-        // Nebula: or the wallpaper gradient picked for it.
-        com.supernova.launcher.ui.theme.SurfaceGradients.fill(
-            binding.drawerSheet.background?.mutate() as? GradientDrawable, surface, resolved.surface
-        )
-        com.supernova.launcher.ui.theme.SurfaceBorder.apply(
-            binding.drawerSheet, resolved.outline, context.resources.displayMetrics.density
-        )
+        // Nebula: or the wallpaper gradient picked for it, and its border.
+        com.supernova.launcher.ui.theme.SheetPaint.paint(binding.drawerSheet, resolved, surface)
         // Elevation shadow under a translucent sheet reads as muddy, so it
         // goes, but not the elevation: touches go to the highest view first,
         // and at 0 the home search bar's shadow (4dp) put it over the sheet,
