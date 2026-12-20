@@ -641,8 +641,13 @@ class SettingsActivity : AppCompatActivity() {
                 // and its colours (a kind's border) got a bare sample
                 // filled with the colour instead of the page's samples.
                 val page = if (currentTab == Tab.STYLE) styleSection else currentSection
+                // One folder's or widget's page shows that one, as its own
+                // preview does.
+                val item = itemPage?.takeIf { page?.title == it.section.title }?.let {
+                    com.supernova.launcher.ui.settings.PagePreview.Item(it::shown, it.widget, it::folder)
+                }
                 val preview = visiblePreview(page)?.let {
-                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel)
+                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel, item)
                 }
                 ColorSheet(this, palette, pick, prefs, preview).show(onPick)
             },

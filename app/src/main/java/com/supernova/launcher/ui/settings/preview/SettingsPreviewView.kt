@@ -1851,6 +1851,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         val row = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(side, side, side, gap)
+            // The field's shadow reaches past it, as in the drawer
+            // (DrawerController.castFieldShadow).
+            clipChildren = false
+            clipToPadding = false
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
         // Nebula: at the bar's right end it is drawn inside the field.

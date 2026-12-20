@@ -27,19 +27,25 @@ internal class PreviewFrame(
     private val kind: PreviewKind,
     prefs: LauncherPrefs,
     private val viewModel: LauncherViewModel,
-    showsInks: Boolean = false
+    showsInks: Boolean = false,
+    // Before each bind: the one folder or widget the page is for.
+    private val dress: (SettingsPreviewView) -> Unit = {}
 ) {
     val view = SettingsPreviewView(stage.context)
     private val behind: BackdropDrawable?
     private val scrim = Color.TRANSPARENT.toDrawable()
     private var latest = prefs
-    private val rebind = Runnable { view.bind(kind, latest, viewModel) }
+    private val rebind = Runnable {
+        dress(view)
+        view.bind(kind, latest, viewModel)
+    }
 
     init {
         val context = stage.context
         view.clipChildren = false
         view.showsInks = showsInks
         view.framed = true
+        dress(view)
         view.bind(kind, prefs, viewModel)
         val radius = context.dp(RADIUS_DP).toFloat()
         val frame = FrameLayout(context)
