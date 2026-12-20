@@ -67,13 +67,13 @@ object PopupRows {
     const val NONE_TOKEN = "NONE"
 
     // HIDE only makes sense in the drawer (the workspace has Remove).
+    // Nebula: UNINSTALL can be ticked for home too, beside its Remove; off
+    // there until it is (homeDefaults).
     val homeChoices = listOf(
-        PopupExtraRow.SHORTCUTS, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
+        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
         PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK
     )
-    // UNINSTALL is drawer-only too: the workspace menu removes the item, it
-    // never uninstalls the app.
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK, PopupExtraRow.UNINSTALL) +
+    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK) +
         homeChoices + PopupExtraRow.DRAWER_GROUPS
 
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
@@ -222,6 +222,10 @@ class SupernovaPopupMenu(
         }
 
     private val painted: SurfaceShadows.Painted? get() = SurfaceShadows.painted(shadow, density)
+
+    // Nebula: the menu's settings' Show arrow, set before show(). Off: the
+    // slab has no arrow and takes no room for one.
+    var arrow: Boolean = true
 
     // Nebula: the slab round the rows, with its arrow to the menu's anchor.
     private val bubble: MenuBubble? = if (style == PopupMenuStyle.PILLS) null else {
@@ -728,7 +732,8 @@ class SupernovaPopupMenu(
         val window = anchor.rootView
         val pad = context.dp(SHADOW_PAD_DP)
         val root = popup.contentView
-        val arrow = bubble?.makeRoom() ?: 0
+        val pointer = bubble?.takeIf { this.arrow }
+        val arrow = pointer?.makeRoom() ?: 0
         root.measure(
             View.MeasureSpec.makeMeasureSpec(window.width, View.MeasureSpec.AT_MOST),
             View.MeasureSpec.makeMeasureSpec(window.height, View.MeasureSpec.AT_MOST)
@@ -758,7 +763,7 @@ class SupernovaPopupMenu(
         val room = leftmost..maxOf(leftmost, window.width - bars.right - cardWidth - edge)
         // Nebula: moved over as far as the arrow needs to reach its target.
         val target = MenuArrow.target(location[0], anchor.width, cardWidth, touchX)
-        val inset = bubble?.inset
+        val inset = pointer?.inset
         val cardLeft = MenuArrow.left(touchX?.toInt() ?: location[0], target, inset, room)
         val gap = context.dp(2)
         val usable = (bars.top + edge)..(window.height - bars.bottom)

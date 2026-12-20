@@ -4067,6 +4067,7 @@ class LauncherActivity :
         )
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(viewModel.state.value.prefs)
+        menu.arrow = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).menuArrow
         // Nebula: and its shadow, set on its page (SurfaceShadows).
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows
             .of(viewModel.state.value.prefs, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
@@ -4139,6 +4140,29 @@ class LauncherActivity :
         menu.add(getString(R.string.tab_short), R.drawable.ic_menu_add, getString(R.string.move_to_tab)) {
             drawer.tabMove.pick(app, shown)
         }
+    }
+
+    // Nebula: Uninstall, where a menu is set to have it; it ends the menu
+    // (MenuPlace), after a home icon's Remove. A system app's is dimmed and
+    // says why.
+    private fun addUninstallRow(menu: SupernovaPopupMenu, extras: Set<PopupExtraRow>, app: LaunchableApp) {
+        if (PopupExtraRow.UNINSTALL !in extras) return
+        val catalog = viewModel.appCatalog()
+        val system = SystemApps.isSystem(this, app.packageName, catalog.userForSerial(app.userSerial)) == true
+        menu.addRow(getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE, dimmed = system) {
+            if (system) {
+                Toast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
+            } else {
+                startActivity(catalog.uninstallIntent(app.packageName, app.userSerial))
+            }
+        }
+    }
+
+    // Nebula: the extra rows of a home, dock or folder app's menu.
+    private fun addHomeExtraRows(menu: SupernovaPopupMenu, app: LaunchableApp) {
+        val extras = homeExtras()
+        addUninstallRow(menu, extras, app)
+        addExtraRows(menu, extras, app)
     }
 
     // The configurable extra rows (popupItemsHome/popupItemsDrawer). HIDE is
@@ -4386,19 +4410,7 @@ class LauncherActivity :
         menu.addRow(getString(R.string.app_info), R.drawable.ic_menu_info, MenuPlace.APP_INFO) {
             openAppInfo(app.packageName, app.className, app.userSerial)
         }
-        if (PopupExtraRow.UNINSTALL in extras) {
-            val catalog = viewModel.appCatalog()
-            val system = SystemApps.isSystem(this, app.packageName, catalog.userForSerial(app.userSerial)) == true
-            menu.addRow(
-                getString(R.string.uninstall), R.drawable.ic_menu_uninstall, MenuPlace.REMOVE, dimmed = system
-            ) {
-                if (system) {
-                    Toast.makeText(this, R.string.uninstall_system_app, Toast.LENGTH_SHORT).show()
-                } else {
-                    startActivity(catalog.uninstallIntent(app.packageName, app.userSerial))
-                }
-            }
-        }
+        addUninstallRow(menu, extras, app)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             source?.dismiss()
             editDrawerApp(app, inDock = drawer.inDock(anchor))
@@ -4731,7 +4743,7 @@ class LauncherActivity :
                     showItemEditSheet(item, allowSwipe = !locked)
                 }
                 item.toLaunchableApp()?.let { app ->
-                    addExtraRows(menu, homeExtras(), app)
+                    addHomeExtraRows(menu, app)
                 }
                 addExportPngRow(menu, anchor, item.label)
                 // Workspace semantics: tapping a shortcut launches it.
@@ -5307,7 +5319,7 @@ class LauncherActivity :
         }
         if (!locked) addMoveToHomeRow(menu, folder, member, applied)
         member.toLaunchableApp()?.let { app ->
-            addExtraRows(menu, homeExtras(), app)
+            addHomeExtraRows(menu, app)
         }
         addExportPngRow(menu, memberView, member.label)
         member.packageName?.let { pkg ->

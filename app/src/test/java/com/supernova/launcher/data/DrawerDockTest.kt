@@ -231,4 +231,14 @@ class DrawerDockTest {
         val extras = DrawerExtras(dock = bound)
         assertEquals(extras, DrawerExtras.decode(extras.encode()))
     }
+
+    // The long-press menu's arrow is on until set off, also for extras
+    // stored before it could be, and off is kept.
+    @Test
+    fun theMenusArrowIsOnUntilSetOff() {
+        assertTrue(DrawerExtras().menuArrow)
+        assertTrue(DrawerExtras.decode(DrawerExtras(locked = true).encode()).menuArrow)
+        assertTrue(DrawerExtras.decode("{\"locked\":true}").menuArrow)
+        assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
+    }
 }

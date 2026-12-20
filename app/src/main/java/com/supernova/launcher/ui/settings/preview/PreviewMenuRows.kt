@@ -6,9 +6,9 @@ import com.supernova.launcher.ui.PopupExtraRow
 import com.supernova.launcher.ui.PopupRows
 
 // Nebula: the rows the long-press menu's preview shows: those a home app's
-// menu has (LauncherActivity's item menu), in its order. Remove, as a home
-// icon's menu never uninstalls; the extra rows and the app's shortcut only
-// as Menu rows sets them. A sample notification on top while notifications
+// menu has (LauncherActivity's item menu), in its order. Remove always;
+// Uninstall, the extra rows and the app's shortcut only as Menu rows sets
+// them. A sample notification on top while notifications
 // are set to show.
 internal object PreviewMenuRows {
 
@@ -20,7 +20,8 @@ internal object PreviewMenuRows {
         STORE(R.string.popup_row_store, R.drawable.ic_menu_store),
         CLOSE_APP(R.string.popup_row_close_app, R.drawable.ic_menu_close_app),
         RELAUNCH(R.string.popup_row_relaunch, R.drawable.ic_menu_relaunch),
-        SAVE_APK(R.string.popup_row_save_apk, R.drawable.ic_menu_save)
+        SAVE_APK(R.string.popup_row_save_apk, R.drawable.ic_menu_save),
+        UNINSTALL(R.string.uninstall, R.drawable.ic_menu_uninstall, MenuPlace.REMOVE)
     }
 
     data class Shown(val notification: Boolean, val rows: List<Row>, val shortcut: Boolean)
@@ -30,7 +31,9 @@ internal object PreviewMenuRows {
         PopupExtraRow.PLAY_STORE to Row.STORE,
         PopupExtraRow.CLOSE_APP to Row.CLOSE_APP,
         PopupExtraRow.RELAUNCH to Row.RELAUNCH,
-        PopupExtraRow.SAVE_APK to Row.SAVE_APK
+        PopupExtraRow.SAVE_APK to Row.SAVE_APK,
+        // It ends the menu, after Remove (MenuPlace).
+        PopupExtraRow.UNINSTALL to Row.UNINSTALL
     )
 
     // popupItemsHome as stored: "" is the home menu's defaults.

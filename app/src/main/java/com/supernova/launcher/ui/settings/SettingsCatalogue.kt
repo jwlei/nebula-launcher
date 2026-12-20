@@ -2119,6 +2119,20 @@ object SettingsCatalogue {
                     { it.popupStyle }, { EnumLabels.of(it) },
                     onPick = { viewModel.set(Pref.popupStyle, it) }
                 ),
+                // Nebula: the slab's arrow, as a folder's window has one
+                // (Show arrow). A pill is no slab and never had it. Kept in
+                // DrawerExtras, as LauncherPrefs has no room.
+                SettingItem.Toggle(
+                    R.string.popup_arrow,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).menuArrow },
+                    set = { on ->
+                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                        viewModel.set(Pref.drawerExtras, extras.copy(menuArrow = on).encode())
+                    },
+                    subtitle = R.string.popup_arrow_summary
+                ).hiddenWhen {
+                    dependsOn(R.string.popup_style, it.popupStyle == com.supernova.launcher.ui.PopupMenuStyle.PILLS)
+                },
                 SettingItem.Toggle(
                     R.string.popup_group_shortcuts,
                     get = { it.popupGroupShortcuts },
@@ -2185,14 +2199,15 @@ object SettingsCatalogue {
                 rows.gestureRow(Gesture.DOUBLE_TAP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_UP),
                 rows.gestureRow(Gesture.DOUBLE_TAP_SWIPE_DOWN),
-                // Nebula (I2): the two-finger gestures, folded.
-                SettingsFold.head(R.string.group_two_fingers) { null },
-                rows.gestureRow(Gesture.PINCH_IN).nested(),
-                rows.gestureRow(Gesture.PINCH_OUT).nested(),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP).nested(),
-                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN).nested(),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW).nested(),
-                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW).nested(),
+                // Nebula: the two-finger gestures, a group in view as One
+                // finger is: folded, pinch went unfound.
+                SettingItem.Header(R.string.group_two_fingers),
+                rows.gestureRow(Gesture.PINCH_IN),
+                rows.gestureRow(Gesture.PINCH_OUT),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_UP),
+                rows.gestureRow(Gesture.TWO_FINGER_SWIPE_DOWN),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CW),
+                rows.gestureRow(Gesture.TWO_FINGER_ROTATE_CCW),
                 // The Home button pressed while home shows.
                 SettingItem.Header(R.string.group_home_button),
                 SettingItem.Row(

@@ -23,6 +23,9 @@ data class DrawerExtras(
     // Folder settings' Show arrow: a card on the row above or below its
     // icon wears a small arrow pointing at it (ui/FolderArrow).
     val folderArrow: Boolean = false,
+    // Long-press menu settings' Show arrow: the menu's slab points at what
+    // it was opened from (ui/MenuBubble). On as it always was.
+    val menuArrow: Boolean = true,
     // Nebula (F3): the Folders page's Static opening with its grow edge, a
     // card's side and the rows shown before scrolling, which were a
     // folder's own only: every folder that doesn't say follows these.

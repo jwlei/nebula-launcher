@@ -9,7 +9,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 // The long-press menu's preview shows the rows a home app's menu has, as
-// Menu rows sets them, never the drawer's Uninstall.
+// Menu rows sets them: Uninstall only once it is ticked for home.
 class PreviewMenuRowsTest {
 
     private val always = listOf(Row.REMOVE, Row.NEW_FOLDER, Row.APP_INFO, Row.EDIT)
@@ -42,6 +42,22 @@ class PreviewMenuRowsTest {
         val shown = PreviewMenuRows.of(stored, notifications = false)
         assertEquals(always + listOf(Row.STORE, Row.RELAUNCH, Row.SAVE_APK), shown.rows)
         assertFalse(shown.shortcut)
+    }
+
+    @Test
+    fun uninstallIsOffUntilTickedThenEndsTheRows() {
+        assertFalse(Row.UNINSTALL in PreviewMenuRows.of("", notifications = false).rows)
+        assertTrue(PopupExtraRow.UNINSTALL in PopupRows.homeChoices)
+        assertFalse(PopupExtraRow.UNINSTALL in PopupRows.homeDefaults)
+        val stored = PopupRows.encode(setOf(PopupExtraRow.UNINSTALL, PopupExtraRow.PLAY_STORE))
+        assertEquals(always + listOf(Row.STORE, Row.UNINSTALL), PreviewMenuRows.of(stored, notifications = false).rows)
+    }
+
+    // The drawer's list keeps each row once, Uninstall among them.
+    @Test
+    fun theDrawerOffersEachRowOnce() {
+        assertEquals(PopupRows.drawerChoices.size, PopupRows.drawerChoices.toSet().size)
+        assertTrue(PopupExtraRow.UNINSTALL in PopupRows.drawerChoices)
     }
 
     @Test
