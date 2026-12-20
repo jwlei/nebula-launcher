@@ -2454,20 +2454,15 @@ class DrawerController(
     private fun workTabActive(): Boolean = viewModel.workTabActive()
 
     // Shown unless the system hides the locked space's entry point.
-    private fun privateTabActive(): Boolean {
-        val space = viewModel.privateSpace() ?: return false
-        return !(space.locked && space.hiddenWhenLocked)
-    }
+    private fun privateTabActive(): Boolean = DrawerTabSet.shows(viewModel.privateSpace())
 
-    // With no other tabs to show (the bar off, or no group or work tabs),
-    // the private space is a section at the end of the list rather than a
-    // tab of its own. The paged style cuts its pages from a flat list with
-    // no room for a header, so it keeps the tab.
-    private fun privateSectionActive(prefs: LauncherPrefs): Boolean {
-        val noOtherTabs = prefs.drawerTabBar == DrawerTabBar.NONE ||
-            (viewModel.drawerTabGroups().isEmpty() && !workTabActive())
-        return noOtherTabs && currentStyle != DrawerStyle.PAGED_GRID && privateTabActive()
-    }
+    // Nebula: what there is to put on tabs, and whether the private space
+    // is a section of the list rather than a tab (DrawerTabSet).
+    private fun tabsHave(groups: List<DrawerGroup> = viewModel.drawerTabGroups()) =
+        DrawerTabSet.Has(groups.isNotEmpty(), workTabActive(), privateTabActive())
+
+    private fun privateSectionActive(prefs: LauncherPrefs): Boolean =
+        DrawerTabSet.privateSection(prefs, tabsHave(), currentStyle == DrawerStyle.PAGED_GRID)
 
     private fun updatePrivateSection() {
         val space = viewModel.privateSpace() ?: return
@@ -3292,9 +3287,7 @@ class DrawerController(
             add(WorkTab, context.getString(R.string.drawer_work)) { TabIcons.glyph(context, TabIcons.WORK) }
         }
         groups.forEach { group ->
-            add(group, group.name) {
-                customTabIcon(group)?.let { TabIcons.Untinted(it) } ?: TabIcons.groupGlyph(context, group.name)
-            }
+            add(group, group.name) { DrawerTabSet.groupIcon(context, group, customTabIcon(group)) }
         }
         if (private) {
             add(PrivateTab, context.getString(R.string.drawer_private)) { TabIcons.glyph(context, TabIcons.PRIVATE) }
@@ -3309,9 +3302,10 @@ class DrawerController(
         // Private space apps need their own container: with no other tabs
         // they get a section at the end of the list, except in the paged
         // style, where their tab keeps the bar up with All beside it.
-        val privateTab = privateTabActive() && !privateSectionActive(prefs)
-        val tabsOff = tabBarMode == DrawerTabBar.NONE
-        val hideAll = prefs.drawerHideAllTab && groups.isNotEmpty() && !tabsOff
+        // Nebula: the tabs as DrawerTabSet has them; null for no bar.
+        val tabSet = DrawerTabSet.of(prefs, tabsHave(groups), currentStyle == DrawerStyle.PAGED_GRID)
+        val privateTab = tabSet?.private == true
+        val hideAll = tabSet?.all == false
         val key = "${tabBarMode.name}|${groups.joinToString { "${it.id}:${it.name}:${it.order}:${iconKey(it)}" }}|" +
             "$workTab|$privateTab|$hideAll|${prefs.drawerDefaultTab}|${prefs.drawerTabContent.name}"
         if (key == renderedTabsKey) return
@@ -3331,8 +3325,7 @@ class DrawerController(
         tabs.removeAllTabs()
         // NONE hides the bar outright; with tabs unreachable the drawer must
         // show the All list, so the selection resets too.
-        val nothingToTab = tabsOff || (groups.isEmpty() && !workTab)
-        if (nothingToTab && !privateTab) {
+        if (tabSet == null) {
             showTabsRow(prefs)
             applyInsetPadding()
             shownTabIndex = -1
@@ -3347,8 +3340,8 @@ class DrawerController(
         // it adds, and the listener then overwrote selectedTab mid-rebuild,
         // so every rebuild landed on the default tab.
         addTabs(
-            if (tabsOff) emptyList() else groups, prefs.drawerTabContent,
-            all = !hideAll, work = workTab && !tabsOff, private = privateTab
+            if (tabSet.groups) groups else emptyList(), prefs.drawerTabContent,
+            all = tabSet.all, work = tabSet.work, private = tabSet.private
         )
         showTabsRow(prefs)
         applyInsetPadding()

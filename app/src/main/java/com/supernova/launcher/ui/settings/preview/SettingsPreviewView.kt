@@ -1833,20 +1833,30 @@ class SettingsPreviewView @JvmOverloads constructor(
         viewModel: LauncherViewModel,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
     ): View? {
+        // Nebula: the tabs the drawer will have, Private included (DrawerTabSet).
+        val sets = com.supernova.launcher.ui.DrawerTabSet
         val groups = viewModel.drawerTabGroups()
-        val work = prefs.drawerWorkTab && viewModel.hasWorkApps()
-        val off = prefs.drawerTabBar == com.supernova.launcher.ui.DrawerTabBar.NONE
-        if (off || (groups.isEmpty() && !work)) return null
+        val has = com.supernova.launcher.ui.DrawerTabSet.Has(
+            groups.isNotEmpty(), viewModel.workTabActive(), sets.shows(viewModel.privateSpace())
+        )
+        val set = sets.of(prefs, has, prefs.drawerStyle == com.supernova.launcher.ui.DrawerStyle.PAGED_GRID)
+            ?: return null
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
-        // All, Work and the group tabs, each with the group id it stands for.
-        val all = !prefs.drawerHideAllTab || groups.isEmpty()
+        // All, Work, the group tabs with their picked icons, and Private,
+        // each with the group id it stands for.
         val glyph = com.supernova.launcher.ui.TabIcons
+        val icons = com.supernova.launcher.ui.ItemIcons(context, viewModel)
         val entries = buildList {
-            if (all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
-            if (work) add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
-            groups.forEach { group -> add(Triple(group.id, group.name) { glyph.groupGlyph(context, group.name) }) }
+            if (set.all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
+            if (set.work) {
+                add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
+            }
+            if (set.groups) groups.forEach { group -> add(Triple(group.id, group.name) { groupTabIcon(icons, group) }) }
+            if (set.private) {
+                add(Triple(null, context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) })
+            }
         }
         val content = prefs.drawerTabContent
         entries.forEach { (_, label, icon) ->
@@ -1858,6 +1868,16 @@ class SettingsPreviewView @JvmOverloads constructor(
         val selected = entries.indexOfFirst { it.first != null && it.first == prefs.drawerDefaultTab }.coerceAtLeast(0)
         tabs.getTabAt(selected)?.select()
         return tabs
+    }
+
+    // Nebula: a group tab's icon as the drawer draws it: the picture picked
+    // for the group, else its name's glyph.
+    private fun groupTabIcon(
+        icons: com.supernova.launcher.ui.ItemIcons,
+        group: com.supernova.launcher.data.DrawerGroup
+    ): Drawable {
+        val picked = icons.customFolderIcon(group.iconBase64, group.iconPack, group.iconName, group.iconRaw)
+        return com.supernova.launcher.ui.DrawerTabSet.groupIcon(context, group, picked)
     }
 
     // The bar's colours, alignment and selected-tab mark, as
