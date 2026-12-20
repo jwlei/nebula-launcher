@@ -482,6 +482,8 @@ class DrawerController(
     private var peekList: EdgeFadeRecyclerView? = null
     private var peekAdapter: AppDrawerAdapter? = null
     private var peekIndex = -1
+    // Nebula: the drawer's effect on the list and its neighbour.
+    private val tabEffect = TabSwipeEffect()
     // The All tab's list header height (top row, sort strip), as last laid
     // out: with no snapshot of it, the neighbour's list starts that far
     // down, so its apps sit where they will once the tab lands.
@@ -497,6 +499,7 @@ class DrawerController(
         }
         val peek = showTabPeek(next)
         peek.translationX = delta * container.width.toFloat()
+        tabEffect.follow(binding.drawerRecycler, peek, offset, delta)
         cutPeekAtDock(peek, next)
         followDock(offset, next)
         moveTabIndicator(next, abs(offset) / container.width.coerceAtLeast(1))
@@ -534,6 +537,7 @@ class DrawerController(
     }
 
     private fun hideTabPeek() {
+        tabEffect.reset(binding.drawerRecycler, peekList)
         val peek = peekList ?: return
         if (peek.isGone) return
         peek.visibility = View.GONE
@@ -3398,6 +3402,8 @@ class DrawerController(
             prefs.drawerAlphabetBubble, prefs.drawerFastScroller,
             prefs.drawerActionButtons, prefs.drawerTransition,
             prefs.drawerInfiniteScroll, prefs.drawerPageEffect,
+            // Nebula: which the drawer's effect follows until it has its own.
+            prefs.scrollEffect,
             // The scrubber's visibility and direction follow the sort.
             prefs.drawerSort,
             // The automatic column count and the page rows follow the icon
@@ -3552,7 +3558,11 @@ class DrawerController(
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         applyListVisibility()
         placeListHeader()
-        applyPageEffect(if (paged) prefs.drawerPageEffect else ScrollEffect.NONE)
+        applyPageEffect(if (paged) drawerEffect(prefs) else ScrollEffect.NONE)
+        // Nebula: and between tabs, as the home screen's turns its pages;
+        // the old effect's leftovers off first.
+        tabEffect.reset(binding.drawerRecycler, peekList)
+        tabEffect.use(if (!paged && Animations.pageEffects(prefs)) drawerEffect(prefs) else ScrollEffect.NONE)
         syncPages()
         adapter.notifyDataSetChanged()
 

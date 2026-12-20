@@ -11,6 +11,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
@@ -233,7 +234,7 @@ object Pref {
     val drawerRowsLand = int("drawer_rows_land", 0..GridLimits.DRAWER_ROWS_BIG)
     val drawerAutoKeyboard = bool("drawer_auto_keyboard")
     val drawerInfiniteScroll = bool("drawer_infinite_scroll")
-    val drawerPageEffect = choice("drawer_page_effect", ScrollEffect.entries)
+    val drawerPageEffect = choice("drawer_page_effect", DrawerPageEffect.entries)
     val drawerTransition = choice("drawer_transition", DrawerTransition.entries)
     val drawerTabBar = choice("drawer_tab_bar", DrawerTabBar.entries)
     val drawerTabStyle = choice("drawer_tab_style", DrawerTabStyle.entries)

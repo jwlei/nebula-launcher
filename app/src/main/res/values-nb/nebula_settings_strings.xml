@@ -466,7 +466,9 @@
     <string name="search_window_hint">Vis «Søk» i søkevinduet</string>
     <string name="launcher_palette">Palett for startskjermappen</string>
     <string name="home_page_transition">Sideovergang på startskjermen</string>
-    <string name="drawer_page_transition">Sideovergang i skuffen</string>
+    <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
+    <string name="drawer_effect_same_as_home">Som på startskjermen</string>
+    <string name="drawer_swipe_keywords">side fane sideovergang i skuffen</string>
     <string name="status_dock_shade">Toning bak statusfeltet og dokken</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="index_button_shadow">Knappeskygge</string>

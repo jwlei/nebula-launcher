@@ -568,7 +568,9 @@
     <string name="search_window_hint">Show “Search” in the search window</string>
     <string name="launcher_palette">Launcher palette</string>
     <string name="home_page_transition">Home page transition</string>
-    <string name="drawer_page_transition">Drawer page transition</string>
+    <string name="drawer_page_transition">Drawer swipe transition</string>
+    <string name="drawer_effect_same_as_home">Same as home screen</string>
+    <string name="drawer_swipe_keywords">page tab drawer page transition</string>
     <string name="status_dock_shade">Status bar and dock shade</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>

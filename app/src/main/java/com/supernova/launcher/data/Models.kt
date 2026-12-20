@@ -4,6 +4,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
@@ -320,7 +321,9 @@ data class LauncherPrefs(
     // Paged drawer style only, the Horizontal Scroll group:
     // wrap past the last page, and the effect used between pages.
     val drawerInfiniteScroll: Boolean = false,
-    val drawerPageEffect: ScrollEffect = ScrollEffect.NONE,
+    // Nebula: and between its tabs; the home screen's until one is picked
+    // (DrawerPageEffect, drawerEffect).
+    val drawerPageEffect: DrawerPageEffect = DrawerPageEffect.SAME_AS_HOME,
     // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).

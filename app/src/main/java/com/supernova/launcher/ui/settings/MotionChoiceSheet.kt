@@ -19,6 +19,8 @@ import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // The picker for a motion setting (#260, #294): the option in force plays on a
 // loop in a mini home screen above the list, and a tap on another option
@@ -131,6 +133,17 @@ object MotionChoiceSheet {
             val speed = viewModel.state.value.prefs.animationSpeed.factor
             val view = LaunchPreviewView(activity, icons, columns, color, speed)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
+        }
+        is ChoicePreview.DrawerPage -> {
+            // Drawer pages on the drawer's surface; following the home
+            // screen, they play its effect.
+            val prefs = viewModel.state.value.prefs
+            val surface = Styles.resolve(activity, prefs).of(SurfaceId.DRAWER).surface
+            val view = PageEffectPreviewView(activity, icons, columns, surface)
+            val play: (Int) -> Unit = { i ->
+                ChoicePreview.DrawerPage.values.getOrNull(i)?.let { view.show(it.own ?: prefs.scrollEffect) }
+            }
+            Triple(view, play, view::replay)
         }
         is ChoicePreview.Drawer -> {
             val view = DrawerPreviewView(activity, viewModel.state.value.prefs, icons, columns)

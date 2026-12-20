@@ -348,4 +348,8 @@ sealed class ChoicePreview<T>(val values: List<T>) {
     object PageEffect : ChoicePreview<ScrollEffect>(ScrollEffect.entries)
     object Launch : ChoicePreview<LaunchAnimation>(LaunchAnimation.entries)
     object Drawer : ChoicePreview<DrawerTransition>(DrawerTransition.entries)
+    // Nebula: the drawer's swipes, on drawer pages (PageEffectPreviewView).
+    object DrawerPage : ChoicePreview<com.supernova.launcher.ui.DrawerPageEffect>(
+        com.supernova.launcher.ui.DrawerPageEffect.entries
+    )
 }
