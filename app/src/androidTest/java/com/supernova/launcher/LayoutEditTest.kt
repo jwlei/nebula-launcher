@@ -339,11 +339,19 @@ class LayoutEditTest {
         touch(MotionEvent.ACTION_DOWN, from, down)
         Thread.sleep(ViewConfiguration.getLongPressTimeout() + SETTLE_MS)
         glide(from, to, down)
-        // Held over the tab past the hold, moved a little as a finger is.
-        repeat(((HomeDropMark.HOLD_MS + SETTLE_MS) / STEP_MS).toInt()) { step ->
-            touch(MotionEvent.ACTION_MOVE, Point(to.x + step % 2, to.y), down)
+        // Held over the tab, moved a little as a finger is, until the tab
+        // shows: past the hold on a quick device, longer on a slow one (the
+        // checks' emulator took the finger away before the hold had run).
+        var shown = false
+        var step = 0
+        val until = SystemClock.uptimeMillis() + WAIT_MS
+        while (!shown && SystemClock.uptimeMillis() < until) {
+            touch(MotionEvent.ACTION_MOVE, Point(to.x + step++ % 2, to.y), down)
             Thread.sleep(STEP_MS)
+            shown = step * STEP_MS > HomeDropMark.HOLD_MS && device.findObject(By.text(tab.name))?.isSelected == true
         }
+        if (!shown) touch(MotionEvent.ACTION_UP, to, down)
+        assertTrue("the tab held over didn't show", shown)
         glide(to, middle, down)
         Thread.sleep(SETTLE_MS)
         touch(MotionEvent.ACTION_UP, middle, down)
