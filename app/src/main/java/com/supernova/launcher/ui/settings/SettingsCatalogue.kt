@@ -1430,7 +1430,9 @@ object SettingsCatalogue {
                 // Only a filled field, not glass, draws a border.
             ) + template.border(SurfaceId.DRAWER_SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(drawerGlassHidden).hiddenWhen(drawerOutlineHidden).waitsOnDrawerField()
-            } + listOf(
+            } + template.shadow.rows(SurfaceId.DRAWER_SEARCH_BAR, borderColor) {
+                drawerGlassHidden(it) ?: drawerOutlineHidden(it)
+            }.map { it.waitsOnDrawerField() } + listOf(
                 SettingItem.Toggle(
                     R.string.drawer_bar_hint,
                     get = { SearchBarPrefs.drawerBar(it).hint },

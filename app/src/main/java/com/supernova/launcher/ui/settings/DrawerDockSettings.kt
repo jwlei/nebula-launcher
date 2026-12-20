@@ -39,11 +39,12 @@ internal class DrawerDockSettings(
 
     // The template's rows, the background's switch first in Appearance: its
     // corner and border are drawn with no background too, round the same
-    // shape, its padding is the background's.
+    // shape, its padding and its shadow are the background's.
     private fun rows(borderColor: BorderSettings.ColorRow): List<SettingItem> =
         template.whose(SurfaceId.DRAWER_DOCK) + SettingItem.Header(R.string.group_appearance) +
             toggle(R.string.dock_bg_style, { it.background }) { copy(background = it) } +
             template.look(SurfaceId.DRAWER_DOCK, borderColor, own) +
+            template.shadow.rows(SurfaceId.DRAWER_DOCK, borderColor, noBackground) +
             template.spacing(SurfaceId.DRAWER_DOCK, own).map {
                 if (it.title in PADDINGS) it.hiddenWhen(noBackground) else it
             }
@@ -77,6 +78,8 @@ internal class DrawerDockSettings(
             preview = { prefs, v -> prefs.withDock { withCorner(v) } }
         ).searchableBy(R.string.dock_corner_keywords),
         room = { DrawerDockSpacing.unset(dock(it)) },
+        // Its shadow placed by rows, to wait on the background.
+        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.SHADOW,
         limits = DrawerDockSpacing.LIMITS
     )
 

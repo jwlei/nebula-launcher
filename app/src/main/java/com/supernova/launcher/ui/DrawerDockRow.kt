@@ -15,6 +15,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -180,6 +181,11 @@ class DrawerDockRow(private val context: Context) {
             outlined -> SurfaceShapes.background(Color.TRANSPARENT, null, radius)
             else -> null
         }
+        // Nebula: its shadow round the background, none without one; before
+        // its border, which a plain shape made one that paints it takes again.
+        val shadow = CastShadow.painted(view, prefs, SurfaceId.DRAWER_DOCK)?.takeIf { dock.background }
+        CastShadow.on(view, SurfaceId.DRAWER_DOCK, shadow, prefs)
+        casts = shadow != null
         val config = StyleConfig.decode(prefs.styleConfig)
         val own = config.isOwn(SurfaceId.DRAWER_DOCK)
         if (dock.background || outlined) {
@@ -327,6 +333,11 @@ class DrawerDockRow(private val context: Context) {
         lastSpace = now
         onSpaceChanged?.invoke()
     }
+
+    // Nebula: whether it paints a shadow now (SurfaceShadows), which reaches
+    // past the panel: the drawer's sheet then doesn't clip it.
+    var casts = false
+        private set
 
     // Round it the dock's margins, the drawer's side padding added, so its
     // cells stay over the columns, and its foot the dock's bottom margin

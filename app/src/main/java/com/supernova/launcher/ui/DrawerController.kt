@@ -139,8 +139,16 @@ class DrawerController(
     // config's radius/fill survive re-styles.
     // Nebula: draws the blurred wallpaper under its colour (ui/backdrop),
     // as the home bar's does.
-    private val searchPill: GradientDrawable =
+    private val searchPill =
         com.supernova.launcher.ui.backdrop.BackdropDrawable(SurfaceId.DRAWER_SEARCH_BAR)
+
+    // Nebula: whether the field paints a shadow (SurfaceShadows), which
+    // reaches past it, as the drawer dock's does (DrawerDockRow.casts).
+    private var fieldShadowed = false
+
+    // Either: the sheet then leaves its children unclipped, as it does while
+    // a tab peeks in.
+    private val sheetShadowed: Boolean get() = fieldShadowed || dockRow.casts
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
         BottomSheetBehavior.from(binding.drawerSheet).apply {
@@ -531,7 +539,7 @@ class DrawerController(
         peek.visibility = View.GONE
         peekIndex = -1
         tabIndicatorPoint = null
-        binding.drawerSheet.clipChildren = true
+        binding.drawerSheet.clipChildren = !sheetShadowed
         dockRow.settle()
         // The bar's indicator back under the selected tab.
         val tabs = binding.drawerTabs
@@ -2903,6 +2911,7 @@ class DrawerController(
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
         dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
+        clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
         val waiting = dock.overflow(keys, cells.columns)
             .filter { com.supernova.launcher.data.DrawerDock.widgetOf(it) == null }
@@ -3655,6 +3664,7 @@ class DrawerController(
         } else {
             GlassPillDrawable(glass, searchPill.cornerRadius)
         }
+        castFieldShadow(prefs, glass == null && searchConfig.filled)
         if (searchConfig.filled) {
             searchPill.setColor(resolvedField.surface)
             // Nebula: the Bars border (SurfaceBorder), none by default.
@@ -3688,6 +3698,24 @@ class DrawerController(
         val indexTint = android.content.res.ColorStateList.valueOf(withAlpha(styles.of(surface).text, TAB_TEXT_ALPHA))
         indexButtons.forEach { it.imageTintList = indexTint }
         paintFieldButtons(prefs, resolvedField.text)
+    }
+
+    // Nebula: the field's shadow, painted round a filled field (filled) and
+    // never round glass or an outline; the row and the sheet let it reach
+    // past their bounds.
+    private fun castFieldShadow(prefs: LauncherPrefs, filled: Boolean) {
+        val field = com.supernova.launcher.ui.backdrop.CastShadow
+            .painted(binding.drawerSearchField, prefs, SurfaceId.DRAWER_SEARCH_BAR)?.takeIf { filled }
+        searchPill.shadow = field
+        binding.drawerSearchRow.clipChildren = field == null
+        fieldShadowed = field != null
+        clipSheet()
+    }
+
+    // The sheet clips its children unless a shadow reaches past one, or a
+    // tab peeks in beside the list.
+    private fun clipSheet() {
+        if (peekList?.visibility != View.VISIBLE) binding.drawerSheet.clipChildren = !sheetShadowed
     }
 
     private fun paintFieldButtons(prefs: LauncherPrefs, color: Int) {

@@ -40,6 +40,9 @@ internal class DrawerDockPreview(
         if (dock.background) {
             val plain = SurfaceShapes.background(look.surface, null, radius(dock), SurfaceId.DRAWER_DOCK)
             panel.background = blurred(plain)
+            // Nebula: its shadow, as the drawer dock paints it.
+            (panel.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
+                com.supernova.launcher.ui.backdrop.CastShadow.painted(panel, prefs, SurfaceId.DRAWER_DOCK)
             SurfaceBorder.apply(panel, look.outline, context.resources.displayMetrics.density)
         } else if (look.outline.widthDp > 0) {
             // A border with no background, round a clear shape.

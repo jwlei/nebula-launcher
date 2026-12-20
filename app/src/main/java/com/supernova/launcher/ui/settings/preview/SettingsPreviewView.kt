@@ -881,6 +881,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
         }
         drawerFieldIcon?.imageTintList = android.content.res.ColorStateList.valueOf(surface.text)
+        // Nebula: its shadow round a filled field, as the drawer paints it.
+        (drawerFieldPill as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
+            com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DRAWER_SEARCH_BAR)
+                ?.takeIf { glass == null && config.filled }
     }
 
     private fun buildHome(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
