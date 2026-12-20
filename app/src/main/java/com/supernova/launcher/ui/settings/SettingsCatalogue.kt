@@ -1683,7 +1683,8 @@ object SettingsCatalogue {
                     bigGridMax = com.supernova.launcher.data.GridLimits.FOLDER_COLUMNS_BIG,
                     get = { it.folderColumns },
                     set = { viewModel.set(Pref.folderColumns, it) },
-                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() }
+                    display = { if (it == 0) context.getString(R.string.folder_columns_auto) else it.toString() },
+                    preview = { p, v -> p.copy(folderColumns = v) }
                 )
                 // Nebula (I1): the card's room, folded: its padding on the
                 // template, then the gap between its icons.
@@ -1736,7 +1737,8 @@ object SettingsCatalogue {
                     min = 0, max = com.supernova.launcher.ui.FolderBehind.DIM_MAX,
                     get = { com.supernova.launcher.ui.FolderBehind.dimOf(it) },
                     set = { viewModel.set(Pref.folderDim, it) },
-                    display = { context.getString(R.string.opacity_percent, it) }
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(folderDim = v) }
                 ).resettable(
                     RowReset({ a, b -> a.folderDim != b.folderDim }) { viewModel.set(Pref.folderDim, it.folderDim) }
                 ).searchableBy(R.string.folder_behind_keywords),
@@ -1745,7 +1747,8 @@ object SettingsCatalogue {
                     min = 0, max = com.supernova.launcher.ui.FolderBehind.BLUR_MAX,
                     get = { it.folderBehindBlur },
                     set = { viewModel.set(Pref.folderBehindBlur, it) },
-                    display = { context.getString(R.string.opacity_percent, it) }
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(folderBehindBlur = v) }
                 ).blockedWhen {
                     R.string.folder_behind_blur_unsupported
                         .takeUnless { _ -> com.supernova.launcher.ui.WindowBlur.isSupported(context) }

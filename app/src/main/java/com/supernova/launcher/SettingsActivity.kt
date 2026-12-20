@@ -1651,6 +1651,7 @@ class SettingsActivity : AppCompatActivity() {
             val item = itemPage?.takeIf { section?.title == it.section.title }
             previews.shown = item?.let { it::shown } ?: { it }
             view.widget = item?.widget
+            view.folder = item?.folder()
             previews.attach(view, preview.kind)
             fitPaneTo(view)
         }

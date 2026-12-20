@@ -51,6 +51,8 @@ internal class FolderStylePage(
 
     override fun key(): String = target.key()
 
+    override fun folder() = com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target)
+
     // The page menu's Reset this folder.
     override fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
         if (rows.look().isDefault) {

@@ -34,7 +34,6 @@ import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.backdrop.BackdropDrawable.StageMap
 import com.supernova.launcher.ui.textSizeOf
-import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -123,6 +122,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     // Nebula: the widget a widget's page shows in place of the sample, set
     // before each bind (null on any other page), and its view.
     var widget: ShownWidget? = null
+    // Nebula: the folder a folder's page shows in place of the sample, set
+    // before each bind (null on any other page), how it opens there, and
+    // its card's own blur, kept out of the shared blurs (tickBlurs).
+    var folder: ShownFolder? = null
+    private var folderOpening = com.supernova.launcher.data.FolderLook()
+    private var folderOwnBlur: com.supernova.launcher.ui.backdrop.BackdropDrawable? = null
+    // Nebula: what the folder preview was built from, so a bar that changes
+    // its column count (Columns, the icon size) builds it again.
+    private var folderBuilt: Pair<LauncherViewModel, Int>? = null
     private var widgetPage: WidgetPagePreview? = null
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
@@ -290,6 +298,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderCardBg = null
         folderTitleView = null
         folderStage = null
+        folderOwnBlur = null
+        folderBuilt = null
         searchRows.clear()
         searchFillsScreen = false
         searchAppsSecondRow = null
@@ -582,18 +592,23 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+        folderBuilt?.let { (viewModel, apps) ->
+            val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
+            val columns = com.supernova.launcher.ui.FolderPopup
+                .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
+            if (folderColumnCount > 0 && columns != folderColumnCount) return bind(PreviewKind.FOLDER, prefs, viewModel)
+        }
         // The cells grow with the icon size as the window's do, and Nebula's
         // folder padding is room around each icon in them (FolderPopup.cellPadPx).
         val padH = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingH)
         val padV = com.supernova.launcher.ui.FolderPopup.cellPadPx(context, prefs.folderPaddingV)
-        folderCard?.let { card ->
-            val spacing = com.supernova.launcher.ui.FolderSpacing.of(prefs)
-            val cardH = dp(spacing.cardPadH)
-            card.setPadding(cardH, dp(spacing.cardPadV), cardH, dp(spacing.cardPadBottom))
-        }
+        val spacing = com.supernova.launcher.ui.FolderSpacing.of(prefs)
+        val cardH = dp(spacing.cardPadH)
+        folderCard?.setPadding(cardH, dp(spacing.cardPadV), cardH, dp(spacing.cardPadBottom))
         if (folderColumnCount > 0) {
+            // Nebula: held inside the screen with the card's padding, as the window's grid is.
             val cell = com.supernova.launcher.ui.FolderPopup
-                .gridWidthPx(context, folderColumnCount, scale, padH) / folderColumnCount
+                .gridWidthPx(context, folderColumnCount, scale, padH, cardH) / folderColumnCount
             val inset = dp(HOME_ITEM_PADDING_DP)
             val tileH = com.supernova.launcher.ui.FolderPopup.tilePadPx(inset, padH)
             val tileV = com.supernova.launcher.ui.FolderPopup.tilePadPx(inset, padV)
@@ -611,14 +626,12 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderCountView?.visibility = if (prefs.folderShowCount) VISIBLE else GONE
         val glass = com.supernova.launcher.data.GlassPrefs.folder(prefs)
         folderCard?.elevation = if (prefs.folderShadow && glass == null) dp(FOLDER_ELEVATION_DP).toFloat() else 0f
-        // Radius rides the style config, so the slider lands here too.
-        val radius = StyleConfig.decode(prefs.styleConfig)
-            .styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()
-            ?: DEFAULT_FOLDER_RADIUS_DP
-        val radiusPx = radius * resources.displayMetrics.density
-        (folderCardBg as? GradientDrawable)?.cornerRadius = radiusPx
-        // So do its opacity and border.
+        // Radius rides the style config, so the slider lands here too, as
+        // the window reads it (a folder drawn as another surface keeps the
+        // stock card's); so do its opacity and border.
         val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
+        val radiusPx = FolderBackdrop.cornerDp(folder) * resources.displayMetrics.density
+        (folderCardBg as? GradientDrawable)?.cornerRadius = radiusPx
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(folderCardBg, folder.surface)
         val card = folderCard
         if (card != null) {
@@ -631,6 +644,21 @@ class SettingsPreviewView @JvmOverloads constructor(
         } else {
             com.supernova.launcher.ui.theme.SurfaceBorder.apply(folderCardBg, folder, resources.displayMetrics.density)
         }
+        tickFolderBehind(prefs)
+    }
+
+    // Nebula: what lies behind the open folder, as FolderBehind draws it:
+    // the wallpaper darkened and blurred by the Folders page's settings, for
+    // the way it opens; and a folder's own card blur, on its page.
+    private fun tickFolderBehind(prefs: LauncherPrefs) {
+        (wallpaper as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.apply {
+            setColor(FolderBackdrop.shade(prefs, folderOpening.mode(prefs.folderMode)))
+            strength = FolderBackdrop.blur(context, prefs)
+        }
+        val own = folderOwnBlur ?: return
+        own.strength = folder?.blur
+        own.stage = screen
+        own.stageMap = StageMap.CENTER
     }
 
     // The folder card's glass in place of its colour and blur, as the window
@@ -1230,10 +1258,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // shows up here.
     private fun buildFolder(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
+        // Nebula: on a folder's page that folder, its apps and how it opens
+        // (its own way over the Folders page's), else the sample's.
+        val shown = folder
+        folderOpening = com.supernova.launcher.ui.FolderLooks.opening(prefs, shown?.look)
+        val members = shown?.apps ?: sampleApps(viewModel, FOLDER_SAMPLE_APPS).map { (app, icon) -> app.label to icon }
+        folderBuilt = viewModel to members.size
         // Nebula: a card stands where the settings open it from its icon,
         // with its arrow (FolderStage).
-        FolderStage.of(prefs)?.let { look ->
-            val card = folderCardView(prefs, viewModel, resolved, pointed = look.arrow)
+        FolderStage.of(prefs, folderOpening)?.let { look ->
+            val card = folderCardView(prefs, resolved, pointed = look.arrow, members)
             val stage = FolderStage(context, folderIconView(prefs, viewModel), card, look)
             folderStage = stage
             addView(
@@ -1257,7 +1291,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
         )
         row.addView(
-            folderWindowView(prefs, viewModel, resolved),
+            folderWindowView(prefs, resolved, members),
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(10)
             }
@@ -1272,6 +1306,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun folderIconView(prefs: LauncherPrefs, viewModel: LauncherViewModel): View {
+        // Nebula: a folder's page shows its own icon, as home or the drawer has it.
+        folder?.icon?.let { icon -> return ImageView(context).apply { setImageDrawable(icon) } }
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
         val sample = sampleApps(viewModel, FOLDER_SAMPLE_APPS)
         val icons = sample.map { it.second }
@@ -1309,16 +1345,16 @@ class SettingsPreviewView @JvmOverloads constructor(
     // title and member grid the real window uses.
     private fun folderWindowView(
         prefs: LauncherPrefs,
-        viewModel: LauncherViewModel,
-        resolved: com.supernova.launcher.ui.theme.ResolvedSurface
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        members: List<Pair<String, Drawable?>>
     ): View {
-        val card = folderCardView(prefs, viewModel, resolved, pointed = false)
-        // IMMERSIVE fills the screen over a scrim; the stage shows that rather
-        // than pretending the card just got wider.
-        if (prefs.folderMode != com.supernova.launcher.ui.FolderMode.IMMERSIVE) {
+        val card = folderCardView(prefs, resolved, pointed = false, members)
+        // IMMERSIVE fills the screen over its shade (tickFolderBehind); the
+        // stage shows that rather than pretending the card just got wider.
+        if (folderOpening.mode(prefs.folderMode) != com.supernova.launcher.ui.FolderMode.IMMERSIVE) {
             return FitWidthFrame(context).apply { addView(card) }
         }
-        val stage = FrameLayout(context).apply { setBackgroundColor(IMMERSIVE_STAGE_SCRIM) }
+        val stage = FrameLayout(context)
         stage.addView(
             card,
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
@@ -1333,20 +1369,25 @@ class SettingsPreviewView @JvmOverloads constructor(
     // arrow (PointedDrawable), as the window's does.
     private fun folderCardView(
         prefs: LauncherPrefs,
-        viewModel: LauncherViewModel,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
-        pointed: Boolean
+        pointed: Boolean,
+        members: List<Pair<String, Drawable?>>
     ): View {
         val density = resources.displayMetrics.density
-        val style = StyleConfig.decode(prefs.styleConfig).styleFor(SurfaceId.FOLDER)
         val radiiPx = resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } }
         val background = blurred(com.supernova.launcher.ui.theme.SurfaceShapes.background(
             resolved.surface,
             radiiPx,
-            (style.cornerRadii?.firstOrNull() ?: DEFAULT_FOLDER_RADIUS_DP) * density
+            FolderBackdrop.cornerDp(resolved) * density
         ), SurfaceId.FOLDER, pointed)
             .also { com.supernova.launcher.ui.theme.SurfaceBorder.apply(it, resolved, density) }
         folderCardBg = background
+        // Nebula: a folder's page draws its card at the folder's own blur
+        // (tickFolderBehind), not the shared one.
+        if (folder != null) {
+            blurs.removeAll { (drawable, _) -> drawable === background }
+            folderOwnBlur = background as? com.supernova.launcher.ui.backdrop.BackdropDrawable
+        }
 
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
@@ -1358,23 +1399,25 @@ class SettingsPreviewView @JvmOverloads constructor(
 
         // The grid the window opens with for a folder of this many apps, at
         // its real cell width, so icons sit as far apart as they will
-        // (FolderPopup). Two rows of it: the window's top.
-        val immersive = prefs.folderMode == com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        // (FolderPopup). Its top rows: as many as the folder's Rows show, two
+        // while they fit it.
+        val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         val columns = com.supernova.launcher.ui.FolderPopup.columnsFor(
-            context, FOLDER_SAMPLE_APPS, prefs.folderColumns, immersive, scale
+            context, members.size, prefs.folderColumns, immersive, scale
         )
         val cell = com.supernova.launcher.ui.FolderPopup.gridWidthPx(context, columns, scale) / columns
         folderColumnCount = columns
-        val apps = sampleApps(viewModel, columns * 2)
-        repeat(2) { rowIndex ->
+        repeat(FolderBackdrop.rows(folderOpening.rows, members.size, columns)) { rowIndex ->
             val cells = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 clipChildren = false
             }
             repeat(columns) { col ->
-                val (app, icon) = apps.getOrNull(rowIndex * columns + col) ?: return@repeat
-                val column = iconColumn(icon.copied(), app.label, keepInsideSlot = true)
+                val (label, icon) = members.getOrNull(rowIndex * columns + col) ?: return@repeat
+                // Two lines, as item_icon.xml has them, so single-line and
+                // even rows show (LabelStyler).
+                val column = iconColumn(icon ?: 0.toDrawable(), label, labelLines = 2, keepInsideSlot = true)
                 // A member tile's own padding (item_icon.xml), which its
                 // icon stays inside.
                 val inset = dp(HOME_ITEM_PADDING_DP)
@@ -1392,15 +1435,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
 
-        card.addView(folderNameRow(resolved), matchWidth())
+        card.addView(folderNameRow(resolved, folder?.name, members.size), matchWidth())
         return card
     }
 
     // The name under the grid, as the window has it (popup_folder.xml),
     // with the app count beside it when asked for.
-    private fun folderNameRow(resolved: com.supernova.launcher.ui.theme.ResolvedSurface): View {
+    private fun folderNameRow(
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        name: String?,
+        apps: Int
+    ): View {
         val title = TextView(context).apply {
-            text = context.getString(R.string.folder)
+            text = name ?: context.getString(R.string.folder)
             maxLines = 1
             setTextColor(resolved.text)
             textSizeOf(R.dimen.text_body)
@@ -1410,7 +1457,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         folderTitleView = title
         // The app count beside it, when asked for (popup_folder.xml).
         val count = TextView(context).apply {
-            text = com.supernova.launcher.AppFormat.number(context, FOLDER_SAMPLE_APPS)
+            text = com.supernova.launcher.AppFormat.number(context, apps)
             maxLines = 1
             textSizeOf(R.dimen.text_secondary)
             setTextColor((FOLDER_COUNT_ALPHA shl 24) or (resolved.text and 0xFFFFFF))
@@ -1422,6 +1469,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             gravity = Gravity.CENTER_VERTICAL
             addView(title, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
             addView(count)
+            // Nebula: the menu button the window's name row carries (popup_folder.xml).
+            addView(FolderBackdrop.menuButton(context, resolved.text))
         }
         folderNameRow = nameRow
         return nameRow
@@ -2308,8 +2357,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FOLDER_TITLE_PAD_DP = 8
         const val FOLDER_ELEVATION_DP = 8
         // The real window's fallback radius.
-        const val DEFAULT_FOLDER_RADIUS_DP = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP.toFloat()
-        const val IMMERSIVE_STAGE_SCRIM = -0x4D000000
         const val SEARCH_DEMO_COLS = 5
         // The Home strip's height and the range of
         // desktop columns it mirrors, one icon per column.

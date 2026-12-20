@@ -28,6 +28,10 @@ internal interface ItemPage {
     // but on a widget's page.
     val widget: com.supernova.launcher.ui.settings.preview.ShownWidget? get() = null
 
+    // Nebula: the folder its preview shows in place of the sample, as it is
+    // now; none but on a folder's page.
+    fun folder(): com.supernova.launcher.ui.settings.preview.ShownFolder? = null
+
     // What SettingsActivity hands a page: refresh shows the rows and the
     // preview again after a change kept outside the prefs (a widget's look).
     class Host(
