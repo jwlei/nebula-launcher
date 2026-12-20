@@ -1095,7 +1095,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun tickDockSearch(prefs: LauncherPrefs) {
         val bar = searchBar ?: return
         val look = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
-        bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, look)
+        val cast = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+        bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, look, cast)
         val inset = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs))
         (bar.layoutParams as? MarginLayoutParams)?.let { room ->
             room.leftMargin = inset

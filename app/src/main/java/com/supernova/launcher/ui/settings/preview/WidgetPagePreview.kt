@@ -27,6 +27,7 @@ import kotlin.math.roundToInt
 // (LiveWidgets), else the size last told to the widget, else its smallest,
 // in its margins as kept. Shrunk to fit, never enlarged; touches are the
 // page's.
+@android.annotation.SuppressLint("ViewConstructor") // Only ever made in code.
 internal class WidgetPagePreview private constructor(
     context: Context,
     private val shown: ShownWidget,
