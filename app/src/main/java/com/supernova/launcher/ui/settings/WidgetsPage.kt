@@ -58,7 +58,8 @@ internal class WidgetsPage(
             min = 0, max = 32,
             get = { it.widgetCornerRadius },
             set = { viewModel.set(Pref.widgetCornerRadius, it) },
-            display = { context.getString(R.string.padding_dp_value, it) }
+            display = { context.getString(R.string.padding_dp_value, it) },
+            preview = { p, v -> p.copy(widgetCornerRadius = v) }
         ),
         room = { prefs ->
             val all = prefs.widgetPadding

@@ -817,8 +817,10 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
         swipeIcon?.foreground = if (prefs.iconSwipeIndicator) {
+            // Nebula: the home screen's colour for it (SwipeIndicatorDrawable.colorFor).
             com.supernova.launcher.ui.SwipeIndicatorDrawable(
-                resources.displayMetrics.density, labelViews.firstOrNull()?.currentTextColor ?: 0
+                resources.displayMetrics.density,
+                com.supernova.launcher.ui.SwipeIndicatorDrawable.colorFor(context, prefs)
             )
         } else {
             null
