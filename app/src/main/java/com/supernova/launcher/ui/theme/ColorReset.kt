@@ -73,9 +73,9 @@ object ColorReset {
 
 // The styles with no colour, opacity or blur set, in either mode, no
 // palette over them, and no surface with a style or a border of its own
-// (OwnBorder). What one had is not kept for when it is switched on again,
-// but for the folder's corners, which are set on its page whichever style
-// it has.
+// (OwnBorder), nor a shadow colour picked (SurfaceShadow). What one had is
+// not kept for when it is switched on again, but for the folder's corners,
+// which are set on its page whichever style it has.
 fun StyleConfig.withoutColors(): StyleConfig {
     val kept = surfaces.mapValues { (id, style) ->
         if (ThemeDefaults.isThemed(id)) SurfaceStyle(cornerRadii = style.cornerRadii) else style
@@ -92,7 +92,9 @@ fun StyleConfig.withoutColors(): StyleConfig {
         sameAs = emptyMap(),
         preset = null,
         baseColors = emptyMap(),
-        borders = emptyMap()
+        borders = emptyMap(),
+        // Nebula: a shadow's colour, not whether it is on or how strong.
+        shadows = shadows.withoutShadowColors()
     )
 }
 

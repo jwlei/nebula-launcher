@@ -726,4 +726,8 @@
     <string name="themed_icon_color">Farge på temaikoner</string>
     <string name="themed_icon_plate">Plate</string>
     <string name="themed_icon_plate_summary">Av viser ikonet alene, uten bakgrunn og uten ikonform</string>
+
+    <!-- A surface's own shadow (SurfaceShadow): its switch on the surface's
+         page, with the shadow colour and strength rows under it. -->
+    <string name="surface_shadow">Skygge</string>
 </resources>

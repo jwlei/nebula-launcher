@@ -30,7 +30,8 @@ import kotlinx.serialization.json.intOrNull
 // else: every colour, opacity, blur, glass, border and corner, the palette
 // and the accent. The presets are such files too (PresetFiles). The layout,
 // grid, sizes, spacing, light or dark and everything that names an app stay
-// the phone's own, so a theme from anyone is safe to wear.
+// the phone's own, so a theme from anyone is safe to wear. A surface's
+// shadow (SurfaceShadow) goes with the theme where it has one.
 @Serializable
 data class ThemeFile(
     // The format's number, and what tells a theme from any other JSON file:
@@ -200,6 +201,8 @@ object ThemeFiles {
         val spacing = StyleConfig.decode(
             (if (corners == null) prefs else DockPill.withRadius(prefs, DockPill.FULL_DP)).styleConfig
         ).spacing
+        // Nebula: a shadow the theme has none for stays the phone's (SurfaceShadow).
+        val shadows = StyleConfig.decode(prefs.styleConfig).shadows + theme.style.shadows
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
         val glazed = bars.copy(
             desktop = bars.desktop.withGlass(theme.homeBar.stored()).copy(alpha = theme.homeBarAlpha.coerceIn(0f, 1f)),
@@ -217,7 +220,7 @@ object ThemeFiles {
             )
         }
         return listOf(
-            PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing).encode()),
+            PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing, shadows = shadows).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
             PrefWrite(Pref.homeScreens, listed.homeScreens)
         ) + specs.mapNotNull { spec -> theme.prefs[spec.field]?.let { write(spec, it, spec.stored(stored)) } } +

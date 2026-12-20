@@ -1,0 +1,169 @@
+package com.supernova.launcher.ui.theme
+
+import com.supernova.launcher.data.LauncherPreferences
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.DesktopSearchBarConfig
+import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.widget.WidgetShadow
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+// A surface's own shadow (StyleConfig.shadows): absent, every surface draws
+// as before (the menu and a home bar with its old switch on keep their lift);
+// set, each part is the surface's, a row's reset takes it back, Same look as
+// passes it on, and Reset all colors and a preset take only its colour.
+class SurfaceShadowTest {
+
+    private val red = "#FFFF0000"
+    private val none: (SurfaceId) -> Boolean = { false }
+    private val menu: (SurfaceId) -> Boolean = { it == SurfaceId.POPUP }
+
+    @Test
+    fun aConfigFromBeforeReadsAndWritesAsItWas() {
+        val raw = """{"surfaces":{"DOCK":{"borderWidth":2}},"borders":{"POPUP":{"width":1}}}"""
+        val config = StyleConfig.decode(raw)
+
+        assertEquals(emptyMap(), config.shadows)
+        assertEquals(StyleConfig.decode(config.encode()), config)
+        assertFalse(config.encode().contains("shadows"))
+        assertEquals("", StyleConfig.EMPTY.encode())
+    }
+
+    @Test
+    fun withNothingSetOnlyTheBuiltInShadowsAreCast() {
+        val prefs = LauncherPrefs()
+
+        val popup = SurfaceShadows.of(prefs, SurfaceId.POPUP)
+        assertEquals(ShadowCast(WidgetShadow(strength = 50), builtIn = true), popup)
+        for (id in listOf(SurfaceId.DOCK, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.DRAWER_DOCK, SurfaceId.SEARCH_BAR)) {
+            assertNull(SurfaceShadows.of(prefs, id), "$id")
+        }
+        // The home bar's old Shadow switch is its default.
+        val lifted = prefs.copy(
+            searchBarConfig = SearchBarConfig(desktop = DesktopSearchBarConfig(shadow = true)).encode()
+        )
+        val bar = SurfaceShadows.of(lifted, SurfaceId.SEARCH_BAR)
+        assertEquals(ShadowCast(WidgetShadow(strength = 25), builtIn = true), bar)
+        // Built in, it is drawn as before: nothing painted.
+        assertNull(SurfaceShadows.painted(popup, 1f))
+    }
+
+    @Test
+    fun aPartSetIsTheSurfacesAndTheRestItsDefault() {
+        val config = StyleConfig.EMPTY.withShadow(SurfaceId.POPUP, SurfaceShadow(color = red))
+
+        val cast = config.castOf(SurfaceId.POPUP, menu)
+        assertEquals(ShadowCast(WidgetShadow(red, 50)), cast)
+        // Any part set paints it.
+        assertFalse(cast!!.builtIn)
+
+        val dock = StyleConfig.EMPTY.withShadow(SurfaceId.DOCK, SurfaceShadow(on = true, strength = 500))
+        val strongest = WidgetShadow(WidgetShadow.DEFAULT_COLOR, WidgetShadow.MAX)
+        assertEquals(strongest, dock.castOf(SurfaceId.DOCK, none)?.look)
+        // A colour or strength alone doesn't turn on one that has none.
+        val colourOnly = StyleConfig.EMPTY.withShadow(SurfaceId.DOCK, SurfaceShadow(color = red))
+        assertNull(colourOnly.castOf(SurfaceId.DOCK, none))
+    }
+
+    @Test
+    fun theSwitchStoresOnlyWhatDiffersFromTheDefault() {
+        val plain = StyleConfig.EMPTY
+
+        assertEquals(true, plain.shadowSwitched(SurfaceId.DOCK, true, none).on)
+        assertNull(plain.shadowSwitched(SurfaceId.DOCK, false, none).on)
+        assertNull(plain.shadowSwitched(SurfaceId.POPUP, true, menu).on)
+        val off = plain.withShadow(SurfaceId.POPUP, plain.shadowSwitched(SurfaceId.POPUP, false, menu))
+        assertEquals(false, off.shadowOf(SurfaceId.POPUP)?.on)
+        assertNull(off.castOf(SurfaceId.POPUP, menu))
+        // On again is the built-in one, nothing of its own left.
+        val on = off.withShadow(SurfaceId.POPUP, off.shadowSwitched(SurfaceId.POPUP, true, menu))
+        assertEquals(StyleConfig.EMPTY, on)
+    }
+
+    @Test
+    fun aResetTakesOnePartBack() {
+        val config = StyleConfig.EMPTY.withShadow(SurfaceId.DOCK, SurfaceShadow(on = true, color = red, strength = 80))
+        val reset = config.withShadow(SurfaceId.DOCK, ShadowPart.COLOR.copied(config.shadowOf(SurfaceId.DOCK)!!, null))
+
+        assertEquals(SurfaceShadow(on = true, strength = 80), reset.shadowOf(SurfaceId.DOCK))
+        assertEquals(red, ShadowPart.COLOR.of(config.shadowOf(SurfaceId.DOCK)))
+        assertNull(ShadowPart.COLOR.of(reset.shadowOf(SurfaceId.DOCK)))
+    }
+
+    @Test
+    fun aSurfaceDrawnAsAnotherTakesItsShadowButForWhatItSets() {
+        val dock = StyleConfig.EMPTY.withShadow(SurfaceId.DOCK, SurfaceShadow(on = true, color = red, strength = 70))
+        val drawnAs = dock.withSameAs(SurfaceId.DRAWER_DOCK, SurfaceId.DOCK)
+
+        assertEquals(WidgetShadow(red, 70), drawnAs.castOf(SurfaceId.DRAWER_DOCK, none)?.look)
+        val weaker = drawnAs.withShadow(SurfaceId.DRAWER_DOCK, SurfaceShadow(strength = 20))
+        assertEquals(WidgetShadow(red, 20), weaker.castOf(SurfaceId.DRAWER_DOCK, none)?.look)
+        // Following its own style again, it is its own.
+        assertNull(dock.castOf(SurfaceId.DRAWER_DOCK, none))
+    }
+
+    @Test
+    fun resetAllColorsAndAPresetTakeOnlyTheColour() {
+        val config = StyleConfig.EMPTY
+            .withShadow(SurfaceId.DOCK, SurfaceShadow(on = true, color = red, strength = 80))
+            .withShadow(SurfaceId.SEARCH_BAR, SurfaceShadow(color = red))
+        val prefs = LauncherPrefs(styleConfig = config.encode())
+
+        assertEquals(mapOf(SurfaceId.DOCK to SurfaceShadow(on = true, strength = 80)), config.withoutColors().shadows)
+        for (preset in ColorPreset.entries) {
+            val worn = LauncherPreferences.applied(prefs, ColorPresets.writes(prefs, preset))
+            assertEquals(
+                mapOf(SurfaceId.DOCK to SurfaceShadow(on = true, strength = 80)),
+                StyleConfig.decode(worn.styleConfig).shadows,
+                "$preset"
+            )
+        }
+        // A shadow doesn't make the preset worn another.
+        val fresh = LauncherPrefs()
+        val nebula = LauncherPreferences.applied(fresh, ColorPresets.writes(fresh, ColorPreset.DEFAULT))
+        val shaded = StyleConfig.decode(nebula.styleConfig).withShadow(SurfaceId.DOCK, SurfaceShadow(on = true))
+        assertEquals(ColorPreset.DEFAULT, ColorPresets.of(nebula.copy(styleConfig = shaded.encode())))
+        assertTrue(Pref.styleConfig in ColorPresets.writes(prefs, ColorPreset.DEFAULT).map { it.spec })
+    }
+
+    @Test
+    fun aThemeBringsItsShadowsAndKeepsThePhonesWhereItHasNone() {
+        val phone = StyleConfig.EMPTY
+            .withShadow(SurfaceId.DOCK, SurfaceShadow(on = true))
+            .withShadow(SurfaceId.POPUP, SurfaceShadow(strength = 10))
+        val prefs = LauncherPrefs(styleConfig = phone.encode())
+        val style = StyleConfig.EMPTY.withShadow(SurfaceId.POPUP, SurfaceShadow(color = red))
+        val theme = ThemeFile(nebulaTheme = 1, name = "Red", style = style)
+
+        val worn = LauncherPreferences.applied(prefs, ThemeFiles.writes(prefs, theme))
+
+        assertEquals(
+            mapOf(SurfaceId.DOCK to SurfaceShadow(on = true), SurfaceId.POPUP to SurfaceShadow(color = red)),
+            StyleConfig.decode(worn.styleConfig).shadows
+        )
+    }
+
+    @Test
+    fun strongerIsLargerAndDarker() {
+        val density = 2f
+        val subtle = SurfaceShadows.painted(WidgetShadow(strength = 10), density)
+        val usual = SurfaceShadows.painted(WidgetShadow(strength = 50), density)
+        val strong = SurfaceShadows.painted(WidgetShadow(strength = WidgetShadow.MAX), density)
+
+        // Half the widget lift's 16dp at 50, as large as the menu's old 8dp lift.
+        assertEquals(WidgetShadow.BACK_MAX_DP / 2 * density, usual.blurPx)
+        assertEquals(usual.blurPx * 0.35f, usual.dropPx)
+        assertTrue(subtle.blurPx < usual.blurPx && usual.blurPx < strong.blurPx)
+        fun alpha(painted: SurfaceShadows.Painted) = painted.color ushr 24
+        assertTrue(alpha(subtle) < alpha(usual) && alpha(usual) < alpha(strong))
+        // At full strength the colour's own alpha, its colour kept.
+        assertEquals(WidgetShadow().argb(), strong.color)
+        val tinted = SurfaceShadows.painted(WidgetShadow("#80FF0000", 50), density)
+        assertEquals(0xFF0000, tinted.color and 0xFFFFFF)
+        assertEquals(0x80 * 3 / 4, alpha(tinted))
+    }
+}

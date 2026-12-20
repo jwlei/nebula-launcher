@@ -10,22 +10,29 @@ import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceShadows
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the rows every surface's page has, in the Dock page's order: whose
 // style it wears (Own style, Same look as), then Appearance: its colours,
-// opacity and blur (the Style sheet), its corners and its border; then its
-// room, out from it and in from it, top, bottom and sides apart. A surface
-// page adds what is its own around them, and leaves out a part it can't
-// draw (Own.parts), so no row does nothing.
+// opacity and blur (the Style sheet), its corners, its border and, where it
+// can cast one, its shadow (ShadowRows); then its room, out from it and in
+// from it, top, bottom and sides apart. A surface page adds what is its own
+// around them, and leaves out a part it can't draw (Own.parts), so no row
+// does nothing.
 internal class SurfaceTemplate(
     private val context: Context,
     private val viewModel: LauncherViewModel,
     private val actions: SettingsCatalogue.Actions
 ) {
 
+    // Nebula: the shadow's group, for a page that places it itself (one
+    // whose shadow waits on a background of its own).
+    val shadow = ShadowRows(context, viewModel)
+
     // The template's rows a surface may go without: a corner kept in its
-    // style, and each side of its room.
+    // style, each side of its room, and its shadow (only those in
+    // SurfaceShadows.SURFACES have one to go without).
     enum class Part(@StringRes val title: Int, @StringRes val short: Int, val margin: Boolean) {
         CORNER(R.string.style_corner_radius, R.string.style_corner_radius, false),
         MARGIN_TOP(R.string.surface_margin_top, R.string.tab_bar_top, true),
@@ -33,7 +40,8 @@ internal class SurfaceTemplate(
         MARGIN_SIDE(R.string.surface_margin_side, R.string.spacing_side, true),
         PADDING_TOP(R.string.surface_padding_top, R.string.tab_bar_top, false),
         PADDING_BOTTOM(R.string.surface_padding_bottom, R.string.tab_bar_bottom, false),
-        PADDING_SIDE(R.string.surface_padding_side, R.string.spacing_side, false);
+        PADDING_SIDE(R.string.surface_padding_side, R.string.spacing_side, false),
+        SHADOW(R.string.surface_shadow, R.string.surface_shadow, false);
 
         // The side's amount in a surface's spacing, null while unset.
         fun read(spacing: Spacing): Int? = when (this) {
@@ -43,7 +51,7 @@ internal class SurfaceTemplate(
             PADDING_TOP -> spacing.paddingTop
             PADDING_BOTTOM -> spacing.paddingBottom
             PADDING_SIDE -> spacing.paddingSide
-            CORNER -> null
+            CORNER, SHADOW -> null
         }
 
         fun write(spacing: Spacing, dp: Int): Spacing = when (this) {
@@ -53,7 +61,7 @@ internal class SurfaceTemplate(
             PADDING_TOP -> spacing.copy(paddingTop = dp)
             PADDING_BOTTOM -> spacing.copy(paddingBottom = dp)
             PADDING_SIDE -> spacing.copy(paddingSide = dp)
-            CORNER -> spacing
+            CORNER, SHADOW -> spacing
         }
 
         companion object {
@@ -103,7 +111,7 @@ internal class SurfaceTemplate(
 
     // The Appearance group's rows without its header, for a page that has
     // its own (several surfaces on one page): the colours (colors, where
-    // the page names its row), the corner and the border.
+    // the page names its row), the corner, the border and the shadow.
     fun look(
         surface: SurfaceId,
         borderColor: BorderSettings.ColorRow,
@@ -111,7 +119,12 @@ internal class SurfaceTemplate(
         colors: SettingItem = SurfaceRows.colors(context, actions, surface)
     ): List<SettingItem> =
         listOfNotNull(colors, own.corner ?: corners(surface).takeIf { Part.CORNER in own.parts }) +
-            border(surface, borderColor)
+            border(surface, borderColor) +
+            if (Part.SHADOW in own.parts && surface in SurfaceShadows.SURFACES) {
+                shadow.rows(surface, borderColor)
+            } else {
+                emptyList()
+            }
 
     // Nebula: the border rows set the surface's own border whether it has
     // its own style or follows another (BorderLayer); its type and sides

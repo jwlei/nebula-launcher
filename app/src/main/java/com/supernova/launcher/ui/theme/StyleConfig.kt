@@ -145,7 +145,10 @@ data class StyleConfig(
     val baseColors: Map<SurfaceId, String> = emptyMap(),
     // Nebula: a surface's own border while it follows another style
     // (OwnBorder), drawn over the colours it follows.
-    val borders: Map<SurfaceId, OwnBorder> = emptyMap()
+    val borders: Map<SurfaceId, OwnBorder> = emptyMap(),
+    // Nebula: a surface's own shadow (SurfaceShadow), whichever style it
+    // has; absent from older configs, which draw as before.
+    val shadows: Map<SurfaceId, SurfaceShadow> = emptyMap()
 ) {
 
     // The surface's own style, as its page edits it.

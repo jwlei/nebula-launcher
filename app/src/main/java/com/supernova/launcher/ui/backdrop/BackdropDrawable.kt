@@ -56,6 +56,16 @@ open class BackdropDrawable(
             invalidateSelf()
         }
 
+    // Nebula: its own shadow (SurfaceShadows, CastShadow), painted round its
+    // shape and never under it; null for none.
+    var shadow: com.supernova.launcher.ui.theme.SurfaceShadows.Painted? = null
+        set(value) {
+            if (field == value) return
+            field = value
+            invalidateSelf()
+        }
+    private var painter: ShadowPainter? = null
+
     // The view this draws on, for one no view or drawable holds as its own:
     // the widget Blur panel's, which its wrapper draws by hand.
     var host: View? = null
@@ -134,11 +144,20 @@ open class BackdropDrawable(
         val edges = fade
         if (edges == null) {
             shapeOf(0f)
+            drawShadow(canvas, clip)
             drawPicture(canvas, view, blur)
             super.draw(canvas)
         } else {
             drawFading(canvas, view, blur, edges)
         }
+    }
+
+    // Its shadow round this shape: none with a faded edge, which is no edge
+    // to cast one, nor with nothing to cast it, no colour and no blur.
+    protected fun drawShadow(canvas: Canvas, shape: Path) {
+        val cast = shadow ?: return
+        if (fade != null || (fill ushr ALPHA_SHIFT == 0 && !showsBlur)) return
+        (painter ?: ShadowPainter().also { painter = it }).draw(canvas, shape, cast, alpha)
     }
 
     // The blur alone, in this shape, for a subclass that draws its own.
