@@ -6278,9 +6278,15 @@ class LauncherActivity :
     }
 
     // A late icon is in: drawn on the view, if it still shows this item.
-    private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem) {
+    // Nebula: the icon may be gone from the cache again by now (a setting
+    // changed meanwhile empties it, from either activity's view model): it
+    // is then asked for again, a few times at most, and the view keeps what
+    // it shows. Asked once and given up on, an icon on a page not shown
+    // before stayed an empty cell until something rebuilt the page.
+    private fun redrawItemIcon(binding: ItemIconBinding, item: LauncherItem, retries: Int = LATE_ICON_RETRIES) {
         if (binding.root.getTag(R.id.tag_item_id) != item.id) return
-        binding.icon.setImageDrawable(itemIcon(item) {})
+        itemIcon(item) { if (retries > 0) redrawItemIcon(binding, item, retries - 1) }
+            ?.let(binding.icon::setImageDrawable)
         // Nebula: a badge moving redraws through here, so the spoken count follows it.
         binding.root.contentDescription = itemDescription(item)
     }
@@ -6926,6 +6932,7 @@ class LauncherActivity :
     }
 
     companion object {
+        private const val LATE_ICON_RETRIES = 3
         private const val LISTENER_REBIND_CHECK_MS = 5000L
         // Longest the first frame waits for a launch's drawer action.
         private const val LAUNCH_DRAWER_HOLD_MS = 1500L
