@@ -1671,7 +1671,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             items.addView(row, matchWidth())
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
-        val dock = drawerDockRow(prefs, apps, columns)
+        val dock = drawerDockRow(prefs, viewModel, apps, columns)
 
         // Top to bottom as DrawerController stacks the sheet: the search row
         // and the tabs at whichever end they are set to, the sort button over
@@ -1703,22 +1703,59 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
     }
 
-    // Nebula: the drawer dock, while it is on: a few of the sample apps,
-    // last first so they differ from the row above, one cell per column as
-    // the real dock has them.
-    private fun drawerDockRow(prefs: LauncherPrefs, apps: List<Pair<LaunchableApp, Drawable>>, columns: Int): View? {
+    // Nebula: the drawer dock, while it is on: the entries put in it for
+    // the tab shown, with its "+n" (PreviewDockCells); with none yet, a few
+    // of the sample apps, last first so they differ from the row above. One
+    // cell per column, as the real dock has them.
+    private fun drawerDockRow(
+        prefs: LauncherPrefs,
+        viewModel: LauncherViewModel,
+        apps: List<Pair<LaunchableApp, Drawable>>,
+        columns: Int
+    ): View? {
         drawerDock = null
         drawerDockIcons.clear()
-        if (!com.supernova.launcher.data.DrawerExtras.of(prefs).dock.enabled) return null
+        val dock = com.supernova.launcher.data.DrawerExtras.of(prefs).dock
+        if (!dock.enabled) return null
+        val tab = prefs.drawerDefaultTab.takeIf { id -> viewModel.drawerTabGroups().any { it.id == id } }
+        val shown = PreviewDockCells.of(context, viewModel, dock, tab, columns) ?: PreviewDockCells.Shown(
+            apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).map { (app, icon) ->
+                PreviewDockCells.Cell(app.label, icon)
+            },
+            more = 0
+        )
         val row = newRow()
         val labelsBefore = labelViews.size
-        apps.reversed().take(DRAWER_DOCK_APPS.coerceAtMost(columns)).forEach { (app, icon) ->
-            row.addView(iconColumn(icon, app.label, keepInsideSlot = true), slotParams())
-            drawerDockIcons += iconViews.last()
+        shown.cells.forEach { addDockCell(row, it) }
+        repeat((columns - shown.cells.sumOf { it.span }).coerceAtLeast(0)) {
+            row.addView(android.widget.Space(context), slotParams())
         }
-        repeat(columns - row.childCount) { row.addView(android.widget.Space(context), slotParams()) }
-        drawerDock = DrawerDockPreview(row, labelViews.drop(labelsBefore), prefs) { blurred(it, SurfaceId.DRAWER_DOCK) }
-        return row
+        // The panel holds the row and its "+n" in the end corner, as the
+        // real one does (DrawerDockRow).
+        val panel = FrameLayout(context).apply { clipChildren = false }
+        panel.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        val more = com.supernova.launcher.ui.DrawerDockMore.chip(context)
+        val ink = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text
+        com.supernova.launcher.ui.DrawerDockMore.paint(more, shown.more, ink)
+        panel.addView(more, com.supernova.launcher.ui.DrawerDockMore.params())
+        val labels = labelViews.drop(labelsBefore)
+        drawerDock = DrawerDockPreview(panel, labels, prefs) { blurred(it, SurfaceId.DRAWER_DOCK) }
+        return panel
+    }
+
+    // An entry's cell; an empty one (or a widget's, the preview drawing
+    // none) keeps its columns.
+    private fun addDockCell(row: LinearLayout, cell: PreviewDockCells.Cell) {
+        val icon = cell.icon
+        if (icon == null) {
+            row.addView(
+                android.widget.Space(context),
+                LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, cell.span.toFloat())
+            )
+            return
+        }
+        row.addView(iconColumn(icon.copied(), cell.label, keepInsideSlot = true), slotParams())
+        drawerDockIcons += iconViews.last()
     }
 
     // The list with its fast scrollbar at the end, as the drawer has it in

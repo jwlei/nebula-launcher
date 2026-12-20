@@ -5,7 +5,6 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import android.widget.TextView
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
@@ -25,7 +24,7 @@ import com.supernova.launcher.ui.theme.SurfaceShapes
 // tick moves only what a bar on the dock's page drags (padding, margins,
 // radius, labels), as SettingsPreviewView's tick may.
 internal class DrawerDockPreview(
-    private val panel: LinearLayout,
+    private val panel: ViewGroup,
     private val labels: List<TextView>,
     prefs: LauncherPrefs,
     // The panel's background made one that draws the dock's own blur.

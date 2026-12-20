@@ -2,16 +2,11 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
-import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
@@ -47,18 +42,8 @@ class DrawerDockRow(private val context: Context) {
     // The next tab's, beside it while a swipe moves it.
     private val peek = FrequentAppsRowView(context).apply { visibility = View.GONE }
 
-    // Nebula: "+n" in the panel's end corner while n entries wait past the
-    // columns (DrawerDock.overflow), so they aren't silently out of sight.
-    private val more = TextView(context).apply {
-        visibility = View.GONE
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, MORE_TEXT_SP)
-        val padH = context.dp(MORE_PAD_H_DP)
-        setPadding(padH, 0, padH, 0)
-        minHeight = context.dp(MORE_HEIGHT_DP)
-        contentDescription = context.getString(R.string.drawer_dock_more_description)
-        SpokenRole.button(this)
-    }
+    // Nebula: "+n" in the panel's end corner (DrawerDockMore).
+    private val more = DrawerDockMore.chip(context)
 
     val view: FrameLayout = Overlay(context).apply {
         visibility = View.GONE
@@ -70,7 +55,7 @@ class DrawerDockRow(private val context: Context) {
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP)
         addView(row, FrameLayout.LayoutParams(MATCH, WRAP))
         addView(peek, FrameLayout.LayoutParams(MATCH, WRAP))
-        addView(more, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+        addView(more, DrawerDockMore.params())
         addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> notifySpace() }
     }
 
@@ -214,16 +199,8 @@ class DrawerDockRow(private val context: Context) {
     // Nebula: the "+n" for count entries that don't fit, none at 0; a tap
     // hands it to onTap, which lists them. Call after show (its text colour).
     fun showOverflow(count: Int, onTap: (View) -> Unit) {
-        more.isVisible = count > 0
+        DrawerDockMore.paint(more, count, textColor)
         if (count <= 0) return
-        more.text = context.getString(R.string.drawer_dock_more, count)
-        // Its name hides the "+3" from a screen reader, so the name counts them.
-        more.contentDescription = context.resources.getQuantityString(R.plurals.drawer_dock_more_count, count, count)
-        more.setTextColor(textColor)
-        more.background = GradientDrawable().apply {
-            cornerRadius = context.dp(MORE_HEIGHT_DP).toFloat()
-            setColor((MORE_PLATE_ALPHA shl ALPHA_SHIFT) or (textColor and RGB_MASK))
-        }
         more.setOnClickListener(onTap)
     }
 
@@ -371,12 +348,6 @@ class DrawerDockRow(private val context: Context) {
 
     private companion object {
         const val PILL_DP = 999
-        const val MORE_TEXT_SP = 11f
-        const val MORE_PAD_H_DP = 6
-        const val MORE_HEIGHT_DP = 18
-        const val MORE_PLATE_ALPHA = 0x33
-        const val ALPHA_SHIFT = 24
-        const val RGB_MASK = 0xFFFFFF
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }
