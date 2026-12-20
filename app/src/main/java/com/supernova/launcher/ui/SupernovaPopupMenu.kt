@@ -221,7 +221,14 @@ class SupernovaPopupMenu(
             padContent()
         }
 
-    private val painted: SurfaceShadows.Painted? get() = SurfaceShadows.painted(shadow, density)
+    // Nebula: the built-in lift is the system's, which draws no shadow for a
+    // see-through shape (its outline's alpha is the colour's): on a menu
+    // that is not opaque, the same shadow painted round it instead.
+    private val painted: SurfaceShadows.Painted?
+        get() = shadow?.let { cast ->
+            val lifted = cast.builtIn && android.graphics.Color.alpha(surfaceColor) == OPAQUE
+            if (lifted) null else SurfaceShadows.painted(cast.look, density, cast.direction)
+        }
 
     // Nebula: the menu's settings' Show arrow, set before show(). Off: the
     // slab has no arrow and takes no room for one.
@@ -541,7 +548,7 @@ class SupernovaPopupMenu(
     // clips, taken from the gutter round it so the pills stay where they were.
     private fun padContent() {
         val shade = painted?.takeIf { style == PopupMenuStyle.PILLS }
-        val inset = shade?.let { kotlin.math.ceil(it.blurPx + it.dropPx).toInt() } ?: 0
+        val inset = shade?.let { kotlin.math.ceil(it.reachPx).toInt() } ?: 0
         val edge = context.dp(PopupRoom.edgeDp(style))
         val side = room?.let { context.dp(it.paddingSide) } ?: 0
         val top = room?.let { context.dp(it.paddingTop) } ?: edge
@@ -568,7 +575,7 @@ class SupernovaPopupMenu(
     // Nebula: a slab's or a pill's shadow: the built-in lift, or one painted
     // round it, made a background that paints it before its border is laid.
     private fun lift(view: View) {
-        view.elevation = if (shadow?.builtIn == true) ELEVATION_DP * density else 0f
+        view.elevation = if (shadow != null && painted == null) ELEVATION_DP * density else 0f
         CastShadow.on(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP, painted, Backdrop.prefs)
     }
 
@@ -944,6 +951,7 @@ class SupernovaPopupMenu(
         // gutter is transparent and may hang off the screen.
         private const val ELEVATION_DP = 8
         private const val SHADOW_PAD_DP = 22
+        private const val OPAQUE = 255
         // A Pills row's corners.
         private const val PILL_CORNER_DP = 24
         // The action icons: a 48dp touch target round a 20dp glyph, five a row.

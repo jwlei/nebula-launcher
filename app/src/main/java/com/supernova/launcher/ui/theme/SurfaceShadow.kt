@@ -4,19 +4,23 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.widget.WidgetShadow
 import kotlinx.serialization.Serializable
+import kotlin.math.abs
+import kotlin.math.hypot
 
 // Nebula: a surface's own shadow (StyleConfig.shadows), set on its page
 // whether it has a style of its own or follows one, as its own border is
 // (OwnBorder). Each part left null is the surface's default: off, but for the
 // long-press menu and the home search bar (its old Shadow switch), which
 // keep the lift they had; the colour "#AARRGGBB", its alpha how dark; the
-// strength 1 to 100. Its on/off and strength are the surface's, as its room
+// strength 1 to 100; the direction a ShadowDirection's name, the way it
+// falls. Its on/off, strength and direction are the surface's, as its room
 // is; its colour is a colour, which Reset all colors and a preset take back.
 @Serializable
 data class SurfaceShadow(
     val on: Boolean? = null,
     val color: String? = null,
-    val strength: Int? = null
+    val strength: Int? = null,
+    val direction: String? = null
 ) {
     fun isEmpty(): Boolean = this == NONE
 
@@ -29,18 +33,41 @@ data class SurfaceShadow(
 // reset takes its part back to the snapshot's (copied): none there is the
 // surface's default again.
 enum class ShadowPart {
-    ON, COLOR, STRENGTH;
+    ON, COLOR, STRENGTH, DIRECTION;
 
     fun of(shadow: SurfaceShadow?): Any? = when (this) {
         ON -> shadow?.on
         COLOR -> shadow?.color
         STRENGTH -> shadow?.strength
+        DIRECTION -> shadow?.direction
     }
 
     fun copied(into: SurfaceShadow, from: SurfaceShadow?): SurfaceShadow = when (this) {
         ON -> into.copy(on = from?.on)
         COLOR -> into.copy(color = from?.color)
         STRENGTH -> into.copy(strength = from?.strength)
+        DIRECTION -> into.copy(direction = from?.direction)
+    }
+}
+
+// Nebula: the way a surface's shadow falls from it, as if lit from the
+// other side: down by default, as a lift's does, to any side or corner, or
+// none of them, the same all round. x and y: the way on the screen, each
+// -1, 0 or 1. In the order the row lists them, round from down.
+enum class ShadowDirection(val x: Int, val y: Int) {
+    DOWN(0, 1),
+    DOWN_RIGHT(1, 1),
+    RIGHT(1, 0),
+    UP_RIGHT(1, -1),
+    UP(0, -1),
+    UP_LEFT(-1, -1),
+    LEFT(-1, 0),
+    DOWN_LEFT(-1, 1),
+    AROUND(0, 0);
+
+    companion object {
+        // A name stored by a later build, or none: down.
+        fun of(name: String?): ShadowDirection = entries.firstOrNull { it.name == name } ?: DOWN
     }
 }
 
@@ -49,7 +76,11 @@ enum class ShadowPart {
 // built in, nothing of it set: drawn as before, the menu's and the home
 // bar's lift (elevation). Else it is painted round the surface's shape
 // (SurfaceShadows.painted).
-data class ShadowCast(val look: WidgetShadow, val builtIn: Boolean = false)
+data class ShadowCast(
+    val look: WidgetShadow,
+    val builtIn: Boolean = false,
+    val direction: ShadowDirection = ShadowDirection.DOWN
+)
 
 // The surface's own shadow, as set; null for none set.
 fun StyleConfig.shadowOf(id: SurfaceId): SurfaceShadow? = shadows[id]
@@ -69,7 +100,8 @@ fun StyleConfig.castOf(id: SurfaceId, builtIn: (SurfaceId) -> Boolean): ShadowCa
     val strength = set.firstNotNullOfOrNull { it.strength } ?: SurfaceShadows.defaultStrength(last)
     return ShadowCast(
         WidgetShadow(color, strength.coerceIn(1, WidgetShadow.MAX)),
-        builtIn = set.isEmpty() && chain.size == 1
+        builtIn = set.isEmpty() && chain.size == 1,
+        direction = ShadowDirection.of(set.firstNotNullOfOrNull { it.direction })
     )
 }
 
@@ -112,25 +144,36 @@ object SurfaceShadows {
         StyleConfig.decode(prefs.styleConfig).castOf(id) { builtIn(prefs, it) }
 
     // A shadow as painted, in px: its colour, how far it blurs and how far
-    // it drops below the shape.
-    data class Painted(val color: Int, val blurPx: Float, val dropPx: Float)
+    // it lies from under the shape, across and down (ShadowDirection).
+    data class Painted(val color: Int, val blurPx: Float, val dxPx: Float, val dyPx: Float) {
+        // How far past the shape it can show, on the side it reaches furthest.
+        val reachPx: Float get() = blurPx + maxOf(abs(dxPx), abs(dyPx))
+    }
 
     // Stronger is larger and darker: the blur is the widget's lift (16dp at
     // full), which spreads the shade thinner, so its alpha grows with it from
     // half the colour's at the least to all of it at full.
-    fun painted(look: WidgetShadow, density: Float): Painted {
+    // It lies DROP_OF_BLUR of its blur off the shape, the same distance to a
+    // corner as to a side.
+    fun painted(
+        look: WidgetShadow,
+        density: Float,
+        direction: ShadowDirection = ShadowDirection.DOWN
+    ): Painted {
         val strength = look.bounded().strength
         val share = DARK_LEAST + (1f - DARK_LEAST) * strength / WidgetShadow.MAX
         val color = look.argb()
         val alpha = ((color ushr ALPHA_SHIFT) * share).toInt().coerceIn(0, OPAQUE)
         val blur = look.liftPx(density)
-        return Painted((alpha shl ALPHA_SHIFT) or (color and RGB), blur, blur * DROP_OF_BLUR)
+        val far = hypot(direction.x.toFloat(), direction.y.toFloat()).coerceAtLeast(1f)
+        val off = blur * DROP_OF_BLUR / far
+        return Painted((alpha shl ALPHA_SHIFT) or (color and RGB), blur, off * direction.x, off * direction.y)
     }
 
     // What a surface paints: none while it casts none or its built-in lift
     // stands in.
     fun painted(cast: ShadowCast?, density: Float): Painted? =
-        cast?.takeUnless { it.builtIn }?.let { painted(it.look, density) }
+        cast?.takeUnless { it.builtIn }?.let { painted(it.look, density, it.direction) }
 
     private const val BAR_STRENGTH = 25
     private const val MENU_STRENGTH = 50

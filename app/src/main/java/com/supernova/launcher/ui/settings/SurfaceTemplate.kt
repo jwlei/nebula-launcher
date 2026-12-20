@@ -28,7 +28,7 @@ internal class SurfaceTemplate(
 
     // Nebula: the shadow's group, for a page that places it itself (one
     // whose shadow waits on a background of its own).
-    val shadow = ShadowRows(context, viewModel)
+    val shadow = ShadowRows(context, viewModel, actions.pickChoice)
 
     // The template's rows a surface may go without: a corner kept in its
     // style, each side of its room, and its shadow (only those in

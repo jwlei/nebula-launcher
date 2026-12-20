@@ -705,6 +705,16 @@
     <string name="color_plane_darker">Mørkere</string>
     <string name="label_shadow_color">Skyggefarge</string>
     <string name="label_shadow_strength">Skyggestyrke</string>
+    <string name="shadow_direction">Skyggeretning</string>
+    <string name="shadow_direction_down">Ned</string>
+    <string name="shadow_direction_down_right">Ned og til høyre</string>
+    <string name="shadow_direction_right">Høyre</string>
+    <string name="shadow_direction_up_right">Opp og til høyre</string>
+    <string name="shadow_direction_up">Opp</string>
+    <string name="shadow_direction_up_left">Opp og til venstre</string>
+    <string name="shadow_direction_left">Venstre</string>
+    <string name="shadow_direction_down_left">Ned og til venstre</string>
+    <string name="shadow_direction_around">Rundt hele</string>
     <!-- Decisions of 18 December: private apps and backups -->
     <string name="picker_done">Ferdig</string>
     <string name="app_locked_search_on">%1$s er nå i Private apper, og søket viser dem</string>

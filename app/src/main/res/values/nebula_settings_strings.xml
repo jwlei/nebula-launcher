@@ -872,6 +872,17 @@
     <string name="color_plane_darker">Darker</string>
     <string name="label_shadow_color">Shadow color</string>
     <string name="label_shadow_strength">Shadow strength</string>
+    <!-- The way a surface's shadow falls from it, a menu under the row. -->
+    <string name="shadow_direction">Shadow direction</string>
+    <string name="shadow_direction_down">Down</string>
+    <string name="shadow_direction_down_right">Down and right</string>
+    <string name="shadow_direction_right">Right</string>
+    <string name="shadow_direction_up_right">Up and right</string>
+    <string name="shadow_direction_up">Up</string>
+    <string name="shadow_direction_up_left">Up and left</string>
+    <string name="shadow_direction_left">Left</string>
+    <string name="shadow_direction_down_left">Down and left</string>
+    <string name="shadow_direction_around">All around</string>
     <!-- One follow-or-override pattern: a size of its own, as Custom style and Custom labels. -->
     <string name="icon_size_own">Custom icon size</string>
     <string name="was_surface_own_drawer" translatable="false">Override App drawer, Own style</string>

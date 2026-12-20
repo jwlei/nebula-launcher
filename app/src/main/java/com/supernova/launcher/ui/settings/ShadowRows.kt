@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.ShadowCast
+import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.ShadowPart
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -21,11 +22,15 @@ import com.supernova.launcher.widget.WidgetShadow
 // Nebula: the rows for a surface's own shadow (SurfaceShadow) on its page,
 // a group of the template's (SurfaceTemplate.shadow): a switch, with the
 // shadow's colour (the colour sheet every surface's colour row opens, its
-// opacity how dark) and its strength folded under it while it is on. Kept in
+// opacity how dark), its strength and the way it falls folded under it while it is on. Kept in
 // StyleConfig.shadows, so they work whether the surface has its own style or
 // follows one, as the border rows do; each row's reset takes its part back
 // to the surface's default.
-internal class ShadowRows(private val context: Context, private val viewModel: LauncherViewModel) {
+internal class ShadowRows(
+    private val context: Context,
+    private val viewModel: LauncherViewModel,
+    private val pickChoice: (Choice) -> Unit
+) {
 
     // hidden: why the surface has nothing to cast a shadow from now (no
     // background, a see-through bar), which hides the whole group.
@@ -42,7 +47,8 @@ internal class ShadowRows(private val context: Context, private val viewModel: L
         return listOf(
             toggle(surface).hiddenWhen(hidden),
             colorRow(surface, color).hiddenWhen(hidden).hiddenWhen(off).nested(),
-            strength(surface).hiddenWhen(hidden).hiddenWhen(off).nested()
+            strength(surface).hiddenWhen(hidden).hiddenWhen(off).nested(),
+            direction(surface).hiddenWhen(hidden).hiddenWhen(off).nested()
         )
     }
 
@@ -69,6 +75,24 @@ internal class ShadowRows(private val context: Context, private val viewModel: L
         display = { context.getString(R.string.opacity_percent, it) },
         preview = { prefs, v -> withStrength(prefs, surface, v) }
     ).layered(surface, ShadowPart.STRENGTH)
+
+    // The way it falls: down as a lift's does, to a side or a corner, or
+    // the same all round. A menu under the row, listed round from down.
+    private fun direction(surface: SurfaceId): SettingItem = SettingItem.Row(
+        R.string.shadow_direction,
+        subtitle = { context.getString(directionLabel(cast(it, surface)?.direction ?: ShadowDirection.DOWN)) },
+        onClick = {
+            val ways = ShadowDirection.entries
+            pickChoice(
+                Choice(
+                    R.string.shadow_direction,
+                    ways.map { context.getString(directionLabel(it)) },
+                    ways.indexOf(cast(viewModel.state.value.prefs, surface)?.direction ?: ShadowDirection.DOWN),
+                    onPick = { index -> edit(surface) { it.copy(direction = ways[index].name) } }
+                )
+            )
+        }
+    ).layered(surface, ShadowPart.DIRECTION)
 
     // A row's reset: its part of the shadow back to the snapshot's, none
     // set in a theme's or a fresh install's: the surface's default again.
@@ -103,3 +127,16 @@ internal class ShadowRows(private val context: Context, private val viewModel: L
 @StringRes
 internal fun shadowTitle(surface: SurfaceId): Int =
     if (surface == SurfaceId.SEARCH_BAR) R.string.search_bar_shadow_named else R.string.surface_shadow
+
+@StringRes
+private fun directionLabel(direction: ShadowDirection): Int = when (direction) {
+    ShadowDirection.DOWN -> R.string.shadow_direction_down
+    ShadowDirection.DOWN_RIGHT -> R.string.shadow_direction_down_right
+    ShadowDirection.RIGHT -> R.string.shadow_direction_right
+    ShadowDirection.UP_RIGHT -> R.string.shadow_direction_up_right
+    ShadowDirection.UP -> R.string.shadow_direction_up
+    ShadowDirection.UP_LEFT -> R.string.shadow_direction_up_left
+    ShadowDirection.LEFT -> R.string.shadow_direction_left
+    ShadowDirection.DOWN_LEFT -> R.string.shadow_direction_down_left
+    ShadowDirection.AROUND -> R.string.shadow_direction_around
+}

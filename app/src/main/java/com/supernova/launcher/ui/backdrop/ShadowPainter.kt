@@ -31,7 +31,7 @@ internal class ShadowPainter {
         paint.alpha = (shadow.color ushr ALPHA_SHIFT) * alpha / OPAQUE
         canvas.withSave {
             clipOutPath(shape)
-            translate(0f, shadow.dropPx)
+            translate(shadow.dxPx, shadow.dyPx)
             drawPath(shape, paint)
         }
     }

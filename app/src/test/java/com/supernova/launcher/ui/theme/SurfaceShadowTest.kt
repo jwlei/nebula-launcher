@@ -156,7 +156,8 @@ class SurfaceShadowTest {
 
         // Half the widget lift's 16dp at 50, as large as the menu's old 8dp lift.
         assertEquals(WidgetShadow.BACK_MAX_DP / 2 * density, usual.blurPx)
-        assertEquals(usual.blurPx * 0.35f, usual.dropPx)
+        assertEquals(usual.blurPx * 0.35f, usual.dyPx)
+        assertEquals(0f, usual.dxPx)
         assertTrue(subtle.blurPx < usual.blurPx && usual.blurPx < strong.blurPx)
         fun alpha(painted: SurfaceShadows.Painted) = painted.color ushr 24
         assertTrue(alpha(subtle) < alpha(usual) && alpha(usual) < alpha(strong))
@@ -165,5 +166,45 @@ class SurfaceShadowTest {
         val tinted = SurfaceShadows.painted(WidgetShadow("#80FF0000", 50), density)
         assertEquals(0xFF0000, tinted.color and 0xFFFFFF)
         assertEquals(0x80 * 3 / 4, alpha(tinted))
+    }
+
+    @Test
+    fun aShadowFallsTheWayItIsSet() {
+        val density = 2f
+        val look = WidgetShadow(strength = 50)
+        val down = SurfaceShadows.painted(look, density)
+        // To a side: as far as it dropped, across.
+        val right = SurfaceShadows.painted(look, density, ShadowDirection.RIGHT)
+        assertEquals(down.dyPx, right.dxPx)
+        assertEquals(0f, right.dyPx)
+        val up = SurfaceShadows.painted(look, density, ShadowDirection.UP)
+        assertEquals(-down.dyPx, up.dyPx)
+        // To a corner: the same distance, shared between the two ways.
+        val corner = SurfaceShadows.painted(look, density, ShadowDirection.UP_LEFT)
+        assertTrue(corner.dxPx < 0f && corner.dyPx < 0f)
+        assertEquals(down.dyPx, kotlin.math.hypot(corner.dxPx, corner.dyPx), 0.001f)
+        // All round: under the shape, and reaching only as far as it blurs.
+        val around = SurfaceShadows.painted(look, density, ShadowDirection.AROUND)
+        assertEquals(0f, around.dxPx)
+        assertEquals(0f, around.dyPx)
+        assertEquals(around.blurPx, around.reachPx)
+        assertEquals(down.blurPx + down.dyPx, down.reachPx)
+    }
+
+    @Test
+    fun aDirectionIsItsOwnPartAndMakesTheShadowPainted() {
+        val builtIn: (SurfaceId) -> Boolean = { it == SurfaceId.POPUP }
+        // Unset, or a name this build doesn't know: down.
+        assertEquals(ShadowDirection.DOWN, StyleConfig.EMPTY.castOf(SurfaceId.POPUP, builtIn)?.direction)
+        assertEquals(ShadowDirection.DOWN, ShadowDirection.of("SIDEWAYS"))
+        val set = StyleConfig.EMPTY.withShadow(SurfaceId.POPUP, SurfaceShadow(direction = ShadowDirection.LEFT.name))
+        val cast = set.castOf(SurfaceId.POPUP, builtIn)
+        assertEquals(ShadowDirection.LEFT, cast?.direction)
+        // No longer the lift it had: a lift only falls down.
+        assertFalse(cast!!.builtIn)
+        // Kept with the style, and reset on its own.
+        assertEquals(set, StyleConfig.decode(set.encode()))
+        val reset = ShadowPart.DIRECTION.copied(set.shadowOf(SurfaceId.POPUP)!!, null)
+        assertTrue(reset.isEmpty())
     }
 }
