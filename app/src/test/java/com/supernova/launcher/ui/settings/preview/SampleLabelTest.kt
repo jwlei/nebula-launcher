@@ -1,7 +1,9 @@
 package com.supernova.launcher.ui.settings.preview
 
+import android.view.Gravity
 import com.supernova.launcher.ui.settings.PreviewKind
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -31,5 +33,13 @@ class SampleLabelTest {
         assertFalse(SampleLabel.shows(PreviewKind.DRAWER, pictured = true, kept = false))
         assertFalse(SampleLabel.shows(PreviewKind.SETTINGS, pictured = true, kept = false))
         assertFalse(SampleLabel.shows(null, pictured = true, kept = false))
+    }
+
+    // The Home strip's status bar has its clock at the top start, so the
+    // label stands in the bar's middle there; elsewhere at the top start.
+    @Test
+    fun onTheHomeStripTheLabelKeepsOffTheClock() {
+        assertEquals(Gravity.TOP or Gravity.CENTER_HORIZONTAL, SampleLabel.gravity(PreviewKind.HOME))
+        assertEquals(Gravity.TOP or Gravity.START, SampleLabel.gravity(PreviewKind.DOCK))
     }
 }
