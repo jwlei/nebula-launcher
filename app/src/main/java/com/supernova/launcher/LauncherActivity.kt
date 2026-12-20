@@ -3142,7 +3142,7 @@ class LauncherActivity :
     private fun barPlacementOf(
         prefs: LauncherPrefs,
         bar: com.supernova.launcher.ui.DesktopSearchBarConfig
-    ): SearchBarPlacement = com.supernova.launcher.ui.DockShape.barPlacement(prefs, bar)
+    ): SearchBarPlacement = SearchBarPlacement.onHome(prefs, bar)
 
     private fun applyDockChrome(prefs: LauncherPrefs) {
         val key = listOf(

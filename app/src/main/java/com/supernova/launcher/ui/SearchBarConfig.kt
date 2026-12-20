@@ -1,7 +1,10 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -21,6 +24,16 @@ enum class SearchBarPlacement {
     companion object {
         fun fromName(name: String): SearchBarPlacement =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: NONE
+
+        // Nebula: where the home screen puts the bar: a launcher mode has
+        // its own search, or room for a widget (LauncherActivity, and the
+        // previews of a look, PresetSampleView).
+        fun onHome(prefs: LauncherPrefs, bar: DesktopSearchBarConfig): SearchBarPlacement =
+            if (HomeScreens.mode(prefs) == LauncherMode.GRID) {
+                fromName(bar.placement)
+            } else {
+                NONE
+            }
     }
 }
 
