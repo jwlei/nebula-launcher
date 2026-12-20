@@ -16,7 +16,10 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import com.supernova.launcher.ui.PendingStarts
+import com.supernova.launcher.ui.theme.ShadowDirection
+import com.supernova.launcher.ui.theme.SurfaceShadows
 import android.widget.TextView
+import androidx.core.graphics.withClip
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
@@ -215,16 +218,31 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         }
 
     // And its shadow under the background: the look's outline lifted, its
-    // shadow in the shadow's colour.
+    // shadow in the shadow's colour. One that falls another way than down
+    // is painted round the outline instead (BackShadow), as a surface's
+    // is: a lift only falls down.
     var backShadow: WidgetShadow? = null
         set(value) {
             if (field == value) return
             field = value
-            elevation = value?.liftPx(resources.displayMetrics.density) ?: 0f
+            val density = resources.displayMetrics.density
+            painted.shadow = value?.takeIf { it.way != ShadowDirection.DOWN }
+                ?.let { SurfaceShadows.painted(it, density, it.way) }
+            elevation = value?.takeIf { painted.shadow == null }?.liftPx(density) ?: 0f
             val color = value?.argb() ?: android.graphics.Color.BLACK
             outlineSpotShadowColor = color
             outlineAmbientShadowColor = color
+            applyCornerClip()
+            invalidate()
         }
+    private val painted = BackShadow()
+
+    // A painted shadow lies outside the outline, so the view isn't cut at
+    // it then: the content is, as it is drawn.
+    override fun draw(canvas: android.graphics.Canvas) {
+        val shape = painted.under(canvas, this, outline) ?: return super.draw(canvas)
+        canvas.withClip(shape) { super.draw(this) }
+    }
 
     private val tintInEffect: Boolean
         get() = contentShadow != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
@@ -326,7 +344,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 
     override fun setClipToOutline(clip: Boolean) {
-        if (pinned && !clip) return
+        if (pinned) return
         super.setClipToOutline(clip)
     }
 
@@ -364,7 +382,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private fun applyCornerClip() {
         if (pinned) {
             super.setOutlineProvider(outline)
-            super.setClipToOutline(true)
+            super.setClipToOutline(painted.shadow == null)
             invalidateOutline()
         } else {
             super.setOutlineProvider(ViewOutlineProvider.BACKGROUND)

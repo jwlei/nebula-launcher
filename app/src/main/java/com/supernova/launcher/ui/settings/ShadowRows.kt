@@ -138,7 +138,7 @@ internal fun shadowTitle(surface: SurfaceId): Int =
     if (surface == SurfaceId.SEARCH_BAR) R.string.search_bar_shadow_named else R.string.surface_shadow
 
 @StringRes
-private fun directionLabel(direction: ShadowDirection): Int = when (direction) {
+internal fun directionLabel(direction: ShadowDirection): Int = when (direction) {
     ShadowDirection.DOWN -> R.string.shadow_direction_down
     ShadowDirection.DOWN_RIGHT -> R.string.shadow_direction_down_right
     ShadowDirection.RIGHT -> R.string.shadow_direction_right

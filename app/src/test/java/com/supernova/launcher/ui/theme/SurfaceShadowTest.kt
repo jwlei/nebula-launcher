@@ -230,4 +230,19 @@ class SurfaceShadowTest {
         }
         assertEquals(ShadowDirection.AROUND, compass[4])
     }
+
+    // A widget's shadow falls the way a surface's does: down with none set
+    // (a look saved before it had one), and as far to a corner as to a side.
+    @Test
+    fun aWidgetShadowFallsDownUntilAWayIsSet() {
+        assertEquals(ShadowDirection.DOWN, WidgetShadow(strength = 40).way)
+        assertEquals(ShadowDirection.UP_LEFT, WidgetShadow(strength = 40, direction = "UP_LEFT").way)
+
+        assertEquals(0f, ShadowDirection.DOWN.across(10f))
+        assertEquals(10f, ShadowDirection.DOWN.down(10f))
+        assertEquals(0f, ShadowDirection.AROUND.down(10f))
+        val corner = ShadowDirection.UP_LEFT
+        assertEquals(10f, kotlin.math.hypot(corner.across(10f), corner.down(10f)), 0.001f)
+        assertTrue(corner.across(10f) < 0f && corner.down(10f) < 0f)
+    }
 }

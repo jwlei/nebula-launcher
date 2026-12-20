@@ -65,6 +65,14 @@ enum class ShadowDirection(val x: Int, val y: Int) {
     DOWN_LEFT(-1, 1),
     AROUND(0, 0);
 
+    // How far across and down it lies, this far off the shape: the same
+    // distance to a corner as to a side, and nowhere all round.
+    fun across(distance: Float): Float = distance * x / far
+
+    fun down(distance: Float): Float = distance * y / far
+
+    private val far: Float get() = hypot(x.toFloat(), y.toFloat()).coerceAtLeast(1f)
+
     companion object {
         private const val SIDE = 3
 

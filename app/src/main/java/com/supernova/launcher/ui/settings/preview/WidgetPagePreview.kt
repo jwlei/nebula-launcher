@@ -55,6 +55,9 @@ internal class WidgetPagePreview private constructor(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        // The widget's background shadow falls past the stage, which is its size.
+        clipChildren = false
+        clipToPadding = false
         addView(stage)
     }
 

@@ -111,7 +111,8 @@ object ClockDecor {
         val fade = Color.alpha(line.currentTextColor) / OPAQUE_ALPHA
         when {
             own != null -> line.setShadowLayer(
-                LabelShadow.radius(size * SHADOW_RADIUS, own.strength), 0f, size * SHADOW_DROP,
+                LabelShadow.radius(size * SHADOW_RADIUS, own.strength),
+                own.way.across(size * SHADOW_DROP), own.way.down(size * SHADOW_DROP),
                 LabelShadow.faded(own.argb(), fade)
             )
             styled -> LabelShadow.layer(line, size * SHADOW_RADIUS, size * SHADOW_DROP, SHADOW, fade)

@@ -1,16 +1,21 @@
 package com.supernova.launcher.widget
 
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.ShadowDirection
 import kotlinx.serialization.Serializable
 
 // Nebula: one of a widget look's two shadows (BlurPanelConfig): under its
 // content, or under its background. color: "#AARRGGBB", its alpha how dark;
 // strength: 0-100, 0 for none. How large a strength is depends on which:
 // the content's is a blur, the background's a lift (WidgetLooks).
+// direction: a ShadowDirection's name, the way it falls, as a surface's
+// shadow has it; none set is down.
 @Serializable
-data class WidgetShadow(val color: String = DEFAULT_COLOR, val strength: Int = 0) {
+data class WidgetShadow(val color: String = DEFAULT_COLOR, val strength: Int = 0, val direction: String? = null) {
 
     val shown: Boolean get() = strength > 0
+
+    val way: ShadowDirection get() = ShadowDirection.of(direction)
 
     fun argb(): Int = HexColor.parse(color) ?: DEFAULT_ARGB
 

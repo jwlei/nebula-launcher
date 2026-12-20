@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.WidgetShadow
 
@@ -53,9 +54,35 @@ internal class WidgetEffectRows(
                 }
             },
             look = SettingItem.RowLook(swatch = { get(held.look()).argb() })
-        ).hiddenWhen {
-            SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }
-        }.nested()
+        ).hiddenWhen { off(title, get) }.nested(),
+        direction(get, put).hiddenWhen { off(title, get) }.nested()
+    )
+
+    private fun off(@StringRes title: Int, get: (BlurPanelConfig) -> WidgetShadow): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }
+
+    // The way it falls, picked on the grid a surface's shadow has
+    // (CompassSheet); down is stored as none set.
+    private fun direction(
+        get: (BlurPanelConfig) -> WidgetShadow,
+        put: (BlurPanelConfig, WidgetShadow) -> BlurPanelConfig
+    ): SettingItem = SettingItem.Row(
+        R.string.shadow_direction,
+        subtitle = { context.getString(directionLabel(get(held.look()).way)) },
+        onClick = {
+            val ways = ShadowDirection.COMPASS
+            actions.pickChoice(
+                Choice(
+                    R.string.shadow_direction,
+                    ways.map { context.getString(directionLabel(it)) },
+                    ways.indexOf(get(held.look()).way),
+                    onPick = { index ->
+                        val way = ways[index].name.takeIf { ways[index] != ShadowDirection.DOWN }
+                        held.edit { put(it, get(it).copy(direction = way)) }
+                    }
+                ).apply { compass = true }
+            )
+        }
     )
 
     // As the surfaces' Background blur reads.
