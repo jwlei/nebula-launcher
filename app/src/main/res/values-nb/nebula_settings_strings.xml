@@ -174,7 +174,7 @@
     <string name="onboarding_home_hint_default_apps">Knappen åpner Standardapper i Android. Trykk på Startsideapp der, og så %1$s.</string>
     <string name="onboarding_home_hint_list">Knappen åpner nå Androids liste over startsideapper. Trykk på %1$s der.</string>
     <string name="reset_colors">Tilbakestill alle farger</string>
-    <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgen stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
+    <string name="reset_colors_message">Alle farger, all opasitet og uskarphet du har angitt, går tilbake til forhåndsvalget du valgte sist, eller til Nebulas egne hvis du ikke har valgt noe: flater, aksent, etiketter, merker, glassfarger og Innstillinger.\n\nEgendefinert stil slås av overalt, og kantlinjene som er angitt under det, forsvinner med det. Ingenting annet endres: skjulte etiketter, størrelser, former og lys/mørk modus beholdes.\n\nEt øyeblikksbilde lagres først under Automatiske sikkerhetskopier, så det kan gjenopprettes.</string>
     <string name="reset_colors_done">Fargene er tilbakestilt</string>
     <string name="reset_colors_failed">Ingenting ble tilbakestilt: øyeblikksbildet kunne ikke lagres</string>
     <string name="index_tiles">Bokstavknapper</string>
@@ -218,11 +218,11 @@
     <string name="style_copy">Kopier fra</string>
     <string name="style_copy_about">Tar med fargene, opasiteten og uskarpheten. Kantlinjen blir som den er.</string>
     <string name="style_copy_general">%1$s (generelt)</string>
-    <string name="surface_own_drawer">Egen stil</string>
+    <string name="surface_own_drawer">Egendefinert stil</string>
     <string name="border_type">Type</string>
     <string name="border_type_line">Linje</string>
     <string name="border_type_fade">Uskarp overgang</string>
-    <string name="theme_own_style">Egen stil</string>
+    <string name="theme_own_style">Egendefinert stil</string>
     <string name="drawer_tab_bar_shown">Fanelinje</string>
     <string name="page_indicator_look">Stil på sideindikatoren</string>
 
@@ -443,12 +443,12 @@
     <string name="feed_search_show">Vis søkefeltet</string>
     <string name="feed_ready_made_quiet">%1$s: ingenting å vise ennå</string>
     <string name="drawer_dock_show">Vis skuffedokken</string>
-    <string name="own_style_switch">Egen stil</string>
-    <string name="list_panel_own_style">Egen stil for hele listen</string>
-    <string name="list_container_own_style">Egen stil for appbeholderen</string>
-    <string name="list_letters_own_style">Egen stil for bokstavene</string>
-    <string name="reset_colors_own_summary">Også opasitet, uskarphet og alle Egen stil. Formene beholdes</string>
-    <string name="labels_own">Egne etiketter</string>
+    <string name="own_style_switch">Egendefinert stil</string>
+    <string name="list_panel_own_style">Egendefinert stil for hele listen</string>
+    <string name="list_container_own_style">Egendefinert stil for appbeholderen</string>
+    <string name="list_letters_own_style">Egendefinert stil for bokstavene</string>
+    <string name="reset_colors_own_summary">Også opasitet, uskarphet og alle Egendefinert stil. Formene beholdes</string>
+    <string name="labels_own">Egendefinerte etiketter</string>
     <string name="search_bar_shadow_named">Skygge på søkefeltet</string>
     <string name="search_bar_place">Plassering av søkefeltet</string>
     <string name="scroller_color">Farge på rullefeltet</string>
@@ -495,7 +495,7 @@
     <string name="font_custom">Egendefinert</string>
     <string name="font_custom_named">Egendefinert · %1$s</string>
     <string name="font_custom_set">Egendefinert skrift er angitt. Filen blir på denne telefonen: sikkerhetskopier tar den ikke med.</string>
-    <string name="icon_size_own">Egen ikonstørrelse</string>
+    <string name="icon_size_own">Egendefinert ikonstørrelse</string>
     <string name="spacing_side">Side</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
     <string name="folder_behind_dim">Gjør mørkere bak mappen</string>
@@ -556,13 +556,13 @@
     <string name="changed_settings_about">Disse innstillingene avviker fra standarden. Trykk på en for å gå til den.</string>
     <string name="changed_settings_none">Alle innstillinger står på standard</string>
     <string name="screen_layouts">Skjermoppsett (beta)</string>
-    <string name="screen_wide_use">Egen startskjerm når telefonen er brettet ut</string>
+    <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
     <string name="screen_wide_summary">Den indre skjermen på en brettbar telefon, eller et nettbrett, får sin egen startskjerm. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>
     <string name="screen_wide_columns">Brettet ut: kolonner</string>
     <string name="screen_wide_rows">Brettet ut: rader</string>
     <string name="screen_wide_dock">Brettet ut: ikoner i dokken</string>
     <string name="screen_wide_restart">Brettet ut: start på nytt</string>
-    <string name="screen_landscape_use">Egen startskjerm i liggende format</string>
+    <string name="screen_landscape_use">Separat startskjerm i liggende format</string>
     <string name="screen_landscape_summary">Holdt sidelengs får telefonen sin egen startskjerm. Trenger at Skjermretning er satt til å rotere. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>
     <string name="screen_landscape_columns">Liggende: kolonner</string>
     <string name="screen_landscape_rows">Liggende: rader</string>
@@ -667,7 +667,7 @@
     <string name="surface_padding_bottom">Bunnavstand</string>
     <string name="surface_padding_side">Sideavstand</string>
     <string name="widget_look_colors_from">Farger fra</string>
-    <string name="widget_look_own_color">Egen farge</string>
+    <string name="widget_look_own_color">Egendefinert farge</string>
     <string name="widget_look_theme">Modulenes utseende</string>
     <!-- Nebula: one widget's own page in Settings, opened from its Style row (WidgetStylePage). -->
     <string name="widget_style_page">Denne modulen</string>

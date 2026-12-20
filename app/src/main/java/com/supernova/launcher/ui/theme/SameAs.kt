@@ -1,11 +1,11 @@
 package com.supernova.launcher.ui.theme
 
 // Nebula: a surface drawn as another picked for it (StyleConfig.sameAs),
-// once its Own style is on, in place of the style it has: the drawer dock
+// once its Custom style is on, in place of the style it has: the drawer dock
 // as the home dock. Picked on its Same look as row (SurfaceRows.sameAs).
 
 // The surface it is drawn as, the resolver giving it that one's look whole
-// (Styles); null for none picked, or while its Own style is off.
+// (Styles); null for none picked, or while its Custom style is off.
 fun StyleConfig.shownAs(id: SurfaceId): SurfaceId? = pickedFor(id)?.takeIf { isOwn(id) }
 
 // Whether following on from one surface comes to another.
@@ -20,7 +20,7 @@ fun StyleConfig.leadsTo(from: SurfaceId, to: SurfaceId): Boolean {
 }
 
 // Drawn as another (target), or with null as its own style again, which
-// stays stored meanwhile. Either way its Own style is on.
+// stays stored meanwhile. Either way its Custom style is on.
 fun StyleConfig.withSameAs(id: SurfaceId, target: SurfaceId?): StyleConfig =
     (if (isOwn(id)) this else withOwn(id, true)).copy(
         sameAs = if (target == null) sameAs - id else sameAs + (id to target)

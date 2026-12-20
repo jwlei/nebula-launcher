@@ -16,8 +16,8 @@ import com.supernova.launcher.ui.theme.withBorder
 
 // Nebula: a surface's border rows (BorderSettings) while it follows another
 // style: they set its own border (OwnBorder), drawn over the colours it
-// follows, without Own style. A part not set is the followed border's, and
-// a row's reset takes its part back to that. With Own style on they set its
+// follows, without Custom style. A part not set is the followed border's, and
+// a row's reset takes its part back to that. With Custom style on they set its
 // style, as before, and on the Theme page (group) the kind's.
 internal object BorderLayer {
 
@@ -63,7 +63,7 @@ internal object BorderLayer {
     }
 
     // Under the switch while the surface follows: Set here once any part
-    // is its own, else whose border it shows. Nothing with Own style on.
+    // is its own, else whose border it shows. Nothing with Custom style on.
     fun note(context: Context, prefs: LauncherPrefs, surface: SurfaceId, group: SurfaceGroup?): String? {
         val followed = SurfaceRows.followedLabel(surface)?.takeIf { following(prefs, surface, group) }
         return when {

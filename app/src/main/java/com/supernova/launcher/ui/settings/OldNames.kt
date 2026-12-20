@@ -27,6 +27,8 @@ internal object OldNames {
         R.string.labels_own to R.string.was_labels_own,
         R.string.icon_size_own to R.string.was_icon_size_same,
         R.string.surface_own_drawer to R.string.was_surface_own_drawer,
+        R.string.screen_wide_use to R.string.was_screen_wide_use,
+        R.string.screen_landscape_use to R.string.was_screen_landscape_use,
         R.string.group_popup to R.string.was_group_popup,
         R.string.popup_menu_rows to R.string.was_group_popup,
         R.string.popup_notifications to R.string.was_group_popup,

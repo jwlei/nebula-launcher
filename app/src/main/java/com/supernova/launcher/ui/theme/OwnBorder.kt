@@ -3,10 +3,10 @@ package com.supernova.launcher.ui.theme
 import kotlinx.serialization.Serializable
 
 // Nebula: a surface's own border while it follows another style
-// (StyleConfig.borders), set on its page without Own style and drawn over
+// (StyleConfig.borders), set on its page without Custom style and drawn over
 // the colours it follows. Each part left null is the followed style's; one
 // set is the surface's, a width of 0 none whatever the followed one has, and
-// a colour of "" the surface's text, faint. With Own style on, the border is
+// a colour of "" the surface's text, faint. With Custom style on, the border is
 // its own style's, and this is kept for when it follows again.
 @Serializable
 data class OwnBorder(

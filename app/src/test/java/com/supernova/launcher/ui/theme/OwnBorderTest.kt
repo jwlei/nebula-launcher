@@ -40,7 +40,7 @@ class OwnBorderTest {
         assertEquals(BorderSides.TOP.name, dock.borderSides)
         // A part not set is still the general one's.
         assertEquals(red, dock.borderColor)
-        // Still following: Own style isn't on, and the others keep the general border.
+        // Still following: Custom style isn't on, and the others keep the general border.
         assertTrue(!config.isOwn(SurfaceId.DOCK))
         assertEquals(2, config.effective(SurfaceId.DRAWER).borderWidth)
     }

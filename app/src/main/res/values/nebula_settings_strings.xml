@@ -209,7 +209,7 @@
     <string name="onboarding_home_hint_list">The button now opens Android\'s list of home apps. Tap %1$s there.</string>
     <!-- Last on the Theme page: every color back to Nebula's own. -->
     <string name="reset_colors">Reset all colors</string>
-    <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nOwn style is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
+    <string name="reset_colors_message">Every color, opacity and blur you set goes back to the preset you picked last, or to Nebula\'s own if you picked none: surfaces, accent, labels, badges, glass tints and Settings.\n\nCustom style is switched off everywhere, and the borders set under it go with it. Nothing else changes: hidden labels, sizes, shapes and light/dark mode stay.\n\nA snapshot is saved to Automatic backups first, so it can be restored.</string>
     <string name="reset_colors_done">Colors reset</string>
     <string name="reset_colors_failed">Nothing was reset: the snapshot couldn\'t be saved</string>
     <!-- Where the Search by index button is: on the drawer search bar's page, beside the tabs or on a side of the bar (Left, Right); on its own page, a side of the tab bar. -->
@@ -253,7 +253,7 @@
     <string name="dock_bg_padding_bottom">Background bottom padding</string>
     <!-- Under a surface's greyed Colors row. %1$s: the switch, as Override theme. -->
     <string name="surface_same_as_row">Same look as</string>
-    <!-- The same row where one page has two or more: whose look it sets, as each one's Own style switch says it. -->
+    <!-- The same row where one page has two or more: whose look it sets, as each one's Custom style switch says it. -->
     <string name="surface_same_as_list_panel">Whole list looks the same as</string>
     <string name="surface_same_as_list_container">App container looks the same as</string>
     <string name="surface_same_as_index_tiles">Buttons look the same as</string>
@@ -268,13 +268,13 @@
     <!-- The color sheet's title: the surface and the mode its colors are for, as Dock · Dark. -->
     <string name="style_title_in_mode" translatable="false">%1$s · %2$s</string>
     <!-- First on Search by index's page: a style of its own, not the app drawer's. -->
-    <string name="surface_own_drawer">Own style</string>
+    <string name="surface_own_drawer">Custom style</string>
     <!-- A border's type: a line, or the blur fading into the wallpaper. -->
     <string name="border_type">Type</string>
     <string name="border_type_line">Line</string>
     <string name="border_type_fade">Faded blur</string>
     <!-- Theme page: a surface with its own style, not its kind's. -->
-    <string name="theme_own_style">Own style</string>
+    <string name="theme_own_style">Custom style</string>
     <!-- Switches for parts that were turned off with None or Hidden. -->
     <string name="drawer_tab_bar_shown">Tab bar</string>
     <string name="page_indicator_look">Page indicator style</string>
@@ -548,12 +548,12 @@
          (nothing playing, no events, no starred contacts). %1$s is its name. -->
     <string name="feed_ready_made_quiet">%1$s: nothing to show yet</string>
     <string name="drawer_dock_show">Show drawer dock</string>
-    <string name="own_style_switch">Own style</string>
-    <string name="list_panel_own_style">Own style for the whole list</string>
-    <string name="list_container_own_style">Own style for the app container</string>
-    <string name="list_letters_own_style">Own style for the letters</string>
-    <string name="reset_colors_own_summary">Opacity, blur and every Own style too. Shapes stay.</string>
-    <string name="labels_own">Own labels</string>
+    <string name="own_style_switch">Custom style</string>
+    <string name="list_panel_own_style">Custom style for the whole list</string>
+    <string name="list_container_own_style">Custom style for the app container</string>
+    <string name="list_letters_own_style">Custom style for the letters</string>
+    <string name="reset_colors_own_summary">Opacity, blur and every Custom style too. Shapes stay.</string>
+    <string name="labels_own">Custom labels</string>
     <string name="search_bar_shadow_named">Search bar shadow</string>
     <string name="search_bar_place">Search bar placement</string>
     <string name="scroller_color">Scroller color</string>
@@ -590,12 +590,12 @@
     <string name="was_search_bar_show" translatable="false">Enable search bar</string>
     <string name="was_feed_search_show" translatable="false">Search bar</string>
     <string name="was_drawer_dock_show" translatable="false">Show the drawer dock</string>
-    <string name="was_own_style_switch" translatable="false">Override theme</string>
-    <string name="was_list_panel_own_style" translatable="false">Override theme for the whole list</string>
-    <string name="was_list_container_own_style" translatable="false">Override theme for the app container</string>
-    <string name="was_list_letters_own_style" translatable="false">Override theme for the letters</string>
-    <string name="was_labels_own" translatable="false">Customize labels</string>
-    <string name="was_icon_size_same" translatable="false">Same icon size as the home screen, Match desktop icon size</string>
+    <string name="was_own_style_switch" translatable="false">Override theme, Own style</string>
+    <string name="was_list_panel_own_style" translatable="false">Override theme for the whole list, Own style for the whole list</string>
+    <string name="was_list_container_own_style" translatable="false">Override theme for the app container, Own style for the app container</string>
+    <string name="was_list_letters_own_style" translatable="false">Override theme for the letters, Own style for the letters</string>
+    <string name="was_labels_own" translatable="false">Customize labels, Own labels</string>
+    <string name="was_icon_size_same" translatable="false">Same icon size as the home screen, Match desktop icon size, Own icon size</string>
     <string name="was_search_bar_shadow_named" translatable="false">Shadow</string>
     <string name="was_search_bar_place" translatable="false">Placement</string>
     <string name="was_scroller_color" translatable="false">Color</string>
@@ -699,13 +699,13 @@
 
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
     <string name="screen_layouts">Screen layouts (beta)</string>
-    <string name="screen_wide_use">Own home screen when unfolded</string>
+    <string name="screen_wide_use">Separate home screen when unfolded</string>
     <string name="screen_wide_summary">A foldable\'s inner screen, or a tablet, gets a home screen of its own. It starts as a copy of yours, and its widgets may need setting up again.</string>
     <string name="screen_wide_columns">Unfolded: columns</string>
     <string name="screen_wide_rows">Unfolded: rows</string>
     <string name="screen_wide_dock">Unfolded: dock icons</string>
     <string name="screen_wide_restart">Unfolded: start again</string>
-    <string name="screen_landscape_use">Own home screen in landscape</string>
+    <string name="screen_landscape_use">Separate home screen in landscape</string>
     <string name="screen_landscape_summary">Held sideways, the phone gets a home screen of its own. Needs Screen orientation set to rotate. It starts as a copy of yours, and its widgets may need setting up again.</string>
     <string name="screen_landscape_columns">Landscape: columns</string>
     <string name="screen_landscape_rows">Landscape: rows</string>
@@ -833,7 +833,7 @@
     <!-- One folder's page: its window's padding at the top and bottom, one value for both. -->
     <string name="folder_padding_top_bottom">Top and bottom padding</string>
     <string name="widget_look_colors_from">Colors from</string>
-    <string name="widget_look_own_color">Own color</string>
+    <string name="widget_look_own_color">Custom color</string>
     <string name="widget_look_theme">Widgets look</string>
     <!-- Nebula: one widget's own page in Settings, opened from its Style row (WidgetStylePage). -->
     <string name="widget_style_page">This widget</string>
@@ -872,9 +872,11 @@
     <string name="color_plane_darker">Darker</string>
     <string name="label_shadow_color">Shadow color</string>
     <string name="label_shadow_strength">Shadow strength</string>
-    <!-- One follow-or-override pattern: a size of its own, as Own style and Own labels. -->
-    <string name="icon_size_own">Own icon size</string>
-    <string name="was_surface_own_drawer" translatable="false">Override App drawer</string>
+    <!-- One follow-or-override pattern: a size of its own, as Custom style and Custom labels. -->
+    <string name="icon_size_own">Custom icon size</string>
+    <string name="was_surface_own_drawer" translatable="false">Override App drawer, Own style</string>
+    <string name="was_screen_wide_use" translatable="false">Own home screen when unfolded</string>
+    <string name="was_screen_landscape_use" translatable="false">Own home screen in landscape</string>
     <string name="was_group_popup" translatable="false">Popup menu</string>
     <string name="was_desktop_grid" translatable="false">Desktop grid</string>
     <string name="was_desktop_search_bar" translatable="false">Desktop search bar</string>

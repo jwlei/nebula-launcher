@@ -16,7 +16,7 @@ import com.supernova.launcher.widget.WidgetBorder
 import com.supernova.launcher.widget.WidgetLooks
 
 // Nebula: one widget's own look on its page, in a surface page's order:
-// where its colours come from (Colors from, in place of Own style), then
+// where its colours come from (Colors from, in place of Custom style), then
 // Appearance: its colours through the Style sheet every surface uses, its
 // corner radius and its border (WidgetBorder), each as drawn.
 internal class WidgetLookRows(

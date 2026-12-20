@@ -99,7 +99,7 @@ class ThemeCards(
     ): SettingItem = link(title, surface, page = page, row = row).shownFor(LauncherMode.LIST)
 
     // The surface's colours at a glance, whether they are its own, and a tap
-    // that opens its page on its Colors row, or on Own style while it
+    // that opens its page on its Colors row, or on Custom style while it
     // follows the general one. The page is the one named title unless given.
     private fun link(
         @StringRes title: Int,

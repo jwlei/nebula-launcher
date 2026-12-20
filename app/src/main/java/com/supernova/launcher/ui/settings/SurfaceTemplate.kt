@@ -14,7 +14,7 @@ import com.supernova.launcher.ui.theme.SurfaceShadows
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula: the rows every surface's page has, in the Dock page's order: whose
-// style it wears (Own style, Same look as), then Appearance: its colours,
+// style it wears (Custom style, Same look as), then Appearance: its colours,
 // opacity and blur (the Style sheet), its corners, its border and, where it
 // can cast one, its shadow (ShadowRows); then its room, out from it and in
 // from it, top, bottom and sides apart. A surface page adds what is its own

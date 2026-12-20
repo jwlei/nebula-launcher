@@ -84,13 +84,13 @@ object SurfaceRows {
         }
     }
 
-    // What the surface follows while Own style is off: the surface it
+    // What the surface follows while Custom style is off: the surface it
     // follows (the App drawer), else its kind's general style (Panels).
     @StringRes
     fun followedLabel(surface: SurfaceId): Int? =
         surface.follows?.let { EnumLabels.of(it) } ?: SurfaceGroup.of(surface)?.let { EnumLabels.of(it) }
 
-    // Under Own style: its own style, or another surface's look, which it
+    // Under Custom style: its own style, or another surface's look, which it
     // then follows (StyleConfig.sameAs), picked on a page of previews.
     // title: the row's own, named after what it sets, which the settings
     // search tells apart by it (SameAsTitles).
@@ -103,7 +103,7 @@ object SurfaceRows {
         title,
         subtitle = { prefs ->
             val config = StyleConfig.decode(prefs.styleConfig)
-            // Nebula: greyed while Own style is off, it says what is
+            // Nebula: greyed while Custom style is off, it says what is
             // followed then, as the switch over it does (A9-U10).
             val followed = followedLabel(surface)?.takeUnless { config.isOwn(surface) }
             val shown = config.shownAs(surface)?.let { EnumLabels.of(it) }
@@ -147,7 +147,7 @@ object SurfaceRows {
     fun isOwn(prefs: LauncherPrefs, surface: SurfaceId): Boolean = StyleConfig.decode(prefs.styleConfig).isOwn(surface)
 
     // Under a switch that sets a size or the labels here in place of Icons
-    // and labels' own: which of the two holds, as Own style says it.
+    // and labels' own: which of the two holds, as Custom style says it.
     fun followsIcons(context: Context, own: Boolean): String =
         if (own) {
             context.getString(R.string.surface_own_style_on)

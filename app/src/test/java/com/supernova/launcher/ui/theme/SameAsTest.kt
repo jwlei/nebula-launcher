@@ -26,7 +26,7 @@ class SameAsTest {
         assertEquals(blue, back.effective(SurfaceId.DRAWER_DOCK))
     }
 
-    // A pick turns its Own style on; with that off, it follows as before.
+    // A pick turns its Custom style on; with that off, it follows as before.
     @Test
     fun aPickNeedsItsOwnStyleOn() {
         val config = dockOwn.withSameAs(SurfaceId.DRAWER_DOCK, SurfaceId.DOCK)
