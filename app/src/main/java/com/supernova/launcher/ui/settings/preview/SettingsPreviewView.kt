@@ -331,7 +331,9 @@ class SettingsPreviewView @JvmOverloads constructor(
                     if (com.supernova.launcher.ui.SearchBarPlacement.fromName(config.placement) ==
                         com.supernova.launcher.ui.SearchBarPlacement.NONE
                     ) INVISIBLE else VISIBLE
-                searchBar?.apply(config, surface)
+                searchBar?.apply(
+                    config, surface, com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+                )
                 val inset = dp(com.supernova.launcher.ui.theme.SurfaceSpacing.barSide(prefs))
                 (searchBar?.layoutParams as? LayoutParams)?.let { room ->
                     room.leftMargin = inset

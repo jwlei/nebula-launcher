@@ -33,8 +33,11 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.theme.SurfaceGradients
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceShadows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -833,6 +836,8 @@ class SearchController(
         }
         ui.searchPill.background = windowBarBackground(prefs, bar)
         ui.searchPill.elevation = windowBarElevation(prefs)
+        // Nebula: a shadow painted round it reaches past it (CastShadow).
+        ui.root.clipChildren = (ui.searchPill.background as? BackdropDrawable)?.shadow == null
         ui.searchInput.hint = if (prefs.searchWindowHint) binding.root.context.getString(R.string.search_hint) else null
         // With its hint off the field keeps its name for TalkBack, as the drawer's does.
         ui.searchInput.contentDescription =
@@ -854,7 +859,7 @@ class SearchController(
     // its shadow).
     private fun windowBarElevation(prefs: com.supernova.launcher.data.LauncherPrefs): Float {
         val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop
-        val shadow = config.shadow && config.pane == null
+        val shadow = SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)?.builtIn == true && config.pane == null
         return if (shadow) binding.root.dp(BAR_SHADOW_DP) else 0f
     }
 
@@ -868,14 +873,16 @@ class SearchController(
         val radius = binding.root.dp(config.radius.coerceIn(0, DesktopSearchBarConfig.MAX_RADIUS).toFloat())
         val alpha = (config.alpha.coerceIn(0f, 1f) * OPAQUE).toInt()
         config.pane?.let { glass -> return GlassPillDrawable(glass, radius).also { it.alpha = alpha } }
-        return android.graphics.drawable.GradientDrawable().apply {
+        // Nebula: one that paints the home bar's shadow where it has one.
+        val density = binding.root.resources.displayMetrics.density
+        val painted = CastShadow.painted(binding.root, prefs, SurfaceId.SEARCH_BAR)?.takeIf { !config.wireframe }
+        return CastShadow.shape(SurfaceId.SEARCH_BAR, painted).apply {
             cornerRadius = radius
             if (config.wireframe) {
                 setStroke(binding.root.dp(2f).toInt(), (alpha shl 24) or (bar.text and 0xFFFFFF))
             } else {
                 SurfaceGradients.fill(this, SurfaceId.SEARCH_BAR, (alpha shl 24) or (bar.surface and 0xFFFFFF))
                 // Nebula: and its border, as the home bar's.
-                val density = binding.root.resources.displayMetrics.density
                 com.supernova.launcher.ui.theme.SurfaceBorder.apply(this, bar.outline, density)
             }
         }

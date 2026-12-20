@@ -196,7 +196,10 @@ class HomePreviewView @JvmOverloads constructor(
         val side = dp(BAR_SIDE_DP)
         addAt(bar, side.toFloat(), top.toFloat(), (homeWidth - 2 * side).toFloat(), dp(BAR_HEIGHT_DP).toFloat())
         val surface = Styles.resolve(context, prefs).of(SurfaceId.SEARCH_BAR)
-        bar.apply(SearchBarConfig.decode(prefs.searchBarConfig).desktop, surface)
+        bar.apply(
+            SearchBarConfig.decode(prefs.searchBarConfig).desktop, surface,
+            com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+        )
     }
 
     // An icon and its label, as item_icon.xml builds one: the icon at the

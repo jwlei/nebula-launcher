@@ -3203,7 +3203,9 @@ class LauncherActivity :
             binding.desktopSearchBar.apply(
                 barConfig,
                 com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
-                    .of(com.supernova.launcher.ui.theme.SurfaceId.SEARCH_BAR)
+                    .of(com.supernova.launcher.ui.theme.SurfaceId.SEARCH_BAR),
+                com.supernova.launcher.ui.theme.SurfaceShadows
+                    .of(prefs, com.supernova.launcher.ui.theme.SurfaceId.SEARCH_BAR)
             )
         }
         // A phone on its side shares one row between the bar (left) and the

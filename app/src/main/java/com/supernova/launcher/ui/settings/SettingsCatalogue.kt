@@ -1383,19 +1383,18 @@ object SettingsCatalogue {
                 // Glass and the wireframe draw no border of their own.
             ) + template.border(SurfaceId.SEARCH_BAR, borderColor).map {
                 it.hiddenWhen(desktopGlassHidden).hiddenWhen(desktopWireframeHidden).waitsOnDesktopBar()
-            } + listOf(
-                // Glass takes the place of wireframe and shadow; they keep
-                // their settings, out of sight, while it is on.
+            } + template.shadow.rows(SurfaceId.SEARCH_BAR, borderColor) {
+                // Nebula: a shadow round the fill only, as the border: none
+                // under glass or round the wireframe.
+                desktopGlassHidden(it) ?: desktopWireframeHidden(it)
+            }.map { it.waitsOnDesktopBar() } + listOf(
+                // Glass takes the place of the wireframe, which keeps its
+                // setting, out of sight, while it is on.
                 SettingItem.Toggle(
                     R.string.search_bar_wireframe,
                     get = { SearchBarPrefs.desktopBar(it).wireframe },
                     set = { on -> rows.editDesktopBar { it.copy(wireframe = on) } },
                     subtitle = R.string.search_bar_wireframe_summary
-                ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
-                SettingItem.Toggle(
-                    R.string.search_bar_shadow_named,
-                    get = { SearchBarPrefs.desktopBar(it).shadow },
-                    set = { on -> rows.editDesktopBar { it.copy(shadow = on) } }
                 ).hiddenWhen(desktopGlassHidden).waitsOnDesktopBar(),
                 SettingItem.Toggle(
                     R.string.search_bar_hint,
