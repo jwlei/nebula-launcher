@@ -529,6 +529,9 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     private fun tickDock(prefs: LauncherPrefs) {
         tickSurface(prefs, SurfaceId.DOCK)
+        // Nebula: its shadow, as the dock paints it (CastShadow).
+        (surfaceBg as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
+            com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DOCK)
         // The radius bar ticks here too.
         if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
             roundDock(dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat())

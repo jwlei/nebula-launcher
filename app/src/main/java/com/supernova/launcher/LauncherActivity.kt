@@ -3398,6 +3398,12 @@ class LauncherActivity :
         }
         com.supernova.launcher.ui.backdrop.Backdrop
             .apply(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        // Nebula: its shadow round the background (SurfaceShadows), none
+        // without one; the root doesn't clip it.
+        val dockShadow = com.supernova.launcher.ui.backdrop.CastShadow
+            .painted(binding.dockBar, prefs, com.supernova.launcher.ui.theme.SurfaceId.DOCK)
+        com.supernova.launcher.ui.backdrop.CastShadow
+            .on(binding.dockBar, com.supernova.launcher.ui.theme.SurfaceId.DOCK, dockShadow, prefs)
         // As a view: the dock's border may run along some sides only.
         com.supernova.launcher.ui.theme.SurfaceBorder
             .apply(binding.dockBar, resolvedDock.outline, resources.displayMetrics.density)

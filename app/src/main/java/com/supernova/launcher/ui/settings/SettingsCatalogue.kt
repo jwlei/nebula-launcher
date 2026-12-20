@@ -790,6 +790,10 @@ object SettingsCatalogue {
                     rows.color(t, c, default = d, onPick = p)
                 }
                     .waitsOn(R.string.dock_enabled, dockOff).nested(2),
+            ) + template.shadow.rows(SurfaceId.DOCK, borderColor, dockBgHidden).map {
+                // Under the background, as the border is: it is the background's shadow.
+                it.waitsOn(R.string.dock_enabled, dockOff).nested(it.nestLevel + 1)
+            } + listOf(
                 SettingItem.Header(R.string.group_layout),
                 SettingItem.Slider(
                     R.string.dock_count,
