@@ -1039,7 +1039,8 @@ object SettingsCatalogue {
                     min = 0, max = 48,
                     get = { it.drawerPaddingV },
                     set = { viewModel.set(Pref.drawerPaddingV, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(drawerPaddingV = v) }
                 ).nested(),
                 SettingItem.Toggle(
                     R.string.drawer_labels,
@@ -2493,7 +2494,12 @@ object SettingsCatalogue {
                 min = 9, max = 18,
                 get = { override(it).size ?: it.labelSize },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(size = v) } },
-                display = { context.getString(R.string.label_size_value, it) }
+                display = { context.getString(R.string.label_size_value, it) },
+                // Nebula: the page's preview follows the bar as it moves.
+                preview = { p, v ->
+                    val config = LabelConfig.decode(p.labelConfig)
+                    p.copy(labelConfig = config.with(labelContext, config.stored(labelContext).copy(size = v)).encode())
+                }
             ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
             SettingItem.Row(
                 R.string.label_font,
