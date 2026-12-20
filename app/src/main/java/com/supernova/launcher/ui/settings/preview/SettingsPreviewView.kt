@@ -548,6 +548,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         (surfaceBg as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
             com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DOCK)
         // The radius bar ticks here too, in placeDock (roundDock).
+        dockPrefs = prefs
         tickDockSearch(prefs)
         dockBar?.let { bar ->
             placeDock(bar, prefs)
@@ -1082,9 +1083,13 @@ class SettingsPreviewView @JvmOverloads constructor(
         addDockContent(bar, side = 0, bottom = 0, inks = if (showsInks) inkPlate(prefs, resolved) else null)
         addDockSearchBar(bar)
         placeDock(bar, prefs)
-        // The screen's corners are known once the preview is on screen.
-        bar.post { if (dockBar === bar) placeDock(bar, prefs) }
+        // The screen's corners are known once the preview is on screen; by
+        // then a tick may have brought newer prefs.
+        bar.post { if (dockBar === bar) placeDock(bar, dockPrefs ?: prefs) }
     }
+
+    // The prefs the dock was last placed for.
+    private var dockPrefs: LauncherPrefs? = null
 
     // Nebula: the dock page's search bar in its look and side inset.
     private fun tickDockSearch(prefs: LauncherPrefs) {
