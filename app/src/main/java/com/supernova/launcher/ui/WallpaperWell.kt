@@ -9,6 +9,7 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.widget.LinearLayout
+import androidx.core.graphics.withClip
 
 // A rounded hole through a sheet: before drawing its children it clears its
 // own rounded box in the sheet's (translucent) window, wiping out the sheet
@@ -52,10 +53,7 @@ class WallpaperWell @JvmOverloads constructor(
         // well's clipping off) stops at the well's rounded edge.
         shape.rewind()
         shape.addRoundRect(box, radius, radius, Path.Direction.CW)
-        val saved = canvas.save()
-        canvas.clipPath(shape)
-        super.dispatchDraw(canvas)
-        canvas.restoreToCount(saved)
+        canvas.withClip(shape) { super.dispatchDraw(this) }
     }
 
     private companion object {
