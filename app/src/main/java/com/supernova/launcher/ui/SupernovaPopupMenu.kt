@@ -572,21 +572,24 @@ class SupernovaPopupMenu(
             cornerRadius = context.dp(PILL_CORNER_DP).toFloat()
         }
         blurBehind(view)
-        lift(view)
+        liftPill(view)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
     }
 
     // Nebula: a slab's or a pill's shadow: the built-in lift, or one painted
     // round it, made a background that paints it before its border is laid.
-    private fun lift(view: View) {
-        view.elevation = 0f
-        // A pill's is the content's to paint, with the other pills' (PillShadows).
-        if (view === bubble) {
-            CastShadow.on(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP, painted, Backdrop.prefs)
-        } else {
-            pills += view
-            if (content.background == null) content.background = PillShadows()
-        }
+    // The slab's. Called while the menu is still being built (the slab's
+    // own initialiser), so it reads nothing declared after the slab.
+    private fun lift(slab: View) {
+        slab.elevation = 0f
+        CastShadow.on(slab, com.supernova.launcher.ui.theme.SurfaceId.POPUP, painted, Backdrop.prefs)
+    }
+
+    // A pill's is the content's to paint, with the other pills' (PillShadows).
+    private fun liftPill(pill: View) {
+        pill.elevation = 0f
+        pills += pill
+        if (content.background == null) content.background = PillShadows()
     }
 
     // Nebula: the pills' shadows, painted in one pass under all of them and
