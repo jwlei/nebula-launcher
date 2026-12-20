@@ -1006,7 +1006,9 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.accentColor = appliedAccent
         // The text's colour, faint: it shows on any card and block.
         groupCards.dividerColor =
-            androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.settingsText), DIVIDER_ALPHA)
+            androidx.core.graphics.ColorUtils.setAlphaComponent(
+                getColor(R.color.settingsText), com.supernova.launcher.ui.theme.SettingsColors.CARD_DIVIDER_ALPHA
+            )
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -3297,7 +3299,6 @@ class SettingsActivity : AppCompatActivity() {
 
 
         private const val STATE_SECTION = "settings_section"
-        private const val DIVIDER_ALPHA = 0x1A
         private const val STATE_GROUP = "settings_group"
         private const val STATE_FOLDER = "settings_folder"
         private const val STATE_PLACES = "settings_places"
