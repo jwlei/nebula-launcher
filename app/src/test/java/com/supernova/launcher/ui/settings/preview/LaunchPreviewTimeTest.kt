@@ -37,8 +37,22 @@ class LaunchPreviewTimeTest {
     }
 
     @Test
-    fun thePillIsOfferedOnlyWhenTheSpeedIsNotNormal() {
-        assertTrue(LaunchPreviewTime.offersNormal(AnimationSpeed.FAST.factor))
-        assertFalse(LaunchPreviewTime.offersNormal(AnimationSpeed.RELAXED.factor))
+    fun thePillIsOfferedOnlyWhenASpeedIsNotNormal() {
+        val speeds = LaunchPreviewTime.Speeds
+        assertTrue(LaunchPreviewTime.offersNormal(speeds.of(AnimationSpeed.FAST.factor, 1f, 1f)))
+        assertFalse(LaunchPreviewTime.offersNormal(speeds.of(AnimationSpeed.RELAXED.factor, 1f, 1f)))
+        // The system's own scales count: a phone set to half speed, or to none.
+        assertTrue(LaunchPreviewTime.offersNormal(speeds.of(AnimationSpeed.RELAXED.factor, 1f, 0.5f)))
+        assertTrue(LaunchPreviewTime.offersNormal(speeds.of(AnimationSpeed.RELAXED.factor, 0f, 1f)))
+    }
+
+    @Test
+    fun theLaunchersPartTakesTheAnimatorScaleAndTheSystemsItsOwn() {
+        val speeds = LaunchPreviewTime.Speeds.of(AnimationSpeed.FAST.factor, 2f, 0.5f)
+        assertEquals(1f, speeds.own)
+        assertEquals(0.5f, speeds.system)
+        // The open is given no less than its normal length.
+        assertEquals(1f, speeds.slowest)
+        assertEquals(3f, LaunchPreviewTime.Speeds(3f, 1.5f).slowest)
     }
 }

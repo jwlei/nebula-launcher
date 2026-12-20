@@ -25,7 +25,8 @@ import kotlin.math.max
 // launcher or the system draws from the icon moves them at a time into the
 // open (LaunchPreviewView keeps the clock and the anim-resource styles).
 // Nebula: Circle and Adaptive icon move on the launcher's own curves and
-// timeline (LaunchPrelude, IconLift), at `speed` (LaunchPreviewTime).
+// timeline (LaunchPrelude, IconLift), at the launcher's speed; what the
+// system plays, at the system's (LaunchPreviewTime.Speeds).
 internal class LaunchStage(
     private val host: FrameLayout,
     private val home: View,
@@ -49,8 +50,8 @@ internal class LaunchStage(
     private val placed = RectF()
     private val from = RectF()
 
-    // How long the launcher's own part takes against normal speed.
-    var speed = LaunchPreviewTime.NORMAL
+    // How long each part takes against normal speed.
+    var speeds = LaunchPreviewTime.Speeds.NORMAL_SPEEDS
 
     private val decelerate = DecelerateInterpolator(DECELERATE)
     private val accelerateCubic = AccelerateInterpolator(ACCELERATE_CUBIC)
@@ -93,10 +94,10 @@ internal class LaunchStage(
         when (style) {
             LaunchAnimation.ADAPTIVE_ICON -> adaptive(o, icon)
             LaunchAnimation.CIRCLE -> circle(o, icon)
-            LaunchAnimation.ZOOM -> scaleUp(fraction(o, ZOOM_MS, decelerate), RectF(icon))
+            LaunchAnimation.ZOOM -> scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), RectF(icon))
             // Reveal, and System, whose launch is the same clip reveal. The
             // anim-resource styles end with the window in place, as here.
-            else -> reveal(fraction(o, REVEAL_MS, decelerate), icon)
+            else -> reveal(fraction(o, speeds.bySystem(REVEAL_MS), decelerate), icon)
         }
     }
 
@@ -140,19 +141,19 @@ internal class LaunchStage(
         val timeline = IconLift(
             start.left, start.top, start.width(), start.height(), host.width.toFloat(), host.height.toFloat(), cell
         )
-        val ms = LaunchPreviewTime.atNormal(o, speed).coerceAtMost(IconLift.TOTAL_MS)
+        val ms = LaunchPreviewTime.atNormal(o, speeds.own).coerceAtMost(IconLift.TOTAL_MS)
         timeline.place(ms, start, placed)
         lift.translationX = placed.left
         lift.translationY = placed.top
         lift.scaleX = placed.width() / liftSize
         lift.scaleY = placed.height() / liftSize
         lift.alpha = timeline.alpha(ms)
-        val handOff = LaunchPreviewTime.scaled(timeline.handOffMs, speed)
+        val handOff = LaunchPreviewTime.scaled(timeline.handOffMs, speeds.own)
         if (o < handOff) {
             window.visibility = View.INVISIBLE
         } else {
             timeline.place(timeline.handOffMs, start, from)
-            scaleUp(fraction(o - handOff, ZOOM_MS, decelerate), from)
+            scaleUp(fraction(o - handOff, speeds.bySystem(ZOOM_MS), decelerate), from)
         }
     }
 
@@ -163,9 +164,9 @@ internal class LaunchStage(
         circle.cx = icon.exactCenterX()
         circle.cy = icon.exactCenterY()
         val far = hypot(max(circle.cx, host.width - circle.cx), max(circle.cy, host.height - circle.cy))
-        val fillMs = LaunchPreviewTime.scaled(LaunchPrelude.CIRCLE_FILL_MS.toFloat(), speed)
+        val fillMs = LaunchPreviewTime.scaled(LaunchPrelude.CIRCLE_FILL_MS.toFloat(), speeds.own)
         circle.radius = far * fraction(o, fillMs, LaunchPrelude.CIRCLE_EASE)
-        window.alpha = fraction(o - fillMs, FADE_MS, accelerateCubic)
+        window.alpha = fraction(o - fillMs, speeds.bySystem(FADE_MS), accelerateCubic)
     }
 
     private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f

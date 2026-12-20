@@ -12,10 +12,12 @@ import androidx.core.graphics.drawable.toBitmap
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
+import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
+import com.supernova.launcher.ui.settings.preview.LaunchPreviewTime
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
@@ -25,7 +27,9 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // The picker for a motion setting (#260, #294): the option in force plays on a
 // loop in a mini home screen above the list, and a tap on another option
 // picks it and plays it there, the sheet staying up to try the next. A tap
-// on the preview plays it again from the start.
+// on the preview plays it again from the start. Nebula: a page of its own in
+// the settings pages' colours, as the colour pickers are (StyleStage.paintSheet),
+// its options on a card.
 object MotionChoiceSheet {
 
     // The catalogue's rows for a motion setting: as its plain choice rows,
@@ -107,6 +111,7 @@ object MotionChoiceSheet {
         play(choice.selected.coerceAtLeast(0))
 
         sheet.setContentView(binding.root)
+        StyleStage.paintSheet(colors, sheet, viewModel.state.value.prefs)
         sheet.show()
     }
 
@@ -130,8 +135,12 @@ object MotionChoiceSheet {
                 val copy = icon.constantState?.newDrawable(activity.resources)?.mutate() ?: icon
                 viewModel.appCatalog().dominantColorOf(copy.toBitmap(SAMPLE_SIZE, SAMPLE_SIZE))
             }
-            val speed = viewModel.state.value.prefs.animationSpeed.factor
-            val view = LaunchPreviewView(activity, icons, columns, color, speed)
+            // As an open plays on this phone: the system's scales too.
+            val speeds = LaunchPreviewTime.Speeds.of(
+                Animations.factor(viewModel.state.value.prefs),
+                Animations.systemScale(activity), Animations.transitionScale(activity)
+            )
+            val view = LaunchPreviewView(activity, icons, columns, color, speeds)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.DrawerPage -> {
