@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -18,6 +19,7 @@ import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withSave
+import androidx.core.graphics.withScale
 import androidx.core.graphics.withTranslation
 import kotlin.math.roundToInt
 
@@ -108,19 +110,71 @@ class IconRenderer(context: Context) {
     }
 
     // How wide a pack's typical icon is, by its package (the catalog's
-    // IconPackRepository.artBox); null for one that can't be measured.
-    var packArtBox: (pack: String) -> Float? = { null }
+    // IconPackRepository.art); null for one that can't be measured. Nebula:
+    // with how wide its middle icon is, round or square (PackArtBox.Measure).
+    var packMeasure: (pack: String) -> PackArtBox.Measure? = { null }
+
+    // Nebula: the icon pack applied now, whose icons a themed icon's plate
+    // is sized by (renderThemed); null for none.
+    var appliedPack: String? = null
 
     // Nebula: how wide the pack's typical icon comes out, as a share of the
     // icon: its width on its own canvas times the scale the whole pack is
     // drawn at (asIsFraction, with the pack as the set). Null for a pack that
     // can't be measured. A themed icon with no plate is drawn this wide.
     fun packArtShare(pack: String, shape: IconShape, customShape: CustomShapeSpec?): Float? {
-        val box = packArtBox(pack) ?: return null
+        val box = packMeasure(pack)?.box ?: return null
+        return (box * packScale(box, shape, customShape)).coerceAtMost(1f)
+    }
+
+    // The scale every icon of a pack whose typical icon is `box` wide is
+    // drawn at (asIsFraction, with the pack as the set).
+    private fun packScale(box: Float, shape: IconShape, customShape: CustomShapeSpec?): Float {
         val (scale, maskBox) = adaptiveFootprint(shape, customShape)
         val full = 1f / scale
-        val drawn = if (normalizeSize) minOf(full, maskBox / box) else full
-        return (box * drawn).coerceAtMost(1f)
+        return if (normalizeSize) minOf(full, maskBox / box) else full
+    }
+
+    // Nebula: a themed icon (ThemedIconPainter) among the applied pack's art.
+    // With no plate it is its glyph alone (renderRaw). On its plate it is an
+    // adaptive icon, and drawn as one its plate filled the whole shape, a
+    // size over the pack's line glyphs or smaller tiles beside it. So the
+    // plate, glyph and all, is drawn down until it is as wide as the pack's
+    // middle icon comes out (PackArtBox.plateFraction). With no pack, or one
+    // that can't be measured, it is drawn as before.
+    fun renderThemed(source: Drawable, shape: IconShape, customShape: CustomShapeSpec?, glass: PaneGlass?): Drawable {
+        val plated = (source as? AdaptiveIconDrawable)?.background is ThemedPlate
+        val fraction = if (plated) themedPlateFraction(shape, customShape) else 1f
+        return when {
+            source is BareGlyph -> renderRaw(source)
+            fraction < 1f -> drawnDown(source, shape.pathFor(iconSizePx.toFloat(), customShape), glass, fraction)
+            else -> render(source, null, shape, customShape, glass)
+        }
+    }
+
+    // How far a themed plate is drawn down to stand as wide as the applied
+    // pack's middle icon: that icon's width on its canvas times the scale
+    // the pack is drawn at, against the shape's own width.
+    private fun themedPlateFraction(shape: IconShape, customShape: CustomShapeSpec?): Float {
+        val measure = appliedPack?.let(packMeasure)
+        val share = measure?.let { it.extent * packScale(it.box, shape, customShape) }
+        return PackArtBox.plateFraction(share, adaptiveFootprint(shape, customShape).second)
+    }
+
+    // An adaptive icon composed `fraction` of the icon across, in its middle,
+    // drawn at that size rather than shrunk from a copy. A glass pane's
+    // outline, which casts its shadow, is drawn down with it.
+    private fun drawnDown(source: Drawable, shapePath: Path?, glass: PaneGlass?, fraction: Float): Drawable {
+        val size = iconSizePx
+        val bitmap = createBitmap(size, size)
+        val canvas = Canvas(bitmap)
+        val centre = size / 2f
+        var glassMask: Path? = null
+        canvas.withScale(fraction, fraction, centre, centre) {
+            glassMask = drawSource(this, source, null, shapePath, glass)
+        }
+        glassMask?.transform(Matrix().apply { setScale(fraction, fraction, centre, centre) })
+        return if (shadow) withShadow(bitmap, glassMask) else bitmap.toDrawable(resources)
     }
 
     // A legacy icon drawn as it is, by the as-is rule: Reshape legacy Off, or
@@ -333,7 +387,7 @@ class IconRenderer(context: Context) {
     // (line art, a glyph) is drawn whole, since the shape's overfill and clip
     // cut its outer lines away.
     // `pack` is the package it comes from: every icon of one pack is drawn
-    // at one scale, by its typical icon (packArtBox), as the pack made them.
+    // at one scale, by its typical icon (packMeasure), as the pack made them.
     // Art with no pack to measure is sized on its own.
     fun renderPackArt(
         source: Drawable,
@@ -343,7 +397,7 @@ class IconRenderer(context: Context) {
     ): Drawable {
         val asMade = source !is AdaptiveIconDrawable && (shape == IconShape.SYSTEM || !solid(source))
         if (!asMade) return render(source, null, shape, customShape, null)
-        return drawnAsIs(source, asIsFraction(source, pack?.let(packArtBox), shape, customShape))
+        return drawnAsIs(source, asIsFraction(source, pack?.let(packMeasure)?.box, shape, customShape))
     }
 
     private fun packArtDrawable(bitmap: Bitmap, margin: Int): Drawable = when {

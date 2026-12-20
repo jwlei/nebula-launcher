@@ -15,6 +15,7 @@ import com.supernova.launcher.data.IconRenderer
 import com.supernova.launcher.data.IconShape
 import com.supernova.launcher.data.PackArtBox
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.data.ThemedPlate
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -160,9 +161,35 @@ class IconSizeTableTest {
         }
     }
 
+    // Nebula: a themed icon's plate comes out as wide as the applied pack's
+    // icons, a pack of line glyphs or of discs; with no pack it is as wide
+    // as an adaptive icon, as before.
+    @Test
+    fun aThemedPlateIsAsWideAsThePacksIcons() {
+        for (normalize in listOf(true, false)) {
+            val renderer = renderer(normalize)
+            val themed = AdaptiveIconDrawable(ThemedPlate(THEMED), null)
+            val packs = listOf(
+                Triple(List(3) { glyph(NARROW_GLYPH) }, glyph(NARROW_GLYPH), GLYPH_COLOR),
+                Triple(List(3) { disc() }, disc(), DISC_COLOR)
+            )
+            for ((pack, art, color) in packs) {
+                val measure = PackArtBox.measure(pack)
+                val artWidth = width(renderer.packArt(art, IconShape.SYSTEM, measure?.box), color)
+                renderer.packMeasure = { measure }
+                renderer.appliedPack = PACK
+                val plate = width(renderer.renderThemed(themed, IconShape.SYSTEM, null, null), THEMED)
+                assertClose("normalize=$normalize plate by pack of colour $color", artWidth, plate)
+            }
+            renderer.appliedPack = null
+            val alone = width(renderer.renderThemed(themed, IconShape.SYSTEM, null, null), THEMED)
+            assertClose("normalize=$normalize no pack", adaptiveWidth(renderer), alone)
+        }
+    }
+
     // A pack's art, its pack's typical icon measured as `box` (null: none).
     private fun IconRenderer.packArt(art: Drawable, shape: IconShape, box: Float?): Drawable {
-        packArtBox = { box }
+        packMeasure = { box?.let { PackArtBox.Measure(it, it) } }
         return renderPackArt(art, shape, null, PACK)
     }
 
@@ -266,6 +293,7 @@ class IconSizeTableTest {
         const val HAND_COLOR = Color.YELLOW
         const val GLYPH_COLOR = Color.CYAN
         const val ADAPTIVE = Color.MAGENTA
+        const val THEMED = Color.GREEN
         const val SHADOW_COLOR = 0xA0000000.toInt()
         const val OPAQUE = 200
         const val COLOR_TOLERANCE = 90

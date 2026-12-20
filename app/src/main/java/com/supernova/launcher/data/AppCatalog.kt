@@ -35,7 +35,7 @@ class AppCatalog(
     private val launcherApps = context.getSystemService(LauncherApps::class.java)
     private val userManager = context.getSystemService(UserManager::class.java)
     private val pm = context.packageManager
-    private val iconRenderer = IconRenderer(context).apply { packArtBox = iconPacks::artBox }
+    private val iconRenderer = IconRenderer(context).apply { packMeasure = iconPacks::art }
     private val profileBadge = ProfileBadge(context)
     private val listedShortcuts = ListedShortcuts(context, iconRenderer, profileBadge) { draw ->
         waiters.ahead { synchronized(renderLock) { draw() } }
@@ -410,9 +410,9 @@ class AppCatalog(
         return runLogged("render icon") {
             when {
                 gallery != null -> pickedPicture(gallery.bitmap, effectiveShape)
-                // Nebula: a themed icon with no plate is its glyph alone: no
-                // shape, glass or pack plate, but the icons' shadow.
-                source is BareGlyph -> iconRenderer.renderRaw(source)
+                // Nebula: a themed icon is sized among the pack's art: with no
+                // plate its glyph alone, on its plate as wide as the pack's icons.
+                source.isThemedLook() -> iconRenderer.renderThemed(source, effectiveShape, customShapeSpec, glass)
                 ownIcon -> iconRenderer.renderOwnIcon(source, effectiveShape, customShapeSpec, glass)
                 artPack != null -> iconRenderer.renderPackArt(source, effectiveShape, customShapeSpec, artPack)
                 else -> iconRenderer.render(source, decoration, effectiveShape, customShapeSpec, glass)
@@ -448,6 +448,7 @@ class AppCatalog(
         // the first has warmed.
         if (iconPacks.isLoaded(packageName)) return
         iconPacks.load(packageName)
+        iconRenderer.appliedPack = packageName?.takeIf { it.isNotBlank() }
         packStamp = packageName?.let { runCatching { pm.getPackageInfo(it, 0).lastUpdateTime }.getOrNull() } ?: 0L
         iconCache.evictAll()
         dominantColors.clear()
@@ -969,8 +970,9 @@ class AppCatalog(
         // settings, so the disk cache starts over. Nebula: 9, glass icons
         // keep some of their backing where their art would be lost (GlassReadable);
         // 10, a glyph on a faint disc is no foreground tile (BakedBacking.covers);
-        // 11, a legacy icon's cleared tile keeps some backing too (LegacyGlass).
-        const val DISK_FORMAT = 11
+        // 11, a legacy icon's cleared tile keeps some backing too (LegacyGlass);
+        // 12, a themed icon's plate is as wide as the pack's icons (renderThemed).
+        const val DISK_FORMAT = 12
 
         // Marks a Large icon's copy in a cache key.
         const val LARGE_KEY = "^large"

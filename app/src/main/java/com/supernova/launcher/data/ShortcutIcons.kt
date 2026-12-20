@@ -47,15 +47,10 @@ internal class ShortcutIcons(
     private fun ownIcon(own: Drawable, ownPhoto: Bitmap?, edit: AppOverride, shape: IconShape, glass: PaneGlass?) =
         when (edit.iconVariant) {
             ORIGINAL -> renderer.render(own, null, shape, customShape, null)
-            // Nebula: one with no plate (BareGlyph) is its glyph alone, as an
-            // app's is: unshaped and without glass, but with the shadow.
-            THEMED -> themedLayer(own).let { layer ->
-                if (layer is BareGlyph) {
-                    renderer.renderRaw(layer)
-                } else {
-                    renderer.render(layer, null, shape, customShape, glass)
-                }
-            }
+            // Nebula: sized among the pack's art as an app's themed icon is:
+            // with no plate its glyph alone, on its plate as wide as the
+            // pack's icons (IconRenderer.renderThemed).
+            THEMED -> renderer.renderThemed(themedLayer(own), shape, customShape, glass)
             else -> ownPhoto?.let { renderer.renderPicture(it, shape, customShape) }
                 ?: renderer.render(own, null, shape, customShape, glass)
         }

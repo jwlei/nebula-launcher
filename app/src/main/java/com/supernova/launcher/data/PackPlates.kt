@@ -35,9 +35,9 @@ class PackPlates(
         )
     }
 
-    // The backs' typical width, for a pack with no art of its own to size
-    // its plated icons by.
-    fun backsBox(): Float? = PackArtBox.of(backs)
+    // The backs measured, for a pack with no art of its own to size its
+    // plated icons by.
+    fun backsMeasure(): PackArtBox.Measure? = PackArtBox.measure(backs)
 
     // component is null where there is nothing to key on, which takes the
     // first, the way this always behaved.
