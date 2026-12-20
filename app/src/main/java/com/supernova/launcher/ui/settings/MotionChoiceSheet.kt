@@ -122,11 +122,14 @@ object MotionChoiceSheet {
             Triple(view, { i: Int -> ChoicePreview.PageEffect.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.Launch -> {
+            // None when the icon has no colour of its own: Circle fills
+            // white then, as the launcher does.
             val color = icons.getOrNull(1)?.let { icon ->
                 val copy = icon.constantState?.newDrawable(activity.resources)?.mutate() ?: icon
                 viewModel.appCatalog().dominantColorOf(copy.toBitmap(SAMPLE_SIZE, SAMPLE_SIZE))
-            } ?: activity.getColor(R.color.textSecondary)
-            val view = LaunchPreviewView(activity, icons, columns, color)
+            }
+            val speed = viewModel.state.value.prefs.animationSpeed.factor
+            val view = LaunchPreviewView(activity, icons, columns, color, speed)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.Drawer -> {

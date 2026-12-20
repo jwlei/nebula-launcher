@@ -32,6 +32,10 @@
     <string name="border_thickness">Tykkelse</string>
     <string name="settings_preview_mode">Forhåndsvisning av innstillingene, %1$s. Trykk for å se den andre.</string>
     <string name="theme_preview_mode">Forhåndsvisning av temaet, %1$s. Trykk for å se den andre.</string>
+    <string name="launch_preview_your_speed">Din hastighet</string>
+    <string name="launch_preview_normal_speed">Normal hastighet</string>
+    <string name="launch_preview_at_yours">Forhåndsvisning av appanimasjonen, med din hastighet. Trykk for normal hastighet.</string>
+    <string name="launch_preview_at_normal">Forhåndsvisning av appanimasjonen, med normal hastighet. Trykk for din hastighet.</string>
     <string name="needs_bar_off_dock_bottom">Ikke mens søkefeltet er under dokken</string>
     <string name="backdrop_warning_title">Uskarpheten kan ikke vise bakgrunnen din</string>
     <string name="backdrop_warning_service">Slå på tilgjengelighetstjenesten til Nebula, som tar et bilde av bakgrunnen til uskarphet. Trykk for å se hvordan.</string>

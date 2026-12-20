@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
+import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -55,7 +56,7 @@ class LaunchPrelude(private val root: ViewGroup) {
         launched = false
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = durationMs
-            interpolator = DecelerateInterpolator()
+            interpolator = CIRCLE_EASE
             addUpdateListener { drawable.progress = it.animatedValue as Float }
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false
@@ -107,15 +108,11 @@ class LaunchPrelude(private val root: ViewGroup) {
         icon.alpha = 0f
         launched = false
         val bounds = Rect()
+        val placed = RectF()
         fun place(ms: Float) {
-            val scale = 1f + (lift.endScale - 1f) * EXAGGERATED_EASE.getInterpolation(lift.scaleProgress(ms))
-            val centerX = iconRect.centerX() + lift.dx * AGGRESSIVE_EASE.getInterpolation(lift.xProgress(ms))
-            val centerY = iconRect.centerY() + lift.dy * AGGRESSIVE_EASE.getInterpolation(lift.yProgress(ms))
-            val halfWidth = iconRect.width() * scale / 2f
-            val halfHeight = iconRect.height() * scale / 2f
+            lift.place(ms, iconRect, placed)
             bounds.set(
-                (centerX - halfWidth).roundToInt(), (centerY - halfHeight).roundToInt(),
-                (centerX + halfWidth).roundToInt(), (centerY + halfHeight).roundToInt()
+                placed.left.roundToInt(), placed.top.roundToInt(), placed.right.roundToInt(), placed.bottom.roundToInt()
             )
             drawable.bounds = bounds
             drawable.alpha = (lift.alpha(ms) * 255).roundToInt()
@@ -204,13 +201,18 @@ class LaunchPrelude(private val root: ViewGroup) {
         override fun getOpacity(): Int = PixelFormat.TRANSLUCENT
     }
 
-    private companion object {
+    companion object {
         // How long the filled circle may outstay a launch that never stops
         // the launcher.
-        const val COVER_HOLD_MS = 1000L
+        private const val COVER_HOLD_MS = 1000L
+        // Nebula: Circle's fill at normal speed (LauncherActivity), and the
+        // curves the launcher's own launch animations run on, shared with
+        // the App animation preview (LaunchStage).
+        const val CIRCLE_FILL_MS = 280L
+        internal val CIRCLE_EASE: TimeInterpolator = DecelerateInterpolator()
         // Launcher3's AGGRESSIVE_EASE and EXAGGERATED_EASE.
-        val AGGRESSIVE_EASE = PathInterpolator(0.2f, 0f, 0f, 1f)
-        val EXAGGERATED_EASE = PathInterpolator(
+        internal val AGGRESSIVE_EASE: TimeInterpolator = PathInterpolator(0.2f, 0f, 0f, 1f)
+        internal val EXAGGERATED_EASE: TimeInterpolator = PathInterpolator(
             android.graphics.Path().apply {
                 moveTo(0f, 0f)
                 cubicTo(0.05f, 0f, 0.133333f, 0.08f, 0.166666f, 0.4f)
@@ -257,6 +259,17 @@ class IconLift(
     fun yProgress(ms: Float) = fraction(ms, 0f, yMs)
     fun scaleProgress(ms: Float) = fraction(ms, 0f, TOTAL_MS)
     fun alpha(ms: Float) = 1f - fraction(ms, FADE_DELAY_MS, fadeMs)
+
+    // Nebula: where the lifted icon is `ms` into the timeline, from where
+    // it was (icon), eased as Launcher3 eases it.
+    fun place(ms: Float, icon: RectF, out: RectF) {
+        val scale = 1f + (endScale - 1f) * LaunchPrelude.EXAGGERATED_EASE.getInterpolation(scaleProgress(ms))
+        val centerX = icon.centerX() + dx * LaunchPrelude.AGGRESSIVE_EASE.getInterpolation(xProgress(ms))
+        val centerY = icon.centerY() + dy * LaunchPrelude.AGGRESSIVE_EASE.getInterpolation(yProgress(ms))
+        val halfWidth = icon.width() * scale / 2f
+        val halfHeight = icon.height() * scale / 2f
+        out.set(centerX - halfWidth, centerY - halfHeight, centerX + halfWidth, centerY + halfHeight)
+    }
 
     private fun fraction(ms: Float, delay: Float, duration: Float) =
         ((ms - delay) / duration).coerceIn(0f, 1f)

@@ -3838,7 +3838,8 @@ class LauncherActivity :
         val rect = android.graphics.RectF(bounds).apply { offset(-root[0].toFloat(), -root[1].toFloat()) }
         if (style == LaunchAnimation.CIRCLE) {
             val color = viewModel.appCatalog().dominantColorOf(snapshot) ?: android.graphics.Color.WHITE
-            launchPrelude.circle(rect.centerX(), rect.centerY(), color, Animations.duration(prefs, CIRCLE_FILL_MS)) {
+            val fillMs = Animations.duration(prefs, com.supernova.launcher.ui.LaunchPrelude.CIRCLE_FILL_MS)
+            launchPrelude.circle(rect.centerX(), rect.centerY(), color, fillMs) {
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else {
@@ -6855,8 +6856,6 @@ class LauncherActivity :
         private const val DRAWER_PULL_BIAS = 1.2f
         // The band at the bottom where one-handed mode's swipe can start.
         private const val ONE_HANDED_ZONE_DP = 80f
-        // How long the Circle takes to fill the screen before the app opens.
-        private const val CIRCLE_FILL_MS = 280L
         // How long a folder member action waits for its change to be saved.
         private const val FOLDER_SAVE_WAIT_MS = 1_000L
         private const val PAGE_REBIND_WAIT_MS = 100L

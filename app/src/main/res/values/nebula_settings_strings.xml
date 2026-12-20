@@ -45,6 +45,10 @@
     <string name="border_thickness">Thickness</string>
     <string name="settings_preview_mode">Settings preview, %1$s. Tap to see the other.</string>
     <string name="theme_preview_mode">Theme preview, %1$s. Tap to see the other.</string>
+    <string name="launch_preview_your_speed">Your speed</string>
+    <string name="launch_preview_normal_speed">Normal speed</string>
+    <string name="launch_preview_at_yours">App animation preview, at your speed. Tap for normal speed.</string>
+    <string name="launch_preview_at_normal">App animation preview, at normal speed. Tap for your speed.</string>
     <!-- Why a dock background setting does nothing: the search bar under the dock keeps it inset. -->
     <string name="needs_bar_off_dock_bottom">Not while the search bar is below the dock</string>
     <!-- The Settings home page's warning while a surface is set to blur but the blur can't show the wallpaper. -->

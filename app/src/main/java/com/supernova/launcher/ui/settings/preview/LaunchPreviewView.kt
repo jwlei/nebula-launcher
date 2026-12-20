@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings.preview
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
@@ -22,14 +23,19 @@ import kotlin.math.sin
 // launcher's own (Circle, Adaptive icon) are drawn to their curves
 // (LaunchStage). It shows what each style asks for: a phone's own system
 // may play its own open animation instead (One UI does for most).
-// Built in code with its icons, never from a layout.
+// Built in code with its icons, never from a layout. Nebula: the
+// launcher's own part plays at the Animation speed set, and, when that is
+// not normal, a pill in its corner plays it at normal speed instead.
 @android.annotation.SuppressLint("ViewConstructor")
 class LaunchPreviewView(
     context: Context,
     icons: List<Drawable>,
     columns: Int,
-    // The tapped app's colour: Circle's fill and the mini app's bar.
-    appColor: Int
+    // The tapped app's colour: Circle's fill and the mini app's bar; null
+    // when it has none.
+    appColor: Int?,
+    // The Animation speed set (AnimationSpeed.factor).
+    private val speed: Float = LaunchPreviewTime.NORMAL
 ) : FrameLayout(context) {
 
     private val home = MotionPreviewParts.page(context, icons, columns)
@@ -47,8 +53,27 @@ class LaunchPreviewView(
 
     init {
         setStaticTransformationsEnabled(true)
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        stage.speed = speed
         stage.reset()
+        // The mini page says nothing to a screen reader; the pill does.
+        home.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        if (LaunchPreviewTime.offersNormal(speed)) {
+            // Your speed | Normal speed: which the launcher's own part plays at.
+            val pill = ChoicePill(context)
+            pill.labels(
+                context.getString(R.string.launch_preview_your_speed),
+                context.getString(R.string.launch_preview_normal_speed)
+            )
+            pill.describe = { normal ->
+                context.getString(if (normal) R.string.launch_preview_at_normal else R.string.launch_preview_at_yours)
+            }
+            pill.showsSecond = false
+            pill.onToggle = { normal: Boolean ->
+                stage.speed = if (normal) LaunchPreviewTime.NORMAL else speed
+                replay()
+            }
+            addView(pill, LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+        }
     }
 
     fun show(style: LaunchAnimation) {
@@ -159,5 +184,6 @@ class LaunchPreviewView(
         const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
         // As far as a pressed icon really dips.
         const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
+        const val WRAP = LayoutParams.WRAP_CONTENT
     }
 }
