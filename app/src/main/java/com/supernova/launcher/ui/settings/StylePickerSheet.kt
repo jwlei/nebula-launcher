@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.generalOn
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.PaletteFactory
@@ -214,7 +215,7 @@ object StylePickerSheet {
                 prefs
             }
             // A general style shows on its sample as if that followed it.
-            val candidate = stored(config).let { if (group != null) it.withOwn(surfaceId, false) else it }
+            val candidate = stored(config).let { if (group != null) it.generalOn(surfaceId) else it }
             return base.copy(styleConfig = candidate.encode())
         }
         // The page's preview in the sheet shows the edit as it stands.

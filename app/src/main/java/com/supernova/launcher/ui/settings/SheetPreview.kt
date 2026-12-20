@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.place
 import com.supernova.launcher.ui.withShown
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.generalOn
 
 // Nebula: a colour sheet's view of the surface on its page's preview, in
 // place of the sample on the wallpaper (StyleStage): the real thing, the
@@ -68,7 +69,13 @@ class SheetPreview private constructor(
             general: Boolean = false
         ): SheetPreview? {
             val kind = KINDS[surface] ?: return null
-            val prefs = shownFor(viewModel.state.value.prefs, surface, general)
+            // A general style's from the first frame, as the sheet's edit
+            // shows it (StylePickerSheet.candidatePrefs).
+            val now = viewModel.state.value.prefs.let {
+                if (!general) return@let it
+                it.copy(styleConfig = StyleConfig.decode(it.styleConfig).generalOn(surface).encode())
+            }
+            val prefs = shownFor(now, surface, general)
             val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general)
             return SheetPreview(frame, surface, styleOf(prefs), general)
         }
