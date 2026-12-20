@@ -42,7 +42,8 @@
          as the icon will on home: the icon and its name in the middle, or,
          for one in a dock, that dock whole with the item in its cell
          (EditPreviewLook), on the drawer's colour for the drawer's dock.
-         Nothing here clips: a dock's shadow reaches past its panel. -->
+         Nothing here clips, at its children or at its padding: a dock's
+         shadow reaches past its panel, as far as the well's own edge. -->
     <com.supernova.launcher.ui.WallpaperWell
         android:id="@+id/previewCard"
         android:layout_width="match_parent"
@@ -50,6 +51,7 @@
         android:layout_marginHorizontal="@dimen/space_ml"
         android:layout_marginTop="@dimen/space_sm"
         android:clipChildren="false"
+        android:clipToPadding="false"
         android:gravity="center"
         android:orientation="vertical"
         android:padding="@dimen/space_md">

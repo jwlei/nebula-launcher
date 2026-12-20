@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
@@ -25,6 +26,7 @@ class WallpaperWell @JvmOverloads constructor(
     }
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val box = RectF()
+    private val shape = Path()
     private val radius = RADIUS_DP * resources.displayMetrics.density
 
     // Nebula: a colour laid over the hole, 0 for none: the drawer's, for an
@@ -46,7 +48,14 @@ class WallpaperWell @JvmOverloads constructor(
             fill.color = wash
             canvas.drawRoundRect(box, radius, radius, fill)
         }
+        // Nebula: what a child draws past itself (a dock's shadow, with the
+        // well's clipping off) stops at the well's rounded edge.
+        shape.rewind()
+        shape.addRoundRect(box, radius, radius, Path.Direction.CW)
+        val saved = canvas.save()
+        canvas.clipPath(shape)
         super.dispatchDraw(canvas)
+        canvas.restoreToCount(saved)
     }
 
     private companion object {
