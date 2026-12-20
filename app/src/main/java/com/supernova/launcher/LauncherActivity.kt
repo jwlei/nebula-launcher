@@ -4110,6 +4110,9 @@ class LauncherActivity :
         )
         menu.actionIcons = forItem && viewModel.state.value.prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(viewModel.state.value.prefs)
+        // Nebula: and its shadow, set on its page (SurfaceShadows).
+        menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows
+            .of(viewModel.state.value.prefs, com.supernova.launcher.ui.theme.SurfaceId.POPUP)
         // Same dismiss contract PopupMenu had; the armed-drag interplay
         // (activeItemPopup dismissal in routeItemGesture) relies on it.
         menu.setOnDismissListener { if (drag.activeItemPopup === menu) drag.activeItemPopup = null }

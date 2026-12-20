@@ -537,11 +537,12 @@ object SettingsCatalogue {
         val searchBars = SearchBarRooms(context, rows)
         val folderWindow = FolderWindowRows(context, viewModel)
         // Nebula: the long-press menu has no corner or margins of its own on
-        // the template; its padding, each side its style's until set.
+        // the template; its padding, each side its style's until set, and
+        // its shadow.
         val popupRoom = SurfaceTemplate.Own(
             room = com.supernova.launcher.ui.PopupRoom::unset,
             paddingMin = 0,
-            parts = SurfaceTemplate.Part.PADDINGS.toSet()
+            parts = SurfaceTemplate.Part.PADDINGS.toSet() + SurfaceTemplate.Part.SHADOW
         )
         val drawerDock = DrawerDockSettings(context, viewModel, template)
         // Nebula: Search by index on the template: no corner of its own (it

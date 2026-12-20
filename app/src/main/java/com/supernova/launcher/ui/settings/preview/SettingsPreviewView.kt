@@ -739,6 +739,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.previewBlurs = { blurs += it to SurfaceId.POPUP }
         menu.actionIcons = prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
+        menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
         if (prefs.popupNotifications) {
             menu.addNotification(
                 apps.firstOrNull()?.first?.label?.toString().orEmpty(),

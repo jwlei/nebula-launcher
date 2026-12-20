@@ -28,7 +28,12 @@ import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.SettingEnumSerializer
+import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.ShadowCast
+import com.supernova.launcher.ui.theme.SurfaceShadows
+import com.supernova.launcher.widget.WidgetShadow
 import android.os.Build
 
 // The optional extra rows an item popup can carry, configured per surface by
@@ -184,10 +189,7 @@ class SupernovaPopupMenu(
     var room: com.supernova.launcher.ui.theme.SurfaceRoom? = null
         set(value) {
             field = value
-            value?.let {
-                val side = context.dp(it.paddingSide)
-                content.setPadding(side, context.dp(it.paddingTop), side, context.dp(it.paddingBottom))
-            }
+            if (value != null) padContent()
         }
 
     // Menus stay short (<= ~12 rows) but notifications + shortcuts can push a
@@ -207,10 +209,24 @@ class SupernovaPopupMenu(
         )
     }
 
+    // Nebula: the menu's shadow (SurfaceShadows.of), set before any row is
+    // added: its old lift while it is the one built in, as it is until set,
+    // else painted round the slab or each pill (CastShadow), which a pill's
+    // parent then doesn't clip.
+    var shadow: ShadowCast? = ShadowCast(WidgetShadow(), builtIn = true)
+        set(value) {
+            field = value
+            bubble?.let(::lift)
+            content.clipChildren = painted == null
+            padContent()
+        }
+
+    private val painted: SurfaceShadows.Painted? get() = SurfaceShadows.painted(shadow, density)
+
     // Nebula: the slab round the rows, with its arrow to the menu's anchor.
     private val bubble: MenuBubble? = if (style == PopupMenuStyle.PILLS) null else {
         val corner = context.dp(if (style == PopupMenuStyle.ANDROID12) 28 else 20).toFloat()
-        MenuBubble(scroller, surface, corner).apply { elevation = ELEVATION_DP * this@SupernovaPopupMenu.density }
+        MenuBubble(scroller, surface, corner).also(::lift)
     }
 
     // A transparent gutter for the shadow to fall into. The popup window is
@@ -516,18 +532,40 @@ class SupernovaPopupMenu(
         }
     }
 
-    // A Pills row's own slab: the popup's colour, blur and border, as the
-    // other styles' one slab has them.
+    // Nebula: the content's padding, the page's (room) or the style's, and
+    // round painted pills room for their shadows inside the scroller, which
+    // clips, taken from the gutter round it so the pills stay where they were.
+    private fun padContent() {
+        val shade = painted?.takeIf { style == PopupMenuStyle.PILLS }
+        val inset = shade?.let { kotlin.math.ceil(it.blurPx + it.dropPx).toInt() } ?: 0
+        val edge = context.dp(PopupRoom.edgeDp(style))
+        val side = room?.let { context.dp(it.paddingSide) } ?: 0
+        val top = room?.let { context.dp(it.paddingTop) } ?: edge
+        val bottom = room?.let { context.dp(it.paddingBottom) } ?: edge
+        content.setPadding(side + inset, top + inset, side + inset, bottom + inset)
+        val gutter = (context.dp(SHADOW_PAD_DP) - inset).coerceAtLeast(0)
+        shadowRoom.setPadding(gutter, gutter, gutter, gutter)
+    }
+
+    // A Pills row's own slab: the popup's colour, blur, shadow and border,
+    // as the other styles' one slab has them.
     private fun pill(view: View) {
         view.background = GradientDrawable().apply {
             com.supernova.launcher.ui.theme.SurfaceGradients.fill(
                 this, com.supernova.launcher.ui.theme.SurfaceId.POPUP, surfaceColor
             )
-            cornerRadius = context.dp(24).toFloat()
+            cornerRadius = context.dp(PILL_CORNER_DP).toFloat()
         }
         blurBehind(view)
+        lift(view)
         com.supernova.launcher.ui.theme.SurfaceBorder.apply(view.background, outline, density)
-        view.elevation = ELEVATION_DP * density
+    }
+
+    // Nebula: a slab's or a pill's shadow: the built-in lift, or one painted
+    // round it, made a background that paints it before its border is laid.
+    private fun lift(view: View) {
+        view.elevation = if (shadow?.builtIn == true) ELEVATION_DP * density else 0f
+        CastShadow.on(view, com.supernova.launcher.ui.theme.SurfaceId.POPUP, painted, Backdrop.prefs)
     }
 
     // An action as an icon alone: its name is its tooltip (held) and what a
@@ -829,11 +867,18 @@ class SupernovaPopupMenu(
                 MenuIcon.rowStart(iconView), context.dp(vPad),
                 context.dp(MenuIcon.ROW_END_DP), context.dp(vPad)
             )
+            // Nebula: a painted shadow lies outside the pill, so the pill
+            // isn't clipped to its outline: its ripple keeps to its corners.
+            val paintedPill = painted != null && style == PopupMenuStyle.PILLS
             if (style == PopupMenuStyle.PILLS) {
                 pill(this)
-                clipToOutline = true
+                clipToOutline = !paintedPill
             }
-            foreground = rippleDrawable()
+            foreground = if (paintedPill) {
+                PressScale.ripple(textColor, context.dp(PILL_CORNER_DP).toFloat())
+            } else {
+                rippleDrawable()
+            }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -894,6 +939,8 @@ class SupernovaPopupMenu(
         // gutter is transparent and may hang off the screen.
         private const val ELEVATION_DP = 8
         private const val SHADOW_PAD_DP = 22
+        // A Pills row's corners.
+        private const val PILL_CORNER_DP = 24
         // The action icons: a 48dp touch target round a 20dp glyph, five a row.
         private const val ACTION_ICON_DP = 48
         private const val ACTION_ICON_PAD_DP = 14
