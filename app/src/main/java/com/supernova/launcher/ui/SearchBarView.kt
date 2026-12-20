@@ -144,8 +144,12 @@ class SearchBarView @JvmOverloads constructor(
                     SurfaceBorder.apply(pill, resolved.outline, resources.displayMetrics.density)
                 }
                 if (background !== pill) background = pill
-                elevation = if (shadow?.builtIn == true) dp(4).toFloat() else 0f
-                pill.shadow = SurfaceShadows.painted(shadow, resources.displayMetrics.density)
+                // Nebula: the built-in lift is the system's, which casts
+                // nothing from a see-through bar: painted there instead.
+                val lifted = shadow?.builtIn == true && alpha == OPAQUE_ALPHA
+                elevation = if (lifted) dp(4).toFloat() else 0f
+                pill.shadow = shadow?.takeUnless { lifted }
+                    ?.let { SurfaceShadows.painted(it.look, resources.displayMetrics.density, it.direction) }
             }
 
             // The magnifier on the left is fixed (set in init), in the
@@ -184,6 +188,7 @@ class SearchBarView @JvmOverloads constructor(
 
     private companion object {
         const val CHIP_TAG = "search-bar-chip"
+        const val OPAQUE_ALPHA = 255
         const val CHIP_DP = SearchBarButtons.BUTTON_DP
         // Leaves the 20dp box the magnifier on the left has.
         const val CHIP_PAD_DP = 8

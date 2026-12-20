@@ -343,7 +343,12 @@ class Choice(
     // A motion setting's live preview: the choice opens as a sheet that
     // plays the option in force over its list (#260).
     val preview: ChoicePreview<*>? = null
-)
+) {
+    // Nebula: nine ways in reading order, top left to bottom right, the
+    // middle one all around: the choice opens as a 3 by 3 grid that draws
+    // them (CompassSheet).
+    var compass: Boolean = false
+}
 
 // What a Choice's sheet previews: its options, in the order the sheet
 // lists them.

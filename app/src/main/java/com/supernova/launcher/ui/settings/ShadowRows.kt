@@ -10,10 +10,12 @@ import com.supernova.launcher.ui.theme.ShadowCast
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.ShadowPart
 import com.supernova.launcher.ui.theme.StyleConfig
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShadow
 import com.supernova.launcher.ui.theme.SurfaceShadows
 import com.supernova.launcher.ui.theme.ThemeDefaults
+import com.supernova.launcher.ui.theme.directed
 import com.supernova.launcher.ui.theme.shadowOf
 import com.supernova.launcher.ui.theme.shadowSwitched
 import com.supernova.launcher.ui.theme.withShadow
@@ -44,11 +46,17 @@ internal class ShadowRows(
             SettingItem.HiddenBy(shadowTitle(surface), SettingItem.HiddenBy.Needs.ON)
                 .takeIf { cast(prefs, surface) == null }
         }
+        // A faded border leaves no edge to cast one from (BackdropDrawable).
+        val gone: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
+            hidden(prefs) ?: SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER).takeIf {
+                SurfaceBorder.fades(surface, StyleConfig.decode(prefs.styleConfig).effective(surface))
+            }
+        }
         return listOf(
-            toggle(surface).hiddenWhen(hidden),
-            colorRow(surface, color).hiddenWhen(hidden).hiddenWhen(off).nested(),
-            strength(surface).hiddenWhen(hidden).hiddenWhen(off).nested(),
-            direction(surface).hiddenWhen(hidden).hiddenWhen(off).nested()
+            toggle(surface).hiddenWhen(gone),
+            colorRow(surface, color).hiddenWhen(gone).hiddenWhen(off).nested(),
+            strength(surface).hiddenWhen(gone).hiddenWhen(off).nested(),
+            direction(surface).hiddenWhen(gone).hiddenWhen(off).nested()
         )
     }
 
@@ -77,19 +85,20 @@ internal class ShadowRows(
     ).layered(surface, ShadowPart.STRENGTH)
 
     // The way it falls: down as a lift's does, to a side or a corner, or
-    // the same all round. A menu under the row, listed round from down.
+    // the same all round. Picked on a 3 by 3 grid that draws each way
+    // (CompassSheet).
     private fun direction(surface: SurfaceId): SettingItem = SettingItem.Row(
         R.string.shadow_direction,
         subtitle = { context.getString(directionLabel(cast(it, surface)?.direction ?: ShadowDirection.DOWN)) },
         onClick = {
-            val ways = ShadowDirection.entries
+            val ways = ShadowDirection.COMPASS
             pickChoice(
                 Choice(
                     R.string.shadow_direction,
                     ways.map { context.getString(directionLabel(it)) },
                     ways.indexOf(cast(viewModel.state.value.prefs, surface)?.direction ?: ShadowDirection.DOWN),
-                    onPick = { index -> edit(surface) { it.copy(direction = ways[index].name) } }
-                )
+                    onPick = { index -> edit(surface) { directed(surface, it, ways[index]) } }
+                ).apply { compass = true }
             )
         }
     ).layered(surface, ShadowPart.DIRECTION)

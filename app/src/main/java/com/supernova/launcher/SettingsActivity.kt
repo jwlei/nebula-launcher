@@ -656,6 +656,8 @@ class SettingsActivity : AppCompatActivity() {
             pickChoice = {
                 if (it.preview != null) {
                     com.supernova.launcher.ui.settings.MotionChoiceSheet.show(this, viewModel, it)
+                } else if (it.compass) {
+                    com.supernova.launcher.ui.settings.CompassSheet.show(this, viewModel, it)
                 } else {
                     val extras = MenuExtras(swatches = it.swatches)
                     showChoice(getString(it.title), it.labels, it.selected, extras, it.onPick)

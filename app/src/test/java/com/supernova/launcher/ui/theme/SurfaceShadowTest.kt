@@ -187,8 +187,9 @@ class SurfaceShadowTest {
         val around = SurfaceShadows.painted(look, density, ShadowDirection.AROUND)
         assertEquals(0f, around.dxPx)
         assertEquals(0f, around.dyPx)
-        assertEquals(around.blurPx, around.reachPx)
-        assertEquals(down.blurPx + down.dyPx, down.reachPx)
+        // A blur shows well past its radius: the room kept for it is that far.
+        assertTrue(around.reachPx > around.blurPx * 1.5f)
+        assertEquals(around.reachPx + down.dyPx, down.reachPx, 0.001f)
     }
 
     @Test
@@ -206,5 +207,27 @@ class SurfaceShadowTest {
         assertEquals(set, StyleConfig.decode(set.encode()))
         val reset = ShadowPart.DIRECTION.copied(set.shadowOf(SurfaceId.POPUP)!!, null)
         assertTrue(reset.isEmpty())
+    }
+
+    @Test
+    fun pickingTheWayASurfaceAlreadyHasStoresNothing() {
+        val config = StyleConfig()
+        val none = SurfaceShadow.NONE
+        assertEquals(none, config.directed(SurfaceId.POPUP, none, ShadowDirection.DOWN))
+        assertEquals("UP", config.directed(SurfaceId.POPUP, none, ShadowDirection.UP).direction)
+        val up = none.copy(direction = "UP")
+        assertEquals(null, config.directed(SurfaceId.POPUP, up, ShadowDirection.DOWN).direction)
+    }
+
+    // The picker's 3 by 3 grid: each way sits where it points.
+    @Test
+    fun theCompassListsEachWayWhereItPoints() {
+        val compass = ShadowDirection.COMPASS
+        assertEquals(ShadowDirection.entries.toSet(), compass.toSet())
+        compass.forEachIndexed { index, way ->
+            assertEquals(index % 3 - 1, way.x)
+            assertEquals(index / 3 - 1, way.y)
+        }
+        assertEquals(ShadowDirection.AROUND, compass[4])
     }
 }

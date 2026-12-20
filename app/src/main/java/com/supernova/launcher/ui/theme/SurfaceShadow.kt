@@ -53,7 +53,7 @@ enum class ShadowPart {
 // Nebula: the way a surface's shadow falls from it, as if lit from the
 // other side: down by default, as a lift's does, to any side or corner, or
 // none of them, the same all round. x and y: the way on the screen, each
-// -1, 0 or 1. In the order the row lists them, round from down.
+// -1, 0 or 1. Its row shows them as they point, three by three (COMPASS).
 enum class ShadowDirection(val x: Int, val y: Int) {
     DOWN(0, 1),
     DOWN_RIGHT(1, 1),
@@ -66,6 +66,12 @@ enum class ShadowDirection(val x: Int, val y: Int) {
     AROUND(0, 0);
 
     companion object {
+        private const val SIDE = 3
+
+        // As they point, in reading order: up and left first, all around
+        // in the middle, down and right last.
+        val COMPASS: List<ShadowDirection> = entries.sortedBy { (it.y + 1) * SIDE + it.x + 1 }
+
         // A name stored by a later build, or none: down.
         fun of(name: String?): ShadowDirection = entries.firstOrNull { it.name == name } ?: DOWN
     }
@@ -114,6 +120,13 @@ fun StyleConfig.shadowSwitched(id: SurfaceId, on: Boolean, builtIn: (SurfaceId) 
     return shadow.copy(on = on.takeIf { it != unset })
 }
 
+// The way picked on a surface's page: stored only where it differs from the
+// one the surface has unset, so picking that one again changes nothing.
+fun StyleConfig.directed(id: SurfaceId, shadow: SurfaceShadow, way: ShadowDirection): SurfaceShadow {
+    val unset = withShadow(id, shadow.copy(direction = null)).castOf(id) { true }?.direction
+    return shadow.copy(direction = way.name.takeIf { way != unset })
+}
+
 // The shadows with no colour picked (ColorReset): on and strength stay.
 fun Map<SurfaceId, SurfaceShadow>.withoutShadowColors(): Map<SurfaceId, SurfaceShadow> =
     mapValues { (_, shadow) -> shadow.copy(color = null) }.filterValues { !it.isEmpty() }
@@ -146,8 +159,9 @@ object SurfaceShadows {
     // A shadow as painted, in px: its colour, how far it blurs and how far
     // it lies from under the shape, across and down (ShadowDirection).
     data class Painted(val color: Int, val blurPx: Float, val dxPx: Float, val dyPx: Float) {
-        // How far past the shape it can show, on the side it reaches furthest.
-        val reachPx: Float get() = blurPx + maxOf(abs(dxPx), abs(dyPx))
+        // How far past the shape it can show, on the side it reaches
+        // furthest: a blur's tail runs well past its radius (BLUR_TAIL).
+        val reachPx: Float get() = blurPx * BLUR_TAIL + maxOf(abs(dxPx), abs(dyPx))
     }
 
     // Stronger is larger and darker: the blur is the widget's lift (16dp at
@@ -179,6 +193,8 @@ object SurfaceShadows {
     private const val MENU_STRENGTH = 50
     private const val DARK_LEAST = 0.5f
     private const val DROP_OF_BLUR = 0.35f
+    // A blur mask's sigma is about 0.58 of its radius, and it shows to three of them.
+    private const val BLUR_TAIL = 1.75f
     private const val ALPHA_SHIFT = 24
     private const val OPAQUE = 0xFF
     private const val RGB = 0x00FFFFFF

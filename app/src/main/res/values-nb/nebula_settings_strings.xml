@@ -714,7 +714,7 @@
     <string name="shadow_direction_up_left">Opp og til venstre</string>
     <string name="shadow_direction_left">Venstre</string>
     <string name="shadow_direction_down_left">Ned og til venstre</string>
-    <string name="shadow_direction_around">Rundt hele</string>
+    <string name="shadow_direction_around">Rundt alle kanter</string>
     <!-- Decisions of 18 December: private apps and backups -->
     <string name="picker_done">Ferdig</string>
     <string name="app_locked_search_on">%1$s er nå i Private apper, og søket viser dem</string>
