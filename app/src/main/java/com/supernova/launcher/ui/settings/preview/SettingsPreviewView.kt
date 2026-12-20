@@ -741,8 +741,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         styleDrawerField(prefs)
         drawerDock?.let { dock ->
             dock.tick(prefs)
-            val dockScale = dock.iconScale(prefs)
-            for (icon in drawerDockIcons) icon.box = (icon.box * dockScale).toInt()
+            // Nebula: from the list's row icon in the list style, as the dock
+            // sizes its cells (DrawerController.frequentRowSizes).
+            val base = if (list) listBox else (dp(ICON_BASE_DP) * scale).toInt()
+            val dockBox = (base * dock.iconScale(prefs)).toInt()
+            for (icon in drawerDockIcons) icon.box = dockBox
         }
     }
 
@@ -934,7 +937,9 @@ class SettingsPreviewView @JvmOverloads constructor(
                 setStroke(dp(2), (DRAWER_STROKE_ALPHA shl 24) or (surface.text and 0xFFFFFF))
             }
         }
-        drawerFieldIcon?.imageTintList = android.content.res.ColorStateList.valueOf(surface.text)
+        // Nebula: the drawer's magnifier tint (SearchBarButtons.iconTint).
+        drawerFieldIcon?.imageTintList =
+            android.content.res.ColorStateList.valueOf(SearchBarButtons.iconTint(surface.text))
         // Nebula: its shadow round a filled field, as the drawer paints it.
         (drawerFieldPill as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
             com.supernova.launcher.ui.backdrop.CastShadow.painted(this, prefs, SurfaceId.DRAWER_SEARCH_BAR)
@@ -1670,7 +1675,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // a second row of the same icons).
         val placement = com.supernova.launcher.ui.DrawerSearchRow.fieldPlacement(prefs)
         val searchTop = placement == com.supernova.launcher.ui.DrawerBarPlacement.TOP
-        val searchRow = drawerSearchRow(prefs, searchTop, resolved.text)
+        val searchRow = drawerSearchRow(prefs, resolved.text)
             .takeIf { placement != com.supernova.launcher.ui.DrawerBarPlacement.HIDDEN }
         val tabs = drawerTabsRow(prefs, drawerTabs(prefs, viewModel, resolved), resolved.text)
         val tabsBottom = com.supernova.launcher.ui.DrawerSearchRow.tabsAtBottom(prefs)
@@ -1774,13 +1779,15 @@ class SettingsPreviewView @JvmOverloads constructor(
     // The drawer's search row (activity_launcher.xml's drawerSearchRow): the
     // field, styled as the Drawer search bar page sets it, and Nebula's
     // Search by index button on its side of it.
-    private fun drawerSearchRow(prefs: LauncherPrefs, top: Boolean, text: Int): View {
-        val side = dp(DRAWER_ROW_SIDE_DP)
-        val gap = dp(DRAWER_ROW_GAP_DP)
+    private fun drawerSearchRow(prefs: LauncherPrefs, text: Int): View {
+        // Nebula: 16dp over the field and 12dp under it, at the top or the
+        // foot alike (activity_launcher.xml, DrawerController.padFoot).
+        val side = resources.getDimensionPixelSize(R.dimen.space_md)
+        val gap = resources.getDimensionPixelSize(R.dimen.space_ms)
         val field = newDrawerField(prefs, Styles.resolve(context, prefs).of(SurfaceId.DRAWER_SEARCH_BAR))
         val row = LinearLayout(context).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(side, if (top) side else gap, side, if (top) gap else side)
+            setPadding(side, side, side, gap)
             addView(field, LinearLayout.LayoutParams(0, dp(SEARCH_BAR_HEIGHT_DP), 1f))
         }
         // Nebula: at the bar's right end it is drawn inside the field.
@@ -1975,8 +1982,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            val side = dp(DRAWER_ROW_SIDE_DP)
-            val pad = dp(DRAWER_LIST_PAD_V_DP)
+            // Nebula: item_drawer_app_row.xml's padding.
+            val side = resources.getDimensionPixelSize(R.dimen.space_ml)
+            val pad = resources.getDimensionPixelSize(R.dimen.space_sm)
             setPadding(side, pad, side, pad)
         }
         val image = PreviewIcon(context, dp(DRAWER_LIST_ICON_DP), keepInsideSlot = false)
@@ -1989,7 +1997,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         val text = com.supernova.launcher.ui.FadingTextView(context)
         text.text = label
         text.maxLines = 1
-        text.setPaddingRelative(dp(DRAWER_ROW_SIDE_DP), 0, 0, 0)
+        text.setPaddingRelative(resources.getDimensionPixelSize(R.dimen.space_md), 0, 0, 0)
         labelViews += text
         row.addView(text, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         return row
@@ -2209,16 +2217,14 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DRAWER_STROKE_ALPHA = 0x5A
         const val DRAWER_BUTTON_DP = 36
         const val DRAWER_BUTTON_END_DP = 4
-        // The drawer's search row padding (activity_launcher.xml), its
-        // automatic cell and fewest columns (DrawerController), and the
-        // list style's rows (item_drawer_app_row.xml).
-        const val DRAWER_ROW_SIDE_DP = 16
+        // The gap under the drawer's rows, and the list style's rows and
+        // their icon (item_drawer_app_row.xml).
         const val DRAWER_ROW_GAP_DP = 12
         // The drawer dock's apps in the preview, at most.
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
         const val DRAWER_LIST_ICON_DP = 40
-        const val DRAWER_LIST_PAD_V_DP = 8
+        const val PERCENT_SHARE = 100f
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
@@ -2235,7 +2241,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val FAST_SCROLL_TRACK_ALPHA = 30
         const val FAST_SCROLL_WIDTH_DP = 32
         const val FAST_SCROLL_PAD_DP = 12
-        const val PERCENT_SHARE = 100f
         // The stand-in notification picture a Dynamic badge shows here, and
         // the count a Numeric one does.
         const val SAMPLE_FACE_PX = 96
