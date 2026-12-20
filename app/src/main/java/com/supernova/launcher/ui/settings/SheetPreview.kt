@@ -57,7 +57,9 @@ class SheetPreview private constructor(
             SurfaceId.LIST_APPS to PreviewKind.LIST,
             // On the drawer it is in.
             SurfaceId.DRAWER_DOCK to PreviewKind.DRAWER,
-            SurfaceId.WIDGETS to PreviewKind.WIDGETS
+            SurfaceId.WIDGETS to PreviewKind.WIDGETS,
+            // Nebula: the feed's cards, on its shade under its bar.
+            SurfaceId.CARDS to PreviewKind.FEED
         )
 
         // The preview put where stage is, which it hides; null for a

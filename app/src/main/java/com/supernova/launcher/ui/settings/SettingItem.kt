@@ -10,7 +10,10 @@ import com.supernova.launcher.ui.ScrollEffect
 // What a Preview row renders; each kind maps to one build/tick path in
 // SettingsPreviewView. HOME and SEARCH_BAR are drawn over the wallpaper.
 enum class PreviewKind {
-    ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS
+    ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS,
+
+    // Nebula: the feed's miniature (FeedPreview).
+    FEED
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter

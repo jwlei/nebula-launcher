@@ -194,6 +194,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: the Settings look page's window.
     private var settingsWindow: SettingsWindowPreview? = null
+    // Nebula: the Feed page's miniature.
+    private var feedPreview: FeedPreview? = null
 
     // Nebula: the Theme preview's tap on a sample, set by its row.
     var onSample: ((com.supernova.launcher.ui.theme.SurfaceGroup) -> Unit)? = null
@@ -217,7 +219,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel).also {
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
-            PreviewKind.THEME, PreviewKind.SETTINGS -> buildTheme(kind, viewModel)
+            PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> buildTheme(kind, viewModel)
         }
         stageBackdrop(kind, prefs)
         tick(prefs)
@@ -234,7 +236,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
             PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
-            PreviewKind.ICON_ROW, PreviewKind.LIST -> StageMap.CENTER
+            PreviewKind.ICON_ROW, PreviewKind.LIST, PreviewKind.FEED -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -281,9 +283,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (scrim != android.graphics.Color.TRANSPARENT) wallpaper = scrim.toDrawable()
     }
 
-    // Nebula: the Theme page's samples, or the Settings look page's window.
+    // Nebula: the Theme page's samples, or the Settings look page's window,
+    // or the Feed page's miniature.
     private fun buildTheme(kind: PreviewKind, viewModel: LauncherViewModel) {
         settingsWindow = null
+        if (kind == PreviewKind.FEED) return buildFeed()
         if (kind == PreviewKind.THEME) {
             val samples = ThemeSamples(context, this, onSample, framed).also { themeSamples = it }
             samples.build().let { addView(it, it.layoutParams) }
@@ -292,6 +296,16 @@ class SettingsPreviewView @JvmOverloads constructor(
             window.prefs = { viewModel.state.value.prefs }
             addView(window)
         }
+    }
+
+    // Nebula: the feed in miniature (FeedPreview), its cards' blurs staged
+    // as the others' are, its bar's as the search bar's (tickBlurs).
+    private fun buildFeed() {
+        val feed = FeedPreview(context)
+        feed.blurs.forEach { blurs += it to SurfaceId.CARDS }
+        feedPreview = feed
+        searchBar = feed.bar
+        addView(feed, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
     // The pinned card reuses this view across pages: everything the last
@@ -344,6 +358,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         badgeRaw = null
         swipeIcon = null
         popupMenu = null
+        feedPreview = null
     }
 
     fun tick(prefs: LauncherPrefs) {
@@ -386,10 +401,11 @@ class SettingsPreviewView @JvmOverloads constructor(
                 indexChips?.show(indexPage.showsApps)
                 indexPreview?.show(prefs)
             }
-            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS -> {
+            PreviewKind.LIST, PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> {
                 listPreview?.show(prefs)
                 themeSamples?.tick(prefs)
                 settingsWindow?.refresh()
+                feedPreview?.show(prefs)
             }
             null -> Unit
         }

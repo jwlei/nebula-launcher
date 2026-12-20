@@ -874,7 +874,11 @@ class FeedController(
         private const val HALF_ALPHA = 0x80
         private const val OPAQUE = 0xFF000000.toInt()
 
-        fun shadeColor(prefs: LauncherPrefs): Int =
-            LabelStyler.parseColor(prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)
+        fun shadeColor(prefs: LauncherPrefs): Int = feedShade(prefs)
     }
 }
+
+// Nebula: the feed's shade over the wallpaper, also the Feed page's
+// preview's (FeedPreview).
+internal fun feedShade(prefs: LauncherPrefs): Int =
+    LabelStyler.parseColor(prefs.feedShadeColor, Pref.FEED_SHADE_DEFAULT)

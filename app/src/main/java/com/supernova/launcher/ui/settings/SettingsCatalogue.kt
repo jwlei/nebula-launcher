@@ -1558,6 +1558,8 @@ object SettingsCatalogue {
         SettingsSection(
             R.string.settings_section_feed,
             buildList {
+                // Nebula: the feed in miniature: its shade, bar and cards.
+                add(SettingItem.Preview(PreviewKind.FEED))
                 // The page's own switch first, then whose style it has.
                 add(
                     SettingItem.Toggle(
