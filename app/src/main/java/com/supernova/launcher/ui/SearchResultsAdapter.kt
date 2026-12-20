@@ -344,23 +344,30 @@ class SearchResultsAdapter(
         frequentApps: List<LaunchableApp>,
         allApps: List<LaunchableApp>,
         folders: List<SearchResult.Folder> = emptyList(),
-        recents: List<String> = emptyList()
+        recents: List<String> = emptyList(),
+        part: ZeroPart = ZeroPart.WHOLE
     ) {
         ranked = false
         this.prefs = prefs
         rows.clear()
-        if (recents.isNotEmpty()) {
-            rows.add(Row.RecentHeader)
-            recents.mapTo(rows) { Row.Recent(it) }
+        if (part != ZeroPart.SCROLLED) {
+            if (recents.isNotEmpty()) {
+                rows.add(Row.RecentHeader)
+                recents.mapTo(rows) { Row.Recent(it) }
+            }
+            if (shortcuts.isNotEmpty()) rows.add(Row.Shortcuts(shortcuts))
+            if (frequentApps.isNotEmpty()) rows.add(Row.Frequent(frequentApps))
         }
-        if (shortcuts.isNotEmpty()) rows.add(Row.Shortcuts(shortcuts))
-        if (frequentApps.isNotEmpty()) rows.add(Row.Frequent(frequentApps))
         if (allApps.isNotEmpty() || folders.isNotEmpty()) {
-            rows.add(Row.Divider)
-            rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
+            if (part != ZeroPart.SCROLLED) rows.add(Row.Divider)
+            if (part != ZeroPart.PINNED) rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
         }
         rowsSubmitted()
     }
+
+    // Nebula: the empty window in one list, or in two: what stays put over
+    // the line (the line too), and the list of every app that scrolls under it.
+    enum class ZeroPart { WHOLE, PINNED, SCROLLED }
 
     override fun getItemCount(): Int = rows.size
 

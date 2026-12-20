@@ -15,18 +15,23 @@ import androidx.recyclerview.widget.RecyclerView
 // click on a confirm key). Typing on a result goes back to the field.
 internal object SearchKeys {
 
-    fun attach(input: EditText, results: RecyclerView) {
+    // pinned: the rows that stay put between the field and the results (the
+    // empty full-screen window's), which come first.
+    fun attach(input: EditText, results: RecyclerView, pinned: RecyclerView? = null) {
         input.setOnKeyListener { _, keyCode, event ->
             // Nebula: up, where the results stand over the field (the
             // window that grows up from the keyboard).
             val over = (results.layoutManager as? LinearLayoutManager)?.reverseLayout == true
             val into = if (over) KeyEvent.KEYCODE_DPAD_UP else KeyEvent.KEYCODE_DPAD_DOWN
-            keyCode == into && event.action == KeyEvent.ACTION_DOWN && focusFirst(results)
+            keyCode == into && event.action == KeyEvent.ACTION_DOWN &&
+                (pinned?.let(::focusFirst) == true || focusFirst(results))
         }
         // Only keys no result took: letters, digits, Delete.
-        ViewCompat.addOnUnhandledKeyEventListener(results) { _, event ->
-            val typing = event.isPrintingKey || event.keyCode == KeyEvent.KEYCODE_DEL
-            typing && event.action == KeyEvent.ACTION_DOWN && !input.hasFocus() && retype(input, event)
+        for (list in listOfNotNull(pinned, results)) {
+            ViewCompat.addOnUnhandledKeyEventListener(list) { _, event ->
+                val typing = event.isPrintingKey || event.keyCode == KeyEvent.KEYCODE_DEL
+                typing && event.action == KeyEvent.ACTION_DOWN && !input.hasFocus() && retype(input, event)
+            }
         }
     }
 

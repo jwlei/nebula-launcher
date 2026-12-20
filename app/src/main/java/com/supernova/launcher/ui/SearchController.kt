@@ -143,15 +143,30 @@ class SearchController(
 
         val topHitShortcuts = TopHitShortcuts(scope, viewModel.appCatalog())
         val orchestrator: SearchOrchestrator = buildOrchestrator(cards != null)
-        val adapter: SearchResultsAdapter =
+        val adapter: SearchResultsAdapter = adapterOn(results)
+
+        // Nebula: the rows of the list over the results, for what stays
+        // put there (the empty full-screen window's recents): the same rows,
+        // taps and looks as the results'. None until a list is given (pin).
+        var head: SearchResultsAdapter? = null
+            private set
+
+        fun pin(list: androidx.recyclerview.widget.RecyclerView) {
+            head = adapterOn(list)
+        }
+
+        // Both, for what is set on every row whichever list it is in.
+        val adapters: List<SearchResultsAdapter> get() = listOfNotNull(adapter, head)
+
+        private fun adapterOn(list: androidx.recyclerview.widget.RecyclerView): SearchResultsAdapter =
             SearchResultsAdapter(viewModel.appCatalog(), adapterCallbacks(this)) {
                 viewModel.state.value.pausedApps
             }.also { created ->
                 cards?.let(created::setCardBinder)
                 created.onAction = ::open
-                results.adapter = created
-                results.itemAnimator = null
-                results.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(results.context)
+                list.adapter = created
+                list.itemAnimator = null
+                list.layoutManager = androidx.recyclerview.widget.LinearLayoutManager(list.context)
             }
     }
 
@@ -262,6 +277,7 @@ class SearchController(
         // From the top, where Recent searches sit, whatever was scrolled to
         // last time.
         ui.searchResults.scrollToPosition(0)
+        ui.searchPinned.scrollToPosition(0)
         ui.root.visibility = View.VISIBLE
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
@@ -430,11 +446,12 @@ class SearchController(
             onLaunched = ::hide, onDismissed = ::hide,
             onEmptyQuery = { showZeroState() }
         )
+        surface.pin(ui.searchPinned)
         overlaySurface = surface
 
         // A finger drag on the results takes the keyboard down, as in the
         // drawer, so the whole list can be read.
-        ui.searchResults.addOnScrollListener(object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+        val dropsKeyboard = object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(rv: androidx.recyclerview.widget.RecyclerView, newState: Int) {
                 if (newState == androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_DRAGGING &&
                     ui.searchInput.hasFocus()
@@ -443,7 +460,16 @@ class SearchController(
                     imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
                 }
             }
-        })
+        }
+        for (list in listOf(ui.searchResults, ui.searchPinned)) {
+            list.addOnScrollListener(dropsKeyboard)
+            // Nebula: each list is cut at its own edges, whatever the
+            // window lets out round the field for its painted shadow
+            // (SearchWindowLook.paint): the rows scrolled over the field.
+            list.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                view.clipBounds = android.graphics.Rect(0, 0, view.width, view.height)
+            }
+        }
 
         ui.searchInput.doAfterTextChanged { text ->
             if (suppressQueryEvents) return@doAfterTextChanged
@@ -455,7 +481,7 @@ class SearchController(
             SearchKeys.onEditorAction(actionId, event) { onSearchAction(surface) }
         }
         // Nebula: arrow keys through the results, Enter on the focused one.
-        SearchKeys.attach(ui.searchInput, ui.searchResults)
+        SearchKeys.attach(ui.searchInput, ui.searchResults, ui.searchPinned)
         return ui
     }
 
@@ -535,6 +561,8 @@ class SearchController(
         val prefs = surface.prefs()
         // Nebula: "No matches" waits until the slower providers have answered.
         surface.adapter.settled = surface.orchestrator.settled
+        // What stayed put over the empty window's list goes with it.
+        surface.head?.clear()
         surface.adapter.submitResults(surface.lastResults, query, topHit(surface, query), prefs, prefs.searchAppsOneRow)
     }
 
@@ -545,8 +573,10 @@ class SearchController(
         val prefs = viewModel.state.value.prefs
         val columns = gridColumns()
         // Not in the key: the submit that follows every call rebinds the tiles.
-        surface.adapter.tileLook = drawerTiles?.invoke()
-        surface.adapter.decorateIcon = decorateIcon
+        surface.adapters.forEach {
+            it.tileLook = drawerTiles?.invoke()
+            it.decorateIcon = decorateIcon
+        }
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
@@ -555,9 +585,12 @@ class SearchController(
         )
         if (key == surface.appliedStyle) return
         surface.appliedStyle = key
-        surface.adapter.columns = columns
         // Nebula: the window's plate, denser where blur can't draw (BlurFallback).
-        SearchWindowLook.paintResults(surface.adapter, surface.cards, Styles.resolve(binding.root.context, prefs))
+        val styles = Styles.resolve(binding.root.context, prefs)
+        surface.adapters.forEach {
+            it.columns = columns
+            SearchWindowLook.paintResults(it, surface.cards, styles)
+        }
     }
 
     // Inline completion: the best match's remaining letters after the
@@ -715,8 +748,20 @@ class SearchController(
         }
         val surface = overlaySurface ?: return
         styleSurface(surface)
+        // Nebula: the full-screen window keeps its recents in place over
+        // the line, and scrolls the list of every app under it. A floating
+        // window has no such list, and is one list.
+        val head = surface.head?.takeIf { !windowMode() }
+        if (head == null) {
+            surface.head?.clear()
+            surface.adapter.submitZeroState(surface.prefs(), shortcuts, frequent, allApps, folders, queries)
+            return
+        }
+        head.submitZeroState(
+            surface.prefs(), shortcuts, frequent, allApps, folders, queries, SearchResultsAdapter.ZeroPart.PINNED
+        )
         surface.adapter.submitZeroState(
-            surface.prefs(), shortcuts, frequent, allApps, folders, queries
+            surface.prefs(), shortcuts, frequent, allApps, folders, queries, SearchResultsAdapter.ZeroPart.SCROLLED
         )
     }
 
@@ -764,6 +809,11 @@ class SearchController(
         val covered = (maxOf(nav, imeHeight) - buttons).coerceAtLeast(0)
         ui.searchResults.maxHeight = BoundedRecyclerView.NO_CAP
         ui.searchResults.setPadding(0, 0, 0, (RESULTS_FOOT_DP * density).toInt() + covered)
+        // Nebula: what stays put leaves the list under it a few rows of the
+        // screen, over the keyboard too: past that it scrolls in its place.
+        val screen = (view.parent as? View)?.height?.takeIf { it > 0 } ?: view.resources.displayMetrics.heightPixels
+        val taken = bars.top + buttons + covered + ((WINDOW_PILL_DP + PINNED_LEAVES_DP) * density).toInt()
+        ui.searchPinned.maxHeight = (screen - taken).coerceAtLeast(0)
     }
 
     // WINDOW mode's card is sized by its list, which is capped where the
@@ -892,6 +942,10 @@ class SearchController(
         const val WINDOW_TOP_DP = 48f
         const val WINDOW_BOTTOM_DP = 160f
         const val WINDOW_PILL_DP = 68f
+
+        // The least of the full-screen window the list of every app keeps
+        // under what stays put over it: two rows of apps, about.
+        const val PINNED_LEAVES_DP = 200f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
         // A window under this tall (dp) takes the small gap on both sides.
