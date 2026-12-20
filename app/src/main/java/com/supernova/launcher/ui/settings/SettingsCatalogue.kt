@@ -706,14 +706,16 @@ object SettingsCatalogue {
                     min = 0, max = 48,
                     get = { it.desktopPaddingH },
                     set = { viewModel.setDesktopPadding(it, viewModel.state.value.prefs.desktopPaddingV) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(desktopPaddingH = v) }
                 ).nested(),
                 SettingItem.Slider(
                     R.string.desktop_padding_v,
                     min = 0, max = 48,
                     get = { it.desktopPaddingV },
                     set = { viewModel.setDesktopPadding(viewModel.state.value.prefs.desktopPaddingH, it) },
-                    display = { context.getString(R.string.padding_dp_value, it) }
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(desktopPaddingV = v) }
                 ).nested(),
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),

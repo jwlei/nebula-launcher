@@ -280,6 +280,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         background = null
         wallpaper = null
         homeScrims = false
+        statusBand = null
+        // Nebula: the Home strip's random apps last while it is shown.
+        homeSeed = homeSeed.takeIf { kind == PreviewKind.HOME }
         blurs.clear()
         stageMap = null
         iconViews.clear()
@@ -323,7 +326,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     fun tick(prefs: LauncherPrefs) {
         when (kind) {
             PreviewKind.ICON_ROW -> {
-                sizeIcons(prefs.iconScale)
+                // Nebula: the size the desktop draws, its cell's fit taken in.
+                sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
             }
@@ -382,6 +386,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             grid.show(prefs)
             return
         }
+        statusBand?.show(prefs)
         styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
         fitHomeIcons(prefs)
     }
@@ -743,7 +748,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val icons = newRow()
         val apps = sampleApps(viewModel, ICON_ROW_APPS + 1)
         apps.take(ICON_ROW_APPS).forEachIndexed { index, (app, icon) ->
-            icons.addView(iconColumn(icon, app.label), slotParams())
+            // Two label lines, as item_icon.xml has them (LabelStyler).
+            icons.addView(iconColumn(icon, app.label, labelLines = 2), slotParams())
             val image = iconViews.last()
             when (index) {
                 1 -> {
@@ -932,8 +938,14 @@ class SettingsPreviewView @JvmOverloads constructor(
             blurs += this to SurfaceId.HOME
         }
         val row = newRow()
-        homeSampleApps(viewModel, homeColumns(prefs)).forEach { (app, icon) ->
-            val column = iconColumn(icon, app.label, labelLines = 2)
+        homeRowSamples(viewModel, homeColumns(prefs)).forEach { sample ->
+            if (sample == null) {
+                // An empty cell keeps its column, as on the home screen.
+                row.addView(View(context), slotParams())
+                return@forEach
+            }
+            val (label, icon) = sample
+            val column = iconColumn(icon ?: 0.toDrawable(), label, labelLines = 2)
             val pad = dp(HOME_ITEM_PADDING_DP)
             column.setPadding(pad, pad, pad, pad)
             // An icon's shadow falls outside its box (fitHomeIcons keeps
@@ -961,7 +973,14 @@ class SettingsPreviewView @JvmOverloads constructor(
             setPadding(0, 0, 0, if (indicated) dp(HOME_INDICATOR_DP) else 0)
             addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
         }
-        addView(middle, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_HEIGHT_DP)))
+        // Nebula: under the status bar, whose room stays when it is hidden,
+        // as the wallpaper shows there then.
+        addView(middle, LayoutParams(LayoutParams.MATCH_PARENT, dp(HOME_HEIGHT_DP)).apply {
+            topMargin = dp(StatusBand.HEIGHT_DP)
+        })
+        statusBand = StatusBand(context).also {
+            addView(it, LayoutParams(LayoutParams.MATCH_PARENT, dp(StatusBand.HEIGHT_DP), Gravity.TOP))
+        }
         // The page indicator under the icons, always shown here (auto-hide
         // would leave nothing to look at), on the first of a few pages.
         if (indicated) {
@@ -1003,59 +1022,24 @@ class SettingsPreviewView @JvmOverloads constructor(
         addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 
-    private fun homeColumns(prefs: LauncherPrefs): Int = prefs.gridCols.coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
+    // Nebula: no more columns than the home grid can have (GridLimits).
+    private fun homeColumns(prefs: LauncherPrefs): Int =
+        prefs.gridCols.coerceAtMost(com.supernova.launcher.data.GridLimits.desktop(prefs))
+            .coerceIn(HOME_MIN_COLS, HOME_MAX_COLS)
 
-    // Resolved once per view: how to recognise the app the phone uses for
-    // each everyday role below.
-    private var homeRoles: List<(LaunchableApp) -> Boolean>? = null
+    // Nebula: the person's home page's top row of icons (HomeRow), or with
+    // none there a few apps at random, the same ones while the page is open.
+    private var homeSeed: Long? = null
+    private var statusBand: StatusBand? = null
 
-    // The strip shows the same everyday apps on every phone - its own
-    // entry, then Calculator, Clock, Messages and Settings - so it reads as a
-    // home screen rather than the top of the alphabet. Any the phone lacks
-    // or hides are filled in from the drawer's order.
-    private fun homeSampleApps(viewModel: LauncherViewModel, count: Int): List<Pair<LaunchableApp, Drawable>> {
-        val roles = homeRoles ?: resolveHomeRoles().also { homeRoles = it }
-        val apps = viewModel.visibleApps()
-        val picked = LinkedHashSet<LaunchableApp>()
-        for (role in roles) apps.firstOrNull(role)?.let(picked::add)
-        for (app in apps) {
-            if (picked.size >= count) break
-            picked.add(app)
-        }
-        val catalog = viewModel.appCatalog()
-        return picked.asSequence()
-            .mapNotNull { app -> catalog.iconFor(app)?.copied()?.let { app to it } }
-            .take(count)
-            .toList()
-    }
-
-    private fun resolveHomeRoles(): List<(LaunchableApp) -> Boolean> {
-        val pm = context.packageManager
-        // The default handler where there is one; with several and no
-        // default the system answers with its chooser, so take the first.
-        fun handler(intent: android.content.Intent): String? = runCatching {
-            pm.resolveActivity(intent, 0)?.activityInfo?.packageName?.takeIf { it != "android" }
-                ?: pm.queryIntentActivities(intent, 0).firstOrNull()?.activityInfo?.packageName
-        }.getOrNull()
-        // A phone's own app can leave its role undeclared (Samsung's
-        // calculator doesn't claim the calculator category), so with no
-        // handler the role falls back to an app whose package names it.
-        fun role(intent: android.content.Intent, packageHint: String? = null): (LaunchableApp) -> Boolean {
-            val handler = handler(intent)
-            return { app ->
-                if (handler != null) app.packageName == handler
-                else packageHint != null && app.packageName.contains(packageHint)
-            }
-        }
-        val main = android.content.Intent.ACTION_MAIN
-        val own = context.packageName
-        return listOf(
-            { app -> app.packageName == own },
-            role(android.content.Intent.makeMainSelectorActivity(main, android.content.Intent.CATEGORY_APP_CALCULATOR), "calculator"),
-            role(android.content.Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS), "clock"),
-            role(android.content.Intent.makeMainSelectorActivity(main, android.content.Intent.CATEGORY_APP_MESSAGING)),
-            role(android.content.Intent(android.provider.Settings.ACTION_SETTINGS))
-        )
+    private fun homeRowSamples(viewModel: LauncherViewModel, columns: Int): List<Pair<String, Drawable?>?> {
+        val samples = ItemSamples(context, viewModel)
+        val home = viewModel.workspaceItems(viewModel.state.value.model.defaultPage)
+        val row = HomeRow.firstRow(home, columns)
+        if (row.isNotEmpty()) return row.map { item -> item?.let(samples::of) }
+        val seed = homeSeed ?: kotlin.random.Random.nextLong().also { homeSeed = it }
+        val picked = HomeRow.random(viewModel.visibleApps(), HomeRow.RANDOM_APPS, seed).map(samples::of)
+        return List(columns) { picked.getOrNull(it) }
     }
 
     // The dock as the home screen lays it out, at the screen's width and
