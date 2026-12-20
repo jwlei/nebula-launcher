@@ -70,7 +70,8 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
 
     private companion object {
         const val RADIUS_MAX = 32
-        const val RADIUS_DEFAULT = 24
+        // Unset, the stock card's corner (bg_folder), which the window draws.
+        const val RADIUS_DEFAULT = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
         const val GAP_MAX = 48
         const val CORNERS = 4
     }
