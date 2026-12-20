@@ -1609,9 +1609,13 @@ class SettingsPreviewView @JvmOverloads constructor(
         preview.show(searchPage.typing)
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         column.addView(chips)
+        val screen = resources.displayMetrics
         column.addView(
-            FitWidthFrame(context, keepsHeight = false, childWidth = resources.displayMetrics.widthPixels)
-                .apply { addView(preview.view) }
+            FitWidthFrame(
+                context, keepsHeight = false, childWidth = screen.widthPixels,
+                maxHeight = (screen.heightPixels * SEARCH_MAX_HEIGHT).toInt()
+            ).apply { addView(preview.view) },
+            LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT)
         )
         addView(column, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL))
     }
@@ -2195,10 +2199,14 @@ class SettingsPreviewView @JvmOverloads constructor(
     // and the drawer, at the screen's). Left to ask for its own, a row of
     // equal slots asks for its labels' full width, so a bigger label size
     // widened the row and shrank its icons (#390).
+    // Nebula: maxHeight (0 for none) shrinks it further where it would stand
+    // taller than that: the search window with a query typed is a screen
+    // long, and left the page's rows no room under its preview.
     private class FitWidthFrame(
         context: Context,
         private val keepsHeight: Boolean = true,
-        private val childWidth: Int = 0
+        private val childWidth: Int = 0,
+        private val maxHeight: Int = 0
     ) : FrameLayout(context) {
         init {
             clipChildren = false
@@ -2213,7 +2221,9 @@ class SettingsPreviewView @JvmOverloads constructor(
             child.measure(width, unspecified)
             val room = MeasureSpec.getSize(widthMeasureSpec)
             val fits = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED || child.measuredWidth <= room
-            val scale = if (fits) 1f else room / child.measuredWidth.toFloat()
+            val wide = if (fits) 1f else room / child.measuredWidth.toFloat()
+            val tall = if (maxHeight > 0 && child.measuredHeight > 0) maxHeight / child.measuredHeight.toFloat() else 1f
+            val scale = minOf(wide, tall)
             child.pivotX = 0f
             child.pivotY = 0f
             child.scaleX = scale
@@ -2256,6 +2266,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private companion object {
+        // The search window's preview at most this much of the screen's
+        // height: the page's rows keep the rest.
+        const val SEARCH_MAX_HEIGHT = 0.3f
+
         // The home bar's height and side inset, with room above and below.
         const val SEARCH_BAR_HEIGHT_DP = 56
         const val SEARCH_BAR_INSET_DP = 16
