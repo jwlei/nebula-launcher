@@ -277,7 +277,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun standOnDrawerSide(kind: PreviewKind, prefs: LauncherPrefs) {
         if (pane == null) return
         val scrim = com.supernova.launcher.ui.settings.PreviewBehind.scrim(context, kind, prefs)
-        if (scrim != android.graphics.Color.TRANSPARENT) wallpaper = android.graphics.drawable.ColorDrawable(scrim)
+        if (scrim != android.graphics.Color.TRANSPARENT) wallpaper = scrim.toDrawable()
     }
 
     // Nebula: the Theme page's samples, or the Settings look page's window.
