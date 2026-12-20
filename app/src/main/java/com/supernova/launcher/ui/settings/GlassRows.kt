@@ -60,6 +60,9 @@ internal class GlassRows(private val context: Context, private val actions: Sett
                 actions.pickColor(pick) { edit(tint = it) }
             },
             look = SettingItem.RowLook(swatch = { prefs -> PaneGlass.tintOf(tintOf(prefs)).takeIf { it != 0 } })
+        ).resettable(
+            // Nebula: reset with the page, as Frost beside it is.
+            RowReset({ a, b -> tintOf(a) != tintOf(b) }) { then -> edit(tint = tintOf(then)) }
         )
         val under = listOf<SettingItem>(frost) + between + tint
         return listOf<SettingItem>(toggle) + under.map { it.hiddenWhen(off).nested() }

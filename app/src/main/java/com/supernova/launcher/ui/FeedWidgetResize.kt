@@ -5,7 +5,6 @@ import androidx.core.view.ViewCompat
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.graphics.Rect
 import android.view.MotionEvent
 import android.view.View
@@ -45,29 +44,10 @@ class FeedWidgetResize(
     )
 
     private val density = resources.displayMetrics.density
-    private val handleRadius = HANDLE_RADIUS_DP * density
     private val grabBand = GRAB_BAND_DP * density
-    private val corner = CORNER_DP * density
 
-    // Two strokes, light over dark, and handles with a dark ring: a
-    // widget may be white, black or anything between, and the frame has
-    // to be seen on all of them.
-    private val shadePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = SHADE_STROKE_DP * density
-        color = SHADE_COLOR
-    }
-    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = OUTLINE_STROKE_DP * density
-        color = OUTLINE_COLOR
-    }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE_COLOR }
-    private val handleRingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = RING_STROKE_DP * density
-        color = SHADE_COLOR
-    }
+    // The home screen's frame (widget/ResizeFrameLook): one look for both.
+    private val look = com.supernova.launcher.widget.ResizeFrameLook(density)
 
     private val bounds = Rect()
     // The edge the drag in progress moves; null while nothing is held.
@@ -147,19 +127,15 @@ class FeedWidgetResize(
 
     override fun onDraw(canvas: Canvas) {
         if (!readBounds()) return
-        val inset = outlinePaint.strokeWidth / 2f
-        val left = bounds.left + inset
-        val top = bounds.top + inset
-        val right = bounds.right - inset
-        val bottom = bounds.bottom - inset
-        canvas.drawRoundRect(left, top, right, bottom, corner, corner, shadePaint)
-        canvas.drawRoundRect(left, top, right, bottom, corner, corner, outlinePaint)
+        val inset = look.inset
+        look.drawOutline(
+            canvas, bounds.left + inset, bounds.top + inset, bounds.right - inset, bounds.bottom - inset
+        )
         // One handle per edge the drag can move: the widget grows or
         // shrinks from whichever is pulled.
         val middle = bounds.centerX().toFloat()
         for (y in listOf(bounds.top.toFloat(), bounds.bottom.toFloat())) {
-            canvas.drawCircle(middle, y, handleRadius, handlePaint)
-            canvas.drawCircle(middle, y, handleRadius, handleRingPaint)
+            look.drawHandle(canvas, middle, y)
         }
     }
 
@@ -237,15 +213,6 @@ class FeedWidgetResize(
 
         // A screen reader's Make taller or shorter.
         private const val STEP_DP = 24
-        private const val HANDLE_RADIUS_DP = 9.5f
-        private const val OUTLINE_STROKE_DP = 2f
-        private const val SHADE_STROKE_DP = 5f
-        private const val RING_STROKE_DP = 1.5f
         private const val GRAB_BAND_DP = 24f
-        private const val CORNER_DP = 8f
-        private const val OUTLINE_COLOR = 0xFFFFFFFF.toInt()
-        private const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
-        // Under the white: what makes the frame readable on a white widget.
-        private const val SHADE_COLOR = 0x80000000.toInt()
     }
 }

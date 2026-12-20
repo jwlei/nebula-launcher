@@ -150,7 +150,7 @@ class HomePreviewView @JvmOverloads constructor(
     private fun placed(prefs: LauncherPrefs, placement: SearchBarPlacement, dockFoot: Int): Chrome {
         val bottom = homeHeight - bottomInset - dp(BOTTOM_GAP_DP)
         val bgPad = if (prefs.dockBgStyle == DockBgStyle.NONE) 0 else dp(DOCK_BG_PAD_DP)
-        val dockHeight = (dp(ICON_DP) * prefs.dockIconScale).roundToInt() + (dp(DOCK_PAD_DP) + bgPad) * 2
+        val dockHeight = (dp(ICON_DP) * dockScale(prefs)).roundToInt() + (dp(DOCK_PAD_DP) + bgPad) * 2
         val barHeight = dp(BAR_HEIGHT_DP)
         val gap = dp(BAR_GAP_DP)
         val dock = prefs.dockEnabled
@@ -186,21 +186,16 @@ class HomePreviewView @JvmOverloads constructor(
         val height = chrome.dockHeight
         val frame = chrome.frame
         val width = homeWidth - 2 * frame.margin
-        if (prefs.dockBgStyle != DockBgStyle.NONE) {
-            val surface = Styles.resolve(context, prefs).of(SurfaceId.DOCK)
-            val radius = when (prefs.dockBgStyle) {
-                DockBgStyle.ROUNDED -> dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
-                else -> 0f
-            }
-            val plate = View(context)
-            plate.background = GradientDrawable().apply {
+        val plate = View(context)
+        // Nebula: painted as the dock is (DockPlate): its colour or gradient,
+        // border, shadow and blur.
+        if (com.supernova.launcher.ui.DockPlate.dress(plate, prefs)) {
+            if (chrome.reach > 0) {
                 // Behind the navigation bar its foot is square, as there.
-                val foot = if (chrome.reach > 0) 0f else radius
-                cornerRadii = floatArrayOf(radius, radius, radius, radius, foot, foot, foot, foot)
-                // Its opacity in it: its style's, or the dock page's.
-                setColor(surface.surface)
+                val radius = com.supernova.launcher.ui.DockPlate.homeRadiusPx(prefs, resources.displayMetrics.density)
+                (plate.background as? GradientDrawable)?.cornerRadii =
+                    floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f)
             }
-            SurfaceBorder.apply(plate, surface.outline, resources.displayMetrics.density)
             addAt(plate, frame.margin.toFloat(), top.toFloat(), width.toFloat(), (height + chrome.reach).toFloat())
         }
         val count = prefs.dockCount.coerceAtLeast(1)
@@ -250,7 +245,7 @@ class HomePreviewView @JvmOverloads constructor(
         column.gravity = Gravity.CENTER
         column.clipChildren = false
         val labelRoom = if (labels) dp(LABEL_ROOM_DP) else 0
-        val scale = if (labelContext == LabelContext.DOCK) prefs.dockIconScale else prefs.iconScale
+        val scale = if (labelContext == LabelContext.DOCK) dockScale(prefs) else prefs.iconScale
         val size = minOf(dp(ICON_DP) * scale, cellW - dp(ICON_INSET_DP), cellH - labelRoom - dp(ICON_INSET_DP))
             .roundToInt().coerceAtLeast(1)
         val image = ImageView(context)
@@ -305,6 +300,11 @@ class HomePreviewView @JvmOverloads constructor(
 // Nebula: a widget's place, in the widgets' look, their colour, corners and
 // border, as a widget the launcher draws wears it. radius: when its style
 // sets none.
+// Nebula: the dock's icons' size, the desktop's while it matches them, as
+// LauncherActivity sizes them. Out of the class, which is full.
+private fun dockScale(prefs: LauncherPrefs): Float =
+    if (prefs.dockMatchDesktop) prefs.iconScale else prefs.dockIconScale
+
 private fun widgetPlate(context: Context, prefs: LauncherPrefs, radius: Float): View = View(context).apply {
     val look = Styles.resolve(context, prefs).of(SurfaceId.WIDGETS)
     val density = resources.displayMetrics.density

@@ -4,10 +4,4 @@
 <resources>
     <dimen name="widget_corner_radius">20dp</dimen>
     <dimen name="widget_padding">14dp</dimen>
-    <color name="widgetText">#FFFFFFFF</color>
-    <color name="widgetTextSecondary">#B3FFFFFF</color>
-    <color name="widgetTextShadow">#66000000</color>
-    <!-- The Battery widget's level while low and while charging. -->
-    <color name="widgetBatteryLow">#FFFF6B6B</color>
-    <color name="widgetBatteryCharging">#FF7BE495</color>
 </resources>

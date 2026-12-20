@@ -7,7 +7,6 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.PathInterpolator
 import android.widget.Toast
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
@@ -62,10 +61,6 @@ class WorkspaceDrops(
     private var reorderCanvas: ViewGroup? = null
     private var reorderCellW = 1
     private var reorderCellH = 1
-
-    // Material fast-out-slow-in: preview slides accelerate away and settle
-    // gently instead of moving linearly.
-    private val reorderInterpolator = PathInterpolator(EASE_OUT_X, 0f, EASE_IN_X, 1f)
 
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
@@ -497,7 +492,8 @@ class WorkspaceDrops(
             if (useAnim) {
                 child.animate().translationX(tx).translationY(ty)
                     .setDuration(Animations.duration(viewModel.state.value.prefs, REORDER_ANIM_MS))
-                    .setInterpolator(reorderInterpolator)
+                    // Already on screen and only moving aside.
+                    .setInterpolator(Motion.MOVE)
                     .start()
             } else {
                 child.animate().cancel()
@@ -512,17 +508,13 @@ class WorkspaceDrops(
         // aside, how fast they slide, and how large the folder-merge centre
         // zone of an icon is (in cells, each side of the centre).
         const val REORDER_HOVER_DELAY_MS = 250L
-        const val REORDER_ANIM_MS = 180L
+        const val REORDER_ANIM_MS = Motion.REORDER_SHIFT_MS
         const val FOLDER_CENTER_ZONE = 0.35f
         const val FOLDER_PULSE_SCALE = 1.18f
         const val FOLDER_PULSE_MS = 90L
 
         // An icon's point is its centre, half a cell in from its cell's edge.
         const val HALF_CELL = 0.5f
-
-        // Material fast-out-slow-in, as control points.
-        const val EASE_OUT_X = 0.4f
-        const val EASE_IN_X = 0.2f
 
         // What an icon dropped on its middle joins, or makes a folder with.
         val FOLDER_TARGETS = setOf(ItemType.APP, ItemType.SHORTCUT, ItemType.FOLDER)

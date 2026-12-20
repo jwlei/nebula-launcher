@@ -20,4 +20,16 @@ class MotionTokensTest {
         assertEquals(Motion.LONG_MS, FolderReveal.OPEN_MS)
         assertEquals(Motion.MEDIUM_MS, FolderReveal.CLOSE_MS)
     }
+
+    @Test
+    fun `a drag lifts quickly and lands at a panel's pace`() {
+        assertTrue(Motion.DRAG_LIFT_MS < Motion.SHORT_MS)
+        assertEquals(Motion.MEDIUM_MS, Motion.DRAG_SETTLE_MS)
+        assertTrue(Motion.REORDER_SHIFT_MS in Motion.SHORT_MS..Motion.MEDIUM_MS)
+    }
+
+    @Test
+    fun `a list's fold is its three steps in one`() {
+        assertEquals(250L, LIST_FOLD_MS)
+    }
 }

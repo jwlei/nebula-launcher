@@ -77,12 +77,17 @@ internal class SwipeAwayTouch(private val speed: Float, private val onGone: () -
         val minFling = ViewConfiguration.get(view.context).scaledMinimumFlingVelocity * FLING_FACTOR
         val flung = abs(velocity) > minFling && sign(velocity) == sign(dx)
         val gone = released && dx != 0f && (abs(dx) > view.width / THIRD || flung)
-        val duration = (SETTLE_MS * speed).toLong()
+        // Nebula: carried on from the finger's speed, as the drawer's and
+        // the feed's settle (SwipeSettle), rather than a fixed ease.
+        val nominal = (SETTLE_MS * speed).toLong()
+        val outward = sign(dx) * velocity
         if (gone) {
-            view.animate().translationX(sign(dx) * view.width).alpha(0f).setDuration(duration)
-                .withEndAction(onGone)
+            val settle = SwipeSettle.of(view.width - abs(dx), outward, nominal)
+            view.animate().translationX(sign(dx) * view.width).alpha(0f).setDuration(settle.durationMs)
+                .setInterpolator(settle).withEndAction(onGone)
         } else {
-            view.animate().translationX(0f).alpha(1f).setDuration(duration)
+            val settle = SwipeSettle.of(abs(dx), -outward, nominal)
+            view.animate().translationX(0f).alpha(1f).setDuration(settle.durationMs).setInterpolator(settle)
         }
     }
 

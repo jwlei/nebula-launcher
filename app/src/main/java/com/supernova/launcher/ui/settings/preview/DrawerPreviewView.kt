@@ -144,7 +144,8 @@ class DrawerPreviewView(
         const val IDLE_MS = 700L
         const val HOLD_MS = 1000L
         const val PAUSE_MS = 300L
-        const val SHEET_CORNER_DP = 16f
+        // The drawer sheet's top corners (bg_drawer).
+        const val SHEET_CORNER_DP = 24f
         const val PILL_HEIGHT_DP = 28f
         const val PILL_MARGIN_DP = 12f
         const val PILL_ALPHA = 0x24000000

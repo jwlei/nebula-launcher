@@ -66,9 +66,10 @@ class SwipeIndicatorDrawable(
 
     companion object {
         // Nebula: the mark's colour, the home labels' Label color setting
-        // (its shadow keeps it on a pale wallpaper), one rule for the home
-        // screen and the settings' preview.
+        // (its shadow keeps it on a pale wallpaper), else dark where the
+        // labels turn dark (WallpaperLabels), one rule for the home screen
+        // and the settings' preview.
         fun colorFor(context: android.content.Context, prefs: com.supernova.launcher.data.LauncherPrefs): Int =
-            LabelStyler.parseColor(prefs.labelColor, context.getColor(com.supernova.launcher.R.color.onWallpaper))
+            WallpaperLabels.ink(context, prefs)
     }
 }

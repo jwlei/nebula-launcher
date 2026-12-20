@@ -27,4 +27,15 @@ object Motion {
 
     // The largest moves: a card growing out of an icon.
     const val LONG_MS = 300L
+
+    // While something is dragged in a row or grid: the others stepping
+    // aside for it (home icons, tabs, home pages), on MOVE.
+    const val REORDER_SHIFT_MS = 180L
+
+    // A dragged picture let go, flying to where it lands (an item, a
+    // folder's app, a home page), on OUT.
+    const val DRAG_SETTLE_MS = MEDIUM_MS
+
+    // Picked up: the picture lifting under the finger, on OUT.
+    const val DRAG_LIFT_MS = 120L
 }

@@ -21,21 +21,17 @@
             android:id="@+id/sheetBack"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:layout_marginEnd="@dimen/space_sm"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/back"
             android:src="@drawable/ic_back" />
 
         <TextView
             android:id="@+id/carouselTitle"
+            style="@style/SheetTitle"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:accessibilityHeading="true"
             android:ellipsize="end"
-            android:maxLines="1"
-            android:textSize="@dimen/text_headline"
-            android:textStyle="bold" />
+            android:maxLines="1" />
     </LinearLayout>
 
     <TextView

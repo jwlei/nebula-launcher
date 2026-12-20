@@ -69,7 +69,9 @@ class HomeListPage(
         SettingItem.Header(R.string.group_layout),
         // Nebula (I1): its room, folded; each list's space between apps is
         // in its own row look (rows).
-        SettingsFold.head(R.string.padding_margins) { SettingsFold.dp(context, of(it).marginSide) },
+        SettingsFold.head(R.string.padding_margins) {
+            SettingsFold.named(context, R.string.spacing_side to of(it).marginSide)
+        },
         items.dp(R.string.list_margin_side, 0..MARGIN_SIDE_MAX, { it.marginSide }) { copy(marginSide = it) }.nested(),
         font(),
         items.toggle(R.string.label_shadow, { it.textShadow }) { copy(textShadow = it) },
@@ -299,7 +301,7 @@ private class HomeListItems(
     ).map(drawn)
 
     fun dp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
-        slider(title, range, get, { context.getString(R.string.list_dp, it) }, set)
+        slider(title, range, get, { context.getString(R.string.padding_dp_value, it) }, set)
 
     fun sp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
         slider(title, range, get, { context.getString(R.string.label_size_value, it) }, set)

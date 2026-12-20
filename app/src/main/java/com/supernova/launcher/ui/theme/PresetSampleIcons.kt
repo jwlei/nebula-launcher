@@ -48,9 +48,6 @@ internal class PresetSampleIcons(private val glass: PaneGlass?) {
         const val RIM = 0x99FFFFFF.toInt()
         // The rim's width, of the icon's.
         const val RIM_SHARE = 0.05f
-        val APPS = intArrayOf(
-            0xFF2EAD5B.toInt(), 0xFF2F7DE1.toInt(), 0xFFD98A1F.toInt(), 0xFFD8503F.toInt(),
-            0xFF8E5BD9.toInt(), 0xFF1FA3A3.toInt(), 0xFFD94F8C.toInt(), 0xFF5F6B7A.toInt()
-        )
+        val APPS = SampleAppColors.ALL
     }
 }

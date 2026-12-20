@@ -4,7 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Test
 
-// "Add new apps to Home screen": the first free cell from the first page on,
+// "Add new apps to Home": the first free cell from the first page on,
 // else a new page after the last.
 class AutoAddAppTest {
 

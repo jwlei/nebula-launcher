@@ -80,7 +80,7 @@
             android:id="@+id/widgetMediaPlay"
             android:layout_width="48dp"
             android:layout_height="48dp"
-            android:contentDescription="@string/widget_media_play"
+            android:contentDescription="@string/media_play_pause"
             android:padding="8dp"
             android:src="@drawable/ic_widget_play"
             android:visibility="gone" />

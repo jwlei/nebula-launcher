@@ -2,7 +2,6 @@ package com.supernova.launcher.widget
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.WidgetUnits
@@ -75,29 +74,9 @@ class WidgetResizeFrame(
     // The widget's host view, resized live under the frame.
     private var widgetView: View? = null
 
-    private val handleRadius = HANDLE_RADIUS_DP * resources.displayMetrics.density
+    // The frame's outline and handles, as a feed card's frame has them.
+    private val look = ResizeFrameLook(resources.displayMetrics.density)
     private val grabBand = GRAB_BAND_DP * resources.displayMetrics.density
-
-    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f * resources.displayMetrics.density
-        color = OUTLINE_COLOR
-    }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE_COLOR }
-
-    // Nebula: a dark edge under the white outline and handles, so the frame
-    // still shows on a light wallpaper or a white widget.
-    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = outlinePaint.strokeWidth + 2f * EDGE_DP * resources.displayMetrics.density
-        color = EDGE_COLOR
-    }
-    private val handleEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = EDGE_COLOR }
-    private val handleEdgeRadius = handleRadius + EDGE_DP * resources.displayMetrics.density
-
-    // The handles in the order they are drawn: each dark edge under its handle.
-    private val handleRadii = floatArrayOf(handleEdgeRadius, handleRadius)
-    private val handlePaints = arrayOf(handleEdgePaint, handlePaint)
 
     // The edges the drag in progress moves.
     private var dragLeft = false
@@ -216,19 +195,12 @@ class WidgetResizeFrame(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val inset = outlinePaint.strokeWidth
-        val corner = CORNER_DP * resources.displayMetrics.density
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, corner, corner, edgePaint)
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, corner, corner, outlinePaint)
-        // Each handle's dark edge first, then the handle over it.
-        for (layer in handleRadii.indices) {
-            val radius = handleRadii[layer]
-            val paint = handlePaints[layer]
-            canvas.drawCircle(inset, height / 2f, radius, paint)
-            canvas.drawCircle(width - inset, height / 2f, radius, paint)
-            canvas.drawCircle(width / 2f, inset, radius, paint)
-            canvas.drawCircle(width / 2f, height - inset, radius, paint)
-        }
+        val inset = look.inset
+        look.drawOutline(canvas, inset, inset, width - inset, height - inset)
+        look.drawHandle(canvas, inset, height / 2f)
+        look.drawHandle(canvas, width - inset, height / 2f)
+        look.drawHandle(canvas, width / 2f, inset)
+        look.drawHandle(canvas, width / 2f, height - inset)
     }
 
     private fun applyDrag(dx: Float, dy: Float) {
@@ -313,15 +285,8 @@ class WidgetResizeFrame(
     }
 
     companion object {
-        private const val HANDLE_RADIUS_DP = 9.5f
         // How far either side of an edge a press still takes it.
         private const val GRAB_BAND_DP = 24f
-        private const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
-        private const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
-        private const val EDGE_COLOR = 0x66000000
-        // How far the dark edge shows past the white, each side.
-        private const val EDGE_DP = 1f
-        private const val CORNER_DP = 8f
     }
 }
 

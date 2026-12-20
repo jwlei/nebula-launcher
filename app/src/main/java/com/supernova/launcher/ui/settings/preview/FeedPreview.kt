@@ -118,7 +118,8 @@ internal class FeedPreview(context: Context) : LinearLayout(context) {
     private companion object {
         const val SIDE_DP = 16
         const val TOP_DP = 12
-        const val BAR_DP = 48
+        // As the Feed lays its bar out (view_feed_pane).
+        const val BAR_DP = 56
         const val CARD_GAP_DP = 12
         const val LINE_DP = 6
         const val LINE_GAP_DP = 8

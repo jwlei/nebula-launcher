@@ -15,28 +15,14 @@
         android:paddingBottom="@dimen/space_ms"
         android:text="@string/add_category_activities" />
 
-    <!-- The widget sheet's search field. No saved state, as with drawerSearch. -->
+    <!-- The sheets' shared search field. No saved state, as with drawerSearch. -->
     <EditText
         android:id="@+id/activitiesSearch"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:layout_marginHorizontal="@dimen/space_md"
+        style="@style/SheetSearchField"
+        android:layout_marginTop="0dp"
         android:layout_marginBottom="@dimen/space_ms"
-        android:background="@drawable/bg_search_card"
-        android:drawableStart="@drawable/ic_search"
-        android:drawableTint="@color/textSecondary"
-        android:drawablePadding="12dp"
         android:hint="@string/search_activities_hint"
-        android:importantForAutofill="no"
-        android:imeOptions="actionSearch"
-        android:inputType="text"
-        android:maxLines="1"
-        android:paddingHorizontal="@dimen/space_ml"
-        android:paddingVertical="0dp"
-        android:saveEnabled="false"
-        android:textColor="@color/textPrimary"
-        android:textColorHint="@color/textSecondary"
-        android:textSize="@dimen/text_body" />
+        android:saveEnabled="false" />
 
     <FrameLayout
         android:id="@+id/activitiesFrame"

@@ -102,8 +102,12 @@ data class DrawerDock(
     // can read back for a shortcut that isn't the app's own.
     val names: Map<String, String> = emptyMap(),
     // A widget's width in cells, by its key (widgetKey); 1 for anything else.
-    val spans: Map<String, Int> = emptyMap()
+    val spans: Map<String, Int> = emptyMap(),
+    // An entry's own swipes and double tap, by its key and then by the
+    // gesture's name (IconGesture), as a home dock icon has them on its item.
+    val gestures: Map<String, Map<String, DockGesture>> = emptyMap()
 ) {
+
     // Where a tab's entries are kept: tab is the tab's key (DrawerController
     // .dockTab), null the main list.
     fun scopeOf(tab: String?): String = if (perTab) tab ?: MAIN else SHARED
@@ -130,14 +134,17 @@ data class DrawerDock(
     // Its cell is left empty, so the rest stay where they are ("x x o x");
     // an empty cell at the end goes.
     fun withRemoved(tab: String?, key: String): DrawerDock =
-        with(tab, emptied(entriesFor(tab), key)).let { it.copy(names = it.names - key, spans = it.spans - key) }
+        with(tab, emptied(entriesFor(tab), key)).let {
+            it.copy(names = it.names - key, spans = it.spans - key, gestures = it.gestures - key)
+        }
 
     // Every scope's: an app uninstalled or a folder deleted. Nebula: as
     // withRemoved does it, so the others keep their cells.
     fun withoutEverywhere(key: String): DrawerDock = copy(
         entries = entries.mapValues { (_, keys) -> emptied(keys, key) }.filterValues { it.isNotEmpty() },
         names = names - key,
-        spans = spans - key
+        spans = spans - key,
+        gestures = gestures - key
     )
 
     private fun emptied(keys: List<String>, key: String): List<String> =
@@ -196,6 +203,39 @@ data class DrawerDock(
         fun appOf(key: String): String? = key.takeIf { it.startsWith(APP) }?.removePrefix(APP)
     }
 }
+
+// What one gesture on a drawer dock entry runs, stored as a home icon's is
+// (LauncherItem.gestureTarget), and the name the Edit sheet shows for it.
+@Serializable
+data class DockGesture(val target: String, val label: String? = null) {
+    companion object {
+        // The id of an entry's gestureItem, before its key.
+        private const val ITEM = "drawer-dock:"
+
+        fun itemId(key: String): String = ITEM + key
+
+        // The entry's key, null for a home screen item's id.
+        fun keyOf(itemId: String): String? = itemId.takeIf { it.startsWith(ITEM) }?.removePrefix(ITEM)
+    }
+}
+
+fun DrawerDock.gestureOf(key: String, gesture: IconGesture): DockGesture? = gestures[key]?.get(gesture.name)
+
+// target null takes the gesture off the entry.
+fun DrawerDock.withGesture(key: String, gesture: IconGesture, target: String?, label: String?): DrawerDock {
+    val own = gestures[key].orEmpty()
+    val next = if (target == null) own - gesture.name else own + (gesture.name to DockGesture(target, label))
+    return copy(gestures = if (next.isEmpty()) gestures - key else gestures + (key to next))
+}
+
+// The entry as the home screen's gesture code reads an icon: an item that
+// holds nothing but the entry's gestures and its app's profile.
+fun DrawerDock.gestureItem(key: String, userSerial: Long = 0L): LauncherItem =
+    IconGesture.entries.fold(
+        LauncherItem(id = DockGesture.itemId(key), itemType = ItemType.APP, userSerial = userSerial)
+    ) { item, gesture ->
+        gestureOf(key, gesture)?.let { item.withGesture(gesture, it.target, it.label) } ?: item
+    }
 
 // Each gap numbered by its place, so no two share a key, the empty ones at
 // the end dropped.

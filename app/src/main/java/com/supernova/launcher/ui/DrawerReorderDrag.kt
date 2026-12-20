@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.drawToBitmap
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import kotlin.math.abs
@@ -104,8 +105,13 @@ class DrawerReorderDrag(
     // Held over an item's middle long enough: it is a merge target.
     private val armMerge = Runnable {
         merge = mergeAim
-        list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView?.animate()
-            ?.scaleX(MERGE_SCALE)?.scaleY(MERGE_SCALE)?.setDuration(MERGE_MS)
+        markMerge(on = true)
+    }
+
+    // As the dock marks one (MergeMark).
+    private fun markMerge(on: Boolean) {
+        val row = list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView ?: return
+        MergeMark.show(row, on, list.context.appGraph.preferences.latest)
     }
 
     // Near the list's top or foot, the list scrolls while the finger stays.
@@ -274,10 +280,7 @@ class DrawerReorderDrag(
 
     private fun clearMerge() {
         handler.removeCallbacks(armMerge)
-        if (merge != null) {
-            list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView?.animate()?.scaleX(1f)?.scaleY(1f)
-                ?.setDuration(MERGE_MS)
-        }
+        if (merge != null) markMerge(on = false)
         merge = null
         mergeAim = null
     }
@@ -297,6 +300,9 @@ class DrawerReorderDrag(
         // dock rebuilds it. A tab the app went to keeps its row until the
         // move lists it there.
         if (drop !is Drop.Reordered && drop !is Drop.ToTab) moveBack()
+        // Let go where it started, it still landed: only a drop off the
+        // list's rows rejects.
+        Haptics.drop(list, landed = at != RecyclerView.NO_POSITION)
         end(keepRow = drop is Drop.ToTab)
         drop?.let(onDrop)
     }
@@ -395,8 +401,6 @@ class DrawerReorderDrag(
 
     private companion object {
         const val LIFT = 1.08f
-        const val MERGE_SCALE = 1.15f
-        const val MERGE_MS = 120L
         const val MERGE_HOLD_MS = 450L
         // The share of a row, out from its middle, that holds for a merge.
         const val MIDDLE = 0.22f

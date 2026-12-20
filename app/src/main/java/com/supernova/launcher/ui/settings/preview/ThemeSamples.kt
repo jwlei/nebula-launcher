@@ -14,8 +14,6 @@ import android.widget.TextView
 import androidx.core.graphics.withClip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LabelShadow
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.WallpaperLabels
@@ -25,6 +23,7 @@ import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewKind
 import com.supernova.launcher.ui.theme.AccentTheme
+import com.supernova.launcher.ui.theme.SampleCorners
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
@@ -105,7 +104,7 @@ internal class ThemeSamples(
             FrameLayout.LayoutParams(MATCH, dp(DOCK_HEIGHT_DP), Gravity.BOTTOM)
         )
         addView(
-            sample(SurfaceGroup.BARS, BAR_RADIUS_DP),
+            sample(SurfaceGroup.BARS, 0),
             FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.BOTTOM)
                 .apply { bottomMargin = dp(DOCK_HEIGHT_DP + GAP_DP) }
         )
@@ -155,7 +154,16 @@ internal class ThemeSamples(
         val styles = Styles.resolve(shown, general)
         mode.colors = ChoicePill.Colors(PILL_PLATE, Color.WHITE, PILL_MUTED, AccentTheme.settingsColor(context, prefs))
         samples.forEach { sample ->
-            if (sample.group == SurfaceGroup.PANELS) sample.shape.cornerRadius = dockRadius(prefs)
+            // Nebula: the dock's and the home bar's corners as they are set,
+            // scaled to these (SampleCorners, as a preset's card has them).
+            when (sample.group) {
+                SurfaceGroup.PANELS ->
+                    sample.shape.cornerRadius = SampleCorners.dockDp(prefs, DOCK_HEIGHT_DP.toFloat()) * density
+                SurfaceGroup.BARS -> sample.shape.cornerRadius = SampleCorners.barDp(
+                    SearchBarConfig.decode(prefs.searchBarConfig).desktop.radius, BAR_HEIGHT_DP.toFloat()
+                ) * density
+                else -> Unit
+            }
             val resolved = styles.of(sample.group.sample)
             val surface = surfaceColor(sample.group, resolved, prefs)
             sample.shape.setColor(surface)
@@ -192,15 +200,6 @@ internal class ThemeSamples(
         val alpha = (SearchBarConfig.decode(prefs.searchBarConfig).desktop.alpha.coerceIn(0f, 1f) * ALPHA_MAX).toInt()
         return (alpha shl ALPHA_SHIFT) or (resolved.surface and RGB)
     }
-
-    // The dock's corners as the launcher rounds them (DockPill), never past a
-    // pill on this shorter dock.
-    private fun dockRadius(prefs: LauncherPrefs): Float =
-        if (prefs.dockBgStyle == DockBgStyle.SQUARE) {
-            0f
-        } else {
-            minOf(DockPill.radiusDp(prefs), DOCK_HEIGHT_DP / 2) * density
-        }
 
     // vertical: where in the plate its name and dot sit.
     private fun sample(group: SurfaceGroup, radiusDp: Int, vertical: Int = Gravity.CENTER_VERTICAL): View {
@@ -250,7 +249,6 @@ internal class ThemeSamples(
         const val PLATE_PAD_DP = 16
         const val DOT_DP = 10
         const val BAR_HEIGHT_DP = 44
-        const val BAR_RADIUS_DP = 22
         const val MENU_HEIGHT_DP = 60
         const val MENU_WIDTH_DP = 210
         const val MENU_TOP_DP = 28

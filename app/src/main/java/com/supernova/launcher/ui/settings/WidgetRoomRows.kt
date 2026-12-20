@@ -120,7 +120,8 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     private fun summary(prefs: LauncherPrefs): String {
         val margin = margins(prefs)
         val padding = paddings(prefs)
-        return SettingsFold.pair(context, R.string.widget_margin, margin.side, margin.top) + " · " +
+        return SettingsFold.pair(context, R.string.widget_margin, margin.side, margin.top) +
+            context.getString(R.string.separator) +
             SettingsFold.pair(context, R.string.padding, padding.side, padding.top)
     }
 }

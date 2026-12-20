@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.os.Bundle
 import android.util.AttributeSet
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -41,6 +42,10 @@ class FastScrollerView @JvmOverloads constructor(
     // A duration under the launcher's animation settings
     // (Animations.duration); 0 and nothing animates.
     internal var animationMs: (Long) -> Long = { it }
+
+    // Nebula: whether a drag ticks as it reaches each letter, as the
+    // alphabet scroller does (drawerAlphabetHaptic).
+    internal var haptics: () -> Boolean = { false }
 
     // Nebula: the track runs down the list's left edge instead.
     var onLeft = false
@@ -86,6 +91,8 @@ class FastScrollerView @JvmOverloads constructor(
     private var dragging = false
     private var dragSections: List<FastScrollMath.Section> = emptyList()
     private var bubbleShown = false
+    // The letter this drag last ticked at.
+    private var tickedLabel: String? = null
     // Nebula: the letter a screen reader's last step went to; -1 with none.
     private var stepped = -1
 
@@ -188,6 +195,7 @@ class FastScrollerView @JvmOverloads constructor(
         // A fling still running would fight the thumb for the list.
         list?.stopScroll()
         dragSections = sections()
+        tickedLabel = null
         heldOffset = listOffset
         animateWidth(dragWidth)
     }
@@ -263,6 +271,10 @@ class FastScrollerView @JvmOverloads constructor(
             return
         }
         if (view.text != label) view.text = label
+        if (label != tickedLabel) {
+            tickedLabel = label
+            if (haptics()) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        }
         val finger = trackTop() + offset + grabOffset
         val top = (finger - BUBBLE_RISE * view.height)
             .coerceIn(trackTop(), (trackBottom() - view.height).coerceAtLeast(trackTop()))

@@ -694,12 +694,10 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
                     subtitle = R.string.remove_empty_pages_one_summary
                 ),
-                // Nebula (I1): the page's room, folded.
+                // Nebula (I1): the page's room, folded; its summary as every
+                // surface page's ("Padding 8 × 4", across by down).
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.named(
-                        context,
-                        R.string.spacing_across to it.desktopPaddingH, R.string.spacing_down to it.desktopPaddingV
-                    )
+                    SettingsFold.pair(context, R.string.padding, it.desktopPaddingH, it.desktopPaddingV)
                 },
                 SettingItem.Slider(
                     R.string.desktop_padding_h,
@@ -1021,10 +1019,7 @@ object SettingsCatalogue {
                 // Nebula (I1): the drawer's room, folded mid-group: the rows
                 // after it are the group's again.
                 SettingsFold.head(R.string.padding_margins) {
-                    SettingsFold.named(
-                        context,
-                        R.string.spacing_across to it.drawerPaddingH, R.string.spacing_down to it.drawerPaddingV
-                    )
+                    SettingsFold.pair(context, R.string.padding, it.drawerPaddingH, it.drawerPaddingV)
                 },
                 SettingItem.Slider(
                     R.string.drawer_padding_h,
@@ -1119,7 +1114,12 @@ object SettingsCatalogue {
                     R.string.letters_vibrate,
                     get = { it.drawerAlphabetHaptic },
                     set = { viewModel.set(Pref.drawerAlphabetHaptic, it) }
-                ).hiddenWhen(alphabetHidden).nested(2),
+                    // Nebula: the fast scroller's thumb ticks at each letter
+                    // too, so the switch shows for either style.
+                ).hiddenWhen {
+                    dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
+                        ?: needsOn(R.string.drawer_fast_scroller, !it.drawerFastScroller)
+                }.nested(2),
                 rows.choice(
                     R.string.letters_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
                     { it.drawerScrollSide }, { EnumLabels.of(it) }
@@ -1671,15 +1671,16 @@ object SettingsCatalogue {
             ) + template.whose(SurfaceId.FOLDER) + listOf(
                 SettingItem.Header(R.string.group_appearance),
                 SurfaceRows.colors(context, actions, SurfaceId.FOLDER).searchableBy(R.string.glass_keywords),
-                folderWindow.corner,
+                folderWindow.corner
+                // After the window's shape, then its shadow, as on the other
+                // pages (SurfaceTemplate.look).
+            ) + template.border(SurfaceId.FOLDER, borderColor) + listOf(
                 // Glass has no shadow (FolderPopup).
                 SettingItem.Toggle(
                     R.string.folder_shadow,
                     get = { it.folderShadow },
                     set = { viewModel.set(Pref.folderShadow, it) }
-                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) }
-                // After the window's shape and shadow, as on the other pages.
-            ) + template.border(SurfaceId.FOLDER, borderColor) + listOf(
+                ).hiddenWhen { needsOff(R.string.icon_glass, it.folderGlass != IconGlass.OFF) },
                 // The open folder.
                 SettingItem.Header(R.string.group_folder_window),
                 SettingItem.Slider(
@@ -1742,7 +1743,7 @@ object SettingsCatalogue {
                     min = 0, max = com.supernova.launcher.ui.FolderBehind.DIM_MAX,
                     get = { com.supernova.launcher.ui.FolderBehind.dimOf(it) },
                     set = { viewModel.set(Pref.folderDim, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
+                    display = { offOrPercent(context, it) },
                     preview = { p, v -> p.copy(folderDim = v) }
                 ).resettable(
                     RowReset({ a, b -> a.folderDim != b.folderDim }) { viewModel.set(Pref.folderDim, it.folderDim) }
@@ -1752,7 +1753,7 @@ object SettingsCatalogue {
                     min = 0, max = com.supernova.launcher.ui.FolderBehind.BLUR_MAX,
                     get = { it.folderBehindBlur },
                     set = { viewModel.set(Pref.folderBehindBlur, it) },
-                    display = { context.getString(R.string.opacity_percent, it) },
+                    display = { offOrPercent(context, it) },
                     preview = { p, v -> p.copy(folderBehindBlur = v) }
                 ).blockedWhen {
                     R.string.folder_behind_blur_unsupported
@@ -1942,7 +1943,9 @@ object SettingsCatalogue {
                             ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
                         }
                     },
-                    onClick = actions.resetCustomIcons
+                    onClick = actions.resetCustomIcons,
+                    // Nebula: it runs on the tap (after a question), so no chevron.
+                    look = SettingItem.RowLook(end = 0)
                 ),
                 SettingItem.Header(R.string.group_label_rows),
                 rows.color(R.string.label_color, { it.labelColor }) { viewModel.set(Pref.labelColor, it) },
@@ -1955,7 +1958,7 @@ object SettingsCatalogue {
                     min = 0, max = com.supernova.launcher.ui.LabelShadow.MAX_STRENGTH,
                     get = { it.labelShadowStrength },
                     set = { viewModel.set(Pref.labelShadowStrength, it) },
-                    display = { context.getString(R.string.opacity_percent, it) }
+                    display = { offOrPercent(context, it) }
                 ),
                 // Bulk undo for labels hidden one app, folder or shortcut at a time.
                 SettingItem.Row(
@@ -1979,7 +1982,8 @@ object SettingsCatalogue {
                             ).let { com.supernova.launcher.ui.ListWords.join(context, it) }
                         }
                     },
-                    onClick = actions.resetHiddenLabels
+                    onClick = actions.resetHiddenLabels,
+                    look = SettingItem.RowLook(end = 0)
                 ),
                 SettingItem.Header(R.string.group_badges),
                 SettingItem.Toggle(
@@ -2264,8 +2268,9 @@ object SettingsCatalogue {
                     R.string.reset_to_default,
                     subtitle = { context.getString(R.string.nebula_reset_to_default_subtitle) },
                     onClick = actions.resetToDefaults,
-                    // It clears everything: the warning look says so.
-                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, warn = true)
+                    // It clears everything: the warning look says so. It runs
+                    // on the tap (after a question), so no chevron.
+                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, end = 0, warn = true)
                 ).describedBy(R.string.nebula_reset_to_default_subtitle)
             )
         ),
@@ -2425,7 +2430,7 @@ object SettingsCatalogue {
                     R.string.reset_colors,
                     subtitle = { context.getString(R.string.reset_colors_own_summary) },
                     onClick = actions.resetColors,
-                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, warn = true)
+                    look = SettingItem.RowLook(R.drawable.ic_settings_warn, end = 0, warn = true)
                 ).describedBy(R.string.reset_colors_own_summary).leadingCard()
         )
     }
@@ -2513,6 +2518,11 @@ object SettingsCatalogue {
                     rows.fontPick(override(prefs).font?.let(LabelFont::fromName) ?: prefs.labelFont) { font ->
                         viewModel.updateLabelOverride(labelContext) { it.copy(font = font.name) }
                     }
+                }
+            ).resettable(
+                // Nebula: reset with the page, as the size and switches beside it are.
+                RowReset({ a, b -> override(a).font != override(b).font }) { then ->
+                    viewModel.updateLabelOverride(labelContext) { it.copy(font = override(then).font) }
                 }
             ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
             SettingItem.Toggle(

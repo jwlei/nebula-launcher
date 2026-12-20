@@ -747,22 +747,8 @@ class LiveDragController(
         return best
     }
 
-    // A drop that landed confirms; one that didn't rejects (Android 11 on has
-    // both; before it only a landing ticks). The system's touch-feedback
-    // setting still decides whether anything is felt.
-    private fun dropHaptic(landed: Boolean) {
-        val constant = when {
-            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R ->
-                if (landed) {
-                    android.view.HapticFeedbackConstants.CONFIRM
-                } else {
-                    android.view.HapticFeedbackConstants.REJECT
-                }
-            landed -> android.view.HapticFeedbackConstants.VIRTUAL_KEY
-            else -> return
-        }
-        binding.root.performHapticFeedback(constant)
-    }
+    // A drop that landed confirms; one that didn't rejects (Haptics.drop).
+    private fun dropHaptic(landed: Boolean) = Haptics.drop(binding.root, landed)
 
     private fun watchLockedDrag(ev: MotionEvent) {
         val moved = ev.actionMasked == MotionEvent.ACTION_MOVE &&
@@ -1071,21 +1057,14 @@ class LiveDragController(
 
     private fun showDockMerge(slot: View?) {
         if (slot === dockMergeSlot) return
-        dockMergeSlot?.let { scaleDockIcon(it, 1f) }
+        dockMergeSlot?.let { markDockMerge(it, on = false) }
         dockMergeSlot = slot
-        slot?.let { scaleDockIcon(it, DOCK_MERGE_SCALE) }
+        slot?.let { markDockMerge(it, on = true) }
     }
 
-    private fun scaleDockIcon(slot: View, scale: Float) {
+    private fun markDockMerge(slot: View, on: Boolean) {
         val icon = (slot as? ViewGroup)?.getChildAt(0) ?: return
-        val prefs = viewModel.state.value.prefs
-        icon.animate().cancel()
-        if (Animations.enabled(prefs)) {
-            icon.animate().scaleX(scale).scaleY(scale).setDuration(Animations.duration(prefs, DOCK_MERGE_MS)).start()
-        } else {
-            icon.scaleX = scale
-            icon.scaleY = scale
-        }
+        MergeMark.show(icon, on, viewModel.state.value.prefs)
     }
 
     private fun findDragTarget(rawX: Float, rawY: Float): DragTarget {
@@ -1706,7 +1685,8 @@ class LiveDragController(
         // drops it where the finger is), the source fades in.
         fun restore(view: View) {
             if (Animations.enabled(prefs) && !flewBack) {
-                view.animate().alpha(1f).setDuration(Animations.duration(prefs, 150L)).setInterpolator(null).start()
+                view.animate().alpha(1f).setDuration(Animations.duration(prefs, Motion.SHORT_MS))
+                    .setInterpolator(Motion.OUT).start()
             } else {
                 view.alpha = 1f
             }
@@ -1832,15 +1812,13 @@ class LiveDragController(
         // pickup and the settle take, and the edge band that flips pages
         // after a short hover (then keeps flipping while the finger stays).
         private const val DRAG_PICKUP_SCALE = 1.15f
-        private const val DRAG_PICKUP_MS = 120L
+        private const val DRAG_PICKUP_MS = Motion.DRAG_LIFT_MS
         // How far a finger on a locked layout moves before it hears why the item stays.
         private const val LOCKED_DRAG_DP = 24
-        private const val DRAG_SETTLE_MS = 220L
+        private const val DRAG_SETTLE_MS = Motion.DRAG_SETTLE_MS
         private const val DROP_BAR_FADE_MS = 150L
         // Half-width of a dock icon's merge zone, as a share of its slot.
         private const val DOCK_MERGE_ZONE = 0.3f
-        private const val DOCK_MERGE_SCALE = 1.15f
-        private const val DOCK_MERGE_MS = 120L
         // How far a second finger travels sideways to turn the page.
         private const val FLIP_SWIPE_DP = 48
         private const val EDGE_FLIP_DP = 22

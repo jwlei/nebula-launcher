@@ -369,6 +369,8 @@ class SettingsPreviewView @JvmOverloads constructor(
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
                 tickIconMarks(prefs)
                 popupMenu?.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
+                // Nebula: its shadow follows the bars too, as built (bindIcons).
+                popupMenu?.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
             }
             PreviewKind.HOME, PreviewKind.WIDGETS -> tickHome(prefs)
             PreviewKind.DOCK -> tickDock(prefs)
@@ -634,11 +636,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     private fun dockRadiusPx(prefs: LauncherPrefs): Float =
-        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) {
-            dp(com.supernova.launcher.ui.DockPill.radiusDp(prefs)).toFloat()
-        } else {
-            0f
-        }
+        com.supernova.launcher.ui.DockPlate.homeRadiusPx(prefs, resources.displayMetrics.density)
 
     // The screen's bottom corners, none until the preview is on screen.
     private fun screenCorners(): com.supernova.launcher.ui.ScreenCorners =
@@ -1430,32 +1428,18 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun folderIconView(prefs: LauncherPrefs, viewModel: LauncherViewModel): View {
         // Nebula: a folder's page shows its own icon, as home or the drawer has it.
         folder?.icon?.let { icon -> return ImageView(context).apply { setImageDrawable(icon) } }
-        val resolved = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
-        val sample = sampleApps(viewModel, FOLDER_SAMPLE_APPS)
-        val icons = sample.map { it.second }
+        // Nebula: drawn as home draws a folder's (ItemIcons): its members
+        // as its window lays them out, and the badge's own colour, not its
+        // first app's.
+        val icons = com.supernova.launcher.ui.ItemIcons.iconMembers(
+            context, prefs, folderOpening, sampleApps(viewModel, FOLDER_SAMPLE_APPS).map { it.second }
+        )
         val image = ImageView(context)
-        val folderIcon =
-            FolderIconDrawable(
-                icons, dp(64),
-                style = prefs.folderPreviewStyle,
-                plateColor = FolderIconDrawable.plateColor(
-                    com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
-                    com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), resolved.surface
-                ),
-                shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
-                customSpec = com.supernova.launcher.data.CustomShapeSpec.decode(prefs.iconShapeCustom),
-                outlineColor = if (prefs.folderIconOutline) resolved.accent else 0,
-                outlineWidthPx = 2f * resources.displayMetrics.density,
-                prioritizeFirst = prefs.folderPrioritizeFirst,
-                glass = FolderIconDrawable.glassFor(prefs),
-                shadow = prefs.iconShadow
-            )
+        val folderIcon = FolderIconDrawable.composed(context, prefs, icons, dp(64))
         // Badge folders: the members' count on the folder's icon.
-        val first = sample.firstOrNull()?.first
         image.setImageDrawable(
-            if (prefs.badges && prefs.folderBadges && first != null) {
-                BadgeLook(prefs, resources.displayMetrics.density)
-                    .wrap(folderIcon, SAMPLE_COUNT, dominantColor(viewModel, first), null)
+            if (prefs.badges && prefs.folderBadges && icons.isNotEmpty()) {
+                BadgeLook(prefs, resources.displayMetrics.density).wrap(folderIcon, SAMPLE_COUNT)
             } else {
                 folderIcon
             }

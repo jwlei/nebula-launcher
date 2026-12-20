@@ -428,7 +428,7 @@ class HomeEditController(
         marker.alpha = if (isDefault) 1f else 0.55f
         // Said as well as shown: dim and lit sound the same to a screen reader.
         marker.contentDescription = activity.getString(
-            if (isDefault) R.string.edit_home_page else R.string.edit_make_home_page
+            if (isDefault) R.string.edit_home_page else R.string.set_default_page
         )
     }
 

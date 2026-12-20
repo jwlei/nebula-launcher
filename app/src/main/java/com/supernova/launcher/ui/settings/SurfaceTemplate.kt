@@ -200,11 +200,11 @@ internal class SurfaceTemplate(
     private fun summary(prefs: LauncherPrefs, room: Room, margins: List<Part>, paddings: List<Part>): String =
         listOf(R.string.widget_margin to margins, R.string.padding to paddings)
             .filter { (_, parts) -> parts.isNotEmpty() }
-            .joinToString(" · ") { (name, parts) ->
+            .joinToString(context.getString(R.string.separator)) { (name, parts) ->
                 if (parts.size == Part.MARGINS.size) {
                     SettingsFold.pair(context, name, room.dp(prefs, parts.last()), room.dp(prefs, parts.first()))
                 } else {
-                    parts.joinToString(" · ") {
+                    parts.joinToString(context.getString(R.string.separator)) {
                         context.getString(R.string.fold_named_value, context.getString(it.short), room.dp(prefs, it))
                     }
                 }

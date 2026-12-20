@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the own widgets' text on the wallpaper (widget/ClockWidgetProvider,
+     widget/CalendarWidgetProvider and the others), the same in either theme. -->
+<resources>
+    <color name="widgetText">#FFFFFFFF</color>
+    <color name="widgetTextSecondary">#B3FFFFFF</color>
+    <color name="widgetTextShadow">#66000000</color>
+    <!-- The Battery widget's level while low and while charging. -->
+    <color name="widgetBatteryLow">#FFFF6B6B</color>
+    <color name="widgetBatteryCharging">#FF7BE495</color>
+</resources>

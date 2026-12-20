@@ -4,12 +4,15 @@ import android.app.Activity
 import android.app.Dialog
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.DialogInterface
 import android.content.res.ColorStateList
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.addCallback
 import androidx.core.view.doOnLayout
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -18,6 +21,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.textfield.TextInputLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
 
 // The app's bottom sheets. The plate, corners and navigation-bar color come
 // from the theme's bottomSheetDialogTheme; this only fixes how a sheet opens.
@@ -32,8 +36,20 @@ object Sheets {
         BottomSheetDialog(context).apply {
             behavior.skipCollapsed = true
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            // Nebula: a field in the sheet (a name, a search) stays above
+            // the keyboard: the sheet's frame takes the keyboard's height off.
+            window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             OpenDialogs.track(this)
         }
+
+    // Nebula: a sheet that holds its edits until Save. A stray drag or a tap
+    // outside never throws them away; Back and Cancel do, on purpose.
+    // A guarded sheet can't be cancelled, so Back dismisses it here.
+    fun guardEdits(dialog: BottomSheetDialog) {
+        dialog.setCancelable(false)
+        dialog.setCanceledOnTouchOutside(false)
+        dialog.onBackPressedDispatcher.addCallback(dialog) { dialog.dismiss() }
+    }
 
     // Nebula: a sheet that is a page of its own, the whole screen tall with
     // square corners, which a drag doesn't move: the colour pickers, whose
@@ -73,8 +89,13 @@ object OpenDialogs {
 
     private val tracked = java.util.Collections.newSetFromMap(java.util.WeakHashMap<Dialog, Boolean>())
 
+    // Before show, for the opening too: with the launcher's animations off
+    // the dialog comes and goes without its window animation, as the menus
+    // and the folder's shade do (PopupMotion, FolderBehind).
     fun track(dialog: Dialog) {
         tracked += dialog
+        val prefs = dialog.context.appGraph.preferences.latest ?: return
+        if (!Animations.enabled(prefs)) dialog.window?.setWindowAnimations(0)
     }
 
     // Dismisses every one opened from this activity; whether any was up.
@@ -95,8 +116,25 @@ object OpenDialogs {
     }
 }
 
+// Nebula: the context a dialog over the launcher is built from: the settings
+// pages' colours (SettingsContext), as every sheet the launcher opens has
+// them, so a confirm reads like the sheet beside it. In Settings, and before
+// the settings are read, the context as it is.
+fun Context.dialogColors(): Context =
+    appGraph.preferences.latest?.let { SettingsContext.of(this, it) } ?: this
+
 // show(), for a dialog the launcher may open: a Home press closes it.
-fun MaterialAlertDialogBuilder.showTracked(): AlertDialog = show().also(OpenDialogs::track)
+fun MaterialAlertDialogBuilder.showTracked(): AlertDialog = create().also {
+    OpenDialogs.track(it)
+    it.show()
+}
+
+// Nebula: a confirm whose button takes something away for good (Reset,
+// Delete, Clear): that button in red. On a dialog already shown, which is
+// when its buttons are there.
+fun AlertDialog.destructive(which: Int = DialogInterface.BUTTON_POSITIVE): AlertDialog = apply {
+    getButton(which)?.setTextColor(context.getColor(R.color.accentRedText))
+}
 
 // A text field for a dialog. A bare EditText handed to setView lands flush
 // against the dialog's edges with an underline and nothing else; this wraps

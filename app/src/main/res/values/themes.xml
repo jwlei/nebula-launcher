@@ -77,6 +77,20 @@
     <style name="Animation.Supernova.Menu.BottomRight" parent="">
         <item name="android:windowExitAnimation">@anim/menu_out_bottom_right</item>
     </style>
+    <!-- The same at the Fast animation speed: a window animation can't be
+         timed from code, so it has its own. -->
+    <style name="Animation.Supernova.Menu.TopLeft.Fast" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_top_left_fast</item>
+    </style>
+    <style name="Animation.Supernova.Menu.TopRight.Fast" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_top_right_fast</item>
+    </style>
+    <style name="Animation.Supernova.Menu.BottomLeft.Fast" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_left_fast</item>
+    </style>
+    <style name="Animation.Supernova.Menu.BottomRight.Fast" parent="">
+        <item name="android:windowExitAnimation">@anim/menu_out_bottom_right_fast</item>
+    </style>
 
     <!-- The bottom sheets' own open and close. -->
     <style name="Animation.Supernova.BottomSheet" parent="Animation.MaterialComponents.BottomSheetDialog">
@@ -679,5 +693,20 @@
         <item name="android:textSize">@dimen/text_body</item>
         <item name="android:focusable">true</item>
         <item name="android:clickable">true</item>
+    </style>
+
+    <!-- Nebula: one look for every feed card, built-in or custom: the plate,
+         its gap to the next card and its inside room. A custom card with its
+         background off drops the padding (CardViewBinder). -->
+    <style name="FeedCard">
+        <item name="android:layout_marginVertical">@dimen/space_sm</item>
+        <item name="android:background">@drawable/bg_feed_card</item>
+        <item name="android:padding">@dimen/space_ms</item>
+    </style>
+
+    <!-- A feed card's name over its content, in the cards' accent (set at bind). -->
+    <style name="FeedCardHeader">
+        <item name="android:textSize">@dimen/text_secondary</item>
+        <item name="android:textStyle">bold</item>
     </style>
 </resources>

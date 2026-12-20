@@ -49,7 +49,7 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
     // A row's slice of its card, as SettingsGroupDecoration draws them: the
     // ends rounded, and a hairline over a row that needs one.
     fun row(first: Boolean, last: Boolean, fill: Int, lined: Boolean): Drawable {
-        val radius = context.dp(CARD_RADIUS_DP).toFloat()
+        val radius = context.resources.getDimension(R.dimen.radius_card)
         val top = if (first) radius else 0f
         val bottom = if (last) radius else 0f
         val plate = GradientDrawable().apply {
@@ -92,7 +92,6 @@ class PickerLook private constructor(val context: Context, settings: SettingsWin
         private const val OPAQUE = 0xFF shl 24
         private const val MIN_CONTRAST = 3.0
         private const val MENU_LIFT = 0.06f
-        private const val CARD_RADIUS_DP = 20
         private const val DIVIDER_SIDE_DP = 20
         private const val SEARCH_RADIUS_DP = 26
     }

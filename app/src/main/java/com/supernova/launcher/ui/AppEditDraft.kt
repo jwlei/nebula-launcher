@@ -109,7 +109,10 @@ internal class AppEditDraft(
         }
         val hidden = binding.hideLabelSwitch.isChecked
         binding.previewLabel.text = typedLabel.ifEmpty { defaultLabel }
-        binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        // Where the place shows no names there is none to hide (EditPreviewLook).
+        if (binding.previewLabel.visibility != View.GONE) {
+            binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        }
         renderChips()
         renderSave()
         renderPreview()

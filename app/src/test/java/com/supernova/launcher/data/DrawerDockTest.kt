@@ -206,4 +206,29 @@ class DrawerDockTest {
         assertEquals(0, com.supernova.launcher.ui.settings.DrawerDockSpacing.side(dock))
         assertEquals(-32, com.supernova.launcher.ui.settings.DrawerDockSpacing.side(dock.copy(paddingSideDp = -50)))
     }
+
+    @Test
+    fun `an entry keeps its own gestures, read as a home icon's are`() {
+        val dock = DrawerDock().withAdded(null, app)
+            .withGesture(app, IconGesture.UP, "com.b/com.b.Main@0", "B")
+            .withGesture(app, IconGesture.DOUBLE_TAP, "action:x", "X")
+        assertEquals(DockGesture("com.b/com.b.Main@0", "B"), dock.gestureOf(app, IconGesture.UP))
+        val item = dock.gestureItem(app, userSerial = 3)
+        assertEquals(setOf(IconGesture.UP, IconGesture.DOUBLE_TAP), item.boundGestures)
+        assertEquals("B", item.gestureLabel(IconGesture.UP))
+        assertEquals(3L, item.userSerial)
+        assertEquals(app, DockGesture.keyOf(item.id))
+        assertNull(DockGesture.keyOf("some-home-item"))
+    }
+
+    @Test
+    fun `a gesture cleared, or its entry removed, leaves nothing behind`() {
+        val bound = DrawerDock().withAdded(null, app).withGesture(app, IconGesture.UP, "t", "T")
+        assertTrue(bound.withGesture(app, IconGesture.UP, null, null).gestures.isEmpty())
+        assertTrue(bound.withRemoved(null, app).gestures.isEmpty())
+        assertTrue(bound.withoutEverywhere(app).gestures.isEmpty())
+        // Stored and read back with the rest.
+        val extras = DrawerExtras(dock = bound)
+        assertEquals(extras, DrawerExtras.decode(extras.encode()))
+    }
 }

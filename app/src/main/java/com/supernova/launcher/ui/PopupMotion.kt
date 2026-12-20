@@ -70,7 +70,11 @@ object MenuMotion {
     fun show(popup: PopupWindow, pivotX: Float, pivotY: Float, speed: Float, show: () -> Unit) {
         val animate = speed > 0f
         // 0, not the -1 default, keeps the system's own popup animation out.
-        popup.animationStyle = if (animate) exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f) else 0
+        popup.animationStyle = if (animate) {
+            exitStyle(pivotX < popup.width / 2f, pivotY < popup.height / 2f, fast = speed < 1f)
+        } else {
+            0
+        }
         show()
         if (!animate) return
         val content = popup.contentView
@@ -89,11 +93,22 @@ object MenuMotion {
         }
     }
 
-    private fun exitStyle(left: Boolean, top: Boolean): Int = when {
-        top && left -> R.style.Animation_Supernova_Menu_TopLeft
-        top -> R.style.Animation_Supernova_Menu_TopRight
-        left -> R.style.Animation_Supernova_Menu_BottomLeft
-        else -> R.style.Animation_Supernova_Menu_BottomRight
+    // fast: the Fast animation speed, whose close has styles of its own
+    // (a window animation's length is the style's, not the code's).
+    private fun exitStyle(left: Boolean, top: Boolean, fast: Boolean): Int = if (fast) {
+        when {
+            top && left -> R.style.Animation_Supernova_Menu_TopLeft_Fast
+            top -> R.style.Animation_Supernova_Menu_TopRight_Fast
+            left -> R.style.Animation_Supernova_Menu_BottomLeft_Fast
+            else -> R.style.Animation_Supernova_Menu_BottomRight_Fast
+        }
+    } else {
+        when {
+            top && left -> R.style.Animation_Supernova_Menu_TopLeft
+            top -> R.style.Animation_Supernova_Menu_TopRight
+            left -> R.style.Animation_Supernova_Menu_BottomLeft
+            else -> R.style.Animation_Supernova_Menu_BottomRight
+        }
     }
 }
 

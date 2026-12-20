@@ -65,6 +65,7 @@ import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.WindowBlur
+import com.supernova.launcher.ui.destructive
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
@@ -594,7 +595,7 @@ class SettingsActivity : AppCompatActivity() {
         previews.onShown = ::showPreviewBlur
         previewFold = com.supernova.launcher.ui.settings.PreviewFold(
             binding.previewPane, binding.previewFold, binding.previewPin
-        ) { Animations.enabled(viewModel.state.value.prefs) }
+        ) { Animations.duration(viewModel.state.value.prefs, it) }
         previews.onTouched = { previewFold.show() }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) =
@@ -2236,7 +2237,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.custom_shape_title)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.iconShapeCustom, current().encode())
                 viewModel.setIconShape(IconShape.CUSTOM)
             }
@@ -2291,7 +2292,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.desktop_grid)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.gridRows, rows)
                 viewModel.set(Pref.gridCols, cols)
                 viewModel.set(Pref.subgrid, dialogBinding.subgridCheck.isChecked)
@@ -2364,7 +2365,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.drawerRows, portrait[0])
                 viewModel.set(Pref.drawerColumns, portrait[1])
                 viewModel.set(Pref.drawerRowsLand, landscape[0])
@@ -2494,7 +2495,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.folder_icon_appearance)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.folderIconShape, shapeName)
                 viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
                 viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
@@ -2625,6 +2626,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive(android.content.DialogInterface.BUTTON_NEUTRAL)
     }
 
     // Staged in cacheDir/share like the backup, the only path the manifest
@@ -2695,10 +2697,8 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetCustomIcons(ticked.toSet()) }
             .setNegativeButton(R.string.cancel, null)
             .show()
-        // Reset is destructive: red.
-        resetButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).apply {
-            setTextColor(getColor(R.color.accentRedText))
-        }
+            .destructive()
+        resetButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
         updateReset()
         // Room under the buttons, which sit close to the dialog's edge.
         dialog.findViewById<View>(androidx.appcompat.R.id.buttonPanel)?.let {
@@ -2737,6 +2737,7 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     private fun showThemes() = themes.show()
@@ -2761,6 +2762,7 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.screen_restart_do) { _, _ -> viewModel.restartScreen(kind) }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     // Nebula: Undo right after (LookUndo holds Settings from starting again
@@ -2778,6 +2780,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     private fun confirmResetToDefaults() {
@@ -2814,6 +2817,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     // ProcessPhoenix-style restart: schedule the launcher's MAIN/HOME intent
@@ -3229,7 +3233,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.popup_menu_rows)
             .setView(scroll)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.popupItemsHome, com.supernova.launcher.ui.PopupRows.encode(homeSelected))
                 viewModel.set(Pref.popupItemsDrawer, com.supernova.launcher.ui.PopupRows.encode(drawerSelected))
             }

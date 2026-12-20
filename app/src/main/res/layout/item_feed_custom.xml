@@ -1,15 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One custom card: its name with a caption ("Pinned") when it has one, the featured tile or hosted widget, then icon+label action
+<!-- One custom card, in every feed card's look (@style/FeedCard): its name with a caption ("Pinned") when it has one, the featured tile or hosted widget, then icon+label action
      pills that wrap. An unnamed card has no header. Its menu is a
      long-press away. Bound everywhere it appears (feed, drawer, search,
      editor preview) by ui/CardViewBinder. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginVertical="6dp"
-    android:background="@drawable/bg_feed_card"
-    android:orientation="vertical"
-    android:padding="@dimen/space_md">
+    style="@style/FeedCard"
+    android:orientation="vertical">
 
     <LinearLayout
         android:id="@+id/cardHeader"
@@ -24,9 +22,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:maxLines="1"
-            android:textSize="@dimen/text_body" />
+            style="@style/FeedCardHeader"
+            android:maxLines="1" />
 
         <TextView
             android:id="@+id/cardCaption"

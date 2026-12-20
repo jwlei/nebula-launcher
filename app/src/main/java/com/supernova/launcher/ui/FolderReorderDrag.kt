@@ -3,10 +3,8 @@ package com.supernova.launcher.ui
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.graphics.RectF
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -107,15 +105,8 @@ class FolderReorderDrag(
         edge.stop()
         val order = adapter.members.map { it.id }
         if (order != pickedUpOrder) onReordered(order)
-        // Nebula: the tap a drop on the home screen gives as it lands
-        // (LiveDragController.dropHaptic).
-        grid.performHapticFeedback(
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                HapticFeedbackConstants.CONFIRM
-            } else {
-                HapticFeedbackConstants.VIRTUAL_KEY
-            }
-        )
+        // Nebula: the tap a drop on the home screen gives as it lands.
+        Haptics.drop(grid, landed = true)
         // Once the grid has laid the move out, the picture flies to its tile.
         if (moved) grid.doOnPreDraw { settle(id) } else settle(id)
     }
@@ -208,8 +199,8 @@ class FolderReorderDrag(
         const val REORDER_DELAY_MS = 250L
         // Matches the home drag's lift and settle.
         const val PICKUP_SCALE = 1.15f
-        const val PICKUP_MS = 120L
-        const val SETTLE_MS = 220L
+        const val PICKUP_MS = Motion.DRAG_LIFT_MS
+        const val SETTLE_MS = Motion.DRAG_SETTLE_MS
         const val LAYER_Z_DP = 24
         const val REVEAL = "reveal"
     }

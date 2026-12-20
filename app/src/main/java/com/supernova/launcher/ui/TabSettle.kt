@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.animation.TimeInterpolator
 import android.animation.ValueAnimator
-import android.view.animation.DecelerateInterpolator
 import androidx.core.animation.doOnEnd
 
 // The drawer list's settle after a tab swipe's lift (TabSwipeDrag), which a
@@ -29,7 +28,7 @@ internal class TabSettle(private val move: (Float) -> Unit) {
         val running = animator ?: return false
         after += then
         if (running.duration - running.currentPlayTime > maxMs) {
-            run(running.animatedValue as Float, maxMs, DecelerateInterpolator())
+            run(running.animatedValue as Float, maxMs, Motion.OUT)
         }
         return true
     }

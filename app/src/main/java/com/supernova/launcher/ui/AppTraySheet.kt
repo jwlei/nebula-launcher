@@ -63,8 +63,8 @@ object AppTraySheet {
         views.appTrayPencil.imageTintList = ColorStateList.valueOf(look.muted)
         views.appTrayEmpty.setTextColor(look.muted)
         look.search(views.appTraySearch)
-        views.appTrayCancel.setTextColor(look.ink)
-        views.appTrayCancel.backgroundTintList = ColorStateList.valueOf(look.card)
+        views.appTrayNoMatches.setTextColor(look.muted)
+        views.appTrayCancel.setTextColor(look.accent)
         views.appTraySave.setTextColor(look.onAccent)
         views.appTraySave.backgroundTintList = ColorStateList.valueOf(look.accent)
         views.appTray.look = look

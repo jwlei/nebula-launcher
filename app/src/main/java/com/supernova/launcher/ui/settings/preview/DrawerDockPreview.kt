@@ -64,6 +64,11 @@ internal class DrawerDockPreview(
         panel.clipChildren = false
         panel.clipToPadding = false
         (panel.background as? GradientDrawable)?.cornerRadius = radius(dock)
+        // Nebula: its shadow as the bars set it, as built.
+        if (dock.background) {
+            (panel.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.shadow =
+                com.supernova.launcher.ui.backdrop.CastShadow.painted(panel, prefs, SurfaceId.DRAWER_DOCK)
+        }
         (panel.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val side = context.dp(prefs.drawerPaddingH + room.marginSide) - inward
             lp.setMargins(side, context.dp(room.marginTop), side, context.dp(room.marginBottom))

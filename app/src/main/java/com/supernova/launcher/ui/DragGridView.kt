@@ -9,7 +9,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import androidx.core.content.withStyledAttributes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.WorkspaceGeometry
@@ -78,7 +77,7 @@ class DragGridView @JvmOverloads constructor(
     private val slideFrom = RectF()
     private val slideTo = RectF()
     private var slideAnimator: ValueAnimator? = null
-    private val slideInterpolator = DecelerateInterpolator()
+    private val slideInterpolator = Motion.MOVE
 
     // Between the first update() and dismiss().
     private var showing = false

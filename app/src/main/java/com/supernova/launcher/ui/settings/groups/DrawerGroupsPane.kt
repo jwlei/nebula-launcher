@@ -15,6 +15,7 @@ import com.supernova.launcher.databinding.PaneDrawerGroupsBinding
 import com.supernova.launcher.ui.GroupChecklist
 import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.UndoBar
 import com.supernova.launcher.ui.followLauncherAnimations
 
 // The Drawer groups page: the tabs and folders in two cards under a preview
@@ -205,7 +206,7 @@ class DrawerGroupsPane(
         title = null
         awaiting = null
         refresh()
-        Snackbar.make(container, activity.getString(R.string.group_deleted, group.name), Snackbar.LENGTH_LONG)
+        Snackbar.make(container, activity.getString(R.string.group_deleted, group.name), UndoBar.DURATION_MS)
             .setAction(R.string.undo) { viewModel.restoreGroup(before, group.id) }
             .show()
     }

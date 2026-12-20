@@ -3,9 +3,7 @@ package com.supernova.launcher.ui
 import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
-import android.os.Build
 import android.speech.RecognizerIntent
-import android.view.HapticFeedbackConstants
 import android.view.View
 import android.widget.Toast
 import com.supernova.launcher.R
@@ -59,13 +57,7 @@ class ActionRunner(
         // shade down.
         val pullsShade = gesture == Gesture.SWIPE_DOWN && bound.action == GestureAction.EXPAND_NOTIFICATIONS
         if (pullsShade && prefs.swipeDownHaptic) {
-            host.root.performHapticFeedback(
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    HapticFeedbackConstants.GESTURE_START
-                } else {
-                    HapticFeedbackConstants.VIRTUAL_KEY
-                }
-            )
+            Haptics.gesture(host.root)
         }
         return run(bound)
     }

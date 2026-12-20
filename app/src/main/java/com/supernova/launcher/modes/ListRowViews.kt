@@ -32,8 +32,9 @@ class ListLook(context: Context, prefs: LauncherPrefs) {
     val container: ResolvedSurface? = surfaces.of(SurfaceId.LIST_APPS).takeIf { list.container }
 
     // What is read on the wallpaper, or on the whole list's background, and
-    // on what the apps stand on, where no colour is picked.
-    val ink: Int = panel?.text ?: LabelStyler.parseColor(prefs.labelColor, context.getColor(R.color.onWallpaper))
+    // on what the apps stand on, where no colour is picked. Bare on the
+    // wallpaper, dark on a pale one as the home labels are.
+    val ink: Int = panel?.text ?: com.supernova.launcher.ui.WallpaperLabels.ink(context, prefs)
     private val appInk: Int = container?.text ?: ink
     val font: Typeface = if (list.font.isEmpty()) {
         LabelStyler.typeface(prefs, LabelContext.DESKTOP)

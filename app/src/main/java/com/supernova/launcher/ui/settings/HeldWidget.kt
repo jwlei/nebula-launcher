@@ -6,7 +6,13 @@ import android.content.Context
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.WidgetScale
+import com.supernova.launcher.data.ownMargins
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.preview.ShownWidget
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
+import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 import com.supernova.launcher.widget.ClockStyle
@@ -67,3 +73,24 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
     // its menu keeps its margin and scale then.
     val locked: (LauncherPrefs) -> Int? = { if (it.desktopLocked) R.string.desktop_locked_toast else null }
 }
+
+// Nebula: the prefs a preview of the widget draws with (its page's, its
+// colour sheet's): its margins, corners and steps.
+internal fun HeldWidget.shown(prefs: LauncherPrefs): LauncherPrefs {
+    val item = item()
+    val room = WidgetRoom.margin(prefs, item?.ownMargins)
+    return SurfaceSpacing.with(prefs, SurfaceId.WIDGETS) {
+        it.copy(marginTop = room.top, marginBottom = room.bottom, marginSide = room.side)
+    }.copy(
+        widgetCornerRadius = look().cornerDp,
+        widgetPrecision = item?.widgetPrecision ?: prefs.widgetPrecision
+    )
+}
+
+// Nebula: the widget itself in a preview, in place of the sample
+// (WidgetPagePreview).
+internal fun HeldWidget.shownWidget(): ShownWidget = ShownWidget(
+    id,
+    { WidgetRoom.margin(prefs(), item()?.ownMargins) },
+    { (item()?.let(WidgetScale::percent) ?: WidgetScale.NONE) / WidgetScale.NONE.toFloat() }
+)

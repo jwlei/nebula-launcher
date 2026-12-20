@@ -22,6 +22,14 @@ internal object IndexPlaceRow {
             R.string.index_button_side,
             subtitle = { context.getString(label(IndexButtonPlace.of(it))) },
             onClick = { pick(context, viewModel, pickChoice) }
+        ).resettable(
+            // Nebula: reset with the page, as every choice row is.
+            RowReset({ a, b -> IndexButtonPlace.of(a) != IndexButtonPlace.of(b) }) { then ->
+                viewModel.set(
+                    com.supernova.launcher.data.Pref.searchBarConfig,
+                    IndexButtonPlace.with(viewModel.state.value.prefs, IndexButtonPlace.of(then)).searchBarConfig
+                )
+            }
         ).searchableBy(R.string.index_place_keywords).waitsOnIndex()
 
     @androidx.annotation.StringRes

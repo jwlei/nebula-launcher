@@ -56,6 +56,24 @@ object FolderEditSheet {
         }
     }
 
+    // Nebula: a drawer dock folder's gestures (DrawerDock.gestures): what each
+    // is called and runs, read live, and the host's picker for one.
+    class DockGestures(
+        val label: (IconGesture) -> String?,
+        val target: (IconGesture) -> String?,
+        val onEdit: (IconGesture, onPicked: (String?, String?) -> Unit) -> Unit
+    )
+
+    // A drawer folder's sheet, open: one opened from its icon in the
+    // drawer's dock adds that icon's swipes and double tap to it.
+    class Opened internal constructor(
+        private val binding: SheetAppEditBinding,
+        private val viewModel: LauncherViewModel
+    ) {
+        fun withGestures(own: DockGestures) =
+            GestureRows(binding, own.label, own.onEdit, own.target) { TargetIcon.of(viewModel, it) }.show(true)
+    }
+
     // Its swipe rows, an app's icon beside its name, read live.
     private fun gestureRows(
         binding: SheetAppEditBinding,
@@ -83,6 +101,7 @@ object FolderEditSheet {
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
+        Sheets.guardEdits(dialog)
 
         val originalName = folder.label
         val originalPack = folder.customIconPack
@@ -125,7 +144,8 @@ object FolderEditSheet {
             // With no icon of its own it takes its first item's look.
             preview.render()
         }
-        if (folder.container == com.supernova.launcher.data.ContainerType.DOCK) inDock(viewModel, binding)
+        // Nebula: as it sits, on its dock's panel or not (EditPreviewLook).
+        EditPreviewLook.dress(binding, viewModel.state.value.prefs, EditPreviewLook.Place.of(folder))
         preview.render()
 
         fun save() {
@@ -167,11 +187,12 @@ object FolderEditSheet {
         viewModel: LauncherViewModel,
         group: DrawerGroup,
         pickPhoto: PhotoPicker
-    ) {
+    ): Opened {
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
+        Sheets.guardEdits(dialog)
 
         val icon = IconChoice(group.iconPack, group.iconName, group.iconBase64, group.iconRaw)
         val original = icon.copy()
@@ -217,31 +238,8 @@ object FolderEditSheet {
         )
 
         dialog.show()
+        return Opened(binding, viewModel)
     }
-
-    // Nebula: one in the dock previews as it sits there: on the dock's
-    // panel, in the dock's colour and corners, and with a label only when
-    // the dock shows them.
-    private fun inDock(viewModel: LauncherViewModel, binding: SheetAppEditBinding) {
-        val context = binding.root.context
-        val prefs = viewModel.state.value.prefs
-        val dock = com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
-            .of(com.supernova.launcher.ui.theme.SurfaceId.DOCK)
-        val slot = binding.previewIcon.parent as? View ?: return
-        val density = context.resources.displayMetrics.density
-        val radius = dock.cornerRadiiDp?.let { dp -> FloatArray(dp.size) { dp[it] * density } }
-        slot.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
-            dock.surface, radius, context.dp(DOCK_RADIUS_DP).toFloat(), com.supernova.launcher.ui.theme.SurfaceId.DOCK
-        )
-        com.supernova.launcher.ui.theme.SurfaceBorder.apply(slot, dock.outline, density)
-        val pad = context.dp(DOCK_PAD_DP)
-        slot.setPadding(pad, pad, pad, pad)
-        binding.previewLabel.setTextColor(dock.text)
-        if (!prefs.dockLabels) binding.previewLabel.visibility = View.GONE
-    }
-
-    private const val DOCK_RADIUS_DP = 20
-    private const val DOCK_PAD_DP = 10
 
     // A placed folder's or launcher action's preview: drawn as on home, with
     // the sheet's icon and, for a folder with none of its own, its Swipe to

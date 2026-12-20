@@ -10,6 +10,8 @@ import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.UndoBar
+import com.supernova.launcher.ui.destructive
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -53,6 +55,7 @@ class SettingsResets(
             .setPositiveButton(R.string.reset) { _, _ -> onYes() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     private fun reset(rows: List<SettingItem>, done: String) {
@@ -63,7 +66,7 @@ class SettingsResets(
                 hold(false)
                 return@launch
             }
-            Snackbar.make(host(), done, Snackbar.LENGTH_LONG)
+            Snackbar.make(host(), done, UndoBar.DURATION_MS)
                 .apply { anchorView = anchor() }
                 .setAction(R.string.undo) {
                     activity.lifecycleScope.launch {
@@ -87,7 +90,7 @@ class SettingsResets(
     // Nebula: an override started from what is drawn (OverrideStart); Undo
     // writes what it had kept back.
     fun offerUndo(undo: (LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) {
-        Snackbar.make(host(), R.string.override_started_as_shown, Snackbar.LENGTH_LONG)
+        Snackbar.make(host(), R.string.override_started_as_shown, UndoBar.DURATION_MS)
             .apply { anchorView = anchor() }
             .setAction(R.string.undo) { viewModel.setAll(undo(prefs())) }
             .show()
@@ -96,7 +99,7 @@ class SettingsResets(
     // Nebula (F2): a change kept outside the prefs (one folder's own look),
     // and what puts it back.
     fun offerUndoOf(done: CharSequence, undo: () -> Unit) {
-        Snackbar.make(host(), done, Snackbar.LENGTH_LONG)
+        Snackbar.make(host(), done, UndoBar.DURATION_MS)
             .apply { anchorView = anchor() }
             .setAction(R.string.undo) { undo() }
             .show()

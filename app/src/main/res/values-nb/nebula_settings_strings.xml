@@ -83,7 +83,6 @@
     <string name="list_scrolling">Rulling</string>
     <string name="list_margin_side">Sidemarg</string>
     <string name="list_font_labels">Samme som etikettene</string>
-    <string name="list_dp">%1$d dp</string>
     <string name="list_favorites">Favoritter</string>
     <string name="list_favorites_edit">Rediger favoritter</string>
     <string name="list_favorites_empty">Ingen favoritter ennå. Velg apper eller moduler her, eller hold på en app i listen.</string>
@@ -498,8 +497,6 @@
     <string name="font_custom_set">Egendefinert skrift er angitt. Filen blir på denne telefonen: sikkerhetskopier tar den ikke med.</string>
     <string name="icon_size_own">Egen ikonstørrelse</string>
     <string name="spacing_side">Side</string>
-    <string name="spacing_across">Bortover</string>
-    <string name="spacing_down">Nedover</string>
     <string name="icons_link_state">Ikonstørrelse %1$d %%</string>
     <string name="folder_behind_dim">Gjør mørkere bak mappen</string>
     <string name="folder_behind_blur">Uskarphet bak mappen</string>
@@ -604,7 +601,6 @@
     <string name="widget_media_description">Det som spilles, med spill av, forrige og neste</string>
     <string name="widget_media_nothing">Ingenting spilles</string>
     <string name="widget_media_allow">Trykk for å gi varseltilgang, som viser det som spilles</string>
-    <string name="widget_media_play">Spill av eller sett på pause</string>
     <string name="widget_media_previous">Forrige</string>
     <string name="widget_media_next">Neste</string>
     <string name="widget_media_art">Bilde</string>
@@ -635,7 +631,6 @@
     <string name="widget_glance_battery_low">Batteri på %1$d %%</string>
     <string name="widget_glance_charging">Lader, %1$d %%</string>
     <string name="widget_glance_event">Hendelse</string>
-    <string name="widget_glance_between">" · "</string>
     <string name="widget_photo_title">Bilderamme</string>
     <string name="widget_photo_description">Et bilde av deg, eller noen som bytter på</string>
     <string name="widget_photo_choose">Trykk for å velge bilder</string>

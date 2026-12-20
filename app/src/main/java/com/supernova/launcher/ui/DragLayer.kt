@@ -12,7 +12,6 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.util.AttributeSet
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.graphics.createBitmap
@@ -134,7 +133,7 @@ class DragLayer @JvmOverloads constructor(
             view.scaleX = startScale
             view.scaleY = startScale
             view.animate().scaleX(scale).scaleY(scale)
-                .setDuration(durationMs).setInterpolator(DecelerateInterpolator()).start()
+                .setDuration(durationMs).setInterpolator(Motion.OUT).start()
         } else {
             view.scaleX = scale
             view.scaleY = scale
@@ -178,7 +177,7 @@ class DragLayer @JvmOverloads constructor(
             .x(target.left - origin[0]).y(target.top - origin[1])
             .scaleX(if (bitmapWidth > 0) target.width() / bitmapWidth else 1f)
             .scaleY(if (bitmapHeight > 0) target.height() / bitmapHeight else 1f)
-            .setDuration(durationMs).setInterpolator(DecelerateInterpolator(1.5f))
+            .setDuration(durationMs).setInterpolator(Motion.OUT)
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) = finish()
             })
@@ -197,7 +196,7 @@ class DragLayer @JvmOverloads constructor(
         view.animate()
             .x(centerX - origin[0] - grabX).y(centerY - origin[1] - grabY)
             .scaleX(CONSUME_SCALE).scaleY(CONSUME_SCALE).alpha(0f)
-            .setDuration(durationMs).setInterpolator(DecelerateInterpolator())
+            .setDuration(durationMs).setInterpolator(Motion.OUT)
             .setListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) = finish()
             })

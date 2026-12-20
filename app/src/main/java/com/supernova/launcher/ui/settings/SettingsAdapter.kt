@@ -693,7 +693,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.settingSeek.progress = current - item.min
             }
             binding.settingValue.text = item.display(current)
-            val note = item.note?.invoke(prefs)
+            // Nebula: a bar that can't do anything now says why under it, in
+            // place of its note, as a switch or a row does under its title.
+            val blocked = item.blockedBy(prefs)
+            val note = blocked?.let { binding.root.context.getString(it) } ?: item.note?.invoke(prefs)
             binding.settingNote.text = note
             binding.settingNote.visibility = if (note == null) View.GONE else View.VISIBLE
             // A note with a link in it (blur's Take the picture now) takes taps.
@@ -701,7 +704,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
             binding.settingNote.movementMethod =
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
-            bindWaiting(item.waitingOn(prefs))
+            bindWaiting(item.waitingOn(prefs), blocked != null)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
@@ -747,14 +750,20 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         // Waiting on another row: all of it fades, the bar ignores touches
         // (a disabled SeekBar passes them on) and any tap leads to that row.
-        private fun bindWaiting(waitsFor: Int?) {
-            val alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
-            for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek, binding.settingNote)) {
+        // Blocked (blockedWhen): it fades and takes no touch, but its reason,
+        // in the note, stays readable.
+        private fun bindWaiting(waitsFor: Int?, blocked: Boolean) {
+            val alpha = if (waitsFor != null || blocked) BLOCKED_ALPHA else 1f
+            for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek)) {
                 view.alpha = alpha
             }
+            binding.settingNote.alpha = if (waitsFor != null) BLOCKED_ALPHA else 1f
             binding.stepDown.alpha = alpha
             binding.stepUp.alpha = alpha
-            binding.settingSeek.isEnabled = waitsFor == null
+            binding.settingSeek.isEnabled = waitsFor == null && !blocked
+            // A waiting row's steppers still take the tap that leads on.
+            binding.stepDown.isEnabled = !blocked
+            binding.stepUp.isEnabled = !blocked
             if (waitsFor != null) {
                 binding.root.setOnClickListener { onShowRow(waitsFor) }
                 WaitingRow.say(binding.root, waitsFor)
@@ -1009,6 +1018,11 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
             com.supernova.launcher.ui.theme.SwitchTrack.inSettings(binding.labelSwitch)
+            // Nebula: the size steppers take a touch a little around them
+            // too, short of the bar, as a slider row's do.
+            com.supernova.launcher.ui.TouchRoom.attach(binding.root, others = { listOf(binding.labelSizeSeek) }) {
+                listOf(binding.labelSizeDown, binding.labelSizeUp)
+            }
         }
 
         val header: View get() = binding.labelHeader
@@ -1143,7 +1157,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
         const val ROW_CORNER_DP = 16f
         const val SLIDER_OVERHANG_DP = 8
-        const val TURN_MS = 250L
+        // A fold's chevron turns for as long as its rows take to open or
+        // close, rather than Motion.SHORT_MS: it keeps step with them.
+        const val TURN_MS = com.supernova.launcher.ui.LIST_FOLD_MS
         const val REBIND = "rebind"
         const val FLASH_HOLD_MS = 250L
         const val FLASH_FADE_MS = 750L

@@ -87,7 +87,7 @@ object LabelStyler {
         view.setTextSize(TypedValue.COMPLEX_UNIT_SP, size.toFloat())
         // A text color picked for the surface is the more particular choice:
         // with Label color first, the Text tab never reached the labels (#416).
-        view.setTextColor(if (look?.textPicked == true) look.text else parseColor(prefs.labelColor, fallback))
+        view.setTextColor(labelColorOn(fallback, look?.textPicked == true, prefs.labelColor))
         view.typeface = typeface(prefs, context)
         applyLines(view, prefs, context, inGrid)
         // Nebula: dp-sized, and automatic for light labels on a light
@@ -166,3 +166,11 @@ object LabelStyler {
     fun parseColor(raw: String, fallback: Int = Color.WHITE): Int =
         if (raw.isEmpty()) fallback else runCatching { Color.parseColor(raw) }.getOrDefault(fallback)
 }
+
+// Nebula: a label's colour on a surface whose text is `text`: the Label
+// color the person set (`labelColor`, empty for none) over it, unless the
+// surface's style picked its text colour, the more particular choice. One
+// rule for every surface an app's label stands on: the drawer, its dock,
+// Search by index, search's tiles.
+fun labelColorOn(text: Int, textPicked: Boolean, labelColor: String): Int =
+    if (textPicked) text else LabelStyler.parseColor(labelColor, text)

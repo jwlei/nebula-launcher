@@ -1558,6 +1558,8 @@ class DrawerController(
         binding.drawerFastScroller.attach(binding.drawerRecycler, binding.drawerFastScrollBubble)
         binding.drawerFastScroller.sections = { adapter.fastScrollSections() }
         binding.drawerFastScroller.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
+        // Nebula: ticks at each letter under the letter column's switch.
+        binding.drawerFastScroller.haptics = { viewModel.state.value.prefs.drawerAlphabetHaptic }
         // The thumb drags the list as a finger would, and drops the keyboard too.
         binding.drawerFastScroller.onDragStart = { if (binding.drawerSearch.hasFocus()) hideKeyboard() }
         // Nebula: the letter column, the scroller's other style.
@@ -2637,11 +2639,13 @@ class DrawerController(
             }
         }
         val emptyState = (tab as? DrawerGroup)?.let { group ->
+            val surface = Styles.resolve(binding.root.context, prefs).of(SurfaceId.DRAWER)
             AppDrawerAdapter.EmptyState(
                 binding.root.context.getString(R.string.drawer_tab_empty),
                 binding.root.context.getString(R.string.select_apps),
-                // On the drawer's colours, as its labels and tabs are.
-                withAlpha(Styles.resolve(binding.root.context, prefs).of(SurfaceId.DRAWER).text, TAB_TEXT_ALPHA)
+                // On the drawer's colours, as its labels, tabs and scrubber are.
+                withAlpha(surface.text, TAB_TEXT_ALPHA),
+                surface.accent
             ) { onSelectTabApps(storedTab(group)) }
         }
         return TabContent(apps, folders, emptyState)
@@ -2908,7 +2912,8 @@ class DrawerController(
         placeDock(prefs)
         val cells = dockCells(prefs, dock)
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
-            "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}"
+            "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
+            "|${dock.gestures.hashCode()}"
         dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
@@ -2928,7 +2933,9 @@ class DrawerController(
         val dockIconPx = (iconSizePx * dock.iconScale / PERCENT).toInt().coerceAtLeast(1)
         val look = FrequentAppsRowView.CellLook(dockIconPx) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
-            label.setTextColor(Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text)
+            // On the dock's colours, with the Label color over them as on the drawer's.
+            val surface = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
+            label.setTextColor(labelColorOn(surface.text, surface.textPicked, prefs.labelColor))
             if (labelScale != 1f) label.setTextSize(TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
             label.visibility = if (prefs.drawerLabels && dock.labels) View.VISIBLE else View.GONE
         }
@@ -2950,14 +2957,19 @@ class DrawerController(
                     app.label,
                     decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app), app),
                     onLongPress = { view -> onAppLongPress(view, app) }
-                ) { view -> onAppClick(view, app) }
+                ) { view -> onAppClick(view, app) }.apply {
+                    hideLabel = app.hideLabel
+                    onBound = { view -> dockItems?.bindGestures(view, key, app.userSerial) }
+                }
             } ?: com.supernova.launcher.data.DrawerDock.folderOf(key)?.let(folders::get)?.let { group ->
                 val members = viewModel.drawerFolderApps(group)
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
                     decorateFolderIcon(buildFolderIcon(group, members, null), members),
                     onLongPress = { view -> onFolderLongPress(view, group, members) }
-                ) { view -> onFolderClick(view, group, members) }
+                ) { view -> onFolderClick(view, group, members) }.apply {
+                    onBound = { view -> dockItems?.bindGestures(view, key, 0L) }
+                }
             } ?: otherDockEntry(key) ?: emptyDockCell()
         }
     }
@@ -2978,7 +2990,16 @@ class DrawerController(
 
         // The dock's empty part held: add a shortcut or a widget.
         fun addMenu(view: View)
+
+        // An app's or a folder's cell, just built: its own swipes and double
+        // tap (DrawerDock.gestures), run as a home dock icon's are.
+        fun bindGestures(view: View, key: String, userSerial: Long)
     }
+
+    // Whether the view is one of the dock's cells, or in one: an app is in
+    // the list too, and only its dock icon has gestures to edit.
+    fun inDock(view: View): Boolean =
+        generateSequence(view as android.view.ViewParent?) { it.parent }.any { it === dockRow.view }
 
     var dockItems: DockItems? = null
 
@@ -3132,7 +3153,7 @@ class DrawerController(
                 onLongPress = { view -> onAppLongPress(view, app) }
             ) { view ->
                 onAppClick(view, app)
-            }
+            }.apply { hideLabel = app.hideLabel }
         }
         val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
@@ -4277,7 +4298,7 @@ class DrawerController(
         const val TAB_SLIDE_FRACTION = 0.25f
         const val TAB_SLIDE_MS = 160L
         // As long as the other Undo bars stay.
-        const val UNDO_MS = 4000
+        const val UNDO_MS = UndoBar.DURATION_MS
         // As LauncherActivity's: over the drawer and the search window,
         // under the drop targets.
         const val OVER_DRAWER_ELEVATION_DP = 18f

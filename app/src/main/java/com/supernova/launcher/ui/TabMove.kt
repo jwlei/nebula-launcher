@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.view.View
-import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GroupPick
@@ -29,12 +28,9 @@ class TabMove(
         val before = changes.keys.associateWith { id -> groups[id]?.let { viewModel.isPicked(pick, it) } ?: false }
         changes.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
         val name = to?.name ?: context.getString(R.string.drawer_all)
-        Snackbar.make(root, context.getString(R.string.moved_to_tab, name), UNDO_MS)
-            .setAction(R.string.undo) {
-                before.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
-            }
-            .apply { view.elevation = elevation }
-            .show()
+        UndoBar.make(root, context.getString(R.string.moved_to_tab, name), elevationPx = elevation) {
+            before.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
+        }.show()
     }
 
     // The menu's Tab row: All and the group tabs, the one the menu was
@@ -50,7 +46,6 @@ class TabMove(
     }
 
     companion object {
-        private const val UNDO_MS = 4000
 
         // Group id to whether the app is to be in it: out of the one left,
         // into the one gone to; nothing for All, or for staying put.

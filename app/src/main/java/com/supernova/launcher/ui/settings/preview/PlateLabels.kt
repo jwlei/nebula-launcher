@@ -25,6 +25,6 @@ internal object PlateLabels {
 
     // As much as a label's text needs to be made out at its small size.
     private const val MIN_CONTRAST = 3.0
-    private const val DARK_INK = 0xFF11161D.toInt()
+    private const val DARK_INK = com.supernova.launcher.ui.theme.Styles.DARK_TEXT
     private const val LIGHT_INK = 0xFFFFFFFF.toInt()
 }

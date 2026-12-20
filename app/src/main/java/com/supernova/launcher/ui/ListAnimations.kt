@@ -11,6 +11,11 @@ private const val REMOVE_MS = 60L
 private const val MOVE_MS = 120L
 private const val ADD_MS = 70L
 
+// The three in one, as Settings' FoldAnimator plays them: how long a section
+// takes to open or close, which its chevron's turn keeps step with
+// (SettingsAdapter.TURN_MS).
+const val LIST_FOLD_MS = REMOVE_MS + MOVE_MS + ADD_MS
+
 // A list's row animations (an Advanced section opening or closing, rows
 // added or moved) follow the launcher's own switch and speed, like its
 // other motion.

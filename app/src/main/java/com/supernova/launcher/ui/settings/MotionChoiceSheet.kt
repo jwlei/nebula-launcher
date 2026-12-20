@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui.settings
 
 import android.app.Activity
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Outline
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -9,11 +11,13 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.RadioGroup
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
@@ -62,6 +66,7 @@ object MotionChoiceSheet {
     private const val MAX_COLUMNS = 5
     private const val CORNER_DP = 20f
     private const val ROW_HEIGHT_DP = 48f
+    private const val ROW_SIDE_DP = 12f
     private const val SAMPLE_SIZE = 64
 
     fun show(activity: Activity, viewModel: LauncherViewModel, choice: Choice) {
@@ -88,12 +93,23 @@ object MotionChoiceSheet {
         box.setOnClickListener { replay() }
 
         val group = binding.motionOptions
+        // The option in force marked as a choice menu marks it (ChoiceMenu):
+        // its label in the accent and a tick at the end, not a radio dot.
+        val accent = PickerLook.of(activity, viewModel.state.value.prefs).accent
+        fun checkedOr(other: Int) = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, other)
+        )
         choice.labels.forEachIndexed { index, label ->
             val row = MaterialRadioButton(colors).apply {
                 id = View.generateViewId()
                 text = label
-                setTextColor(colors.getColor(R.color.textPrimary))
+                buttonDrawable = null
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_check, 0)
+                TextViewCompat.setCompoundDrawableTintList(this, checkedOr(Color.TRANSPARENT))
+                setTextColor(checkedOr(colors.getColor(R.color.textPrimary)))
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.resources.getDimension(R.dimen.text_body))
+                val side = (ROW_SIDE_DP * density).toInt()
+                setPaddingRelative(side, 0, side, 0)
                 minHeight = (ROW_HEIGHT_DP * density).toInt()
                 isChecked = index == choice.selected
             }

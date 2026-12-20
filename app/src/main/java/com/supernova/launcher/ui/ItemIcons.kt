@@ -6,7 +6,6 @@ import android.os.Process
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.data.AppOverride
-import com.supernova.launcher.data.CustomShapeSpec
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GalleryIconCodec
@@ -334,15 +333,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // dense styles (3x3, dense ring) show up to nine.
     private fun <T> previewMembers(members: List<T>, own: com.supernova.launcher.data.FolderLook?): List<T> {
         val prefs = FolderLooks.prefs(viewModel.state.value.prefs, own)
-        val look = FolderLooks.opening(prefs, own)
-        val columns = FolderPopup.columnsFor(
-            context, members.size, look.columns ?: prefs.folderColumns,
-            look.mode(prefs.folderMode) == FolderMode.IMMERSIVE,
-            if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
-        )
-        return FolderPreviewPick.shown(
-            members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
-        )
+        return iconMembers(context, prefs, FolderLooks.opening(prefs, own), members)
     }
 
     fun customFolderIcon(
@@ -375,32 +366,16 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     // The one FolderIconDrawable factory: workspace/dock previews and drawer
     // folder entries all run through it so the folder-icon appearance prefs
     // (shape, outline, clip, window color) apply everywhere.
-    fun composedFolderIcon(icons: List<Drawable>): Drawable {
-        val prefs = viewModel.state.value.prefs
-        val resolvedFolder = Styles.resolve(context, prefs)
-            .of(SurfaceId.FOLDER)
-        return FolderIconDrawable(
-            // The preview draws members at mini-cell bounds. The cache hands
-            // out shared instances, and a Drawable has exactly one bounds -
-            // mutating the shared one shrinks the same icon in the drawer.
-            icons.take(PREVIEW_MEMBERS).map { icon ->
-                icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
-            },
-            context.dp(ICON_DP),
-            style = prefs.folderPreviewStyle,
-            plateColor = FolderIconDrawable.plateColor(
-                com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
-                com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), resolvedFolder.surface
-            ),
-            shape = FolderIconDrawable.plateShape(prefs.folderIconShape, prefs),
-            customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
-            outlineColor = if (prefs.folderIconOutline) resolvedFolder.accent else 0,
-            outlineWidthPx = 2f * context.resources.displayMetrics.density,
-            prioritizeFirst = prefs.folderPrioritizeFirst,
-            glass = FolderIconDrawable.glassFor(prefs),
-            shadow = prefs.iconShadow
-        )
-    }
+    fun composedFolderIcon(icons: List<Drawable>): Drawable = FolderIconDrawable.composed(
+        context, viewModel.state.value.prefs,
+        // The preview draws members at mini-cell bounds. The cache hands
+        // out shared instances, and a Drawable has exactly one bounds -
+        // mutating the shared one shrinks the same icon in the drawer.
+        icons.take(PREVIEW_MEMBERS).map { icon ->
+            icon.constantState?.newDrawable(context.resources)?.mutate() ?: icon
+        },
+        context.dp(ICON_DP)
+    )
 
     // A shortcut's icon (intentItemIcon) for a bind on the main thread: from
     // a cache, or null while it renders on the icon thread, when `onLate`
@@ -458,17 +433,37 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         }
     }
 
-    private companion object {
+    companion object {
+        // Nebula: the members a folder's icon draws, for a folder drawn with
+        // prefs (its own look laid over them, FolderLooks.prefs) opening as
+        // look: as its window lays them out (FolderPreviewPick). Shared with
+        // the Folders page's preview.
+        fun <T> iconMembers(
+            context: Context,
+            prefs: LauncherPrefs,
+            look: com.supernova.launcher.data.FolderLook,
+            members: List<T>
+        ): List<T> {
+            val columns = FolderPopup.columnsFor(
+                context, members.size, look.columns ?: prefs.folderColumns,
+                look.mode(prefs.folderMode) == FolderMode.IMMERSIVE,
+                if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+            )
+            return FolderPreviewPick.shown(
+                members, columns, prefs.folderPreviewStyle, prefs.folderPrioritizeFirst, PREVIEW_MEMBERS
+            )
+        }
+
         // A folder preview's box, the base icon size.
-        const val ICON_DP = 48
+        private const val ICON_DP = 48
 
         // The dense preview styles (3x3, dense ring) show up to nine members.
-        const val PREVIEW_MEMBERS = 9
+        private const val PREVIEW_MEMBERS = 9
 
         // Drawer folder icons kept, across tabs.
-        const val DRAWER_FOLDER_ICONS = 32
+        private const val DRAWER_FOLDER_ICONS = 32
 
         // Shortcut icons kept: a few home screens' worth.
-        const val SHORTCUT_LOOKS = 128
+        private const val SHORTCUT_LOOKS = 128
     }
 }

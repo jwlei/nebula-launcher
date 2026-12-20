@@ -19,7 +19,7 @@ internal object AutoBackupLabels {
         val items = AutoBackupName.homeItems(name)?.let {
             context.resources.getQuantityString(R.plurals.auto_backup_home_items, it, it)
         }
-        val why = listOfNotNull(cause, items).joinToString(" · ")
+        val why = listOfNotNull(cause, items).joinToString(context.getString(R.string.separator))
         val stamp = AppFormat.dateTime(context, time)
         return if (why.isEmpty()) stamp else "$stamp\n$why"
     }

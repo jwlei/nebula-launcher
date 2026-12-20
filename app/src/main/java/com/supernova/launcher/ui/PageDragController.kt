@@ -118,7 +118,8 @@ class PageDragController(
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         pager.alpha = 0f
-        lifted.animate().scaleX(LIFT_SCALE).scaleY(LIFT_SCALE).setDuration(host.animationMs(LIFT_MS)).start()
+        lifted.animate().scaleX(LIFT_SCALE).scaleY(LIFT_SCALE).setDuration(host.animationMs(LIFT_MS))
+            .setInterpolator(Motion.OUT).start()
         return true
     }
 
@@ -183,7 +184,7 @@ class PageDragController(
                 page in target until from -> page + 1
                 else -> page
             }
-            picture.animate().translationX(slotX(slot)).setDuration(duration).start()
+            picture.animate().translationX(slotX(slot)).setDuration(duration).setInterpolator(Motion.MOVE).start()
         }
     }
 
@@ -196,12 +197,16 @@ class PageDragController(
         }
         val to = target
         val lifted = held ?: return tearDown()
+        // A page let go lands, as any drop does; edit mode closing under
+        // the finger (a cancel) is no drop.
+        if (commit) Haptics.drop(parent, landed = true)
         lifted.animate()
             .translationX(slotX(to) - scroll)
             .translationY(top)
             .scaleX(1f)
             .scaleY(1f)
             .setDuration(host.animationMs(SETTLE_MS))
+            .setInterpolator(Motion.OUT)
             .withEndAction {
                 if (!isActive) return@withEndAction
                 if (to == from) tearDown() else host.commit(from, to, ::tearDown)
@@ -259,9 +264,9 @@ class PageDragController(
         const val EDGE_SPEED_DP = 6
         const val EDGE_FRACTION = 0.1f
         const val LIFT_SCALE = 1.04f
-        const val LIFT_MS = 120L
-        const val SHIFT_MS = 160L
-        const val SETTLE_MS = 180L
+        const val LIFT_MS = Motion.DRAG_LIFT_MS
+        const val SHIFT_MS = Motion.REORDER_SHIFT_MS
+        const val SETTLE_MS = Motion.DRAG_SETTLE_MS
         const val PLACEHOLDER_SP = 28f
         const val PLATE_COLOR = 0x1AFFFFFF
     }

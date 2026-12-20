@@ -84,6 +84,10 @@ class SearchController(
     private var appliedStyle: List<Any?>? = null
     private var suppressQueryEvents = false
 
+    // What the drawer draws over an app's icon (badge, padlock, paused),
+    // handed to the results on each styling; null, the paused grey alone.
+    var decorateIcon: IconDecoration? = null
+
     // One place the results render. The drawer search is the search
     // window, so there are two: the overlay, and the app drawer's own field
     // with a results list standing in for the drawer's.
@@ -263,7 +267,7 @@ class SearchController(
         backdrop.animate().cancel()
         backdrop.visibility = if (windowMode()) View.VISIBLE else View.GONE
         if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, 160L)
+            val duration = Animations.duration(viewModel.state.value.prefs, OPEN_MS)
             ui.root.alpha = 0f
             ui.root.translationY = binding.root.dp(24f)
             ui.root.animate()
@@ -306,7 +310,7 @@ class SearchController(
         val backdrop = binding.searchBackdrop
         backdrop.animate().cancel()
         if (Animations.enabled(viewModel.state.value.prefs)) {
-            val duration = Animations.duration(viewModel.state.value.prefs, 140L)
+            val duration = Animations.duration(viewModel.state.value.prefs, CLOSE_MS)
             ui.root.animate()
                 .alpha(0f).translationY(binding.root.dp(16f))
                 .setDuration(duration)
@@ -516,6 +520,7 @@ class SearchController(
         val columns = gridColumns()
         // Not in the key: the submit that follows every call rebinds the tiles.
         surface.adapter.tileLook = drawerTiles?.invoke()
+        surface.adapter.decorateIcon = decorateIcon
         val key = listOf(
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.labelConfig, columns,
@@ -805,6 +810,12 @@ class SearchController(
 
 
     private companion object {
+        // The window's fade and rise in, and out: a little quicker than a
+        // panel's (Motion.MEDIUM_MS), as it comes under a finger already
+        // typing.
+        const val OPEN_MS = 160L
+        const val CLOSE_MS = 140L
+
         // WINDOW mode's floating card: its distance from the window's top and
         // bottom edges, the room the pill takes, and the gap it keeps above
         // the keyboard.

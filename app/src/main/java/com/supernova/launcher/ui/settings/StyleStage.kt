@@ -76,7 +76,7 @@ class StyleStage(
         val top = colors?.primaryColor?.toArgb() ?: context.getColor(R.color.background)
         val bottom = colors?.secondaryColor?.toArgb() ?: top
         return GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(top, bottom)).apply {
-            cornerRadius = context.dp(STAGE_RADIUS_DP).toFloat()
+            cornerRadius = context.resources.getDimension(R.dimen.radius_card)
         }
     }
 
@@ -84,7 +84,6 @@ class StyleStage(
         private const val OPAQUE = 0xFF shl 24
         private const val HALF = 0.5
         private const val STAGE_INSET_DP = 16
-        private const val STAGE_RADIUS_DP = 20
 
         // A style sheet as the settings pages are: their colour, solid.
         // Every colour picker goes through here: each opens as a full page

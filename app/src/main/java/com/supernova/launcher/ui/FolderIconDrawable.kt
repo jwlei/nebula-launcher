@@ -343,6 +343,35 @@ class FolderIconDrawable(
     companion object {
         const val DEFAULT_PLATE_COLOR = 0x59FFFFFF
 
+        // Nebula: a folder's icon of its members' icons as prefs set it:
+        // its shape, plate (the window's colour when matched), outline,
+        // arrangement, glass and shadow. ItemIcons makes home's, the dock's
+        // and the drawer's with it, and the Folders page's preview its own.
+        fun composed(
+            context: android.content.Context,
+            prefs: LauncherPrefs,
+            icons: List<Drawable>,
+            sizePx: Int
+        ): FolderIconDrawable {
+            val folder = com.supernova.launcher.ui.theme.Styles.resolve(context, prefs)
+                .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+            return FolderIconDrawable(
+                icons, sizePx,
+                style = prefs.folderPreviewStyle,
+                plateColor = plateColor(
+                    com.supernova.launcher.ui.theme.MaterialSurfaces.folderIconMatches(prefs),
+                    com.supernova.launcher.ui.theme.MaterialOverrides.folderIcon(prefs), folder.surface
+                ),
+                shape = plateShape(prefs.folderIconShape, prefs),
+                customSpec = CustomShapeSpec.decode(prefs.iconShapeCustom),
+                outlineColor = if (prefs.folderIconOutline) folder.accent else 0,
+                outlineWidthPx = 2f * context.resources.displayMetrics.density,
+                prioritizeFirst = prefs.folderPrioritizeFirst,
+                glass = glassFor(prefs),
+                shadow = prefs.iconShadow
+            )
+        }
+
         // The plate: the folder window's colour when matched, else the
         // picked one (Default = see-through white).
         fun plateColor(match: Boolean, picked: String, windowSurface: Int): Int =

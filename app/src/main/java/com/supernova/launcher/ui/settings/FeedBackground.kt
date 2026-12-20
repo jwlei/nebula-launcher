@@ -5,6 +5,7 @@ import androidx.core.graphics.toColorInt
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.WindowBlur
 
@@ -30,6 +31,16 @@ internal object FeedBackground {
                 actions.pickColor(pick) { viewModel.set(Pref.feedShadeColor, it) }
             },
             look = SettingItem.RowLook(swatch = { swatch(it.feedShadeColor) })
+        ).resettable(
+            // Nebula: reset with the page, its colour and blur both, as the sheet sets them.
+            RowReset({ a, b -> a.feedShadeColor != b.feedShadeColor || a.feedBgBlur != b.feedBgBlur }) { then ->
+                viewModel.setAll(
+                    listOf(
+                        PrefWrite(Pref.feedShadeColor, then.feedShadeColor),
+                        PrefWrite(Pref.feedBgBlur, then.feedBgBlur)
+                    )
+                )
+            }
         ).searchableBy(R.string.feed_background_keywords)
 
     // Its colour, and its blur where there is one.

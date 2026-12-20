@@ -53,14 +53,16 @@ internal class WidgetsPage(
     // padding setting until it is set, and no padding below zero (a view
     // has none).
     private fun own() = SurfaceTemplate.Own(
+        // Nebula: named and bounded as one widget's own corner on its page;
+        // its old name still finds it (K2).
         corner = SettingItem.Slider(
-            R.string.widget_corner_radius,
-            min = 0, max = 32,
+            R.string.style_corner_radius,
+            min = 0, max = Pref.WIDGET_RADIUS_MAX,
             get = { it.widgetCornerRadius },
             set = { viewModel.set(Pref.widgetCornerRadius, it) },
             display = { context.getString(R.string.padding_dp_value, it) },
             preview = { p, v -> p.copy(widgetCornerRadius = v) }
-        ),
+        ).searchableBy(R.string.widget_corner_radius),
         room = { prefs ->
             val all = prefs.widgetPadding
             Spacing(marginTop = all, marginBottom = all, marginSide = all)

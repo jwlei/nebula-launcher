@@ -35,9 +35,13 @@ class StyleSheetBackdrop(
     // style's, Search by index's): where it starts, and where a change
     // goes. Null for one kept in the surface's pref.
     private val styleBlur: StyleBlur? = null,
-    // It edits a kind's general style, on its sample surface.
-    private val general: Boolean = false
+    // Nebula: what the sheet edits besides the surface's own style
+    // (StylePickerSheet.Edited): a kind's general style, on its sample
+    // surface, or one folder's or widget's own colours, shown on that one.
+    edited: StylePickerSheet.Edited? = null
 ) {
+    private val general = edited is StylePickerSheet.General
+    private val item = (edited as? StylePickerSheet.OwnStyle)?.preview
 
     class StyleBlur(val start: Int, val save: (Int) -> Unit)
 
@@ -60,10 +64,12 @@ class StyleSheetBackdrop(
     // middle for the rest.
     private val stageMap =
         if (surface == SurfaceId.DOCK) BackdropDrawable.StageMap.BOTTOM else BackdropDrawable.StageMap.CENTER
-    private lateinit var stage: StyleStage
+    // The sample on the wallpaper (StyleStage). Why a blur can't show the
+    // wallpaper is said once, on the Settings home page
+    // (BackdropSettings.warning), not here.
+    private val stage = StyleStage(context, binding, stageMap)
     init {
-        stage()
-        preview = SheetPreview.over(stage.view, surface, viewModel, general = general)
+        preview = SheetPreview.over(stage.view, surface, viewModel, general = general, item = item)
         // Nebula: Settings' own sheet shows a Settings window, not a strip
         // on the wallpaper it never stands on.
         if (!general && surface == SurfaceId.SETTINGS) {
@@ -126,13 +132,6 @@ class StyleSheetBackdrop(
 
 
 
-    // The sample on the wallpaper (StyleStage). Why a blur can't show the
-    // wallpaper is said once, on the Settings home page
-    // (BackdropSettings.warning), not here.
-    private fun stage() {
-        stage = StyleStage(context, binding, stageMap)
-    }
-
     // Blur, under Opacity and in its look (PickerRows): its name and value
     // over the bar between minus and plus.
     private fun addBlurRow(anchor: View) {
@@ -153,6 +152,13 @@ class StyleSheetBackdrop(
         )
         blurRow = row
         show(blur)
+    }
+
+    // Nebula: the page's preview built again from the sheet's edit: a
+    // widget's colours were saved, which no prefs carry.
+    fun redraw() {
+        val strength = if (drawerUnblurred) 0 else blur
+        livePrefs?.invoke()?.let { preview?.rebuild(BackdropStrength.shown(it, surface, strength)) }
     }
 
     private fun show(strength: Int) {

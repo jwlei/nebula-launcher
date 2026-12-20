@@ -24,6 +24,10 @@ class FeedCardRoutes(
     private val requestContacts: () -> Unit
 ) {
 
+    // Nebula: how the cards' menus open (CardMenus), set by the launcher
+    // before any binder is taken. Without it a card has no menu.
+    var menus: CardMenus? = null
+
     private val widgetFlow = CustomCardEditorSheet.WidgetFlow(
         pick = { onPicked -> widgets().showPickerForCard(onPicked) },
         bind = { info, cardId -> widgets().bindToCard(info, cardId) }
@@ -78,7 +82,8 @@ class FeedCardRoutes(
                 widgetView = { card -> widgets().cardWidgetView(card) },
                 iconForTarget = ::iconForCardTarget,
                 labelForTarget = ::labelForCardTarget,
-                onMenu = { card, anchor, at -> showCardMenu(card, anchor, at, onResize) }
+                onMenu = { card, anchor, at -> showCardMenu(card, anchor, at, onResize) },
+                menus = menus
             ),
             longPressMenu = !inFeed
         )
@@ -139,9 +144,9 @@ class FeedCardRoutes(
         onResize: ((FeedCard, View) -> Unit)?
     ) {
         val widget = com.supernova.launcher.feed.CardItems.isWidget(card)
-        val actions = ArrayList<ChoiceMenu.Action>()
+        val rows = ArrayList<Triple<Int, Int, () -> Unit>>()
         fun add(label: Int, icon: Int, run: () -> Unit) {
-            actions.add(ChoiceMenu.Action(activity.getString(label), MenuIcon.Glyph(icon), run))
+            rows.add(Triple(label, icon, run))
         }
         // Adding another card is the feed's own doing rather than this
         // card's, but the long-press is where a hand already is - and it
@@ -161,20 +166,20 @@ class FeedCardRoutes(
             val icon = if (card.fillPage) R.drawable.glyph_fullscreen_exit else R.drawable.glyph_fullscreen
             add(label, icon) { viewModel.upsertFeedCard(card.copy(fillPage = !card.fillPage)) }
         }
-        add(R.string.card_menu_remove, R.drawable.ic_menu_remove_item) { remove(card, anchor) }
-        ChoiceMenu.showActions(anchor, viewModel.state.value.prefs, actions, at)
+        menus?.show(anchor, at) { popup ->
+            rows.forEach { (label, icon, run) -> popup.addRow(activity.getString(label), icon, onClick = run) }
+            val removeLabel = activity.getString(R.string.card_menu_remove)
+            popup.addRow(removeLabel, R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) { remove(card, anchor) }
+        }
     }
 
     // Undo puts the card back in the slot it had, not at the end.
     private fun remove(card: FeedCard, anchor: View) {
         val index = viewModel.feedCards().indexOfFirst { it.id == card.id }
         viewModel.removeFeedCard(card.id)
-        com.google.android.material.snackbar.Snackbar
-            .make(
-                anchor.rootView, R.string.card_removed,
-                com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-            )
-            .setAction(R.string.undo) { viewModel.restoreFeedCard(card, index.coerceAtLeast(0)) }
-            .show()
+        if (!UndoBar.afterRemove(viewModel.state.value.prefs)) return
+        UndoBar.make(anchor.rootView, activity.getString(R.string.card_removed)) {
+            viewModel.restoreFeedCard(card, index.coerceAtLeast(0))
+        }.show()
     }
 }

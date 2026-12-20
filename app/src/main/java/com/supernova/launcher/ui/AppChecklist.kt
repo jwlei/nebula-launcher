@@ -12,7 +12,6 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetAppTrayBinding
 import com.supernova.launcher.search.AppMatcher
@@ -130,10 +129,9 @@ class AppChecklist<T>(
         val now = live ?: return
         now.apply(apps[index], checked[index])
         if (undoing) return
-        Snackbar.make(views.root, now.said(apps[index], checked[index]), Snackbar.LENGTH_LONG)
-            .apply { anchorView = views.appTrayCancel }
-            .setAction(R.string.undo) { toggle(index, undoing = true) }
-            .show()
+        UndoBar.make(views.root, now.said(apps[index], checked[index]), anchor = views.appTrayCancel) {
+            toggle(index, undoing = true)
+        }.show()
     }
 
     private fun showPicked() {
@@ -153,6 +151,10 @@ class AppChecklist<T>(
         rows = arrange()
         adapter.notifyDataSetChanged()
         views.appTrayList.scrollToPosition(0)
+        // A search that found nothing says so, as the widget sheet's does.
+        val asked = query
+        views.appTrayNoMatches.isVisible = asked != null && rows.isEmpty()
+        if (asked != null) views.appTrayNoMatches.text = context.getString(R.string.widget_search_no_matches, asked)
     }
 
     private fun arrange(): List<Int> {

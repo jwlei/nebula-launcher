@@ -16,6 +16,7 @@ import android.view.inspector.WindowInspector
 import androidx.annotation.RequiresApi
 import androidx.core.graphics.drawable.toDrawable
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
 import kotlin.math.roundToInt
 
 // The dim behind this activity's dialogs, drawn by the activity rather than
@@ -124,7 +125,9 @@ class DialogDims(private val window: Window, private val blurring: () -> Boolean
         val target = (dim.coerceIn(0f, 1f) * OPAQUE).roundToInt()
         fade?.cancel()
         fade = ValueAnimator.ofInt(shade.alpha, target).apply {
-            duration = FADE_MS
+            // At the launcher's Animation speed; none with animations off.
+            duration = window.context.appGraph.preferences.latest
+                ?.let { Animations.duration(it, FADE_MS) } ?: FADE_MS
             addUpdateListener { shade.alpha = it.animatedValue as Int }
             addListener(object : AnimatorListenerAdapter() {
                 private var cancelled = false

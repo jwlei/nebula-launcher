@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
 import com.supernova.launcher.R
 import com.supernova.launcher.data.IconShape
+import com.supernova.launcher.ui.theme.SampleAppColors
 import kotlin.math.roundToInt
 
 // Nebula: the pictures on the look step's tiles, out of OnboardingActivity:
@@ -22,7 +23,8 @@ internal object LookSamples {
     private const val PAD_DP = 6
     private const val RADIUS_DP = 12
     private const val PLATE = 0x33FFFFFF
-    private val COLORS = intArrayOf(0xFF2EAD5B.toInt(), 0xFF2F7DE1.toInt(), 0xFFD98A1F.toInt(), 0xFFD8503F.toInt())
+    private val COLORS =
+        intArrayOf(SampleAppColors.GREEN, SampleAppColors.BLUE, SampleAppColors.AMBER, SampleAppColors.RED)
     private val MIXED = listOf(IconShape.CIRCLE, IconShape.FLOWER, IconShape.TEARDROP, IconShape.HEXAGON_ROUNDED)
 
     fun icons(context: Context, look: OnboardingChoices.Look): View =

@@ -10,9 +10,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarPlacement
@@ -68,7 +66,7 @@ internal class PresetSampleView(
         val size = minOf(slot * ICON_OF_SLOT, h * ICON_OF_HEIGHT)
         val density = resources.displayMetrics.density
         val barHeight = h * BAR_HEIGHT
-        bar.radiusDp = barHeight / density / 2 * homeBar.radius / DesktopSearchBarConfig.MAX_RADIUS
+        bar.radiusDp = SampleCorners.barDp(homeBar.radius, barHeight / density)
         val foot = layoutFoot(w, h, size, barHeight)
         val middle = dock.area.centerY()
         docked.forEachIndexed { at, app ->
@@ -106,7 +104,7 @@ internal class PresetSampleView(
         if (worn.dockEnabled) {
             val dockHeight = iconSize + 2 * h * DOCK_PAD
             dock.area.set(edge, foot - dockHeight, w - edge, foot)
-            dock.radiusDp = dockRadius(dockHeight / resources.displayMetrics.density)
+            dock.radiusDp = SampleCorners.dockDp(worn, dockHeight / resources.displayMetrics.density)
             foot = dock.area.top - h * GAP
         }
         if (barAbove) {
@@ -114,13 +112,6 @@ internal class PresetSampleView(
             foot = bar.area.top - h * GAP
         }
         return foot + h * GAP
-    }
-
-    // The dock's corners as LauncherActivity rounds them, scaled to this
-    // smaller dock, and never past a pill.
-    private fun dockRadius(heightDp: Float): Float = when (worn.dockBgStyle) {
-        DockBgStyle.SQUARE -> 0f
-        else -> minOf(DockPill.radiusDp(worn) * heightDp / REAL_DOCK_DP, heightDp / 2)
     }
 
     // Nebula: what the home screen shows as set: its tint over the
@@ -174,7 +165,5 @@ internal class PresetSampleView(
         const val NAME_SHARE = 0.8f
         // Of the icon's height, between it and its name.
         const val NAME_GAP = 0.3f
-        // About how tall the real dock is, for its radius here.
-        const val REAL_DOCK_DP = 80f
     }
 }

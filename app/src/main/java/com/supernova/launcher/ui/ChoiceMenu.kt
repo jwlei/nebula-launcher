@@ -27,9 +27,8 @@ import com.supernova.launcher.ui.theme.ResolvedSurface
 // own colours it takes (PickerLook.menu).
 object ChoiceMenu {
 
-    // The menu on screen, if any. A feed card opens its menu the moment it
-    // is held, before the finger lifts, so a drag that follows has to take
-    // the menu away again (FeedCardDrag).
+    // The menu on screen, if any, for whoever has to take it away again.
+    // (A feed card's menu is the launcher's item menu now: FeedCardRoutes.)
     private var current: android.widget.PopupWindow? = null
 
     fun dismissCurrent() {

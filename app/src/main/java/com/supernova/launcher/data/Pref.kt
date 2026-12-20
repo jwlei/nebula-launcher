@@ -141,7 +141,9 @@ object Pref {
     private const val DOCK_MARGIN_MAX = 96
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_PRECISION_MAX = 8
-    private const val WIDGET_RADIUS_MAX = 32
+    // Nebula: as far as a surface's Corner radius goes (SurfaceTemplate.CORNER_MAX),
+    // which one widget's own corner on its page has too.
+    const val WIDGET_RADIUS_MAX = 64
     // Below the dock's Full (DockPill.FULL_DP), which is the pill.
     private const val DOCK_BG_RADIUS_MAX = 39
     private const val LABEL_SIZE_MIN = 9

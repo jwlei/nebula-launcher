@@ -9,6 +9,8 @@ import com.supernova.launcher.databinding.DialogDesktopGridBinding
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.TouchRoom
+import com.supernova.launcher.ui.dialogColors
+import com.supernova.launcher.ui.showTracked
 
 // How many rows and columns of the favorites a widget takes, on the grid
 // dialog's steppers. In a list it has the whole width, so only its rows.
@@ -17,7 +19,8 @@ object FavoriteWidgetSize {
     private const val MAX_COLS = 8
 
     fun show(activity: Activity, widget: FavoriteWidget, inGrid: Boolean, onPicked: (FavoriteWidget) -> Unit) {
-        val binding = DialogDesktopGridBinding.inflate(activity.layoutInflater)
+        val colors = activity.dialogColors()
+        val binding = DialogDesktopGridBinding.inflate(android.view.LayoutInflater.from(colors))
         binding.gridPreviewBox.isVisible = false
         binding.subgridRow.isVisible = false
         (binding.colsDown.parent as View).isVisible = inGrid
@@ -36,11 +39,11 @@ object FavoriteWidgetSize {
         Steppers.hold(binding.colsDown, { set(cols = now.cols - 1) })
         StepperSpeech.grid(binding)
         TouchRoom.grid(binding)
-        MaterialAlertDialogBuilder(activity)
+        MaterialAlertDialogBuilder(colors)
             .setTitle(widget.label)
             .setView(binding.root)
-            .setPositiveButton(R.string.ok) { _, _ -> onPicked(now) }
+            .setPositiveButton(R.string.save) { _, _ -> onPicked(now) }
             .setNegativeButton(R.string.cancel, null)
-            .show()
+            .showTracked()
     }
 }

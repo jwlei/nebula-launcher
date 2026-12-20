@@ -21,7 +21,9 @@ class PreviewFold(
     private val pane: View,
     private val chevron: ImageButton,
     private val pin: ImageButton,
-    private val animates: () -> Boolean
+    // A base duration through the launcher's animation settings
+    // (Animations.duration): 0 and it folds at once.
+    private val durationMs: (Long) -> Long
 ) {
     private val context: Context get() = pane.context
 
@@ -38,6 +40,9 @@ class PreviewFold(
     // Folded by a scroll, not by its chevron.
     private var foldedByScroll = false
     private var running: ValueAnimator? = null
+
+    // Where the chevron was last sent; NaN before the first time.
+    private var chevronTo = Float.NaN
 
     // The pane changed height since the rows last scrolled. That moves the
     // list under a finger that is still down, which the list reads as a
@@ -83,7 +88,7 @@ class PreviewFold(
         open = false
         foldedByScroll = byScroll
         animateTo(context.dp(FOLDED_DP))
-        showButtons()
+        showButtons(turn = true)
     }
 
     private fun unfold(byUser: Boolean) {
@@ -95,17 +100,18 @@ class PreviewFold(
         val width = View.MeasureSpec.makeMeasureSpec(pane.width, View.MeasureSpec.EXACTLY)
         pane.measure(width, View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
         animateTo(pane.measuredHeight, then = ViewGroup.LayoutParams.WRAP_CONTENT)
-        showButtons()
+        showButtons(turn = true)
     }
 
     private fun animateTo(height: Int, then: Int = height) {
         running?.cancel()
-        if (!animates() || !pane.isLaidOut) {
+        val ms = durationMs(DURATION_MS)
+        if (ms <= 0L || !pane.isLaidOut) {
             setHeight(then)
             return
         }
         running = ValueAnimator.ofInt(pane.height, height).apply {
-            duration = DURATION_MS
+            duration = ms
             // Nebula: it is on screen and only changes size.
             interpolator = Motion.MOVE
             addUpdateListener { setHeight(it.animatedValue as Int) }
@@ -126,8 +132,21 @@ class PreviewFold(
         resized = true
     }
 
-    private fun showButtons() {
-        chevron.rotation = if (open) UP else 0f
+    // turn: the chevron turns over as the pane folds or opens, as the
+    // settings rows' folds turn theirs (ChevronTurn); otherwise it is set.
+    private fun showButtons(turn: Boolean = false) {
+        val degrees = if (open) UP else 0f
+        // Already there or on its way: a pin tapped meanwhile leaves it be.
+        if (degrees != chevronTo) {
+            chevronTo = degrees
+            chevron.animate().cancel()
+            val ms = if (turn && pane.isLaidOut) durationMs(DURATION_MS) else 0L
+            if (ms > 0L) {
+                chevron.animate().rotation(degrees).setDuration(ms).setInterpolator(Motion.OUT).start()
+            } else {
+                chevron.rotation = degrees
+            }
+        }
         chevron.contentDescription = context.getString(if (open) R.string.preview_fold else R.string.preview_unfold)
         pin.visibility = if (open && autoCollapse(context)) View.VISIBLE else View.GONE
         pin.setImageResource(if (pinned) R.drawable.ic_pin_on else R.drawable.ic_pin)

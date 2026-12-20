@@ -133,7 +133,7 @@ class AppDrawerAdapter(
         if (surface == com.supernova.launcher.ui.theme.SurfaceId.DRAWER) return
         // Coloured for the drawer; on another surface, as that one's text.
         val look = com.supernova.launcher.ui.theme.Styles.resolve(label.context, prefs).of(surface)
-        label.setTextColor(if (look.textPicked) look.text else LabelStyler.parseColor(prefs.labelColor, look.text))
+        label.setTextColor(labelColorOn(look.text, look.textPicked, prefs.labelColor))
     }
 
     var displayMode: DisplayMode = DisplayMode.TILE
@@ -503,11 +503,13 @@ class AppDrawerAdapter(
 
     // A tab with nothing in it: what to say, and the way to fill it. Null
     // leaves an empty list empty (the All tab, a search).
-    // messageColor: the drawer's own text colour, null for the theme's.
+    // messageColor: the drawer's own text colour, null for the theme's;
+    // actionColor: the drawer's accent for the button, null for the theme's.
     class EmptyState(
         val message: CharSequence,
         val actionLabel: CharSequence,
         val messageColor: Int? = null,
+        val actionColor: Int? = null,
         val onAction: () -> Unit
     )
 
@@ -803,6 +805,7 @@ class AppDrawerAdapter(
             }
             (box.getChildAt(1) as android.widget.TextView).apply {
                 text = state.actionLabel
+                setTextColor(state.actionColor ?: com.supernova.launcher.ui.theme.CustomAccent.of(this))
                 setOnClickListener { state.onAction() }
             }
         }

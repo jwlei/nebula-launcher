@@ -38,7 +38,11 @@ internal class FolderStylePage(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.FOLDER)) +
                 FolderAppearanceRows(context, viewModel, target, rows, actions).rows() +
-                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior()
+                FolderOpenRows.own(context, rows) + spacing() + icons() + labels() + behavior() +
+                // Nebula: in the list too, as one widget's page has its Reset.
+                SettingItem.Row(
+                    R.string.folder_style_reset, onClick = ::reset, look = SettingItem.RowLook(end = 0)
+                ).leadingCard()
         )
     }
 
@@ -53,8 +57,11 @@ internal class FolderStylePage(
 
     override fun folder() = com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target)
 
-    // The page menu's Reset this folder.
-    override fun offerReset(anchor: View) = resets.offerOne(anchor, context.getString(R.string.folder_style_reset)) {
+    // The page menu's Reset this folder, and the row at the page's end.
+    override fun offerReset(anchor: View) =
+        resets.offerOne(anchor, context.getString(R.string.folder_style_reset), ::reset)
+
+    private fun reset() {
         if (rows.look().isDefault) {
             Toast.makeText(context, R.string.folder_style_reset_nothing, Toast.LENGTH_SHORT).show()
         } else {
@@ -62,22 +69,35 @@ internal class FolderStylePage(
         }
     }
 
-    private fun spacing(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.padding_margins),
-        rows.slider(R.string.drawer_padding_h, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
-            it.folderPaddingH
-        }, dp),
-        rows.slider(R.string.drawer_padding_v, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
-            it.folderPaddingV
-        }, dp),
+    // Nebula: the window's room as the Folders page has it, in the Window
+    // group (FolderWindowRows on the template): one fold, its padding in from
+    // the card's edge, then the gap between its icons. A folder keeps top and
+    // bottom as one value (FolderLook.marginV), so they are one row here.
+    private fun spacing(): List<SettingItem> {
         // Unset, the Folders page's edge: its Side and Top padding.
-        rows.slider(R.string.folder_margin_h, MARGIN, own({ it.marginH }) { l, v -> l.copy(marginH = v) }, {
-            FolderSpacing.of(it).marginH
-        }, dp),
-        rows.slider(R.string.folder_margin_v, MARGIN, own({ it.marginV }) { l, v -> l.copy(marginV = v) }, {
-            FolderSpacing.of(it).marginV
-        }, dp)
-    )
+        val side = own({ it.marginH }) { l, v -> l.copy(marginH = v) }
+        val topBottom = own({ it.marginV }) { l, v -> l.copy(marginV = v) }
+        return listOf(
+            SettingsFold.head(R.string.padding_margins) { prefs ->
+                SettingsFold.pair(
+                    context, R.string.padding,
+                    side.get(rows.look()) ?: FolderSpacing.of(prefs).marginH,
+                    topBottom.get(rows.look()) ?: FolderSpacing.of(prefs).marginV
+                )
+            },
+            SettingsFold.label(R.string.padding),
+            rows.slider(R.string.folder_padding_top_bottom, MARGIN, topBottom, { FolderSpacing.of(it).marginV }, dp)
+                .nested(),
+            rows.slider(R.string.surface_padding_side, MARGIN, side, { FolderSpacing.of(it).marginH }, dp).nested(),
+            SettingsFold.label(R.string.dock_spacing_icons),
+            rows.slider(R.string.drawer_padding_h, PADDING, own({ it.paddingH }) { l, v -> l.copy(paddingH = v) }, {
+                it.folderPaddingH
+            }, dp).nested(),
+            rows.slider(R.string.drawer_padding_v, PADDING, own({ it.paddingV }) { l, v -> l.copy(paddingV = v) }, {
+                it.folderPaddingV
+            }, dp).nested()
+        )
+    }
 
     private fun icons(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_size_labels),
@@ -142,9 +162,11 @@ internal class FolderStylePage(
         val TITLE = R.string.folder_style_page
 
         private const val PERCENT = 100f
-        private val PADDING = Pref.PADDING_MIN..48 step 2
-        private val MARGIN = 0..FolderSpacing.MARGIN_MAX step 2
-        private val ICON_SCALE = 70..200 step 5
-        private val LABEL_SIZES = 9..18 step 1
+
+        // Nebula: the Folders page's bars, a step of 1 as theirs.
+        private val PADDING = Pref.PADDING_MIN..48
+        private val MARGIN = 0..FolderSpacing.MARGIN_MAX
+        private val ICON_SCALE = 70..200
+        private val LABEL_SIZES = 9..18
     }
 }

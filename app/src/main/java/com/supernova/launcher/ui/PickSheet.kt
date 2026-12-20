@@ -1,11 +1,13 @@
 package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
+import android.graphics.Color
 import android.view.LayoutInflater
 import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.CheckedTextView
 import android.widget.ImageView
+import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.core.view.setPadding
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -38,7 +40,14 @@ class PickSheet(
             val chosen = index == selected
             val row = row(index, if (chosen) look.tinted else look.card)
             row.isSelected = chosen
-            label(row).checkMarkDrawable = null
+            // Nebula: the one in force as a choice menu marks it
+            // (ChoiceMenu): its label in the accent and a tick at the end.
+            // Every row keeps the tick's room, so the labels wrap alike.
+            label(row).apply {
+                setCheckMarkDrawable(R.drawable.ic_check)
+                checkMarkTintList = ColorStateList.valueOf(if (chosen) look.accent else Color.TRANSPARENT)
+                if (chosen) setTextColor(look.accent)
+            }
             row.setOnClickListener {
                 sheet.dismiss()
                 onPick(index)
@@ -49,9 +58,21 @@ class PickSheet(
     }
 
     // ticked is left as it is; Save hands over the ticks as they are then.
-    fun many(ticked: BooleanArray, onSave: (BooleanArray) -> Unit) {
+    // Nebula: confirm, the button's word where Save isn't it (Next);
+    // needsOne, no going on with nothing ticked.
+    fun many(
+        ticked: BooleanArray,
+        @StringRes confirm: Int = R.string.save,
+        needsOne: Boolean = false,
+        onSave: (BooleanArray) -> Unit
+    ) {
         val sheet = Sheets.open(context)
         val ticks = ticked.copyOf()
+        fun allowSave() {
+            val allowed = !needsOne || ticks.any { it }
+            views.pickSave.isEnabled = allowed
+            views.pickSave.alpha = if (allowed) 1f else DISABLED_ALPHA
+        }
         labels.indices.forEach { index ->
             val row = row(index, look.card)
             val label = label(row)
@@ -62,19 +83,22 @@ class PickSheet(
             row.setOnClickListener {
                 ticks[index] = !ticks[index]
                 label.isChecked = ticks[index]
+                allowSave()
             }
         }
         views.pickButtons.isVisible = true
-        views.pickCancel.setTextColor(look.ink)
-        views.pickCancel.backgroundTintList = ColorStateList.valueOf(look.card)
+        views.pickCancel.setTextColor(look.accent)
         views.pickCancel.setOnClickListener { sheet.dismiss() }
+        views.pickSave.setText(confirm)
         views.pickSave.setTextColor(look.onAccent)
         views.pickSave.backgroundTintList = ColorStateList.valueOf(look.accent)
+        allowSave()
         views.pickSave.setOnClickListener {
             sheet.dismiss()
             onSave(ticks)
         }
         show(sheet)
+        Sheets.guardEdits(sheet)
     }
 
     private fun row(index: Int, fill: Int): View {
@@ -110,5 +134,6 @@ class PickSheet(
 
     private companion object {
         const val GLYPH_INSET_DP = 8
+        const val DISABLED_ALPHA = 0.38f
     }
 }

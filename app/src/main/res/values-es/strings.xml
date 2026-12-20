@@ -622,11 +622,9 @@
     <string name="dock_padding_h">Margen horizontal</string>
     <string name="drawer_padding_h">Margen horizontal</string>
     <string name="drawer_padding_v">Margen vertical</string>
-    <string name="folder_margin_h">Margen a los lados</string>
-    <string name="folder_margin_v">Margen arriba y abajo</string>
     <string name="desktop_padding_h">Margen horizontal de las páginas</string>
     <string name="desktop_padding_v">Margen vertical de las páginas</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Bloquear el diseño</string>
     <string name="widget_overlap">Permitir colocar elementos sobre los widgets</string>
     <string name="widget_padding">Margen de los widgets</string>
@@ -1055,7 +1053,6 @@
     <string name="search_widgets_hint">Buscar widgets</string>
     <string name="search_shortcuts_hint">Buscar accesos directos</string>
     <string name="edit_home_page">Página principal</string>
-    <string name="edit_make_home_page">Usar como página principal</string>
     <string name="edit_home_page_set">Establecida como página principal</string>
     <string name="shortcut_row_subtitle">Acceso directo</string>
     <string name="launcher_action_row_subtitle">Acción del launcher</string>

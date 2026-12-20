@@ -3,6 +3,7 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.view.LayoutInflater
 import android.widget.Toast
+import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppIconSource
@@ -38,6 +39,18 @@ object AppEditSheet {
         val onSave: (label: String, edit: AppOverride) -> Unit
     )
 
+    // Nebula: where the next sheet's item sits, for the preview's panel and
+    // names (EditPreviewLook), set right before show() where `placed` can't
+    // say (a placed shortcut, the drawer dock). One-shot: show() reads and
+    // clears it; unset, the place is Place.of(placed).
+    var place: EditPreviewLook.Place? = null
+
+    private fun takePlace(placed: com.supernova.launcher.data.LauncherItem?): EditPreviewLook.Place {
+        val shown = place ?: EditPreviewLook.Place.of(placed)
+        place = null
+        return shown
+    }
+
     fun show(
         context: Context,
         scope: CoroutineScope,
@@ -63,16 +76,19 @@ object AppEditSheet {
         // A placed copy of `app`: the edit is that copy's own.
         placed: com.supernova.launcher.data.LauncherItem? = null
     ) {
+        val place = takePlace(placed)
         if (app == null && shortcut == null) return
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
         val dialog = com.supernova.launcher.ui.Sheets.open(colors)
         dialog.setContentView(binding.root)
+        com.supernova.launcher.ui.Sheets.guardEdits(dialog)
 
         val rawLabel = shortcut?.label ?: app?.let(viewModel::rawLabelOf).orEmpty()
         val current = shortcut?.edit ?: openingEdit(viewModel, app, placed, rawLabel)
 
         dressForPreview(context, viewModel, dialog, binding)
+        EditPreviewLook.dress(binding, viewModel.state.value.prefs, place)
         if (viewModel.state.value.prefs.labsShowComponent && app != null && shortcut == null) {
             binding.editComponent.text = "${app.packageName}/${app.className}"
             binding.editComponent.visibility = android.view.View.VISIBLE
@@ -450,6 +466,9 @@ object IconPickerSheet {
             val kept = IconSearch.filter(grid.names, grid.labels, query)
             adapter.show(cells(grid, kept, query, columns))
             binding.iconGrid.scrollToPosition(0)
+            // A search that found nothing says so, as the widget sheet's does.
+            binding.iconNoMatches.isVisible = query.isNotBlank() && kept.isEmpty()
+            binding.iconNoMatches.text = context.getString(R.string.widget_search_no_matches, query.trim())
         }
         dialog.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         dialog.show()

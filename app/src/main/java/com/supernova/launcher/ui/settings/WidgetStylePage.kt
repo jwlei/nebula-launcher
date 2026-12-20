@@ -3,12 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.view.View
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.WidgetScale
-import com.supernova.launcher.data.ownMargins
-import com.supernova.launcher.ui.settings.preview.ShownWidget
-import com.supernova.launcher.ui.theme.SurfaceId
-import com.supernova.launcher.ui.theme.SurfaceSpacing
-import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 
@@ -36,7 +30,10 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
                 WidgetRoomRows(held, rows).rows() +
                 WidgetEffectRows(held, rows, host.actions).rows() +
                 clock.rows() + stack.rows() + own.rows() +
-                SettingItem.Row(R.string.reset_to_default, onClick = ::reset).leadingCard()
+                // Nebula: it runs on the tap, so no chevron (RowLook.end).
+                SettingItem.Row(
+                    R.string.reset_to_default, onClick = ::reset, look = SettingItem.RowLook(end = 0)
+                ).leadingCard()
         )
     }
 
@@ -47,27 +44,14 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     }
 
     // The preview's prefs: this widget's margins, corners and steps.
-    override fun shown(prefs: LauncherPrefs): LauncherPrefs {
-        val item = held.item()
-        val room = WidgetRoom.margin(prefs, item?.ownMargins)
-        return SurfaceSpacing.with(prefs, SurfaceId.WIDGETS) {
-            it.copy(marginTop = room.top, marginBottom = room.bottom, marginSide = room.side)
-        }.copy(
-            widgetCornerRadius = held.look().cornerDp,
-            widgetPrecision = item?.widgetPrecision ?: prefs.widgetPrecision
-        )
-    }
+    override fun shown(prefs: LauncherPrefs): LauncherPrefs = held.shown(prefs)
 
     override fun offerReset(anchor: View) =
         host.resets.offerOne(anchor, host.context.getString(R.string.reset_to_default), ::reset)
 
     override fun key(): String = held.target.key()
 
-    override val widget = ShownWidget(
-        held.id,
-        { WidgetRoom.margin(held.prefs(), held.item()?.ownMargins) },
-        { (held.item()?.let(WidgetScale::percent) ?: WidgetScale.NONE) / WidgetScale.NONE.toFloat() }
-    )
+    override val widget = held.shownWidget()
 
     // Everything back to the default, its layout too unless the home screen
     // is locked; Undo puts back what it had.

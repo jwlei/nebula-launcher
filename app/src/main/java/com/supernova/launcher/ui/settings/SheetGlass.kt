@@ -7,7 +7,6 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
-import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
@@ -32,26 +31,22 @@ internal class SheetGlass private constructor(
 ) {
     private fun prefs(): LauncherPrefs = viewModel.state.value.prefs
 
-    private fun stored(prefs: LauncherPrefs = prefs()): PaneGlass.Stored = when (surface) {
-        SurfaceId.SEARCH_BAR -> SearchBarPrefs.desktopBar(prefs).glassStored
-        SurfaceId.DRAWER_SEARCH_BAR -> SearchBarPrefs.drawerBar(prefs).glassStored
-        else -> GlassPrefs.folderStored(prefs)
-    }
+    // Nebula: the glass being edited, which the page's preview draws.
+    val edit = SheetGlassEdit(surface, WindowBlur.isSupported(context))
 
     private fun write(glass: PaneGlass.Stored) {
+        edit.show(glass)
         val prefs = prefs()
         when (surface) {
-            SurfaceId.SEARCH_BAR -> viewModel.set(
-                Pref.searchBarConfig, SearchBarPrefs.withDesktopBar(prefs) { it.withGlass(glass) }.searchBarConfig
-            )
-            SurfaceId.DRAWER_SEARCH_BAR -> viewModel.set(
-                Pref.searchBarConfig, SearchBarPrefs.withDrawerBar(prefs) { it.withGlass(glass) }.searchBarConfig
-            )
-            else -> viewModel.setAll(GlassPrefs.folderEditWrites(prefs, glass, WindowBlur.isSupported(context)))
+            SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR ->
+                viewModel.set(Pref.searchBarConfig, edit.withGlass(prefs, glass).searchBarConfig)
+            else -> viewModel.setAll(edit.folderWrites(prefs, glass))
         }
     }
 
-    val isOn: Boolean get() = PaneGlass.of(stored()) != null
+    private fun current(): PaneGlass.Stored = edit.current(prefs())
+
+    val isOn: Boolean get() = PaneGlass.of(current()) != null
 
     // The background slot's: the block goes with the others' slots.
     var shown: Boolean = true
@@ -65,7 +60,7 @@ internal class SheetGlass private constructor(
         binding.glassGroup.check(if (isOn) R.id.glassOn else R.id.glassSolid)
         binding.glassGroup.addOnButtonCheckedListener { _, id, checked ->
             if (!checked || (id == R.id.glassOn) == isOn) return@addOnButtonCheckedListener
-            write(PaneGlass.edit(stored(), on = id == R.id.glassOn))
+            write(PaneGlass.edit(current(), on = id == R.id.glassOn))
             // The write lands later: the sheet goes by what was picked.
             render(id == R.id.glassOn)
             onGlass(id == R.id.glassOn)
@@ -75,7 +70,9 @@ internal class SheetGlass private constructor(
         binding.glassFrost.setOnSeekBarChangeListener(Seek { step, done ->
             val frost = step * PaneGlass.FROST_STEP
             show(binding.glassFrostLabel, binding.glassFrost, R.string.glass_frost, frostLabel(frost))
-            if (done) write(PaneGlass.edit(stored(), frost = frost))
+            // The preview follows the bar; the write waits for its release.
+            val glass = PaneGlass.edit(current(), frost = frost)
+            if (done) write(glass) else edit.show(glass)
         })
         val blurs = surface == SurfaceId.FOLDER && WindowBlur.isSupported(context)
         listOf(binding.glassBlurLabel, binding.glassBlur).forEach {
@@ -89,6 +86,7 @@ internal class SheetGlass private constructor(
                 binding.glassBlurLabel, binding.glassBlur, R.string.folder_glass_blur_title,
                 BackdropSettings.label(context, strength)
             )
+            edit.editedBlur = strength
             if (done) viewModel.set(Pref.folderGlassBlur, strength)
         })
         binding.glassTintRow.setOnClickListener { pickTint() }
@@ -98,26 +96,28 @@ internal class SheetGlass private constructor(
     private fun render(on: Boolean) {
         val prefs = prefs()
         binding.glassOptions.visibility = if (on) View.VISIBLE else View.GONE
-        val frost = PaneGlass.of(stored(prefs))?.frost ?: stored(prefs).frost
+        val glass = current()
+        val frost = PaneGlass.of(glass)?.frost ?: glass.frost
         binding.glassFrost.progress = frost / PaneGlass.FROST_STEP
         show(binding.glassFrostLabel, binding.glassFrost, R.string.glass_frost, frostLabel(frost))
-        binding.glassBlur.progress = BackdropSettings.percent(prefs.folderGlassBlur)
+        val blur = edit.editedBlur ?: prefs.folderGlassBlur
+        binding.glassBlur.progress = BackdropSettings.percent(blur)
         show(
             binding.glassBlurLabel, binding.glassBlur, R.string.folder_glass_blur_title,
-            BackdropSettings.label(context, prefs.folderGlassBlur)
+            BackdropSettings.label(context, blur)
         )
-        binding.glassTintValue.text = tintLabel(PaneGlass.tintText(stored(prefs)))
+        binding.glassTintValue.text = tintLabel(PaneGlass.tintText(glass))
     }
 
     private fun pickTint() {
         val prefs = prefs()
         val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
         val pick = ColorPick(
-            R.string.glass_tint, PaneGlass.tintText(stored(prefs)), Color.TRANSPARENT,
+            R.string.glass_tint, PaneGlass.tintText(current()), Color.TRANSPARENT,
             PaneGlass.TINT_STEP, PaneGlass.TINT_PICK_OPACITY, R.string.option_none
         )
         ColorSheet(context, palette, pick, prefs, null).show { tint ->
-            write(PaneGlass.edit(stored(), tint = tint))
+            write(PaneGlass.edit(current(), tint = tint))
             binding.glassTintValue.text = tintLabel(tint)
         }
     }

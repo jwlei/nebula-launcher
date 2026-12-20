@@ -9,6 +9,7 @@ import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.drawable.toDrawable
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
@@ -47,7 +48,7 @@ internal class PreviewFrame(
         view.framed = true
         dress(view)
         view.bind(kind, prefs, viewModel)
-        val radius = context.dp(RADIUS_DP).toFloat()
+        val radius = context.resources.getDimension(R.dimen.radius_card)
         val frame = FrameLayout(context)
         frame.addView(view)
         behind = if (kind in ON_DRAWER) wallpaper(frame) else null
@@ -95,7 +96,6 @@ internal class PreviewFrame(
     }
 
     companion object {
-        private const val RADIUS_DP = 20
         private const val TOP_DP = 12
 
         // The previews that stand on the drawer, whose blur is the window's.

@@ -20,11 +20,29 @@
         android:importantForAutofill="no"
         android:inputType="text" />
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/iconGrid"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="420dp"
-        android:layout_marginTop="@dimen/space_sm"
-        android:clipToPadding="false"
-        android:paddingHorizontal="@dimen/space_ms" />
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/iconGrid"
+            android:layout_width="match_parent"
+            android:layout_height="420dp"
+            android:clipToPadding="false"
+            android:paddingHorizontal="@dimen/space_ms" />
+
+        <!-- A search that found nothing says so, as the other pickers do. -->
+        <TextView
+            android:id="@+id/iconNoMatches"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="@dimen/space_xl"
+            android:gravity="center"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:textColor="@color/textSecondary"
+            android:textSize="@dimen/text_body"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

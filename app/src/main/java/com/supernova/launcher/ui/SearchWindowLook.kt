@@ -68,7 +68,7 @@ object SearchWindowLook {
     fun paintResults(adapter: SearchResultsAdapter, cards: CardViewBinder?, styles: ResolvedStyles) {
         val plate = styles.searchWindow
         val card = styles.of(SurfaceId.CARDS)
-        adapter.setAppearance(plate.accent, plate.text, card.surface, card.text)
+        adapter.setAppearance(plate.accent, plate.text, card.surface, card.text, plate.textPicked)
         cards?.setAppearance(card.surface, card.text, card.accent, card.outline)
     }
 

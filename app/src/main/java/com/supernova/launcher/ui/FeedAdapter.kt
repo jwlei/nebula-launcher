@@ -79,7 +79,7 @@ class FeedAdapter(
 
     // Resolved style ints, applied at bind time (binds are rare: feed-open
     // and source emissions only).
-    private var cardColor: Int = 0xF0202124.toInt()
+    private var cardColor: Int = CardViewBinder.DEFAULT_CARD_COLOR
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
     // Add card sits on the pane's dim, not on a card.
@@ -312,6 +312,10 @@ class FeedAdapter(
         val card = custom?.card
         return card != null && cardBinder.openMenu(custom.binding, card, at)
     }
+
+    // Nebula: the feed's menus: a ready-made card's opens as a custom
+    // card's does, and the one up goes for a card picked up (FeedCardOrder).
+    val menus: CardMenus? get() = cardBinder.menus
 
     private inner class CustomHolder(val binding: ItemFeedCustomBinding) :
         RecyclerView.ViewHolder(binding.root) {

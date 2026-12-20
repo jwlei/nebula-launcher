@@ -51,7 +51,7 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         return listOfNotNull(
             tabs.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.group_tabs_count, it, it) },
             folders.takeIf { it > 0 }?.let { resources.getQuantityString(R.plurals.group_folders_count, it, it) }
-        ).joinToString(SEPARATOR).ifEmpty { null }
+        ).joinToString(context.getString(R.string.separator)).ifEmpty { null }
     }
 
     private fun row(group: DrawerGroup, apps: List<LaunchableApp>, folders: Int, isDefault: Boolean) =
@@ -98,6 +98,5 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
 
     private companion object {
         const val PREVIEW_APPS = 5
-        const val SEPARATOR = " · "
     }
 }

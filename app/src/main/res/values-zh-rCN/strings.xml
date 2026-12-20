@@ -588,11 +588,9 @@
     <string name="dock_padding_h">水平边距</string>
     <string name="drawer_padding_h">水平边距</string>
     <string name="drawer_padding_v">垂直边距</string>
-    <string name="folder_margin_h">左右边距</string>
-    <string name="folder_margin_v">上下边距</string>
     <string name="desktop_padding_h">页面水平边距</string>
     <string name="desktop_padding_v">页面垂直边距</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">锁定布局</string>
     <string name="widget_overlap">允许将项目放在微件上</string>
     <string name="widget_padding">微件边距</string>
@@ -1015,7 +1013,6 @@
     <string name="search_widgets_hint">搜索微件</string>
     <string name="search_shortcuts_hint">搜索快捷方式</string>
     <string name="edit_home_page">主页</string>
-    <string name="edit_make_home_page">设为主页</string>
     <string name="edit_home_page_set">已设为主页</string>
     <string name="shortcut_row_subtitle">快捷方式</string>
     <string name="launcher_action_row_subtitle">启动器操作</string>

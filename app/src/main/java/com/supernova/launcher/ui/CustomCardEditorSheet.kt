@@ -8,7 +8,6 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.TextView
-import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.widget.doAfterTextChanged
@@ -61,11 +60,7 @@ object CustomCardEditorSheet {
         val binding = SheetCardEditorBinding.inflate(LayoutInflater.from(colors))
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
-        // A stray drag or tap outside never throws the edits away; Back and
-        // Cancel do, on purpose.
-        dialog.setCancelable(false)
-        dialog.setCanceledOnTouchOutside(false)
-        dialog.onBackPressedDispatcher.addCallback(dialog) { dialog.dismiss() }
+        Sheets.guardEdits(dialog)
 
         val base = existing ?: FeedCard(id = UUID.randomUUID().toString())
         val widget = CardItems.isWidget(base)
@@ -160,15 +155,11 @@ object CustomCardEditorSheet {
             val index = viewModel.feedCards().indexOfFirst { it.id == removed.id }
             viewModel.removeFeedCard(removed.id)
             dialog.dismiss()
-            com.google.android.material.snackbar.Snackbar
-                .make(
-                    activity.findViewById(android.R.id.content),
-                    R.string.card_removed,
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                )
-                .setAction(R.string.undo) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }
-                .apply { if (undoAnchor != null) anchorView = undoAnchor }
-                .show()
+            if (UndoBar.afterRemove(viewModel.state.value.prefs)) {
+                UndoBar.make(
+                    activity.findViewById(android.R.id.content), activity.getString(R.string.card_removed), undoAnchor
+                ) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }.show()
+            }
         }
         binding.cardCancel.setOnClickListener { dialog.dismiss() }
         binding.cardSave.setOnClickListener {
@@ -283,18 +274,21 @@ object CustomCardEditorSheet {
             setTextColor(context.getColor(R.color.textPrimary))
             textSize = 14f
         })
-        // A text ×, not a drawable: the remove button.
+        // The remove button: the cross a picked app's chip has in the app
+        // tray (ic_tray_take_out), the full touch width, the chip's height.
         addView(
-            TextView(context).apply {
-                text = "×"
-                gravity = Gravity.CENTER
-                textSize = 18f
-                setTextColor(context.getColor(R.color.textSecondary))
+            ImageView(context).apply {
+                setImageResource(R.drawable.ic_tray_take_out)
+                imageTintList = android.content.res.ColorStateList.valueOf(context.getColor(R.color.textSecondary))
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                // An 18dp cross, the size the text one had.
+                val pad = context.dp(TAKE_OUT_PAD_DP)
+                setPadding(pad, pad, pad, pad)
                 background = AppCompatResources.getDrawable(context, R.drawable.ripple_icon)
                 contentDescription = context.getString(R.string.card_item_remove, label)
                 setOnClickListener { onRemove() }
             },
-            LinearLayout.LayoutParams(context.dp(40), context.dp(44))
+            LinearLayout.LayoutParams(context.resources.getDimensionPixelSize(R.dimen.touch_min), context.dp(44))
         )
     }
 
@@ -350,3 +344,6 @@ object CustomCardEditorSheet {
         }
     }
 }
+
+// What is left of a chip's take-out button around its cross.
+private const val TAKE_OUT_PAD_DP = 13

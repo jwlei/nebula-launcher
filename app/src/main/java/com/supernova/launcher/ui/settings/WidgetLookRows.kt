@@ -68,7 +68,16 @@ internal class WidgetLookRows(
         var last = opened
         StylePickerSheet.show(
             context, held.viewModel, SurfaceId.WIDGETS,
-            edited = StylePickerSheet.OwnStyle(title, opened, slots) { picked ->
+            edited = StylePickerSheet.OwnStyle(
+                title, opened, slots,
+                // Nebula: this widget in the sheet's preview, as its page's
+                // preview draws it; its sample, where it can't be shown,
+                // wears the picks.
+                preview = StylePickerSheet.ItemPreview(
+                    shown = { prefs, picked -> held.shown(picked?.let { styled(prefs, it) } ?: prefs) },
+                    widget = held.shownWidget()
+                )
+            ) { picked ->
                 held.write(LookColors.picked(held.look(), held.worn(), last, picked, drawn(picked)))
                 last = picked
             }
@@ -78,10 +87,7 @@ internal class WidgetLookRows(
     // The picks as the sheet's strip draws them: the Widgets surface with
     // them for its own style, through Material You as the sheet's are.
     private fun drawn(picked: SurfaceStyle): LookColors.Drawn {
-        val prefs = held.prefs()
-        val config = StyleConfig.decode(prefs.styleConfig)
-        val styled = MaterialOverrides.withEdited(config.withOwn(SurfaceId.WIDGETS, true), SurfaceId.WIDGETS, picked)
-        val resolved = Styles.resolve(context, prefs.copy(styleConfig = styled.encode())).of(SurfaceId.WIDGETS)
+        val resolved = Styles.resolve(context, styled(held.prefs(), picked)).of(SurfaceId.WIDGETS)
         return LookColors.Drawn(resolved.surface, resolved.text)
     }
 
@@ -136,4 +142,15 @@ internal class WidgetLookRows(
             LookSource.WALLPAPER to R.string.palette_wallpaper
         )
     }
+}
+
+// Nebula: prefs with a widget's colour picks as the Widgets surface's own
+// style, through Material You as the sheet's are.
+private fun styled(
+    prefs: com.supernova.launcher.data.LauncherPrefs,
+    picked: SurfaceStyle
+): com.supernova.launcher.data.LauncherPrefs {
+    val config = StyleConfig.decode(prefs.styleConfig)
+    val styled = MaterialOverrides.withEdited(config.withOwn(SurfaceId.WIDGETS, true), SurfaceId.WIDGETS, picked)
+    return prefs.copy(styleConfig = styled.encode())
 }

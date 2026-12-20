@@ -19,8 +19,9 @@ import kotlin.math.roundToInt
 // centred, not at a set distance from the screen's edges.
 internal class FolderWindowRows(private val context: Context, private val viewModel: LauncherViewModel) {
 
+    // Nebula: named as every surface page's corner; its old name still finds it.
     val corner: SettingItem = SettingItem.Slider(
-        R.string.folder_window_radius,
+        R.string.style_corner_radius,
         min = 0, max = RADIUS_MAX,
         get = {
             StyleConfig.decode(it.styleConfig).styleFor(SurfaceId.FOLDER).cornerRadii?.firstOrNull()?.roundToInt()
@@ -29,7 +30,7 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = ::withCorner
-    )
+    ).searchableBy(R.string.folder_window_radius)
 
     val own = SurfaceTemplate.Own(
         corner = corner,

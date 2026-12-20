@@ -41,8 +41,9 @@ internal class FolderStyleRows(
         resets.offerUndoOf(context.getString(R.string.folder_style_changed)) { target.write(viewModel, before) }
     }
 
-    // A bar: the folder's value, or the page's while it follows.
-    fun slider(title: Int, range: IntProgression, own: Own<Int>, page: (LauncherPrefs) -> Int, show: (Int) -> String) =
+    // A bar: the folder's value, or the page's while it follows. A range,
+    // not a progression: the bar moves by 1, as the Folders page's do.
+    fun slider(title: Int, range: IntRange, own: Own<Int>, page: (LauncherPrefs) -> Int, show: (Int) -> String) =
         owned(
             SettingItem.Slider(
                 title, min = range.first, max = range.last,

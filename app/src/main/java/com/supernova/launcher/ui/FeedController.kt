@@ -795,8 +795,16 @@ class FeedController(
         val density = pane.root.resources.displayMetrics.density
         fun dp(value: Int) = (value * density).toInt()
         pane.root.setPadding(0, 0, 0, 0)
-        pane.feedHeaderRow.setPadding(paneBars.left, paneBars.top, paneBars.right, 0)
-        pane.feedRecycler.setPadding(paneBars.left + dp(LIST_SIDE_DP), 0, paneBars.right + dp(LIST_SIDE_DP), 0)
+        // Nebula: the pill and the cards in a centred column on a wide
+        // screen, as search's field and results are (WideScreen); the pane
+        // keeps its shade out to the edges.
+        val gutter = WideScreen.gutterPx(
+            pane.root.context, pane.root.resources.displayMetrics.widthPixels - paneBars.left - paneBars.right
+        )
+        pane.feedHeaderRow.setPadding(paneBars.left + gutter, paneBars.top, paneBars.right + gutter, 0)
+        pane.feedRecycler.setPadding(
+            paneBars.left + gutter + dp(LIST_SIDE_DP), 0, paneBars.right + gutter + dp(LIST_SIDE_DP), 0
+        )
         // What the pill covers, with a card's usual gap under it: a
         // full-page card pulled down meets the pill no closer than any
         // other card does.
@@ -866,7 +874,7 @@ class FeedController(
         const val LIST_SIDE_DP = 12
         const val LIST_TOP_DP = 8
         const val LIST_BOTTOM_DP = 24
-        const val OPEN_MS = 220L
+        const val OPEN_MS = Motion.MEDIUM_MS
         const val CLOSE_MS = 180L
         // Pane text darker than this can't be read on a dark shade, and a
         // shade lighter than this needs dark text.
