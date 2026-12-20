@@ -3575,12 +3575,7 @@ class DrawerController(
             highlight = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
             bubbleText = context.getColor(R.color.onAccent)
         )
-        binding.drawerAlphabetScroller.look = AlphabetLook(
-            heightFraction = prefs.drawerAlphabetHeight / PERCENT,
-            hideAtRest = prefs.drawerAlphabetAutoHide,
-            haptics = prefs.drawerAlphabetHaptic,
-            bubble = prefs.drawerAlphabetBubble
-        )
+        binding.drawerAlphabetScroller.look = AlphabetLook.of(prefs)
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
         paintSheet(prefs)
 
@@ -3796,7 +3791,7 @@ class DrawerController(
     // (onLeft) are: in a right-to-left language the screen's left is the end.
     private fun placeFastScroller(left: Boolean) {
         val rtl = context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-        val atStart = left != rtl
+        val atStart = (if (left) DrawerScrollSide.LEFT else DrawerScrollSide.RIGHT).atStart(rtl)
         val edge = if (atStart) android.view.Gravity.START else android.view.Gravity.END
         for (view in listOf(binding.drawerFastScroller, binding.drawerAlphabetScroller)) {
             val params = view.layoutParams as android.widget.FrameLayout.LayoutParams

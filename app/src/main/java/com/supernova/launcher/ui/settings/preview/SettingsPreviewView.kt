@@ -168,6 +168,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // icons, sized from the drawer's by the dock's own scale.
     private var drawerDock: DrawerDockPreview? = null
     private val drawerDockIcons = mutableListOf<PreviewIcon>()
+    // Nebula: the letter column, whose height bar ticks it.
+    private var drawerLetters: com.supernova.launcher.ui.AlphabetScrollerView? = null
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
@@ -331,6 +333,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerItems = null
         drawerTabsView = null
         listIconViews.clear()
+        drawerLetters = null
         homeRow = null
         folderCells.clear()
         folderColumnCount = 0
@@ -747,6 +750,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             val dockBox = (base * dock.iconScale(prefs)).toInt()
             for (icon in drawerDockIcons) icon.box = dockBox
         }
+        drawerLetters?.look = com.supernova.launcher.ui.AlphabetLook.of(prefs)
     }
 
     // A few icons as the home screen draws them, one badged and one with a
@@ -1739,7 +1743,9 @@ class SettingsPreviewView @JvmOverloads constructor(
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface
     ): View {
         val left = prefs.drawerScrollSide == com.supernova.launcher.ui.DrawerScrollSide.LEFT
-        val edge = if (left) Gravity.START else Gravity.END
+        // Nebula: the screen's side, right to left too, as the drawer has it.
+        val rtl = resources.configuration.layoutDirection == LAYOUT_DIRECTION_RTL
+        val edge = if (prefs.drawerScrollSide.atStart(rtl)) Gravity.START else Gravity.END
         val accent = LabelStyler.parseColor(prefs.drawerScrubberColor, resolved.accent)
         // Sorted by date or use, the drawer has no letters to go by, and its
         // scrollbar stands in for them here too.
@@ -1759,12 +1765,10 @@ class SettingsPreviewView @JvmOverloads constructor(
                     LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
                     context.getColor(R.color.onAccent)
                 )
-                look = com.supernova.launcher.ui.AlphabetLook(
-                    heightFraction = prefs.drawerAlphabetHeight / PERCENT_SHARE,
-                    hideAtRest = prefs.drawerAlphabetAutoHide
-                )
+                look = com.supernova.launcher.ui.AlphabetLook.of(prefs)
                 refresh()
             }
+            drawerLetters = column
             column.layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge)
             return column
         }
@@ -2224,7 +2228,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val DRAWER_DOCK_APPS = 4
         const val DRAWER_LIST_ROWS = 3
         const val DRAWER_LIST_ICON_DP = 40
-        const val PERCENT_SHARE = 100f
         // The drawer's tab bar colours and bubble, its top row's rule, its
         // sort button and its fast scrollbar (DrawerController,
         // DrawerSortBars, activity_launcher.xml).
