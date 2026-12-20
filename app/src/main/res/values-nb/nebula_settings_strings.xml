@@ -337,6 +337,7 @@
     <string name="preview_fold">Fold sammen forhåndsvisningen</string>
     <string name="preview_unfold">Åpne forhåndsvisningen</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
+    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av i Innstillinger for Nebula.</string>
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>

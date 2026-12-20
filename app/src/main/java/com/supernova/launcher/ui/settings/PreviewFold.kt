@@ -12,10 +12,11 @@ import com.supernova.launcher.ui.dp
 
 // Nebula: the preview over a page's rows. It opens with the page, and its
 // chevron (bottom right) folds it up to a strip with the top of the preview
-// still in it, and opens it again. With Collapse previews on scroll on, a
-// scroll down the rows folds it too, unless its pin holds it open, and
-// scrolling back to the top opens it again; opening it by its chevron
-// after a scroll folded it pins it, as that is asking to keep it.
+// still in it, and opens it again. With Fold previews on scroll on, a
+// scroll down the rows folds it too, unless its pin holds it open, and a
+// scroll that comes to rest back at the top opens it again (FoldOnScroll);
+// opening it by its chevron after a scroll folded it pins it, as that is
+// asking to keep it. The first fold by a scroll says where that is set.
 // The pin shows only while the setting is on and the preview is open.
 class PreviewFold(
     private val pane: View,
@@ -44,11 +45,7 @@ class PreviewFold(
     // Where the chevron was last sent; NaN before the first time.
     private var chevronTo = Float.NaN
 
-    // The pane changed height since the rows last scrolled. That moves the
-    // list under a finger that is still down, which the list reads as a
-    // drag the other way: a scroll that is the fold's own echo, not the
-    // user's, and answering it would fold and open in turn.
-    private var resized = false
+    private val scroll = FoldOnScroll()
 
     init {
         chevron.setOnClickListener { if (open) fold(byScroll = false) else unfold(byUser = true) }
@@ -65,18 +62,32 @@ class PreviewFold(
         showButtons()
     }
 
-    // The rows scrolled by dy (down positive). atTop: back at their first
-    // row, where a preview the scroll folded opens again; one folded by its
-    // chevron stays as it was put.
-    fun onScrolled(dy: Int, atTop: Boolean) {
-        if (resized) {
-            resized = false
-            return
+    // The rows scrolled by dy (down positive). room: how far they can
+    // scroll in all. With no more than folding makes room for, they would
+    // fit once it folded, and spring back to the top under a folded preview.
+    fun onScrolled(dy: Int, room: Int) {
+        val freed = pane.height - context.dp(FOLDED_DP)
+        val canFold = open && !pinned && autoCollapse(context) && room > freed
+        if (scroll.scrolled(dy, canFold, busy = running?.isRunning == true) == FoldOnScroll.Ask.FOLD) {
+            fold(byScroll = true)
+            hintOnce()
         }
-        val holds = !open || pinned || !autoCollapse(context)
-        if (dy > 0 && !holds) fold(byScroll = true)
-        val back = dy < 0 && atTop
-        if (back && !open && foldedByScroll) unfold(byUser = false)
+    }
+
+    // The rows began to move or came to rest; atTop: at their first row,
+    // where a preview a scroll folded opens again. One folded by its
+    // chevron stays as it was put.
+    fun onMoved(resting: Boolean, atTop: Boolean) {
+        val ask = scroll.moved(resting, atTop, canOpen = !open && foldedByScroll)
+        if (ask == FoldOnScroll.Ask.OPEN) unfold(byUser = false)
+    }
+
+    // Once ever, the first time a scroll folds a preview: it can be kept open.
+    private fun hintOnce() {
+        val state = context.getSharedPreferences(OffSwitch.UI_STATE_PREFS, Context.MODE_PRIVATE)
+        if (state.getBoolean(KEY_FOLD_HINT, false)) return
+        state.edit { putBoolean(KEY_FOLD_HINT, true) }
+        android.widget.Toast.makeText(context, R.string.preview_fold_hint, android.widget.Toast.LENGTH_LONG).show()
     }
 
     // A bar on the page moved: its preview shows what it does.
@@ -129,7 +140,6 @@ class PreviewFold(
         if (params.height == height) return
         params.height = height
         pane.layoutParams = params
-        resized = true
     }
 
     // turn: the chevron turns over as the pane folds or opens, as the
@@ -158,17 +168,18 @@ class PreviewFold(
         private const val DURATION_MS = Motion.MEDIUM_MS
         private const val UP = 180f
         private const val KEY_AUTO_COLLAPSE = "preview_auto_collapse"
+        private const val KEY_FOLD_HINT = "preview_fold_hint_shown"
 
         // The chevron's corner of the card, from its bottom edge: its 36dp
         // and its 8dp margin (activity_settings.xml). What is drawn along
         // the bottom keeps above it (the dock's preview, #36).
         const val ROOM_DP = 44
 
-        // Collapse previews on scroll: off unless turned on, the previews
-        // staying open.
+        // Fold previews on scroll: on unless turned off, the rows
+        // having the screen once they are scrolled.
         fun autoCollapse(context: Context): Boolean =
             context.getSharedPreferences(OffSwitch.UI_STATE_PREFS, Context.MODE_PRIVATE)
-                .getBoolean(KEY_AUTO_COLLAPSE, false)
+                .getBoolean(KEY_AUTO_COLLAPSE, true)
 
         fun setAutoCollapse(context: Context, on: Boolean) =
             context.getSharedPreferences(OffSwitch.UI_STATE_PREFS, Context.MODE_PRIVATE)
