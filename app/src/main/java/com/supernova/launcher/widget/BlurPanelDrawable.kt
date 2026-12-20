@@ -40,6 +40,13 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
         invalidateSelf()
     }
 
+    // Nebula: in a settings preview, the view standing for the screen and
+    // the part of it shown, which the wallpaper is mapped by.
+    fun stageOn(stage: View, map: BackdropDrawable.StageMap) {
+        inner.stage = stage
+        inner.stageMap = map
+    }
+
     override fun onBoundsChange(bounds: Rect) = place(bounds)
 
     private fun place(bounds: Rect) {

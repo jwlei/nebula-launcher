@@ -22,6 +22,10 @@ class WidgetGridPreview(context: Context) : View(context) {
 
     private var prefs: LauncherPrefs? = null
 
+    // Nebula: without the lines on a widget's own page, where the sample
+    // stands in for a widget that can't be shown (WidgetPagePreview).
+    var lines = true
+
     private val cellLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         color = ColorUtils.setAlphaComponent(Color.WHITE, CELL_ALPHA)
@@ -84,7 +88,7 @@ class WidgetGridPreview(context: Context) : View(context) {
         val steps = WidgetUnits.steps(prefs.widgetPrecision, prefs.subgrid, cellW, cellH)
 
         grid.set(left, top, left + cellW * cols, top + cellH * rows)
-        drawLines(canvas, cols, rows, steps)
+        if (lines) drawLines(canvas, cols, rows, steps)
 
         // Margin and radius in the drawing's scale of the real cell.
         val realCell = IconFitRoom.desktopCell(prefs.gridCols, prefs.gridRows)?.first?.toFloat()

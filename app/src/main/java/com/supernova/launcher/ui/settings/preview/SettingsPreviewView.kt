@@ -120,6 +120,10 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var indexChips: IndexPreviewChips? = null
     // Nebula: the Widgets page's grid and sample widget.
     private var widgetGrid: WidgetGridPreview? = null
+    // Nebula: the widget a widget's page shows in place of the sample, set
+    // before each bind (null on any other page), and its view.
+    var widget: ShownWidget? = null
+    private var widgetPage: WidgetPagePreview? = null
     private var listPreview: HomeListPreview? = null
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
@@ -281,6 +285,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         indexChips = null
         listPreview = null
         widgetGrid = null
+        widgetPage = null
         folderCard = null
         folderCardBg = null
         folderTitleView = null
@@ -358,6 +363,10 @@ class SettingsPreviewView @JvmOverloads constructor(
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(
             wallpaper, Styles.resolve(context, prefs).of(SurfaceId.HOME).surface
         )
+        widgetPage?.let {
+            it.show(prefs)
+            return
+        }
         val grid = widgetGrid
         if (grid != null) {
             grid.show(prefs)
@@ -933,7 +942,17 @@ class SettingsPreviewView @JvmOverloads constructor(
             setColor(Styles.resolve(context, prefs).of(SurfaceId.HOME).surface)
             blurs += this to SurfaceId.HOME
         }
+        // Nebula: a widget's page shows that widget, the sample (no lines)
+        // only where it can't be shown.
+        val shown = widget
+        val page = shown?.let { WidgetPagePreview.of(context, it, screen) }
+        if (page != null) {
+            widgetPage = page
+            addView(page, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+            return
+        }
         val grid = WidgetGridPreview(context).also { widgetGrid = it }
+        grid.lines = shown == null
         addView(grid, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
     }
 

@@ -24,7 +24,13 @@ import kotlin.math.roundToInt
 
 // Host returning our own host-view subclass so every created widget gets the
 // corner clip and the long-press interception.
-class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context, hostId) {
+// Nebula: live, the launcher's, whose views a widget's page in Settings
+// finds (LiveWidgets); that page's own host, which never listens, is not.
+class SupernovaWidgetHost(
+    context: Context,
+    hostId: Int,
+    private val live: Boolean = true
+) : AppWidgetHost(context, hostId) {
 
     companion object {
         // The launcher's one host id. Shared with SettingsActivity's reset flow
@@ -45,7 +51,7 @@ class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context
         context: Context,
         appWidgetId: Int,
         appWidget: AppWidgetProviderInfo?
-    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context))
+    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context)).also { if (live) LiveWidgets.add(it) }
 }
 
 // The context every hosted widget's content sees. A widget click - a plain
@@ -331,6 +337,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
         super.updateAppWidget(remoteViews)
         post { decorateClock() }
+        LiveWidgets.updated(this, remoteViews)
     }
 
     private fun decorateClock() {

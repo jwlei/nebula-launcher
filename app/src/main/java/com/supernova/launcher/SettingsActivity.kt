@@ -1650,6 +1650,7 @@ class SettingsActivity : AppCompatActivity() {
             // One folder's or widget's page draws that one.
             val item = itemPage?.takeIf { section?.title == it.section.title }
             previews.shown = item?.let { it::shown } ?: { it }
+            view.widget = item?.widget
             previews.attach(view, preview.kind)
             fitPaneTo(view)
         }
