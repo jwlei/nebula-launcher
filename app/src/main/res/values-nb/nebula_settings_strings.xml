@@ -212,7 +212,7 @@
     <string name="surface_same_as_list_panel">Hele listen ser ut som</string>
     <string name="surface_same_as_list_container">Appbeholderen ser ut som</string>
     <string name="surface_same_as_index_tiles">Knappene ser ut som</string>
-    <string name="surface_same_as_none">Sin egen stil</string>
+    <string name="surface_same_as_none">Egendefinert stil</string>
     <string name="surface_same_as_about">Utseendet til en annen del av launcheren, vist her slik denne ville hatt det. Den følger den andre når du endrer den.</string>
     <string name="surface_own_needed">Slå på %1$s for å endre disse</string>
     <string name="style_copy">Kopier fra</string>
@@ -390,6 +390,7 @@
     <string name="widget_precision_summary">Moduler festes til %1$s</string>
     <string name="widget_precision_summary_icons">Moduler festes til %1$s, som ikoner</string>
     <string name="folder_style">Stil</string>
+    <string name="folder_style_menu">Mappestil</string>
     <string name="folder_style_custom">Egendefinert</string>
     <string name="folder_style_page">Denne mappen</string>
     <string name="folder_style_title">Mapper · %1$s</string>
@@ -405,8 +406,8 @@
     <string name="folder_arrow">Vis pil</string>
     <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon</string>
     <plurals name="folder_own_styles">
-        <item quantity="one">%d mappe har sin egen stil</item>
-        <item quantity="other">%d mapper har sin egen stil</item>
+        <item quantity="one">%d mappe har egendefinert stil</item>
+        <item quantity="other">%d mapper har egendefinert stil</item>
     </plurals>
     <string name="folder_own_styles_reset">Tilbakestill alle til Mapper-siden</string>
     <string name="folder_own_styles_reset_done">Alle mapper følger Mapper-siden</string>
@@ -447,7 +448,7 @@
     <string name="list_panel_own_style">Egendefinert stil for hele listen</string>
     <string name="list_container_own_style">Egendefinert stil for appbeholderen</string>
     <string name="list_letters_own_style">Egendefinert stil for bokstavene</string>
-    <string name="reset_colors_own_summary">Også opasitet, uskarphet og alle Egendefinert stil. Formene beholdes</string>
+    <string name="reset_colors_own_summary">Også opasitet, uskarphet og Egendefinert stil overalt. Formene beholdes</string>
     <string name="labels_own">Egendefinerte etiketter</string>
     <string name="search_bar_shadow_named">Skygge på søkefeltet</string>
     <string name="search_bar_place">Plassering av søkefeltet</string>

@@ -82,6 +82,9 @@ object AppEditSheet {
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
         val dialog = com.supernova.launcher.ui.Sheets.open(colors)
         dialog.setContentView(binding.root)
+        // The sheet's frame in the page colour by value: its strip behind
+        // the gesture bar is the frame's, not the page's.
+        PickerLook.of(context, viewModel.state.value.prefs).sheet(dialog)
         com.supernova.launcher.ui.Sheets.guardEdits(dialog)
 
         val rawLabel = shortcut?.label ?: app?.let(viewModel::rawLabelOf).orEmpty()

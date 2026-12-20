@@ -17,6 +17,7 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.SheetAppEditBinding
+import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.settings.preview.ItemSamples
 import com.supernova.launcher.ui.settings.preview.PreviewDockCells
 import com.supernova.launcher.ui.theme.Styles
@@ -73,10 +74,11 @@ object EditPreviewLook {
         val plated = place.dock?.let { DockPlate.dress(binding.previewDock, prefs, it) } == true
         // The drawer's dock lies on the drawer, not on the wallpaper.
         if (drawer) binding.previewCard.wash = Styles.resolve(context, prefs).of(SurfaceId.DRAWER).surface
-        val dockText = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK).text
+        // With the Label color over them, as the dock itself has it (DrawerController).
+        val dockText = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
+            .let { labelColorOn(it.text, it.textPicked, prefs.labelColor) }
         fun style(name: TextView) {
             LabelStyler.apply(name, prefs, onWallpaper = !plated && !drawer, context = place.labels)
-            // The drawer dock's names are in its own text colour (DrawerDockRow).
             if (drawer) name.setTextColor(dockText)
             if (!shown(prefs, place)) name.visibility = View.GONE
         }
@@ -84,6 +86,11 @@ object EditPreviewLook {
         val dock = binding.previewDock
         val pad = if (plated) context.dp(PLATE_PAD_DP) else 0
         dock.setPadding(pad, pad, pad, pad)
+        // Room for its shadow, where a strong one reaches past the well's
+        // own padding: else it ends in a line at the well's edge.
+        val reach = place.dock?.takeIf { plated }?.let { CastShadow.painted(dock, prefs, it) }?.reachPx ?: 0f
+        val room = (kotlin.math.ceil(reach).toInt() - binding.previewCard.paddingLeft).coerceAtLeast(0)
+        (dock.layoutParams as ViewGroup.MarginLayoutParams).setMargins(room, room, room, room)
         docked(binding, viewModel, place)?.let { lay(binding, it, ::style) }
     }
 
@@ -94,6 +101,7 @@ object EditPreviewLook {
         dock.layoutParams = dock.layoutParams.apply { width = ViewGroup.LayoutParams.MATCH_PARENT }
         dock.removeView(binding.previewSlot)
         val icons = mutableListOf(binding.previewIcon)
+        val rows = mutableListOf<LinearLayout>()
         docked.rows.forEachIndexed { index, cells ->
             val row = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -107,6 +115,7 @@ object EditPreviewLook {
                 }
                 row.addView(view, LinearLayout.LayoutParams(0, WRAP, (cell?.span ?: 1).toFloat()))
             }
+            rows += row
             dock.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, WRAP))
         }
         // As many columns as the dock has: the icons no wider than a cell.
@@ -120,6 +129,8 @@ object EditPreviewLook {
                     height = size
                 }
             }
+            // A row with nothing in it keeps its height, as the dock's does.
+            binding.previewSlot.doOnLayout { slot -> rows.forEach { it.minimumHeight = slot.height } }
         }
     }
 
@@ -131,11 +142,13 @@ object EditPreviewLook {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER_HORIZONTAL
             clipChildren = false
+            // Scenery round the item: a screen reader passes over it.
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             addView(
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageDrawable(cell.icon)
-                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                    // A copy: the cache's own is shared, and this view sizes it.
+                    setImageDrawable(cell.icon?.let { it.constantState?.newDrawable(resources)?.mutate() ?: it })
                 },
                 LinearLayout.LayoutParams(own.width, own.height)
             )

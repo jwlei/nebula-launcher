@@ -257,7 +257,7 @@
     <string name="surface_same_as_list_panel">Whole list looks the same as</string>
     <string name="surface_same_as_list_container">App container looks the same as</string>
     <string name="surface_same_as_index_tiles">Buttons look the same as</string>
-    <string name="surface_same_as_none">Its own style</string>
+    <string name="surface_same_as_none">Custom style</string>
     <string name="surface_same_as_about">The look of another part of the launcher, shown here as this one would wear it. It follows that one as you change it.</string>
     <string name="surface_own_needed">Turn on %1$s to change these</string>
     <!-- The color sheet: another surface's colors, opacity and blur on this one. -->
@@ -476,6 +476,7 @@
     <string name="widget_precision_summary_icons">Widgets snap to %1$s, like icons</string>
     <!-- F1, F2, F3: one folder's own style, on a Folders page of its own. -->
     <string name="folder_style">Style</string>
+    <string name="folder_style_menu">Folder style</string>
     <string name="folder_style_custom">Custom</string>
     <string name="folder_style_page">This folder</string>
     <string name="folder_style_title">Folders · %1$s</string>
@@ -494,8 +495,8 @@
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
     <plurals name="folder_own_styles">
-        <item quantity="one">%d folder has its own style</item>
-        <item quantity="other">%d folders have their own style</item>
+        <item quantity="one">%d folder has a custom style</item>
+        <item quantity="other">%d folders have a custom style</item>
     </plurals>
     <string name="folder_own_styles_reset">Reset all to the Folders page</string>
     <string name="folder_own_styles_reset_done">Every folder follows the Folders page</string>

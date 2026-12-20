@@ -228,7 +228,6 @@
     <string name="drawer_hide_all_tab">Hide the All tab</string>
     <string name="edit">Edit</string>
     <!-- A folder's menu: its own page in Settings (how it opens and looks), beside Edit, which is its icon's name, picture and gestures. -->
-    <string name="edit_folder">Edit folder</string>
     <string name="hide_label">Hide label</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>

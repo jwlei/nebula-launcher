@@ -143,10 +143,15 @@ data class DrawerDock(
     // an empty cell at the end goes.
     fun withRemoved(tab: String?, key: String): DrawerDock =
         with(tab, emptied(entriesFor(tab), key)).let {
-            it.copy(
-                names = it.names - key, spans = it.spans - key, gestures = it.gestures - key,
-                swipeOpen = it.swipeOpen - key
-            )
+            // Kept while another tab's dock still holds it: they are by key.
+            if (it.entries.values.any { keys -> key in keys }) {
+                it
+            } else {
+                it.copy(
+                    names = it.names - key, spans = it.spans - key, gestures = it.gestures - key,
+                    swipeOpen = it.swipeOpen - key
+                )
+            }
         }
 
     // Every scope's: an app uninstalled or a folder deleted. Nebula: as

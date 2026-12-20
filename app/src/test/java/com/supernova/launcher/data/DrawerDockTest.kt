@@ -263,4 +263,16 @@ class DrawerDockTest {
         assertTrue(DrawerExtras.decode("{\"locked\":true}").menuArrow)
         assertFalse(DrawerExtras.decode(DrawerExtras(menuArrow = false).encode()).menuArrow)
     }
+
+    // An entry's extras are by key, one for every tab's dock that holds it:
+    // taking it out of one dock leaves them to the other.
+    @Test
+    fun `an entry in two tabs' docks keeps its extras until the last is gone`() {
+        val folder = DrawerDock.folderKey("g1")
+        val dock = DrawerDock(perTab = true).withAdded(null, folder).withAdded("work", folder)
+            .withSwipeOpen(folder, true)
+        val one = dock.withRemoved(null, folder)
+        assertTrue(one.opensOnSwipe(folder))
+        assertFalse(one.withRemoved("work", folder).opensOnSwipe(folder))
+    }
 }

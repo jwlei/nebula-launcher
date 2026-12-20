@@ -4486,8 +4486,8 @@ class LauncherActivity :
 
     // A drawer folder long-pressed: Add to Home puts a copy of it on the
     // home screen (a drag does too, where it lands); Select apps picks its
-    // apps; Edit opens its page in Settings > Drawer groups, and Group
-    // settings that list.
+    // apps; Edit its sheet, Folder style its Folders page, Group settings its
+    // page in Settings > Drawer groups, and Drawer groups that list.
     private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
         val menu = newItemPopup()
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
@@ -4498,34 +4498,43 @@ class LauncherActivity :
         // A drawer folder lists its apps in the drawer's order, so it has no
         // order of its own to Sort.
         menu.addRow(getString(R.string.select_apps), R.drawable.ic_menu_select_apps) { showDrawerGroupChecklist(group) }
-        // Nebula: in the drawer's dock its icon has an Edit of its own, as a
-        // home dock folder's has: its name, picture, swipes and double tap.
-        if (drawer.inDock(anchor)) {
-            val key = DrawerDock.folderKey(group.id)
-            menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-                FolderEditSheet.showDrawerFolder(
-                    this, lifecycleScope, viewModel, group, ::pickPhoto,
-                    FolderEditSheet.Docked(
-                        key,
-                        com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(
-                            key, drawer.dockTab, drawer.dockColumns()
-                        ),
-                        label = { dockGesture(key, it)?.label },
-                        target = { dockGesture(key, it)?.target },
-                        onEdit = { gesture, onPicked -> editDockGesture(key, 0L, gesture, onPicked) }
-                    )
-                )
-            }
+        // Nebula: Edit and Folder style, as a home folder's menu has them
+        // and in its order, on the one sheet (EditableFolder). In the
+        // drawer's dock the sheet also has what its icon has there: the
+        // preview, Hide label, Swipe to open folder, its swipes and double tap.
+        val key = DrawerDock.folderKey(group.id)
+        val docked = FolderEditSheet.Docked(
+            key,
+            com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(key, drawer.dockTab, drawer.dockColumns()),
+            label = { dockGesture(key, it)?.label },
+            target = { dockGesture(key, it)?.target },
+            onEdit = { gesture, onPicked -> editDockGesture(key, 0L, gesture, onPicked) }
+        ).takeIf { drawer.inDock(anchor) }
+        menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
+            FolderEditSheet.showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto, docked)
         }
-        // Its page in Settings > Drawer groups: name, icon, tab or folder,
-        // apps, and Delete.
-        menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_folder_settings) {
+        addFolderStyleRow(menu, com.supernova.launcher.ui.settings.FolderTarget.Group(group.id))
+        // Its group's page in Settings > Drawer groups (tab or folder, apps,
+        // Delete), and that list, as a tab's menu has it.
+        menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) {
             openDrawerGroupSettings(group.id)
         }
-        // The Drawer groups list, as a tab's menu has it.
-        menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
+        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+            openDrawerGroupSettings(null)
+        }
         menu.show(anchor, menuTouchX)
         return menu
+    }
+
+    // Nebula: a folder's own page of the Folders settings (how it opens and
+    // looks), which its Edit sheet's Style row also leads to. The same row
+    // for a home folder and a drawer's.
+    private fun addFolderStyleRow(menu: SupernovaPopupMenu, target: com.supernova.launcher.ui.settings.FolderTarget) {
+        menu.addRow(getString(R.string.folder_style_menu), R.drawable.ic_menu_folder_settings) {
+            startActivity(
+                Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_FOLDER, target.key())
+            )
+        }
     }
 
     // Add to Home for a drawer folder or a group tab (#412): a home folder
@@ -4642,14 +4651,7 @@ class LauncherActivity :
                         onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture, onPicked) }
                     )
                 }
-                // Nebula: and Edit folder, its own page in Settings (how it
-                // opens and looks), which Edit's Style row also leads to.
-                menu.addRow(getString(R.string.edit_folder), R.drawable.ic_menu_folder_settings) {
-                    val target = com.supernova.launcher.ui.settings.FolderTarget.Placed(item.id)
-                    startActivity(
-                        Intent(this, SettingsActivity::class.java).putExtra(SettingsActivity.EXTRA_FOLDER, target.key())
-                    )
-                }
+                addFolderStyleRow(menu, com.supernova.launcher.ui.settings.FolderTarget.Placed(item.id))
                 addExportPngRow(menu, anchor, item.label)
             }
             ItemType.WIDGET -> {
@@ -5913,7 +5915,9 @@ class LauncherActivity :
         if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }
-        menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) { openDrawerGroupSettings(null) }
+        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+            openDrawerGroupSettings(null)
+        }
         // Tracked as the item menus are, so back and home close it.
         drag.activeItemPopup = menu
         menu.show(anchor)
@@ -5956,6 +5960,14 @@ class LauncherActivity :
             attachIconSwipe(
                 view, dock.gestureItem(key, userSerial, opens = openFolder != null),
                 openFolder = openFolder?.let { open -> { _ -> open() } }, inFolder = {}
+            )
+            // A screen reader's tap opens the first app, as a touch does: the
+            // folder itself is its Open folder action, as a home folder's is.
+            ViewCompat.replaceAccessibilityAction(
+                view,
+                AccessibilityNodeInfoCompat.AccessibilityActionCompat(R.id.a11y_open_folder, null),
+                openFolder?.let { getString(R.string.open_folder) },
+                openFolder?.let { open -> { _, _ -> open(); true } }
             )
         }
     }

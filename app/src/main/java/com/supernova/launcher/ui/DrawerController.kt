@@ -2914,7 +2914,7 @@ class DrawerController(
         val cells = dockCells(prefs, dock)
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
-            "|${dock.gestures.hashCode()}"
+            "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}"
         dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
@@ -2968,9 +2968,12 @@ class DrawerController(
                 // opens its first app, whose icon it wears until it has its
                 // own, and a swipe up the folder.
                 val first = members.firstOrNull()?.takeIf { dock.opensOnSwipe(key) }
-                val icon = first?.takeIf { !group.hasCustomIcon }
-                    ?.let { decorateIcon(catalog.cachedIcon(it) ?: catalog.iconFor(it), it) }
-                    ?: decorateFolderIcon(buildFolderIcon(group, members, null), members)
+                // Its badge is the folder's, every app's in it, in either icon.
+                val icon = decorateFolderIcon(
+                    first?.takeIf { !group.hasCustomIcon }?.let { catalog.cachedIcon(it) ?: catalog.iconFor(it) }
+                        ?: buildFolderIcon(group, members, null),
+                    members
+                )
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
                     icon,
