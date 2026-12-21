@@ -1,36 +1,42 @@
 Added:
-- A dock in the app drawer, shared by every tab or one per tab
-- Apps, folders, shortcuts and widgets in the drawer dock
-- Custom order: arrange the app drawer by drag, with Undo
+- A dock in the app drawer, for apps, folders, shortcuts and widgets
+- Custom order: arrange the app drawer by dragging, with Undo
 - A style for each folder: colors, columns, rows and how it opens
-- Folders that open on the row above or below, or centred
-- Widget stacks from the widget picker, and scaling for any widget
-- Clock styles and date formats
-- Widget precision: widgets snap to parts of a cell
+- Folders can open on the row above or below, or centred
+- Scaling for any widget
+- Clock styles: date position and format, font, size, gradient and shadow
+- Widget precision: move and resize in parts of a cell
 - Swipe left, swipe right and double tap actions on single icons
-- Wallpaper gradients on every surface, in any direction
+- Wallpaper gradients as a fill for the dock, drawer, folders, menus and search
 - Glass as a background for search bars and the folder window
 - Each search bar has its own Search the web
-- Lock home screen and Lock app drawer buttons in Settings
+- Lock home screen and Lock app drawer buttons at the top of Settings
+- Settings previews can fold to a strip, also by themselves as you scroll
 - Your own font file in every font picker
-- Support for screen readers
+- Screen readers: the drawer's letter column and widget stacks are usable
 
 Fixed:
-- Calendar widget events open again on newer Android versions
-- A tap on a widget's date opens today, not the day it was drawn
-- A private app's shortcuts and notifications stay behind its lock
-- Private apps no longer show in the Hidden apps and Badged apps lists
-- Widget styles are kept in backups and on a new phone
-- A gradient picked for dark or light mode shows in that mode
-- No title in Settings is cut off
-- The flashlight toggle keeps its state when the light won't switch
+- Calendar widget events did not open on Android 14 and later
+- A tap on a widget's date opened the day the widget was last drawn
+- A private app's shortcuts and notifications showed outside its lock
+- Private apps showed in the Hidden apps and Badged apps lists
+- Widget and Clock styles were missing from backups
+- A gradient picked for dark or light mode did not show in that mode
+- A Clock's shadow was missing at some sizes, and widget blur lagged its slider
+- Some titles in Settings were cut off
+- Menus in Settings took the popup menu's color
+- The flashlight toggle lost its state when the light would not switch
+- The home screen took touches while hidden for the blur capture
+- A repeating crash could fill the storage with its log
 
 Adjusted:
-- Improved settings layout
+- Settings: related settings grouped, and one name for each kind of setting
+- Settings search finds options inside dialogs, and settings by old names
 - New default color scheme
-- Improved blur to better reflect what's directly behind
-- Improved widget settings screen with live preview
-- UI improvements to menus, the Edit sheet and settings previews
-- Settings search finds options inside dialogs
-- The dock's corner radius goes all the way to a pill
-- Backups, exported icons and the crash log are named Nebula
+- Blur better reflects what is directly behind, icons included
+- One widget Style screen, with a live preview on your wallpaper
+- Widget stacks can be added from the widget picker, with more settings
+- Tidier popup menu, Edit sheet and settings previews
+- Dock background: its own margin and padding, and corners up to a full pill
+- Exported backups, icons and the crash log are named Nebula
+- Smoother app drawer scrolling

@@ -56,8 +56,8 @@ conflict on the next merge.
 | The popup menu's plate with its arrow draws its colour or wallpaper gradient at its opacity over the blur, and at no opacity the blur alone | `BubbleDrawable.fillInk` (`clearToo`), `BackdropDrawable.fill` |
 | Lock home screen and Lock app drawer, two buttons in the first row of Settings' main list, under its search and scrolling with the list: the home layout's lock, and one that stops every drag and move that rearranges the drawer and its dock; also rows search finds (Home screen's Editing with Relock automatically, App drawer's Lock drawer order) | `ui/settings/LockRows.kt`, `ui/settings/LockButtons.kt` (a row of the root list, put first by `SettingsActivity.buildRootItems`; `item_setting_lock_buttons.xml`, `SettingsLockButton` in `themes.xml`), `DrawerExtras.locked`, read in `DrawerController.canReorder` and `DrawerDockRows.moves` |
 | A drawer tab's menu offers Locked apps only while there are some and Make private is in the drawer's menu | `LauncherActivity.showDrawerTabMenu` |
-| A switch row with rows under it is split: a pill with how many options and the chevron (a tint of the accent closed, the accent whole open), a hairline, then the switch. The row's tap opens the rows, the switch only switches | `ui/settings/NestPill.kt`, `item_setting_toggle.xml` (`settingNest`, `settingNestDivider`), `bg_setting_nest_pill.xml`, `SettingsAdapter.Nest.count`, plurals `setting_nest_options` |
 | App drawer's Remember position split in two: Remember tab position (the upstream pref, relabelled) under it Remember scroll position (the scroll when the drawer reopens), and under that For every tab (opt-in: each tab keeps its place in the list for the session when another tab is picked, else a picked tab starts at the top) | `ui/DrawerMemory.kt` (`DrawerMemory`, `TabPlaces`), `DrawerExtras.drawerRememberScroll`, `drawerRememberEveryTab`, `DrawerController.keepTabPlace`, `showTabPlace`, `forgetPosition` |
+| A switch row with rows under it is split: a pill with how many options and the chevron (a tint of the accent closed, the accent whole open), a hairline, then the switch. The row's tap opens the rows, the switch only switches | `ui/settings/NestPill.kt`, `item_setting_toggle.xml` (`settingNest`, `settingNestDivider`), `bg_setting_nest_pill.xml`, `SettingsAdapter.Nest.count`, plurals `setting_nest_options` |
 | Search by index: its apps laid out on their own (off, as the drawer's), and a button that shows the hidden ones | `ui/IndexApps.kt` (tested; stored in `Spacing.apps`, with `Spacing.findHidden`, as `LauncherPrefs` is full): `over` gives the prefs with these in the drawer's place, which `ui/IndexAppsLayout.kt` sets out in the drawer's own cells for `DrawerController.IndexAppList` and the preview. Label look is `LabelContext.INDEX` (`LabelConfig.index`). Rows in `ui/settings/IndexAppsRows.kt` and `IndexAppItems.kt`. The button is `IndexSearchPanel.Host.toggleHidden`: the drawer's Show hidden apps, or `IndexPiece`'s own until the launcher is left |
 | Room in and around surfaces that no pref held: the dock's bottom padding and margin, Search by index's gaps and margins, whether a letter's apps keep its panel's size and where they start (`IndexFill`, `IndexSearchViews.CappedScroll.hold`), and whether its numbers share one # (`numbersTogether`, for `AppIndex.group`), the home search bar's sides (its template row, `SurfaceSpacing.BAR_UNSET` unset; the search bar pages are on `SurfaceTemplate` with their corners in `SearchBarRooms` and a border row set hidden where the bar draws none: glass, wireframe, an unfilled drawer field) | `ui/theme/SurfaceSpacing.kt` (`StyleConfig.spacing`, as `LauncherPrefs` is full), `ui/settings/SpacingRows.kt` (Search by index's side and bottom margins are its template rows, `SurfaceSpacing.INDEX_UNSET` what they read unset; its gap is `SpacingRows.indexGap`, in the same fold); read in `LauncherActivity.applyDockChrome`, `IndexSearchPanel` and the previews |
 | Copy from in the colour sheet, the surface drawn in each look there is to copy | `ui/settings/StyleCopy.kt` (tested), `StyleCopySheet.kt`, `SampleSheet.kt`, `ui/theme/SurfaceSampleView.kt` (also Same look as's tiles: where the part sits, `SurfaceSamplePlace.kt`, with the drawer's layout, `DrawerSampleLayout`, tested; what it holds, in words, `SurfaceSampleContents.kt`, `DrawerSamplePicture.kt`, `SampleMarks.kt`; the words, `sample_apps` and `sample_tabs`); `colorCopyFrom` in `view_color_picker.xml`; every surface has its place named (`SurfaceSamplePlace.of`, `SurfaceSamplePlaceTest`): cards and widgets a card, a letter button a tile, the A-Z container its rows, Home and Settings a screen (`SampleCardContents.kt`), and a border along its sides or faded as the surface draws it (`SampleEdges.kt`) |
@@ -387,9 +387,10 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
 3 on `main`, and merge `main` back into `dev`.
 
 1. Update the documents, in the release's own commit. The first two are for
-   public releases only: a dev release writes no changelog, and the public
-   one's covers everything since the last public release, in place of any
-   entries and note files dev releases on that version left.
+   public releases only, and cover everything since the last public release.
+   A dev release adds nothing to them: its changelog, also of everything
+   since the last public release and in the same three parts, is on its
+   GitHub release page alone, brought up to date with each build.
    - `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt`: the
      release's notes, which the APK carries, in up to three parts: `Added:`,
      `Fixed:` and `Adjusted:`, each a line of its own over up to fifteen `- `
@@ -398,8 +399,16 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      short: go through every commit since the last public release so nothing
      big is missed, give each feature a user would pick the release for a line
      and gather small things of a kind into one (`ReleaseNotesTest` checks the
-     form). The README and the store text hold the whole feature list. Said as what
-     Nebula does now, not as what it has in place of Supernova's.
+     form). The README and the store text hold the whole feature list.
+     How a line is written, here, in `CHANGELOG.md` and on a dev release's
+     page: one idea a line, at most 80 characters. `Added:` names the thing
+     you get, `Fixed:` says what was wrong in the past tense and never the
+     cause, `Adjusted:` says what it does now. What the user gets comes
+     first, not how a control looks. A new feature gets one line, without its
+     own options; something Nebula already has reaching one more place is an
+     adjustment, said as an extension; a change too small to look for is left
+     out. Where it is leads a line only when that helps ("App drawer: ...").
+     Never as what Nebula has in place of Supernova's.
      Settings > About > What's new shows the installed release's file alone,
      under a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.whatsNew`),
      so each file holds only its own release's changes.

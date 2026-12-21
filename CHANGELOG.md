@@ -7,183 +7,193 @@ and what it adjusted.
 
 Added:
 - Shadows for the dock, search bars, drawer dock and long-press menu
-- Shadow direction, for these and for widget backgrounds and content
-- Fine positioning for widgets, in tiny steps and past the grid's edge
-- Widgets have their own look, and each widget its own style page
+- Widgets: fine positioning, in tiny steps and past the grid's edge
+- Widgets: a look of their own, and a style page for each widget
 - Clock line widget: time and date in one slim row
-- More color choices for themed icons, with or without a plate
-- Search bar can be placed freely on a page, moved and resized
-- Search window that sits on the keyboard and grows up
-- Hold an app over a drawer tab to move it there
-- Separate setting for page transitions in the app drawer
-- Uninstall available in a home app's menu
+- Themed icons: more color choices, with or without a plate
+- Search bar: free placement on a page, movable and resizable
+- Search window that sits on the keyboard and grows upward
+- App drawer: hold an app over a tab to move it there
+- App drawer: its own page transition setting
+- Uninstall in a home screen app's menu
 
 Fixed:
-- Home icons that could be left empty
-- Widgets cut off at the top of the home screen
-- Search results scrolling over the search field
-- Strong shadows being cut off
+- Home screen icons could be left empty
+- Widgets were cut off at the top of the home screen
+- Search results scrolled over the search field
+- Strong shadows were cut off
 
 Adjusted:
-- Improved live previews for home, dock, drawer, folders, widgets and search
-- Improved preview collapse on scroll behaviour
-- App drawer dock icons work like home dock icons, with gestures
-- Improved and streamlined interface for surface pages and Edit sheets
-- Recents stay in place in full-screen search, and its list fades out
-- Simpler search bar placement: Top, Above dock, Bottom or freely
+- Widget shadows can now fall in any direction
+- Better live previews for home, dock, drawer, folders, widgets and search
+- Settings previews collapse more smoothly as you scroll
+- Drawer dock icons work like home dock icons, with gestures
+- Simpler, tidier settings pages and Edit sheets
+- Full-screen search: recents stay in place and the list fades out
+- Simpler search bar placement: Top, Above dock, Bottom or free
 
 ### 0.3.5.6 (2026-12-19)
 
 Added:
-- Better support for screen readers: the long-press menu is announced and read in full, apps in the drawer, a folder's apps and feed cards move with Move earlier and Move later, an icon's swipes, a list row's swipes and the home screen's own gestures are actions, and a feed widget resizes in steps
-- Screen readers hear what was only drawn: result counts, paused apps, notification counts, open or closed sections, and the name of every switch; the letter bar, wallpaper crop, notification dismiss and widget stacks work without gestures
-- The dock and drawer dock padding can go below zero, so the background wraps the icons alone, the drawer dock has a side padding, and the dock can be made much narrower
-- An app's menu can add it to an existing folder, and a folder's app list shows what is in the tab it sits in
+- Screen readers: menus are read in full, and items move without dragging
+- Screen readers: swipes and gestures work as actions, and more is read aloud
+- Add an app to an existing folder from its menu
 
 Fixed:
-- A drawer tab without a dock no longer shows the last dock's fade for a moment
-- A folder's arrow comes with the opening card and leans to point at its icon
+- A drawer tab without a dock briefly showed the previous dock's fade
+- A folder's arrow appeared late and did not point at its icon
 
 Adjusted:
-- An app dragged in the drawer goes to the home screen only after a short hold at the top, and letting go sooner puts it back
-- The drawer's Home screen plate is shorter and see-through, so the top row shows and can be dropped on
-- The tab highlight moves to the next tab halfway through a swipe
-- The accessibility notice names the Power menu and screenshot gestures too
+- Dock and drawer dock padding can go below zero, to hug the icons
+- The dock can be made much narrower, and the drawer dock has side padding
+- A folder's app picker shows the apps of the tab the folder is in
+- App drawer: dragging an app to the home screen needs a short hold at the top
+- App drawer: the Home screen drop area is shorter and see-through
+- App drawer: the tab highlight moves halfway through a swipe
+- The accessibility notice also names the Power menu and screenshot gestures
 
 ### 0.3.5.5 (2026-12-18)
 
 Added:
-- Seven curated and adjusted presets to start from, each shown as a small home screen, and any color, border or blur can be changed on top of one
-- My themes: save your look under a name, switch between themes, share one or bring one in from a file
+- Seven presets to start from, each shown as a small home screen
+- My themes: save, switch, share and import your own looks
 - Any part of the launcher can take the same look as another part
-- Five new widgets: Media player, Battery, At a glance, Photo frame and Screen time
-- Widgets can have text and background shadows and follow the theme's colors, and the widget picker shows each widget as it really looks
-- Folders can darken and blur what is behind them, open on their own row or one row away, and point at their icon with a small arrow
-- The List style can be placed on any home screen as one frame that moves and resizes
-- Screen layouts (beta, in Labs): the unfolded screen and landscape each get a home screen of their own
+- Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
+- Widgets: text and background shadows, and theme colors
+- Folders: dim and blur behind them, and an arrow pointing at their icon
+- Folders can open on their own row or one row away
+- List style: place it on any home screen as a movable, resizable frame
+- Screen layouts (beta): separate home screens for unfolded and landscape
 - Norwegian (Bokmål)
-- Settings can follow the launcher's look, opens where you left it, and lists every setting you have changed
-- Search ignores accents, finds Chinese and Japanese app names by their sound, opens a web address in its app, and works with arrow keys
-- Undo after a preset, a theme or a reset, and in the private and hidden app lists
-- Automatic backups before every big change, each saying why it was taken
-- A private app's menu has Add to home and App info, behind the lock
+- Settings can follow the launcher's look and reopen where you left off
+- A list of every setting you have changed
+- Search: ignores accents, opens web addresses in their app, arrow key support
+- Search: finds Chinese and Japanese app names by how they sound
+- Undo after a preset, theme or reset, and in the private and hidden app lists
+- Automatic backups before every big change
+- Private apps: Add to home and App info in their menu, behind the lock
 
 Fixed:
-- Crashes on Android 9, and settings that could not be read there with a dark preset
-- Private apps ask for the lock however they are started: from search, a widget, voice search or a link
-- Panels, glass icons, switches and dialogs stay readable in every look, also on phones that can't blur
-- Status bar icons and icon labels turn dark on a pale wallpaper
-- A first run that was interrupted continues where it was left
-- Open folders stay inside the screen and follow what happens to their folder
-- Search results no longer jump or go stale while typing
-- Widgets in the drawer dock are kept at start-up, and widget stacks take their swipes
-- Dragged icons land where they are dropped
-- A backup from a newer version restores, and a broken one stops cleanly
+- Crashes on Android 9, and settings that could not be read with a dark preset
+- Private apps could be opened without the lock from search, widgets or links
+- Panels, glass icons, switches and dialogs were hard to read in some looks
+- Status bar icons and labels stayed light on a pale wallpaper
+- An interrupted first run did not continue where it stopped
+- Open folders could extend past the screen or go out of date
+- Search results jumped or went stale while typing
+- Drawer dock widgets were lost at start-up, and stacks ignored swipes
+- Dragged icons did not always land where they were dropped
+- Backups from a newer version failed to restore
 - Many fixes for screen readers and right-to-left languages
 
 Adjusted:
-- A new install starts on the Nebula preset, with the phone's own accent color
+- New installs start on the Nebula preset, with the phone's accent color
 - The first run opens on the presets
-- Reset to default puts back a new install's home screen
-- The Material presets take their colors from the wallpaper
-- Settings search finds more: single words, other words for a setting, and parts that are switched off
+- Reset to default restores a new install's home screen
+- Material presets take their colors from the wallpaper
+- Widget picker shows each widget as it really looks
+- Settings search finds more: single words, synonyms and switched-off parts
 - Every search behaves the same wherever it is started
-- Lock home screen locks the home screen only
-- The home page has an outline while the home screen is edited, so it stands out from the wallpaper
-- Small buttons are easier to hit, and animations have their own settings page
-- The app is now built so that F-Droid can verify and offer it
+- Lock home screen locks only the home screen
+- The home page is outlined while you edit the home screen
+- Small buttons are easier to hit
+- Animations have their own settings page
+- Built so that F-Droid can verify and offer the app
 
 ### 0.3.5.3 (2026-12-18)
 
 Added:
-- Seven curated and adjusted presets to start from, each shown as a small home screen, and any color, border or blur can be changed on top of one
-- My themes: save your look under a name, switch between themes, share one or bring one in from a file
+- Seven presets to start from, each shown as a small home screen
+- My themes: save, switch, share and import your own looks
 - Any part of the launcher can take the same look as another part
-- Five new widgets: Media player, Battery, At a glance, Photo frame and Screen time
-- Widgets can have text and background shadows and follow the theme's colors, and the widget picker shows each widget as it really looks
-- Folders can darken and blur what is behind them, open on their own row or one row away, and point at their icon with a small arrow
-- The List style can be placed on any home screen as one frame that moves and resizes
-- Screen layouts (beta, in Labs): the unfolded screen and landscape each get a home screen of their own
+- Five new widgets: Media player, Battery, At a glance, Photo frame, Screen time
+- Widgets: text and background shadows, and theme colors
+- Folders: dim and blur behind them, and an arrow pointing at their icon
+- Folders can open on their own row or one row away
+- List style: place it on any home screen as a movable, resizable frame
+- Screen layouts (beta): separate home screens for unfolded and landscape
 - Norwegian (Bokmål)
-- Settings can follow the launcher's look, opens where you left it, and lists every setting you have changed
-- Search ignores accents, finds Chinese and Japanese app names by their sound, opens a web address in its app, and works with arrow keys
-- Undo after a preset, a theme or a reset, and in the private and hidden app lists
-- Automatic backups before every big change, each saying why it was taken
-- A private app's menu has Add to home and App info, behind the lock
+- Settings can follow the launcher's look and reopen where you left off
+- A list of every setting you have changed
+- Search: ignores accents, opens web addresses in their app, arrow key support
+- Search: finds Chinese and Japanese app names by how they sound
+- Undo after a preset, theme or reset, and in the private and hidden app lists
+- Automatic backups before every big change
+- Private apps: Add to home and App info in their menu, behind the lock
 
 Fixed:
-- Crashes on Android 9, and settings that could not be read there with a dark preset
-- Private apps ask for the lock however they are started: from search, a widget, voice search or a link
-- Panels, glass icons, switches and dialogs stay readable in every look, also on phones that can't blur
-- Status bar icons and icon labels turn dark on a pale wallpaper
-- A first run that was interrupted continues where it was left
-- Open folders stay inside the screen and follow what happens to their folder
-- Search results no longer jump or go stale while typing
-- Widgets in the drawer dock are kept at start-up, and widget stacks take their swipes
-- Dragged icons land where they are dropped
-- A backup from a newer version restores, and a broken one stops cleanly
+- Crashes on Android 9, and settings that could not be read with a dark preset
+- Private apps could be opened without the lock from search, widgets or links
+- Panels, glass icons, switches and dialogs were hard to read in some looks
+- Status bar icons and labels stayed light on a pale wallpaper
+- An interrupted first run did not continue where it stopped
+- Open folders could extend past the screen or go out of date
+- Search results jumped or went stale while typing
+- Drawer dock widgets were lost at start-up, and stacks ignored swipes
+- Dragged icons did not always land where they were dropped
+- Backups from a newer version failed to restore
 - Many fixes for screen readers and right-to-left languages
 
 Adjusted:
-- A new install starts on the Nebula preset, with the phone's own accent color
+- New installs start on the Nebula preset, with the phone's accent color
 - The first run opens on the presets
-- Reset to default puts back a new install's home screen
-- The Material presets take their colors from the wallpaper
-- Settings search finds more: single words, other words for a setting, and parts that are switched off
+- Reset to default restores a new install's home screen
+- Material presets take their colors from the wallpaper
+- Widget picker shows each widget as it really looks
+- Settings search finds more: single words, synonyms and switched-off parts
 - Every search behaves the same wherever it is started
-- Lock home screen locks the home screen only
-- The home page has an outline while the home screen is edited, so it stands out from the wallpaper
-- Small buttons are easier to hit, and animations have their own settings page
+- Lock home screen locks only the home screen
+- The home page is outlined while you edit the home screen
+- Small buttons are easier to hit
+- Animations have their own settings page
 
 ### 0.3.5.2 (2026-12-16)
 
 Added:
-- A dock in the app drawer, over its tab bar: shared by every tab, or one per tab that slides with the tab swipe
-- The drawer dock holds apps, folders, shortcuts and widgets, dragged to any cell, off the dock or into a tab
-- The drawer dock has its own look: background, pill or corner radius, a border per side, padding, margins, icon size and labels
-- Custom order: arrange the app drawer by drag, into folders, the dock or your own order, with Undo
-- A style for each folder: colors, columns, rows shown and which way it opens
-- Folders can open on the row above or below, or centred on the screen
-- A live preview while editing a folder, as when editing an app
-- Widget stacks can be placed from the widget picker, with settings for swipe direction, dots, background, padding and turning by themselves
-- Any widget can be scaled
-- Clock styles: where the date sits and its format, alignment, font, size, opacity, tight digits, gradient and shadow
-- Widget precision: widgets move and resize in parts of a cell, down to an eighth
+- A dock in the app drawer, for apps, folders, shortcuts and widgets
+- Custom order: arrange the app drawer by dragging, with Undo
+- A style for each folder: colors, columns, rows and how it opens
+- Folders can open on the row above or below, or centred
+- Live preview while editing a folder
+- Scaling for any widget
+- Clock styles: date position and format, font, size, gradient and shadow
+- Widget precision: move and resize in parts of a cell
 - Swipe left, swipe right and double tap actions on single icons
-- Wallpaper gradients fill the dock, drawer, folders, menus and search window, in any of eight directions, flipped or with their brightness set
-- Vivid gradients made from your wallpaper, and its colors grouped by color in the picker
+- Wallpaper gradients as a fill for the dock, drawer, folders, menus and search
+- Vivid gradients made from your wallpaper
 - Glass as a background for search bars and the folder window
-- The home, drawer and Feed search bars each have their own Search the web
+- Each search bar has its own Search the web
 - Lock home screen and Lock app drawer buttons at the top of Settings
-- Settings previews fold to a strip, and can fold by themselves as you scroll
-- Your own font file can be picked in every font picker
-- Change icon shows each icon pack's own icon beside its name
-- Support for screen readers: the drawer's letter column and widget stacks can be used with one, and gradients are named by their colors
+- Settings previews can fold to a strip, also by themselves as you scroll
+- Your own font file in every font picker
+- Icon pack icons shown beside their names when changing an icon
+- Screen readers: the drawer's letter column and widget stacks are usable
 
 Fixed:
-- Calendar widget events open again on Android 14 and later
-- A tap on the Clock or Calendar widget's date opens today, not the day the widget was last drawn
-- A private app's shortcuts and notifications stay behind its lock
-- Private apps no longer show in the Hidden apps and Badged apps lists
-- Widget styles and Clock styles are kept in backups and on a new phone, and go when their widget does
-- A wallpaper gradient picked for dark or light mode now shows in that mode
-- A Clock's shadow shows at any size, and a widget's blur follows its slider without waiting
-- No title in Settings is cut off
-- Menus in Settings no longer take the popup menu's color
-- The flashlight toggle keeps its state when the phone refuses to switch the light
-- The home screen takes no touch for the moment it is hidden while the wallpaper is captured for blur
-- A crash that repeats can no longer fill the storage with its log
+- Calendar widget events did not open on Android 14 and later
+- A tap on a widget's date opened the day the widget was last drawn
+- A private app's shortcuts and notifications showed outside its lock
+- Private apps showed in the Hidden apps and Badged apps lists
+- Widget and Clock styles were missing from backups
+- A gradient picked for dark or light mode did not show in that mode
+- A Clock's shadow was missing at some sizes, and widget blur lagged its slider
+- Some titles in Settings were cut off
+- Menus in Settings took the popup menu's color
+- The flashlight toggle lost its state when the light would not switch
+- The home screen took touches while hidden for the blur capture
+- A repeating crash could fill the storage with its log
 
 Adjusted:
-- Improved settings layout: related settings grouped together, spacing options folded into one row per page, and one name for each kind of setting
-- Settings search finds options that only a dialog held, and still finds every setting by its old name
+- Settings: related settings grouped, and one name for each kind of setting
+- Settings search finds options inside dialogs, and settings by old names
 - New default color scheme
-- Improved blur to better reflect what's directly behind: folders and menus blur the icons behind them too
-- Improved widget settings screen with live preview: one Style screen for every widget, shown on your wallpaper
-- UI improvements to the popup menu, the Edit sheet and the settings previews
-- The dock's background has its own margin and padding, and one corner radius that ends at a full pill
+- Blur better reflects what is directly behind, icons included
+- One widget Style screen, with a live preview on your wallpaper
+- Widget stacks can be added from the widget picker, with more settings
+- Tidier popup menu, Edit sheet and settings previews
+- Dock background: its own margin and padding, and corners up to a full pill
 - Exported backups, icons and the crash log are named Nebula
-- Less work while scrolling the drawer and drawing the search bars
+- Smoother app drawer scrolling
 
 ### 0.3.5 (2026-12-14)
 
@@ -191,16 +201,16 @@ The first public release.
 
 Added:
 - Search by index: tap a letter to see its apps, hidden and private ones too
-- Launcher styles in Labs: an A-Z list or Search by index as your home screen
+- Launcher styles (Labs): an A-Z list or Search by index as your home screen
 - Material You across the whole launcher, color presets and any accent color
 - Blur behind the dock, folders, drawer, menus and search bar
 - Glass for icons, search bars and folders
 - One Theme page, with a new color picker
 - A new look for Settings, with live previews, reset and Undo
 - A dock of up to three rows
-- Apps locked behind your fingerprint, face or PIN
+- App lock with your fingerprint, face or PIN
 - Clock and Calendar widgets, widget stacks and more gesture actions
-- An alphabet list to scroll the app drawer by
-- Search also finds system settings and sets timers and alarms
-- Improved onboarding and your own label font
-- Installs beside Supernova, and imports its backup or the parts you pick of another launcher's
+- An alphabet list for scrolling the app drawer
+- Search finds system settings and sets timers and alarms
+- Improved onboarding, and your own label font
+- Installs beside Supernova, and imports its backup or another launcher's
