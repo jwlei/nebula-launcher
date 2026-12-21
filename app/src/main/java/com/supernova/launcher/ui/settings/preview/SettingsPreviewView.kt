@@ -280,7 +280,14 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun standOnDrawerSide(kind: PreviewKind, prefs: LauncherPrefs) {
         if (pane == null) return
         val scrim = com.supernova.launcher.ui.settings.PreviewBehind.scrim(context, kind, prefs)
-        if (scrim != android.graphics.Color.TRANSPARENT) wallpaper = scrim.toDrawable()
+        // None at all (Background dim at 0) takes the last one off.
+        wallpaper = scrim.takeIf { it != android.graphics.Color.TRANSPARENT }?.toDrawable()
+    }
+
+    // Nebula: the drawer's dim follows its slider (Background dim).
+    private fun tickDim(prefs: LauncherPrefs) {
+        kind?.takeIf { it in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER }
+            ?.let { standOnDrawerSide(it, prefs) }
     }
 
     // Nebula: the Theme page's samples, or the Settings look page's window,
@@ -411,6 +418,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             }
             null -> Unit
         }
+        tickDim(prefs)
         tickBlurs(prefs)
     }
 
