@@ -741,7 +741,7 @@
     <string name="sample_wallpaper_use_mine">Bruk min</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
     <string name="folder_opens_on_row">På mappens rad</string>
-    <string name="folder_opens_row_away">Én rad unna</string>
+    <string name="folder_opens_row_away">Én rad forskjøvet</string>
     <!-- Fine positioning: a widget nudged from its long-press menu -->
     <string name="fine_position">Finplassering</string>
     <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->

@@ -938,7 +938,7 @@
     <string name="sample_wallpaper_use_mine">Use mine</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
     <string name="folder_opens_on_row">On the folder\'s row</string>
-    <string name="folder_opens_row_away">One row away</string>
+    <string name="folder_opens_row_away">One row offset</string>
     <!-- Fine positioning: a widget nudged from its long-press menu -->
     <string name="fine_position">Fine positioning</string>
     <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->
