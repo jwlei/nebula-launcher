@@ -211,6 +211,9 @@ class DrawerController(
     // as the drawer opening.
     private var suppressExpandCallback = false
     private var selectedTab: Any? = null
+    // Nebula: each tab's place in the list while For every tab is on
+    // (DrawerMemory.keepsEveryTab), taken as another tab is picked.
+    private val tabPlaces = TabPlaces<TabPlace>()
     // The tab showing, by position, so a newly picked one knows which side
     // it slides in from; -1 before the bar has one.
     private var shownTabIndex = -1
@@ -685,7 +688,9 @@ class DrawerController(
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
-        peek.scrollToPosition(0)
+        // The neighbour slides in where it will land: its kept place, or the top.
+        val kept = tabPlaces.of(dockKey(tab))?.list.takeIf { DrawerMemory.of(prefs).keepsEveryTab }
+        if (kept != null) peek.layoutManager?.onRestoreInstanceState(kept) else peek.scrollToPosition(0)
     }
 
     // The bar's indicator slides with the swipe, as a pager's tabs do, and
@@ -1509,6 +1514,7 @@ class DrawerController(
                 // tab's icon) selects the tab already showing again: its
                 // list stays where it was (#432).
                 val sameTab = rebuildingTabs && sameTab(tab.tag, selectedTab)
+                if (!sameTab) keepTabPlace()
                 selectedTab = tab.tag
                 cutPeekAtDock(binding.drawerRecycler, tab.position)
                 // Another tab's list replaces this one outright, from its top.
@@ -1521,7 +1527,7 @@ class DrawerController(
                 }
                 // Nebula: the paged style's first page too, once the pages are
                 // cut: its pager kept the page the last tab was left on.
-                if (!sameTab) scrollToStart()
+                if (!sameTab) showTabPlace(query.isEmpty())
                 if (slide) slideInTab(direction)
             }
 
@@ -1636,10 +1642,8 @@ class DrawerController(
         // By default the drawer reopens at the top; the remember pref keeps the
         // previous scroll (the sheet is only hidden, never torn down).
         // The tab too: without remember the drawer opens on the default tab.
-        if (!prefs.drawerRememberPosition) {
-            showDefaultTab(prefs)
-            scrollToStart()
-        }
+        // Nebula: the tab and the scroll are kept apart (DrawerMemory).
+        forgetPosition(DrawerMemory.of(prefs), prefs)
     }
 
     // Remember position off: the default tab and the top again, in place, for
@@ -1647,9 +1651,46 @@ class DrawerController(
     // Nobody sees it, and the tab change takes no slide.
     fun resetPosition() {
         val prefs = viewModel.state.value.prefs
-        if (prefs.drawerRememberPosition) return
-        showDefaultTab(prefs)
-        scrollToStart()
+        forgetPosition(DrawerMemory.of(prefs), prefs)
+    }
+
+    // The default tab unless the tab is kept, the top and no kept places
+    // unless the scroll is.
+    private fun forgetPosition(memory: DrawerMemory, prefs: LauncherPrefs) {
+        if (!memory.keepsTab) showDefaultTab(prefs)
+        if (!memory.keepsEveryTab) tabPlaces.clear()
+        if (!memory.keepsScroll) scrollToStart()
+    }
+
+    // Nebula: a tab's place, kept as another is picked: the list's scroll
+    // state, and the paged style's page from its first.
+    private class TabPlace(val list: android.os.Parcelable?, val page: Int)
+
+    private fun keepTabPlace() {
+        if (!DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab) return
+        val page = if (currentStyle == DrawerStyle.PAGED_GRID) {
+            binding.drawerPager.currentItem - pagerAdapter.firstPosition()
+        } else {
+            0
+        }
+        val list = binding.drawerRecycler.layoutManager?.onSaveInstanceState()
+        tabPlaces.keep(dockKey(selectedTab), TabPlace(list, page))
+    }
+
+    // The tab just picked at its kept place, else at the top. A search's
+    // results start at the top: the place was in the whole list.
+    private fun showTabPlace(unfiltered: Boolean) {
+        val place = tabPlaces.of(dockKey(selectedTab))
+            .takeIf { unfiltered && DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab }
+        if (place == null) {
+            scrollToStart()
+            return
+        }
+        place.list?.let { binding.drawerRecycler.layoutManager?.onRestoreInstanceState(it) }
+        if (currentStyle != DrawerStyle.PAGED_GRID) return
+        val pages = pagerAdapter.pages.size
+        val target = pagerAdapter.firstPosition() + place.page.coerceIn(0, (pages - 1).coerceAtLeast(0))
+        if (binding.drawerPager.currentItem != target) binding.drawerPager.setCurrentItem(target, false)
     }
 
     // The list's top, and the paged style's first page: its pages are a

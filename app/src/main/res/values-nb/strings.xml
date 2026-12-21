@@ -182,7 +182,7 @@
     <string name="drawer_sort_buttons">Sorteringsknapper</string>
     <string name="drawer_sort_buttons_summary">Endre rekkefølgen øverst i applisten</string>
     <string name="drawer_sort_apps_desc">Apprekkefølge: %1$s</string>
-    <string name="drawer_remember_position">Husk posisjonen</string>
+    <string name="drawer_remember_position">Husk fanen</string>
     <string name="drawer_auto_close">Lukk automatisk</string>
     <string name="drawer_folders_first">Vis mapper først</string>
     <string name="smart_folders">Smarte mapper</string>

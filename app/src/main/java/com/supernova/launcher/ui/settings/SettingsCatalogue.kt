@@ -1256,11 +1256,35 @@ object SettingsCatalogue {
                 // Last, as on the other pages: an accordion's rows run to the
                 // next header, and in the middle it held only these two.
                 SettingItem.Accordion(R.string.advanced),
+                // Nebula: the tab, and under it each tab's scroll (DrawerMemory).
                 SettingItem.Toggle(
                     R.string.drawer_remember_position,
                     get = { it.drawerRememberPosition },
-                    set = { viewModel.set(Pref.drawerRememberPosition, it) }
+                    set = { viewModel.set(Pref.drawerRememberPosition, it) },
+                    subtitle = R.string.drawer_remember_tab_summary
                 ),
+                SettingItem.Toggle(
+                    R.string.drawer_remember_scroll,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberScroll },
+                    set = { on ->
+                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                        viewModel.set(Pref.drawerExtras, extras.copy(drawerRememberScroll = on).encode())
+                    },
+                    subtitle = R.string.drawer_remember_scroll_summary
+                ).hiddenWhen { dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition) }.nested(),
+                SettingItem.Toggle(
+                    R.string.drawer_remember_every_tab,
+                    get = { com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberEveryTab },
+                    set = { on ->
+                        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+                        viewModel.set(Pref.drawerExtras, extras.copy(drawerRememberEveryTab = on).encode())
+                    },
+                    subtitle = R.string.drawer_remember_every_tab_summary
+                ).hiddenWhen {
+                    val scroll = com.supernova.launcher.data.DrawerExtras.of(it).drawerRememberScroll
+                    dependsOn(R.string.drawer_remember_position, !it.drawerRememberPosition)
+                        ?: dependsOn(R.string.drawer_remember_scroll, !scroll)
+                }.nested(2),
                 SettingItem.Toggle(
                     R.string.drawer_auto_close,
                     get = { it.drawerAutoClose },

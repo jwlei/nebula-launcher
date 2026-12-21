@@ -26,6 +26,13 @@ data class DrawerExtras(
     // Folder settings' Large title, for Immersive full screen: the name
     // above the apps, large, as a settings page's title is (FolderPopup).
     val folderLargeTitle: Boolean = false,
+    // App drawer's Remember scroll position, under Remember tab position
+    // (drawerRememberPosition): the drawer reopens where its list was left
+    // (ui/DrawerMemory). On, as the drawer always kept its scroll.
+    val drawerRememberScroll: Boolean = true,
+    // Under it, For every tab: each tab keeps its own place when another is
+    // picked. Off, a picked tab starts at the top, as it always did.
+    val drawerRememberEveryTab: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,
