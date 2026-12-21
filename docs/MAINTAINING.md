@@ -110,7 +110,7 @@ conflict on the next merge.
 | Settings look: Settings' own Color palette (Default, a fresh install's, is Nebula's own, whatever the launcher's look or the wallpaper, and so are the pickers that wear Settings' colours (`PickerLook`); Follow the theme takes the launcher's Material tones, else its Windows and menus colour made solid; Black in dark mode that on black; System goes over everything else there) and style, on Launcher settings. A stored `DEFAULT` from before reads as Follow the theme (an alias in `SettingsColors.Names`), Nebula's own is `NEBULA` | `ui/settings/LauncherSettingsPage.kt`; `ui/theme/SettingsColors.kt` (Follow the theme's scheme is worked out in `Styles.resolve` and kept as `ResolvedStyles.settings`; Material 3 tones laid over the settings colour resources by `AccentTheme.applySettingsAccent`, and read by `Styles.resolve` for the Settings default; `CustomAccent.textColors` takes its text); `ui/settings/SettingsColorsRow.kt`, its Color palette row; pref `settingsColors`; the `settingsBase*` colours in `nebula_settings_colors.xml`; `SettingsActivity.recreateForAccent` recreates on a change |
 | A Settings window preview, light or dark | `ui/settings/preview/SettingsWindowPreview.kt`; shown by `StyleSheetBackdrop` for the Settings style and by `SolidColorSheet` when a pick has `windowPrefs` (Settings colors); the card colour rule is `SettingsColors.cardOn`, shared with `SettingsActivity`; mirrored in a right-to-left language (`startText`, `mirrored`), its hairlines Settings' own (`SettingsColors.CARD_DIVIDER_ALPHA`) |
 | Material You, or the wallpaper's or a picked colour's tones: the Theme page's Color palette, over the colours picked before it for a surface, its border or the accent, and for the Clock and Calendar widgets; one picked while it is on wins over it | `ui/theme/MaterialSurfaces.kt`; `StyleConfig.material` (in the style config, so whatever redraws on that redraws on this), put on by `MaterialSurfaces.drawn` for `SurfaceStyleResolver`, `ResolvedStyles.widget`; the row `ui/settings/PaletteRow.kt`; `widget/WidgetTheme.kt` (its colours kept in shared prefs for the widgets), synced in two lines of `LauncherActivity`; `bg_widget_panel_solid.xml`; `MaterialSurfaces.accent`, read by `AccentTheme`; `ui/theme/MaterialOverrides.kt`, the colours picked over it, kept in `StyleConfig.over` for a surface, `generalOver` for a kind (worn by each of its surfaces with no style of its own) and `folderIconOver`, read and written by the colour sheet, `BorderSettings` and `SettingsActivity.showFolderIconEditor`; the row's Default puts the palette and the accent back to a fresh install's too, so it is one look however it is reached. Under it the accent is the palette's (PRIMARY tone 40 by day, 80 by night): the phone's `accentSystem` for System, read off the palette by `AccentTheme` for Wallpaper, One colour and System before Android 12 (`LauncherActivity` recreates when a new wallpaper moves it). Wallpaper and One colour palettes are Material's HCT ramps (`PaletteFactory.fromWallpaper`, `fromSeed`), one fixed `FALLBACK_SEED` where there is no colour. An accent picked over a preset takes the preset's accents off (`ColorPresets.accentPicked`) |
-| Nebula's version, upstream's with a release number on it, and `-dev.<n>` on test builds (`-PnebulaDev=<n>`, counted on upstream's version); never under a release already out | `nebula/release.properties`, read in `app/build.gradle.kts` |
+| Nebula's version, upstream's with a release number on it, and `-dev.<n>` on test builds (`-PnebulaDev=<n>`, counted from 1 on each Nebula version); never under a release already out | `nebula/release.properties`, read in `app/build.gradle.kts` |
 | A surface drawn as another: with its Custom style on, a Same look as row under it opens a page of previews (the surface in its own style, then in each other surface's look) and draws it as the one picked, which it then follows, its own style kept for when it is its own again; Custom style off drops the pick; a pick that would come round to the surface is none | `ui/theme/SameAs.kt` (`shownAs`, `leadsTo`, `withSameAs`), kept in `StyleConfig.sameAs`, read by `StyleConfig.effective`, `MaterialOverrides.picked`, `BackdropStrength.of` and `drawnAs` in `SurfaceStyleResolver`; the row `SurfaceRows.sameAs`, its page `ui/settings/SameAsSheet.kt` on `SampleSheet` (full page) |
 | A check that an upstream merge kept the strings Nebula added | `nebula/check-strings.ps1` |
 | The drawer dock's own blur, the wallpaper's picture behind it once it overrides the theme (the drawer's shows through it until then), and Copy from on the home screen's colours | `SurfaceId.DRAWER_DOCK` (`blurInStyle`), `BackdropStrength.picture`, `DrawerDockRow.show`, `DrawerDockPreview`; `StyleCopy.offeredFor`, `Look.ontoFill` |
@@ -315,7 +315,7 @@ don't follow upstream's version in `app/build.gradle.kts`:
 
 | Release | versionName | versionCode |
 |---|---|---|
-| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ..., then after a fix release on its name: `0.3.5.6-dev.50` | that of the last public release: 3500, then 3502, then 3503 |
+| Dev releases on 0.3.5 | `0.3.5-dev.1`, `0.3.5-dev.2`, ..., then after a fix release on its name and from 1 again: `0.3.5.8-dev.1` | that of the last public release: 3500, then 3502, then 3503 |
 | Nebula 0.3.5 | `0.3.5` | 3500 |
 | Nebula 0.3.5.2, a fix between two Supernova versions (0.3.5.1 was withdrawn the day it came out, for its notes) | `0.3.5.2` | 3502 |
 | Nebula 0.3.5.3, the next fix on 0.3.5 | `0.3.5.3` | 3503 |
@@ -331,13 +331,13 @@ would carry. A **dev release** is a test build from `dev`, built with
 `-PnebulaDev=<n>`. There is only ever one on GitHub: the pre-release
 `nebula-dev`, which each new build replaces, so the release page's link stays
 the same. The title and the APK's name have the version
-(`nebula-0.3.5-dev.3.apk`), so a downloaded file says which build it is. n starts at 1 for each
-upstream version and only goes up, also after that version's public release; the
-tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made it. A dev
-build is named after the release it follows, a fix release's too
-(`0.3.5.6-dev.50` after 0.3.5.6), and its number counts on across them, so the
-higher number is always the newer build. What installs over what goes by
-versionCode, not the name.
+(`nebula-0.3.5-dev.3.apk`), so a downloaded file says which build it is. A dev
+build is named after the release it follows, a fix release's too, and n starts
+at 1 again with each of them (`0.3.5.8-dev.1` after 0.3.5.8), so within one
+version the higher number is the newer build, and across versions the version
+says it. Builds up to `0.3.5.7-dev.64` counted on across the fix releases of
+0.3.5. The tag of each build (`nebula-v0.3.5-dev.2`) stays on the PC that made
+it. What installs over what goes by versionCode, not the name.
 
 Every build on one upstream version has the same app id, key and versionCode,
 so each installs over the last, dev or public (Android refuses only a lower
