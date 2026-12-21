@@ -17,7 +17,7 @@ import com.supernova.launcher.widget.BlurPanels
 internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTarget) : ItemPage {
 
     private val held = HeldWidget(host, target)
-    private val rows = HeldRows(host.context, host.actions.pickChoice)
+    private val rows = HeldRows(host.context, host.actions.pickChoice, held)
     private val clock = ClockRows(held, rows)
     private val stack = StackRows(held, rows)
     private val own = OwnWidgetRows(held, rows)

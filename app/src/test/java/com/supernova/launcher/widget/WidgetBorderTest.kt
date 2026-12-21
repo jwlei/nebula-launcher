@@ -40,6 +40,18 @@ class WidgetBorderTest {
 
     // With no colour from anywhere, its text's, faint: the content's, or white.
     @Test
+    fun itsTypeIsItsOwnElseTheFollowedBordersElseALine() {
+        val faded = shared.copy(type = BorderType.FADE)
+        assertEquals(BorderType.FADE, WidgetBorder.outline(theme, faded).type)
+        assertEquals(BorderType.LINE, WidgetBorder.outline(theme.copy(borderType = "LINE"), faded).type)
+        val own = BlurPanelConfig(borderWidth = 2, borderType = "FADE")
+        assertEquals(true, WidgetBorder.outline(own, shared).fades)
+        assertEquals(BorderType.LINE, WidgetBorder.outline(BlurPanelConfig(borderWidth = 2), faded).type)
+        // No width, no fade: the type alone draws nothing.
+        assertEquals(SurfaceBorder.Outline.NONE, WidgetBorder.outline(BlurPanelConfig(borderType = "FADE"), shared))
+    }
+
+    @Test
     fun withoutAColourItIsTheTextsFaint() {
         val plain = WidgetBorder.outline(BlurPanelConfig(borderWidth = 1), SurfaceBorder.Outline.NONE)
         assertEquals((SurfaceBorder.DEFAULT_ALPHA shl 24) or 0xFFFFFF, plain.color)

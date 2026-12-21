@@ -138,7 +138,9 @@ object WidgetLooks {
         val clock = ClockDecor.isClock(context, host.appWidgetInfo)
         if (clock) ClockWidgetProvider.update(context, id)
         onContent(host, look, clock || panel, density)
-        host.backShadow = look?.takeIf { !panel && it.castsShadow() }?.backShadow
+        // A faded border leaves no edge to cast one from, as on a surface.
+        val fades = look != null && WidgetBorder.outline(worn(context, look), shared.outline).fades
+        host.backShadow = look?.takeIf { !panel && !fades && it.castsShadow() }?.backShadow
         host.lookCornerPx = look?.takeUnless { panel }?.let { it.cornerDp * density }
     }
 

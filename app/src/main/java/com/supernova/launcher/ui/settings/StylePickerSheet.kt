@@ -58,6 +58,10 @@ object StylePickerSheet {
         // Nebula: the one it is, for the page's preview in the sheet; null
         // shows the sample.
         val preview: ItemPreview? = null,
+        // Nebula: the whole style while a pick is still under the finger,
+        // for one the preview reads where it is kept (a widget's look);
+        // null for one the preview's prefs carry (a folder's).
+        val shown: ((SurfaceStyle) -> Unit)? = null,
         val save: (SurfaceStyle) -> Unit
     ) : Edited {
         // All three; a widget's background and content colour (no accent,
@@ -116,7 +120,10 @@ object StylePickerSheet {
         val openedBlur = own?.let { it.opened?.blur ?: BackdropStrength.of(prefs, surfaceId) }
             ?: group?.let { BackdropStrength.of(prefs, it) }
             ?: BackdropStrength.of(prefs, surfaceId).takeIf { surfaceId.blurInStyle }
-        val styleBlur = openedBlur?.let { StyleSheetBackdrop.StyleBlur(it) { b -> onBlur(b) } }
+        var onBlurLive: (Int) -> Unit = {}
+        val styleBlur = openedBlur?.let {
+            StyleSheetBackdrop.StyleBlur(it, shown = { b -> onBlurLive(b) }) { b -> onBlur(b) }
+        }
         val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, edited)
         backdrop.paintSheet(dialog)
 
@@ -200,6 +207,13 @@ object StylePickerSheet {
             persist()
             showRevert()
         }
+
+        // Nebula: the edit as it stands on an own style's item, before it
+        // is saved (OwnStyle.shown).
+        fun showLive(now: SurfaceStyle = style) {
+            own?.shown?.invoke(openedWhole.pickedIn(night, now))
+        }
+        onBlurLive = { blur -> showLive(style.copy(blur = blur)) }
 
         // A drag saves once it settles, not on every step.
         val persistLater = Runnable { persist() }
@@ -316,6 +330,7 @@ object StylePickerSheet {
             if (live) {
                 // The strip resolves the copy, so it can run ahead of the save.
                 config = stored(config)
+                showLive()
                 persistSoon()
             } else {
                 binding.root.removeCallbacks(persistLater)
@@ -335,7 +350,7 @@ object StylePickerSheet {
                 } else {
                     style.copy(accentAlpha = SurfaceAlpha.of(percent))
                 }
-                if (!live) persist()
+                if (live) showLive() else persist()
                 renderStrip()
                 return
             }
@@ -349,7 +364,7 @@ object StylePickerSheet {
             } else {
                 style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
             }
-            if (!live) persist()
+            if (live) showLive() else persist()
             renderStrip()
         }
 

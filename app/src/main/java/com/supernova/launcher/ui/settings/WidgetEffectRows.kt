@@ -6,6 +6,8 @@ import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.widget.BlurPanelConfig
+import com.supernova.launcher.widget.WidgetBorder
+import com.supernova.launcher.widget.WidgetLooks
 import com.supernova.launcher.widget.WidgetShadow
 
 // Nebula: what a widget's look does besides its colours, on its page: a blur
@@ -23,11 +25,13 @@ internal class WidgetEffectRows(
     fun rows(): List<SettingItem> {
         if (held.panel) return emptyList()
         val contentShadow = held.clockDefault != null || Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-        val blur = rows.slider(
+        val blur = rows.lookSlider(
             R.string.widget_look_content_blur, 0..BlurPanelConfig.BLUR_MAX, { held.look().contentBlur },
             { if (it == 0) context.getString(R.string.mode_off) else blurLabel(it) }
         ) { blur -> held.edit { it.copy(contentBlur = blur) } }
+        // A faded border leaves no edge to cast one from (WidgetLooks.apply).
         val back = shadow(R.string.widget_look_back_shadow, { it.backShadow }) { l, s -> l.copy(backShadow = s) }
+            .map { row -> row.hiddenWhen { faded() } }
         val content = shadow(R.string.widget_look_content_shadow, { it.contentShadow }) { l, s ->
             l.copy(contentShadow = s)
         }.takeIf { contentShadow }.orEmpty()
@@ -40,7 +44,7 @@ internal class WidgetEffectRows(
         get: (BlurPanelConfig) -> WidgetShadow,
         put: (BlurPanelConfig, WidgetShadow) -> BlurPanelConfig
     ): List<SettingItem> = listOf(
-        rows.slider(
+        rows.lookSlider(
             title, 0..WidgetShadow.MAX, { get(held.look()).strength },
             { if (it == 0) context.getString(R.string.mode_off) else rows.percent(it) }
         ) { strength -> held.edit { put(it, get(it).copy(strength = strength)) } },
@@ -57,6 +61,10 @@ internal class WidgetEffectRows(
         ).hiddenWhen { off(title, get) }.nested(),
         direction(get, put).hiddenWhen { off(title, get) }.nested()
     )
+
+    private fun faded(): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
+            .takeIf { WidgetBorder.outline(held.worn(), WidgetLooks.shared.outline).fades }
 
     private fun off(@StringRes title: Int, get: (BlurPanelConfig) -> WidgetShadow): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }

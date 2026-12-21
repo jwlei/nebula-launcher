@@ -54,10 +54,11 @@ data class BlurPanelConfig(
     // side's while this is unset (ownPadding).
     val padding: OwnRoom? = null,
     // Nebula: its own border (WidgetBorder), each part null for the Widgets
-    // look's while it wears that, else none: a width in dp (0: none here) and
-    // a colour "#AARRGGBB".
+    // look's while it wears that, else none: a width in dp (0: none here), a
+    // colour "#AARRGGBB", and a line or a fade (BorderType, by name).
     val borderWidth: Int? = null,
-    val borderColor: String? = null
+    val borderColor: String? = null,
+    val borderType: String? = null
 ) {
     // Its padding of its own: the sides set, else the one amount from before.
     fun ownPadding(): OwnRoom? = padding ?: paddingDp.takeIf { it > 0 }?.let(OwnRoom::all)

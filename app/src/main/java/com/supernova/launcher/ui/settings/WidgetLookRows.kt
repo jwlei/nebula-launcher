@@ -7,6 +7,7 @@ import com.supernova.launcher.ui.theme.HexColor
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.BorderType
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceStyle
@@ -34,7 +35,7 @@ internal class WidgetLookRows(
         colors(),
         rows.slider(
             R.string.style_corner_radius, 0..SurfaceTemplate.CORNER_MAX, { held.look().cornerDp },
-            HeldRows.Shown(rows::dp) { prefs, dp -> prefs.copy(widgetCornerRadius = dp) }
+            HeldRows.Shown(rows::dp, live = true) { prefs, dp -> prefs.copy(widgetCornerRadius = dp) }
         ) { dp -> held.edit { it.copy(cornerDp = dp) } }
     ) + border()
 
@@ -66,6 +67,11 @@ internal class WidgetLookRows(
         // Each save takes what moved since the last one, so a colour moved
         // back is put back too.
         var last = opened
+        fun put(picked: SurfaceStyle, live: Boolean) {
+            val next = LookColors.picked(held.look(), held.worn(), last, picked, drawn(picked))
+            if (live) held.live { held.write(next) } else held.write(next)
+            last = picked
+        }
         StylePickerSheet.show(
             context, held.viewModel, SurfaceId.WIDGETS,
             edited = StylePickerSheet.OwnStyle(
@@ -76,11 +82,10 @@ internal class WidgetLookRows(
                 preview = StylePickerSheet.ItemPreview(
                     shown = { prefs, picked -> held.shown(picked?.let { styled(prefs, it) } ?: prefs) },
                     widget = held.shownWidget()
-                )
-            ) { picked ->
-                held.write(LookColors.picked(held.look(), held.worn(), last, picked, drawn(picked)))
-                last = picked
-            }
+                ),
+                // A colour, an opacity or a blur still under the finger.
+                shown = { picked -> put(picked, live = true) }
+            ) { picked -> put(picked, live = false) }
         )
     }
 
@@ -91,8 +96,9 @@ internal class WidgetLookRows(
         return LookColors.Drawn(resolved.surface, resolved.text)
     }
 
-    // On or off, its thickness and its colour, as a surface's; while it
-    // wears the Widgets look and has none of its own, it says so.
+    // On or off, its type (a line, or Faded blur), its thickness and its
+    // colour, as a surface's; while it wears the Widgets look and has none
+    // of its own, it says so.
     private fun border(): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.surface_border,
@@ -104,6 +110,9 @@ internal class WidgetLookRows(
                     .takeIf { look.source == LookSource.THEME && look.borderWidth == null }
             }
         ),
+        rows.choice(R.string.border_type, TYPES, { outline().type }) { type ->
+            held.edit { it.copy(borderType = type.name) }
+        }.hiddenWhen { needsBorder() ?: fadeNeedsBlur(held.worn(), outline()) }.nested(),
         rows.choiceText(
             R.string.border_thickness, BorderSettings.WIDTHS,
             { context.getString(BorderSettings.WIDTH_LABELS[BorderSettings.WIDTHS.indexOf(it)]) },
@@ -117,7 +126,11 @@ internal class WidgetLookRows(
                 actions.pickColor(pick) { hex -> held.edit { it.copy(borderColor = hex.ifEmpty { null }) } }
             },
             look = SettingItem.RowLook(swatch = { outline().color })
-        ).hiddenWhen { needsBorder() }.nested()
+        ).hiddenWhen {
+            // A fade has no colour.
+            needsBorder() ?: SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
+                .takeIf { outline().fades }
+        }.nested()
     )
 
     private fun outline(): SurfaceBorder.Outline = WidgetBorder.outline(held.worn(), WidgetLooks.shared.outline)
@@ -133,6 +146,11 @@ internal class WidgetLookRows(
         context.getString(SOURCES.first { it.first == source }.second)
 
     companion object {
+        val TYPES = listOf(
+            BorderType.LINE to R.string.border_type_line,
+            BorderType.FADE to R.string.border_type_fade
+        )
+
         // Colors from: the look's own, the theme's Widgets look, or
         // Material's tones of the system's or the wallpaper's colours.
         val SOURCES = listOf(
@@ -154,3 +172,12 @@ private fun styled(
     val styled = MaterialOverrides.withEdited(config.withOwn(SurfaceId.WIDGETS, true), SurfaceId.WIDGETS, picked)
     return prefs.copy(styleConfig = styled.encode())
 }
+
+// Nebula: a fade is offered where there is blur to fade; one already picked
+// stays there to be changed (as BorderTypeRow).
+private fun fadeNeedsBlur(
+    worn: com.supernova.launcher.widget.BlurPanelConfig,
+    outline: SurfaceBorder.Outline
+): SettingItem.HiddenBy? =
+    SettingItem.HiddenBy(R.string.surface_colors, SettingItem.HiddenBy.Needs.OTHER)
+        .takeIf { worn.blur == 0 && !outline.fades }

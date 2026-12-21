@@ -1,6 +1,7 @@
 package com.supernova.launcher.widget
 
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.BorderType
 import com.supernova.launcher.ui.theme.SurfaceBorder
 
 // Nebula: the line round a widget look's background, as a surface's own
@@ -8,7 +9,9 @@ import com.supernova.launcher.ui.theme.SurfaceBorder
 // Widgets look has that surface's border, each part it sets its own over
 // it; any other look has only its own. A width of 0 is none, whatever the
 // Widgets look has. Without a colour, the followed border's, else its
-// text's (the content colour, or white), faint, as a surface's is.
+// text's (the content colour, or white), faint, as a surface's is. Its type
+// (a line, or the background fading into the wallpaper) is its own, else
+// the followed border's, else a line.
 object WidgetBorder {
 
     fun outline(look: BlurPanelConfig, shared: SurfaceBorder.Outline): SurfaceBorder.Outline {
@@ -18,7 +21,8 @@ object WidgetBorder {
         val color = look.borderColor?.let(HexColor::parse)
             ?: followed.color.takeIf { followed.widthDp > 0 }
             ?: faint(look.contentColor?.let(HexColor::parse) ?: WHITE)
-        return followed.copy(widthDp = width, color = color)
+        val type = look.borderType?.let(BorderType::of) ?: followed.type
+        return followed.copy(widthDp = width, color = color, type = type)
     }
 
     // What the border switch reads for this look with no width of its own.

@@ -180,6 +180,10 @@ sealed class SettingItem {
         // A note under the bar; null = none.
         val note: ((LauncherPrefs) -> CharSequence?)? = null
     ) : SettingItem() {
+        // Nebula: each step of a drag, for a value kept outside the prefs
+        // that the preview reads where it is kept (a widget's look).
+        var tick: ((Int) -> Unit)? = null
+
         init {
             resettable(RowReset({ a, b -> get(a) != get(b) }) { set(get(it)) })
         }

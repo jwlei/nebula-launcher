@@ -68,7 +68,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     }
 
     private fun padding(@StringRes title: Int, side: (WidgetRoom) -> Int, put: (OwnRoom, Int) -> OwnRoom) =
-        rows.slider(title, 0..BlurPanelConfig.PADDING_MAX_DP, { side(paddings(held.prefs())) }, rows::dp) { dp ->
+        rows.lookSlider(title, 0..BlurPanelConfig.PADDING_MAX_DP, { side(paddings(held.prefs())) }, rows::dp) { dp ->
             held.edit { it.withPadding(put(it.ownPadding() ?: OwnRoom(), dp)) }
         }.nested()
 
@@ -76,7 +76,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
         @StringRes title: Int,
         get: (BlurPanelConfig) -> Int,
         put: (BlurPanelConfig, Int) -> BlurPanelConfig
-    ) = rows.slider(title, 0..BlurPanelConfig.MARGIN_MAX_DP, { get(held.look()) }, rows::dp) { dp ->
+    ) = rows.lookSlider(title, 0..BlurPanelConfig.MARGIN_MAX_DP, { get(held.look()) }, rows::dp) { dp ->
         held.edit { put(it, dp) }
     }.nested()
 

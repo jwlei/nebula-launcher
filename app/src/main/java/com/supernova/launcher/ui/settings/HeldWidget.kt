@@ -59,10 +59,37 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
     // As drawn: with the colours it takes from elsewhere (LookSource).
     fun worn(): BlurPanelConfig = WidgetLooks.worn(context, look())
 
+    // A look shown by live and not yet written: the next write stores it,
+    // even one that changes nothing more.
+    var unsaved = false
+        private set
+    private var showing = false
+
+    // change's writes are only shown, on the home screen and in the
+    // previews (BlurPanels.redraw): a bar is being dragged, a colour picked.
+    // The write that follows it, as the drag ends, stores the look.
+    fun live(change: () -> Unit) {
+        showing = true
+        try {
+            change()
+        } finally {
+            showing = false
+        }
+    }
+
     fun write(next: BlurPanelConfig) {
-        if (hasLook() && next == look()) return
-        BlurPanels.save(context, id, next)
-        refresh()
+        val same = hasLook() && next == look()
+        when {
+            showing -> if (!same) {
+                BlurPanels.save(context, id, next, persist = false)
+                unsaved = true
+            }
+            !same || unsaved -> {
+                unsaved = false
+                BlurPanels.save(context, id, next)
+                refresh()
+            }
+        }
     }
 
     fun edit(change: (BlurPanelConfig) -> BlurPanelConfig) = write(change(look()))
