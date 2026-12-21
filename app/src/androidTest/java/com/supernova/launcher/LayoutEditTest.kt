@@ -334,7 +334,12 @@ class LayoutEditTest {
         device.waitForIdle()
         Thread.sleep(SETTLE_MS)
         val list = device.findObject(By.res(appId, "drawerRecycler"))
-        val app = list.children.firstOrNull { row -> row.visibleBounds.height() > 0 && row.childCount > 0 }
+        // An app, not a drawer folder: only an app goes to a tab (the checks'
+        // emulator lists a folder first, and a folder held there went home).
+        val folder = context.getString(R.string.folder_desc, "")
+        val app = list.children.firstOrNull { row ->
+            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.startsWith(folder) != true
+        }
         assumeNotNull("no app in the drawer to hold", app)
         val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"
         val from = app.visibleCenter
