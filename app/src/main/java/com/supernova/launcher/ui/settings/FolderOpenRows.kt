@@ -109,6 +109,14 @@ internal object FolderOpenRows {
                 set = { on -> extras { it.copy(folderArrow = on) } },
                 subtitle = R.string.folder_arrow_summary
             ).windowOnly(),
+            SettingItem.Toggle(
+                R.string.folder_name_top,
+                get = { DrawerExtras.of(it).folderNameTop },
+                set = { on -> extras { it.copy(folderNameTop = on) } },
+                subtitle = R.string.folder_name_top_summary
+            ).hiddenWhen {
+                dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
+            }.nested(),
             choose.row(R.string.folder_look_rows, listOf(null) + (1..MAX_ROWS).toList(), { null }, {
                 FolderLooks.page(it).rows
             }) { edit { look -> look.copy(rows = it) } }

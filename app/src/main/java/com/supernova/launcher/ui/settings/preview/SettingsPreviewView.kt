@@ -177,6 +177,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     // column count they were laid out for, and the app count by the name.
     private val folderCells = mutableListOf<View>()
     private var folderColumnCount = 0
+    // Whether the card was built with its name at the top.
+    private var folderNameOnTop = false
     private var folderNameRow: View? = null
     private var folderCountView: View? = null
     // Icons & labels: the badged icon, re-badged as the badge bars move,
@@ -653,10 +655,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun tickFolder(prefs: LauncherPrefs) {
         val scale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
         folderBuilt?.let { (viewModel, apps) ->
-            val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
-            val columns = com.supernova.launcher.ui.FolderPopup
-                .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
-            if (folderColumnCount > 0 && columns != folderColumnCount) return bind(PreviewKind.FOLDER, prefs, viewModel)
+            if (folderLaidOutAnew(prefs, apps, scale)) return bind(PreviewKind.FOLDER, prefs, viewModel)
         }
         // The cells grow with the icon size as the window's do, and Nebula's
         // folder padding is room around each icon in them (FolderPopup.cellPadPx).
@@ -706,6 +705,19 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         tickFolderBehind(prefs)
     }
+
+    // Whether the folder's card must be built again: its columns changed,
+    // or its name moved to the top or back.
+    private fun folderLaidOutAnew(prefs: LauncherPrefs, apps: Int, scale: Float): Boolean {
+        val immersive = folderOpening.mode(prefs.folderMode) == com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        val columns = com.supernova.launcher.ui.FolderPopup
+            .columnsFor(context, apps, prefs.folderColumns, immersive, scale)
+        return (folderColumnCount > 0 && columns != folderColumnCount) || folderNameOnTop != folderNameTop(prefs)
+    }
+
+    // Name at the top, for an immersive card only, as the window has it.
+    private fun folderNameTop(prefs: LauncherPrefs): Boolean =
+        folderOpening.fillsScreen && com.supernova.launcher.data.DrawerExtras.of(prefs).folderNameTop
 
     // The card's corners: the style's, or none for an immersive card, which
     // is the screen, square to its edges.
@@ -1559,8 +1571,25 @@ class SettingsPreviewView @JvmOverloads constructor(
             )
         }
 
-        card.addView(folderNameRow(resolved, folder?.name, members.size), matchWidth())
+        addFolderName(card, prefs, resolved, members.size)
         return card
+    }
+
+    // At the foot, or with Name at the top at the head, large (FolderPopup.placeName).
+    private fun addFolderName(
+        card: LinearLayout,
+        prefs: LauncherPrefs,
+        resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
+        apps: Int
+    ) {
+        folderNameOnTop = folderNameTop(prefs)
+        val nameRow = folderNameRow(resolved, folder?.name, apps)
+        if (folderNameOnTop) {
+            folderTitleView?.textSizeOf(R.dimen.text_display)
+            card.addView(nameRow, 0, matchWidth())
+        } else {
+            card.addView(nameRow, matchWidth())
+        }
     }
 
     // The name under the grid, as the window has it (popup_folder.xml),

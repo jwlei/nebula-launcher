@@ -203,6 +203,14 @@ class FolderLooksTest {
         assertTrue(!FolderLooks.opening(full, null).fillsScreen)
     }
 
+    // Name at the top is off until set, and kept once it is.
+    @Test
+    fun nameAtTheTopIsOffUntilSetAndKept() {
+        assertTrue(!DrawerExtras.of(page).folderNameTop)
+        val on = page.copy(drawerExtras = DrawerExtras.of(page).copy(folderNameTop = true).encode())
+        assertTrue(DrawerExtras.of(on).folderNameTop)
+    }
+
     @Test
     fun aFolderOfItsOwnImmersiveOpensFullScreenOverAWindowPage() {
         val own = FolderLook(open = FolderOpen.IMMERSIVE)
