@@ -1,11 +1,7 @@
 # Changelog
 
-What each Nebula release brings, newest first, grouped by the Supernova
-version it is built on: what it added, what it fixed and what it adjusted.
-
-## Unreleased
-
-## 0.3.5 (built on Supernova v0.3.5)
+What each Nebula release brings, newest first: what it added, what it fixed
+and what it adjusted.
 
 ### 0.3.5.7 (2026-12-21)
 

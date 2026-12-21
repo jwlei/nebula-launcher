@@ -400,9 +400,10 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      Settings > About > What's new shows the installed release's file alone,
      under a link to `CHANGELOG.md` (`ReleaseNotes`, `AboutLinks.whatsNew`),
      so each file holds only its own release's changes.
-   - `CHANGELOG.md`: the release under its Supernova version's heading
-     (0.x.x), with the date and the same three parts in the same style, more
-     than fifteen lines in a part if there are; "Unreleased" is kept as short.
+   - `CHANGELOG.md`: the release at the top of the list, with the date and
+     the same three parts in the same style, more than fifteen lines in a part
+     if there are. It has no "Unreleased" section and no heading for the
+     Supernova version.
      The GitHub release's text is the What's new file, under a link to this
      file.
    - `README.md`: "Features" for everything the release added, and "What's different from Supernova" for a major feature people should know of.
