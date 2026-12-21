@@ -94,6 +94,7 @@ class DrawerDockDrag(
 
     override fun drop() {
         val made = drop
+        Haptics.drop(host, landed = made != null)
         end()
         made?.takeUnless { it is Drop.Place && it.to == it.from }?.let(onDrop)
     }

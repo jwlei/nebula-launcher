@@ -155,8 +155,8 @@ internal class FinishSampleView(
         private const val ICON_GLYPH_SHARE = 0.38f
         private const val BAR_GLYPH_SHARE = 0.4f
 
-        private const val APP_ONE = 0xFF2F7DE1.toInt()
-        private const val APP_TWO = 0xFFD8503F.toInt()
+        private const val APP_ONE = com.supernova.launcher.ui.theme.SampleAppColors.BLUE
+        private const val APP_TWO = com.supernova.launcher.ui.theme.SampleAppColors.RED
         private const val BAR_PLAIN = 0xFFF4F4F6.toInt()
         private const val BAR_GLYPH = 0xFF5A5F6A.toInt()
         private const val CLEAR_VEIL = 0x26FFFFFF

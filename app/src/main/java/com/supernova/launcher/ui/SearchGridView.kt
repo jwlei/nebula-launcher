@@ -48,21 +48,48 @@ class SearchGridView @JvmOverloads constructor(
         setMeasuredDimension(width, total + paddingTop + paddingBottom)
     }
 
+    // Nebula: rows from the bottom up, the first row lowest: in the search
+    // window that grows up from its field (SearchGrowUp).
+    var bottomUp: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            requestLayout()
+        }
+
+    // Each row's height and top, kept from one layout to the next.
+    private var heights = IntArray(0)
+    private var tops = IntArray(0)
+
+    private fun clearRows(count: Int) {
+        if (heights.size == count) {
+            heights.fill(0)
+        } else {
+            heights = IntArray(count)
+            tops = IntArray(count)
+        }
+    }
+
     override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
         val cell = ((r - l - paddingLeft - paddingRight) / columns).coerceAtLeast(1)
+        clearRows((childCount + columns - 1) / columns)
+        for (index in 0 until childCount) {
+            val child = getChildAt(index)
+            if (child.visibility != View.GONE) {
+                heights[index / columns] = maxOf(heights[index / columns], child.measuredHeight)
+            }
+        }
         var top = paddingTop
-        var rowHeight = 0
+        for (row in if (bottomUp) heights.indices.reversed() else heights.indices) {
+            tops[row] = top
+            top += heights[row]
+        }
         for (index in 0 until childCount) {
             val child = getChildAt(index)
             if (child.visibility == View.GONE) continue
-            val column = index % columns
-            val left = paddingLeft + column * cell
-            child.layout(left, top, left + child.measuredWidth, top + child.measuredHeight)
-            rowHeight = maxOf(rowHeight, child.measuredHeight)
-            if (column == columns - 1) {
-                top += rowHeight
-                rowHeight = 0
-            }
+            val left = paddingLeft + index % columns * cell
+            val rowTop = tops[index / columns]
+            child.layout(left, rowTop, left + child.measuredWidth, rowTop + child.measuredHeight)
         }
     }
 }

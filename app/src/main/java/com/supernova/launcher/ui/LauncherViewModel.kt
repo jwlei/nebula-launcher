@@ -730,7 +730,7 @@ class LauncherViewModel(
     private fun themedIconSignature(prefs: com.supernova.launcher.data.LauncherPrefs): String {
         val night = isNightMode(prefs)
         return "${prefs.themedIcons}|${prefs.themedIconsAutogen}|${prefs.paletteSource}|${prefs.paletteSeed}|" +
-            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night"
+            "${AccentTheme.accentKey(prefs)}|${prefs.themeMode}|$night|${prefs.themedIconLook}"
     }
 
     // The launcher's own dark or light, Schedule's and Auto's windows
@@ -770,29 +770,39 @@ class LauncherViewModel(
     private fun applyLook(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean {
         val look = iconLook(prefs)
         val packEvicted = catalog.applyNight(isNightMode(prefs), look.systemColors)
-        val themedEvicted =
-            catalog.applyThemedIcons(prefs.themedIcons, look.plate, look.glyph, prefs.themedIconsAutogen)
+        val themedEvicted = catalog.applyThemedIcons(
+            prefs.themedIcons,
+            com.supernova.launcher.data.ThemedTint(look.plate, look.glyph, look.bare),
+            prefs.themedIconsAutogen
+        )
         val outdated = look.outdates(drawnLook, prefs.themedIcons, prefs.iconPack.isNotBlank())
         drawnLook = look
         return packEvicted || themedEvicted || outdated
     }
 
     private fun iconLook(prefs: com.supernova.launcher.data.LauncherPrefs): com.supernova.launcher.ui.theme.IconLook {
-        val (plate, glyph) = themedIconColors(prefs)
+        val worn = com.supernova.launcher.data.ThemedIconLook.of(prefs)
+        val (plate, glyph) = themedIconColors(prefs, worn)
         return com.supernova.launcher.ui.theme.IconLook(
-            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication())
+            plate, glyph, com.supernova.launcher.ui.theme.SystemColors.key(getApplication()), bare = !worn.plate
         )
     }
 
     // Android's themed-icon colors from the palette (ThemedColors): a tonal
     // plate with a contrasting tinted glyph, flipped for dark mode.
-    private fun themedIconColors(prefs: com.supernova.launcher.data.LauncherPrefs): Pair<Int, Int> {
+    // Nebula: the palette is the one the icons' own look names (the theme's
+    // unless it says otherwise), or none for its fixed white and black.
+    private fun themedIconColors(
+        prefs: com.supernova.launcher.data.LauncherPrefs,
+        worn: com.supernova.launcher.data.ThemedIconLook
+    ): Pair<Int, Int> {
+        worn.fixed()?.let { return it }
+        val theme = prefs.paletteSource to prefs.paletteSeed
+        val (mode, seed) = worn.palette(theme.first, theme.second) ?: theme
         val app = getApplication<Application>()
         val night = isNightMode(prefs)
         val palette = com.supernova.launcher.ui.theme.PaletteFactory.resolve(
-            com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night),
-            prefs.paletteSource,
-            prefs.paletteSeed
+            com.supernova.launcher.ui.theme.ThemedColors.inMode(app, night), mode, seed
         )
         val themed = com.supernova.launcher.ui.theme.ThemedColors
         return themed.plate(night).of(palette) to themed.glyph(night).of(palette)
@@ -836,11 +846,10 @@ class LauncherViewModel(
         return true
     }
 
-    // A widget's padding in dp: its own, or the Widget padding setting's.
-    fun widgetPaddingDp(item: LauncherItem): Int = item.widgetPadding ?: state.value.prefs.widgetPadding
-
-    // Null goes back to following the setting.
-    fun setWidgetPadding(itemId: String, paddingDp: Int?) = persist { repository.setWidgetPadding(itemId, paddingDp) }
+    // A widget's padding in dp: its own, or the Widgets surface's at its sides.
+    // Nebula: a widget's own margins; null goes back to the Widgets surface's.
+    fun setWidgetMargins(itemId: String, room: com.supernova.launcher.data.OwnRoom?) =
+        persist { repository.setWidgetMargins(itemId, room) }
 
     // Nebula: null goes back to 100 %.
     fun setWidgetScale(itemId: String, percent: Int?) = persist { repository.setWidgetScale(itemId, percent) }
@@ -1079,6 +1088,14 @@ class LauncherViewModel(
         edit: (List<com.supernova.launcher.data.StackedWidget>) -> List<com.supernova.launcher.data.StackedWidget>
     ) = persist { repository.editStack(itemId, edit) }
 
+    // Nebula: a widget onto `rect` from Fine positioning (FinePlacement).
+    fun placeWidgetFinely(itemId: String, rect: WorkspaceGeometry.CellRect, onRefused: () -> Unit = {}) {
+        val prefs = state.value.prefs
+        viewModelScope.launch {
+            if (!repository.placeWidgetFinely(itemId, rect, prefs.gridCols, prefs.gridRows)) onRefused()
+        }
+    }
+
     fun resizeWidget(
         itemId: String,
         rect: WorkspaceGeometry.CellRect,
@@ -1135,6 +1152,28 @@ class LauncherViewModel(
             page, cell, spans, pieceName(com.supernova.launcher.modes.HomePiece.LIST)
         )
         repository.addListLauncher(piece, prefs.gridCols, prefs.gridRows, displace)
+    }
+
+    // Nebula: the home search bar's settings, written back whole.
+    fun editDesktopBar(change: (DesktopSearchBarConfig) -> DesktopSearchBarConfig) = set(
+        Pref.searchBarConfig,
+        com.supernova.launcher.ui.settings.SearchBarPrefs.withDesktopBar(state.value.prefs, change).searchBarConfig
+    )
+
+    // The home search bar as a piece of the home screen that shows, a row
+    // wide on that page, at its top or its foot (BarPieceSync).
+    fun addBarPiece(page: Int, atTop: Boolean) = persist {
+        val prefs = state.value.prefs
+        val piece = com.supernova.launcher.modes.PiecePlaces.bar(
+            page, if (atTop) 0 else prefs.gridRows - 1, prefs.gridCols,
+            pieceName(com.supernova.launcher.modes.HomePiece.BAR)
+        )
+        repository.addBarPiece(piece, prefs.gridCols, prefs.gridRows)
+    }
+
+    fun removeBarPiece(onDone: () -> Unit) = persist {
+        repository.removeBarPiece()
+        onDone()
     }
 
     // The List launcher's letters on the left or right of its frame.

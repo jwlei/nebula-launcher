@@ -95,14 +95,14 @@ internal class FolderStage(
     }
 
     companion object {
-        // The settings' look for a page that opens folders as a card; null
-        // for full screen or static, which open in one place whatever the
-        // icon.
-        fun of(prefs: com.supernova.launcher.data.LauncherPrefs): Look? {
-            val page = com.supernova.launcher.ui.FolderLooks.page(prefs)
+        // The settings' look for a folder that opens as a card: opening is
+        // how it opens (its own way over the Folders page's, FolderLooks.opening);
+        // null for full screen or static, which open in one place whatever
+        // the icon.
+        fun of(prefs: com.supernova.launcher.data.LauncherPrefs, opening: FolderLook): Look? {
             val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
-            return Look(page.direction, extras.folderCentred, extras.folderArrow).takeIf {
-                com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(page, prefs) == FolderOpen.WINDOW
+            return Look(opening.direction, extras.folderCentred, extras.folderArrow).takeIf {
+                com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(opening, prefs) == FolderOpen.WINDOW
             }
         }
 

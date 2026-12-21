@@ -1,0 +1,59 @@
+package com.supernova.launcher.ui
+
+import android.view.View
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.backdrop.CastShadow
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceShapes
+
+// Nebula: a dock's panel on its own, away from the screen's foot (an item's
+// Edit sheet): the home dock's background as LauncherActivity paints it, or
+// the drawer dock's as DrawerDockRow does: its colour or wallpaper
+// gradient, its corners, border, shadow and blur, and none at all where
+// that dock draws no background. Its corners are all the dock's top ones:
+// alone, it meets no screen edge.
+internal object DockPlate {
+
+    // The dock's corner radius in px, null for a dock with no background.
+    // surface: SurfaceId.DOCK (the home dock) or SurfaceId.DRAWER_DOCK.
+    fun radiusPx(prefs: LauncherPrefs, surface: SurfaceId, density: Float): Float? = when (surface) {
+        SurfaceId.DRAWER_DOCK -> DrawerExtras.of(prefs).dock
+            .takeIf { it.background }
+            ?.let { dock -> (if (dock.pill) PILL_DP else dock.radiusDp) * density }
+        else -> when (prefs.dockBgStyle) {
+            DockBgStyle.NONE -> null
+            DockBgStyle.ROUNDED -> homeRadiusPx(prefs, density)
+            DockBgStyle.SQUARE -> 0f
+        }
+    }
+
+    // The home dock's Background radius in px (DockPill), 0 unless rounded;
+    // the screen's foot may square or reshape its bottom corners (DockShape).
+    fun homeRadiusPx(prefs: LauncherPrefs, density: Float): Float =
+        if (prefs.dockBgStyle == DockBgStyle.ROUNDED) (DockPill.radiusDp(prefs) * density).toInt().toFloat() else 0f
+
+    // Puts the dock's panel behind view; false, and none, where that dock
+    // draws no background.
+    fun dress(view: View, prefs: LauncherPrefs, surface: SurfaceId = SurfaceId.DOCK): Boolean {
+        val density = view.resources.displayMetrics.density
+        val radius = radiusPx(prefs, surface, density)
+        if (radius == null) {
+            view.background = null
+            view.foreground = null
+            return false
+        }
+        val look = Styles.resolve(view.context, prefs).of(surface)
+        view.background = SurfaceShapes.background(look.surface, null, radius, surface)
+        Backdrop.apply(view, surface)
+        CastShadow.on(view, surface, CastShadow.painted(view, prefs, surface), prefs)
+        SurfaceBorder.apply(view, look.outline, density)
+        return true
+    }
+
+    // As DrawerDockRow's pill: round at any height.
+    private const val PILL_DP = 999
+}

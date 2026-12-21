@@ -1,9 +1,9 @@
 package com.supernova.launcher.ui
 
 import android.app.Activity
-import androidx.appcompat.app.AlertDialog
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.imports.ImportOffer
 import com.supernova.launcher.data.imports.ImportPick
 
@@ -25,23 +25,17 @@ internal class ImportChecklist(private val activity: Activity, private val offer
         }
     }
 
-    private val ticked = BooleanArray(rows.size) { true }
-
+    // A list of ticks as the app's others are (PickSheet). Nothing ticked is
+    // nothing to go on with.
     fun show(onPicked: (ImportPick) -> Unit) {
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(R.string.import_pick_title)
-            .setMultiChoiceItems(rows.map { it.label }.toTypedArray(), ticked) { dialog, which, checked ->
-                ticked[which] = checked
-                // Nothing ticked is nothing to go on with.
-                (dialog as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = ticked.any { it }
+        val look = PickerLook.of(activity, activity.appGraph.preferences.latest ?: LauncherPrefs())
+        PickSheet(look, activity.getString(R.string.import_pick_title), rows.map { it.label })
+            .many(BooleanArray(rows.size) { true }, confirm = R.string.next, needsOne = true) { ticked ->
+                onPicked(pick(ticked))
             }
-            .setPositiveButton(R.string.next) { _, _ -> onPicked(pick()) }
-            .setNegativeButton(R.string.cancel, null)
-            .show()
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = ticked.any { it }
     }
 
-    private fun pick(): ImportPick {
+    private fun pick(ticked: BooleanArray): ImportPick {
         val chosen = rows.filterIndexed { index, _ -> ticked[index] }
         fun has(part: Part) = chosen.any { it.part == part }
         return ImportPick(has(Part.HOME), has(Part.TABS), has(Part.NAMES), chosen.mapNotNull { it.folder }.toSet())

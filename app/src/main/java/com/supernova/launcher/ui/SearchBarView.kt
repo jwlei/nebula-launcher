@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -13,6 +12,9 @@ import android.widget.TextView
 import androidx.core.widget.ImageViewCompat
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ResolvedSurface
+import com.supernova.launcher.ui.theme.ShadowCast
+import com.supernova.launcher.ui.theme.SurfaceShadows
+import com.supernova.launcher.ui.theme.SurfaceBorder
 
 // The desktop/dock search bar pill: SEARCH_BAR surface colors plus per-config
 // radius, opacity, wireframe, shadow or glass, and optional action chips. The bar tap
@@ -30,14 +32,14 @@ class SearchBarView @JvmOverloads constructor(
     var interactive = true
 
     // Nebula: a GradientDrawable that can draw the blurred wallpaper (ui/backdrop).
-    private val pill: GradientDrawable =
+    private val pill =
         com.supernova.launcher.ui.backdrop.BackdropDrawable(com.supernova.launcher.ui.theme.SurfaceId.SEARCH_BAR)
     private val searchIcon = ImageView(context)
     private val hint = TextView(context)
     // Rebuilt from the config's chip list on every style change; the date
     // chip is remembered so midnight refreshes can find it.
     private var dateChip: TextView? = null
-    private var applied: List<Any>? = null
+    private var applied: List<Any?>? = null
 
 
     // The search-bar menu hangs off a long press.
@@ -111,11 +113,13 @@ class SearchBarView @JvmOverloads constructor(
     private val chipIndex: Int get() = trailing?.let(::indexOfChild)?.takeIf { it >= 0 } ?: childCount
 
     // Re-styles the pill from config + resolved SEARCH_BAR surface; guarded so
-    // repeated chrome passes with unchanged inputs cost nothing.
-    fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface) {
+    // repeated chrome passes with unchanged inputs cost nothing. Nebula:
+    // shadow, the bar's (SurfaceShadows.of): its old lift while it is the one
+    // built in, else painted round the pill.
+    fun apply(config: DesktopSearchBarConfig, resolved: ResolvedSurface, shadow: ShadowCast?) {
         // The accent too: a coloured logo wears it, and changing the bar's
         // accent in the Style tab left the old colour on the logo.
-        val key = listOf(config, resolved.surface, resolved.text, resolved.accent)
+        val key = listOf(config, resolved.surface, resolved.text, resolved.accent, resolved.outline, shadow)
         if (key != applied) {
             applied = key
 
@@ -136,10 +140,16 @@ class SearchBarView @JvmOverloads constructor(
                     pill.setStroke(dp(2), (alpha shl 24) or (resolved.text and 0xFFFFFF))
                 } else {
                     pill.setColor((alpha shl 24) or (resolved.surface and 0xFFFFFF))
-                    pill.setStroke(0, 0)
+                    // Nebula: the Bars border (SurfaceBorder), none by default.
+                    SurfaceBorder.apply(pill, resolved.outline, resources.displayMetrics.density)
                 }
                 if (background !== pill) background = pill
-                elevation = if (config.shadow) dp(4).toFloat() else 0f
+                // Nebula: the built-in lift is the system's, which casts
+                // nothing from a see-through bar: painted there instead.
+                val lifted = shadow?.builtIn == true && alpha == OPAQUE_ALPHA
+                elevation = if (lifted) dp(4).toFloat() else 0f
+                pill.shadow = shadow?.takeUnless { lifted }
+                    ?.let { SurfaceShadows.painted(it.look, resources.displayMetrics.density, it.direction) }
             }
 
             // The magnifier on the left is fixed (set in init), in the
@@ -178,6 +188,7 @@ class SearchBarView @JvmOverloads constructor(
 
     private companion object {
         const val CHIP_TAG = "search-bar-chip"
+        const val OPAQUE_ALPHA = 255
         const val CHIP_DP = SearchBarButtons.BUTTON_DP
         // Leaves the 20dp box the magnifier on the left has.
         const val CHIP_PAD_DP = 8

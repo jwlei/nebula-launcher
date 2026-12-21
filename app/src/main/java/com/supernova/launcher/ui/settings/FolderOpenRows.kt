@@ -153,7 +153,9 @@ internal object FolderOpenRows {
                     viewModel.setOwnFolderLooks(before)
                 }
             },
-            visibleIf = { viewModel.ownFolderLooks().count > 0 }
+            visibleIf = { viewModel.ownFolderLooks().count > 0 },
+            // Nebula: it runs on the tap, so no chevron (RowLook.end).
+            look = SettingItem.RowLook(end = 0)
         ).searchableBy(R.string.folder_own_styles_keywords)
 
     fun openLabel(open: FolderOpen): Int = when (open) {

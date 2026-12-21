@@ -5,4 +5,7 @@
     <!-- Space navy: behind the action tiles, and the edge of the app icons'
          backdrop (drawable/ic_nebula_background). -->
     <color name="nebulaIconBackground">#0A081C</color>
+    <!-- The floating search window's backdrop over the home screen
+         (activity_launcher's searchBackdrop, and its settings preview). -->
+    <color name="searchBackdrop">#66000000</color>
 </resources>

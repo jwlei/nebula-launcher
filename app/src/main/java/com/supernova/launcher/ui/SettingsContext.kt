@@ -49,6 +49,8 @@ object SettingsContext {
     // What the sheets' layouts and styles name.
     private fun colors(look: PickerLook): Map<Int, Int> = mapOf(
         R.color.raised to look.page,
+        // The page a sheet laid out as a settings page stands on (bg_sheet_page).
+        R.color.background to look.page,
         R.color.surface to look.card,
         R.color.settingsPickerTile to look.card,
         R.color.settingsPillBg to look.card,

@@ -21,6 +21,7 @@ internal class SurfaceSampleContents(
     private val marks = SampleMarks(view)
     private val icons = PresetSampleIcons(glass = null)
     private val drawer = DrawerSamplePicture(view, marks, icons, plate)
+    private val more = SampleCardContents(view, painter, plate, marks, icons)
     private val apps = view.resources.getStringArray(R.array.sample_apps)
     private val search = view.context.getString(R.string.drawer_search_hint)
     private val folder = view.context.getString(R.string.folder)
@@ -31,7 +32,6 @@ internal class SurfaceSampleContents(
     private val words = SampleMarks.Ink(text, WORD_DP)
     private val hint = SampleMarks.Ink(ColorUtils.setAlphaComponent(text, HINT_ALPHA), WORD_DP)
     private val letter = SampleMarks.Ink(text, LETTER_DP)
-    private val marked = SampleMarks.Ink(accent, LETTER_DP)
     private val spot = RectF()
 
     fun sized() = drawer.sized()
@@ -41,14 +41,22 @@ internal class SurfaceSampleContents(
         when (place) {
             SurfaceSamplePlace.BAR -> bar(this)
             SurfaceSamplePlace.DOCK -> dock(this)
-            SurfaceSamplePlace.PAGE -> when (surface) {
-                SurfaceId.DRAWER -> drawer.draw(this)
-                SurfaceId.INDEX -> tiles(this)
-                else -> list(this)
-            }
-            SurfaceSamplePlace.WINDOW -> if (surface == SurfaceId.FOLDER) folder(this) else menu(this)
-            SurfaceSamplePlace.COLUMN -> letters(this)
+            SurfaceSamplePlace.PAGE, SurfaceSamplePlace.WINDOW -> inside(this, surface)
+            SurfaceSamplePlace.COLUMN -> more.letters(this)
+            SurfaceSamplePlace.CARD -> more.card(this, surface)
+            SurfaceSamplePlace.TILE -> more.tile(this)
+            SurfaceSamplePlace.SCREEN -> more.screen(this)
         }
+    }
+
+    // A page's or a window's contents, by what the surface holds: the A-Z
+    // list's panel and its container both its rows of apps.
+    private fun inside(canvas: Canvas, surface: SurfaceId) = when (surface) {
+        SurfaceId.DRAWER -> drawer.draw(canvas)
+        SurfaceId.INDEX -> tiles(canvas)
+        SurfaceId.FOLDER -> folder(canvas)
+        SurfaceId.POPUP -> menu(canvas)
+        else -> list(canvas)
     }
 
     // The magnifier, the hint, and its button in the accent.
@@ -130,16 +138,6 @@ internal class SurfaceSampleContents(
         }
     }
 
-    // The letters down the list's side, one of them in the accent.
-    private fun letters(canvas: Canvas) {
-        val area = plate.area
-        val step = area.height() / (COLUMN_LETTERS + 1)
-        ALPHABET.take(COLUMN_LETTERS).forEachIndexed { at, char ->
-            val ink = if (at == MARKED) marked else letter
-            marks.centred(canvas, char.toString(), area.centerX(), area.top + step * (at + 1), ink)
-        }
-    }
-
     private companion object {
         const val HALF = 0.5f
         const val ALPHABET = "ABCDEFGHIJKL"
@@ -163,6 +161,5 @@ internal class SurfaceSampleContents(
         const val TILE_ALPHA = 0x1F
         const val MARKED = 1
         const val MARKED_ALPHA = 0x8C
-        const val COLUMN_LETTERS = 7
     }
 }

@@ -12,8 +12,8 @@ import com.supernova.launcher.data.IconShape
 import kotlin.math.min
 
 // One tile of the icon shape sheet: the shape's own mask, filled in color.
-// System follows the phone, so it has no mask of its own and draws as a
-// dashed circle; Custom draws the user's shape in a dashed outline, as the
+// System follows the phone: its mask, as the Edit sheet draws it, in a
+// dashed outline; Custom draws the user's shape in a dashed outline, as the
 // one that opens its editor.
 class ShapeSwatchView @JvmOverloads constructor(
     context: Context,
@@ -44,7 +44,9 @@ class ShapeSwatchView @JvmOverloads constructor(
         val inset = outline.strokeWidth / 2f
         canvas.withTranslation((width - size) / 2f, (height - size) / 2f) {
             when (shape) {
-                IconShape.SYSTEM -> drawCircle(size / 2f, size / 2f, size / 2f - inset, outline)
+                IconShape.SYSTEM -> withTranslation(inset, inset) {
+                    drawPath(com.supernova.launcher.ui.systemMask(size - inset * 2), outline)
+                }
                 IconShape.CUSTOM -> withTranslation(inset, inset) {
                     IconShape.CUSTOM.pathFor(size - inset * 2, custom)?.let { drawPath(it, outline) }
                 }

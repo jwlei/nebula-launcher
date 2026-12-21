@@ -6,7 +6,6 @@ import android.animation.AnimatorSet
 import android.animation.ObjectAnimator
 import android.view.View
 import com.supernova.launcher.data.IconGesture
-import android.view.animation.DecelerateInterpolator
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -65,7 +64,7 @@ object IconSwipeNudge {
             .setDuration(Animations.duration(prefs, BACK_MS))
         val set = AnimatorSet()
         set.play(out).before(back)
-        set.interpolator = DecelerateInterpolator()
+        set.interpolator = Motion.OUT
         set.addListener(object : AnimatorListenerAdapter() {
             override fun onAnimationEnd(animation: Animator) {
                 axis.set(view, 0f)

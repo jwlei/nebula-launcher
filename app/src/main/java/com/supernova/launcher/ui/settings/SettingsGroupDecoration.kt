@@ -53,7 +53,7 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
     // rest of the 24dp between it and the first card; a section page's list
     // starts under its toolbar or its preview card.
     private val tiledFirstGap = context.dp(GROUP_GAP_DP - SEARCH_PADDING_DP)
-    private val radius = context.dp(CORNER_DP).toFloat()
+    private val radius = context.resources.getDimension(R.dimen.radius_card)
     private val density = context.dp(1f)
     private val blockPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val stripHeight = context.dp(STRIP_DP).toFloat()
@@ -204,7 +204,6 @@ class SettingsGroupDecoration(context: Context, private val adapter: SettingsAda
         private const val STRIP_DP = 4
         private const val GROUP_GAP_DP = 24
         private const val SEARCH_PADDING_DP = 8
-        private const val CORNER_DP = 20
         private const val RADII_TOP_END = 4
         private const val RADII_SIZE = 8
     }

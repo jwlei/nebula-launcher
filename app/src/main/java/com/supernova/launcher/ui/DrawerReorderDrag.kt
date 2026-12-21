@@ -10,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.drawToBitmap
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
 import kotlin.math.abs
@@ -20,19 +21,40 @@ import kotlin.math.abs
 // over a folder, the app goes in; let go over the drawer dock, the item
 // goes on it. Held at the top of the drawer, the drag leaves for the home
 // screen, as a drag out of the drawer always did (the controller's hand-off
-// after WINDOW_EXIT_DELAY_MS). What a drop does is the drawer's (onDrop).
+// after WINDOW_EXIT_DELAY_MS). Held as long over another tab, an app goes
+// to that tab, and the list there makes room for it; let go, it moves
+// there (TabMove). What a drop does is the drawer's (onDrop).
 @Suppress("TooManyFunctions")
 class DrawerReorderDrag(
     private val list: RecyclerView,
     private val adapter: AppDrawerAdapter,
     // Where the picture is drawn: the drawer's root, over everything in it.
     private val host: ViewGroup,
-    // The drawer dock while it shows, to be dropped on.
-    private val dock: () -> View?,
-    // The way on to the home screen, at the list's top.
-    private val home: HomeDropMark,
+    ways: Ways,
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
+
+    // Where a held item goes besides along the list. dock: the drawer dock
+    // while it shows, to be dropped on. home: the way on to the home screen,
+    // at the list's top. tabs: the tab bar, to take an app to another tab;
+    // null where it can't.
+    class Ways(val dock: () -> View?, val home: HomeDropMark, val tabs: Tabs?)
+
+    private val dock = ways.dock
+    private val home = ways.home
+    private val tabs = ways.tabs
+
+    // A tab an app can be moved to or from: All (group null) or a group's.
+    class TabSpot(val view: View, val index: Int, val group: DrawerGroup?)
+
+    interface Tabs {
+        // The tab under a point on the screen; null off the bar, or on a
+        // tab an app is not moved to (Work, Private).
+        fun at(rawX: Float, rawY: Float): TabSpot?
+        // The tab showing, if it is one an app moves from.
+        fun shown(): TabSpot?
+        fun select(spot: TabSpot)
+    }
 
     sealed class Drop {
         // The rows' keys in their new order.
@@ -41,6 +63,10 @@ class DrawerReorderDrag(
         class IntoFolder(val held: LaunchableApp, val folder: DrawerGroup) : Drop()
         // The app held, or else the folder.
         class ToDock(val app: LaunchableApp?, val folder: DrawerGroup?) : Drop()
+        // Taken to another tab: from and to are groups, null for All; keys
+        // are the rows of the tab it went to, in their order with it.
+        class ToTab(val app: LaunchableApp, val from: DrawerGroup?, val to: DrawerGroup?, val keys: List<String>) :
+            Drop()
     }
 
     private val context get() = list.context
@@ -60,12 +86,32 @@ class DrawerReorderDrag(
     private var scrollBy = 0
     private var lastX = 0f
     private var lastY = 0f
+    // The app held, the tab it was held in (null when it can't change tabs),
+    // the tab it is held over, and whether its row was put into this tab's
+    // list by the drag, not by the tab.
+    private var heldApp: LaunchableApp? = null
+    private var origin: TabSpot? = null
+    private var hovering: TabSpot? = null
+    private var inserted = false
+
+    // Held over another tab long enough: that tab shows.
+    private val switchTab = Runnable {
+        val spot = hovering ?: return@Runnable
+        spot.view.isPressed = false
+        hovering = null
+        tabs?.select(spot)
+    }
 
     // Held over an item's middle long enough: it is a merge target.
     private val armMerge = Runnable {
         merge = mergeAim
-        list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView?.animate()
-            ?.scaleX(MERGE_SCALE)?.scaleY(MERGE_SCALE)?.setDuration(MERGE_MS)
+        markMerge(on = true)
+    }
+
+    // As the dock marks one (MergeMark).
+    private fun markMerge(on: Boolean) {
+        val row = list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView ?: return
+        MergeMark.show(row, on, list.context.appGraph.preferences.latest)
     }
 
     // Near the list's top or foot, the list scrolls while the finger stays.
@@ -88,10 +134,12 @@ class DrawerReorderDrag(
     // A list resubmitted mid-drag (an app installed or updated) undoes the
     // drag's moves: it starts again from where the held row now is.
     private val resubmitted = object : RecyclerView.AdapterDataObserver() {
-        override fun onChanged() = restart()
-        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = restart()
-        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = restart()
-        override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) {
+        override fun onChanged() = changed()
+        override fun onItemRangeInserted(positionStart: Int, itemCount: Int) = changed()
+        override fun onItemRangeRemoved(positionStart: Int, itemCount: Int) = changed()
+        override fun onItemRangeMoved(fromPosition: Int, toPosition: Int, itemCount: Int) = changed()
+
+        private fun changed() {
             if (!ownMove) restart()
         }
     }
@@ -103,6 +151,8 @@ class DrawerReorderDrag(
         if (row == null || held == null) return false
         start = list.getChildAdapterPosition(row)
         key = held
+        heldApp = adapter.appAt(start)
+        origin = tabs?.shown()?.takeIf { heldApp != null }
         adapter.registerAdapterDataObserver(resubmitted)
         val onScreen = IntArray(2).also(row::getLocationOnScreen)
         grabX = grabRawX - onScreen[0]
@@ -117,13 +167,14 @@ class DrawerReorderDrag(
 
     override fun move(rawX: Float, rawY: Float): Boolean {
         place(rawX, rawY)
+        val overTab = overTab(rawX, rawY)
         val listAt = IntArray(2).also(list::getLocationOnScreen)
         // At the drawer's top: on its way out to the home screen, once held
         // there (the controller's exit delay).
-        val atTop = home.holds(rawY)
-        overDock = !atTop && dockHit(rawX, rawY)
+        val atTop = !overTab && home.holds(rawY)
+        overDock = !overTab && !atTop && dockHit(rawX, rawY)
         home.armed(atTop)
-        if (atTop || overDock) {
+        if (overTab || atTop || overDock) {
             stopScroll()
             clearMerge()
             return !atTop
@@ -154,7 +205,7 @@ class DrawerReorderDrag(
         when {
             under == null || at == RecyclerView.NO_POSITION || adapter.itemKeyAt(position) == null -> Unit
             position == at -> clearMerge()
-            isMiddle(under, x, y) && adapter.appAt(at) != null -> aimMerge(position)
+            isMiddle(under, x, y) && adapter.appAt(at) != null && !changedTab() -> aimMerge(position)
             else -> {
                 clearMerge()
                 moveHeld(at, position)
@@ -168,9 +219,43 @@ class DrawerReorderDrag(
         ownMove = false
     }
 
+    // A tab shown mid-drag lists its own apps: one the held app is not in
+    // takes it where the finger is, so it can be placed there.
     private fun restart() {
+        val app = heldApp
+        inserted = heldAt() == RecyclerView.NO_POSITION && app != null && changedTab()
+        if (inserted && app != null) {
+            val under = list.findChildViewUnder(lastX, lastY)?.let(list::getChildAdapterPosition)
+            ownMove = true
+            adapter.insertShown(app, under?.takeIf { it >= 0 } ?: adapter.itemCount)
+            ownMove = false
+        }
         start = heldAt()
         clearMerge()
+    }
+
+    private fun changedTab(): Boolean = origin != null && tabs?.shown()?.index != origin?.index
+
+    // Over a tab the held app can go to: held there, it shows.
+    private fun overTab(rawX: Float, rawY: Float): Boolean {
+        val tab = origin?.let { tabs?.at(rawX, rawY) }
+        if (tab == null) leaveTab() else hoverTab(tab)
+        return tab != null
+    }
+
+    private fun hoverTab(spot: TabSpot) {
+        if (hovering?.index == spot.index) return
+        leaveTab()
+        if (spot.index == tabs?.shown()?.index) return
+        hovering = spot
+        spot.view.isPressed = true
+        handler.postDelayed(switchTab, HomeDropMark.HOLD_MS)
+    }
+
+    private fun leaveTab() {
+        handler.removeCallbacks(switchTab)
+        hovering?.view?.isPressed = false
+        hovering = null
     }
 
     // Where the held row is now, or NO_POSITION once it has left the list.
@@ -195,27 +280,30 @@ class DrawerReorderDrag(
 
     private fun clearMerge() {
         handler.removeCallbacks(armMerge)
-        if (merge != null) {
-            list.findViewHolderForAdapterPosition(positionOf(merge))?.itemView?.animate()?.scaleX(1f)?.scaleY(1f)
-                ?.setDuration(MERGE_MS)
-        }
+        if (merge != null) markMerge(on = false)
         merge = null
         mergeAim = null
     }
 
     override fun drop() {
         val at = heldAt()
+        val app = heldApp
         val drop = when {
             at == RecyclerView.NO_POSITION -> null
             overDock -> Drop.ToDock(adapter.appAt(at), adapter.folderAt(at))
+            app != null && changedTab() -> Drop.ToTab(app, origin?.group, tabs?.shown()?.group, adapter.shownKeys())
             merge != null -> mergeDrop(at)
             at != start -> Drop.Reordered(adapter.shownKeys())
             else -> null
         }
         // A merge or the dock leaves the list as it was; the new folder or
-        // dock rebuilds it.
-        if (drop !is Drop.Reordered) moveBack()
-        end()
+        // dock rebuilds it. A tab the app went to keeps its row until the
+        // move lists it there.
+        if (drop !is Drop.Reordered && drop !is Drop.ToTab) moveBack()
+        // Let go where it started, it still landed: only a drop off the
+        // list's rows rejects.
+        Haptics.drop(list, landed = at != RecyclerView.NO_POSITION)
+        end(keepRow = drop is Drop.ToTab)
         drop?.let(onDrop)
     }
 
@@ -249,9 +337,18 @@ class DrawerReorderDrag(
         if (at != start && at != RecyclerView.NO_POSITION && start != RecyclerView.NO_POSITION) moveHeld(at, start)
     }
 
-    private fun end() {
+    private fun end(keepRow: Boolean = false) {
         stopScroll()
         clearMerge()
+        leaveTab()
+        if (inserted && !keepRow) key?.let { held ->
+            ownMove = true
+            adapter.removeShown(held)
+            ownMove = false
+        }
+        inserted = false
+        heldApp = null
+        origin = null
         picture?.let(host.overlay::remove)
         picture = null
         home.hide()
@@ -304,8 +401,6 @@ class DrawerReorderDrag(
 
     private companion object {
         const val LIFT = 1.08f
-        const val MERGE_SCALE = 1.15f
-        const val MERGE_MS = 120L
         const val MERGE_HOLD_MS = 450L
         // The share of a row, out from its middle, that holds for a merge.
         const val MIDDLE = 0.22f

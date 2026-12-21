@@ -35,6 +35,15 @@ class SystemColorsTest {
         }
     }
 
+    // Themed icons drawn with their plate and without it are different
+    // icons in the same colours: turning the plate off or on redraws them.
+    @Test
+    fun plateOnOrOffOutdatesThemedIconsOnly() {
+        val drawn = LOOK.copy(bare = true)
+        assertTrue(LOOK.outdates(drawn, themedIcons = true, iconPack = false))
+        assertFalse(LOOK.outdates(drawn, themedIcons = false, iconPack = true))
+    }
+
     // A Custom palette's plate and glyph stay as they are when Android's
     // palette changes: only a pack's icons may be out of date.
     @Test

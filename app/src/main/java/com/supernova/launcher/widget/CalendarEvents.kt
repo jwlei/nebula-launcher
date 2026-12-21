@@ -77,8 +77,8 @@ object CalendarEvents {
         // An all-day event running since an earlier day is today's.
         val day = maxOf(Instant.ofEpochMilli(event.beginMs).atZone(zone).toLocalDate(), today)
         val dayText = when (day) {
-            today -> context.getString(R.string.widget_today)
-            today.plusDays(1) -> context.getString(R.string.widget_tomorrow)
+            today -> context.getString(R.string.today)
+            today.plusDays(1) -> context.getString(R.string.tomorrow)
             else -> dayLabel(day, zone)
         }
         val timeText = if (event.allDay) {

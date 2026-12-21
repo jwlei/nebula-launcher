@@ -81,6 +81,7 @@ open class PointedDrawable(
             return
         }
         shape(at)
+        drawShadow(canvas, bubble)
         drawBlur(canvas, bubble)
         fillInk()
         canvas.drawPath(bubble, ink)

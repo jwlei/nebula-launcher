@@ -2,7 +2,6 @@ package com.supernova.launcher.ui
 
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
 import com.google.android.material.snackbar.Snackbar
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
@@ -35,24 +34,19 @@ class WidgetStackMenu(
         val index = widgets.shownIn(item)
         val removed = WidgetStacks.of(item).getOrNull(index) ?: return
         viewModel.editStack(item.id) { it - removed }
-        if (!viewModel.state.value.prefs.undoRemove) {
+        if (!UndoBar.afterRemove(viewModel.state.value.prefs)) {
             widgets.releaseId(removed.appWidgetId)
             return
         }
-        val bar = Snackbar.make(activity.findViewById(android.R.id.content), R.string.item_removed, UNDO_MS)
-            .setAction(R.string.undo) {
-                viewModel.editStack(item.id) { it.toMutableList().apply { add(index.coerceAtMost(size), removed) } }
-            }
-        if (dock.isVisible) bar.anchorView = dock
+        val host = activity.findViewById<View>(android.R.id.content)
+        val bar = UndoBar.make(host, activity.getString(R.string.item_removed), anchor = dock) {
+            viewModel.editStack(item.id) { it.toMutableList().apply { add(index.coerceAtMost(size), removed) } }
+        }
         bar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 if (event != DISMISS_EVENT_ACTION) widgets.releaseId(removed.appWidgetId)
             }
         })
         bar.show()
-    }
-
-    private companion object {
-        const val UNDO_MS = 4000
     }
 }

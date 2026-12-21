@@ -17,7 +17,7 @@ object BackdropStrength {
     val surfaces = listOf(
         SurfaceId.HOME, SurfaceId.DOCK, SurfaceId.FOLDER, SurfaceId.POPUP, SurfaceId.SEARCH_BAR, SurfaceId.CARDS,
         SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.INDEX_TILE, SurfaceId.LETTERS,
-        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK
+        SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS, SurfaceId.DRAWER_DOCK, SurfaceId.WIDGETS
     )
 
     // How strongly the surface draws the picture itself: none for the
@@ -114,7 +114,7 @@ object BackdropStrength {
         SurfaceId.DRAWER_SEARCH_BAR -> prefs.copy(drawerSearchBarBgBlur = value)
         SurfaceId.DRAWER -> prefs.copy(drawerBgBlur = value)
         SurfaceId.INDEX, SurfaceId.INDEX_TILE, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS,
-        SurfaceId.DRAWER_DOCK ->
+        SurfaceId.DRAWER_DOCK, SurfaceId.WIDGETS ->
             StyleConfig.decode(prefs.styleConfig).let {
                 prefs.copy(styleConfig = it.with(surface, it.styleFor(surface).copy(blur = value)).encode())
             }

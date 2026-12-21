@@ -223,6 +223,10 @@ enum class DrawerScrollSide {
     RIGHT,
     LEFT;
 
+    // Nebula: the screen's own side, whichever way the text runs: at the
+    // layout's start (left to right) or its end (right to left) for LEFT.
+    fun atStart(rtl: Boolean): Boolean = (this == LEFT) != rtl
+
     // Its name in the store and in a backup, read back leniently.
     object Names : SettingEnumSerializer<DrawerScrollSide>("DrawerScrollSide", entries, RIGHT)
 }

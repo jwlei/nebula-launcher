@@ -86,10 +86,17 @@ class ActivitiesPickerSheet private constructor(
     }
 
     // A new list in place: back to its top for a new query, and "No
-    // activities" for a list with none or a search that matched none.
+    // activities" for a list with none, or for a search that matched none
+    // what the other pickers say then (widget_search_no_matches).
     private fun listChanged(newQuery: Boolean) {
         if (newQuery) binding.activitiesRecycler.scrollToPosition(0)
         val empty = adapter.rows.isEmpty()
+        val query = binding.activitiesSearch.text?.toString()?.trim().orEmpty()
+        binding.activitiesEmpty.text = if (query.isEmpty()) {
+            activity.getString(R.string.no_activities)
+        } else {
+            activity.getString(R.string.widget_search_no_matches, query)
+        }
         binding.activitiesEmpty.isVisible = empty
         binding.activitiesFastScroller.isVisible = !empty
     }

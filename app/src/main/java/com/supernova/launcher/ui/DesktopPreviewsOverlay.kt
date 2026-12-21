@@ -343,7 +343,7 @@ class DesktopPreviewsOverlay(
         const val THUMB_CORNER_DP = 12
 
         const val FROM_SCALE = 0.95f
-        const val OPEN_MS = 150L
+        const val OPEN_MS = Motion.SHORT_MS
         const val CLOSE_MS = 100L
     }
 }

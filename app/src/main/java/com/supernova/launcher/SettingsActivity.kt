@@ -65,6 +65,7 @@ import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.StepperSpeech
 import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.WindowBlur
+import com.supernova.launcher.ui.destructive
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
 import com.supernova.launcher.ui.reason
@@ -145,9 +146,9 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: a row's or a page's reset to defaults (E2).
     private lateinit var resets: com.supernova.launcher.ui.settings.SettingsResets
 
-    // Nebula (F2): the Folders page for one folder, while one is open; its
-    // section joins the catalogue's for as long as it is.
-    private var folderPage: com.supernova.launcher.ui.settings.FolderStylePage? = null
+    // Nebula (F2): the page for one folder or one widget, while one is open;
+    // its section joins the catalogue's for as long as it is.
+    private var itemPage: com.supernova.launcher.ui.settings.ItemPage? = null
     private lateinit var catalogueActions: SettingsCatalogue.Actions
 
     // Nebula: the preview scrolling away with the rows (U3).
@@ -594,11 +595,16 @@ class SettingsActivity : AppCompatActivity() {
         previews.onShown = ::showPreviewBlur
         previewFold = com.supernova.launcher.ui.settings.PreviewFold(
             binding.previewPane, binding.previewFold, binding.previewPin
-        ) { Animations.enabled(viewModel.state.value.prefs) }
+        ) { Animations.duration(viewModel.state.value.prefs, it) }
         previews.onTouched = { previewFold.show() }
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) =
-                previewFold.onScrolled(dy, atTop = !rv.canScrollVertically(-1))
+            override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) = previewFold.onScrolled(
+                dy, room = rv.computeVerticalScrollRange() - rv.computeVerticalScrollExtent()
+            )
+
+            override fun onScrollStateChanged(rv: RecyclerView, newState: Int) = previewFold.onMoved(
+                resting = newState == RecyclerView.SCROLL_STATE_IDLE, atTop = !rv.canScrollVertically(-1)
+            )
         })
         adapter = SettingsAdapter(previews)
         adapter.onRowTapped = { menuAnchor = it }
@@ -641,8 +647,13 @@ class SettingsActivity : AppCompatActivity() {
                 // and its colours (a kind's border) got a bare sample
                 // filled with the colour instead of the page's samples.
                 val page = if (currentTab == Tab.STYLE) styleSection else currentSection
+                // One folder's or widget's page shows that one, as its own
+                // preview does.
+                val item = itemPage?.takeIf { page?.title == it.section.title }?.let {
+                    com.supernova.launcher.ui.settings.PagePreview.Item(it::shown, it.widget, it::folder)
+                }
                 val preview = visiblePreview(page)?.let {
-                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel)
+                    com.supernova.launcher.ui.settings.PagePreview(it.kind, viewModel, item)
                 }
                 ColorSheet(this, palette, pick, prefs, preview).show(onPick)
             },
@@ -650,6 +661,8 @@ class SettingsActivity : AppCompatActivity() {
             pickChoice = {
                 if (it.preview != null) {
                     com.supernova.launcher.ui.settings.MotionChoiceSheet.show(this, viewModel, it)
+                } else if (it.compass) {
+                    com.supernova.launcher.ui.settings.CompassSheet.show(this, viewModel, it)
                 } else {
                     val extras = MenuExtras(swatches = it.swatches)
                     showChoice(getString(it.title), it.labels, it.selected, extras, it.onPick)
@@ -682,12 +695,12 @@ class SettingsActivity : AppCompatActivity() {
             showWhatsNew = {
                 MaterialAlertDialogBuilder(this)
                     .setTitle(getString(R.string.about_whats_new_title, SupernovaApp.versionLabel(this).orEmpty()))
-                    .setMessage(
-                        com.supernova.launcher.ui.settings.AboutLinks.releaseNotes(this)
-                            ?: getString(R.string.about_whats_new_none)
-                    )
+                    .setMessage(com.supernova.launcher.ui.settings.AboutLinks.whatsNew(this))
                     .setPositiveButton(R.string.ok, null)
                     .show()
+                    // The full changelog's link on top takes a tap.
+                    .findViewById<android.widget.TextView>(android.R.id.message)
+                    ?.movementMethod = android.text.method.LinkMovementMethod.getInstance()
             },
             openPaletteDialog = ::showPaletteSourcePicker,
             editSearchUrl = ::promptSearchUrl,
@@ -810,7 +823,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         styleMenu = LauncherStyleMenu(this, viewModel, actions)
         catalogueActions = actions
-        folderPage = folderPageFor(savedInstanceState?.getString(STATE_FOLDER))
+        itemPage = itemPageFor(savedInstanceState?.getString(STATE_FOLDER))
         pendingPick = com.supernova.launcher.ui.settings.PendingPick.parse(
             savedInstanceState?.getString(STATE_PENDING_PICK)
         )
@@ -880,8 +893,8 @@ class SettingsActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backCallback)
         binding.settingsSearchButton.setOnClickListener { setSearchActive(!searchActive) }
         binding.settingsMoreButton.setOnClickListener { button ->
-            val folder = folderPage?.takeIf { currentSection?.title == it.section.title }
-            if (folder != null) folder.offerReset(button) else currentSection?.let { resets.offerPage(it, button) }
+            val item = itemPage?.takeIf { currentSection?.title == it.section.title }
+            if (item != null) item.offerReset(button) else currentSection?.let { resets.offerPage(it, button) }
         }
         binding.settingsSearchInput.doAfterTextChanged {
             if (searchActive) render()
@@ -1006,7 +1019,9 @@ class SettingsActivity : AppCompatActivity() {
         groupCards.accentColor = appliedAccent
         // The text's colour, faint: it shows on any card and block.
         groupCards.dividerColor =
-            androidx.core.graphics.ColorUtils.setAlphaComponent(getColor(R.color.settingsText), DIVIDER_ALPHA)
+            androidx.core.graphics.ColorUtils.setAlphaComponent(
+                getColor(R.color.settingsText), com.supernova.launcher.ui.theme.SettingsColors.CARD_DIVIDER_ALPHA
+            )
         // Labels stuck to the top sit on the page colour, opaque so the
         // cards scroll under them unseen.
         stickyLabels.pageColor = androidx.core.graphics.ColorUtils.compositeColors(
@@ -1069,7 +1084,7 @@ class SettingsActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, currentTab.name)
         currentSection?.let { outState.putInt(STATE_SECTION, it.title) }
         groupsPane?.editing?.let { outState.putString(STATE_GROUP, it) }
-        folderPage?.let { outState.putString(STATE_FOLDER, it.target.key()) }
+        itemPage?.let { outState.putString(STATE_FOLDER, it.key()) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
         outState.putIntArray(STATE_TRAIL, trail.save())
@@ -1113,8 +1128,9 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
-        // Nebula: the home screen's widgets.
-        R.string.widgets_page to R.string.settings_section_home
+        // Nebula: the home screen's widgets, and one widget's own page.
+        R.string.widgets_page to R.string.settings_section_home,
+        com.supernova.launcher.ui.settings.WidgetStylePage.TITLE to R.string.widgets_page
     )
 
     // The Drawer groups page is the pane's, not the list's. A search from
@@ -1154,21 +1170,26 @@ class SettingsActivity : AppCompatActivity() {
         restoredGroup = null
     }
 
-    // The catalogue's pages, and one folder's while it is open.
+    // The catalogue's pages, and one folder's or widget's while it is open.
     private fun catalogue(): List<SettingsSection> =
         SettingsCatalogue.sections(context = this, viewModel = viewModel, actions = catalogueActions) +
-            listOfNotNull(folderPage?.section)
+            listOfNotNull(itemPage?.section)
 
-    private fun folderPageFor(key: String?): com.supernova.launcher.ui.settings.FolderStylePage? =
-        com.supernova.launcher.ui.settings.FolderTarget.fromKey(key)?.let {
-            com.supernova.launcher.ui.settings.FolderStylePage(this, viewModel, catalogueActions, it, resets)
-        }
+    // A widget's page keeps its look outside the prefs: a change there
+    // shows the rows and the preview again by itself.
+    private fun itemPageFor(key: String?): com.supernova.launcher.ui.settings.ItemPage? =
+        com.supernova.launcher.ui.settings.ItemPage.of(
+            key,
+            com.supernova.launcher.ui.settings.ItemPage.Host(this, viewModel, catalogueActions, resets) {
+                adapter.updatePrefs(viewModel.state.value.prefs)
+                bindPreviewPane(currentSection)
+            }
+        )
 
     private fun showTitle(@androidx.annotation.StringRes section: Int) {
         val page = com.supernova.launcher.ui.settings.PageTitle.of(section)
         binding.settingsTitle.setText(page.title)
-        folderPage?.takeIf { section == com.supernova.launcher.ui.settings.FolderStylePage.TITLE }
-            ?.let { binding.settingsTitle.text = it.title() }
+        itemPage?.takeIf { section == it.section.title }?.let { binding.settingsTitle.text = it.title() }
         binding.settingsTitlePlace.isVisible = page.place != null
         page.place?.let(binding.settingsTitlePlace::setText)
         binding.settingsTitle.updatePadding(bottom = if (page.place != null) dp(TITLE_PLACE_DP) else 0)
@@ -1592,7 +1613,8 @@ class SettingsActivity : AppCompatActivity() {
             com.supernova.launcher.ui.backdrop.BackdropStrength.of(prefs, surface),
             opaque = SurfaceOpacity.isOpaque(prefs, surface)
         )
-        previewBlur.setProgress(if (kind in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER) 1f else 0f)
+        // Nebula: not under the floating search window (PreviewBehind).
+        previewBlur.setProgress(if (com.supernova.launcher.ui.settings.PreviewBehind.blurs(kind, prefs)) 1f else 0f)
     }
 
     private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
@@ -1641,9 +1663,11 @@ class SettingsActivity : AppCompatActivity() {
                     )
                 )
             }
-            // One folder's page draws that folder.
-            val folder = folderPage?.takeIf { section?.title == it.section.title }
-            previews.shown = folder?.let { it::shown } ?: { it }
+            // One folder's or widget's page draws that one.
+            val item = itemPage?.takeIf { section?.title == it.section.title }
+            previews.shown = item?.let { it::shown } ?: { it }
+            view.widget = item?.widget
+            view.folder = item?.folder()
             previews.attach(view, preview.kind)
             fitPaneTo(view)
         }
@@ -1847,13 +1871,13 @@ class SettingsActivity : AppCompatActivity() {
         // A drawer tab's or folder's menu: the Drawer groups page, on that
         // group's own page when it gives one's id ("" is the list).
         val group = intent.getStringExtra(EXTRA_DRAWER_GROUP)
-        val folder = folderPageFor(intent.getStringExtra(EXTRA_FOLDER))
-        if (folder != null) {
-            folderPage = folder
+        val item = itemPageFor(intent.getStringExtra(EXTRA_FOLDER) ?: intent.getStringExtra(EXTRA_WIDGET))
+        if (item != null) {
+            itemPage = item
             sections = catalogue()
         }
         val page = when {
-            folder != null -> com.supernova.launcher.ui.settings.FolderStylePage.TITLE
+            item != null -> item.section.title
             intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false) -> R.string.desktop_search_bar
             group != null -> R.string.drawer_groups
             else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
@@ -2220,7 +2244,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.custom_shape_title)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.iconShapeCustom, current().encode())
                 viewModel.setIconShape(IconShape.CUSTOM)
             }
@@ -2275,7 +2299,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.desktop_grid)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.gridRows, rows)
                 viewModel.set(Pref.gridCols, cols)
                 viewModel.set(Pref.subgrid, dialogBinding.subgridCheck.isChecked)
@@ -2348,7 +2372,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.drawer_grid)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.drawerRows, portrait[0])
                 viewModel.set(Pref.drawerColumns, portrait[1])
                 viewModel.set(Pref.drawerRowsLand, landscape[0])
@@ -2478,7 +2502,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.folder_icon_appearance)
             .setView(dialogBinding.root)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.folderIconShape, shapeName)
                 viewModel.set(Pref.folderIconOutline, dialogBinding.outlineCheck.isChecked)
                 viewModel.set(Pref.folderMatchWindowColor, dialogBinding.matchColorCheck.isChecked)
@@ -2609,6 +2633,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive(android.content.DialogInterface.BUTTON_NEUTRAL)
     }
 
     // Staged in cacheDir/share like the backup, the only path the manifest
@@ -2679,10 +2704,8 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetCustomIcons(ticked.toSet()) }
             .setNegativeButton(R.string.cancel, null)
             .show()
-        // Reset is destructive: red.
-        resetButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE).apply {
-            setTextColor(getColor(R.color.accentRedText))
-        }
+            .destructive()
+        resetButton = dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)
         updateReset()
         // Room under the buttons, which sit close to the dialog's edge.
         dialog.findViewById<View>(androidx.appcompat.R.id.buttonPanel)?.let {
@@ -2721,6 +2744,7 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.reset) { _, _ -> viewModel.resetHiddenLabels() }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     private fun showThemes() = themes.show()
@@ -2745,6 +2769,7 @@ class SettingsActivity : AppCompatActivity() {
             .setPositiveButton(R.string.screen_restart_do) { _, _ -> viewModel.restartScreen(kind) }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     // Nebula: Undo right after (LookUndo holds Settings from starting again
@@ -2762,6 +2787,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     private fun confirmResetToDefaults() {
@@ -2798,6 +2824,7 @@ class SettingsActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
+            .destructive()
     }
 
     // ProcessPhoenix-style restart: schedule the launcher's MAIN/HOME intent
@@ -3213,7 +3240,7 @@ class SettingsActivity : AppCompatActivity() {
         MaterialAlertDialogBuilder(this)
             .setTitle(R.string.popup_menu_rows)
             .setView(scroll)
-            .setPositiveButton(R.string.ok) { _, _ ->
+            .setPositiveButton(R.string.save) { _, _ ->
                 viewModel.set(Pref.popupItemsHome, com.supernova.launcher.ui.PopupRows.encode(homeSelected))
                 viewModel.set(Pref.popupItemsDrawer, com.supernova.launcher.ui.PopupRows.encode(drawerSelected))
             }
@@ -3288,7 +3315,6 @@ class SettingsActivity : AppCompatActivity() {
 
 
         private const val STATE_SECTION = "settings_section"
-        private const val DIVIDER_ALPHA = 0x1A
         private const val STATE_GROUP = "settings_group"
         private const val STATE_FOLDER = "settings_folder"
         private const val STATE_PLACES = "settings_places"
@@ -3324,6 +3350,9 @@ class SettingsActivity : AppCompatActivity() {
 
         // Nebula (F2): one folder's Folders page (FolderTarget.key).
         const val EXTRA_FOLDER = "extra_folder"
+
+        // Nebula: one widget's page (WidgetTarget.key), from its Style row.
+        const val EXTRA_WIDGET = "extra_widget"
 
         // Widest the settings content column grows in landscape, as a
         // multiple of the display's short edge - the width it has in

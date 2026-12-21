@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.preview
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
@@ -13,12 +14,15 @@ import com.supernova.launcher.ui.ScrollEffect
 // The Page scroll effect picker's preview (#260): two mini home pages in a
 // real ViewPager2 with the real PageTransformers, swiped back and forth on
 // a loop by a fake drag, so each effect looks as it does on the home screen.
-// Built in code with its icons, never from a layout.
+// Built in code with its icons, never from a layout. Nebula: for the
+// drawer's swipes, two full drawer pages on the drawer's surface.
 @android.annotation.SuppressLint("ViewConstructor")
 class PageEffectPreviewView(
     context: Context,
     icons: List<Drawable>,
-    columns: Int
+    columns: Int,
+    // The drawer's surface colour, for its pages; null for home pages.
+    drawerSurface: Int? = null
 ) : FrameLayout(context) {
 
     private val pager = ViewPager2(context).apply {
@@ -35,9 +39,10 @@ class PageEffectPreviewView(
     private val clock = PreviewClock(this, ::onFrame)
 
     init {
-        // Most of the second page empty, as a newer page usually is.
+        // Most of the second page empty, as a newer page usually is; a
+        // drawer's pages are full of apps up to its last.
         val second = (icons.size * SECOND_PAGE_SHARE).toInt().coerceAtLeast(1)
-        val pages = listOf(icons, icons.takeLast(second))
+        val pages = listOf(icons, if (drawerSurface != null) icons.reversed() else icons.takeLast(second))
         pager.adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount(): Int = pages.size
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
@@ -59,6 +64,10 @@ class PageEffectPreviewView(
         // the pager's list comes before the sheet's options: left on, the
         // options never scrolled and the last ones stayed below the screen.
         pager.getChildAt(0)?.isNestedScrollingEnabled = false
+        // The drawer's sheet stays while its pages turn over it.
+        drawerSurface?.let { surface ->
+            addView(View(context).apply { setBackgroundColor(surface) }, LayoutParams(MATCH, MATCH))
+        }
         addView(pager, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
     }
@@ -122,5 +131,6 @@ class PageEffectPreviewView(
         const val SWIPE_MS = 650L
         const val LOOP_MS = 2 * (REST_MS + SWIPE_MS)
         const val SECOND_PAGE_SHARE = 0.4f
+        const val MATCH = LayoutParams.MATCH_PARENT
     }
 }

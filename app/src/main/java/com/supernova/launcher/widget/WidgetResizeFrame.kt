@@ -2,11 +2,11 @@ package com.supernova.launcher.widget
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Paint
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.WidgetResizeUnits
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.ui.cellSize
 import kotlin.math.roundToInt
@@ -38,13 +38,19 @@ class WidgetResizeFrame(
     private val snapDurationMs: Long = 0L,
     // Steps per cell across and down: the widget's precision
     // (WidgetUnits). cellX, spanX and the rest, and what roomProvider and
-    // onCommit are handed, all count these steps.
-    units: WidgetUnits.Steps = WidgetUnits.Steps(1, 1),
+    // onCommit are handed, all count these steps (steps.units). Nebula: an
+    // edge snaps to steps.snaps, the same but on a widget placed with Fine
+    // positioning, and roomProvider's answer counts those.
+    steps: WidgetResizeUnits.Frame = WidgetResizeUnits.Frame(WidgetUnits.Steps(1, 1)),
     private val onCommit: (cellX: Int, cellY: Int, spanX: Int, spanY: Int) -> Unit
 ) : View(context) {
 
-    private val unitsX = units.x
-    private val unitsY = units.y
+    private val unitsX = steps.units.x
+    private val unitsY = steps.units.y
+    private val snapsX = steps.snaps.x
+    private val snapsY = steps.snaps.y
+    private val strideX = steps.strideX
+    private val strideY = steps.strideY
 
     enum class Press { EDGE, WIDGET, OUTSIDE }
 
@@ -68,29 +74,9 @@ class WidgetResizeFrame(
     // The widget's host view, resized live under the frame.
     private var widgetView: View? = null
 
-    private val handleRadius = HANDLE_RADIUS_DP * resources.displayMetrics.density
+    // The frame's outline and handles, as a feed card's frame has them.
+    private val look = ResizeFrameLook(resources.displayMetrics.density)
     private val grabBand = GRAB_BAND_DP * resources.displayMetrics.density
-
-    private val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = 2f * resources.displayMetrics.density
-        color = OUTLINE_COLOR
-    }
-    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = HANDLE_COLOR }
-
-    // Nebula: a dark edge under the white outline and handles, so the frame
-    // still shows on a light wallpaper or a white widget.
-    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = outlinePaint.strokeWidth + 2f * EDGE_DP * resources.displayMetrics.density
-        color = EDGE_COLOR
-    }
-    private val handleEdgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = EDGE_COLOR }
-    private val handleEdgeRadius = handleRadius + EDGE_DP * resources.displayMetrics.density
-
-    // The handles in the order they are drawn: each dark edge under its handle.
-    private val handleRadii = floatArrayOf(handleEdgeRadius, handleRadius)
-    private val handlePaints = arrayOf(handleEdgePaint, handlePaint)
 
     // The edges the drag in progress moves.
     private var dragLeft = false
@@ -176,8 +162,8 @@ class WidgetResizeFrame(
         startCellY = cellY
         startSpanX = spanX
         startSpanY = spanY
-        cellWidthPx = (cellSize(canvas.width, cells.cols) / unitsX).coerceAtLeast(1)
-        cellHeightPx = (cellSize(canvas.height, cells.rows) / unitsY).coerceAtLeast(1)
+        cellWidthPx = (cellSize(canvas.width, cells.cols) / snapsX).coerceAtLeast(1)
+        cellHeightPx = (cellSize(canvas.height, cells.rows) / snapsY).coerceAtLeast(1)
         room = roomProvider(cellX, cellY, spanX, spanY)
     }
 
@@ -209,40 +195,35 @@ class WidgetResizeFrame(
     }
 
     override fun onDraw(canvas: Canvas) {
-        val inset = outlinePaint.strokeWidth
-        val corner = CORNER_DP * resources.displayMetrics.density
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, corner, corner, edgePaint)
-        canvas.drawRoundRect(inset, inset, width - inset, height - inset, corner, corner, outlinePaint)
-        // Each handle's dark edge first, then the handle over it.
-        for (layer in handleRadii.indices) {
-            val radius = handleRadii[layer]
-            val paint = handlePaints[layer]
-            canvas.drawCircle(inset, height / 2f, radius, paint)
-            canvas.drawCircle(width - inset, height / 2f, radius, paint)
-            canvas.drawCircle(width / 2f, inset, radius, paint)
-            canvas.drawCircle(width / 2f, height - inset, radius, paint)
-        }
+        val inset = look.inset
+        look.drawOutline(canvas, inset, inset, width - inset, height - inset)
+        look.drawHandle(canvas, inset, height / 2f)
+        look.drawHandle(canvas, width - inset, height / 2f)
+        look.drawHandle(canvas, width / 2f, inset)
+        look.drawHandle(canvas, width / 2f, height - inset)
     }
 
     private fun applyDrag(dx: Float, dy: Float) {
-        val cellsX = (dx / cellWidthPx).roundToInt()
-        val cellsY = (dy / cellHeightPx).roundToInt()
+        val cellsX = (dx / cellWidthPx).roundToInt() * strideX
+        val cellsY = (dy / cellHeightPx).roundToInt() * strideY
+        val leastX = WidgetResizeUnits.leastSpan(startSpanX, strideX)
+        val leastY = WidgetResizeUnits.leastSpan(startSpanY, strideY)
 
         var newCellX = cellX
         var newSpanX = spanX
         if (dragRight) {
-            newSpanX = (startSpanX + cellsX).coerceIn(MIN_SPAN, startSpanX + room.right)
+            newSpanX = (startSpanX + cellsX).coerceIn(leastX, startSpanX + room.right * strideX)
         } else if (dragLeft) {
-            newSpanX = (startSpanX - cellsX).coerceIn(MIN_SPAN, startSpanX + room.left)
+            newSpanX = (startSpanX - cellsX).coerceIn(leastX, startSpanX + room.left * strideX)
             newCellX = startCellX + (startSpanX - newSpanX)
         }
 
         var newCellY = cellY
         var newSpanY = spanY
         if (dragBottom) {
-            newSpanY = (startSpanY + cellsY).coerceIn(MIN_SPAN, startSpanY + room.bottom)
+            newSpanY = (startSpanY + cellsY).coerceIn(leastY, startSpanY + room.bottom * strideY)
         } else if (dragTop) {
-            newSpanY = (startSpanY - cellsY).coerceIn(MIN_SPAN, startSpanY + room.top)
+            newSpanY = (startSpanY - cellsY).coerceIn(leastY, startSpanY + room.top * strideY)
             newCellY = startCellY + (startSpanY - newSpanY)
         }
 
@@ -304,17 +285,8 @@ class WidgetResizeFrame(
     }
 
     companion object {
-        private const val HANDLE_RADIUS_DP = 9.5f
         // How far either side of an edge a press still takes it.
         private const val GRAB_BAND_DP = 24f
-        // One step: a cell, or half a cell with subgrid positioning.
-        private const val MIN_SPAN = 1
-        private const val OUTLINE_COLOR = 0xCCFFFFFF.toInt()
-        private const val HANDLE_COLOR = 0xFFFFFFFF.toInt()
-        private const val EDGE_COLOR = 0x66000000
-        // How far the dark edge shows past the white, each side.
-        private const val EDGE_DP = 1f
-        private const val CORNER_DP = 8f
     }
 }
 

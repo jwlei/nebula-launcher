@@ -16,10 +16,12 @@ class SurfaceBorderTest {
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.POPUP, style))
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.DRAWER, style))
         assertEquals(2, SurfaceBorder.widthDp(SurfaceId.CARDS, style))
+        // Nebula: the bars take their kind's (Bars) on a filled bar.
+        assertEquals(2, SurfaceBorder.widthDp(SurfaceId.SEARCH_BAR, style))
         // One stored for another surface goes unread: the home screen is the
-        // wallpaper, and the search bars draw their own outline.
+        // wallpaper, and Settings is no surface of the launcher's.
         assertEquals(0, SurfaceBorder.widthDp(SurfaceId.HOME, style))
-        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.SEARCH_BAR, style))
+        assertEquals(0, SurfaceBorder.widthDp(SurfaceId.SETTINGS, style))
     }
 
     @Test

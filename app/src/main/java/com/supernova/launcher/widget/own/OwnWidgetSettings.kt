@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // Nebula: what each of Nebula's own widgets (OwnWidget) is set to, in its
-// Style screen (ui/OwnWidgetSections). Every one can stand on the widgets'
+// page in Settings (ui/settings/OwnWidgetRows). Every one can stand on the widgets'
 // panel or straight on the wallpaper.
 
 @Serializable

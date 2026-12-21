@@ -14,6 +14,7 @@ import com.supernova.launcher.modes.Favorite
 import com.supernova.launcher.modes.FavoriteWidget
 import com.supernova.launcher.modes.HomeListAdapter
 import com.supernova.launcher.modes.LettersPiece
+import com.supernova.launcher.modes.ListIcons
 import com.supernova.launcher.modes.ListFrame
 import com.supernova.launcher.modes.ListLook
 import com.supernova.launcher.modes.ListPiece
@@ -21,6 +22,7 @@ import com.supernova.launcher.modes.ListRow
 import com.supernova.launcher.modes.ListRows
 import com.supernova.launcher.modes.SearchPiece
 import com.supernova.launcher.modes.WidgetStandIn
+import com.supernova.launcher.ui.ItemIcons
 import com.supernova.launcher.ui.LabelSections
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
@@ -38,10 +40,12 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     private val screen = ListFrame(context, list, letters, search)
     private val apps = viewModel.visibleApps()
     private val rows = ListRows(apps, LabelSections::of)
+    // Nebula: the icons as the list draws them (ListIcons): badged, and a
+    // folder's made of its apps.
+    private val icons = ListIcons(viewModel, ItemIcons(context, viewModel))
     private val adapter = HomeListAdapter(object : HomeListAdapter.Host {
-        override fun icon(app: LaunchableApp, onLate: () -> Unit): Drawable? = viewModel.appCatalog().iconFor(app)
-        override fun folderIcon(folder: ListRow.Folder, onLate: () -> Unit): Drawable? =
-            folder.apps.firstOrNull()?.let(viewModel.appCatalog()::iconFor)
+        override fun icon(app: LaunchableApp, onLate: () -> Unit): Drawable? = icons.of(app, onLate)
+        override fun folderIcon(folder: ListRow.Folder, onLate: () -> Unit): Drawable? = icons.of(folder, onLate)
         override fun onTap(view: View, row: ListRow) = Unit
         override fun onHold(view: View, row: ListRow) = Unit
         override fun widget(widget: FavoriteWidget): View = WidgetStandIn.of(context, widget)

@@ -7,10 +7,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.PathInterpolator
 import android.widget.Toast
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
@@ -61,10 +61,6 @@ class WorkspaceDrops(
     private var reorderCanvas: ViewGroup? = null
     private var reorderCellW = 1
     private var reorderCellH = 1
-
-    // Material fast-out-slow-in: preview slides accelerate away and settle
-    // gently instead of moving linearly.
-    private val reorderInterpolator = PathInterpolator(EASE_OUT_X, 0f, EASE_IN_X, 1f)
 
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
@@ -118,13 +114,16 @@ class WorkspaceDrops(
                 }
                 val large = movingItem.isLargeIcon
                 val target = when {
-                    widget -> widgetDropRect(movingItem, cellX, cellY, rawCellX, rawCellY)
+                    widget -> widgetDropRect(movingItem, rawCellX, rawCellY)
                     large -> largeIconRect(movingItem, rawCellX, rawCellY)
                     else -> iconRectAt(workspaceX, workspaceY, prefs.gridCols, prefs.gridRows)
                 }
                 val (spanX, spanY) = if (widget || large) WorkspaceGeometry.wholeSpans(target) else 1 to 1
+                // Nebula: on its part on the grid, for a widget let go where
+                // it hangs over the edge (FinePlacement).
                 val moves = WorkspaceGeometry.solveReorder(
-                    model, page, target, prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
+                    model, page, FinePlacement.onGrid(target, prefs.gridCols, prefs.gridRows),
+                    prefs.gridCols, prefs.gridRows, setOf(movingItem.id)
                 )
                 if (moves == null && !pageHasRoom(model, page, target, spanX, spanY, setOf(movingItem.id))) {
                     Toast.makeText(context, R.string.no_room_on_page, Toast.LENGTH_SHORT).show()
@@ -237,34 +236,31 @@ class WorkspaceDrops(
     // its top-left on the hovered cell, or with a widget precision finer
     // than whole cells on the nearest step of it (WidgetUnits). rawCellX is
     // the drop point, half a cell in from the picture's top-left.
-    private fun widgetDropRect(
-        item: LauncherItem,
-        cellX: Int,
-        cellY: Int,
-        rawCellX: Float,
-        rawCellY: Float
-    ): WorkspaceGeometry.CellRect {
+    // Nebula: the steps count from where the widget is, which is the same
+    // for one on them and keeps a finely placed one's offset (Fine
+    // positioning). It lands on the grid, or no further past its edge than
+    // it already hung, and on a fine grid is pulled onto the page's middle
+    // when it is let go right by it (WidgetDrag).
+    private fun widgetDropRect(item: LauncherItem, rawCellX: Float, rawCellY: Float): WorkspaceGeometry.CellRect {
         val prefs = viewModel.state.value.prefs
         val rect = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
+        val steps = widgetSteps(item)
         val width = rect.right - rect.left
         val height = rect.bottom - rect.top
-        val steps = widgetSteps(item)
-        fun anchor(cell: Int, raw: Float, size: Float, count: Int, units: Int): Float {
-            val most = (count - size).coerceAtLeast(0f)
-            val start = if (units > 1) ((raw - HALF_CELL) * units).roundToInt() / units.toFloat() else cell.toFloat()
-            return start.coerceIn(0f, most)
-        }
-        val left = anchor(cellX, rawCellX, width, prefs.gridCols, steps.x)
-        val top = anchor(cellY, rawCellY, height, prefs.gridRows, steps.y)
+        val (cellWidth, cellHeight) = host.cellSizePx()
+        val snap = context.resources.displayMetrics.density * WidgetDrag.SNAP_DP
+        val left = WidgetDrag.Axis(rect.left, width, prefs.gridCols, steps.x)
+            .start(rawCellX - HALF_CELL, snap / cellWidth.coerceAtLeast(1))
+        val top = WidgetDrag.Axis(rect.top, height, prefs.gridRows, steps.y)
+            .start(rawCellY - HALF_CELL, snap / cellHeight.coerceAtLeast(1))
         return WorkspaceGeometry.CellRect(left, top, left + width, top + height)
     }
 
-    // The steps a widget moves in, on the cells as they are now.
+    // The steps a widget moves in, on the cells as they are now. Nebula:
+    // its precision's, not Fine positioning's (WidgetDrag.steps).
     fun widgetSteps(item: LauncherItem): com.supernova.launcher.data.WidgetUnits.Steps {
         val (cellWidth, cellHeight) = host.cellSizePx()
-        return com.supernova.launcher.data.WidgetUnits.forWidget(
-            item, viewModel.state.value.prefs, cellWidth.toFloat(), cellHeight.toFloat()
-        )
+        return WidgetDrag.steps(item, viewModel.state.value.prefs, cellWidth.toFloat(), cellHeight.toFloat())
     }
 
     // Whether a drop that can't push its neighbours aside still has a free
@@ -411,7 +407,7 @@ class WorkspaceDrops(
             is DragPayload.ExistingItem -> {
                 val item = viewModel.state.value.model.items.firstOrNull { it.id == payload.itemId } ?: return null
                 if (item.itemType == ItemType.WIDGET) {
-                    widgetDropRect(item, cellX, cellY, rawCellX, rawCellY) to setOf(item.id)
+                    widgetDropRect(item, rawCellX, rawCellY) to setOf(item.id)
                 } else if (item.isLargeIcon) {
                     largeIconRect(item, rawCellX, rawCellY) to setOf(item.id)
                 } else {
@@ -451,8 +447,11 @@ class WorkspaceDrops(
         }
         val run = Runnable {
             val prefs = viewModel.state.value.prefs
+            // Nebula: a widget hanging over the grid's edge makes room on
+            // its part on the grid (FinePlacement).
             val moves = WorkspaceGeometry.solveReorder(
-                viewModel.state.value.model, page, target, prefs.gridCols, prefs.gridRows, exclude
+                viewModel.state.value.model, page, FinePlacement.onGrid(target, prefs.gridCols, prefs.gridRows),
+                prefs.gridCols, prefs.gridRows, exclude
             )
             previewReorder(moves.orEmpty().associate { it.itemId to (it.dCellX to it.dCellY) })
         }
@@ -493,7 +492,8 @@ class WorkspaceDrops(
             if (useAnim) {
                 child.animate().translationX(tx).translationY(ty)
                     .setDuration(Animations.duration(viewModel.state.value.prefs, REORDER_ANIM_MS))
-                    .setInterpolator(reorderInterpolator)
+                    // Already on screen and only moving aside.
+                    .setInterpolator(Motion.MOVE)
                     .start()
             } else {
                 child.animate().cancel()
@@ -508,17 +508,13 @@ class WorkspaceDrops(
         // aside, how fast they slide, and how large the folder-merge centre
         // zone of an icon is (in cells, each side of the centre).
         const val REORDER_HOVER_DELAY_MS = 250L
-        const val REORDER_ANIM_MS = 180L
+        const val REORDER_ANIM_MS = Motion.REORDER_SHIFT_MS
         const val FOLDER_CENTER_ZONE = 0.35f
         const val FOLDER_PULSE_SCALE = 1.18f
         const val FOLDER_PULSE_MS = 90L
 
         // An icon's point is its centre, half a cell in from its cell's edge.
         const val HALF_CELL = 0.5f
-
-        // Material fast-out-slow-in, as control points.
-        const val EASE_OUT_X = 0.4f
-        const val EASE_IN_X = 0.2f
 
         // What an icon dropped on its middle joins, or makes a folder with.
         val FOLDER_TARGETS = setOf(ItemType.APP, ItemType.SHORTCUT, ItemType.FOLDER)

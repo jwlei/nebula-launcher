@@ -2,25 +2,22 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.core.view.isVisible
-import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.backdrop.Backdrop
+import com.supernova.launcher.ui.backdrop.CastShadow
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceShapes
 import com.supernova.launcher.ui.settings.DrawerDockSpacing
+import com.supernova.launcher.ui.theme.SurfaceRoom
 
 // Nebula: the drawer's dock (data/DrawerDock), a panel in the drawer's sheet
 // over the foot of its list, its cells lined up with the drawer's columns as
@@ -45,18 +42,8 @@ class DrawerDockRow(private val context: Context) {
     // The next tab's, beside it while a swipe moves it.
     private val peek = FrequentAppsRowView(context).apply { visibility = View.GONE }
 
-    // Nebula: "+n" in the panel's end corner while n entries wait past the
-    // columns (DrawerDock.overflow), so they aren't silently out of sight.
-    private val more = TextView(context).apply {
-        visibility = View.GONE
-        gravity = Gravity.CENTER
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, MORE_TEXT_SP)
-        val padH = context.dp(MORE_PAD_H_DP)
-        setPadding(padH, 0, padH, 0)
-        minHeight = context.dp(MORE_HEIGHT_DP)
-        contentDescription = context.getString(R.string.drawer_dock_more_description)
-        SpokenRole.button(this)
-    }
+    // Nebula: "+n" in the panel's end corner (DrawerDockMore).
+    private val more = DrawerDockMore.chip(context)
 
     val view: FrameLayout = Overlay(context).apply {
         visibility = View.GONE
@@ -68,7 +55,7 @@ class DrawerDockRow(private val context: Context) {
         layoutParams = LinearLayout.LayoutParams(MATCH, WRAP)
         addView(row, FrameLayout.LayoutParams(MATCH, WRAP))
         addView(peek, FrameLayout.LayoutParams(MATCH, WRAP))
-        addView(more, FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END))
+        addView(more, DrawerDockMore.params())
         addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> notifySpace() }
     }
 
@@ -81,7 +68,7 @@ class DrawerDockRow(private val context: Context) {
         set(value) {
             if (field == value) return
             field = value
-            shownDock?.let(::place)
+            if (shownDock != null) place(shownRoom)
         }
 
     // The room the list leaves at its end for the tab's own dock: the panel
@@ -89,8 +76,9 @@ class DrawerDockRow(private val context: Context) {
     // brings one in over a tab without.
     val space: Int
         get() {
-            val dock = shownDock?.takeIf { view.isVisible && ownShown } ?: return 0
-            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + 2 * context.dp(dock.marginVDp)
+            val shown = shownDock != null && view.isVisible && ownShown
+            if (!shown || view.measuredHeight == 0) return 0
+            return DrawerDockSpacing.extent(view) + DrawerDockSpacing.around(context, shownRoom)
         }
 
     // How far up from the list's foot the dock reaches, its margin over it
@@ -103,10 +91,14 @@ class DrawerDockRow(private val context: Context) {
     // how far up a neighbouring tab's list, sliding in with a dock of its
     // own, stops its rows.
     val reach: Int
+        get() = room.let { if (it == 0) 0 else it + footInset }
+
+    // The room such a dock takes at the list's end, as space does for the
+    // tab's own: what a neighbouring tab's list pads its end by.
+    val room: Int
         get() {
-            val dock = shownDock ?: return 0
-            val around = 2 * context.dp(dock.marginVDp) + footInset
-            return if (view.measuredHeight == 0) 0 else DrawerDockSpacing.extent(view) + around
+            if (shownDock == null || view.measuredHeight == 0) return 0
+            return DrawerDockSpacing.extent(view) + DrawerDockSpacing.around(context, shownRoom)
         }
 
     // Told when space changes, so the list pads its end to match.
@@ -114,6 +106,9 @@ class DrawerDockRow(private val context: Context) {
     private var lastSpace = 0
 
     private var shownDock: DrawerDock? = null
+
+    // Nebula: its room as drawn (DrawerDockSpacing.room), set with the dock.
+    private var shownRoom = SurfaceRoom()
     private var shownCells: Cells? = null
     private var textColor = 0
 
@@ -158,8 +153,9 @@ class DrawerDockRow(private val context: Context) {
         hideOnSettle = false
         view.visibility = View.VISIBLE
         shownDock = dock
+        shownRoom = DrawerDockSpacing.room(prefs, dock)
         shownCells = cells
-        place(dock)
+        place(shownRoom)
         val resolved = Styles.resolve(context, prefs).of(SurfaceId.DRAWER_DOCK)
         textColor = resolved.text
         val radius = context.dp(if (dock.pill) PILL_DP else dock.radiusDp).toFloat()
@@ -170,6 +166,11 @@ class DrawerDockRow(private val context: Context) {
             outlined -> SurfaceShapes.background(Color.TRANSPARENT, null, radius)
             else -> null
         }
+        // Nebula: its shadow round the background, none without one; before
+        // its border, which a plain shape made one that paints it takes again.
+        val shadow = CastShadow.painted(view, prefs, SurfaceId.DRAWER_DOCK)?.takeIf { dock.background }
+        CastShadow.on(view, SurfaceId.DRAWER_DOCK, shadow, prefs)
+        casts = shadow != null
         val config = StyleConfig.decode(prefs.styleConfig)
         val own = config.isOwn(SurfaceId.DRAWER_DOCK)
         if (dock.background || outlined) {
@@ -198,16 +199,8 @@ class DrawerDockRow(private val context: Context) {
     // Nebula: the "+n" for count entries that don't fit, none at 0; a tap
     // hands it to onTap, which lists them. Call after show (its text colour).
     fun showOverflow(count: Int, onTap: (View) -> Unit) {
-        more.isVisible = count > 0
+        DrawerDockMore.paint(more, count, textColor)
         if (count <= 0) return
-        more.text = context.getString(R.string.drawer_dock_more, count)
-        // Its name hides the "+3" from a screen reader, so the name counts them.
-        more.contentDescription = context.resources.getQuantityString(R.plurals.drawer_dock_more_count, count, count)
-        more.setTextColor(textColor)
-        more.background = GradientDrawable().apply {
-            cornerRadius = context.dp(MORE_HEIGHT_DP).toFloat()
-            setColor((MORE_PLATE_ALPHA shl ALPHA_SHIFT) or (textColor and RGB_MASK))
-        }
         more.setOnClickListener(onTap)
     }
 
@@ -318,17 +311,22 @@ class DrawerDockRow(private val context: Context) {
         onSpaceChanged?.invoke()
     }
 
+    // Nebula: whether it paints a shadow now (SurfaceShadows), which reaches
+    // past the panel: the drawer's sheet then doesn't clip it.
+    var casts = false
+        private set
+
     // Round it the dock's margins, the drawer's side padding added, so its
-    // cells stay over the columns, and its foot the dock's margin above the
-    // list's (Overlay sets its top); inside it the dock's padding. Side
-    // padding below 0 moves the panel's ends in by as much as its margin and
-    // its cells back out by its padding, so they keep over the columns.
-    private fun place(dock: DrawerDock) {
-        val inward = context.dp(DrawerDockSpacing.side(dock))
-        val side = (shownCells?.sidePx ?: 0) + context.dp(dock.marginHDp) - inward
-        val bottom = context.dp(dock.marginVDp) + footInset
-        val pad = context.dp(DrawerDockSpacing.vertical(dock))
-        view.setPadding(inward, pad, inward, pad)
+    // cells stay over the columns, and its foot the dock's bottom margin
+    // above the list's (Overlay sets its top; its top margin is in space);
+    // inside it the dock's padding. Side padding below 0 moves the panel's
+    // ends in by as much as its margin and its cells back out by its
+    // padding, so they keep over the columns.
+    private fun place(room: SurfaceRoom) {
+        val inward = context.dp(room.paddingSide)
+        val side = (shownCells?.sidePx ?: 0) + context.dp(room.marginSide) - inward
+        val bottom = context.dp(room.marginBottom) + footInset
+        view.setPadding(inward, context.dp(room.paddingTop), inward, context.dp(room.paddingBottom))
         val lp = view.layoutParams as? ViewGroup.MarginLayoutParams ?: return
         if (lp.leftMargin == side && lp.rightMargin == side && lp.bottomMargin == bottom) return
         lp.leftMargin = side
@@ -350,12 +348,6 @@ class DrawerDockRow(private val context: Context) {
 
     private companion object {
         const val PILL_DP = 999
-        const val MORE_TEXT_SP = 11f
-        const val MORE_PAD_H_DP = 6
-        const val MORE_HEIGHT_DP = 18
-        const val MORE_PLATE_ALPHA = 0x33
-        const val ALPHA_SHIFT = 24
-        const val RGB_MASK = 0xFFFFFF
         const val MATCH = ViewGroup.LayoutParams.MATCH_PARENT
         const val WRAP = ViewGroup.LayoutParams.WRAP_CONTENT
     }

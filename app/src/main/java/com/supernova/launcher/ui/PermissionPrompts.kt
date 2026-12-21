@@ -26,7 +26,7 @@ object PermissionPrompts {
 
     fun explainNotificationAccess(activity: Activity, @StringRes message: Int) {
         if (SupernovaNotificationListener.isEnabled(activity)) return
-        MaterialAlertDialogBuilder(activity)
+        MaterialAlertDialogBuilder(activity.dialogColors())
             .setTitle(R.string.notification_access_title)
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> openNotificationAccessWithHelp(activity) }
@@ -50,7 +50,7 @@ object PermissionPrompts {
     // Nebula: the help itself, Open settings running open. The accessibility
     // switch is restricted the same way (explainAccessibility).
     private fun restrictedHelp(activity: Activity, @StringRes title: Int, @StringRes message: Int, open: () -> Unit) {
-        MaterialAlertDialogBuilder(activity)
+        MaterialAlertDialogBuilder(activity.dialogColors())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton(R.string.open_settings) { _, _ -> open() }
@@ -135,7 +135,7 @@ object PermissionPrompts {
     // the service does and doesn't do, and an explicit Agree. Every way into
     // the accessibility settings goes through here while the service is off.
     fun explainAccessibility(activity: Activity) {
-        MaterialAlertDialogBuilder(activity)
+        MaterialAlertDialogBuilder(activity.dialogColors())
             .setTitle(R.string.accessibility_needed_title)
             .setMessage(R.string.nebula_accessibility_disclosure)
             .setPositiveButton(R.string.accessibility_agree) { _, _ ->

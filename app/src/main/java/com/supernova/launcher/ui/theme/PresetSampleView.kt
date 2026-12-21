@@ -10,11 +10,10 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DockBgStyle
-import com.supernova.launcher.ui.DockPill
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 
 // Nebula: a preset on a small screen, as the settings it writes would draw
@@ -36,6 +35,9 @@ internal class PresetSampleView(
     private val styles = Styles.resolve(context, worn)
     private val icons = PresetSampleIcons(GlassPrefs.icons(worn))
     private val homeBar = SearchBarConfig.decode(worn.searchBarConfig).desktop
+    // Nebula: where the bar is, if anywhere, as the home screen places it.
+    private val barAt = SearchBarPlacement.onHome(worn, homeBar)
+    private val barShown = barAt != SearchBarPlacement.NONE && barAt != SearchBarPlacement.WIDGET
     private val labels = LabelStyler.parseColor(worn.labelColor, context.getColor(R.color.onWallpaper))
     private val dock = plate(SurfaceId.DOCK)
     private val bar = plate(SurfaceId.SEARCH_BAR, fill = barFill(styles.of(SurfaceId.SEARCH_BAR)))
@@ -63,51 +65,72 @@ internal class PresetSampleView(
         val slot = (w - 2 * edge) / COLUMNS
         val size = minOf(slot * ICON_OF_SLOT, h * ICON_OF_HEIGHT)
         val density = resources.displayMetrics.density
-
-        // From the foot up: the dock, then the bar over it.
-        val dockHeight = size + 2 * h * DOCK_PAD
-        dock.area.set(edge, h - edge - dockHeight, w - edge, h - edge)
-        dock.radiusDp = dockRadius(dockHeight / density)
         val barHeight = h * BAR_HEIGHT
-        val barBottom = dock.area.top - h * GAP
-        bar.area.set(edge, barBottom - barHeight, w - edge, barBottom)
-        bar.radiusDp = barHeight / density / 2 * homeBar.radius / DesktopSearchBarConfig.MAX_RADIUS
+        bar.radiusDp = SampleCorners.barDp(homeBar.radius, barHeight / density)
+        val foot = layoutFoot(w, h, size, barHeight)
         val middle = dock.area.centerY()
         docked.forEachIndexed { at, app ->
             val center = edge + slot * (at + HALF)
             app.set(center - size / 2, middle - size / 2, center + size / 2, middle + size / 2)
         }
 
-        // From the top down: the apps' rows, and the menu under the one pressed.
+        // From the top down, under a bar pinned there: the apps' rows, and
+        // the menu under the one pressed.
+        if (barAt == SearchBarPlacement.TOP) bar.area.set(edge, edge, w - edge, edge + barHeight)
+        val shift = if (barAt == SearchBarPlacement.TOP) bar.area.bottom else 0f
         page.forEachIndexed { at, app ->
             val center = edge + slot * (at % COLUMNS + HALF)
-            val top = h * (PAGE_TOP + ROW_PITCH * (at / COLUMNS))
+            val top = shift + h * (PAGE_TOP + ROW_PITCH * (at / COLUMNS))
             app.set(center - size / 2, top, center + size / 2, top + size)
         }
         val pressed = page[PRESSED]
         val menuTop = pressed.bottom + h * GAP
-        val menuBottom = minOf(menuTop + h * MENU_HEIGHT, bar.area.top - h * GAP)
+        val menuBottom = minOf(menuTop + h * MENU_HEIGHT, foot - h * GAP)
         val menuLeft = minOf(pressed.left, w - edge - w * MENU_WIDTH)
         menu.area.set(menuLeft, menuTop, menuLeft + w * MENU_WIDTH, menuBottom)
     }
 
-    // The dock's corners as LauncherActivity rounds them, scaled to this
-    // smaller dock, and never past a pill.
-    private fun dockRadius(heightDp: Float): Float = when (worn.dockBgStyle) {
-        DockBgStyle.SQUARE -> 0f
-        else -> minOf(DockPill.radiusDp(worn) * heightDp / REAL_DOCK_DP, heightDp / 2)
+    // From the foot up, as the home screen stacks them: a bar under the dock
+    // (or alone, with no dock), the dock, a bar over it. Returns the top of
+    // the highest.
+    private fun layoutFoot(w: Int, h: Int, iconSize: Float, barHeight: Float): Float {
+        val edge = painter.dp(EDGE)
+        var foot = h - edge
+        val barAbove = barShown && barAt == SearchBarPlacement.DOCK_ABOVE && worn.dockEnabled
+        if (barShown && barAt != SearchBarPlacement.TOP && !barAbove) {
+            bar.area.set(edge, foot - barHeight, w - edge, foot)
+            foot = bar.area.top - h * GAP
+        }
+        if (worn.dockEnabled) {
+            val dockHeight = iconSize + 2 * h * DOCK_PAD
+            dock.area.set(edge, foot - dockHeight, w - edge, foot)
+            dock.radiusDp = SampleCorners.dockDp(worn, dockHeight / resources.displayMetrics.density)
+            foot = dock.area.top - h * GAP
+        }
+        if (barAbove) {
+            bar.area.set(edge, foot - barHeight, w - edge, foot)
+            foot = bar.area.top - h * GAP
+        }
+        return foot + h * GAP
     }
 
+    // Nebula: what the home screen shows as set: its tint over the
+    // wallpaper, names only with labels on, the bar where it is placed and
+    // the dock while it is on.
     override fun onDraw(canvas: Canvas) = painter.screen(canvas, BackdropStrength.of(worn, SurfaceId.HOME)) {
+        drawColor(styles.of(SurfaceId.HOME).surface)
         page.forEachIndexed { at, app ->
             // The pressed app's name is under its menu.
             icons.icon(this, app, at)
-            if (at != PRESSED) name(this, app, labels)
+            if (at != PRESSED && worn.showLabels) name(this, app, labels)
         }
         painter.plate(this, menu)
         painter.rows(this, menu, MENU_ROWS)
-        painter.plate(this, bar)
-        painter.field(this, bar)
+        if (barShown) {
+            painter.plate(this, bar)
+            painter.field(this, bar)
+        }
+        if (!worn.dockEnabled) return@screen
         // A dock with no background shows its apps on the wallpaper alone.
         if (worn.dockBgStyle != DockBgStyle.NONE) painter.plate(this, dock)
         docked.forEachIndexed { at, app -> icons.icon(this, app, COLUMNS * ROWS + at) }
@@ -142,7 +165,5 @@ internal class PresetSampleView(
         const val NAME_SHARE = 0.8f
         // Of the icon's height, between it and its name.
         const val NAME_GAP = 0.3f
-        // About how tall the real dock is, for its radius here.
-        const val REAL_DOCK_DP = 80f
     }
 }

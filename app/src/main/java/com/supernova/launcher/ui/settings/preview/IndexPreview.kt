@@ -58,14 +58,18 @@ class IndexPreview(
         it.adapter = adapter
     }
 
+    // Nebula: the tiles' room, which gives way to the panel's Bottom margin.
+    private val tilesRoom = FrameLayout(context).apply {
+        addView(tiles, FrameLayout.LayoutParams(MATCH, WRAP))
+        addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
+    }
+
     val view: View = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         // A picture of the panel: nothing on it takes a tap or is read out.
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addView(header, LinearLayout.LayoutParams(MATCH, context.dp(HEADER_DP)))
-        val room = FrameLayout(context).apply { addView(tiles, FrameLayout.LayoutParams(MATCH, WRAP)) }
-        room.addView(list, FrameLayout.LayoutParams(MATCH, WRAP))
-        addView(room, LinearLayout.LayoutParams(MATCH, context.dp(TILES_DP)))
+        addView(tilesRoom, LinearLayout.LayoutParams(MATCH, context.dp(TILES_DP)))
     }
 
     fun show(prefs: LauncherPrefs) {
@@ -73,6 +77,7 @@ class IndexPreview(
         val edge = context.dp(room.side)
         header.setPadding(edge, 0, edge, 0)
         tiles.setPadding(edge, 0, edge, 0)
+        placeFoot(context.dp(room.foot))
         val views = IndexSearchViews(
             context, textColor, LabelStyler.typeface(prefs, LabelContext.DRAWER), context.dp(room.gap)
         )
@@ -104,7 +109,7 @@ class IndexPreview(
         side: Int
     ) {
         val gap = context.dp(SurfaceSpacing.index(prefs).rowGap)
-        val rows = ((context.dp(TILES_DP) + gap) / (side + gap)).coerceAtLeast(1)
+        val rows = ((tilesRoom.layoutParams.height + gap) / (side + gap)).coerceAtLeast(1)
         val look = IndexSearchViews.TileLook.of(context, prefs).also { it.blurs = blurs }
         val shown = letters.take(columns * rows).map { letter ->
             views.letterTile(letter, side, look) {}
@@ -113,6 +118,15 @@ class IndexPreview(
         views.rows(shown, columns, side).forEachIndexed { i, row ->
             tiles.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply { if (i > 0) topMargin = gap })
         }
+    }
+
+    // The panel's Bottom margin under the tiles, taken from their room so
+    // the preview keeps one height while its bar is dragged.
+    private fun placeFoot(foot: Int) {
+        view.setPadding(0, 0, 0, foot)
+        val height = (context.dp(TILES_DP) - foot).coerceAtLeast(context.dp(TILES_MIN_DP))
+        val params = tilesRoom.layoutParams
+        if (params.height != height) tilesRoom.layoutParams = params.apply { this.height = height }
     }
 
     // letter: the one open, null on the letters.
@@ -138,7 +152,9 @@ class IndexPreview(
         // As the panel's own.
         const val HEADER_DP = 64
 
-        // Two rows of the default tiles, and the room under them.
+        // Two rows of the default tiles, and the room under them, the
+        // Bottom margin's included; at least a row of them.
         const val TILES_DP = 160
+        const val TILES_MIN_DP = 64
     }
 }

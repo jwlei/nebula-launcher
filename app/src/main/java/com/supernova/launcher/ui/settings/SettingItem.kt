@@ -10,7 +10,10 @@ import com.supernova.launcher.ui.ScrollEffect
 // What a Preview row renders; each kind maps to one build/tick path in
 // SettingsPreviewView. HOME and SEARCH_BAR are drawn over the wallpaper.
 enum class PreviewKind {
-    ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS
+    ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS,
+
+    // Nebula: the feed's miniature (FeedPreview).
+    FEED
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter
@@ -340,7 +343,12 @@ class Choice(
     // A motion setting's live preview: the choice opens as a sheet that
     // plays the option in force over its list (#260).
     val preview: ChoicePreview<*>? = null
-)
+) {
+    // Nebula: nine ways in reading order, top left to bottom right, the
+    // middle one all around: the choice opens as a 3 by 3 grid that draws
+    // them (CompassSheet).
+    var compass: Boolean = false
+}
 
 // What a Choice's sheet previews: its options, in the order the sheet
 // lists them.
@@ -348,4 +356,8 @@ sealed class ChoicePreview<T>(val values: List<T>) {
     object PageEffect : ChoicePreview<ScrollEffect>(ScrollEffect.entries)
     object Launch : ChoicePreview<LaunchAnimation>(LaunchAnimation.entries)
     object Drawer : ChoicePreview<DrawerTransition>(DrawerTransition.entries)
+    // Nebula: the drawer's swipes, on drawer pages (PageEffectPreviewView).
+    object DrawerPage : ChoicePreview<com.supernova.launcher.ui.DrawerPageEffect>(
+        com.supernova.launcher.ui.DrawerPageEffect.entries
+    )
 }

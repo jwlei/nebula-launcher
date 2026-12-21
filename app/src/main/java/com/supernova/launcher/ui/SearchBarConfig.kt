@@ -1,16 +1,23 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.IconGlass
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 // Where the desktop search bar sits. PERSISTENT is the bottom bar that stays
 // when the dock is off; TOP is pinned under the status bar on every page.
-// WIDGET is declared ahead of its consumer (the workspace-widget placement
-// arrives in a later phase) so configs written then decode now; settings
-// never offers it yet.
+// Nebula: WIDGET is the bar on a home screen page as a piece, moved and
+// resized as a widget is (BarPiece, BarPieceSync). There is one search bar:
+// placed freely it is on that page alone, never beside a fixed one or a
+// second piece. Settings offers Top, Above dock, Bottom (PERSISTENT) and
+// Placed freely (OFFERED):
+// DOCK_BELOW, which was Bottom but for leaving with the dock, is still read
+// and drawn as it was, and shows there as Bottom.
 enum class SearchBarPlacement {
     NONE, DOCK_ABOVE, DOCK_BELOW, PERSISTENT, TOP, WIDGET;
 
@@ -18,9 +25,24 @@ enum class SearchBarPlacement {
     // then run behind the navigation bar or edge to edge (LauncherActivity).
     val underDock: Boolean get() = this == DOCK_BELOW || this == PERSISTENT
 
+    // The choice Settings shows for it.
+    val offered: SearchBarPlacement get() = if (this == DOCK_BELOW) PERSISTENT else this
+
     companion object {
+        val OFFERED = listOf(TOP, DOCK_ABOVE, PERSISTENT, WIDGET)
+
         fun fromName(name: String): SearchBarPlacement =
             entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: NONE
+
+        // Nebula: where the home screen puts the bar: a launcher mode has
+        // its own search, or room for a widget (LauncherActivity, and the
+        // previews of a look, PresetSampleView).
+        fun onHome(prefs: LauncherPrefs, bar: DesktopSearchBarConfig): SearchBarPlacement =
+            if (HomeScreens.mode(prefs) == LauncherMode.GRID) {
+                fromName(bar.placement)
+            } else {
+                NONE
+            }
     }
 }
 
@@ -43,6 +65,9 @@ data class DesktopSearchBarConfig(
     val placement: String = "NONE",
     // Nebula: where it stood before it was turned off (SearchBarSwitch).
     val lastPlacement: String = "",
+    // Nebula: the fixed place it had before it was placed freely (WIDGET),
+    // for the way back (SearchBarSwitch.fixedPlace).
+    val fixedPlacement: String = "",
     // Pill corner radius in dp (0..28; 28 on the 56dp bar = full pill).
     val radius: Int = 28,
     // Background opacity 0..1.
@@ -83,10 +108,10 @@ data class DesktopSearchBarConfig(
         // Half the bar's height: rounder than this is the same pill.
         const val MAX_RADIUS = 28
 
-        // The bar as a fresh install shows it: under the dock, with a
-        // shadow, Voice search on the right and no text.
+        // The bar as a fresh install shows it: at the bottom, under the
+        // dock, with a shadow, Voice search on the right and no text.
         val FRESH = DesktopSearchBarConfig(
-            placement = SearchBarPlacement.DOCK_BELOW.name,
+            placement = SearchBarPlacement.PERSISTENT.name,
             shadow = true,
             chips = listOf(SearchBarChip.VOICE.name),
             hint = false

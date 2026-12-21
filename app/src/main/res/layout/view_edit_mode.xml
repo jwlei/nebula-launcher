@@ -30,7 +30,8 @@
             android:contentDescription="@string/edit_home_page"
             android:elevation="6dp"
             android:padding="@dimen/space_ms"
-            android:src="@drawable/ic_edit_home" />
+            android:src="@drawable/ic_edit_home"
+            app:tint="@color/onWhiteDisc" />
 
         <ImageView
             android:id="@+id/editRemovePage"
@@ -40,10 +41,10 @@
             android:background="@drawable/bg_add_page_button"
             android:contentDescription="@string/remove_page"
             android:elevation="6dp"
-            android:padding="@dimen/space_md"
+            android:padding="@dimen/space_ms"
             android:src="@drawable/ic_menu_remove"
             android:visibility="gone"
-            app:tint="#FF11161D" />
+            app:tint="@color/onWhiteDisc" />
     </LinearLayout>
 
     <LinearLayout

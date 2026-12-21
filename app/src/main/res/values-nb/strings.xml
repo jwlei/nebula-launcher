@@ -589,7 +589,7 @@
     <string name="themed_icons_autogen">Lag temaikoner som mangler</string>
     <string name="search_window_mode">Stil på søkevinduet</string>
     <string name="search_window_immersive">Fullskjerm</string>
-    <string name="search_window_window">Vindu</string>
+    <string name="search_window_window">Vindu øverst</string>
     <string name="search_apps_one_row">Begrens apper til én rad</string>
     <string name="search_apps_one_row_summary">Appresultater i én rad som ruller sidelengs</string>
     <string name="contact_call">Ring</string>
@@ -687,11 +687,9 @@
     <string name="dock_padding_h">Vannrett avstand</string>
     <string name="drawer_padding_h">Vannrett avstand</string>
     <string name="drawer_padding_v">Loddrett avstand</string>
-    <string name="folder_margin_h">Marg på sidene</string>
-    <string name="folder_margin_v">Marg øverst og nederst</string>
     <string name="desktop_padding_h">Vannrett sideavstand</string>
     <string name="desktop_padding_v">Loddrett sideavstand</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="blur_dp">%1$s %%</string>
     <string name="desktop_locked">Lås oppsettet</string>
     <string name="widget_overlap">Tillat elementer oppå moduler</string>
@@ -943,8 +941,6 @@
     <string name="widget_calendar_empty">Ingenting de neste 7 dagene</string>
     <string name="widget_calendar_permission">Trykk for å vise avtalene i kalenderen din</string>
     <string name="widget_calendar_denied">Kalendertilgang er av, så modulen kan ikke vise avtalene dine</string>
-    <string name="widget_today">I dag</string>
-    <string name="widget_tomorrow">I morgen</string>
     <string name="widget_all_day">Hele dagen</string>
     <string name="widget_event_when">%1$s, %2$s</string>
     <string name="widget_event_untitled">(Uten tittel)</string>
@@ -1164,10 +1160,6 @@
     <string name="variant_original_hint">Ikonet slik appen laget det. Bare en form valgt her blir brukt.</string>
     <string name="edit_preview">Forhåndsvisning</string>
     <string name="edit_name">Navn</string>
-    <string name="edit_no_changes">Ingen endringer</string>
-    <string name="edit_change_renamed">Nytt navn</string>
-    <string name="edit_change_hidden">Navnet er skjult</string>
-    <string name="edit_change_icon">Ikon: %1$s</string>
     <string name="edit_shape_default">Standard (startskjermappens form)</string>
     <plurals name="save_changes">
         <item quantity="one">Lagre %d endring</item>
@@ -1177,7 +1169,6 @@
     <string name="search_widgets_hint">Søk etter moduler</string>
     <string name="search_shortcuts_hint">Søk etter snarveier</string>
     <string name="edit_home_page">Startside</string>
-    <string name="edit_make_home_page">Gjør dette til startsiden</string>
     <string name="edit_home_page_set">Angitt som startside</string>
     <string name="shortcut_row_subtitle">Snarvei</string>
     <string name="launcher_action_row_subtitle">Startskjermhandling</string>

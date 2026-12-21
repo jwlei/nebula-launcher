@@ -36,6 +36,15 @@ object WallpaperLabels {
     // The colour of such a label with none set: light, or DARK.
     fun color(light: Int, dark: Boolean): Int = if (dark) DARK else light
 
+    // What else is drawn bare on the wallpaper in the labels' colour - the
+    // page indicator, the swipe-up arrow, an icon's swipe mark, the home
+    // list's text: the colour picked for it (`own`, the Label color unless
+    // it has its own), else what a bare label is, dark on a pale wallpaper.
+    fun ink(context: Context, prefs: LauncherPrefs, own: String = prefs.labelColor): Int =
+        LabelStyler.parseColor(
+            own, color(context.getColor(com.supernova.launcher.R.color.onWallpaper), on(context, prefs, bare = true))
+        )
+
     // A label on a panel (an ARGB colour) that barely covers the wallpaper
     // stands on the wallpaper: dark by the rule above, unless the panel's
     // style picks its text colour, which wins as a label colour does. The

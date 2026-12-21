@@ -37,6 +37,10 @@
          smaller than a 4x2 whatever size its picture ships at. -->
     <dimen name="widget_preview_per_cell">40dp</dimen>
 
+    <!-- Corners: a settings or picker card (the list pages' cards, a card
+         that is a view of its own, a section's pinned preview). -->
+    <dimen name="radius_card">20dp</dimen>
+
     <!-- The smallest comfortable touch target. -->
     <dimen name="touch_min">48dp</dimen>
     <!-- The folder icon in the Move to drawer dialog. -->

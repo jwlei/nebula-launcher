@@ -622,11 +622,9 @@
     <string name="dock_padding_h">Margem horizontal</string>
     <string name="drawer_padding_h">Margem horizontal</string>
     <string name="drawer_padding_v">Margem vertical</string>
-    <string name="folder_margin_h">Margem nas laterais</string>
-    <string name="folder_margin_v">Margem em cima e embaixo</string>
     <string name="desktop_padding_h">Margem horizontal da página</string>
     <string name="desktop_padding_v">Margem vertical da página</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Bloquear layout</string>
     <string name="widget_overlap">Permitir itens sobre widgets</string>
     <string name="widget_padding">Margem dos widgets</string>
@@ -1041,10 +1039,6 @@
     <string name="variant_original_hint">O ícone como o app o criou. Só a forma escolhida aqui é aplicada.</string>
     <string name="edit_preview">Prévia</string>
     <string name="edit_name">Nome</string>
-    <string name="edit_no_changes">Nenhuma alteração</string>
-    <string name="edit_change_renamed">Nome alterado</string>
-    <string name="edit_change_hidden">Nome oculto</string>
-    <string name="edit_change_icon">Ícone: %1$s</string>
     <string name="edit_shape_default">Padrão (forma do launcher)</string>
     <plurals name="save_changes">
         <item quantity="one">Salvar %d alteração</item>
@@ -1055,7 +1049,6 @@
     <string name="search_widgets_hint">Pesquisar widgets</string>
     <string name="search_shortcuts_hint">Pesquisar atalhos</string>
     <string name="edit_home_page">Página principal</string>
-    <string name="edit_make_home_page">Definir como página principal</string>
     <string name="edit_home_page_set">Definida como página principal</string>
     <string name="shortcut_row_subtitle">Atalho</string>
     <string name="launcher_action_row_subtitle">Ação do launcher</string>

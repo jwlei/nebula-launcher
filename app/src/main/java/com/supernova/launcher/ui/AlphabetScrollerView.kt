@@ -411,6 +411,16 @@ data class AlphabetLook(
     companion object {
         private const val DEFAULT_HEIGHT = 0.6f
         private const val ROOM_DP = 26
+        private const val PERCENT = 100f
+
+        // Nebula: the drawer's letter column as its settings have it, for
+        // the drawer and its settings preview.
+        fun of(prefs: com.supernova.launcher.data.LauncherPrefs) = AlphabetLook(
+            heightFraction = prefs.drawerAlphabetHeight / PERCENT,
+            hideAtRest = prefs.drawerAlphabetAutoHide,
+            haptics = prefs.drawerAlphabetHaptic,
+            bubble = prefs.drawerAlphabetBubble
+        )
 
         // The room the list leaves beside the letters, in dp: none while they
         // hide until touched, or aren't there.

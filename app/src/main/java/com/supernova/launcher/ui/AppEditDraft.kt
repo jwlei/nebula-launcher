@@ -5,7 +5,6 @@ import com.supernova.launcher.ui.theme.AccentTheme
 import android.view.View
 import android.widget.LinearLayout
 import androidx.core.widget.doAfterTextChanged
-import com.google.android.material.chip.Chip
 import com.supernova.launcher.R
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.CustomShapeSpec
@@ -109,8 +108,10 @@ internal class AppEditDraft(
         }
         val hidden = binding.hideLabelSwitch.isChecked
         binding.previewLabel.text = typedLabel.ifEmpty { defaultLabel }
-        binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
-        renderChips()
+        // Where the place shows no names there is none to hide (EditPreviewLook).
+        if (binding.previewLabel.visibility != View.GONE) {
+            binding.previewLabel.visibility = if (hidden) View.INVISIBLE else View.VISIBLE
+        }
         renderSave()
         renderPreview()
     }
@@ -123,21 +124,6 @@ internal class AppEditDraft(
             val drawn = withContext(Dispatchers.Default) { draw(draft) }
             binding.previewIcon.setImageDrawable(drawn)
         }
-    }
-
-    // What differs from the default, one chip each; one muted chip when
-    // nothing does.
-    private fun renderChips() {
-        val changes = buildList {
-            val typed = typedLabel
-            if (typed.isNotEmpty() && typed != defaultLabel) add(context.getString(R.string.edit_change_renamed))
-            if (binding.hideLabelSwitch.isChecked) add(context.getString(R.string.edit_change_hidden))
-            binding.iconValue.text.takeIf { photo != null || icon != null }
-                ?.let { add(context.getString(R.string.edit_change_icon, it)) }
-            VARIANT_NAMES[variant]?.let { add(context.getString(it)) }
-            shape?.let { add(shapeLabel(IconShape.fromName(it))) }
-        }
-        showChanges(binding.previewChanges, changes)
     }
 
     // Save counts what changed since the sheet opened: name, hidden name,
@@ -215,34 +201,9 @@ internal class AppEditDraft(
             THEMED to R.id.variantThemed,
             ORIGINAL to R.id.variantOriginal
         )
-        val VARIANT_NAMES = mapOf(THEMED to R.string.variant_themed, ORIGINAL to R.string.variant_original)
         const val SWATCH_DP = 52
         const val SWATCH_GAP_DP = 4
         // ShapeSwatchView's ring.
         const val SWATCH_CORNER_DP = 14
-        // The preview's chips, one per change, or one muted "No changes";
-        // a folder's Edit names its own (FolderEditPreview).
-        fun showChanges(group: com.google.android.material.chip.ChipGroup, changes: List<String>) {
-            val context = group.context
-            group.removeAllViews()
-            val texts = changes.ifEmpty { listOf(context.getString(R.string.edit_no_changes)) }
-            texts.forEach { text ->
-                group.addView(
-                    Chip(context).apply {
-                        this.text = text
-                        isClickable = false
-                        isCheckable = false
-                        isFocusable = false
-                        setEnsureMinTouchTargetSize(false)
-                        chipMinHeight = CHIP_HEIGHT_DP * resources.displayMetrics.density
-                        textSize = CHIP_TEXT_SP
-                        if (changes.isEmpty()) setTextColor(context.getColor(R.color.textSecondary))
-                    }
-                )
-            }
-        }
-
-        const val CHIP_HEIGHT_DP = 28f
-        const val CHIP_TEXT_SP = 12f
     }
 }

@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: the Clock as one line (ClockLayouts.LINE): the time at one end and
+     the date at the other, straight on the wallpaper. Its ids are
+     widget_clock's, so ClockWidgetProvider and ClockDecor treat it as the
+     Clock: widgetClockDateAbove is the date before the time (left of it),
+     widgetClockDate the one after it. One shows, as the style's Align says;
+     it takes the room the time leaves and ends in "..." when that is too
+     little. Text sizes are set for the widget's box; the padding is
+     ClockLayouts' LINE_PADDING_DP. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetClockRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingHorizontal="@dimen/space_sm"
+    android:paddingVertical="@dimen/space_xs">
+
+    <TextClock
+        android:id="@+id/widgetClockDateAbove"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="@dimen/space_md"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:format12Hour="EEE, d MMMM"
+        android:format24Hour="EEE, d MMMM"
+        android:gravity="start|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="@color/widgetText"
+        android:textSize="18sp"
+        android:visibility="gone" />
+
+    <TextClock
+        android:id="@+id/widgetClockTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format12Hour="h:mm"
+        android:format24Hour="HH:mm"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="6"
+        android:textColor="@color/widgetText"
+        android:textSize="36sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/widgetClockAlarm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_sm"
+        android:drawablePadding="@dimen/space_xs"
+        android:gravity="center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="@color/widgetTextSecondary"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <TextClock
+        android:id="@+id/widgetClockDate"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/space_md"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:format12Hour="EEE, d MMMM"
+        android:format24Hour="EEE, d MMMM"
+        android:gravity="end|center_vertical"
+        android:includeFontPadding="false"
+        android:maxLines="1"
+        android:shadowColor="@color/widgetTextShadow"
+        android:shadowDy="1"
+        android:shadowRadius="4"
+        android:textColor="@color/widgetText"
+        android:textSize="18sp" />
+</LinearLayout>

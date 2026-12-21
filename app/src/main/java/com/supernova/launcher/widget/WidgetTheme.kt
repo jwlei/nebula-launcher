@@ -25,7 +25,10 @@ object WidgetTheme {
     fun sync(context: Context, prefs: LauncherPrefs) {
         val styles = Styles.resolve(context, prefs)
         // Nebula: the colours a widget look following the style wears.
-        WidgetLooks.follow(context, styles.of(com.supernova.launcher.ui.theme.SurfaceId.CARDS))
+        WidgetLooks.follow(
+            context, styles.of(com.supernova.launcher.ui.theme.SurfaceId.WIDGETS),
+            com.supernova.launcher.ui.theme.WidgetRoom.padding(prefs)
+        )
         val next = styles.widget?.let(::encode).orEmpty()
         val store = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
         if (store.getString(KEY, "") == next) return

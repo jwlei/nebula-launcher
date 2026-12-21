@@ -11,6 +11,7 @@ import com.supernova.launcher.ui.place
 import com.supernova.launcher.ui.withShown
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.generalOn
 
 // Nebula: a colour sheet's view of the surface on its page's preview, in
 // place of the sample on the wallpaper (StyleStage): the real thing, the
@@ -37,6 +38,14 @@ class SheetPreview private constructor(
         }
     }
 
+    // Nebula: builds it again whatever changed: one widget's look, kept
+    // outside the prefs, was saved.
+    fun rebuild(edit: LauncherPrefs) {
+        val prefs = shownFor(edit, surface, general)
+        boundStyle = styleOf(prefs)
+        frame.rebuild(prefs)
+    }
+
     companion object {
         // The surfaces whose page preview stands in for the sample.
         private val KINDS = mapOf(
@@ -55,20 +64,36 @@ class SheetPreview private constructor(
             SurfaceId.LIST_PANEL to PreviewKind.LIST,
             SurfaceId.LIST_APPS to PreviewKind.LIST,
             // On the drawer it is in.
-            SurfaceId.DRAWER_DOCK to PreviewKind.DRAWER
+            SurfaceId.DRAWER_DOCK to PreviewKind.DRAWER,
+            SurfaceId.WIDGETS to PreviewKind.WIDGETS,
+            // Nebula: the feed's cards, on its shade under its bar.
+            SurfaceId.CARDS to PreviewKind.FEED
         )
 
         // The preview put where stage is, which it hides; null for a
         // surface without one, which keeps its sample.
+        // item: one folder's or widget's own colours, which show that one
+        // in place of the sample, as its page's preview does.
         fun over(
             stage: View,
             surface: SurfaceId,
             viewModel: LauncherViewModel,
-            general: Boolean = false
+            general: Boolean = false,
+            item: StylePickerSheet.ItemPreview? = null
         ): SheetPreview? {
             val kind = KINDS[surface] ?: return null
-            val prefs = shownFor(viewModel.state.value.prefs, surface, general)
-            val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general)
+            // A general style's from the first frame, as the sheet's edit
+            // shows it (StylePickerSheet.candidatePrefs).
+            val now = viewModel.state.value.prefs.let {
+                if (item != null) return@let item.shown(it, null)
+                if (!general) return@let it
+                it.copy(styleConfig = StyleConfig.decode(it.styleConfig).generalOn(surface).encode())
+            }
+            val prefs = shownFor(now, surface, general)
+            val frame = PreviewFrame(stage, kind, prefs, viewModel, showsInks = general) { view ->
+                view.widget = item?.widget
+                view.folder = item?.folder?.invoke()
+            }
             return SheetPreview(frame, surface, styleOf(prefs), general)
         }
 

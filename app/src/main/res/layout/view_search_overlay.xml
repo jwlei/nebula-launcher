@@ -72,6 +72,15 @@
         </FrameLayout>
     </LinearLayout>
 
+    <!-- Nebula: the empty full-screen window's recent searches, shortcuts and
+         recent apps, which stay put over the list of every app. Empty, and so
+         no height, in a floating window and while a query has results. -->
+    <com.supernova.launcher.ui.BoundedRecyclerView
+        android:id="@+id/searchPinned"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="never" />
+
     <com.supernova.launcher.ui.BoundedRecyclerView
         android:id="@+id/searchResults"
         android:layout_width="match_parent"

@@ -26,26 +26,50 @@ internal class FolderAppearanceRows(
 ) {
     private val dp: (Int) -> String = { context.getString(R.string.padding_dp_value, it) }
 
+    // Nebula: in the order and with the rows of the Folders page's
+    // Appearance (SurfaceTemplate): the colour row with its strip, the
+    // corner, then the Border switch with its Thickness and colour under it.
     fun rows(): List<SettingItem> = listOf(
         SettingItem.Header(R.string.group_appearance),
         rows.owned(
-            SettingItem.Row(
-                R.string.surface_colors,
+            SettingItem.StyleTarget(
+                R.string.surface_colors, SurfaceId.FOLDER, ::editColors,
                 subtitle = {
                     val own = rows.look().style?.let(FolderOwnStyle::hasColors) == true
                     context.getString(if (own) R.string.folder_style_custom else R.string.folder_look_follow)
-                },
-                onClick = ::editColors
+                }
             ),
             FolderStyleLenses.colors
         ),
-        rows.slider(R.string.folder_window_radius, 0..RADIUS_MAX step 2, FolderStyleLenses.radius, ::pageRadius, dp),
-        rows.choice(
-            R.string.surface_border, listOf(0) + BorderSettings.WIDTHS, ::borderName,
-            FolderStyleLenses.border { viewModel.state.value.prefs }
-        ) { borderName(pageStyle(it).borderWidth ?: 0) },
-        borderColorRow()
-    )
+        rows.slider(R.string.style_corner_radius, 0..RADIUS_MAX, FolderStyleLenses.radius, ::pageRadius, dp)
+    ) + border()
+
+    // Its width is one value, 0 for none (FolderStyleLenses.border): the
+    // switch turns it on at Thin, or off, and Thickness picks it while on.
+    private fun border(): List<SettingItem> {
+        val width = FolderStyleLenses.border { viewModel.state.value.prefs }
+        val pageWidth: (LauncherPrefs) -> Int = { pageStyle(it).borderWidth ?: 0 }
+        val on = FolderStyleRows.Own<Boolean>({ look -> width.get(look)?.let { it > 0 } }) { look, shown ->
+            val drawn = when (shown) {
+                null -> null
+                false -> 0
+                true -> width.get(look)?.takeIf { it > 0 } ?: SurfaceBorder.THIN_DP
+            }
+            width.put(look, drawn)
+        }
+        val thickness = FolderStyleRows.Own<Int>({ look -> width.get(look)?.takeIf { it > 0 } }, width.put)
+        val noBorder: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
+            SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON)
+                .takeIf { drawnOutline(prefs).widthDp == 0 }
+        }
+        return listOf(
+            rows.toggle(R.string.surface_border, on) { pageWidth(it) > 0 },
+            rows.choice(R.string.border_thickness, BorderSettings.WIDTHS, ::borderName, thickness) {
+                borderName(pageWidth(it))
+            }.hiddenWhen(noBorder).nested(),
+            borderColorRow().nested()
+        )
+    }
 
     // The colour of its border, its own or the Folders page's, with Copy
     // from; shown while this folder has a line round it.
@@ -108,7 +132,16 @@ internal class FolderAppearanceRows(
         StylePickerSheet.show(
             context, viewModel, SurfaceId.FOLDER,
             edited = StylePickerSheet.OwnStyle(
-                target.name(viewModel).orEmpty(), own?.let { FolderOwnStyle.over(pageStyle(prefs()), it) }
+                target.name(viewModel).orEmpty(), own?.let { FolderOwnStyle.over(pageStyle(prefs()), it) },
+                // Nebula: this folder in the sheet's preview, the picks on
+                // it, as its page's preview draws it (FolderStylePage.shown).
+                preview = StylePickerSheet.ItemPreview(
+                    shown = { prefs, picked ->
+                        val look = picked?.let { FolderStyleLenses.withColors(rows.look(), it) } ?: rows.look()
+                        com.supernova.launcher.ui.FolderLooks.prefs(prefs, look)
+                    },
+                    folder = { com.supernova.launcher.ui.settings.preview.ShownFolder.of(context, viewModel, target) }
+                )
             ) { picked -> rows.write(FolderStyleLenses.withColors(rows.look(), picked)) }
         )
     }
@@ -127,6 +160,7 @@ internal class FolderAppearanceRows(
 
     private companion object {
         const val RADIUS_MAX = 32
-        const val RADIUS_DEFAULT = 24
+        // Unset, the stock card's corner (bg_folder), which the window draws.
+        const val RADIUS_DEFAULT = com.supernova.launcher.ui.FolderPopup.DEFAULT_WINDOW_RADIUS_DP
     }
 }

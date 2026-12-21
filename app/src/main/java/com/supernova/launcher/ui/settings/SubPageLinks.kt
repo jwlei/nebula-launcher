@@ -23,7 +23,7 @@ class SubPageLinks(
 
     fun desktopBar(): SettingItem = link(R.string.desktop_search_bar, R.drawable.ic_settings_search) {
         val placement = SearchBarPlacement.fromName(SearchBarPrefs.desktopBar(it).placement)
-        if (placement == SearchBarPlacement.NONE) off() else on(EnumLabels.of(placement))
+        if (placement == SearchBarPlacement.NONE) off() else on(EnumLabels.offered(placement))
     }
 
     fun widgets(summary: (LauncherPrefs) -> CharSequence): SettingItem =

@@ -30,7 +30,7 @@ object SampleLabel {
     // no blur to turn on there.
     private val onPicture = setOf(
         PreviewKind.ICON_ROW, PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.DOCK, PreviewKind.FOLDER,
-        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME
+        PreviewKind.SEARCH_BAR, PreviewKind.LIST, PreviewKind.THEME, PreviewKind.FEED
     )
 
     // Whether a preview of kind shows the sample: it stands on the picture,
@@ -45,7 +45,19 @@ object SampleLabel {
         val shown = shows(kind, Backdrop.supported(), Backdrop.saved(context) != null)
         val label: View? = frame.findViewWithTag<View>(TAG) ?: if (shown) add(frame, useMine) else null
         label?.visibility = if (shown) View.VISIBLE else View.GONE
+        (label?.layoutParams as? FrameLayout.LayoutParams)?.let { params ->
+            params.gravity = gravity(kind)
+            params.marginStart = if (kind == PreviewKind.HOME) 0 else context.dp(SIDE_DP)
+            label.layoutParams = params
+        }
     }
+
+    // Nebula: where the label stands. Top start, but on the Home strip the
+    // status bar's clock is there (StatusBand), so it takes the bar's empty
+    // middle: clear of the clock and the battery, above the icons, and away
+    // from the fold button and the page dots along the bottom.
+    fun gravity(kind: PreviewKind?): Int =
+        Gravity.TOP or if (kind == PreviewKind.HOME) Gravity.CENTER_HORIZONTAL else Gravity.START
 
     private fun add(frame: FrameLayout, useMine: () -> Unit): TextView {
         val context = frame.context
@@ -66,9 +78,10 @@ object SampleLabel {
             background = InsetDrawable(pill, 0, context.dp(INSET_DP), 0, context.dp(INSET_DP))
             setOnClickListener { explain(this, useMine) }
         }
+        // Placed for its preview by bind.
         val params = FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.START
-        ).apply { marginStart = context.dp(SIDE_DP) }
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT
+        )
         frame.addView(label, params)
         return label
     }

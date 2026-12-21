@@ -31,7 +31,13 @@ data class Spacing(
     // the screen's sides, and how far it reaches above and below them.
     val bgMarginSide: Int? = null,
     val bgPaddingTop: Int? = null,
-    val bgPaddingBottom: Int? = null
+    val bgPaddingBottom: Int? = null,
+    // Nebula: the room every surface built on the template has
+    // (SurfaceTemplate), with marginBottom, marginSide and paddingBottom
+    // above: out from its edges, and in from them to what it holds.
+    val marginTop: Int? = null,
+    val paddingTop: Int? = null,
+    val paddingSide: Int? = null
 )
 
 // Reads a surface's spacing, defaults filled in, and puts one back. Here, not
@@ -86,6 +92,10 @@ object SurfaceSpacing {
         val fill: IndexFill
     )
 
+    // Nebula: what its Side and Bottom margin rows (SurfaceTemplate) read
+    // while they are unset.
+    val INDEX_UNSET = Spacing(marginSide = INDEX_SIDE, marginBottom = INDEX_FOOT)
+
     fun index(prefs: LauncherPrefs): Index {
         val set = of(prefs, SurfaceId.INDEX)
         fun dp(value: Int?, default: Int) = (value ?: default).coerceIn(0, MARGIN_MAX)
@@ -102,7 +112,10 @@ object SurfaceSpacing {
     // Search by index: the hidden apps among the rest, with no hold (IndexReveal).
     fun alwaysFindsHidden(prefs: LauncherPrefs): Boolean = of(prefs, SurfaceId.INDEX).alwaysHidden ?: false
 
-    // The home screen's search bar: its sides.
+    // The home screen's search bar: its sides; BAR_UNSET what its Side
+    // margin row (SurfaceTemplate) reads while it is unset.
+    val BAR_UNSET = Spacing(marginSide = BAR_SIDE)
+
     fun barSide(prefs: LauncherPrefs): Int =
         (of(prefs, SurfaceId.SEARCH_BAR).marginSide ?: BAR_SIDE).coerceIn(0, MARGIN_MAX)
 }

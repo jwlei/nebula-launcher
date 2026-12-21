@@ -6,7 +6,6 @@ import com.supernova.launcher.HomeRole
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -97,20 +96,19 @@ object LauncherSettingsPage {
                 R.string.home_page_transition, ChoicePreview.PageEffect,
                 { it.scrollEffect }, { EnumLabels.of(it) }
             ) { viewModel.setScrollEffect(it) }.waitsOn(R.string.disable_animations, noAnimations),
+            // Nebula: the drawer's swipes, between its pages and its tabs,
+            // right under the home screen's they follow until set apart.
+            motionRows.choice(
+                R.string.drawer_page_transition, ChoicePreview.DrawerPage,
+                { it.drawerPageEffect },
+                { effect -> effect.own?.let { EnumLabels.of(it) } ?: R.string.drawer_effect_same_as_home }
+            ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
+                .searchableBy(R.string.drawer_swipe_keywords),
             motionRows.choice(
                 R.string.drawer_transition, ChoicePreview.Drawer,
                 { it.drawerTransition }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
-            motionRows.choice(
-                R.string.drawer_page_transition, ChoicePreview.PageEffect,
-                { it.drawerPageEffect }, { EnumLabels.of(it) }
-            ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
-                .hiddenWhen {
-                    SettingItem.HiddenBy(
-                        R.string.drawer_style, SettingItem.HiddenBy.Needs.OTHER, R.string.settings_section_drawer
-                    ).takeIf { _ -> it.drawerStyle != DrawerStyle.PAGED_GRID }
-                }
         )
     }
 

@@ -44,7 +44,11 @@ class CardViewBinder(
         // The long-press menu; null for none (the previews).
         // The card's menu, at the point it was asked for (window
         // coordinates), or null for a surface that has none.
-        val onMenu: ((FeedCard, View, android.graphics.PointF) -> Unit)?
+        val onMenu: ((FeedCard, View, android.graphics.PointF) -> Unit)?,
+        // Nebula: the surface's menus (CardMenus): for its other rows too
+        // (the feed's ready-made cards), and to put the one up away (a card
+        // picked up to move). None on a surface with no menus.
+        val menus: CardMenus? = null
     )
 
     // The room one card has on this surface (the list's whole box and its
@@ -54,7 +58,7 @@ class CardViewBinder(
     // once it has a size.
     var fillSpace: (() -> com.supernova.launcher.feed.CardFill.Box?)? = null
 
-    private var cardColor: Int = 0xF0202124.toInt()
+    private var cardColor: Int = DEFAULT_CARD_COLOR
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
 
@@ -165,6 +169,9 @@ class CardViewBinder(
         return true
     }
 
+    // Nebula: this surface's menus (Callbacks.menus); null where it has none.
+    val menus: CardMenus? get() = callbacks.menus
+
     // Where the card was last pressed, in window coordinates.
     private val press = android.graphics.PointF()
 
@@ -211,11 +218,13 @@ class CardViewBinder(
             if (framed) outline else com.supernova.launcher.ui.theme.SurfaceBorder.Outline.NONE,
             binding.root.resources.displayMetrics.density
         )
-        val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_md) else 0
+        // Every feed card's room (@style/FeedCard), none without the plate.
+        val pad = if (framed) binding.root.resources.getDimensionPixelSize(R.dimen.space_ms) else 0
         binding.root.setPadding(pad, pad, pad, pad)
         val name = card.name.trim().takeIf { framed && it.isNotEmpty() }
         binding.cardHeader.visibility = if (name != null) View.VISIBLE else View.GONE
-        binding.customName.setTextColor(textColor)
+        // In the accent, as the built-in cards' names are.
+        binding.customName.setTextColor(accentColor)
         binding.customName.text = name
     }
 
@@ -329,11 +338,14 @@ class CardViewBinder(
     }
 
     companion object {
-        // The gap above and below a card, as item_feed_custom sets it. A
-        // full-page card has none of its own; the feed gives it this much
-        // above instead, so it stands off the card before it like any
-        // other (FeedFillPages).
-        const val CARD_GAP_DP = 6
+        // A card's colour until the feed's style is resolved (FeedAdapter's too).
+        const val DEFAULT_CARD_COLOR = 0xF0202124.toInt()
+
+        // The gap above and below a card, as @style/FeedCard sets it on
+        // every feed card (space_sm). A full-page card has none of its own;
+        // the feed gives it this much above instead, so it stands off the
+        // card before it like any other (FeedFillPages).
+        const val CARD_GAP_DP = 8
 
         // An icon + label pill; also the feed's suggested-shortcut chip, so
         // both read as one family. The fill is a tint of the text color and

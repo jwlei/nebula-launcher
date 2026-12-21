@@ -21,6 +21,7 @@ import com.supernova.launcher.ui.theme.PlateContrast
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.ThemedColors
 import com.supernova.launcher.ui.theme.inMode
@@ -82,7 +83,11 @@ internal class IndexSearchViews(
             setTextSize(TypedValue.COMPLEX_UNIT_PX, side * TEXT_SHARE)
             typeface = font
             background = tileBackground(side, look)
-            if (style == IndexTileStyle.FILLED) look.blurs(this)
+            if (style == IndexTileStyle.FILLED) {
+                look.blurs(this)
+                // Nebula: the Windows and menus border, round the plate as blurred.
+                SurfaceBorder.apply(background, look.outline, resources.displayMetrics.density)
+            }
             contentDescription = key
             setOnClickListener { onTap() }
             // A tile casts its shadow from its outline; the letter alone
@@ -138,13 +143,15 @@ internal class IndexSearchViews(
 
     // How the letter tiles look, as Settings sets them. blur: how much, so
     // that a look with another is another; blurs: puts it on a tile.
+    // Nebula: outline, a filled tile's border (SurfaceBorder).
     data class TileLook(
         val style: IndexTileStyle,
         val shape: IndexTileShape,
         val shadow: Boolean,
         val fill: Int,
         val text: Int,
-        val blur: Int
+        val blur: Int,
+        val outline: SurfaceBorder.Outline = SurfaceBorder.Outline.NONE
     ) {
         var blurs: (View) -> Unit = { Backdrop.apply(it, SurfaceId.INDEX_TILE) }
 
@@ -163,7 +170,7 @@ internal class IndexSearchViews(
                 }
                 return TileLook(
                     prefs.indexTileStyle, prefs.indexTileShape, prefs.indexTileShadow,
-                    fill, plate.text, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE)
+                    fill, plate.text, BackdropStrength.of(prefs, SurfaceId.INDEX_TILE), plate.outline
                 )
             }
         }

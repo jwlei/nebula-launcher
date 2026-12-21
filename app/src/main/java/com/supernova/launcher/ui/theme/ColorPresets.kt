@@ -67,9 +67,10 @@ object ColorPresets {
 
     // Two looks' styles as they are told apart: not by an accent, the
     // spacing or a folder's corners, which are no look, or the name of the
-    // preset they came from.
+    // preset they came from. Nebula: nor by the surfaces' shadows, which a
+    // preset leaves as they are (ThemeFiles.writes).
     private fun StyleConfig.compared(): StyleConfig =
-        FolderCorners.without(withoutAccents()).copy(preset = null, spacing = emptyMap())
+        FolderCorners.without(withoutAccents()).copy(preset = null, spacing = emptyMap(), shadows = emptyMap())
 
     // The config once the launcher's accent or palette is picked over a
     // preset: the preset stays, and gives up the accent it brought.

@@ -186,13 +186,13 @@
                      remembered per page. -->
                 <ImageButton
                     android:id="@+id/previewPin"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="@dimen/touch_min"
+                    android:layout_height="@dimen/touch_min"
                     android:layout_gravity="top|end"
-                    android:layout_margin="@dimen/space_sm"
+                    android:layout_margin="@dimen/space_xxs"
                     android:background="@drawable/bg_preview_pin"
                     android:contentDescription="@string/preview_pin"
-                    android:padding="8dp"
+                    android:padding="14dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_pin"
                     app:tint="@android:color/white" />
@@ -201,13 +201,13 @@
                      (PreviewFold). -->
                 <ImageButton
                     android:id="@+id/previewFold"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
+                    android:layout_width="@dimen/touch_min"
+                    android:layout_height="@dimen/touch_min"
                     android:layout_gravity="bottom|end"
-                    android:layout_margin="@dimen/space_sm"
+                    android:layout_margin="@dimen/space_xxs"
                     android:background="@drawable/bg_preview_pin"
                     android:contentDescription="@string/preview_fold"
-                    android:padding="6dp"
+                    android:padding="@dimen/space_ms"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_chevron_down"
                     app:tint="@android:color/white" />

@@ -29,6 +29,7 @@ import com.supernova.launcher.ui.StatusBarIcons
 import com.supernova.launcher.ui.WallpaperScrollMode
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.ReshapeLegacy
+import com.supernova.launcher.data.ThemedIconLook
 import com.supernova.launcher.ui.SearchBarPlacement
 import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -402,6 +403,17 @@ object EnumLabels {
         ReshapeLegacy.ON -> R.string.old_style_plate
     }
 
+    // Nebula: where the themed icons' colours come from (ThemedIconRows).
+    @StringRes
+    fun of(source: ThemedIconLook.Source): Int = when (source) {
+        ThemedIconLook.Source.THEME -> R.string.themed_icon_from_theme
+        ThemedIconLook.Source.SYSTEM -> R.string.palette_system
+        ThemedIconLook.Source.WALLPAPER -> R.string.palette_wallpaper
+        ThemedIconLook.Source.OWN -> R.string.palette_one_color
+        ThemedIconLook.Source.WHITE -> R.string.color_white
+        ThemedIconLook.Source.BLACK -> R.string.color_black
+    }
+
     @StringRes
     fun of(style: com.supernova.launcher.ui.PopupMenuStyle): Int = when (style) {
         com.supernova.launcher.ui.PopupMenuStyle.BLOCK -> R.string.popup_style_block
@@ -423,11 +435,12 @@ object EnumLabels {
         SurfaceId.INDEX -> R.string.action_index_search
         SurfaceId.INDEX_TILE -> R.string.index_tiles
         SurfaceId.DRAWER_DOCK -> R.string.drawer_dock
-        SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
+        SurfaceId.WIDGETS, SurfaceId.LETTERS, SurfaceId.LIST_PANEL, SurfaceId.LIST_APPS -> ofList(surface)
     }
 
     // The A-Z list's own surfaces.
     private fun ofList(surface: SurfaceId): Int = when (surface) {
+        SurfaceId.WIDGETS -> R.string.widgets_page
         SurfaceId.LIST_PANEL -> R.string.list_panel
         SurfaceId.LIST_APPS -> R.string.list_container
         else -> R.string.list_letters
@@ -461,6 +474,19 @@ object EnumLabels {
         SearchBarPlacement.PERSISTENT -> R.string.search_bar_persistent
         SearchBarPlacement.TOP -> R.string.search_bar_top
         SearchBarPlacement.WIDGET -> R.string.search_bar_widget
+    }
+
+    // Nebula: as Settings names it: Top and Bottom as the drawer's bar has
+    // them, Placed freely, and a bar still stored as Below dock is Bottom
+    // (SearchBarPlacement.offered).
+    @StringRes
+    fun offered(placement: SearchBarPlacement): Int = when (placement.offered) {
+        SearchBarPlacement.TOP -> R.string.tab_bar_top
+        SearchBarPlacement.PERSISTENT -> R.string.tab_bar_bottom
+        // The bar itself on the page, as its menu's Place freely puts it:
+        // "widget" is the one that can stand in for the bar.
+        SearchBarPlacement.WIDGET -> R.string.search_bar_free
+        else -> of(placement)
     }
 
     @StringRes

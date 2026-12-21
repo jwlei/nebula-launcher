@@ -241,7 +241,7 @@ class ActionPickerSheet private constructor(
                 if (which == 0) {
                     picked(ActionPick.App(app))
                 } else {
-                    val label = "${app.label}: ${names[which - 1]}"
+                    val label = context.getString(R.string.app_shortcut_label, app.label, names[which - 1])
                     picked(ActionPick.Shortcut(app, shortcuts[which - 1].id, label))
                 }
             }

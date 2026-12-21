@@ -3,6 +3,10 @@ package com.supernova.launcher
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.graphics.Point
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.ViewConfiguration
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -18,6 +22,10 @@ import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.ui.FolderCardFollow
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.DrawerGroup
+import com.supernova.launcher.data.DrawerGroupType
+import com.supernova.launcher.ui.DrawerTabBar
+import com.supernova.launcher.ui.HomeDropMark
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
@@ -303,6 +311,95 @@ class LayoutEditTest {
         assertNotNull("the drawer's own order wasn't stored", custom)
     }
 
+    // An app held in the drawer over another tab, as long as it is held
+    // over the home plate, goes to that tab; let go there, it is in it.
+    @Test
+    fun aDrawerAppHeldOverATabMovesThere() {
+        assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
+        val tab = DrawerGroup("Tab fixture", emptySet(), type = DrawerGroupType.TAB, keepInMain = true, id = "tab-fixture")
+        runBlocking {
+            // No keyboard coming up with the drawer in the middle of the drag.
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            // The tab last: once it shows, the drawer has taken in all
+            // three, and builds its tabs no more under the finger.
+            graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
+        }
+        val open = context.getString(R.string.action_open_drawer)
+        val page = awaitNode { node -> node.actionList.any { it.label == open } }
+        assertNotNull("no page offers \"$open\"", page)
+        assertTrue("the drawer didn't open", page!!.performAction(page.actionList.first { it.label == open }.id))
+        assertTrue("the drawer didn't show", shows("drawerSheet"))
+        assertTrue("the fixture's tab didn't show", device.wait(Until.hasObject(By.text(tab.name)), WAIT_MS))
+        device.waitForIdle()
+        Thread.sleep(SETTLE_MS)
+        val list = device.findObject(By.res(appId, "drawerRecycler"))
+        // An app, not a drawer folder: only an app goes to a tab (the checks'
+        // emulator lists a folder first, and a folder held there went home).
+        val folder = context.getString(R.string.folder_desc, "")
+        val app = list.children.firstOrNull { row ->
+            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.startsWith(folder) != true
+        }
+        assumeNotNull("no app in the drawer to hold", app)
+        val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"
+        val from = app.visibleCenter
+        val to = device.findObject(By.text(tab.name)).visibleCenter
+        // The list's middle, read now: the tab it shows changes under the drag.
+        val middle = list.visibleCenter
+        val down = SystemClock.uptimeMillis()
+        touch(MotionEvent.ACTION_DOWN, from, down)
+        Thread.sleep(ViewConfiguration.getLongPressTimeout() + SETTLE_MS)
+        glide(from, to, down)
+        // Held over the tab, moved a little as a finger is, until the tab
+        // shows: past the hold on a quick device, longer on a slow one.
+        var shown = false
+        var step = 0
+        val until = SystemClock.uptimeMillis() + WAIT_MS
+        while (!shown && SystemClock.uptimeMillis() < until) {
+            touch(MotionEvent.ACTION_MOVE, Point(to.x + step++ % 2, to.y), down)
+            Thread.sleep(STEP_MS)
+            shown = step * STEP_MS > HomeDropMark.HOLD_MS && device.findObject(By.text(tab.name))?.isSelected == true
+        }
+        val drawer = device.hasObject(By.res(appId, "drawerSheet"))
+        if (!shown) touch(MotionEvent.ACTION_UP, to, down)
+        assertTrue("the tab held over didn't show (held: $held from $from to $to; the drawer still open: $drawer)", shown)
+        glide(to, middle, down)
+        Thread.sleep(SETTLE_MS)
+        touch(MotionEvent.ACTION_UP, middle, down)
+        val joined = runBlocking {
+            repeat(POLLS) {
+                val stored = graph.preferences.snapshot().drawerGroups.mapNotNull(DrawerGroup::decode)
+                    .firstOrNull { it.id == tab.id }
+                if (stored?.members?.isNotEmpty() == true) return@runBlocking stored
+                delay(POLL_MS)
+            }
+            null
+        }
+        device.pressBack()
+        assertNotNull("the app didn't go into the tab it was held over", joined)
+    }
+
+    private fun touch(action: Int, at: Point, downTime: Long) {
+        val event = MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), action, at.x.toFloat(), at.y.toFloat(), 0)
+        event.source = InputDevice.SOURCE_TOUCHSCREEN
+        instrumentation.uiAutomation.injectInputEvent(event, true)
+        event.recycle()
+    }
+
+    // By the clock, not by a count of steps: a slow emulator takes a
+    // fifth of a second over each event, and a glide of twenty of them
+    // dwelt on the home plate on its way past, which took the app home.
+    private fun glide(from: Point, to: Point, downTime: Long) {
+        val began = SystemClock.uptimeMillis()
+        do {
+            val done = ((SystemClock.uptimeMillis() - began).toFloat() / GLIDE_MS).coerceAtMost(1f)
+            val x = from.x + ((to.x - from.x) * done).toInt()
+            val y = from.y + ((to.y - from.y) * done).toInt()
+            touch(MotionEvent.ACTION_MOVE, Point(x, y), downTime)
+            Thread.sleep(STEP_MS / 4)
+        } while (done < 1f)
+    }
+
     @Test
     fun importPreviewWritesNothingAndDropsMissingAppsAndEmptyFolders() = runBlocking {
         // No package, so nothing to find missing: it stays.
@@ -427,6 +524,9 @@ class LayoutEditTest {
         const val POLLS = 50
         const val DRAG_SPEED = 1_500
         const val HALF = 0.5f
+        const val SETTLE_MS = 300L
+        const val STEP_MS = 100L
+        const val GLIDE_MS = 400L
 
         // A free-positioned icon's cell is worked out from a fraction.
         const val NEAR = 0.05f

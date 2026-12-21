@@ -31,7 +31,7 @@ import androidx.recyclerview.widget.RecyclerView
 // An edge fades only while there is more list beyond it, and grows in over
 // the first stretch of scrolling, so the first and last rows at rest are
 // never dimmed.
-class EdgeFadeRecyclerView @JvmOverloads constructor(
+open class EdgeFadeRecyclerView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
 ) : RecyclerView(context, attrs) {
@@ -63,6 +63,24 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
                 invalidate()
             }
         }
+
+    // Nebula: the drawer's fade at both edges, the bottom one taking in
+    // what the list scrolls under there (a keyboard, the navigation
+    // handle); null for none, a card that ends at its list.
+    fun fadeEdges(under: Int?) {
+        val edge = if (under == null) 0 else (EDGE_DP * resources.displayMetrics.density).toInt()
+        fadeTop = edge
+        fadeBottom = edge + (under ?: 0)
+    }
+
+    // Nebula: cut at its own edges, whatever its parent lets out (the
+    // search window stops clipping round its field for the field's painted
+    // shadow, SearchWindowLook.paint, and the rows scrolled over the field).
+    fun cutAtOwnEdges() {
+        addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            view.clipBounds = android.graphics.Rect(0, 0, view.width, view.height)
+        }
+    }
 
     // A press below the cut isn't the list's: its rows there are hidden,
     // and what shows is whatever lies over it.
@@ -142,6 +160,9 @@ class EdgeFadeRecyclerView @JvmOverloads constructor(
     }
 
     companion object {
+        // How far in from the list's top and bottom edges its rows fade.
+        const val EDGE_DP = 32
+
         // 0..1: how much of an edge's fade shows with this much list hidden
         // past it. Full once a fade's length is hidden.
         fun strength(hidden: Int, length: Int): Float = when {

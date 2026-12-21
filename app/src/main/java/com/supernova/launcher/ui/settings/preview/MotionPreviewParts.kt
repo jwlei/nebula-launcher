@@ -22,7 +22,13 @@ import com.supernova.launcher.ui.LauncherViewModel
 // animator, and slows or speeds with the system's animation scale as an
 // animator would. With the system's animations removed (scale 0) a preview
 // holds still at the start of its loop, a home page at rest (#555).
-internal class PreviewClock(private val host: View, private val onFrame: (Long) -> Unit) {
+internal class PreviewClock(
+    private val host: View,
+    private val onFrame: (Long) -> Unit,
+    // False for a preview that stretches its own parts by the system's
+    // scales (LaunchPreviewView): its clock is the wall's.
+    private val systemScaled: Boolean = true
+) {
 
     private var running = false
     private var start = 0L
@@ -39,7 +45,7 @@ internal class PreviewClock(private val host: View, private val onFrame: (Long) 
     // Starts the loop again from its beginning.
     fun restart() {
         start = SystemClock.uptimeMillis()
-        scale = Animations.systemScale(host.context)
+        scale = if (systemScaled) Animations.systemScale(host.context) else 1f
         if (scale == 0f) {
             stop()
             // After layout: the frame places its parts by the view's size.

@@ -5,7 +5,7 @@ import androidx.core.content.edit
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Nebula: one Clock widget's look, set from its hold menu (ui/ClockSection).
+// Nebula: one Clock widget's look, set on its page in Settings (ui/settings/ClockRows).
 // The layout, size and opacity go in the widget's own views, so they show in
 // any launcher; the font, spacing, gradient and shadow are put on by Nebula's
 // host view (ClockDecor), which a widget's views can't ask for.
@@ -26,7 +26,9 @@ data class ClockStyle(
     // Of the size that fits the widget's box.
     val size: Int = FIT_SIZE
 ) {
-    enum class DatePlace { BELOW, ABOVE, HIDDEN }
+    // Nebula: BESIDE draws the Clock as one line (ClockLayouts.LINE): the
+    // time at one end, the date at the other.
+    enum class DatePlace { BELOW, ABOVE, BESIDE, HIDDEN }
 
     // What the date shows, as a skeleton: the fields, which the language
     // puts in its own order and spelling (DateFormat.getBestDateTimePattern),
@@ -34,6 +36,8 @@ data class ClockStyle(
     enum class DateStyle(val skeleton: String) {
         FULL("EEEEMMMMd"),
         SHORT("EEEMMMd"),
+        // Nebula: "Sat, 19 December", the Clock line's own.
+        SHORT_WEEKDAY("EEEMMMMd"),
         DAY_MONTH("MMMMd"),
         WEEKDAY("EEEE"),
         NUMERIC("EEEdM"),
@@ -43,12 +47,14 @@ data class ClockStyle(
     enum class Align { START, CENTER, END }
 
     // System families every phone has, so nothing is downloaded or bundled.
-    enum class Font(val family: String) {
+    // Nebula: weight is the family's own, which the Clock line's time is
+    // drawn a step above (ClockLayouts.lineTimeWeight).
+    enum class Font(val family: String, val weight: Int = REGULAR_WEIGHT) {
         REGULAR("sans-serif"),
-        LIGHT("sans-serif-light"),
-        THIN("sans-serif-thin"),
-        MEDIUM("sans-serif-medium"),
-        BLACK("sans-serif-black"),
+        LIGHT("sans-serif-light", LIGHT_WEIGHT),
+        THIN("sans-serif-thin", THIN_WEIGHT),
+        MEDIUM("sans-serif-medium", MEDIUM_WEIGHT),
+        BLACK("sans-serif-black", BLACK_WEIGHT),
         CONDENSED("sans-serif-condensed"),
         SERIF("serif"),
         MONO("monospace")
@@ -67,6 +73,20 @@ data class ClockStyle(
         const val MAX_SIZE = 200
         const val FIT_SIZE = 100
         const val STEP = 5
+        const val THIN_WEIGHT = 100
+        const val LIGHT_WEIGHT = 300
+        const val REGULAR_WEIGHT = 400
+        const val MEDIUM_WEIGHT = 500
+        const val BLACK_WEIGHT = 900
+
+        // Nebula: the Clock line's style before it is changed: the date
+        // beside the time, short weekday and whole month, no alarm.
+        val LINE = ClockStyle(
+            date = DatePlace.BESIDE,
+            dateStyle = DateStyle.SHORT_WEEKDAY,
+            align = Align.START,
+            showAlarm = false
+        )
     }
 }
 
@@ -83,6 +103,12 @@ object ClockStyles {
 
     fun save(context: Context, widgetId: Int, style: ClockStyle) =
         store(context).edit { putString(widgetId.toString(), encode(style)) }
+
+    // Nebula: style for a widget that has none yet (a new Clock line), so
+    // it is drawn, styled and kept as that from its first update.
+    fun adopt(context: Context, widgetId: Int, style: ClockStyle) {
+        if (!store(context).contains(widgetId.toString())) save(context, widgetId, style)
+    }
 
     fun remove(context: Context, widgetIds: IntArray) =
         store(context).edit { widgetIds.forEach { remove(it.toString()) } }

@@ -22,20 +22,25 @@ import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.theme.AccentTheme
+import com.supernova.launcher.ui.theme.SampleCorners
 import com.supernova.launcher.ui.theme.StyleConfig
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.ThemedColors
+import com.supernova.launcher.ui.theme.generalOn
 
 // Nebula: the Theme page's preview. One rounded box, as wide as the cards
 // under it, filled with the wallpaper (WallpaperBox), and each kind's
 // general style on a sample standing on it, drawn as if its sample surface
-// followed it, lying as they do in the launcher: the panel is the open
-// drawer, with a search bar across its top and a window or menu over it, so
-// a see-through one shows what it is really read on. Each is
-// named by its kind, its text in the style's text colour and a dot in its
-// accent, and a tap on one opens its kind's style (onSample).
+// followed it, lying as they do on the home screen: the panels' sample is
+// the dock, at the foot, the search bar over it and a window or menu above,
+// each on the wallpaper, so a see-through one shows what it is really read
+// on. Each is named by its kind, its text in the style's text colour and a
+// dot in its accent, and a tap on one opens its kind's style (onSample). A
+// pill in its corner shows the styles by day or by night (ChoicePill).
 internal class ThemeSamples(
     private val context: Context,
     private val stage: View,
@@ -52,12 +57,32 @@ internal class ThemeSamples(
 
     private val density = context.resources.displayMetrics.density
     private val samples = mutableListOf<Sample>()
+    private var lastPrefs: LauncherPrefs? = null
+    // Light | Dark, the mode the samples are shown in.
+    private val mode = ChoicePill(context).apply {
+        labels(context.getString(R.string.theme_light), context.getString(R.string.theme_dark))
+        describe = { night ->
+            val shown = context.getString(if (night) R.string.theme_dark else R.string.theme_light)
+            context.getString(R.string.theme_preview_mode, shown)
+        }
+        showsSecond = night()
+        onToggle = { night: Boolean ->
+            flipped = night != ThemedColors.isNight(context)
+            lastPrefs?.let(::tick)
+        }
+    }
+
+    // Shown in the other mode than Settings' own, by its pill.
+    private fun night(): Boolean = ThemedColors.isNight(context) != flipped
 
     // The box and its samples, to add to the preview. It reaches out
     // through the preview's side padding to the cards' gutter.
     fun build(): View = WallpaperBox(context, dp(BOX_RADIUS_DP).toFloat(), clears = !framed).apply {
         val pad = dp(PAD_DP)
         setPadding(pad, pad, pad, pad)
+        // The pill lies over the padding, which a view group otherwise
+        // cuts its children at.
+        clipToPadding = false
         // The picture taken of the wallpaper, where there is one, over the
         // window's own wallpaper the box shows through.
         background = BackdropDrawable(SurfaceId.HOME, clearToo = true, unblurred = true).apply {
@@ -72,20 +97,29 @@ internal class ThemeSamples(
             marginStart = if (framed) 0 else reach - stage.paddingStart
             marginEnd = if (framed) 0 else reach - stage.paddingEnd
         }
-        // The panel first: the others lie on it.
+        // Bottom up, as the home screen stacks them: the dock, the bar over
+        // it, a window above.
         addView(
-            sample(SurfaceGroup.PANELS, PANEL_RADIUS_DP, Gravity.BOTTOM),
-            FrameLayout.LayoutParams(MATCH, MATCH)
+            sample(SurfaceGroup.PANELS, 0),
+            FrameLayout.LayoutParams(MATCH, dp(DOCK_HEIGHT_DP), Gravity.BOTTOM)
         )
-        val inset = dp(INSET_DP)
         addView(
-            sample(SurfaceGroup.BARS, BAR_RADIUS_DP),
-            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.TOP).apply { setMargins(inset, inset, inset, 0) }
+            sample(SurfaceGroup.BARS, 0),
+            FrameLayout.LayoutParams(MATCH, dp(BAR_HEIGHT_DP), Gravity.BOTTOM)
+                .apply { bottomMargin = dp(DOCK_HEIGHT_DP + GAP_DP) }
         )
         addView(
             sample(SurfaceGroup.WINDOWS, MENU_RADIUS_DP),
             FrameLayout.LayoutParams(dp(MENU_WIDTH_DP), dp(MENU_HEIGHT_DP), Gravity.TOP or Gravity.CENTER_HORIZONTAL)
                 .apply { topMargin = dp(MENU_TOP_DP) }
+        )
+        // In the box's corner, over its padding.
+        addView(
+            mode,
+            FrameLayout.LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply {
+                topMargin = -pad
+                marginEnd = dp(PILL_END_DP) - pad
+            }
         )
     }
 
@@ -108,12 +142,28 @@ internal class ThemeSamples(
     }
 
     fun tick(prefs: LauncherPrefs) {
-        // Each sample surface as if it followed its general style.
+        lastPrefs = prefs
+        // Each sample surface as if it followed its general style, without
+        // a border of its own over it (generalOn).
         val config = SurfaceGroup.entries
-            .fold(StyleConfig.decode(prefs.styleConfig)) { c, g -> c.withOwn(g.sample, false) }
+            .fold(StyleConfig.decode(prefs.styleConfig)) { c, g -> c.generalOn(g.sample) }
         val general = prefs.copy(styleConfig = config.encode())
-        val styles = Styles.resolve(context, general)
+        // In the mode the pill shows, as the launcher draws them then.
+        val night = night()
+        val shown = if (night == ThemedColors.isNight(context)) context else ThemedColors.inMode(context, night)
+        val styles = Styles.resolve(shown, general)
+        mode.colors = ChoicePill.Colors(PILL_PLATE, Color.WHITE, PILL_MUTED, AccentTheme.settingsColor(context, prefs))
         samples.forEach { sample ->
+            // Nebula: the dock's and the home bar's corners as they are set,
+            // scaled to these (SampleCorners, as a preset's card has them).
+            when (sample.group) {
+                SurfaceGroup.PANELS ->
+                    sample.shape.cornerRadius = SampleCorners.dockDp(prefs, DOCK_HEIGHT_DP.toFloat()) * density
+                SurfaceGroup.BARS -> sample.shape.cornerRadius = SampleCorners.barDp(
+                    SearchBarConfig.decode(prefs.searchBarConfig).desktop.radius, BAR_HEIGHT_DP.toFloat()
+                ) * density
+                else -> Unit
+            }
             val resolved = styles.of(sample.group.sample)
             val surface = surfaceColor(sample.group, resolved, prefs)
             sample.shape.setColor(surface)
@@ -124,10 +174,11 @@ internal class ThemeSamples(
         }
     }
 
-    // Nebula: the panel lies straight on the wallpaper, so a see-through one
+    // Nebula: the dock lies straight on the wallpaper, so a see-through one
     // names itself as the home screen's labels are drawn (WallpaperLabels):
     // dark on a pale wallpaper. Not on the dark sample shown in its place
-    // (SampleLabel). The others lie on the panel.
+    // (SampleLabel). The bar and the window name themselves in their text,
+    // as they draw it.
     private fun labelColor(
         group: SurfaceGroup,
         resolved: com.supernova.launcher.ui.theme.ResolvedSurface,
@@ -183,21 +234,25 @@ internal class ThemeSamples(
     private fun dp(value: Int): Int = (value * density).toInt()
 
     private companion object {
+        // Whether the samples show in the other mode than Settings': the
+        // pill's, kept while the page is built again for each change.
+        var flipped = false
         const val PAD_DP = 16
-        // The bar's, inside the panel.
-        const val INSET_DP = 12
+        const val GAP_DP = 12
+        const val DOCK_HEIGHT_DP = 64
+        const val PILL_END_DP = 4
+        const val PILL_PLATE = 0x66000000
+        const val PILL_MUTED = 0xB3FFFFFF.toInt()
         const val BOX_HEIGHT_DP = 248
         // As the cards' corners (SettingsGroupDecoration).
         const val BOX_RADIUS_DP = 20
         const val PLATE_PAD_DP = 16
         const val DOT_DP = 10
         const val BAR_HEIGHT_DP = 44
-        const val BAR_RADIUS_DP = 22
         const val MENU_HEIGHT_DP = 60
         const val MENU_WIDTH_DP = 210
-        const val MENU_TOP_DP = 84
+        const val MENU_TOP_DP = 28
         const val MENU_RADIUS_DP = 16
-        const val PANEL_RADIUS_DP = 24
         const val LABEL_SP = 14f
         const val ALPHA_MAX = 255
         const val ALPHA_SHIFT = 24

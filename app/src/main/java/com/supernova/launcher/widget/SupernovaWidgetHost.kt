@@ -16,7 +16,10 @@ import android.view.ViewConfiguration
 import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import com.supernova.launcher.ui.PendingStarts
+import com.supernova.launcher.ui.theme.ShadowDirection
+import com.supernova.launcher.ui.theme.SurfaceShadows
 import android.widget.TextView
+import androidx.core.graphics.withClip
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
@@ -24,7 +27,13 @@ import kotlin.math.roundToInt
 
 // Host returning our own host-view subclass so every created widget gets the
 // corner clip and the long-press interception.
-class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context, hostId) {
+// Nebula: live, the launcher's, whose views a widget's page in Settings
+// finds (LiveWidgets); that page's own host, which never listens, is not.
+class SupernovaWidgetHost(
+    context: Context,
+    hostId: Int,
+    private val live: Boolean = true
+) : AppWidgetHost(context, hostId) {
 
     companion object {
         // The launcher's one host id. Shared with SettingsActivity's reset flow
@@ -45,7 +54,7 @@ class SupernovaWidgetHost(context: Context, hostId: Int) : AppWidgetHost(context
         context: Context,
         appWidgetId: Int,
         appWidget: AppWidgetProviderInfo?
-    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context))
+    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context)).also { if (live) LiveWidgets.add(it) }
 }
 
 // The context every hosted widget's content sees. A widget click - a plain
@@ -209,16 +218,31 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         }
 
     // And its shadow under the background: the look's outline lifted, its
-    // shadow in the shadow's colour.
+    // shadow in the shadow's colour. One that falls another way than down
+    // is painted round the outline instead (BackShadow), as a surface's
+    // is: a lift only falls down.
     var backShadow: WidgetShadow? = null
         set(value) {
             if (field == value) return
             field = value
-            elevation = value?.liftPx(resources.displayMetrics.density) ?: 0f
+            val density = resources.displayMetrics.density
+            painted.shadow = value?.takeIf { it.way != ShadowDirection.DOWN }
+                ?.let { SurfaceShadows.painted(it, density, it.way) }
+            elevation = value?.takeIf { painted.shadow == null }?.liftPx(density) ?: 0f
             val color = value?.argb() ?: android.graphics.Color.BLACK
             outlineSpotShadowColor = color
             outlineAmbientShadowColor = color
+            applyCornerClip()
+            invalidate()
         }
+    private val painted = BackShadow()
+
+    // A painted shadow lies outside the outline, so the view isn't cut at
+    // it then: the content is, as it is drawn.
+    override fun draw(canvas: android.graphics.Canvas) {
+        val shape = painted.under(canvas, this, outline) ?: return super.draw(canvas)
+        canvas.withClip(shape) { super.draw(this) }
+    }
 
     private val tintInEffect: Boolean
         get() = contentShadow != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
@@ -257,22 +281,6 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.dispatchDraw(canvas)
         canvas.restoreToCount(saved)
     }
-
-    // The widget's background alone, and its content alone (tinted, zoomed,
-    // not blurred), into a canvas the view's size: the options screen's
-    // preview draws the two apart, to blur only the content.
-    // Nebula: with the bounds a draw on screen would give it
-    // (View.drawBackground). There is none while the options screen hides
-    // the home screen, so a look first put on there drew nothing, and a
-    // margin changed there kept the old size, until Save.
-    fun drawBackgroundTo(canvas: android.graphics.Canvas) {
-        val drawn = background ?: return
-        drawn.setBounds(0, 0, width, height)
-        drawn.draw(canvas)
-    }
-
-    fun drawContentTo(canvas: android.graphics.Canvas) =
-        if (contentTint == null) super.dispatchDraw(canvas) else drawTinted(canvas)
 
     var cornerRadiusPx: Float = 0f
         set(value) {
@@ -336,7 +344,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 
     override fun setClipToOutline(clip: Boolean) {
-        if (pinned && !clip) return
+        if (pinned) return
         super.setClipToOutline(clip)
     }
 
@@ -347,6 +355,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
         super.updateAppWidget(remoteViews)
         post { decorateClock() }
+        LiveWidgets.updated(this, remoteViews)
     }
 
     private fun decorateClock() {
@@ -373,7 +382,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private fun applyCornerClip() {
         if (pinned) {
             super.setOutlineProvider(outline)
-            super.setClipToOutline(true)
+            super.setClipToOutline(painted.shadow == null)
             invalidateOutline()
         } else {
             super.setOutlineProvider(ViewOutlineProvider.BACKGROUND)

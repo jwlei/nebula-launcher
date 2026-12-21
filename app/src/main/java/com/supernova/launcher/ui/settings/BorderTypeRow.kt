@@ -5,6 +5,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.backdrop.BackdropStrength
+import com.supernova.launcher.ui.settings.BorderLayer.layered
+import com.supernova.launcher.ui.theme.BorderPart
 import com.supernova.launcher.ui.theme.BorderType
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
@@ -38,12 +40,15 @@ object BorderTypeRow {
                         types.indexOf(typeOf(viewModel.state.value.prefs, surface, group)),
                         { i ->
                             val picked = types[i].takeIf { it != BorderType.LINE }?.name
-                            BorderSettings.edit(viewModel, surface, group) { it.copy(borderType = picked) }
+                            BorderSettings.edit(viewModel, surface, group, { it.copy(type = types[i].name) }) {
+                                it.copy(borderType = picked)
+                            }
                         }
                     )
                 )
             }
         ).hiddenWhen { BorderSettings.needsBorder(it, surface, group) ?: needsBlur(it, surface, group) }
+            .layered(viewModel, surface, group, BorderPart.TYPE)
     }
 
     // Why a line's own row (its colour) isn't there: the border is a fade.

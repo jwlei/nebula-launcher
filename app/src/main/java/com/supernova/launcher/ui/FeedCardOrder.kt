@@ -64,14 +64,21 @@ class FeedCardOrder(
         }
         val anchor = holder.itemView
         val label = anchor.context.getString(R.string.card_menu_remove)
-        val remove = ChoiceMenu.Action(label, MenuIcon.Glyph(R.drawable.ic_menu_remove_item)) {
-            viewModel.set(pref, false)
-            com.google.android.material.snackbar.Snackbar
-                .make(anchor.rootView, R.string.card_removed, com.google.android.material.snackbar.Snackbar.LENGTH_LONG)
-                .setAction(R.string.undo) { viewModel.set(pref, true) }
-                .show()
+        adapter.menus?.show(anchor, at) { menu ->
+            menu.addRow(label, R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
+                viewModel.set(pref, false)
+                if (UndoBar.afterRemove(viewModel.state.value.prefs)) {
+                    UndoBar.make(anchor.rootView, anchor.context.getString(R.string.card_removed)) {
+                        viewModel.set(pref, true)
+                    }.show()
+                }
+            }
         }
-        ChoiceMenu.showActions(anchor, viewModel.state.value.prefs, listOf(remove), at)
+    }
+
+    // The menu opened on pick-up, put away: the card is on the move.
+    fun dismissMenu() {
+        adapter.menus?.dismiss()
     }
 }
 
@@ -95,6 +102,8 @@ class FeedCardDrag(
     // The finger moved it at all; a still card opens its menu.
     private var travelled = false
     private var touchSlop = 0
+    // The feed's list, where a drop's haptic plays.
+    private var list: RecyclerView? = null
     // A card was picked up during the current touch.
     private var liftedThisTouch = false
     // Where that touch went down.
@@ -120,6 +129,7 @@ class FeedCardDrag(
     }
 
     fun attach(recycler: RecyclerView) {
+        list = recycler
         touchSlop = ViewConfiguration.get(recycler.context).scaledTouchSlop
         ItemTouchHelper(this).attachToRecyclerView(recycler)
         recycler.addOnItemTouchListener(keepRelease)
@@ -159,6 +169,11 @@ class FeedCardDrag(
 
     override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
         super.onSelectedChanged(viewHolder, actionState)
+        // Let go: a card that was carried lands, as any drop does. One put
+        // down unmoved was only held for its menu.
+        if (actionState == ItemTouchHelper.ACTION_STATE_IDLE && holding && travelled) {
+            list?.let { Haptics.drop(it, landed = true) }
+        }
         if (actionState != ItemTouchHelper.ACTION_STATE_DRAG || viewHolder == null) return
         holding = true
         liftedThisTouch = true
@@ -177,7 +192,8 @@ class FeedCardDrag(
         if (!heldIsFullscreen(viewHolder)) {
             val lift = 1f + view.dp(LIFT_DP).toFloat() / maxOf(view.width, view.height).coerceAtLeast(1)
             view.animate().scaleX(lift).scaleY(lift).alpha(HELD_ALPHA)
-                .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS)).start()
+                .setDuration(Animations.duration(viewModel.state.value.prefs, LIFT_MS))
+                .setInterpolator(Motion.OUT).start()
         }
         // Neighbours slide aside rather than jump while a card is held; the
         // feed has no item animations otherwise.
@@ -200,7 +216,7 @@ class FeedCardDrag(
         super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
         if (isCurrentlyActive && abs(dY) > touchSlop && !travelled) {
             travelled = true
-            ChoiceMenu.dismissCurrent()
+            order.dismissMenu()
         }
     }
 
@@ -234,6 +250,6 @@ class FeedCardDrag(
         // fades to this, over this long.
         const val LIFT_DP = 6
         const val HELD_ALPHA = 0.8f
-        const val LIFT_MS = 120L
+        const val LIFT_MS = Motion.DRAG_LIFT_MS
     }
 }

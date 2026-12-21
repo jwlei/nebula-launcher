@@ -173,7 +173,8 @@ class TabReorder(
                 else -> 0f
             }
             if (other.translationX != shift) {
-                other.animate().translationX(shift).setDuration(animationMs(SHIFT_MS)).start()
+                other.animate().translationX(shift).setDuration(animationMs(SHIFT_MS)).setInterpolator(Motion.MOVE)
+                    .start()
             }
         }
     }
@@ -193,6 +194,9 @@ class TabReorder(
     private fun drop(cancelled: Boolean) {
         tabs.removeCallbacks(edgeScroll)
         edgeStep = 0
+        // Let go anywhere on the bar, the tab lands (back in its place, if
+        // need be); a gesture the system took is no drop.
+        if (!cancelled) Haptics.drop(tabs, landed = true)
         val moved = !cancelled && target != from
         if (!moved) {
             reset()
@@ -208,7 +212,7 @@ class TabReorder(
     private companion object {
         const val LIFT_DP = 6
         const val HIDDEN_INDICATOR = 0x00000001
-        const val SHIFT_MS = 150L
+        const val SHIFT_MS = Motion.REORDER_SHIFT_MS
         const val EDGE_ZONE_DP = 40
         const val EDGE_STEP_DP = 6
         const val RESET_FALLBACK_MS = 600L

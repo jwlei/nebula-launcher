@@ -700,7 +700,7 @@ class OnboardingActivity : AppCompatActivity() {
         val views = PresetStep.finishes(prefs, blurs).map { finish ->
             val content = FinishSampleView.tileContent(FinishSampleView(this, finish, shape, wallpaper, accent))
             val isChosen = { prefs: LauncherPrefs -> OnboardingChoices.Finish.of(prefs) == finish }
-            val label = "${getString(finish.labelRes)}. ${getString(finish.aboutRes)}"
+            val label = getString(R.string.name_then_about, getString(finish.labelRes), getString(finish.aboutRes))
             tiles.tile(label, content, FINISH_TILE_DP, isChosen, showLabel = false) {
                 choose(finish.writes(prefs, night()))
             }
@@ -806,7 +806,7 @@ class OnboardingActivity : AppCompatActivity() {
         colourName(prefs),
         OnboardingChoices.Density.of(prefs, profile)?.let { getString(it.labelRes) },
         OnboardingChoices.Names.of(prefs)?.let { getString(it.labelRes) }
-    ).joinToString(SUMMARY_SEPARATOR)
+    ).joinToString(getString(R.string.separator))
 
     // Home role and finishing ---------------------------------------------
 
@@ -919,7 +919,5 @@ class OnboardingActivity : AppCompatActivity() {
         private const val NAMES_TILE_DP = 104
         private const val SAMPLE_SP = 28f
         private const val HIDDEN_ALPHA = 0.45f
-
-        private const val SUMMARY_SEPARATOR = " · "
     }
 }

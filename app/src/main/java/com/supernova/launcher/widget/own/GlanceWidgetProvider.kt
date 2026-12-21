@@ -107,7 +107,7 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
                 Glance.Kind.BATTERY_LOW -> context.getString(R.string.widget_glance_battery_low, inputs.batteryLevel)
                 Glance.Kind.CHARGING -> context.getString(R.string.widget_glance_charging, inputs.batteryLevel)
                 Glance.Kind.MEDIA -> listOfNotNull(playing?.title, playing?.artist).filter { it.isNotBlank() }
-                    .joinToString(context.getString(R.string.widget_glance_between))
+                    .joinToString(context.getString(R.string.separator))
                 Glance.Kind.ALARM -> {
                     val skeleton = if (DateFormat.is24HourFormat(context)) "EEEHHmm" else "EEEhmma"
                     val pattern = DateFormat.getBestDateTimePattern(Locale.getDefault(), skeleton)
@@ -125,11 +125,11 @@ class GlanceWidgetProvider : OwnWidgetProvider(OwnWidget.GLANCE) {
             val range = com.supernova.launcher.AppFormat.timeRange(context, event.beginMs, event.endMs)
             val later = WidgetTimes.daysAhead(nowMs, event.beginMs, ZoneId.systemDefault()) > 0
             val time = if (later) {
-                context.getString(R.string.widget_event_when, context.getString(R.string.widget_tomorrow), range)
+                context.getString(R.string.widget_event_when, context.getString(R.string.tomorrow), range)
             } else {
                 range
             }
-            return listOf(title, time).joinToString(context.getString(R.string.widget_glance_between))
+            return listOf(title, time).joinToString(context.getString(R.string.separator))
         }
 
         private fun icon(kind: Glance.Kind): Int = when (kind) {

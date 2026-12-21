@@ -8,6 +8,7 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import com.supernova.launcher.ui.backdrop.BackdropDrawable
 import com.supernova.launcher.ui.theme.HexColor
+import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: a Blur panel as its host view draws it: the blurred wallpaper
@@ -33,8 +34,17 @@ class BlurPanelDrawable(private val view: View, private val id: Int) : Drawable(
         inner.setColor(HexColor.parse(config.color) ?: android.graphics.Color.TRANSPARENT)
         inner.cornerRadius = config.cornerDp * density
         inner.strength = BlurPanelConfig.strength(config.blur)
+        // Its own border, over the Widgets look's while it wears that.
+        SurfaceBorder.apply(inner, WidgetBorder.outline(config, WidgetLooks.shared.outline), density)
         place(bounds)
         invalidateSelf()
+    }
+
+    // Nebula: in a settings preview, the view standing for the screen and
+    // the part of it shown, which the wallpaper is mapped by.
+    fun stageOn(stage: View, map: BackdropDrawable.StageMap) {
+        inner.stage = stage
+        inner.stageMap = map
     }
 
     override fun onBoundsChange(bounds: Rect) = place(bounds)

@@ -1,7 +1,8 @@
 <resources>
     <!-- Light palette; values-night carries the dark one. -->
-    <color name="background">#F4F5F7</color>
-    <color name="surface">#FFFFFF</color>
+    <!-- The settings page's own, as values-night has it. -->
+    <color name="background">@color/settingsBasePage</color>
+    <color name="surface">@color/settingsBaseCard</color>
     <color name="accent">#2E89FF</color>
     <color name="drawerBackground">#FFFFFF</color>
     <color name="textPrimary">#11161D</color>
@@ -48,6 +49,9 @@
     <color name="accentGreenText">@color/accentGreen</color>
     <color name="accentTealText">@color/accentTeal</color>
     <color name="accentCyanText">@color/accentCyan</color>
+    <!-- A glyph on edit mode's white discs (bg_add_page_button), in either
+         theme: the light theme's textPrimary. -->
+    <color name="onWhiteDisc">#FF11161D</color>
     <!-- The press ripple: black at 10% here, white at 10% at night. -->
     <color name="rippleHighlight">#1A000000</color>
     <!-- The settings tab bar: a shade of its own, apart from both the page

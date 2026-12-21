@@ -103,8 +103,8 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Any app's widgets, alone or in a stack of up to four that you swipe through.
 - Nebula's own: Clock, Calendar, Media player, Battery, At a glance, Photo
   frame, Screen time and a blurred background panel.
-- One Style screen that gives any widget the color, blur and corners of the
-  rest of the launcher.
+- A settings page for each widget that gives it the color, blur, corners,
+  border and spacing of the rest of the launcher.
 
 **Folders**
 - Open as a window by the icon or as a full screen, with their own columns,

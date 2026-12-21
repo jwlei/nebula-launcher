@@ -104,8 +104,7 @@ class SourceRulesTest {
             "search/LockedAppsSearchProvider.kt",
             "ui/ActionIcons.kt",
             "ui/SearchResultsAdapter.kt",
-            "ui/WidgetPickerGroups.kt",
-            "ui/settings/preview/SettingsPreviewView.kt"
+            "ui/WidgetPickerGroups.kt"
         )
         val users = filesMatching(Regex("""\bic_action_"""))
         assertEquals("no new ic_action_* uses outside launcher actions", allowed, users)

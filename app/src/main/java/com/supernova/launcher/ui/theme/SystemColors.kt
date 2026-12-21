@@ -54,11 +54,12 @@ object SystemColors {
 // The colours the icons on screen were drawn in. Each view model keeps its
 // own: they share the icon cache, and one that finds it already drawn afresh
 // by another still has the old icons on its screen.
-internal data class IconLook(val plate: Int, val glyph: Int, val systemColors: String) {
+// Nebula: bare is themed icons drawn with no plate (ThemedIconLook).
+internal data class IconLook(val plate: Int, val glyph: Int, val systemColors: String, val bare: Boolean = false) {
 
     fun outdates(drawn: IconLook?, themedIcons: Boolean, iconPack: Boolean): Boolean {
         if (drawn == null) return false
-        val themedChanged = plate != drawn.plate || glyph != drawn.glyph
+        val themedChanged = plate != drawn.plate || glyph != drawn.glyph || bare != drawn.bare
         return (themedIcons && themedChanged) || (iconPack && systemColors != drawn.systemColors)
     }
 }

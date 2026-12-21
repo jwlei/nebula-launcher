@@ -25,6 +25,7 @@ object NewGroupSheet {
         val binding = SheetNewGroupBinding.inflate(LayoutInflater.from(colors))
         val dialog = Sheets.open(colors)
         dialog.setContentView(binding.root)
+        Sheets.guardEdits(dialog)
 
         fun picked(): DrawerGroupType {
             val folder = binding.newGroupType.checkedButtonId == R.id.newGroupFolder

@@ -3,6 +3,8 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderLook
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.ui.theme.SurfaceSpacing
 
 // Nebula (F2): one folder's settings as it is drawn: its own values where it
 // has them (FolderLook), else the Folders page's. Everything that draws a
@@ -27,12 +29,24 @@ object FolderLooks {
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs
 
-    private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs = prefs.copy(
-        folderPaddingH = look.paddingH ?: prefs.folderPaddingH,
-        folderPaddingV = look.paddingV ?: prefs.folderPaddingV,
-        folderMarginH = look.marginH ?: prefs.folderMarginH,
-        folderMarginV = look.marginV ?: prefs.folderMarginV
-    )
+    private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
+        val spaced = prefs.copy(
+            folderPaddingH = look.paddingH ?: prefs.folderPaddingH,
+            folderPaddingV = look.paddingV ?: prefs.folderPaddingV,
+            folderMarginH = look.marginH ?: prefs.folderMarginH,
+            folderMarginV = look.marginV ?: prefs.folderMarginV
+        )
+        if (look.marginH == null && look.marginV == null) return spaced
+        // Nebula: its own margins over the Folders page's Padding rows
+        // (FolderSpacing.of), which then read the prefs set above.
+        return SurfaceSpacing.with(spaced, SurfaceId.FOLDER) {
+            it.copy(
+                paddingSide = it.paddingSide.takeIf { look.marginH == null },
+                paddingTop = it.paddingTop.takeIf { look.marginV == null },
+                paddingBottom = it.paddingBottom.takeIf { look.marginV == null }
+            )
+        }
+    }
 
     private fun applied(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val styled = FolderOwnStyle.prefs(prefs, look)

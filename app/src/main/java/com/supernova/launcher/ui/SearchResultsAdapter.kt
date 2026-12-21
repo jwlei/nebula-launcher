@@ -2,7 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.RippleDrawable
+import android.graphics.drawable.Drawable
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.StyleSpan
@@ -30,6 +30,10 @@ import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.SearchResult
 import kotlin.math.roundToInt
 
+// Nebula: what is drawn over an app's icon where it shows - its badge, a
+// private app's padlock, the paused grey (ItemIcons.withBadge).
+typealias IconDecoration = (Drawable?, LaunchableApp) -> Drawable?
+
 // The search window's list. Empty query: suggested-shortcut
 // pills, the recently opened apps, a hairline, then the drawer's folders and
 // every app as a grid. With a query: a calculation, the top hit as a card (its shortcuts as
@@ -44,8 +48,17 @@ class SearchResultsAdapter(
     private val pausedApps: () -> PausedApps = { PausedApps() }
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
-    private fun iconFor(app: LaunchableApp) =
-        PausedIcon.of(appCatalog.iconFor(app), pausedApps().isPaused(app.userSerial, app.packageName))
+    // Nebula: what the drawer draws over an app's icon - its badge, a
+    // private app's padlock, the paused grey (ItemIcons.withBadge) - so an
+    // app looks the same here as there. Unset (the settings' preview), the
+    // paused grey alone.
+    var decorateIcon: IconDecoration? = null
+
+    private fun decorated(icon: Drawable?, app: LaunchableApp): Drawable? =
+        decorateIcon?.invoke(icon, app)
+            ?: PausedIcon.of(icon, pausedApps().isPaused(app.userSerial, app.packageName))
+
+    private fun iconFor(app: LaunchableApp) = decorated(appCatalog.iconFor(app), app)
 
     // Nebula: a grid tile's icon as the drawer binds it (AppDrawerAdapter's
     // bindIcon): a cached one at once, a missing one rendered on the icon
@@ -53,17 +66,16 @@ class SearchResultsAdapter(
     // on the bind held up opening search.
     private fun bindIcon(view: android.widget.ImageView, app: LaunchableApp) {
         val key = "${app.userSerial}/${app.packageName}/${app.className}"
-        val paused = pausedApps().isPaused(app.userSerial, app.packageName)
         val cached = appCatalog.cachedIcon(app)
         if (cached == null && view.getTag(R.id.tag_icon_app) != key) view.setImageDrawable(null)
         view.setTag(R.id.tag_icon_app, key)
         if (cached != null) {
-            view.setImageDrawable(PausedIcon.of(cached, paused))
+            view.setImageDrawable(decorated(cached, app))
             return
         }
         com.supernova.launcher.data.IconThread.render(appCatalog, app) { icon ->
             if (view.getTag(R.id.tag_icon_app) == key) {
-                view.setImageDrawable(PausedIcon.of(appCatalog.cachedIcon(app) ?: icon, paused))
+                view.setImageDrawable(decorated(appCatalog.cachedIcon(app) ?: icon, app))
             }
         }
     }
@@ -160,6 +172,28 @@ class SearchResultsAdapter(
 
     override fun getItemId(position: Int): Long = rowIds[position]
 
+    // Nebula: the window that stands on the keyboard: its list is laid out
+    // from the bottom up, so a header goes after the rows it names.
+    var growsUp = false
+
+    // The rows answer a query, best first: its grid then fills from the
+    // field's side too. The empty field's list of every app reads from the
+    // top, as a list does.
+    private var ranked = false
+
+    private fun rowsSubmitted() {
+        if (growsUp) {
+            val turned = SearchGrowUp.headersLast(
+                rows,
+                header = { it is Row.Header || it === Row.RecentHeader },
+                named = { it is Row.Recent || it is Row.ProviderIcons }
+            )
+            rows.clear()
+            rows.addAll(turned)
+        }
+        notifyRowsChanged()
+    }
+
     // Every submit ends here: one id per row, from what the row shows, made
     // unique within the list.
     private fun notifyRowsChanged() {
@@ -199,11 +233,41 @@ class SearchResultsAdapter(
 
     // Plate text/accent and the card plate follow the active style; called
     // by the controller when it (re)applies the surface style.
-    fun setAppearance(accent: Int, text: Int, cardSurface: Int, cardText: Int) {
+    // textPicked: the plate's style picked its text colour, which then
+    // wins over the Label color on the app tiles' labels.
+    fun setAppearance(accent: Int, text: Int, cardSurface: Int, cardText: Int, textPicked: Boolean = false) {
         accentColor = accent
         textColor = text
         cardColor = cardSurface
         cardTextColor = cardText
+        this.textPicked = textPicked
+    }
+
+    private var textPicked = false
+
+    // Nebula: an app tile's label colour, the plate's text under the Label
+    // color as a drawer tile's is (labelColorOn).
+    private fun tileLabelColor(): Int = labelColorOn(textColor, textPicked, prefs?.labelColor.orEmpty())
+
+    // Nebula: the recents row's cells as the grid under it draws its tiles:
+    // its icon box and fit, the drawer's label style and the tiles' label
+    // colour, as the drawer's own recents row has them
+    // (DrawerController.frequentRowSizes). Without the drawer's rows, the
+    // tiles' own icon box. Labels stay shown with the drawer's off, as the
+    // tiles' do here.
+    private fun frequentLook(density: Float): FrequentAppsRowView.CellLook? {
+        val prefs = prefs ?: return null
+        val look = tileLook
+        val iconPx = look?.let { (it.iconPx * it.fit.iconScale).roundToInt() }
+            ?: (AppDrawerAdapter.TILE_ICON_DP * density).roundToInt()
+        val labelScale = look?.fit?.labelScale ?: 1f
+        return FrequentAppsRowView.CellLook(iconPx.coerceAtLeast(1)) { label ->
+            LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)
+            label.setTextColor(tileLabelColor())
+            if (labelScale != 1f) {
+                label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, label.textSize * labelScale)
+            }
+        }
     }
 
     // Nebula: a quick action or a page of the phone's settings, tapped.
@@ -225,6 +289,7 @@ class SearchResultsAdapter(
         prefs: LauncherPrefs,
         oneRowApps: Boolean = false
     ) {
+        ranked = true
         this.prefs = prefs
         rows.clear()
         results.filterIsInstance<SearchResult.Calculation>().mapTo(rows) { Row.Result(it) }
@@ -261,7 +326,7 @@ class SearchResultsAdapter(
         } else {
             rows.addAll(webRows)
         }
-        notifyRowsChanged()
+        rowsSubmitted()
     }
 
     // An embedded surface with an empty query shows nothing of its own.
@@ -279,22 +344,30 @@ class SearchResultsAdapter(
         frequentApps: List<LaunchableApp>,
         allApps: List<LaunchableApp>,
         folders: List<SearchResult.Folder> = emptyList(),
-        recents: List<String> = emptyList()
+        recents: List<String> = emptyList(),
+        part: ZeroPart = ZeroPart.WHOLE
     ) {
+        ranked = false
         this.prefs = prefs
         rows.clear()
-        if (recents.isNotEmpty()) {
-            rows.add(Row.RecentHeader)
-            recents.mapTo(rows) { Row.Recent(it) }
+        if (part != ZeroPart.SCROLLED) {
+            if (recents.isNotEmpty()) {
+                rows.add(Row.RecentHeader)
+                recents.mapTo(rows) { Row.Recent(it) }
+            }
+            if (shortcuts.isNotEmpty()) rows.add(Row.Shortcuts(shortcuts))
+            if (frequentApps.isNotEmpty()) rows.add(Row.Frequent(frequentApps))
         }
-        if (shortcuts.isNotEmpty()) rows.add(Row.Shortcuts(shortcuts))
-        if (frequentApps.isNotEmpty()) rows.add(Row.Frequent(frequentApps))
         if (allApps.isNotEmpty() || folders.isNotEmpty()) {
-            rows.add(Row.Divider)
-            rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
+            if (part != ZeroPart.SCROLLED) rows.add(Row.Divider)
+            if (part != ZeroPart.PINNED) rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
         }
-        notifyRowsChanged()
+        rowsSubmitted()
     }
+
+    // Nebula: the empty window in one list, or in two: what stays put over
+    // the line (the line too), and the list of every app that scrolls under it.
+    enum class ZeroPart { WHOLE, PINNED, SCROLLED }
 
     override fun getItemCount(): Int = rows.size
 
@@ -455,6 +528,7 @@ class SearchResultsAdapter(
     private inner class GridHolder(private val grid: SearchGridView) : RecyclerView.ViewHolder(grid) {
         fun bind(apps: List<SearchResult.App>, folders: List<SearchResult.Folder>) {
             grid.columns = columns
+            grid.bottomUp = growsUp && ranked
             // The drawer's side padding once it is wider than the grid's own,
             // so the tiles sit in the drawer's columns.
             val side = (gridSideDp() * grid.resources.displayMetrics.density).toInt()
@@ -484,7 +558,7 @@ class SearchResultsAdapter(
                     LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
                 }
                 tile.appLabel.text = folder.label
-                tile.appLabel.setTextColor(textColor)
+                tile.appLabel.setTextColor(tileLabelColor())
                 fitTile(tile)
                 tile.root.contentDescription = grid.context.getString(R.string.folder_desc, folder.label)
                 tile.root.setOnClickListener { callbacks.onFolder(folder) }
@@ -503,7 +577,9 @@ class SearchResultsAdapter(
                     LabelStyler.apply(tile.appLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
                 }
                 tile.appLabel.text = highlighted(app.label, result.highlight)
-                tile.appLabel.setTextColor(textColor)
+                // Shown whatever the drawer's Labels or the app's Hide label
+                // say: the matched letters are what a result is read by.
+                tile.appLabel.setTextColor(tileLabelColor())
                 fitTile(tile)
                 tile.root.contentDescription = app.label
                 tile.root.setOnClickListener { callbacks.onApp(it, app) }
@@ -613,7 +689,17 @@ class SearchResultsAdapter(
         private val labelSizePx = binding.resultLabel.textSize
         private val labelTypeface: Typeface? = binding.resultLabel.typeface
 
-        private fun reset(isFolder: Boolean = false) {
+        // The colour the row's ripple was made in, null while it has none
+        // of its own (the layout's, or focus_icon on an icon row).
+        private var rippleColor: Int? = null
+        private var focusOnly = false
+
+        // iconRow: an app's shortcut or a folder, which presses as a drawer
+        // list row does - its icon scales (PressScale.attachIcon) and the
+        // row only shows focus and hover (focus_icon). Any other row (a
+        // contact, an action, a recent query, the web) ripples in the
+        // plate's text colour, which reads on a light plate as on a dark one.
+        private fun reset(iconRow: Boolean = false) {
             // Hidden while it was dragged.
             binding.root.alpha = 1f
             // A row of another kind was named here: without a name of its
@@ -625,14 +711,25 @@ class SearchResultsAdapter(
             binding.resultLabel.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, labelSizePx)
             binding.resultLabel.typeface = labelTypeface
             binding.resultLabel.setShadowLayer(0f, 0f, 0f, 0)
-            // A folder doesn't ripple, here or as an icon. A row that stays
-            // the same kind keeps a ripple under way.
-            val ripples = binding.root.foreground is RippleDrawable
-            if (ripples == isFolder) {
-                binding.root.foreground = AppCompatResources.getDrawable(
-                    binding.root.context,
-                    if (isFolder) R.drawable.focus_icon else R.drawable.ripple_icon
-                )
+            // A row that stays the same kind, in the same colour, keeps a
+            // ripple under way.
+            if (iconRow && !focusOnly) {
+                binding.root.foreground = AppCompatResources.getDrawable(binding.root.context, R.drawable.focus_icon)
+                focusOnly = true
+                rippleColor = null
+            }
+            if (!iconRow && rippleColor != textColor) {
+                val radius = ROW_RIPPLE_CORNER_DP * binding.root.resources.displayMetrics.density
+                binding.root.foreground = PressScale.ripple(textColor, radius)
+                focusOnly = false
+                rippleColor = textColor
+            }
+            if (iconRow && binding.resultIcon.stateListAnimator == null) {
+                PressScale.attachIcon(binding.resultIcon)
+            } else if (!iconRow && binding.resultIcon.stateListAnimator != null) {
+                binding.resultIcon.stateListAnimator = null
+                binding.resultIcon.scaleX = 1f
+                binding.resultIcon.scaleY = 1f
             }
             ImageViewCompat.setImageTintList(binding.resultIcon, null)
             binding.resultLabel.setTextColor(textColor)
@@ -647,10 +744,13 @@ class SearchResultsAdapter(
         }
 
         fun bindShortcut(shortcut: SearchResult.Shortcut) {
-            reset()
+            reset(iconRow = true)
             binding.resultIcon.setImageDrawable(shortcut.icon)
             binding.resultLabel.text = shortcut.label
-            prefs?.let { LabelStyler.apply(binding.resultLabel, it, onWallpaper = false) }
+            // The drawer's labels, as the app tiles beside it have.
+            prefs?.let {
+                LabelStyler.apply(binding.resultLabel, it, onWallpaper = false, context = LabelContext.DRAWER)
+            }
             binding.resultLabel.setTextColor(textColor)
             // Its app under the label: the same chat often comes from
             // several apps under the same name (#361).
@@ -747,7 +847,7 @@ class SearchResultsAdapter(
         }
 
         fun bindFolder(folder: SearchResult.Folder) {
-            reset(isFolder = true)
+            reset(iconRow = true)
             if (folder.icon != null) {
                 binding.resultIcon.setImageDrawable(folder.icon)
             } else {
@@ -846,7 +946,7 @@ class SearchResultsAdapter(
         }
     }
 
-    // The labelled frequent row, as on the feed page.
+    // The labelled frequent row, its cells as the grid's tiles under it.
     private inner class FrequentHolder(
         private val view: FrequentAppsRowView
     ) : RecyclerView.ViewHolder(view) {
@@ -860,7 +960,8 @@ class SearchResultsAdapter(
                         callbacks.onFrequentApp(anchor, app)
                     }
                 },
-                textColor, columns, sidePaddingDp = gridSideDp()
+                textColor, columns, sidePaddingDp = gridSideDp(),
+                look = frequentLook(view.resources.displayMetrics.density)
             )
         }
     }
@@ -885,5 +986,7 @@ class SearchResultsAdapter(
         // The calculator's expression, a step back from its result.
         const val CALC_EXPRESSION_ALPHA = 0xB3
         private const val APP_NAME_ALPHA = 0xB3
+        // A plain row's ripple corners, as ripple_icon's.
+        private const val ROW_RIPPLE_CORNER_DP = 12f
     }
 }

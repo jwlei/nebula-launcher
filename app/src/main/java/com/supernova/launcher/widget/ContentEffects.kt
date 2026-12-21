@@ -38,7 +38,8 @@ object ContentEffects {
             PorterDuffColorFilter(shadow.argb(), PorterDuff.Mode.SRC_IN)
         )
         val blurred = RenderEffect.createBlurEffect(radius, radius, silhouette, Shader.TileMode.DECAL)
-        val dropped = RenderEffect.createOffsetEffect(0f, shadow.dropPx(density), blurred)
+        val drop = shadow.dropPx(density)
+        val dropped = RenderEffect.createOffsetEffect(shadow.way.across(drop), shadow.way.down(drop), blurred)
         return RenderEffect.createBlendModeEffect(dropped, content ?: same(), BlendMode.SRC_OVER)
     }
 

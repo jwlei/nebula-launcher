@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A motion setting's picker (Page scroll effect, App animation): a live
-     preview of the option in force, pinned over the list of options. -->
+     preview of the option in force, pinned over the list of options.
+     Nebula: a page as the colour pickers are (Sheets.fullPage), back before
+     its title and its options on a settings card. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical"
@@ -9,23 +12,39 @@
 
     <include layout="@layout/sheet_handle" />
 
-    <TextView
-        android:id="@+id/motionTitle"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/space_lg"
-        android:paddingTop="@dimen/space_xs"
-        android:paddingBottom="@dimen/space_md"
-        android:textColor="@color/textPrimary"
-        android:textSize="@dimen/text_headline"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageButton
+            android:id="@+id/sheetBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/space_sm"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_back"
+            android:visibility="gone"
+            app:tint="@color/textPrimary" />
+
+        <TextView
+            android:id="@+id/motionTitle"
+            style="@style/SheetTitle"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1" />
+    </LinearLayout>
 
     <FrameLayout
         android:id="@+id/motionPreview"
         android:layout_width="match_parent"
         android:layout_height="220dp"
-        android:layout_marginHorizontal="@dimen/space_lg"
-        android:layout_marginBottom="@dimen/space_sm"
+        android:layout_marginHorizontal="@dimen/space_ml"
+        android:layout_marginTop="@dimen/space_md"
+        android:layout_marginBottom="@dimen/space_md"
         android:contentDescription="@string/a11y_preview" />
 
     <androidx.core.widget.NestedScrollView
@@ -36,7 +55,10 @@
             android:id="@+id/motionOptions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/space_ml"
+            android:background="@drawable/bg_settings_card"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/space_md" />
+            android:paddingHorizontal="@dimen/space_sm"
+            android:paddingVertical="@dimen/space_xs" />
     </androidx.core.widget.NestedScrollView>
 </LinearLayout>

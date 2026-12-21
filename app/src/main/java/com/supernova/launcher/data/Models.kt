@@ -4,6 +4,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
@@ -85,7 +86,12 @@ data class LauncherItem(
     val swipeToOpen: Boolean = false,
     // Widgets only, per-widget padding: this widget's inset in dp
     // inside its cells. Null follows the Widget padding setting.
+    // Nebula: from before its sides came apart (widgetMargins), read as all
+    // three while those are unset (ownMargins); a new margin clears it.
     val widgetPadding: Int? = null,
+    // Nebula, widgets only: its own margin above, below and at its sides
+    // (OwnRoom); null, or a side unset, follows the Widgets surface.
+    val widgetMargins: OwnRoom? = null,
     // Nebula: the widgets stacked behind this one. Read through WidgetStacks.
     val stacked: List<StackedWidget> = emptyList(),
     // Nebula: a Widget stack placed as one (from the picker), or one whose
@@ -98,12 +104,18 @@ data class LauncherItem(
     val widgetScale: Int? = null,
     // Widgets only: what cellX/cellY/spanX/spanY count, in steps per cell
     // across and down (WidgetUnits): 1 for whole cells, 2 for halves, up to
-    // 8. WorkspaceGeometry.itemRect reads them; nothing else should use
+    // 8, and 600 for one placed with Fine positioning (WidgetUnits.FINE;
+    // 24 from an earlier build, still read as it is).
+    // WorkspaceGeometry.itemRect reads them; nothing else should use
     // those four fields raw. halfCells is what builds before them read: it
     // is written for halves both ways (WidgetUnits.withSteps).
     val unitsX: Int = 1,
     val unitsY: Int = 1,
     val halfCells: Boolean = false,
+    // Nebula, widgets only: placed with Fine positioning partly past the
+    // grid's edge (FinePlacement). Fitting keeps it there instead of pulling
+    // it back onto the grid, which it does for one a smaller grid cut off.
+    val overhangs: Boolean = false,
     // Nebula, widgets only: its own Widget precision, steps per cell across;
     // null follows the setting.
     val widgetPrecision: Int? = null,
@@ -309,7 +321,9 @@ data class LauncherPrefs(
     // Paged drawer style only, the Horizontal Scroll group:
     // wrap past the last page, and the effect used between pages.
     val drawerInfiniteScroll: Boolean = false,
-    val drawerPageEffect: ScrollEffect = ScrollEffect.NONE,
+    // Nebula: and between its tabs; the home screen's until one is picked
+    // (DrawerPageEffect, drawerEffect).
+    val drawerPageEffect: DrawerPageEffect = DrawerPageEffect.SAME_AS_HOME,
     // How the drawer arrives: SLIDE_UP/ZOOM/FADE (DrawerTransition names).
     val drawerTransition: DrawerTransition = DrawerTransition.SLIDE_UP,
     // Where the group tab bar renders: TOP/BOTTOM/NONE (DrawerTabBar names).
@@ -454,6 +468,9 @@ data class LauncherPrefs(
     // Synthesize a monochrome layer for apps that ship none (D8). On, so
     // Themed icons alone themes every app.
     val themedIconsAutogen: Boolean = true,
+    // Nebula: the themed icons' colours and plate, as one JSON
+    // (data/ThemedIconLook).
+    val themedIconLook: String = "",
     // Screen-lock mechanism: ACCESSIBILITY (default) or DEVICE_ADMIN.
     val lockMethod: LockMethod = LockMethod.ACCESSIBILITY,
     val badgeColor: String = "",

@@ -399,38 +399,40 @@ class IconPackRepository(private val context: Context) {
     fun decoration(component: String? = null): IconPackDecoration? {
         val pack = loadedPackage?.takeIf { it.isNotBlank() } ?: return null
         val decoration = plates.forComponent(component) ?: return null
-        return decoration.copy(artBox = artBox(pack) ?: plateBox())
+        return decoration.copy(artBox = art(pack)?.box ?: plateBox())
     }
 
     // The loaded pack's backs' typical width, measured once.
     private fun plateBox(): Float? = synchronized(artBoxes) {
         val key = PLATES_KEY + loadedPackage
-        if (artBoxes.containsKey(key)) return artBoxes[key]
-        plates.backsBox().also { artBoxes[key] = it }
+        if (artBoxes.containsKey(key)) return artBoxes[key]?.box
+        plates.backsMeasure().also { artBoxes[key] = it }?.box
     }
 
     // How wide a pack's typical icon is (PackArtBox), measured once from a
     // few of its icons spread over its list: every icon of the pack is then
-    // drawn at one scale (#458). Null for a pack with no art to measure.
-    fun artBox(packageName: String): Float? {
+    // drawn at one scale (#458). Nebula: with how wide its middle icon is,
+    // round or square, what a themed icon's plate is drawn to. Null for a
+    // pack with no art to measure.
+    fun art(packageName: String): PackArtBox.Measure? {
         synchronized(artBoxes) { if (artBoxes.containsKey(packageName)) return artBoxes[packageName] }
-        val box = runLogged("measure icon pack $packageName") { measureArt(packageName) }.getOrNull()
-        synchronized(artBoxes) { artBoxes[packageName] = box }
-        return box
+        val measure = runLogged("measure icon pack $packageName") { measureArt(packageName) }.getOrNull()
+        synchronized(artBoxes) { artBoxes[packageName] = measure }
+        return measure
     }
 
-    private fun measureArt(packageName: String): Float? {
+    private fun measureArt(packageName: String): PackArtBox.Measure? {
         val loaded = packageName == loadedPackage
         val names = if (loaded) componentMap.values.distinct() else listDrawables(packageName)
         val sample = PackArtBox.spread(names).mapNotNull { name ->
             if (loaded) drawableByName(name) else browsedDrawable(packageName, name)
         }
-        return PackArtBox.of(sample)
+        return PackArtBox.measure(sample)
     }
 
     // Packs measured so far (a plate-only pack under PLATES_KEY + its
     // name); dropped when packs are opened afresh.
-    private val artBoxes = HashMap<String, Float?>()
+    private val artBoxes = HashMap<String, PackArtBox.Measure?>()
 
     private fun forgetArtBoxes() = synchronized(artBoxes) { artBoxes.clear() }
 
@@ -640,7 +642,7 @@ data class IconPackDecoration(
     val scale: Float,
     // The mask keeps what it covers instead of cutting it out (PackPlates).
     val maskKeeps: Boolean = false,
-    // The pack's typical icon width (IconPackRepository.artBox): plated
+    // The pack's typical icon width (IconPackRepository.art): plated
     // icons get the scale the pack's art gets. Null sizes each on its own.
     val artBox: Float? = null
 )

@@ -62,6 +62,10 @@ enum class SettingsColors {
         private const val RED = 16
         private const val GREEN = 8
 
+        // Nebula: the hairlines between a card's rows, the text this faint
+        // (SettingsActivity's cards and their preview, SettingsWindowPreview).
+        const val CARD_DIVIDER_ALPHA = 0x1A
+
         // Theme's comes from the launcher's resolved styles (Styles works it
         // out with them, through `themed`, so it never asks itself).
         fun scheme(

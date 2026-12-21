@@ -31,7 +31,7 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
 
     private val gutter = context.resources.getDimensionPixelSize(R.dimen.settings_gutter)
     private val inset = context.dp(INSET_DP)
-    private val radius = context.dp(CORNER_DP).toFloat()
+    private val radius = context.resources.getDimension(R.dimen.radius_card)
     private val gaps = Gaps(
         first = context.dp(FIRST_GAP_DP), firstLabel = context.dp(ENTRY_GAP_DP),
         label = context.dp(GROUP_GAP_DP), caption = context.dp(CAPTION_GAP_DP), entry = context.dp(ENTRY_GAP_DP)
@@ -89,7 +89,6 @@ class GroupsCardDecoration(context: Context, private val adapter: GroupListAdapt
 
     private companion object {
         const val INSET_DP = 4
-        const val CORNER_DP = 20
         const val FIRST_GAP_DP = 8
         const val GROUP_GAP_DP = 24
         const val CAPTION_GAP_DP = 8

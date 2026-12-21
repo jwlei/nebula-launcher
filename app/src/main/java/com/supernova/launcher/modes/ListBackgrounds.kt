@@ -27,8 +27,10 @@ class ListBackgrounds(private val piece: FrameLayout, private val rows: View) {
     private var beside: List<View> = emptyList()
     private var behindNav = false
 
-    // The pager, while it lets the background out past its own end.
+    // The pager, while it lets the background out past its own end, and
+    // whether it cut its pages before.
     private var opened: ViewPager2? = null
+    private var cutBefore = true
 
     init {
         for (view in listOf(panel, container)) {
@@ -107,15 +109,20 @@ class ListBackgrounds(private val piece: FrameLayout, private val rows: View) {
         Rect(0, 0, piece.width, piece.height).also { offsetDescendantRectToMyCoords(piece, it) }
 
     // Down to the screen's end, and no wider: the next page lies beside it.
+    // Up to the screen's top as well: the home screen's pager starts under
+    // the status bar and lets a widget show over its top (setupWorkspace),
+    // and a cut at the pager's own top took the top off a clock there.
     private fun open(pager: ViewPager2, root: ViewGroup) {
         val top = Rect().also { root.offsetDescendantRectToMyCoords(pager, it) }.top
+        if (opened !== pager) cutBefore = pager.clipChildren
         pager.clipChildren = false
-        pager.clipBounds = Rect(0, 0, pager.width, root.height - top)
+        pager.clipBounds = Rect(0, -top, pager.width, root.height - top)
         opened = pager
     }
 
+    // As it was: the home screen's pager never cut its pages.
     private fun close() {
-        opened?.clipChildren = true
+        opened?.clipChildren = cutBefore
         opened?.clipBounds = null
         opened = null
     }

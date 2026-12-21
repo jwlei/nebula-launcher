@@ -639,11 +639,9 @@
     <string name="dock_padding_h">Poziomy margines</string>
     <string name="drawer_padding_h">Poziomy margines</string>
     <string name="drawer_padding_v">Pionowy margines</string>
-    <string name="folder_margin_h">Margines po bokach</string>
-    <string name="folder_margin_v">Margines u góry i u dołu</string>
     <string name="desktop_padding_h">Poziomy margines strony</string>
     <string name="desktop_padding_v">Pionowy margines strony</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Zablokuj układ</string>
     <string name="widget_overlap">Zezwalaj na nakładanie elementów na widżety</string>
     <string name="widget_padding">Marginesy widżetu</string>
@@ -1060,10 +1058,6 @@
     <string name="variant_original_hint">Ikona w wersji twórców aplikacji. Zmienia ją tylko wybrany tutaj kształt.</string>
     <string name="edit_preview">Podgląd</string>
     <string name="edit_name">Nazwa</string>
-    <string name="edit_no_changes">Bez zmian</string>
-    <string name="edit_change_renamed">Zmieniona nazwa</string>
-    <string name="edit_change_hidden">Ukryta nazwa</string>
-    <string name="edit_change_icon">Ikona: %1$s</string>
     <string name="edit_shape_default">Domyślny (kształt launchera)</string>
     <plurals name="save_changes">
         <item quantity="one">Zapisz %d zmianę</item>
@@ -1075,7 +1069,6 @@
     <string name="search_widgets_hint">Szukaj widżetów</string>
     <string name="search_shortcuts_hint">Szukaj skrótów</string>
     <string name="edit_home_page">Strona główna</string>
-    <string name="edit_make_home_page">Ustaw jako stronę główną</string>
     <string name="edit_home_page_set">Ustawiono jako stronę główną</string>
     <string name="shortcut_row_subtitle">Skrót</string>
     <string name="launcher_action_row_subtitle">Akcja launchera</string>

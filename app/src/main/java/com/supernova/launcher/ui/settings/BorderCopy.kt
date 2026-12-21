@@ -34,7 +34,7 @@ object BorderCopy {
     fun choice(context: Context, offers: List<Offer>, put: (String) -> Unit): Choice = Choice(
         R.string.style_copy,
         offers.map { offer ->
-            offer.names.joinToString(", ") + " · " +
+            offer.names.joinToString(", ") + context.getString(R.string.separator) +
                 SettingsCatalogue.colorLabel(context, offer.value, offer.color)
         },
         selected = -1,

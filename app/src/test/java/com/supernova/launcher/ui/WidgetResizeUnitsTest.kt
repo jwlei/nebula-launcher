@@ -43,4 +43,44 @@ class WidgetResizeUnitsTest {
         val own = widget.copy(widgetPrecision = 3)
         assertEquals(WidgetUnits.Steps(3, 3), WidgetResizeUnits.of(own, LauncherPrefs(widgetPrecision = 8), 90f, 90f))
     }
+
+    // Nebula: a widget placed with Fine positioning counts in 600ths but
+    // snaps to its precision, a quarter here: 150 of them a snap.
+    @Test
+    fun aFinelyPlacedWidgetSnapsToItsPrecision() {
+        val placed = WidgetUnits.withSteps(widget, WidgetUnits.Steps(WidgetUnits.FINE, 2))
+        val frame = WidgetResizeUnits.frame(placed, LauncherPrefs(widgetPrecision = 4), 100f, 100f)
+        assertEquals(WidgetUnits.Steps(600, 4), frame.units)
+        assertEquals(WidgetUnits.Steps(4, 4), frame.snaps)
+        assertEquals(150, frame.strideX)
+        assertEquals(1, frame.strideY)
+    }
+
+    // One saved on 24ths by an earlier build snaps the same way.
+    @Test
+    fun aWidgetOnTwentyFourthsSnapsToItsPrecision() {
+        val placed = WidgetUnits.withSteps(widget, WidgetUnits.Steps(24, 24))
+        val frame = WidgetResizeUnits.frame(placed, LauncherPrefs(widgetPrecision = 2), 100f, 100f)
+        assertEquals(WidgetUnits.Steps(24, 24), frame.units)
+        assertEquals(WidgetUnits.Steps(2, 2), frame.snaps)
+        assertEquals(12, frame.strideX)
+    }
+
+    // On its precision's steps nothing changes: a snap is one step.
+    @Test
+    fun aWidgetOnItsStepsSnapsToThem() {
+        val frame = WidgetResizeUnits.frame(widget, LauncherPrefs(widgetPrecision = 3), 90f, 90f)
+        assertEquals(frame.units, frame.snaps)
+        assertEquals(1, frame.strideX)
+    }
+
+    // Shrunk, a span keeps its part of a snap over and never goes below a snap.
+    @Test
+    fun theLeastSpanKeepsTheOffset() {
+        assertEquals(1, WidgetResizeUnits.leastSpan(1, 1))
+        assertEquals(1, WidgetResizeUnits.leastSpan(5, 1))
+        assertEquals(150, WidgetResizeUnits.leastSpan(600, 150))
+        assertEquals(156, WidgetResizeUnits.leastSpan(606, 150))
+        assertEquals(100, WidgetResizeUnits.leastSpan(100, 150))
+    }
 }

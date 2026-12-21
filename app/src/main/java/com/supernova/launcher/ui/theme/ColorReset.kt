@@ -72,7 +72,8 @@ object ColorReset {
 }
 
 // The styles with no colour, opacity or blur set, in either mode, no
-// palette over them, and no surface with a style of its own. What one had is
+// palette over them, and no surface with a style or a border of its own
+// (OwnBorder), nor a shadow colour picked (SurfaceShadow). What one had is
 // not kept for when it is switched on again, but for the folder's corners,
 // which are set on its page whichever style it has.
 fun StyleConfig.withoutColors(): StyleConfig {
@@ -90,7 +91,10 @@ fun StyleConfig.withoutColors(): StyleConfig {
         generalOver = emptyMap(),
         sameAs = emptyMap(),
         preset = null,
-        baseColors = emptyMap()
+        baseColors = emptyMap(),
+        borders = emptyMap(),
+        // Nebula: a shadow's colour, not whether it is on or how strong.
+        shadows = shadows.withoutShadowColors()
     )
 }
 

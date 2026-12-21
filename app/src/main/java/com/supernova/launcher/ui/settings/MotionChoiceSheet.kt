@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui.settings
 
 import android.app.Activity
+import android.content.res.ColorStateList
+import android.graphics.Color
 import android.graphics.Outline
 import android.util.TypedValue
 import android.view.LayoutInflater
@@ -9,21 +11,29 @@ import android.view.ViewGroup
 import android.view.ViewOutlineProvider
 import android.widget.RadioGroup
 import androidx.core.graphics.drawable.toBitmap
+import androidx.core.widget.TextViewCompat
 import com.google.android.material.radiobutton.MaterialRadioButton
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
+import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
 import com.supernova.launcher.ui.settings.preview.DrawerPreviewView
+import com.supernova.launcher.ui.settings.preview.LaunchPreviewTime
 import com.supernova.launcher.ui.settings.preview.LaunchPreviewView
 import com.supernova.launcher.ui.settings.preview.MotionPreviewParts
 import com.supernova.launcher.ui.settings.preview.PageEffectPreviewView
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceId
 
 // The picker for a motion setting (#260, #294): the option in force plays on a
 // loop in a mini home screen above the list, and a tap on another option
 // picks it and plays it there, the sheet staying up to try the next. A tap
-// on the preview plays it again from the start.
+// on the preview plays it again from the start. Nebula: a page of its own in
+// the settings pages' colours, as the colour pickers are (StyleStage.paintSheet),
+// its options on a card.
 object MotionChoiceSheet {
 
     // The catalogue's rows for a motion setting: as its plain choice rows,
@@ -56,6 +66,7 @@ object MotionChoiceSheet {
     private const val MAX_COLUMNS = 5
     private const val CORNER_DP = 20f
     private const val ROW_HEIGHT_DP = 48f
+    private const val ROW_SIDE_DP = 12f
     private const val SAMPLE_SIZE = 64
 
     fun show(activity: Activity, viewModel: LauncherViewModel, choice: Choice) {
@@ -82,12 +93,23 @@ object MotionChoiceSheet {
         box.setOnClickListener { replay() }
 
         val group = binding.motionOptions
+        // The option in force marked as a choice menu marks it (ChoiceMenu):
+        // its label in the accent and a tick at the end, not a radio dot.
+        val accent = PickerLook.of(activity, viewModel.state.value.prefs).accent
+        fun checkedOr(other: Int) = ColorStateList(
+            arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf()), intArrayOf(accent, other)
+        )
         choice.labels.forEachIndexed { index, label ->
             val row = MaterialRadioButton(colors).apply {
                 id = View.generateViewId()
                 text = label
-                setTextColor(colors.getColor(R.color.textPrimary))
+                buttonDrawable = null
+                setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_check, 0)
+                TextViewCompat.setCompoundDrawableTintList(this, checkedOr(Color.TRANSPARENT))
+                setTextColor(checkedOr(colors.getColor(R.color.textPrimary)))
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, activity.resources.getDimension(R.dimen.text_body))
+                val side = (ROW_SIDE_DP * density).toInt()
+                setPaddingRelative(side, 0, side, 0)
                 minHeight = (ROW_HEIGHT_DP * density).toInt()
                 isChecked = index == choice.selected
             }
@@ -105,6 +127,7 @@ object MotionChoiceSheet {
         play(choice.selected.coerceAtLeast(0))
 
         sheet.setContentView(binding.root)
+        StyleStage.paintSheet(colors, sheet, viewModel.state.value.prefs)
         sheet.show()
     }
 
@@ -122,12 +145,30 @@ object MotionChoiceSheet {
             Triple(view, { i: Int -> ChoicePreview.PageEffect.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.Launch -> {
+            // None when the icon has no colour of its own: Circle fills
+            // white then, as the launcher does.
             val color = icons.getOrNull(1)?.let { icon ->
                 val copy = icon.constantState?.newDrawable(activity.resources)?.mutate() ?: icon
                 viewModel.appCatalog().dominantColorOf(copy.toBitmap(SAMPLE_SIZE, SAMPLE_SIZE))
-            } ?: activity.getColor(R.color.textSecondary)
-            val view = LaunchPreviewView(activity, icons, columns, color)
+            }
+            // As an open plays on this phone: the system's scales too.
+            val speeds = LaunchPreviewTime.Speeds.of(
+                Animations.factor(viewModel.state.value.prefs),
+                Animations.systemScale(activity), Animations.transitionScale(activity)
+            )
+            val view = LaunchPreviewView(activity, icons, columns, color, speeds)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
+        }
+        is ChoicePreview.DrawerPage -> {
+            // Drawer pages on the drawer's surface; following the home
+            // screen, they play its effect.
+            val prefs = viewModel.state.value.prefs
+            val surface = Styles.resolve(activity, prefs).of(SurfaceId.DRAWER).surface
+            val view = PageEffectPreviewView(activity, icons, columns, surface)
+            val play: (Int) -> Unit = { i ->
+                ChoicePreview.DrawerPage.values.getOrNull(i)?.let { view.show(it.own ?: prefs.scrollEffect) }
+            }
+            Triple(view, play, view::replay)
         }
         is ChoicePreview.Drawer -> {
             val view = DrawerPreviewView(activity, viewModel.state.value.prefs, icons, columns)

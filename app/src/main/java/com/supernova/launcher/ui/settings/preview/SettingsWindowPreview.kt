@@ -86,10 +86,10 @@ class SettingsWindowPreview(context: Context) : View(context) {
         fill.color = look.page
         canvas.drawRoundRect(rect, dp(RADIUS_DP), dp(RADIUS_DP), fill)
         style(look.ink, TITLE_SP, bold = true)
-        canvas.drawText(title, pad, pad + dp(TITLE_SP), text)
+        startText(canvas, title, pad, pad + dp(TITLE_SP))
         drawPill(canvas, look, w - pad, pad)
         style(look.muted, LABEL_SP, bold = false)
-        canvas.drawText(group, pad, dp(LABEL_TOP_DP), text)
+        startText(canvas, group, pad, dp(LABEL_TOP_DP))
         cardRect.set(pad, dp(CARD_TOP_DP), w - pad, h - pad)
         drawCard(canvas, look, cardRect)
     }
@@ -104,12 +104,13 @@ class SettingsWindowPreview(context: Context) : View(context) {
             val top = card.top + i * rowHeight
             val middle = top + rowHeight / 2
             style(look.ink, ROW_SP, bold = false)
-            canvas.drawText(label, card.left + inset, middle - (text.ascent() + text.descent()) / 2, text)
+            startText(canvas, label, card.left + inset, middle - (text.ascent() + text.descent()) / 2)
             val end = card.right - inset
             when (i) {
                 0 -> {
                     fill.color = look.accent
-                    canvas.drawCircle(end - dp(DOT_DP), middle, dp(DOT_DP), fill)
+                    rect.set(end - dp(DOT_DP) * 2, middle - dp(DOT_DP), end, middle + dp(DOT_DP))
+                    canvas.drawOval(mirrored(rect), fill)
                 }
                 else -> drawSwitch(canvas, look, end, middle, on = i == 1)
             }
@@ -121,17 +122,21 @@ class SettingsWindowPreview(context: Context) : View(context) {
         }
     }
 
+    // The thumb of one that is on at its end, as Settings mirrors it.
     private fun drawSwitch(canvas: Canvas, look: Look, end: Float, middle: Float, on: Boolean) {
         val half = dp(SWITCH_H_DP) / 2
         rect.set(end - dp(SWITCH_W_DP), middle - half, end, middle + half)
         fill.color = if (on) look.accent else ColorUtils.setAlphaComponent(look.muted, OFF_TRACK_ALPHA)
-        canvas.drawRoundRect(rect, half, half, fill)
+        val track = mirrored(rect)
+        canvas.drawRoundRect(track, half, half, fill)
         fill.color = if (on) Color.WHITE else look.card
-        val cx = if (on) rect.right - half else rect.left + half
+        val atEnd = on != (layoutDirection == LAYOUT_DIRECTION_RTL)
+        val cx = if (atEnd) track.right - half else track.left + half
         canvas.drawCircle(cx, middle, half - dp(THUMB_GAP_DP), fill)
     }
 
-    // Light | Dark, the one shown marked in the accent.
+    // Light | Dark, the one shown marked in the accent; read from the
+    // start, so Light comes first in either direction.
     private fun drawPill(canvas: Canvas, look: Look, end: Float, top: Float) {
         style(look.ink, PILL_SP, bold = false)
         val gap = dp(PILL_PAD_DP)
@@ -141,16 +146,16 @@ class SettingsWindowPreview(context: Context) : View(context) {
         val radius = height / 2
         rect.set(end - lightW - darkW, top, end, top + height)
         fill.color = look.card
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        canvas.drawRoundRect(mirrored(rect), radius, radius, fill)
         val shownLeft = if (night) end - darkW else end - lightW - darkW
         rect.set(shownLeft, top, shownLeft + if (night) darkW else lightW, top + height)
         fill.color = ColorUtils.setAlphaComponent(look.accent, PILL_ALPHA)
-        canvas.drawRoundRect(rect, radius, radius, fill)
+        canvas.drawRoundRect(mirrored(rect), radius, radius, fill)
         val baseline = top + height / 2 - (text.ascent() + text.descent()) / 2
         text.color = if (night) look.muted else look.ink
-        canvas.drawText(light, end - lightW - darkW + gap, baseline, text)
+        startText(canvas, light, end - lightW - darkW + gap, baseline)
         text.color = if (night) look.ink else look.muted
-        canvas.drawText(dark, end - darkW + gap, baseline, text)
+        startText(canvas, dark, end - darkW + gap, baseline)
     }
 
     private fun style(color: Int, sp: Float, bold: Boolean) {
@@ -159,8 +164,21 @@ class SettingsWindowPreview(context: Context) : View(context) {
         text.typeface = if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
     }
 
-    private fun dp(value: Float) = value * resources.displayMetrics.density
-    private fun dp(value: Int) = dp(value.toFloat())
+    private fun dp(value: Number) = value.toFloat() * resources.displayMetrics.density
+
+    // Nebula: text that starts at x as laid out left to right, at its
+    // mirror image right to left, as the Settings pages are.
+    private fun startText(canvas: Canvas, words: String, x: Float, baseline: Float) {
+        val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+        text.textAlign = if (rtl) Paint.Align.RIGHT else Paint.Align.LEFT
+        canvas.drawText(words, if (rtl) width - x else x, baseline, text)
+    }
+
+    // A box laid out left to right, at its mirror image right to left.
+    private fun mirrored(box: RectF): RectF {
+        if (layoutDirection == LAYOUT_DIRECTION_RTL) box.set(width - box.right, box.top, width - box.left, box.bottom)
+        return box
+    }
 
     companion object {
         private const val HEIGHT_DP = 188
@@ -211,7 +229,8 @@ class SettingsWindowPreview(context: Context) : View(context) {
                 } else {
                     scheme.inkSecondary
                 },
-                divider = scheme.divider,
+                // As SettingsActivity draws the cards' hairlines: the text, faint.
+                divider = ColorUtils.setAlphaComponent(resolved.text, SettingsColors.CARD_DIVIDER_ALPHA),
                 accent = AccentTheme.settingsColor(own, prefs)
             )
         }

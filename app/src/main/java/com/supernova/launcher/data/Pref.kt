@@ -11,6 +11,7 @@ import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.BadgePosition
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
@@ -140,7 +141,9 @@ object Pref {
     private const val DOCK_MARGIN_MAX = 96
     private const val WIDGET_PADDING_MAX = 24
     private const val WIDGET_PRECISION_MAX = 8
-    private const val WIDGET_RADIUS_MAX = 32
+    // Nebula: as far as a surface's Corner radius goes (SurfaceTemplate.CORNER_MAX),
+    // which one widget's own corner on its page has too.
+    const val WIDGET_RADIUS_MAX = 64
     // Below the dock's Full (DockPill.FULL_DP), which is the pill.
     private const val DOCK_BG_RADIUS_MAX = 39
     private const val LABEL_SIZE_MIN = 9
@@ -233,7 +236,7 @@ object Pref {
     val drawerRowsLand = int("drawer_rows_land", 0..GridLimits.DRAWER_ROWS_BIG)
     val drawerAutoKeyboard = bool("drawer_auto_keyboard")
     val drawerInfiniteScroll = bool("drawer_infinite_scroll")
-    val drawerPageEffect = choice("drawer_page_effect", ScrollEffect.entries)
+    val drawerPageEffect = choice("drawer_page_effect", DrawerPageEffect.entries)
     val drawerTransition = choice("drawer_transition", DrawerTransition.entries)
     val drawerTabBar = choice("drawer_tab_bar", DrawerTabBar.entries)
     val drawerTabStyle = choice("drawer_tab_style", DrawerTabStyle.entries)
@@ -298,6 +301,8 @@ object Pref {
     val iconSwipeIndicator = bool("icon_swipe_indicator")
     val themedIcons = bool("themed_icons")
     val themedIconsAutogen = bool("themed_icons_autogen")
+    // Nebula: data/ThemedIconLook.
+    val themedIconLook = text("themed_icon_look")
     val lockMethod = choice("lock_method", LockMethod.entries)
     val badgeColor = text("badge_color")
     val badgePosition = choice("badge_position", BadgePosition.entries)

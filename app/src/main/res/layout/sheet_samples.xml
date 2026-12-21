@@ -33,14 +33,10 @@
 
             <TextView
                 android:id="@+id/samplesTitle"
+                style="@style/SheetTitle"
                 android:layout_width="0dp"
-                android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:accessibilityHeading="true"
-                android:paddingHorizontal="@dimen/space_lg"
-                android:paddingVertical="@dimen/space_sm"
-                android:textSize="@dimen/text_headline"
-                android:textStyle="bold" />
+                android:paddingBottom="@dimen/space_sm" />
         </LinearLayout>
 
         <TextView

@@ -34,10 +34,23 @@ object PackArtBox {
 
     // The typical width of the drawables; null when none can be measured.
     // An adaptive icon is drawn as one, not as the pack's art.
-    fun of(drawables: List<Drawable>): Float? = typical(
+    fun of(drawables: List<Drawable>): Float? = measure(drawables)?.box
+
+    // Nebula: a pack measured: `box`, its typical width (typical), which
+    // sizes its art, and `extent`, how wide its middle icon is on its canvas,
+    // round or square, which a themed icon's plate is drawn to
+    // (IconRenderer.renderThemed).
+    class Measure(val box: Float, val extent: Float)
+
+    fun measure(drawables: List<Drawable>): Measure? = measured(
         drawables.filter { it !is AdaptiveIconDrawable }
             .mapNotNull { runCatching { IconNormalizer.footprint(it, MEASURE_SIDE, ALPHA_MIN) }.getOrNull() }
     )
+
+    fun measured(footprints: List<IconNormalizer.Footprint>): Measure? {
+        val box = typical(footprints) ?: return null
+        return Measure(box, extent(footprints) ?: box)
+    }
 
     // The middle width of the square ones; with too few of those, of all of
     // them, a round one counted as the square it matches by the guidelines.
@@ -48,4 +61,22 @@ object PackArtBox {
             ?: footprints.map { if (it.round) it.box / IconNormalizer.roundAllowance else it.box }
         return boxes.sorted()[boxes.size / 2]
     }
+
+    // Nebula: the middle width of all of them as they are drawn, round or
+    // square: what the pack's icons look like beside each other. Its circles
+    // are counted at their own width here, where typical counts them as the
+    // square they match, so a plate drawn to this stands as wide as a pack
+    // of circles, of tiles or of line glyphs.
+    fun extent(footprints: List<IconNormalizer.Footprint>): Float? =
+        footprints.map { it.box }.sorted().takeIf { it.isNotEmpty() }?.let { it[it.size / 2] }
+
+    // Nebula: how far a themed icon's plate, `plateBox` of the icon wide at
+    // full size (the icon shape's width), is drawn down so it comes out as
+    // wide as the pack's middle icon, `packShare` of the icon. Never larger
+    // than an adaptive icon, never below MIN_PLATE; 1 with no pack to go by.
+    fun plateFraction(packShare: Float?, plateBox: Float): Float =
+        if (packShare == null || plateBox <= 0f) 1f else (packShare / plateBox).coerceIn(MIN_PLATE, 1f)
+
+    // A pack measured smaller than this is more likely misread than meant.
+    private const val MIN_PLATE = 0.5f
 }

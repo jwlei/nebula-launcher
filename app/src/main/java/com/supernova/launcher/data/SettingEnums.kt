@@ -57,11 +57,17 @@ enum class LockMethod {
     object Names : SettingEnumSerializer<LockMethod>("LockMethod", entries, ACCESSIBILITY)
 }
 
-// Whether search opens over the whole screen or in a window.
+// Whether search opens over the whole screen or in a window. Nebula: the
+// window at the top, growing down as its list fills (WINDOW), or standing
+// on the keyboard and growing up (WINDOW_LOW).
 @kotlinx.serialization.Serializable(with = SearchWindowMode.Names::class)
 enum class SearchWindowMode {
     IMMERSIVE,
-    WINDOW;
+    WINDOW,
+    WINDOW_LOW;
+
+    // A card over the home screen, not the full-screen sheet.
+    val floats: Boolean get() = this != IMMERSIVE
 
     object Names : SettingEnumSerializer<SearchWindowMode>("SearchWindowMode", entries, IMMERSIVE)
 }

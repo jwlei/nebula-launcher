@@ -1,0 +1,132 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.content.Context
+import android.graphics.drawable.GradientDrawable
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.feedShade
+import com.supernova.launcher.ui.SearchBarButtons
+import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.SearchBarView
+import com.supernova.launcher.ui.backdrop.BackdropDrawable
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.ui.theme.SurfaceBorder
+import com.supernova.launcher.ui.theme.SurfaceId
+import kotlin.math.roundToInt
+
+// Nebula: the Feed page's preview, a miniature of the feed as FeedController
+// styles it: its shade over the wallpaper, the search bar it embeds (the
+// home bar's look with the feed's own buttons, while it is shown) and two
+// cards in the CARDS surface's colours, border and blur on the card's own
+// plate (bg_feed_card). show() restyles it in place, so it follows a slider.
+internal class FeedPreview(context: Context) : LinearLayout(context) {
+
+    private class Card(val plate: GradientDrawable, val title: TextView, val lines: List<View>, val mark: View)
+
+    private val density = resources.displayMetrics.density
+    val bar = SearchBarView(context).apply {
+        interactive = false
+        isClickable = false
+        isLongClickable = false
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+    }
+    private val cards: List<Card>
+    // The cards' blurs, for the preview that stages them.
+    val blurs = mutableListOf<BackdropDrawable>()
+
+    init {
+        orientation = VERTICAL
+        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        val side = dp(SIDE_DP)
+        setPadding(side, dp(TOP_DP), side, dp(TOP_DP))
+        addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, dp(BAR_DP)))
+        val names = resources.getStringArray(R.array.sample_apps)
+        cards = listOf(context.getString(R.string.cards_media_title), names.first()).mapIndexed { at, name ->
+            card(name, lines = at + 1)
+        }
+    }
+
+    // A card as the feed lays one out (item_feed_custom): its name over its
+    // content, here lines of text and a mark in its accent.
+    private fun card(name: String, lines: Int): Card {
+        val plate = AppCompatResources.getDrawable(context, R.drawable.bg_feed_card)?.mutate() as? GradientDrawable
+            ?: GradientDrawable()
+        val box = LinearLayout(context).apply {
+            orientation = VERTICAL
+            val pad = resources.getDimensionPixelSize(R.dimen.space_md)
+            setPadding(pad, pad, pad, pad)
+            background = BackdropDrawable.from(plate, SurfaceId.CARDS).also { blurs += it }
+        }
+        val title = TextView(context).apply {
+            text = name
+            maxLines = 1
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_body))
+        }
+        box.addView(title)
+        val rows = List(lines) { View(context) }
+        rows.forEachIndexed { at, row ->
+            val share = if (at == rows.lastIndex) LINE_SHORT else LINE_LONG
+            val params = LayoutParams((dp(LINE_WIDTH_DP) * share).roundToInt(), dp(LINE_DP))
+            params.topMargin = dp(LINE_GAP_DP)
+            box.addView(row, params)
+        }
+        val mark = View(context)
+        val row = FrameLayout(context).apply {
+            addView(mark, FrameLayout.LayoutParams(dp(MARK_DP), dp(MARK_DP), Gravity.END or Gravity.CENTER_VERTICAL))
+        }
+        box.addView(row, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(box, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply {
+            topMargin = dp(CARD_GAP_DP)
+        })
+        return Card(box.background as GradientDrawable, title, rows, mark)
+    }
+
+    // As FeedController.applyStyle styles the feed.
+    fun show(prefs: LauncherPrefs) {
+        setBackgroundColor(feedShade(prefs))
+        val styles = Styles.resolve(context, prefs)
+        bar.visibility = if (prefs.feedShowSearch) VISIBLE else GONE
+        val buttons = SearchBarButtons.decode(prefs.feedBarButtons).map { it.name }
+        val config = SearchBarConfig.decode(prefs.searchBarConfig).desktop.copy(chips = buttons)
+        val cast = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.SEARCH_BAR)
+        bar.apply(config, styles.of(SurfaceId.SEARCH_BAR), cast)
+        val look = styles.of(SurfaceId.CARDS)
+        cards.forEach { card ->
+            card.plate.setColor(look.surface)
+            SurfaceBorder.apply(card.plate, look.outline, density)
+            card.title.setTextColor(look.text)
+            card.lines.forEach { it.background = pill(ColorUtils.setAlphaComponent(look.text, LINE_ALPHA)) }
+            card.mark.background = pill(look.accent)
+        }
+    }
+
+    private fun pill(color: Int) = GradientDrawable().apply {
+        cornerRadius = dp(LINE_DP).toFloat()
+        setColor(color)
+    }
+
+    private fun dp(value: Int): Int = (value * density).roundToInt()
+
+    private companion object {
+        const val SIDE_DP = 16
+        const val TOP_DP = 12
+        // As the Feed lays its bar out (view_feed_pane).
+        const val BAR_DP = 56
+        const val CARD_GAP_DP = 12
+        const val LINE_DP = 6
+        const val LINE_GAP_DP = 8
+        const val LINE_WIDTH_DP = 200
+        const val LINE_LONG = 0.8f
+        const val LINE_SHORT = 0.5f
+        const val LINE_ALPHA = 0x59
+        const val MARK_DP = 12
+    }
+}

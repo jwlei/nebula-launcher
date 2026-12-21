@@ -126,5 +126,5 @@ object CustomAccent {
     private const val DARKEN_STEPS = 10
     private const val HSV_SIZE = 3
     private const val FULL_TURN = 360f
-    private const val ON_LIGHT_ACCENT = 0xFF11161D.toInt()
+    private const val ON_LIGHT_ACCENT = Styles.DARK_TEXT
 }

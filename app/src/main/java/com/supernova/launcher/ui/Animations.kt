@@ -28,6 +28,14 @@ object Animations {
             Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
         }.coerceAtLeast(0f)
 
+    // The system's transition animation scale, which stretches what the
+    // system plays as an app opens (its window's reveal, zoom or slide): 0
+    // for none, 1 at normal speed. Developer options sets it apart from the
+    // animator scale.
+    fun transitionScale(context: Context): Float =
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f)
+            .coerceAtLeast(0f)
+
     // Duration multiplier for the launcher's own animations; 0 when disabled.
     fun factor(prefs: LauncherPrefs): Float =
         if (!enabled(prefs)) 0f else prefs.animationSpeed.factor

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.ownMargins
 import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +11,7 @@ import androidx.viewpager2.widget.ViewPager2
 import com.supernova.launcher.modes.HomePiece
 import com.supernova.launcher.modes.homePiece
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.theme.WidgetRoom
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.gestureKey
 import com.supernova.launcher.data.isBlurPanel
@@ -18,6 +20,7 @@ import com.supernova.launcher.data.LARGE_ICON_SPAN
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.FinePlacement
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ViewWorkspaceAddPageBinding
@@ -50,6 +53,9 @@ internal fun snapToHalfCell(normalized: Float, cellCount: Int): Float {
 // Converts a raw canvas position into the cell + snapped float coordinates a
 // drop produces, plus the unsnapped position in cell units (for the folder
 // centre test): [cellX, cellY, workspaceX, workspaceY, rawCellX, rawCellY].
+// Nebula: the unsnapped position is not held to the canvas: a widget placed
+// past its edge with Fine positioning is aimed from there when it is dragged
+// (WorkspaceDrops.widgetDropRect). No folder's centre is that far out.
 // Shared by the page's tap path and the drag layer's hover/drop path so both
 // agree on where a point lands.
 internal fun workspacePlacement(
@@ -78,7 +84,7 @@ internal fun workspacePlacement(
         wx = (cellX + 0.5f) / cols
         wy = (cellY + 0.5f) / rows
     }
-    return floatArrayOf(cellX.toFloat(), cellY.toFloat(), wx, wy, x / cellWidth, y / cellHeight)
+    return floatArrayOf(cellX.toFloat(), cellY.toFloat(), wx, wy, rawX / cellWidth, rawY / cellHeight)
 }
 
 // The same placement from a live canvas and the current prefs.
@@ -362,7 +368,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                     "${it.workspaceX},${it.workspaceY},${it.label},${it.hideLabel}," +
                     // An app that switched its launcher activity draws another icon (#433).
                     "${it.packageName}/${it.className}," +
-                    "${it.gestureKey},${it.widgetPadding}," +
+                    "${it.gestureKey},${it.widgetPadding},${it.widgetMargins}," +
                     // A restored widget's new id swaps its placeholder for the real view.
                     "${it.appWidgetId},${it.stacked},${it.stackStyle},${it.widgetScale}" +
                     // Pausing an app greys its icon.
@@ -381,7 +387,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val prefs = state.prefs
         return "$items|$stack|${prefs.gridRows}x${prefs.gridCols}|${prefs.iconScale}|" +
             "${prefs.showLabels}|${prefs.subgrid}|${prefs.desktopPaddingH},${prefs.desktopPaddingV}|" +
-            "${prefs.widgetPadding},${prefs.widgetCornerRadius}|" +
+            "${WidgetRoom.margin(prefs)},${prefs.widgetCornerRadius}|" +
             "${prefs.labelSize},${prefs.labelColor},${prefs.labelShadow},${prefs.labelFont},${prefs.labelSingleLine}|" +
             "${prefs.labelShadowColor},${prefs.labelShadowStrength}|" +
             "${prefs.iconSwipeIndicator}|" +
@@ -417,8 +423,15 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         return if (viewType == TYPE_ADD_PAGE) {
             AddPageViewHolder(ViewWorkspaceAddPageBinding.inflate(inflater, parent, false))
         } else {
-            PageViewHolder(ViewWorkspacePageBinding.inflate(inflater, parent, false))
+            PageViewHolder(ViewWorkspacePageBinding.inflate(inflater, parent, false).also { cutSides(it.root) })
         }
+    }
+
+    // Nebula: a page is cut at its sides alone. A widget hanging over its
+    // top or foot (Fine positioning) shows there, behind the status bar or
+    // by the dock; one hanging over a side would show on the page beside it.
+    private fun cutSides(page: View) = page.addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+        v.clipBounds = android.graphics.Rect(0, -v.height, v.width, v.height * 2)
     }
 
     // The pager is given its adapter in onCreate, and RecyclerView binds page
@@ -558,10 +571,19 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                             child,
                             WorkspaceCanvas.WidgetParams(
                                 0, 0, 1, 1, cols, rows,
-                                ((item.widgetPadding ?: state.prefs.widgetPadding) * density).toInt()
+                                0
                             ).apply {
-                                this.cellX = rect.left.coerceIn(0f, cols - MIN_WIDGET_SPAN)
-                                this.cellY = rect.top.coerceIn(0f, rows - MIN_WIDGET_SPAN)
+                                val room = WidgetRoom.margin(state.prefs, item.ownMargins)
+                                room(
+                                    (room.side * density).toInt(), (room.top * density).toInt(),
+                                    (room.bottom * density).toInt()
+                                )
+                                // Nebula: as far over the grid's edge as Fine
+                                // positioning lets it hang (FinePlacement); the
+                                // fitted model keeps every other widget on it.
+                                this.cellX = rect.left.coerceIn(FinePlacement.range(spanX, cols))
+                                val down = FinePlacement.range(spanY, rows, FinePlacement.TOP_REACH)
+                                this.cellY = rect.top.coerceIn(down)
                                 this.spanX = spanX
                                 this.spanY = spanY
                             }

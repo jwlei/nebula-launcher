@@ -9,7 +9,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
-import android.view.animation.DecelerateInterpolator
 import androidx.core.content.withStyledAttributes
 import com.supernova.launcher.R
 import com.supernova.launcher.data.WorkspaceGeometry
@@ -29,6 +28,9 @@ import kotlin.math.min
 //
 // While a widget is dragged or resized, faint lines also mark the steps of
 // its precision between the cells (WidgetUnits); icons never see them.
+// Nebula: on those steps, and in Fine positioning, the outline layer also
+// shows when the widget has as much room on one side of the page as on the
+// other (EvenMarks).
 //
 // A page carries two of these, fed the same updates: one under the page's
 // items draws the sparkles (app:gridLayer="sparkles"), one over them draws the
@@ -75,10 +77,18 @@ class DragGridView @JvmOverloads constructor(
     private val slideFrom = RectF()
     private val slideTo = RectF()
     private var slideAnimator: ValueAnimator? = null
-    private val slideInterpolator = DecelerateInterpolator()
+    private val slideInterpolator = Motion.MOVE
 
     // Between the first update() and dismiss().
     private var showing = false
+
+    // Nebula: the even-room hint, in the accent (DragGridOverlay sets it).
+    private val evenMarks = EvenMarks(density)
+    var evenColor: Int
+        get() = evenMarks.color
+        set(value) {
+            evenMarks.color = value
+        }
 
     init {
         context.withStyledAttributes(attrs, R.styleable.DragGridView) {
@@ -189,6 +199,7 @@ class DragGridView @JvmOverloads constructor(
         if (cols <= 0 || rows <= 0 || grid.isEmpty) return
         if (drawsOutline) {
             if (hasOutline) canvas.drawRect(outline, outlinePaint)
+            if (hasOutline) evenMarks.draw(canvas, grid, outline, across = fineX > 1, down = fineY > 1)
             return
         }
         val cellW = grid.width() / cols
@@ -225,14 +236,19 @@ class DragGridView @JvmOverloads constructor(
         fineY = fine?.y ?: 1
     }
 
-    // The steps between the cells' edges, each axis on its own.
+    // The steps between the cells' edges, each axis on its own. Nebula: not
+    // where they would lie closer than FINE_GAP_DP (Fine positioning's
+    // 600ths): they would only grey the page.
     private fun drawFineLines(canvas: Canvas, cellW: Float, cellH: Float) {
-        for (i in 1 until cols * fineX) {
+        val least = FINE_GAP_DP * density
+        val across = if (cellW / fineX >= least) cols * fineX else 0
+        val down = if (cellH / fineY >= least) rows * fineY else 0
+        for (i in 1 until across) {
             if (i % fineX == 0) continue
             val x = grid.left + i * cellW / fineX
             canvas.drawLine(x, grid.top, x, grid.bottom, finePaint)
         }
-        for (i in 1 until rows * fineY) {
+        for (i in 1 until down) {
             if (i % fineY == 0) continue
             val y = grid.top + i * cellH / fineY
             canvas.drawLine(grid.left, y, grid.right, y, finePaint)
@@ -258,6 +274,7 @@ class DragGridView @JvmOverloads constructor(
         const val MIN_STRENGTH = 0.02f
         const val FINE_ALPHA = 40
         const val FINE_STROKE_DP = 0.75f
+        const val FINE_GAP_DP = 6f
 
         // The side curves' control points, as fractions of the radius: near
         // the axis for sharp tips, further out for a full body - a ✦.

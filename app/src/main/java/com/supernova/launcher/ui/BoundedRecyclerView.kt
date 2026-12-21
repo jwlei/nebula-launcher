@@ -3,17 +3,17 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import androidx.recyclerview.widget.RecyclerView
 
 // RecyclerView with a runtime height cap: content-sized until the cap, then it
 // scrolls. RecyclerView has no maxHeight of its own, and sizing a grid from an
 // estimated row height left an empty band under short grids. The folder popup
 // and the floating search window both size a card this way.
+// Nebula: its rows can fade out at its edges as the drawer's do
+// (EdgeFadeRecyclerView), which the full-screen search window has.
 class BoundedRecyclerView @JvmOverloads constructor(
     context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : RecyclerView(context, attrs, defStyleAttr) {
+    attrs: AttributeSet? = null
+) : EdgeFadeRecyclerView(context, attrs) {
 
     // NO_CAP = no cap. Zero is a real cap: a card with no room gets no list.
     var maxHeight: Int = NO_CAP

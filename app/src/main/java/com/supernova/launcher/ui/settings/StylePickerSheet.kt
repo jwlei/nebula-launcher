@@ -6,6 +6,7 @@ import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
 import android.widget.SeekBar
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
@@ -14,7 +15,10 @@ import com.supernova.launcher.ui.Steppers
 import com.supernova.launcher.ui.backdrop.BackdropStrength
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.settings.color.ColorPickerPanel
+import com.supernova.launcher.ui.settings.preview.ShownFolder
+import com.supernova.launcher.ui.settings.preview.ShownWidget
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.generalOn
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.MaterialOverrides
 import com.supernova.launcher.ui.theme.PaletteFactory
@@ -43,10 +47,32 @@ import kotlin.math.roundToInt
 object StylePickerSheet {
 
     // Nebula: a style kept outside the config, edited here as the surface's
-    // own would be: one folder's (FolderLook.style). opened: what it has, null
-    // for none yet, which starts from the surface as drawn; save: the whole
-    // style, on each change.
-    class OwnStyle(val title: CharSequence, val opened: SurfaceStyle?, val save: (SurfaceStyle) -> Unit) : Edited
+    // own would be: one folder's (FolderLook.style), one widget's look
+    // (WidgetLookRows). opened: what it has, null for none yet, which starts
+    // from the surface as drawn; slots: which colours it has; save: the
+    // whole style, on each change.
+    class OwnStyle(
+        val title: CharSequence,
+        val opened: SurfaceStyle?,
+        val slots: Slots = Slots.ALL,
+        // Nebula: the one it is, for the page's preview in the sheet; null
+        // shows the sample.
+        val preview: ItemPreview? = null,
+        val save: (SurfaceStyle) -> Unit
+    ) : Edited {
+        // All three; a widget's background and content colour (no accent,
+        // nor a minimum contrast); a Blur panel's background alone.
+        enum class Slots { ALL, SURFACE_TEXT, SURFACE }
+    }
+
+    // Nebula: one folder or widget in the sheet's preview, as its page's
+    // own preview draws it (ItemPage): shown gives the prefs it is drawn
+    // with, the style picked so far over its own (null: as it is kept).
+    class ItemPreview(
+        val shown: (LauncherPrefs, SurfaceStyle?) -> LauncherPrefs,
+        val widget: ShownWidget? = null,
+        val folder: () -> ShownFolder? = { null }
+    )
 
     // Nebula: what the sheet edits besides a surface's own style (null): a
     // kind's general style, or one kept outside the config (OwnStyle).
@@ -91,7 +117,7 @@ object StylePickerSheet {
             ?: group?.let { BackdropStrength.of(prefs, it) }
             ?: BackdropStrength.of(prefs, surfaceId).takeIf { surfaceId.blurInStyle }
         val styleBlur = openedBlur?.let { StyleSheetBackdrop.StyleBlur(it) { b -> onBlur(b) } }
-        val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, general = group != null)
+        val backdrop = StyleSheetBackdrop(context, binding, viewModel, surfaceId, styleBlur, edited)
         backdrop.paintSheet(dialog)
 
         val palette = PaletteFactory.resolve(context, prefs.paletteSource, prefs.paletteSeed)
@@ -164,6 +190,9 @@ object StylePickerSheet {
             config = stored(config)
             val whole = openedWhole.pickedIn(night, style)
             if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
+            // Nebula: a widget's look is kept outside the prefs: its preview
+            // is drawn again from what was just saved.
+            if (own?.preview?.widget != null) backdrop.redraw()
         }
         // Off is kept as 0: it turns the surfaces' own blur off too.
         onBlur = { blur ->
@@ -197,18 +226,29 @@ object StylePickerSheet {
         // copy is how the strip previews the edit end to end. An opacity
         // kept outside the style (SurfaceOpacity.handles) stands in by its
         // value here, its write still on its way.
+        // Nebula: the Glass block's edit (SheetGlass.shownOn), set once it is
+        // made below; its writes land later, and the opened prefs never had it.
+        var glassShown: (com.supernova.launcher.data.LauncherPrefs) -> com.supernova.launcher.data.LauncherPrefs =
+            { it }
         fun candidatePrefs(): com.supernova.launcher.data.LauncherPrefs {
+            val opened = glassShown(prefs)
             val base = if (ownPref) {
-                SurfaceOpacity.preview(prefs, surfaceId, opacity)
+                SurfaceOpacity.preview(opened, surfaceId, opacity)
             } else {
-                prefs
+                opened
             }
             // A general style shows on its sample as if that followed it.
-            val candidate = stored(config).let { if (group != null) it.withOwn(surfaceId, false) else it }
+            val candidate = stored(config).let { if (group != null) it.generalOn(surfaceId) else it }
             return base.copy(styleConfig = candidate.encode())
         }
         // The page's preview in the sheet shows the edit as it stands.
-        backdrop.livePrefs = ::candidatePrefs
+        // Nebula: one folder's or widget's, that one with the picks over it.
+        val item = own?.preview
+        backdrop.livePrefs = if (item == null) {
+            ::candidatePrefs
+        } else {
+            { item.shown(viewModel.state.value.prefs, openedWhole.pickedIn(night, style)) }
+        }
 
         fun resolvedNow(): com.supernova.launcher.ui.theme.ResolvedSurface {
             val resolved = Styles.resolve(context, candidatePrefs()).of(surfaceId)
@@ -344,8 +384,8 @@ object StylePickerSheet {
 
         // Minimum contrast: 0 to 60 tones in steps of 5, 0 being off.
         fun renderContrast() {
-            binding.contrastRow.visibility =
-                if (slot == Slot.TEXT) android.view.View.VISIBLE else android.view.View.GONE
+            val contrast = slot == Slot.TEXT && own?.slots != OwnStyle.Slots.SURFACE_TEXT
+            binding.contrastRow.visibility = if (contrast) android.view.View.VISIBLE else android.view.View.GONE
             val value = style.minContrast ?: 0
             binding.contrastValue.text = if (value == 0) {
                 context.getString(R.string.mode_off)
@@ -385,6 +425,12 @@ object StylePickerSheet {
         binding.contrastSeek.contentDescription = context.getString(R.string.style_min_contrast)
         Steppers.hold(binding.contrastDown, { stepContrast(-CONTRAST_STEP) }, { persist() })
         Steppers.hold(binding.contrastUp, { stepContrast(CONTRAST_STEP) }, { persist() })
+        // The steppers take a touch a little around them too, short of the
+        // bar, as a settings slider's do: their section is the room they grow in.
+        com.supernova.launcher.ui.TouchRoom.attach(
+            binding.contrastDown.parent.parent as android.view.ViewGroup,
+            others = { listOf(binding.contrastSeek) }
+        ) { listOf(binding.contrastDown, binding.contrastUp) }
 
         // Nebula (G3): Solid or Glass, on the background slot of a bar or
         // the folder window; not for one folder's own colours.
@@ -396,6 +442,11 @@ object StylePickerSheet {
             }
         } else {
             null
+        }
+        // Nebula: the page's preview wears the glass as it is picked or dragged.
+        sheetGlass?.let { block ->
+            glassShown = block.edit::shownOn
+            block.edit.onChange = { renderStrip() }
         }
 
         fun selectSlot(target: Slot) {
@@ -482,14 +533,14 @@ object StylePickerSheet {
             onDismiss()
         }
 
-        if (group == null && surfaceId == SurfaceId.HOME) {
+        if (group == null && surfaceId == SurfaceId.HOME || own?.slots == OwnStyle.Slots.SURFACE) {
             // A background behind the icons: a color and how much of the
             // wallpaper it hides, and nothing that needs text.
             listOf(
                 binding.slotGroup, binding.stripText, binding.stripAccent, binding.contrastRow
             ).forEach { it.visibility = android.view.View.GONE }
         }
-        if (group == null && (surfaceId in NO_ACCENT)) {
+        if (group == null && (surfaceId in NO_ACCENT) || own?.slots == OwnStyle.Slots.SURFACE_TEXT) {
             // The dock's Text colours its labels on a plate; nothing on it
             // takes an accent, nor on Search by index or its buttons.
             listOf(binding.slotAccent, binding.stripAccent).forEach { it.visibility = android.view.View.GONE }

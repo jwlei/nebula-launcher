@@ -86,9 +86,9 @@ class SearchBarConfigTest {
         assertEquals(SearchBarPlacement.NONE, SearchBarPlacement.fromName("SIDEWAYS"))
     }
 
-    // The starting layout writes one placement into an otherwise untouched
-    // config, so the seeded bar has to survive a round trip without dragging
-    // the rest of the document away from its defaults.
+    // The starting layout writes one placement (it was Below dock) into an
+    // otherwise untouched config, so the seeded bar has to survive a round
+    // trip without dragging the rest of the document away from its defaults.
     @Test
     fun theStartingBarRoundTripsOnItsOwn() {
         val seeded = SearchBarConfig.DEFAULT.copy(
@@ -120,7 +120,7 @@ class SearchBarConfigTest {
     @Test
     fun aFreshBarHasTheDefaultLookAndSurvivesTheStore() {
         val fresh = DesktopSearchBarConfig.FRESH
-        assertEquals(SearchBarPlacement.DOCK_BELOW, SearchBarPlacement.fromName(fresh.placement))
+        assertEquals(SearchBarPlacement.PERSISTENT, SearchBarPlacement.fromName(fresh.placement))
         assertEquals(true, fresh.shadow)
         assertEquals(listOf(SearchBarChip.VOICE), fresh.chips.mapNotNull(SearchBarChip::fromName))
         assertEquals(false, fresh.hint)

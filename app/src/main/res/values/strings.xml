@@ -58,7 +58,7 @@
     <string name="no_room_on_page">No room on this page</string>
     <string name="no_room_anywhere">No room on any page</string>
     <string name="widget_not_in_dock">Widgets can\'t go in the dock</string>
-    <string name="shortcut_not_in_dock">Add it to the home screen first, then move it to the dock</string>
+    <string name="shortcut_not_in_dock">Add it to Home first, then move it to the dock</string>
     <string name="added_to_page">Added to page %1$d</string>
     <string name="widget_span">%1$d × %2$d</string>
     <string name="widget_add_interrupted">Widget setup was interrupted, please try again</string>
@@ -93,25 +93,25 @@
         <item quantity="one">Left out %1$d item Nebula has no place for.</item>
         <item quantity="other">Left out %1$d items Nebula has no place for.</item>
     </plurals>
-    <string name="backup_export_failed">Export failed: %1$s</string>
-    <string name="backup_import_failed">Import failed: %1$s</string>
-    <!-- Each reason ends "Import failed: %1$s", so no capital and no full stop. -->
+    <string name="backup_export_failed">Couldn\'t export the backup: %1$s</string>
+    <string name="backup_import_failed">Couldn\'t import the backup: %1$s</string>
+    <!-- Each reason ends "Couldn't import the backup: %1$s", so no capital and no full stop. -->
     <string name="import_not_a_backup">not a launcher backup</string>
     <string name="import_nothing_to_bring">nothing in the backup to bring over</string>
     <string name="import_cant_open">can\'t open the file; a copy of it in Downloads may open</string>
     <string name="import_no_layout">no home screen layout in the file</string>
     <string name="import_too_many_files">too many files in the backup</string>
     <string name="import_too_big">the file is too big for a backup</string>
-    <!-- Ends any "... failed: %1$s" message the phone gives no reason for. -->
+    <!-- Ends any "Couldn't ...: %1$s" message the phone gives no reason for. -->
     <string name="failure_unknown">unknown</string>
     <!-- Drawer tabs made from another launcher's app categories. -->
     <string name="import_tab_contacts">Contacts</string>
     <string name="import_tab_internet">Internet</string>
     <string name="import_tab_media">Media</string>
     <string name="import_tab_utilities">Utilities</string>
-    <string name="shortcut_failed">Unable to launch shortcut</string>
+    <string name="shortcut_failed">Couldn\'t launch the shortcut</string>
     <string name="shortcut_gone">This shortcut no longer exists. Add it again from %1$s.</string>
-    <string name="unable_to_launch">Unable to launch %1$s</string>
+    <string name="unable_to_launch">Couldn\'t launch %1$s</string>
     <string name="grid_rows">Rows</string>
     <string name="grid_cols">Columns</string>
     <string name="dock_count">Dock slots</string>
@@ -124,8 +124,8 @@
     <string name="notification_access_badges">Badges are counted from your notifications, so Nebula needs notification access. They are read on this phone only.</string>
     <string name="notification_access_popup">The long-press menu lists an app\'s notifications, so Nebula needs notification access. They are read on this phone only.</string>
     <string name="notification_access_media">The media card shows what is playing from your notifications, so Nebula needs notification access. They are read on this phone only.</string>
-    <string name="permission_in_app_info">Android won\'t ask again. Allow it here, under Permissions</string>
-    <string name="notification_access_restricted">If the notification access switch is greyed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the notification access screen again.</string>
+    <string name="permission_in_app_info">Android won\'t ask again. Allow it here, under Permissions.</string>
+    <string name="notification_access_restricted">If the notification access switch is grayed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the notification access screen again.</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
@@ -134,10 +134,10 @@
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
-    <string name="gestures_need_accessibility_summary">Some gestures need this on. Tap to turn it on</string>
+    <string name="gestures_need_accessibility_summary">Some gestures need this on. Tap to turn it on.</string>
     <string name="device_admin_confirm_title">Lock with device admin?</string>
     <string name="device_admin_inactive">Device admin is off</string>
-    <string name="device_admin_inactive_summary">Lock screen does nothing until it is on. Tap to turn it on</string>
+    <string name="device_admin_inactive_summary">Lock screen does nothing until it is on. Tap to turn it on.</string>
     <string name="icon_pack">Icon pack</string>
     <string name="icon_shape">Icon shape</string>
     <string name="reset_custom_icons">Reset custom icons</string>
@@ -146,7 +146,7 @@
     <string name="reset_custom_icons_none_toast">No app, folder or shortcut has a custom icon</string>
     <string name="reset_custom_icons_message">Icons you changed in the ticked groups go back to the default, with any shape or style picked for them. Names, hidden labels, swipe actions and icon sizes stay.</string>
     <string name="reset_custom_icons_apps">Drawer apps</string>
-    <string name="reset_custom_icons_placed_apps">Apps on the home screen</string>
+    <string name="reset_custom_icons_placed_apps">Apps on Home</string>
     <string name="reset_custom_icons_folders">Folders and tabs</string>
     <string name="reset_custom_icons_shortcuts">Shortcuts and contacts</string>
     <string name="reset_hidden_labels">Reset hidden labels</string>
@@ -227,6 +227,7 @@
     <string name="drawer_default_tab">Default tab</string>
     <string name="drawer_hide_all_tab">Hide the All tab</string>
     <string name="edit">Edit</string>
+    <!-- A folder's menu: its own page in Settings (how it opens and looks), beside Edit, which is its icon's name, picture and gestures. -->
     <string name="hide_label">Hide label</string>
     <string name="change_icon">Change icon</string>
     <string name="select_apps">Select apps</string>
@@ -245,8 +246,8 @@
         <item quantity="other">“%1$s” · %2$d apps</item>
     </plurals>
     <plurals name="move_to_drawer_stays">
-        <item quantity="one">%d shortcut can’t go in the drawer, so it stays on Home.</item>
-        <item quantity="other">%d shortcuts can’t go in the drawer, so they stay on Home.</item>
+        <item quantity="one">%d shortcut can\'t go in the drawer, so it stays on Home.</item>
+        <item quantity="other">%d shortcuts can\'t go in the drawer, so they stay on Home.</item>
     </plurals>
     <string name="moved_to_drawer">Moved to the drawer</string>
     <plurals name="moved_to_drawer_left_behind">
@@ -278,7 +279,7 @@
     <string name="private_space_settings">Settings</string>
     <!-- The Work tab while the work profile is paused, and its pause button. -->
     <string name="work_apps_paused_title">Work apps are paused</string>
-    <string name="work_apps_paused_body">Your work apps can’t send you notifications, use your battery, or access your location</string>
+    <string name="work_apps_paused_body">Your work apps can\'t send you notifications, use your battery, or access your location</string>
     <string name="work_apps_turn_on">Turn on work apps</string>
     <string name="work_apps_turn_off">Turn off work apps</string>
     <!-- The Private space action's card (#75): its menu rows and the toast
@@ -482,7 +483,7 @@
     <string name="wallpaper_notice_title">New wallpaper</string>
     <string name="wallpaper_notice_text">Tap to update the blur to it. The screen blinks once.</string>
     <string name="nebula_accessibility_disclosure">Nebula uses Android\'s Accessibility API for gestures set to lock the screen, open Recent apps, open Quick settings, open the power menu or take a screenshot, and, if you turn on blur, to take a picture of your wallpaper.\n\nA screenshot from a gesture is taken and saved by Android, as with the phone\'s buttons; Nebula does not see it. For the wallpaper\'s picture Nebula hides its own icons for a moment, so it holds only the wallpaper and the status and navigation bars. It is kept on this phone, small and blurred, and used only to draw blur behind the dock, folders and menus. Apart from that picture, Nebula does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
-    <string name="nebula_accessibility_restricted">If the switch for Nebula is greyed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the accessibility screen again.</string>
+    <string name="nebula_accessibility_restricted">If the switch for Nebula is grayed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the accessibility screen again.</string>
     <string name="nebula_accessibility_service_summary">Lets Nebula lock the screen, open Recent apps, Quick settings and the power menu, and take a screenshot from your gestures, and take a picture of your wallpaper for blur. Apart from that picture it does not read the screen, and it collects no data. Optional.</string>
     <!-- Other apps' shortcut pickers list this, and title the list of
          launcher actions with it (ActionShortcutActivity). -->
@@ -529,8 +530,8 @@
     <string name="transition_slide_up">Slide up</string>
     <string name="transition_zoom">Zoom</string>
     <string name="transition_fade">Fade</string>
-    <string name="popup_card_bg">Group shortcuts in a card</string>
-    <string name="popup_group_shortcuts">Visually group shortcuts</string>
+    <string name="popup_card_bg">Card behind shortcuts</string>
+    <string name="popup_group_shortcuts">Shortcuts on tiles</string>
     <string name="popup_action_icons">Actions as icons</string>
     <string name="popup_action_icons_summary">Menu actions as one row of icons</string>
     <string name="popup_group_shortcuts_summary">Shortcuts and notifications in their own tiles</string>
@@ -599,8 +600,8 @@
     <string name="groups_folders_blurb">Related apps tucked into one tile in the app list.</string>
     <string name="group_show_as">Show as</string>
     <string name="group_type_tab">Tab</string>
-    <string name="group_type_tab_hint">Sits in the drawer\'s tab bar.</string>
-    <string name="group_type_folder_hint">Sits in the app list as one tile.</string>
+    <string name="group_type_tab_hint">Sits in the drawer\'s tab bar</string>
+    <string name="group_type_folder_hint">Sits in the app list as one tile</string>
     <string name="group_folder_icon">Folder icon</string>
     <string name="group_tab_icon">Tab icon</string>
     <string name="group_folder_icon_change">Change</string>
@@ -638,7 +639,7 @@
     <string name="search_window_mode">Search window style</string>
     <!-- How search opens: on the whole screen, or in a window. -->
     <string name="search_window_immersive">Full screen</string>
-    <string name="search_window_window">Window</string>
+    <string name="search_window_window">Window at the top</string>
     <string name="search_apps_one_row">Limit apps to one row</string>
     <string name="search_apps_one_row_summary">App results in one row that scrolls sideways</string>
     <!-- Buttons: call or message a contact. -->
@@ -655,7 +656,7 @@
     <string name="about_tagline">A customizable Android home screen</string>
     <string name="about_whats_new_summary">Changes in this version</string>
     <string name="about_whats_new_title">What\'s new in %1$s</string>
-    <string name="about_whats_new_none">No release notes in this build.</string>
+    <string name="about_whats_new_none">No release notes in this build</string>
     <string name="about_report_issue">Report an issue</string>
     <string name="about_report_issue_summary">Opens a new issue on GitHub</string>
     <string name="about_device_details">Nebula %1$s, Android %2$s (API %3$d), %4$s</string>
@@ -750,12 +751,9 @@
     <string name="dock_padding_h">Horizontal padding</string>
     <string name="drawer_padding_h">Horizontal padding</string>
     <string name="drawer_padding_v">Vertical padding</string>
-    <!-- How far the open folder card's edge sits from its content. -->
-    <string name="folder_margin_h">Margin at the sides</string>
-    <string name="folder_margin_v">Margin at top and bottom</string>
     <string name="desktop_padding_h">Horizontal page padding</string>
     <string name="desktop_padding_v">Vertical page padding</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <!-- A blur strength with a decimal, as 12.5%. -->
     <!-- Nebula: a blur's strength, as a share of the widest: "45%". -->
     <string name="blur_dp">%1$s%%</string>
@@ -768,7 +766,7 @@
     <string name="desktop_unlocked_toast">Layout unlocked</string>
     <string name="desktop_unlocked_until_launch">Layout unlocked until you open an app or turn off the screen</string>
     <!-- Edit mode's sheet while the layout is locked: the padlock's hint, and the switch for locking again by itself with what each state means. -->
-    <string name="desktop_unlock_hint">Long-press the padlock to allow changes to the home screen</string>
+    <string name="desktop_unlock_hint">Long-press the padlock to allow changes to Home</string>
     <string name="desktop_auto_relock">Relock automatically</string>
     <string name="desktop_auto_relock_on">The layout locks again after you open an app or the screen turns off</string>
     <string name="page_indicator">Page indicator</string>
@@ -829,7 +827,7 @@
     <string name="widget_corner_radius">Widget corner radius</string>
     <string name="show_scrims_summary">A soft shade behind the status bar and the dock</string>
     <string name="wallpaper_zoom">Wallpaper zoom effect</string>
-    <string name="auto_add_apps">Add new apps to Home screen</string>
+    <string name="auto_add_apps">Add new apps to Home</string>
     <string name="label_font">Label font</string>
     <string name="label_single_line">Single-line labels</string>
     <string name="label_even_rows">Even row spacing</string>
@@ -894,12 +892,12 @@
     <string name="labs">Labs</string>
     <string name="group_home_button">Home button</string>
     <string name="section_labs_subtitle">Experiments and icon theme tools</string>
-    <string name="labs_show_component">Show component in edit dialog</string>
+    <string name="labs_show_component">Show component in edit sheet</string>
     <string name="labs_show_component_summary">Show the component name in the app edit sheet</string>
     <string name="labs_big_grid">Big grid size options</string>
-    <string name="labs_big_grid_summary">Grids up to 24×24, with more dock, drawer and folder columns</string>
+    <string name="labs_big_grid_summary">Grids up to 24 × 24, with more dock, drawer and folder columns</string>
     <string name="labs_export_png">Show Export PNG in long-press menu</string>
-    <string name="labs_export_png_summary">Adds Export PNG to home screen item menus</string>
+    <string name="labs_export_png_summary">Adds Export PNG to the menus of items on Home</string>
     <string name="export_png">Export PNG</string>
     <string name="export_png_saved">PNG saved</string>
     <string name="export_png_failed">Couldn\'t save the PNG: %1$s</string>
@@ -925,7 +923,7 @@
     <string name="permission_post_notifications">Post notifications</string>
     <string name="permission_post_notifications_use">the test notification badge</string>
     <string name="permission_accessibility">Accessibility</string>
-    <string name="permission_accessibility_use">gestures that lock the screen or open recents and quick settings, and the wallpaper\'s picture for blur</string>
+    <string name="permission_accessibility_use">gestures that lock the screen or open Recent apps and Quick settings, and the wallpaper\'s picture for blur</string>
     <string name="permission_device_admin">Device admin</string>
     <string name="permission_device_admin_use">locking the screen with the device admin method</string>
     <string name="permission_status_line">%1$s · %2$s</string>
@@ -984,7 +982,7 @@
     <string name="search_demo_contact">Contact</string>
     <string name="search_demo_folder">Folder</string>
     <string name="copied_to_clipboard">Copied to clipboard</string>
-    <string name="contacts_permission_needed">Grant contacts permission to search contacts</string>
+    <string name="contacts_permission_needed">Allow contacts access to search contacts</string>
     <string name="chip_play_store" translatable="false">Play Store</string>
     <string name="search_bar_chip_store">App store</string>
     <!-- The Maps app. -->
@@ -1002,10 +1000,10 @@
     <string name="search_no_matches">No matches on this phone</string>
     <!-- Why a setting is greyed out: what it waits on, and where. Call the
          settings and pages what their own texts call them. -->
-    <string name="needs_drawer_search_bar">Needs the drawer search bar, in Drawer search bar</string>
-    <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, in Gestures</string>
-    <string name="needs_dock">Needs the dock, in Dock</string>
-    <string name="needs_badges">Needs notification badges, in Icons and labels</string>
+    <string name="needs_drawer_search_bar">Needs the drawer search bar, on the Drawer search bar page</string>
+    <string name="needs_swipe_up_drawer">Needs Swipe up set to open the app drawer, on the Gestures page</string>
+    <string name="needs_dock">Needs the dock, on the Dock page</string>
+    <string name="needs_badges">Needs notification badges, on the Icons and labels page</string>
     <string name="needs_phone_animations">Animations are off in your phone\'s settings</string>
     <string name="infinite_scroll_summary">Swipe past the last page to reach the first; turns off left/right swipe gestures</string>
     <string name="settings_search_no_matches">No settings match “%1$s”</string>
@@ -1054,8 +1052,6 @@
     <string name="widget_calendar_empty">Nothing in the next 7 days</string>
     <string name="widget_calendar_permission">Tap to show your calendar\'s events</string>
     <string name="widget_calendar_denied">Calendar access is off, so the widget can\'t show your events</string>
-    <string name="widget_today">Today</string>
-    <string name="widget_tomorrow">Tomorrow</string>
     <string name="widget_all_day">All day</string>
     <!-- The day, then the time: "Today, 14:00 – 15:00". -->
     <string name="widget_event_when">%1$s, %2$s</string>
@@ -1080,7 +1076,7 @@
     <string name="lock_method_accessibility">Accessibility service</string>
     <string name="lock_method_device_admin">Device admin</string>
     <string name="lock_admin_explanation">Allows Nebula to lock the screen. It never wipes data or manages passwords.</string>
-    <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is disabled right after; turn admin off before uninstalling.</string>
+    <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is turned off right after; turn admin off before uninstalling.</string>
     <string name="voice_search_unavailable">No voice search app found</string>
     <string name="page_number">Page %1$d</string>
 
@@ -1095,7 +1091,7 @@
     <string name="anim_zoom">Zoom</string>
     <string name="anim_blink">Blink</string>
     <string name="anim_slide_left">Slide left</string>
-    <string name="disable_animations">Disable animations</string>
+    <string name="disable_animations">Turn off animations</string>
     <string name="animation_speed">Animation speed</string>
     <!-- Speeds of the animations. -->
     <string name="anim_speed_relaxed">Relaxed</string>
@@ -1108,7 +1104,7 @@
     <string name="undo_remove">Undo bar after removing</string>
     <string name="item_removed">Removed</string>
     <string name="undo">Undo</string>
-    <string name="folder_sorted">Sorted A-Z</string>
+    <string name="folder_sorted">Sorted A–Z</string>
 
     <!-- Phase 6: popup menu -->
     <string name="popup_menu_rows">Long-press menu items</string>
@@ -1151,15 +1147,15 @@
     <string name="feed_show_calendar">Show upcoming events</string>
     <string name="feed_show_contacts">Show starred contacts</string>
     <string name="feed_media_needs_access">Needs notification access</string>
-    <string name="feed_media_needs_access_summary">Tap to grant it, so the card can show what’s playing</string>
-    <string name="feed_disabled_hint">Enable the feed page in Settings first</string>
+    <string name="feed_media_needs_access_summary">Tap to grant it, so the card can show what\'s playing</string>
+    <string name="feed_disabled_hint">Turn on the feed in Settings first</string>
     <string name="feed_calendar_title">Calendar</string>
     <string name="feed_calendar_permission">Allow calendar access to see upcoming events</string>
     <string name="feed_contacts_title">Starred contacts</string>
     <string name="feed_contacts_permission">Allow contacts access to see starred contacts</string>
     <string name="feed_grant_access">Grant access</string>
-    <string name="calendar_permission_needed">Calendar permission is required for the calendar card</string>
-    <string name="contacts_permission_feed_needed">Contacts permission is required for the contacts card</string>
+    <string name="calendar_permission_needed">Allow calendar access to show the calendar card</string>
+    <string name="contacts_permission_feed_needed">Allow contacts access to show the contacts card</string>
     <string name="media_play_pause">Play or pause</string>
     <string name="media_next">Next track</string>
     <string name="media_previous">Previous track</string>
@@ -1184,7 +1180,7 @@
     <string name="card_widget_items">Shortcuts under the widget</string>
     <string name="card_items_count">%1$d of %2$d</string>
     <!-- Button. Keep the plus. -->
-    <string name="card_items_add">+  Add</string>
+    <string name="card_items_add">+ Add</string>
     <string name="card_item_earlier">Move earlier</string>
     <string name="card_item_later">Move later</string>
     <string name="card_item_remove">Remove %1$s</string>
@@ -1196,8 +1192,8 @@
         <item quantity="other">%d apps and shortcuts</item>
     </plurals>
     <string name="card_frame">Card background</string>
-    <string name="card_frame_desc">Off shows the widget on its own</string>
-    <string name="card_reorder">Drag to reorder</string>
+    <string name="card_frame_desc">When off, the widget shows on its own</string>
+    <string name="card_reorder">Drag to move</string>
     <string name="card_add_action">Add action</string>
     <string name="card_menu_edit">Edit</string>
     <string name="card_fullscreen_note">Takes up the whole screen. The card\'s name, shortcuts and background are not shown.</string>
@@ -1283,7 +1279,7 @@
     <string name="share_backup">Share backup</string>
     <string name="reset_to_default">Reset to default</string>
     <string name="reset_done">Nebula reset to defaults</string>
-    <string name="reset_failed">Reset failed: %1$s</string>
+    <string name="reset_failed">Couldn\'t reset Nebula: %1$s</string>
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
     <string name="restart_supernova">Restart Nebula</string>
@@ -1309,13 +1305,9 @@
     <string name="variant_default_hint">Follows the launcher: its icon shape, glass and themed icons.</string>
     <string name="variant_themed_hint">A one-color icon on a tinted plate, even with themed icons off.</string>
     <string name="variant_original_hint">The icon as the app made it. Only a shape picked here applies.</string>
-    <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
+    <!-- Edit sheet preview: the icon as it will look, named for a screen reader. -->
     <string name="edit_preview">Preview</string>
     <string name="edit_name">Name</string>
-    <string name="edit_no_changes">No changes</string>
-    <string name="edit_change_renamed">Renamed</string>
-    <string name="edit_change_hidden">Name hidden</string>
-    <string name="edit_change_icon">Icon: %1$s</string>
     <string name="edit_shape_default">Default (launcher\'s shape)</string>
     <plurals name="save_changes">
         <item quantity="one">Save %d change</item>
@@ -1326,7 +1318,6 @@
     <string name="search_widgets_hint">Search widgets</string>
     <string name="search_shortcuts_hint">Search shortcuts</string>
     <string name="edit_home_page">Home page</string>
-    <string name="edit_make_home_page">Make this the home page</string>
     <string name="edit_home_page_set">Set as the home page</string>
     <string name="shortcut_row_subtitle">Shortcut</string>
     <string name="launcher_action_row_subtitle">Launcher action</string>
@@ -1354,7 +1345,7 @@
     <string name="a11y_move_previous_page">Move to previous page</string>
     <string name="a11y_move_next_page">Move to next page</string>
     <string name="a11y_move_to_dock">Move to dock</string>
-    <string name="a11y_move_to_home">Move to home screen</string>
+    <string name="a11y_move_to_home">Move to Home</string>
     <string name="a11y_moved">Moved</string>
     <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
     <string name="a11y_expanded">Expanded</string>

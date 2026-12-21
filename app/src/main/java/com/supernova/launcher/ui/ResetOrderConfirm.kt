@@ -8,11 +8,12 @@ import com.supernova.launcher.R
 // lost, and nothing brings it back.
 object ResetOrderConfirm {
     fun show(context: Context, onReset: () -> Unit) {
-        MaterialAlertDialogBuilder(context)
+        MaterialAlertDialogBuilder(context.dialogColors())
             .setTitle(R.string.reset_order_title)
             .setMessage(R.string.reset_order_message)
             .setPositiveButton(R.string.reset_order_confirm) { _, _ -> onReset() }
-            .setNegativeButton(android.R.string.cancel, null)
+            .setNegativeButton(R.string.cancel, null)
             .showTracked()
+            .destructive()
     }
 }

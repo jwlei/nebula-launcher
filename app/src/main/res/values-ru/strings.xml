@@ -639,11 +639,9 @@
     <string name="dock_padding_h">Отступы по горизонтали</string>
     <string name="drawer_padding_h">Отступы по горизонтали</string>
     <string name="drawer_padding_v">Отступы по вертикали</string>
-    <string name="folder_margin_h">Отступ по бокам</string>
-    <string name="folder_margin_v">Отступ сверху и снизу</string>
     <string name="desktop_padding_h">Отступы страниц по горизонтали</string>
     <string name="desktop_padding_v">Отступы страниц по вертикали</string>
-    <string name="padding_dp_value">%1$d</string>
+    <string name="padding_dp_value">%1$d dp</string>
     <string name="desktop_locked">Заблокировать макет</string>
     <string name="widget_overlap">Разрешить размещать элементы поверх виджетов</string>
     <string name="widget_padding">Отступы виджетов</string>
@@ -1060,10 +1058,6 @@
     <string name="variant_original_hint">Иконка в том виде, в каком её сделали в приложении. Меняется только форма, выбранная здесь.</string>
     <string name="edit_preview">Предпросмотр</string>
     <string name="edit_name">Название</string>
-    <string name="edit_no_changes">Нет изменений</string>
-    <string name="edit_change_renamed">Переименовано</string>
-    <string name="edit_change_hidden">Название скрыто</string>
-    <string name="edit_change_icon">Иконка: %1$s</string>
     <string name="edit_shape_default">По умолчанию (форма лаунчера)</string>
     <plurals name="save_changes">
         <item quantity="one">Сохранить %d изменение</item>
@@ -1075,7 +1069,6 @@
     <string name="search_widgets_hint">Поиск виджетов</string>
     <string name="search_shortcuts_hint">Поиск ярлыков</string>
     <string name="edit_home_page">Главная страница</string>
-    <string name="edit_make_home_page">Сделать главной страницей</string>
     <string name="edit_home_page_set">Назначена главной страницей</string>
     <string name="shortcut_row_subtitle">Ярлык</string>
     <string name="launcher_action_row_subtitle">Действие лаунчера</string>

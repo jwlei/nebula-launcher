@@ -16,7 +16,6 @@ import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import androidx.core.graphics.withClip
 import androidx.core.view.ViewCompat
@@ -255,7 +254,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         val next = if (turn) StackSwipe.neighbour(shown, pages.size, offset) else shown
         settling = ValueAnimator.ofFloat(offset, if (turn) sign(offset) * span() else 0f).apply {
             duration = (SETTLE_MS * speed()).toLong()
-            interpolator = DecelerateInterpolator()
+            interpolator = Motion.OUT
             addUpdateListener { place(it.animatedValue as Float) }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {

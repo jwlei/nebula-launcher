@@ -10,15 +10,9 @@
     <include layout="@layout/sheet_handle" />
 
     <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/space_lg"
-        android:paddingTop="@dimen/space_xs"
+        style="@style/SheetTitle"
         android:paddingBottom="@dimen/space_sm"
-        android:text="@string/icon_pack"
-        android:textColor="@color/textPrimary"
-        android:textSize="@dimen/text_headline"
-        android:textStyle="bold" />
+        android:text="@string/icon_pack" />
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/packList"

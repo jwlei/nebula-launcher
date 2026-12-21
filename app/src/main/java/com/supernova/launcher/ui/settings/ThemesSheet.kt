@@ -15,6 +15,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DialogField
 import com.supernova.launcher.ui.PickSheet
 import com.supernova.launcher.ui.PickerLook
+import com.supernova.launcher.ui.destructive
 import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.PresetSampleView
 import com.supernova.launcher.ui.theme.SavedThemes
@@ -130,6 +131,7 @@ class ThemesSheet(
             }
             .setNegativeButton(R.string.cancel) { _, _ -> show() }
             .show()
+            .destructive()
     }
 
     // A name that is not empty and, for a rename, not another theme's. Saving

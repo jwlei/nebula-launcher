@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings.preview
 import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.Drawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.Animation
@@ -22,14 +23,21 @@ import kotlin.math.sin
 // launcher's own (Circle, Adaptive icon) are drawn to their curves
 // (LaunchStage). It shows what each style asks for: a phone's own system
 // may play its own open animation instead (One UI does for most).
-// Built in code with its icons, never from a layout.
+// Built in code with its icons, never from a layout. Nebula: it plays at
+// the speeds an open has on this phone, the launcher's own part at the
+// Animation speed set and the system's animator scale, the system's part at
+// its transition animation scale; when either is not normal, a pill in its
+// corner plays it at normal speed instead.
 @android.annotation.SuppressLint("ViewConstructor")
-class LaunchPreviewView(
+internal class LaunchPreviewView(
     context: Context,
     icons: List<Drawable>,
     columns: Int,
-    // The tapped app's colour: Circle's fill and the mini app's bar.
-    appColor: Int
+    // The tapped app's colour: Circle's fill and the mini app's bar; null
+    // when it has none.
+    appColor: Int?,
+    // The speeds an open plays at here.
+    private val speeds: LaunchPreviewTime.Speeds = LaunchPreviewTime.Speeds.NORMAL_SPEEDS
 ) : FrameLayout(context) {
 
     private val home = MotionPreviewParts.page(context, icons, columns)
@@ -43,12 +51,37 @@ class LaunchPreviewView(
     private var exit: Animation? = null
     // Time into an anim-resource open, or -1 when none is playing.
     private var openElapsed = -1L
-    private val clock = PreviewClock(this, ::onFrame)
+    // The speeds shown: the phone's, or normal by the pill.
+    private var shown = speeds
+    // On the wall's clock: each part is stretched by its own scale.
+    private val clock = PreviewClock(this, ::onFrame, systemScaled = false)
 
     init {
         setStaticTransformationsEnabled(true)
-        importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        stage.speeds = speeds
         stage.reset()
+        // The mini page says nothing to a screen reader; the pill does.
+        home.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        if (LaunchPreviewTime.offersNormal(speeds)) {
+            // Your speed | Normal speed: which the launcher's own part plays at.
+            val pill = ChoicePill(context)
+            pill.labels(
+                context.getString(R.string.launch_preview_your_speed),
+                context.getString(R.string.launch_preview_normal_speed)
+            )
+            pill.describe = { normal ->
+                context.getString(if (normal) R.string.launch_preview_at_normal else R.string.launch_preview_at_yours)
+            }
+            pill.showsSecond = false
+            pill.onToggle = { normal: Boolean ->
+                shown = if (normal) LaunchPreviewTime.Speeds.NORMAL_SPEEDS else speeds
+                stage.speeds = shown
+                replay()
+            }
+            // Clear of the box's round corner.
+            val edge = (PILL_EDGE_DP * resources.displayMetrics.density).toInt()
+            addView(pill, LayoutParams(WRAP, WRAP, Gravity.TOP or Gravity.END).apply { marginEnd = edge })
+        }
     }
 
     fun show(style: LaunchAnimation) {
@@ -118,7 +151,10 @@ class LaunchPreviewView(
 
     private fun onFrame(elapsed: Long) {
         val icon = targetRect() ?: return
-        val t = elapsed % LOOP_MS
+        // The open is given as long as its slower part takes.
+        val openMs = LaunchPreviewTime.scaled(OPEN_MS.toFloat(), shown.slowest).coerceAtMost(OPEN_MOST_MS)
+        val closeAt = OPEN_AT + openMs + HOLD_MS
+        val t = elapsed % (closeAt + CLOSE_MS + REST_MS)
         openElapsed = -1
         stage.reset()
         when {
@@ -127,11 +163,11 @@ class LaunchPreviewView(
                 // The tap: the icon dips and comes back.
                 stage.reset(1f - PRESS_DEPTH * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
             }
-            t < CLOSE_AT -> open(t - OPEN_AT, icon)
-            t < CLOSE_AT + CLOSE_MS -> {
+            t < closeAt -> open(t - OPEN_AT, icon)
+            t < closeAt + CLOSE_MS -> {
                 // Back home: the app fades off a home page at rest.
-                stage.open(style, OPEN_MS, icon)
-                stage.closing(1f - (t - CLOSE_AT) / CLOSE_MS.toFloat())
+                stage.open(style, DONE_MS, icon)
+                stage.closing(1f - (t - closeAt) / CLOSE_MS.toFloat())
             }
             else -> Unit
         }
@@ -141,7 +177,8 @@ class LaunchPreviewView(
     private fun open(o: Long, icon: Rect) {
         if (enter != null) {
             stage.window.visibility = VISIBLE
-            openElapsed = o
+            // The window anims are the system's to play, at its scale.
+            openElapsed = LaunchPreviewTime.atNormal(o, shown.system).coerceAtMost(DONE_MS.toFloat()).toLong()
         } else {
             stage.open(style, o, icon)
         }
@@ -154,10 +191,15 @@ class LaunchPreviewView(
         // Long enough for the slowest style, Blink (300ms out, then 240ms in).
         const val OPEN_MS = 600L
         const val HOLD_MS = 900L
-        const val CLOSE_AT = OPEN_AT + OPEN_MS + HOLD_MS
         const val CLOSE_MS = 240L
-        const val LOOP_MS = CLOSE_AT + CLOSE_MS + 300L
+        const val REST_MS = 300L
+        // The longest an open is waited for, however slow the phone is set.
+        const val OPEN_MOST_MS = 6000L
+        // Past the end of any open: everything in its place.
+        const val DONE_MS = 60_000L
         // As far as a pressed icon really dips.
         const val PRESS_DEPTH = 1f - PressScale.ICON_PRESSED
+        const val PILL_EDGE_DP = 8
+        const val WRAP = LayoutParams.WRAP_CONTENT
     }
 }

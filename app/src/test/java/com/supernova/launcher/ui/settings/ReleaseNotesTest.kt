@@ -5,68 +5,43 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-// What's new lists every Nebula release on the installed Supernova version,
-// newest first, as what was Added, Fixed and Adjusted, and nothing from
-// another version or Supernova's own notes.
+// What's new is the installed release's own notes, under its full
+// version; earlier releases are in the full changelog it links to.
 class ReleaseNotesTest {
 
     private val notes = mapOf(
         33L to "Supernova's own notes.",
         3301L to "Added:\n- A new icon",
-        3302L to "Added:\n- Search by index\n- Shortcuts",
+        3302L to "Added:\n- Search by index\n\nFixed:\n- The clock",
         3401L to "Added:\n- Something later"
     )
 
+    // Only this release's lines, not those of the releases before it.
     @Test
-    fun aVersionsReleasesAreListedTogetherNewestFirst() {
+    fun onlyTheInstalledReleasesNotesAreShown() {
         assertEquals(
-            "Nebula 0.3.3\n\nAdded:\n- Search by index\n- Shortcuts\n- A new icon",
-            ReleaseNotes.grouped(notes, 3302L, "0.3.3")
+            "Nebula 0.3.3.2\n\nAdded:\n- Search by index\n\nFixed:\n- The clock",
+            ReleaseNotes.latest(notes, 3302L, "0.3.3.2")
         )
+        assertEquals("Nebula 0.3.3.1\n\nAdded:\n- A new icon", ReleaseNotes.latest(notes, 3301L, "0.3.3.1"))
+    }
+
+    // A dev build of a release says the release, not its build number.
+    @Test
+    fun aDevBuildIsNamedWithoutItsBuildNumber() {
+        assertEquals("Nebula 0.3.4\n\nAdded:\n- Something later", ReleaseNotes.latest(notes, 3401L, "0.3.4-dev.7"))
+    }
+
+    // A build ahead of its notes shows the newest it carries.
+    @Test
+    fun aBuildAheadOfItsNotesShowsTheNewest() {
+        assertEquals("Nebula 0.3.4.2\n\nAdded:\n- Something later", ReleaseNotes.latest(notes, 3402L, "0.3.4.2"))
     }
 
     @Test
-    fun eachPartGathersItsLinesFromEveryRelease() {
-        val both = mapOf(
-            3301L to "Added:\n- A new icon\n\nFixed:\n- The clock\n\nAdjusted:\n- Settings layout",
-            3302L to "Added:\n- Search by index\n\nFixed:\n- A crash"
-        )
-
-        assertEquals(
-            "Nebula 0.3.3\n\nAdded:\n- Search by index\n- A new icon\n\n" +
-                "Fixed:\n- A crash\n- The clock\n\nAdjusted:\n- Settings layout",
-            ReleaseNotes.grouped(both, 3302L, "0.3.3")
-        )
-    }
-
-    @Test
-    fun aPartNoReleaseHasIsLeftOut() {
-        val fixes = mapOf(3301L to "Fixed:\n- The clock")
-        assertEquals("Nebula 0.3.3\n\nFixed:\n- The clock", ReleaseNotes.grouped(fixes, 3301L, "0.3.3"))
-    }
-
-    @Test
-    fun aLineOverTheFirstHeadingIsSomethingAdded() {
-        val plain = mapOf(3301L to "- A new icon\n\nFixed:\n- The clock")
-        assertEquals(
-            "Nebula 0.3.3\n\nAdded:\n- A new icon\n\nFixed:\n- The clock",
-            ReleaseNotes.grouped(plain, 3301L, "0.3.3")
-        )
-    }
-
-    @Test
-    fun whatIsNotListedIsSaidOnceAtTheEnd() {
-        val both = mapOf(
-            3301L to "Added:\n- A new icon\n\n${ReleaseNotes.MINOR}",
-            3302L to ReleaseNotes.MINOR,
-            3303L to "Added:\n- Search by index\n\n${ReleaseNotes.MINOR}"
-        )
-
-        assertEquals(
-            "Nebula 0.3.3\n\nAdded:\n- Search by index\n- A new icon\n\n${ReleaseNotes.MINOR}",
-            ReleaseNotes.grouped(both, 3303L, "0.3.3")
-        )
-        assertEquals("Nebula 0.3.3\n\n${ReleaseNotes.MINOR}", ReleaseNotes.grouped(both - 3301L, 3302L, "0.3.3"))
+    fun onlySupernovasNotesAreShownAsTheyAre() {
+        val own = mapOf(33L to "Supernova's own notes.")
+        assertEquals("Supernova's own notes.", ReleaseNotes.latest(own, 33L, "0.3.3"))
     }
 
     // Each part a few short lines; the details are for the commits.
@@ -90,29 +65,6 @@ class ReleaseNotesTest {
                 assertTrue("${file.name} has more than $MOST lines under one part", count <= MOST)
             }
         }
-    }
-
-    @Test
-    fun laterReleasesAreLeftOut() {
-        assertEquals("Nebula 0.3.3\n\nAdded:\n- A new icon", ReleaseNotes.grouped(notes, 3301L, "0.3.3"))
-    }
-
-    @Test
-    fun aBuildAheadOfItsNotesShowsTheNewestGroup() {
-        assertEquals("Nebula 0.3.4\n\nAdded:\n- Something later", ReleaseNotes.grouped(notes, 3402L, "0.3.4"))
-    }
-
-    @Test
-    fun onlySupernovasNotesAreShownAsTheyAre() {
-        val own = mapOf(33L to "Supernova's own notes.")
-        assertEquals("Supernova's own notes.", ReleaseNotes.grouped(own, 33L, "0.3.3"))
-    }
-
-    @Test
-    fun theVersionComesFromTheVersionName() {
-        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9"))
-        assertEquals("0.3.3", ReleaseNotes.version("0.3.3.9-dev.2"))
-        assertEquals("0.3.3", ReleaseNotes.version("0.3.3"))
     }
 
     private companion object {

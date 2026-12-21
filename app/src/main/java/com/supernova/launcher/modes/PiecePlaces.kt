@@ -52,5 +52,13 @@ object PiecePlaces {
         widgetProvider = HomePiece.LIST.provider, label = label
     )
 
+    // The home search bar placed freely: a row of the page, edge to edge.
+    // One a home screen, so it goes by the piece's own id.
+    fun bar(page: Int, row: Int, cols: Int, label: String) = LauncherItem(
+        id = "piece-${HomePiece.BAR.name}", itemType = ItemType.WIDGET, page = page,
+        cellX = 0, cellY = row.coerceAtLeast(0), spanX = cols.coerceAtLeast(1), spanY = 1,
+        widgetProvider = HomePiece.BAR.provider, label = label
+    )
+
     private const val LIST_TOP = 3
 }
