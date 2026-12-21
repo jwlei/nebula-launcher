@@ -23,7 +23,11 @@ import com.supernova.launcher.ui.LauncherViewModel
 // scrolling.
 internal object FolderOpenRows {
 
-    private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.STATIC)
+    private val OPENS = listOf(FolderOpen.WINDOW, FolderOpen.FULL_SCREEN, FolderOpen.IMMERSIVE, FolderOpen.STATIC)
+
+    // The ways the Folders page keeps in its own look; the others are said
+    // by the folder mode alone.
+    private val PAGE_LOOK_OPENS = setOf(FolderOpen.STATIC, FolderOpen.IMMERSIVE)
     // Nebula: where a card opens, two choices (decision of 18 December): on
     // the folder's own row, over its icon, or one row away from the finger.
     // A look stored with UP or DOWN still opens that way and is named so,
@@ -117,21 +121,25 @@ internal object FolderOpenRows {
             .nested()
 
     // Card and full screen are the old Window and Immersive; Static is the
-    // page's look, the folder mode left as it was.
+    // page's look, the folder mode left as it was. Immersive full screen is
+    // the page's look too, with the folder mode full screen, so whatever
+    // reads only the mode treats it as full screen.
     fun opensWrites(prefs: LauncherPrefs, open: FolderOpen): List<PrefWrite<*>> {
         val extras = DrawerExtras.of(prefs)
-        val page = extras.folderPage.copy(open = FolderOpen.STATIC.takeIf { open == FolderOpen.STATIC })
+        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS })
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.drawerExtras, extras.copy(folderPage = page).encode()))
         if (open != FolderOpen.STATIC) {
-            val mode = if (open == FolderOpen.FULL_SCREEN) FolderMode.IMMERSIVE else FolderMode.WINDOW
-            writes += PrefWrite(Pref.folderMode, mode)
+            val fullScreen = open == FolderOpen.FULL_SCREEN || open == FolderOpen.IMMERSIVE
+            writes += PrefWrite(Pref.folderMode, if (fullScreen) FolderMode.IMMERSIVE else FolderMode.WINDOW)
         }
         return writes
     }
 
-    // How the page opens a folder: Static, else by its folder mode.
+    // How the page opens a folder: its look's Static or Immersive, else by
+    // its folder mode.
     fun pageOpen(look: FolderLook, prefs: LauncherPrefs): FolderOpen = when (look.open) {
         FolderOpen.STATIC -> FolderOpen.STATIC
+        FolderOpen.IMMERSIVE -> FolderOpen.IMMERSIVE
         FolderOpen.FULL_SCREEN -> FolderOpen.FULL_SCREEN
         FolderOpen.WINDOW, FolderOpen.SAME_ROW -> FolderOpen.WINDOW
         null -> if (prefs.folderMode == FolderMode.IMMERSIVE) FolderOpen.FULL_SCREEN else FolderOpen.WINDOW
@@ -161,6 +169,7 @@ internal object FolderOpenRows {
     fun openLabel(open: FolderOpen): Int = when (open) {
         FolderOpen.WINDOW, FolderOpen.SAME_ROW -> R.string.folder_open_window
         FolderOpen.FULL_SCREEN -> R.string.folder_open_full_screen
+        FolderOpen.IMMERSIVE -> R.string.folder_open_immersive
         FolderOpen.STATIC -> R.string.folder_open_static
     }
 

@@ -161,7 +161,9 @@ class FolderBehind private constructor(context: Context, dimPercent: Int, privat
         // shaded by its own way (the next one).
         fun dimOf(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
             val page = com.supernova.launcher.ui.settings.FolderOpenRows.pageOpen(FolderLooks.page(prefs), prefs)
-            return dimFor(prefs.folderDim, page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN)
+            val fullScreen = page == com.supernova.launcher.data.FolderOpen.FULL_SCREEN ||
+                page == com.supernova.launcher.data.FolderOpen.IMMERSIVE
+            return dimFor(prefs.folderDim, fullScreen)
         }
 
         // The shade behind one folder, opening as mode (its own way, or the

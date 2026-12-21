@@ -690,7 +690,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         // the window reads it (a folder drawn as another surface keeps the
         // stock card's); so do its opacity and border.
         val folder = Styles.resolve(context, prefs).of(SurfaceId.FOLDER)
-        val radiusPx = FolderBackdrop.cornerDp(folder) * resources.displayMetrics.density
+        val radiusPx = folderCornerPx(folder)
         (folderCardBg as? GradientDrawable)?.cornerRadius = radiusPx
         com.supernova.launcher.ui.theme.SurfaceShapes.setColor(folderCardBg, folder.surface)
         val card = folderCard
@@ -706,6 +706,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         }
         tickFolderBehind(prefs)
     }
+
+    // The card's corners: the style's, or none for an immersive card, which
+    // is the screen, square to its edges.
+    private fun folderCornerPx(folder: com.supernova.launcher.ui.theme.ResolvedSurface): Float =
+        if (folderOpening.fillsScreen) 0f else FolderBackdrop.cornerDp(folder) * resources.displayMetrics.density
 
     // Nebula: what lies behind the open folder, as FolderBehind draws it:
     // the wallpaper darkened and blurred by the Folders page's settings, for
@@ -1472,7 +1477,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         stage.addView(
             card,
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply {
-                val inset = dp(8)
+                // Immersive: the card reaches the stage's edges, as it does the screen's.
+                val inset = if (folderOpening.fillsScreen) 0 else dp(8)
                 setMargins(inset, inset, inset, inset)
             }
         )
@@ -1488,7 +1494,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         members: List<Pair<String, Drawable?>>
     ): View {
         val density = resources.displayMetrics.density
-        val radiiPx = resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } }
+        val radiiPx = if (folderOpening.fillsScreen) {
+            FloatArray(4)
+        } else {
+            resolved.cornerRadiiDp?.let { dpArr -> FloatArray(4) { dpArr[it] * density } }
+        }
         val background = blurred(com.supernova.launcher.ui.theme.SurfaceShapes.background(
             resolved.surface,
             radiiPx,

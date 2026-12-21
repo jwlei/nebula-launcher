@@ -1213,6 +1213,7 @@
     <string name="folder_look_follow">Som i Mapper</string>
     <string name="folder_open_window">Vindu på raden over eller under</string>
     <string name="folder_open_full_screen">Fullskjerm</string>
+    <string name="folder_open_immersive">Oppslukende fullskjerm</string>
     <string name="folder_open_static">Fast, på ett sted</string>
     <string name="folder_grow_top">Toppen</string>
     <string name="folder_grow_center">Midten</string>

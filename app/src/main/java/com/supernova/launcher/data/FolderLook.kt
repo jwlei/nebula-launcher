@@ -58,11 +58,15 @@ data class FolderLook(
     )
 
     // Full screen or a card: the setting's, unless this folder says.
+    // Immersive is full screen too, its card the whole screen.
     fun mode(setting: com.supernova.launcher.ui.FolderMode): com.supernova.launcher.ui.FolderMode = when (open) {
         null -> setting
-        FolderOpen.FULL_SCREEN -> com.supernova.launcher.ui.FolderMode.IMMERSIVE
+        FolderOpen.FULL_SCREEN, FolderOpen.IMMERSIVE -> com.supernova.launcher.ui.FolderMode.IMMERSIVE
         else -> com.supernova.launcher.ui.FolderMode.WINDOW
     }
+
+    // Immersive full screen: the card's background is the whole screen.
+    val fillsScreen: Boolean get() = open == FolderOpen.IMMERSIVE
 
     // Folder settings' Centered, for a folder that opens as their card: in
     // one spot for its row (SAME_ROW, which no folder is given of its own).
@@ -102,7 +106,12 @@ enum class FolderOpen {
     // On the row above or below, centred on the screen, so every folder of
     // one row opens in the same spot: Folder settings' Centered, never a
     // folder's own (one stored before is still read).
-    SAME_ROW
+    SAME_ROW,
+
+    // Immersive full screen: as FULL_SCREEN, but the card is the whole
+    // screen, edge to edge and under the bars, so its colour and opacity
+    // are the background (opaque black blacks the screen out).
+    IMMERSIVE
 }
 
 // A card's side of its icon.

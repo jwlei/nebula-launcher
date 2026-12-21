@@ -182,6 +182,35 @@ class FolderLooksTest {
         assertEquals(FolderOpen.STATIC, FolderOpenRows.pageOpen(FolderLook(open = FolderOpen.STATIC), page))
     }
 
+    // Immersive full screen is kept in the page's look and sets the folder
+    // mode to full screen, so what reads only the mode treats it as one.
+    @Test
+    fun thePagesImmersiveIsItsLookOverAFullScreenMode() {
+        fun applied(prefs: LauncherPrefs, open: FolderOpen): LauncherPrefs {
+            val writes = FolderOpenRows.opensWrites(prefs, open)
+            return prefs.copy(
+                drawerExtras = writes.first().value as String,
+                folderMode = writes.getOrNull(1)?.value as? FolderMode ?: prefs.folderMode
+            )
+        }
+        val immersive = applied(page, FolderOpen.IMMERSIVE)
+        assertEquals(FolderMode.IMMERSIVE, immersive.folderMode)
+        assertEquals(FolderOpen.IMMERSIVE, FolderOpenRows.pageOpen(FolderLooks.page(immersive), immersive))
+        assertTrue(FolderLooks.opening(immersive, null).fillsScreen)
+        // Back to plain full screen: the look forgets Immersive.
+        val full = applied(immersive, FolderOpen.FULL_SCREEN)
+        assertEquals(FolderOpen.FULL_SCREEN, FolderOpenRows.pageOpen(FolderLooks.page(full), full))
+        assertTrue(!FolderLooks.opening(full, null).fillsScreen)
+    }
+
+    @Test
+    fun aFolderOfItsOwnImmersiveOpensFullScreenOverAWindowPage() {
+        val own = FolderLook(open = FolderOpen.IMMERSIVE)
+        assertEquals(FolderMode.IMMERSIVE, own.mode(FolderMode.WINDOW))
+        assertTrue(FolderLooks.opening(page, own).fillsScreen)
+        assertEquals(FolderBehind.FULL_SCREEN_DIM, FolderBehind.dimOf(page, own.mode(page.folderMode)))
+    }
+
     @Test
     fun aFoldersPageKeyNamesItsFolder() {
         val placed = FolderTarget.fromKey(FolderTarget.Placed("f1").key())

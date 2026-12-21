@@ -120,6 +120,10 @@ class FolderPopup(private val context: Context) {
         // This show's only: the next folder sets its own, or follows the settings.
         val look = this.look.also { this.look = com.supernova.launcher.data.FolderLook() }
         val wantsArrow = this.arrow.also { this.arrow = false }
+        // Immersive full screen: the card is the whole screen, square to its
+        // edges, so its colour and opacity are the folder's background.
+        val fill = look.fillsScreen
+        val corners = if (fill) FloatArray(CORNERS) else cornerRadiiDp
 
         parts.stop()
         val binding = parts.takeCard()
@@ -141,12 +145,12 @@ class FolderPopup(private val context: Context) {
         val cellPadH = cellPadPx(context, spacing.paddingH)
         adapter.cellPaddingPx = cellPadH to cellPadPx(context, spacing.paddingV)
 
-        if (cornerRadiiDp != null) {
+        if (corners != null) {
             // Style-engine corners replace the stock drawable outright.
             val density = context.resources.displayMetrics.density
             binding.folderCard.background = com.supernova.launcher.ui.theme.SurfaceShapes.background(
                 surfaceColor ?: context.getColor(com.supernova.launcher.R.color.drawerBackground),
-                FloatArray(4) { cornerRadiiDp[it] * density },
+                FloatArray(CORNERS) { corners[it] * density },
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat(),
                 com.supernova.launcher.ui.theme.SurfaceId.FOLDER
             )
@@ -165,7 +169,7 @@ class FolderPopup(private val context: Context) {
             binding.folderCard.background = GlassPillDrawable(
                 glass,
                 context.dp(DEFAULT_WINDOW_RADIUS_DP).toFloat(),
-                cornerRadiiDp?.let { dp -> FloatArray(dp.size) { dp[it] * density } },
+                corners?.let { dp -> FloatArray(dp.size) { dp[it] * density } },
                 edgePx = GLASS_EDGE_DP * density
             )
         }
@@ -242,7 +246,9 @@ class FolderPopup(private val context: Context) {
         // the room above it (less the title row and the card's padding,
         // estimated: the card isn't measured yet).
         val screenTop = IntArray(2).also(anchor.rootView::getLocationOnScreen)[1]
-        val roomAboveDock = keepAboveScreenY?.let { y ->
+        // An immersive card covers the dock too, so it has none to keep above.
+        val dockTop = keepAboveScreenY.takeUnless { fill }
+        val roomAboveDock = dockTop?.let { y ->
             y - screenTop - context.dp(STATUS_ROOM_DP) - context.dp(DOCK_GAP_DP) - 2 * context.dp(CARD_MARGIN_DP) -
                 context.dp(if (showTitle) CARD_CHROME_DP else CARD_PADDING_DP)
         }
@@ -255,7 +261,7 @@ class FolderPopup(private val context: Context) {
         ).coerceAtLeast(context.dp(MIN_GRID_DP))
         // A full-screen card centres between the bars and, over the dock,
         // above it.
-        val dockClearance = keepAboveScreenY?.let { y ->
+        val dockClearance = dockTop?.let { y ->
             screenTop + anchor.rootView.height - y + context.dp(DOCK_GAP_DP)
         } ?: 0
 
@@ -338,7 +344,7 @@ class FolderPopup(private val context: Context) {
 
         // Under the glass, in a window of its own (FolderBlur); null where
         // there's no glass, no blur asked for, or the phone doesn't blur.
-        val cornerPx = context.dp((cornerRadiiDp?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f))
+        val cornerPx = context.dp((corners?.min() ?: DEFAULT_WINDOW_RADIUS_DP.toFloat()).coerceAtLeast(0f))
         val pointer = if (pointed) FolderArrow.on(binding.folderCard, cornerPx.toInt()) else null
         val blurAsked = if (glass != null && WindowBlur.isSupported(context)) blurPercent else 0
         val blur = if (blurAsked > 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -358,9 +364,16 @@ class FolderPopup(private val context: Context) {
         val behind = FolderBehind.of(context, behindDim, behindBlur)
         binding.folderCard.layoutParams = FrameLayout.LayoutParams(
             if (immersive) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
+            if (fill) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT,
             if (immersive) Gravity.CENTER else Gravity.TOP or Gravity.START
-        ).apply { if (immersive) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24)) }
+        ).apply {
+            if (immersive && !fill) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24))
+        }
+        // A card as tall as the screen holds its grid and name in its middle;
+        // the grid's weight would stretch it and push the name to the foot.
+        // The card and frame are reused, so both are set every time.
+        binding.folderCard.gravity = if (fill) Gravity.CENTER_VERTICAL else Gravity.NO_GRAVITY
+        (binding.folderGridFrame.layoutParams as android.widget.LinearLayout.LayoutParams).weight = if (fill) 0f else 1f
         // The card swallows taps; only true outside taps reach the scrim.
         binding.folderCard.isClickable = true
 
@@ -418,7 +431,9 @@ class FolderPopup(private val context: Context) {
             val card = binding.folderCard
             if (!card.isLaidOut || closing || reveal?.isRunning == true) return
             val keyboardTop = binding.root.height - imeBottom
-            val cardBottom = card.top + restingY + card.height + context.dp(KEYBOARD_GAP_DP)
+            // An immersive card is the screen: its name row is what must clear.
+            val contentBottom = if (fill) binding.folderTitleRow.bottom else card.height
+            val cardBottom = card.top + restingY + contentBottom + context.dp(KEYBOARD_GAP_DP)
             val target = restingY - (cardBottom - keyboardTop).coerceAtLeast(0f)
             if (card.translationY == target) return
             if (animate) {
@@ -436,11 +451,19 @@ class FolderPopup(private val context: Context) {
             imeBottom = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
             if (immersive) {
                 // The scrim runs behind the bars (layOutBehindBars); the card
-                // centres in what is left between them.
+                // centres in what is left between them. An immersive card
+                // runs behind them too, its contents kept clear of them.
                 val bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
                 )
-                root.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, dockClearance))
+                if (fill) {
+                    root.setPadding(0, 0, 0, 0)
+                    binding.folderCard.setPadding(
+                        bars.left, bars.top, bars.right, bars.bottom + context.dp(spacing.cardPadBottom)
+                    )
+                } else {
+                    root.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, dockClearance))
+                }
             }
             clearKeyboard()
             insets
@@ -694,6 +717,7 @@ class FolderPopup(private val context: Context) {
         // The window's corners while the style config sets none, as round as
         // the Window corner radius slider goes; bg_folder's too.
         const val DEFAULT_WINDOW_RADIUS_DP = 32
+        private const val CORNERS = 4
         // Between a dock folder's card and its icon.
         private const val ICON_GAP_DP = 8
         // The glass rim, about the search bar's.

@@ -1366,6 +1366,7 @@
     <string name="folder_look_follow">Same as Folders</string>
     <string name="folder_open_window">Window on the row above or below</string>
     <string name="folder_open_full_screen">Full screen</string>
+    <string name="folder_open_immersive">Immersive full screen</string>
     <string name="folder_open_static">Static, in one place</string>
     <string name="folder_grow_top">Top</string>
     <string name="folder_grow_center">Center</string>
