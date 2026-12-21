@@ -492,8 +492,8 @@
     <string name="folder_across_icon">At the icon</string>
     <string name="folder_arrow">Show arrow</string>
     <string name="folder_arrow_summary">A small arrow from the window to the folder\'s icon</string>
-    <string name="folder_name_top">Name at the top</string>
-    <string name="folder_name_top_summary">The folder\'s name heads the screen in large letters, its apps below</string>
+    <string name="folder_large_title">Large title</string>
+    <string name="folder_large_title_summary">The folder\'s name in large letters above its apps</string>
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>

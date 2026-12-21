@@ -45,8 +45,13 @@ data class FolderLook(
 ) {
     val isDefault: Boolean get() = this == FolderLook()
 
-    // The edge a static card grows from.
-    val growEdge: FolderGrow get() = grow ?: FolderGrow.BOTTOM
+    // The edge a static card grows from, or an immersive one's contents:
+    // unset, a static card's foot, an immersive card's middle (as each
+    // always opened).
+    val growEdge: FolderGrow get() = grow ?: if (open == FolderOpen.IMMERSIVE) FolderGrow.CENTER else FolderGrow.BOTTOM
+
+    // Whether it opens a way that has an edge to grow from.
+    val grows: Boolean get() = open == FolderOpen.STATIC || open == FolderOpen.IMMERSIVE
 
     // How a folder opens: its own way, else the Folders page's (F3).
     fun over(page: FolderLook): FolderLook = copy(
@@ -82,7 +87,7 @@ data class FolderLook(
         // edge whatever it opened as: that is following, unless it is static.
         fun of(look: FolderLook?): FolderLook = when {
             look == null -> FolderLook()
-            look.grow == FolderGrow.BOTTOM && look.open != FolderOpen.STATIC -> look.copy(grow = null)
+            look.grow == FolderGrow.BOTTOM && !look.grows -> look.copy(grow = null)
             else -> look
         }
 

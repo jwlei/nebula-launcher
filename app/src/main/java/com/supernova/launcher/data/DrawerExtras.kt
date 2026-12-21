@@ -23,10 +23,9 @@ data class DrawerExtras(
     // Folder settings' Show arrow: a card on the row above or below its
     // icon wears a small arrow pointing at it (ui/FolderArrow).
     val folderArrow: Boolean = false,
-    // Folder settings' Name at the top, for Immersive full screen: the name
-    // heads the screen, large, as a settings page's title does, the apps
-    // under it (FolderPopup).
-    val folderNameTop: Boolean = false,
+    // Folder settings' Large title, for Immersive full screen: the name
+    // above the apps, large, as a settings page's title is (FolderPopup).
+    val folderLargeTitle: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,

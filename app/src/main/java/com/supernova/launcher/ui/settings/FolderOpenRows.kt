@@ -55,8 +55,9 @@ internal object FolderOpenRows {
             rows.choice(
                 R.string.folder_look_grow, FolderGrow.entries, { name(growLabel(it)) },
                 FolderStyleRows.Own({ it.grow }) { look, v -> look.copy(grow = v) }
-            ) { name(growLabel(FolderLooks.page(it).growEdge)) }
-                .hiddenWhen { dependsOn(R.string.folder_look_open, opens(it) != FolderOpen.STATIC) }.nested(),
+                // Following: the page's edge, else this way of opening's own.
+            ) { name(growLabel(FolderLook(open = opens(it), grow = FolderLooks.page(it).grow).growEdge)) }
+                .hiddenWhen { dependsOn(R.string.folder_look_open, !FolderLook(open = opens(it)).grows) }.nested(),
             rows.choice(
                 R.string.folder_card_side, SIDES, { name(sideLabel(it)) },
                 FolderStyleRows.Own({ it.direction }) { look, v -> look.copy(direction = v) }
@@ -94,7 +95,7 @@ internal object FolderOpenRows {
             },
             choose.row(R.string.folder_look_grow, FolderGrow.entries, ::growLabel, { FolderLooks.page(it).growEdge }) {
                 edit { look -> look.copy(grow = it) }
-            }.hiddenWhen { dependsOn(R.string.folder_mode, FolderLooks.page(it).open != FolderOpen.STATIC) }.nested(),
+            }.hiddenWhen { dependsOn(R.string.folder_mode, !FolderLooks.page(it).grows) }.nested(),
             choose.row(R.string.folder_card_side, PAGE_SIDES, ::sideLabel, {
                 FolderLooks.page(it).direction
             }) { edit { look -> look.copy(direction = it) } }.windowOnly(),
@@ -110,10 +111,10 @@ internal object FolderOpenRows {
                 subtitle = R.string.folder_arrow_summary
             ).windowOnly(),
             SettingItem.Toggle(
-                R.string.folder_name_top,
-                get = { DrawerExtras.of(it).folderNameTop },
-                set = { on -> extras { it.copy(folderNameTop = on) } },
-                subtitle = R.string.folder_name_top_summary
+                R.string.folder_large_title,
+                get = { DrawerExtras.of(it).folderLargeTitle },
+                set = { on -> extras { it.copy(folderLargeTitle = on) } },
+                subtitle = R.string.folder_large_title_summary
             ).hiddenWhen {
                 dependsOn(R.string.folder_mode, pageOpen(FolderLooks.page(it), it) != FolderOpen.IMMERSIVE)
             }.nested(),

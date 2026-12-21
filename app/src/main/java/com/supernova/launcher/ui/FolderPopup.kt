@@ -48,9 +48,9 @@ class FolderPopup(private val context: Context) {
     // and taken by the next one, as look is.
     var arrow = false
 
-    // Nebula: Folder settings' Name at the top (DrawerExtras.folderNameTop),
+    // Nebula: Folder settings' Large title (DrawerExtras.folderLargeTitle),
     // for an immersive card only; set before show() and taken by the next one.
-    var nameOnTop = false
+    var largeTitle = false
 
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
@@ -129,7 +129,7 @@ class FolderPopup(private val context: Context) {
         // edges, so its colour and opacity are the folder's background.
         val fill = look.fillsScreen
         val corners = if (fill) FloatArray(CORNERS) else cornerRadiiDp
-        val nameTop = this.nameOnTop.also { this.nameOnTop = false } && fill
+        val bigTitle = this.largeTitle.also { this.largeTitle = false } && fill
 
         parts.stop()
         val binding = parts.takeCard()
@@ -375,16 +375,13 @@ class FolderPopup(private val context: Context) {
         ).apply {
             if (immersive && !fill) setMargins(context.dp(24), context.dp(24), context.dp(24), context.dp(24))
         }
-        // A card as tall as the screen holds its grid and name in its middle;
-        // the grid's weight would stretch it and push the name to the foot.
-        // The card and frame are reused, so both are set every time.
-        binding.folderCard.gravity = when {
-            nameTop -> Gravity.TOP
-            fill -> Gravity.CENTER_VERTICAL
-            else -> Gravity.NO_GRAVITY
-        }
+        // A card as tall as the screen holds its grid and name together from
+        // the edge it grows from (its middle unless set); the grid's weight
+        // would stretch it and push the name to the foot. The card and frame
+        // are reused, so both are set every time.
+        binding.folderCard.gravity = if (fill) gravityOf(look.growEdge) else Gravity.NO_GRAVITY
         (binding.folderGridFrame.layoutParams as android.widget.LinearLayout.LayoutParams).weight = if (fill) 0f else 1f
-        placeName(binding, nameTop)
+        placeName(binding, bigTitle)
         // The card swallows taps; only true outside taps reach the scrim.
         binding.folderCard.isClickable = true
 
@@ -644,7 +641,13 @@ class FolderPopup(private val context: Context) {
         return popup
     }
 
-    // The name row at the card's foot, or with Name at the top at its head,
+    private fun gravityOf(edge: com.supernova.launcher.data.FolderGrow): Int = when (edge) {
+        com.supernova.launcher.data.FolderGrow.TOP -> Gravity.TOP
+        com.supernova.launcher.data.FolderGrow.CENTER -> Gravity.CENTER_VERTICAL
+        com.supernova.launcher.data.FolderGrow.BOTTOM -> Gravity.BOTTOM
+    }
+
+    // The name row at the card's foot, or with Large title at its head,
     // large and bold as a settings page's title is (activity_settings.xml),
     // with room above it as that title has. The card is reused, so the row
     // goes back to the foot, at the body size, whenever it is not on top.

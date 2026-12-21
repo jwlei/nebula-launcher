@@ -406,8 +406,8 @@
     <string name="folder_across_icon">Ved ikonet</string>
     <string name="folder_arrow">Vis pil</string>
     <string name="folder_arrow_summary">En liten pil fra vinduet til mappens ikon</string>
-    <string name="folder_name_top">Navn øverst</string>
-    <string name="folder_name_top_summary">Mappens navn står øverst med store bokstaver, appene under</string>
+    <string name="folder_large_title">Stor tittel</string>
+    <string name="folder_large_title_summary">Mappens navn med store bokstaver over appene</string>
     <plurals name="folder_own_styles">
         <item quantity="one">%d mappe har egendefinert stil</item>
         <item quantity="other">%d mapper har egendefinert stil</item>
