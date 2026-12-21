@@ -66,19 +66,23 @@ Everything in Nebula today: what it shares with Supernova and what it adds.
 The [next section](#whats-different-from-supernova) lists the additions.
 
 **Home screen and dock**
-- Pages with a grid you size, widgets, folders and a search bar on top, at
-  the bottom or off.
+- Pages with a grid you size, widgets, folders and a search bar on top,
+  above the dock, at the bottom, off, or placed freely on a page and moved
+  and resized like a widget.
 - A dock of up to three rows, as a pill, rounded or square, with its own
   margins and padding.
 - A feed page beside the first home page, with cards for your calendar,
   contacts and playing media.
 - Two more home styles in Labs (beta): an A to Z list with its letters down
-  the side, or Search by index as the home screen.
-- Landscape, in Labs.
+  the side, or Search by index as the home screen. The list can also sit on
+  any home page as one frame that moves and resizes.
+- Screen layouts in Labs (beta): the unfolded screen and landscape each get a
+  home screen of their own.
 
 **App drawer**
 - A grid, a list or pages, sorted by name or in an order you drag into place.
-- Tabs and folders, and a dock of its own over the tab bar.
+- Tabs and folders, and a dock of its own over the tab bar. Hold an app
+  over a tab to move it there.
 - An alphabet bar that follows your finger, on the left or the right.
 - Hidden apps, and private apps behind your fingerprint, face or PIN.
 
@@ -87,28 +91,40 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Set a timer or an alarm, create an event or open a web address from the
   search bar. Web results can be turned off.
 - Search by index: tap a letter to see only the apps that start with it.
+- A search window that can sit on the keyboard and grow upwards, in reach of
+  your thumb.
+- Search ignores accents and finds Chinese and Japanese app names by their
+  sound.
 
 **Look**
 - Seven presets, from pure black to glass and blur, as starting points.
+- My themes: save your look under a name, switch between themes, and share
+  one as a file.
 - Color, opacity, blur, glass, borders and corners for the dock, drawer,
   folders, menus, search bars, feed cards and widgets, each on its own or
   following a general style.
+- Shadows for the dock, search bars, drawer dock, menus and widgets, in your
+  color, strength and direction.
 - Material You colors from your phone or your wallpaper, any color you pick,
   or a gradient made from your wallpaper. Light and dark mode keep their own
   values.
-- Icon packs, icon shapes and sizes, themed icons, glass icons, and your own
-  font for labels.
+- Icon packs, icon shapes and sizes, glass icons, and your own font for
+  labels.
+- Themed icons in your wallpaper's colors or ones you choose, with or
+  without a plate behind them.
 
 **Widgets**
 - Any app's widgets, alone or in a stack of up to four that you swipe through.
-- Nebula's own: Clock, Calendar, Media player, Battery, At a glance, Photo
-  frame, Screen time and a blurred background panel.
-- A settings page for each widget that gives it the color, blur, corners,
-  border and spacing of the rest of the launcher.
+- Nebula's own: Clock, Clock line, Calendar, Media player, Battery, At a
+  glance, Photo frame, Screen time and a blurred background panel.
+- A look for all widgets and a settings page for each one, with the color,
+  blur, corners, border, shadow and spacing of the rest of the launcher.
+- Fine positioning: nudge a widget in tiny steps, past the edge of the grid.
 
 **Folders**
 - Open as a window by the icon or as a full screen, with their own columns,
-  preview, colors and icon.
+  preview, colors and icon. They can darken and blur what is behind them.
+- Create a folder from an app's menu, or add the app to one you have.
 - Swipe to open: a tap opens the folder's first app, a swipe up opens the
   folder.
 
@@ -126,6 +142,8 @@ The [next section](#whats-different-from-supernova) lists the additions.
   again later.
 - A preview on every settings page, Undo, Reset this page, a search over all
   settings and a list of everything you changed.
+- Support for screen readers: every drag and gesture also has an action, and
+  what is only drawn is read out.
 - Backups to a file, automatic backups before big changes, and import from
   Supernova, Nova Launcher, Lawnchair and Smart Launcher.
 
@@ -147,8 +165,12 @@ The [next section](#whats-different-from-supernova) lists the additions.
   Nebula before making it your home screen.
 - **Color presets.** Seven ready-made looks, from pure black to glass and
   blur.
+- **My themes.** Save your look under a name, switch between themes, and
+  share one or bring one in from a file.
 - **Blur for every surface.** Dock, drawer, folders, menus, search bars and
   feed, each with its own strength (needs the accessibility service).
+- **Shadows.** The dock, search bars, drawer dock, menus and widgets cast a
+  shadow in your color, strength and direction.
 - **Material You compatible.** Use your phone's colors across the whole
   launcher, or pick your own.
 - **Search by index.** Tap a letter to see only the apps that start with it,
@@ -167,17 +189,28 @@ The [next section](#whats-different-from-supernova) lists the additions.
   like the drawer or on its own, with the dock's shape and spacing options.
 - **Made for either hand.** Put the alphabet list and the Search by index
   button on the left or right.
+- **Support for screen readers.** Every drag and gesture also has an action,
+  and what is only drawn on screen is read out.
 
 ### Also new
 
 - **Widget stacks.** Swipe between up to four widgets in one spot, with
   their own direction, dots, background and turning by itself.
-- **New widgets.** Clock, Calendar, Media player, Battery, At a glance,
-  Photo frame, Screen time and a blurred background panel. The
+- **New widgets.** Clock, Clock line, Calendar, Media player, Battery, At a
+  glance, Photo frame, Screen time and a blurred background panel. The
   Clock's font, size, alignment, opacity and gradient are yours to set.
-- **Widget style.** One screen for every widget, previewed on your
-  wallpaper: color and blur behind it or on it, corners, padding, margin and
-  scale.
+- **Widget style.** A look for all widgets and a page for each one,
+  previewed on your wallpaper: color and blur behind it or on it, corners,
+  border, shadows, padding, margin and scale.
+- **Fine positioning for widgets.** Nudge a widget in tiny steps, past the
+  edge of the grid.
+- **Search bar anywhere.** Place the search bar freely on a page, then move
+  and resize it like a widget. The search window can sit on the keyboard and
+  grow upwards.
+- **Themed icon colors.** Your wallpaper's colors or ones you choose, with
+  or without a plate behind the icon.
+- **Screen layouts (beta).** The unfolded screen and landscape each get a
+  home screen of their own. Turn them on in Settings, Labs.
 - **Improved color picker.** Any color and opacity, or one of the gradients
   made from your wallpaper's colors, previewed on what you're coloring.
 - **Icon gestures.** Swipe left, swipe right or double tap an icon for an
@@ -189,7 +222,13 @@ The [next section](#whats-different-from-supernova) lists the additions.
 
 - Use your own font for labels.
 - Turn off web results in search.
-- Create a folder straight from an app's menu.
+- Create a folder straight from an app's menu, or add the app to one you
+  have.
+- Hold an app over a drawer tab to move it there.
+- Folders can darken and blur what is behind them.
+- Search ignores accents and finds Chinese and Japanese app names by their
+  sound.
+- Automatic backups before every big change.
 - Copy the look of one surface to another.
 - Open search, the drawer and more from apps such as Tasker, through intent
   actions (`com.jwlei.nebula.action.*`).
