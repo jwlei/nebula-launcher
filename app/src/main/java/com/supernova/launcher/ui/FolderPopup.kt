@@ -129,7 +129,15 @@ class FolderPopup(private val context: Context) {
         // says this name as it does.
         PaneTitles.name(binding.root, context.folderDescription(title))
         val cardH = context.dp(spacing.cardPadH)
-        binding.folderCard.setPadding(cardH, context.dp(spacing.cardPadV), cardH, context.dp(spacing.cardPadBottom))
+        // The top and side margins go on the grid's frame rather than the
+        // card, so a corner badge can draw into them (#669, popup_folder);
+        // the title row keeps the sides as its own. The card measures the same.
+        binding.folderCard.setPadding(0, 0, 0, context.dp(spacing.cardPadBottom))
+        binding.folderGridFrame.setPadding(cardH, context.dp(spacing.cardPadV), cardH, 0)
+        (binding.folderTitleRow.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            marginStart = cardH
+            marginEnd = cardH
+        }
         val cellPadH = cellPadPx(context, spacing.paddingH)
         adapter.cellPaddingPx = cellPadH to cellPadPx(context, spacing.paddingV)
 
