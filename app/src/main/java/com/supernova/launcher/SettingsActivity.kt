@@ -77,6 +77,7 @@ import com.supernova.launcher.ui.settings.LauncherStyleMenu
 import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.settings.SearchGroups
 import com.supernova.launcher.ui.settings.SearchMatch
 import com.supernova.launcher.ui.settings.SearchOpens
 import com.supernova.launcher.ui.settings.SettingItem
@@ -1305,7 +1306,7 @@ class SettingsActivity : AppCompatActivity() {
             val query = input.text?.toString().orEmpty()
             if (query != resultsQuery) {
                 binding.settingsRecycler.scrollToPosition(0)
-                sayResults(query, results)
+                sayResults(query)
             }
             resultsQuery = query
             return
@@ -1319,6 +1320,13 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the query the results show now, null out of search.
     private var resultsQuery: String? = null
+
+    // Nebula: the pages of the results opened past their first rows (their
+    // title; MENTIONS for the rows found by description), for the query
+    // they were opened under, and how many settings that query found.
+    private val openGroups = HashSet<Int>()
+    private var groupsQuery: String? = null
+    private var resultCount = 0
 
     private fun showPageRows(section: SettingsSection?) {
         if (currentTab == Tab.STYLE) {
@@ -1692,15 +1700,13 @@ class SettingsActivity : AppCompatActivity() {
     // Nebula: what a new query found, for a screen reader: the list under
     // the field changes with every letter and nothing said so. The notice
     // that nothing matched is a row of its own, and is said as it reads.
-    private fun sayResults(query: String, results: List<SettingItem>) {
+    private fun sayResults(query: String) {
         if (query.isBlank()) return
-        val nothing = getString(R.string.settings_search_no_matches, query.trim())
-        val none = results.size == 1 && (results.first() as? SettingItem.Row)?.titleText?.toString() == nothing
         binding.settingsRecycler.announceForAccessibility(
-            if (none) {
-                nothing
+            if (resultCount == 0) {
+                getString(R.string.settings_search_no_matches, query.trim())
             } else {
-                resources.getQuantityString(R.plurals.a11y_search_results, results.size, results.size)
+                resources.getQuantityString(R.plurals.a11y_search_results, resultCount, resultCount)
             }
         )
     }
@@ -1712,7 +1718,10 @@ class SettingsActivity : AppCompatActivity() {
         val query = input.text?.toString().orEmpty()
         // Nebula: nothing typed lists the settings changed from default.
         if (query.isBlank()) return changedItems()
-        val found = searchIndex.search(query, viewModel.state.value.prefs, limit = 40)
+        if (query != groupsQuery) openGroups.clear()
+        groupsQuery = query
+        // Nebula: one typo is put right when the query finds nothing as typed.
+        val found = searchIndex.find(query, viewModel.state.value.prefs)
         // Nebula: Launcher style is on the main list too.
         val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
         // Nebula: and Changed settings, which is no catalogue row (U18).
@@ -1720,7 +1729,63 @@ class SettingsActivity : AppCompatActivity() {
         val onMainList = listOfNotNull(style, changed)
         // A query that finds nothing says so, rather than leave a blank list.
         val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
-        return if (found.isEmpty() && onMainList.isEmpty()) listOf(nothing) else onMainList + found.map(::hitRow)
+        resultCount = found.hits.size + onMainList.size
+        val showing = found.corrected?.let { searchNotice(getString(R.string.settings_search_showing, it)) }
+        val words = SearchMatch.words(found.corrected ?: query)
+        return if (resultCount == 0) {
+            listOf(nothing)
+        } else {
+            listOfNotNull(showing) + onMainList + groupedRows(found.hits, words)
+        }
+    }
+
+    // Nebula: the hits under their pages' names (SearchGroups): a page's
+    // first rows and a row that opens the rest, and the rows found only by
+    // their description behind one row at the end. words: the query's, for
+    // the titles to embolden what they were found by.
+    private fun groupedRows(hits: List<SettingsSearchIndex.Hit>, words: List<List<String>>): List<SettingItem> {
+        val layout = SearchGroups.of(hits)
+        fun more(@androidx.annotation.PluralsRes text: Int, count: Int, group: Int) = SettingItem.Row(
+            0,
+            onClick = {
+                openGroups += group
+                render()
+            },
+            titleText = resources.getQuantityString(text, count, count),
+            look = SettingItem.RowLook(end = 0)
+        )
+        return buildList {
+            layout.leads.forEach { add(hitRow(it, words)) }
+            for (page in layout.pages) {
+                add(SettingItem.Header(page.titleRes))
+                val shown = page.shown(open = page.titleRes in openGroups)
+                shown.forEach { add(hitRow(it, words, underPage = true)) }
+                val rest = page.hits.size - shown.size
+                if (rest > 0) add(more(R.plurals.settings_search_more, rest, page.titleRes))
+            }
+            if (layout.mentions.isEmpty()) return@buildList
+            add(SettingItem.Header(R.string.settings_search_mentions))
+            // Nothing else found: they are the results, so they show.
+            if (MENTIONS in openGroups || layout.mentions.size == hits.size) {
+                layout.mentions.forEach { add(hitRow(it, words)) }
+            } else {
+                add(more(R.plurals.settings_search_show_mentions, layout.mentions.size, MENTIONS))
+            }
+        }
+    }
+
+    // The title with the letters it was found by in bold.
+    private fun marked(label: String, words: List<List<String>>): CharSequence {
+        val marks = SearchMatch.marks(label, words)
+        if (marks.isEmpty()) return label
+        return android.text.SpannableString(label).apply {
+            marks.forEach {
+                setSpan(
+                    android.text.style.StyleSpan(android.graphics.Typeface.BOLD), it.first, it.last + 1,
+                    android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        }
     }
 
     // Nebula: the Changed settings list (the main list's row, or a search
@@ -1744,8 +1809,15 @@ class SettingsActivity : AppCompatActivity() {
     // that row. A row a setting hides isn't on its page to land on: the hit
     // names that setting and leads to it instead (#133). Nebula (E5): a
     // switch found works in the results, and a value shows after its page.
-    private fun hitRow(hit: SettingsSearchIndex.Hit): SettingItem {
+    // Nebula: underPage for a hit listed under its page's name, which its
+    // line then leaves out.
+    private fun hitRow(
+        hit: SettingsSearchIndex.Hit,
+        words: List<List<String>> = emptyList(),
+        underPage: Boolean = false
+    ): SettingItem {
         val entry = hit.entry
+        val title = marked(entry.itemLabel, words)
         val open: () -> Unit = {
             val hidden = entry.hiddenBy(viewModel.state.value.prefs)
             if (hidden == null) {
@@ -1764,21 +1836,21 @@ class SettingsActivity : AppCompatActivity() {
                 entry.itemTitleRes,
                 get = live.get,
                 set = live.set,
-                titleText = entry.itemLabel,
-                subtitleText = { hitSubtitle(hit, entry.hiddenBy(it)) },
+                titleText = title,
+                subtitleText = { hitSubtitle(hit, entry.hiddenBy(it), underPage) },
                 onOpen = open
             )
         }
         return SettingItem.Row(
             entry.itemTitleRes,
             subtitle = { p ->
-                val where = hitSubtitle(hit, entry.hiddenBy(p))
+                val where = hitSubtitle(hit, entry.hiddenBy(p), underPage)
                 val value = live?.takeIf { it.reset != null && entry.hiddenBy(p) == null }
                     ?.let { com.supernova.launcher.ui.settings.RowReset.label(this, it, p) }
-                if (value.isNullOrBlank()) where else "$where · $value"
+                listOfNotNull(where, value).filter { it.isNotBlank() }.joinToString(" · ").ifEmpty { null }
             },
             onClick = open,
-            titleText = entry.itemLabel
+            titleText = title
         )
     }
 
@@ -1800,17 +1872,26 @@ class SettingsActivity : AppCompatActivity() {
     // A hit's page, and for a hidden row what brings it back:
     // "Dock · Needs Show dock on". A hit found through its description
     // shows that line, so it's clear why it came up (#218).
-    private fun hitSubtitle(hit: SettingsSearchIndex.Hit, hidden: SettingItem.HiddenBy?): CharSequence {
+    // Nebula: without the page for a hit under its page's name (underPage),
+    // and null where that leaves nothing to say.
+    private fun hitSubtitle(
+        hit: SettingsSearchIndex.Hit,
+        hidden: SettingItem.HiddenBy?,
+        underPage: Boolean = false
+    ): CharSequence? {
         val entry = hit.entry
-        if (hidden == null) {
-            return if (hit.byDescription) "${entry.sectionLabel} · ${entry.description}" else entry.sectionLabel
-        }
-        val reason = when (hidden.needs) {
+        val reason = when (hidden?.needs) {
+            null -> 0
             SettingItem.HiddenBy.Needs.ON -> R.string.settings_search_needs_on
             SettingItem.HiddenBy.Needs.OFF -> R.string.settings_search_needs_off
             SettingItem.HiddenBy.Needs.OTHER -> R.string.settings_search_depends_on
         }
-        return "${entry.sectionLabel} · ${getString(reason, getString(hidden.setting))}"
+        val detail = if (hidden == null) {
+            entry.description.takeIf { hit.byDescription }
+        } else {
+            getString(reason, getString(hidden.setting))
+        }
+        return listOfNotNull(entry.sectionLabel.takeUnless { underPage }, detail).joinToString(" · ").ifEmpty { null }
     }
 
     private fun setSearchActive(active: Boolean) {
@@ -3248,6 +3329,9 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     companion object {
+        // Nebula: openGroups' entry for the results found by description.
+        private const val MENTIONS = -1
+
         // Nebula: the accent, text and Settings colors the last recreate
         // was for (recreateForAccent), kept across it; null once a page
         // wears what its prefs ask for.

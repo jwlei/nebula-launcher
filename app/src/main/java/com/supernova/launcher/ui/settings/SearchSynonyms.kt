@@ -39,6 +39,26 @@ internal object SearchSynonyms {
         "colours" to listOf("colors"),
         // Shapes.
         "rounded" to listOf("corner"),
-        "round" to listOf("corner")
+        "round" to listOf("corner"),
+        "radius" to listOf("corner"),
+        // The outline of a surface is its border.
+        "outline" to listOf("border"),
+        "stroke" to listOf("border", "outline"),
+        // Room around things.
+        "spacing" to listOf("padding", "margin"),
+        "gap" to listOf("padding", "margin"),
+        // Feedback and movement.
+        "haptic" to listOf("vibrate"),
+        "vibration" to listOf("vibrate"),
+        "motion" to listOf("animation", "transition"),
+        "animate" to listOf("animation"),
+        // Notification dots.
+        "dot" to listOf("badge"),
+        "unread" to listOf("badge"),
+        // The rest.
+        "typeface" to listOf("font"),
+        "rotate" to listOf("orientation"),
+        "rotation" to listOf("orientation"),
+        "alphabetical" to listOf("sort")
     )
 }

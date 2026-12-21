@@ -49,7 +49,48 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
 
     // A found entry; byDescription when its description line was needed
     // to match, so the hit can show that line.
-    class Hit(val entry: Entry, val byDescription: Boolean)
+    // Nebula: leads for a link to a page the query names, which the results
+    // list before any page's rows (SearchMatch.rank).
+    class Hit(val entry: Entry, val byDescription: Boolean, val leads: Boolean = false)
+
+    // Nebula: what a query found, and the query it was found by where that
+    // isn't the one typed (a typo put right), else null.
+    class Found(val hits: List<Hit>, val corrected: String?)
+
+    // Nebula: search, forgiving one typo a word, and only when the query as
+    // typed finds nothing: a word that finds nothing on its own becomes the
+    // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
+    // before one still being typed, then the shorter, then the commoner one. Looser matching
+    // on every query would only lengthen lists that are long already.
+    fun find(query: String, prefs: LauncherPrefs): Found {
+        val exact = search(query, prefs)
+        val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
+        val words = typed.takeIf { exact.isNotEmpty() }
+            ?: typed.map { word -> word.takeIf { search(it, prefs).isNotEmpty() } ?: nearest(word) ?: word }
+        val righted = words.joinToString(" ").takeIf { words != typed }
+        val hits = righted?.let { search(it, prefs) }.orEmpty()
+        return if (hits.isEmpty()) Found(exact, null) else Found(hits, righted)
+    }
+
+    // The words the index can be searched by, each with how many rows hold it.
+    private val vocabulary: Map<String, Int> by lazy {
+        val counts = HashMap<String, Int>()
+        for (entry in entries) {
+            (entry.haystack.split(WORD_BREAK) + entry.descriptionWords).toSet()
+                .filter { it.length >= MIN_DESCRIPTION_WORD && it !in STOP_WORDS }
+                .forEach { counts[it] = (counts[it] ?: 0) + 1 }
+        }
+        SearchSynonyms.WORDS.keys.forEach { counts.putIfAbsent(it, 1) }
+        counts
+    }
+
+    private fun nearest(word: String): String? =
+        vocabulary.keys.filter { SearchMatch.oneTypoOff(word, it) }
+            .minWithOrNull(
+                // Longer by two letters or more is a word still being typed;
+                // the shorter word finds what the longer would, and more.
+                compareBy({ it.length - word.length > 1 }, { it.length }, { -vocabulary.getValue(it) })
+            )
 
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
         // Each word on its own, so "dock labels" finds the Dock page's
@@ -64,11 +105,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             if (!entry.row.visibleIf(prefs)) continue
             val byTitle = words.all { forms -> forms.any(entry.haystack::contains) }
             if (byTitle || words.all { forms -> forms.any { entry.haystack.contains(it) || entry.describedBy(it) } }) {
-                found += Hit(entry, byDescription = !byTitle) to
-                    SearchMatch.rank(
-                        entry.title, entry.page, words, byDescription = !byTitle,
-                        link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
-                    )
+                val rank = SearchMatch.rank(
+                    entry.title, entry.page, words, byDescription = !byTitle,
+                    link = entry.row is SettingItem.SectionLink || entry.row is SettingItem.StyleTarget
+                )
+                found += Hit(entry, byDescription = !byTitle, leads = rank < SearchMatch.LINKS) to rank
             }
         }
         // Nebula: a page linked from two pages is one hit, the first (U12).

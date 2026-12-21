@@ -704,6 +704,16 @@
     <string name="a11y_move_later">Flytt senere</string>
     <string name="a11y_item_menu">Valg</string>
     <string name="a11y_paused_app">%1$s, satt på pause</string>
+    <string name="settings_search_showing">Viser treff for «%1$s»</string>
+    <string name="settings_search_mentions">Nevnt i beskrivelser</string>
+    <plurals name="settings_search_more">
+        <item quantity="one">%d til</item>
+        <item quantity="other">%d til</item>
+    </plurals>
+    <plurals name="settings_search_show_mentions">
+        <item quantity="one">Vis %d innstilling</item>
+        <item quantity="other">Vis %d innstillinger</item>
+    </plurals>
     <plurals name="a11y_search_results">
         <item quantity="one">%d treff</item>
         <item quantity="other">%d treff</item>

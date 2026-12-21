@@ -876,6 +876,16 @@
     <string name="a11y_move_later">Move later</string>
     <string name="a11y_item_menu">Options</string>
     <string name="a11y_paused_app">%1$s, paused</string>
+    <string name="settings_search_showing">Showing results for “%1$s”</string>
+    <string name="settings_search_mentions">Mentioned in descriptions</string>
+    <plurals name="settings_search_more">
+        <item quantity="one">%d more</item>
+        <item quantity="other">%d more</item>
+    </plurals>
+    <plurals name="settings_search_show_mentions">
+        <item quantity="one">Show %d setting</item>
+        <item quantity="other">Show %d settings</item>
+    </plurals>
     <plurals name="a11y_search_results">
         <item quantity="one">%d result</item>
         <item quantity="other">%d results</item>
