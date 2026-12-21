@@ -318,11 +318,12 @@ class LayoutEditTest {
         assumeFalse("the drawer's layout is locked", DrawerExtras.of(prefsBefore).locked)
         val tab = DrawerGroup("Tab fixture", emptySet(), type = DrawerGroupType.TAB, keepInMain = true, id = "tab-fixture")
         runBlocking {
-            graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
-            graph.preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
-            // No keyboard coming up with the drawer: on a slow emulator it
-            // arrives in the middle of the drag, and the drawer was gone.
+            // No keyboard coming up with the drawer in the middle of the drag.
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            graph.preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            // The tab last: once it shows, the drawer has taken in all
+            // three, and builds its tabs no more under the finger.
+            graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
         }
         val open = context.getString(R.string.action_open_drawer)
         val page = awaitNode { node -> node.actionList.any { it.label == open } }
@@ -331,10 +332,12 @@ class LayoutEditTest {
         assertTrue("the drawer didn't show", shows("drawerSheet"))
         assertTrue("the fixture's tab didn't show", device.wait(Until.hasObject(By.text(tab.name)), WAIT_MS))
         device.waitForIdle()
+        Thread.sleep(SETTLE_MS)
         val list = device.findObject(By.res(appId, "drawerRecycler"))
         val app = list.children.firstOrNull { row -> row.visibleBounds.height() > 0 && row.childCount > 0 }
         assumeNotNull("no app in the drawer to hold", app)
-        val from = app!!.visibleCenter
+        val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"
+        val from = app.visibleCenter
         val to = device.findObject(By.text(tab.name)).visibleCenter
         // The list's middle, read now: the tab it shows changes under the drag.
         val middle = list.visibleCenter
@@ -354,7 +357,7 @@ class LayoutEditTest {
         }
         val drawer = device.hasObject(By.res(appId, "drawerSheet"))
         if (!shown) touch(MotionEvent.ACTION_UP, to, down)
-        assertTrue("the tab held over didn't show (the drawer still open: $drawer)", shown)
+        assertTrue("the tab held over didn't show (held: $held from $from to $to; the drawer still open: $drawer)", shown)
         glide(to, middle, down)
         Thread.sleep(SETTLE_MS)
         touch(MotionEvent.ACTION_UP, middle, down)
