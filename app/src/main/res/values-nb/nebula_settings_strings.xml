@@ -409,6 +409,10 @@
     <string name="folder_large_title">Stor tittel</string>
     <string name="folder_large_title_summary">Mappens navn med store bokstaver over appene</string>
     <string name="drawer_remember_tab_summary">Åpner igjen på fanen du forlot</string>
+    <plurals name="setting_nest_options">
+        <item quantity="one">%d valg</item>
+        <item quantity="other">%d valg</item>
+    </plurals>
     <string name="drawer_remember_scroll">Husk rulleposisjonen</string>
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>

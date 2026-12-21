@@ -443,7 +443,10 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     private fun nestOf(item: SettingItem): Nest? =
-        nests[item]?.let { rows -> Nest(rows.any { it.shownIn(prefs) }, isOpen(item), turnMs) }
+        nests[item]?.let { rows ->
+            val shown = rows.count { it.shownIn(prefs) }
+            Nest(shown > 0, isOpen(item), turnMs, shown)
+        }
 
     // As long as the rows take to slide (FoldAnimator).
     private val turnMs: Long get() = com.supernova.launcher.ui.Animations.duration(prefs, TURN_MS)
@@ -528,7 +531,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // A switch's nested rows: whether any shows (something to open), and
     // whether they are open.
-    private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long)
+    // count: how many show, for a switch row's pill (NestPill).
+    private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long, val count: Int = 0)
 
     // The chevron that opens or closes the rows nested under a row whose own
     // tap does something else, in place of the row's own chevron.
@@ -639,7 +643,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 nest.opens -> View.VISIBLE
                 else -> View.INVISIBLE
             }
-            binding.settingChevron.visibility = shown
+            NestPill.bind(binding, shown, nest?.count ?: 0, nest?.expanded == true)
             ChevronTurn.set(binding.settingChevron, item, nest?.expanded == true, nest?.turnMs ?: 0L)
             val params = binding.settingSwitch.layoutParams as ViewGroup.MarginLayoutParams
             params.marginStart = context.resources.getDimensionPixelSize(

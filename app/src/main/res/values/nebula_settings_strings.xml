@@ -495,6 +495,11 @@
     <string name="folder_large_title">Large title</string>
     <string name="folder_large_title_summary">The folder\'s name in large letters above its apps</string>
     <string name="drawer_remember_tab_summary">Reopens on the tab you left</string>
+    <!-- On a switch row that has more rows under it: how many. -->
+    <plurals name="setting_nest_options">
+        <item quantity="one">%d option</item>
+        <item quantity="other">%d options</item>
+    </plurals>
     <string name="drawer_remember_scroll">Remember scroll position</string>
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
