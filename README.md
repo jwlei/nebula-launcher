@@ -111,7 +111,9 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Icon packs, icon shapes and sizes, glass icons, and your own font for
   labels.
 - Themed icons in your wallpaper's colors or ones you choose, with or
-  without a plate behind them.
+  without a plate behind them. An app that ships no themed icon gets one
+  generated from its own icon, so the whole screen matches, and any single
+  icon can be set to themed or kept as the app made it.
 
 **Widgets**
 - Any app's widgets, alone or in a stack of up to four that you swipe through.
@@ -208,7 +210,7 @@ The [next section](#whats-different-from-supernova) lists the additions.
   and resize it like a widget. The search window can sit on the keyboard and
   grow upwards.
 - **Themed icon colors.** Your wallpaper's colors or ones you choose, with
-  or without a plate behind the icon.
+  or without a plate behind the icon, on generated themed icons as well.
 - **Screen layouts (beta).** The unfolded screen and landscape each get a
   home screen of their own. Turn them on in Settings, Labs.
 - **Improved color picker.** Any color and opacity, or one of the gradients
