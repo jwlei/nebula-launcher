@@ -80,6 +80,7 @@ class SearchController(
 ) {
 
     private var overlay: ViewSearchOverlayBinding? = null
+    private var keyboardAsk: KeyboardAsk? = null
     private var overlaySurface: Surface? = null
     private var drawerSurface: Surface? = null
     private var appliedStyle: List<Any?>? = null
@@ -293,9 +294,9 @@ class SearchController(
             backdrop.alpha = 1f
         }
         ui.searchInput.requestFocus()
-        ui.searchInput.post {
-            imm()?.showSoftInput(ui.searchInput, 0)
-        }
+        // Nebula: asked until the keyboard takes it (KeyboardAsk).
+        keyboardAsk?.cancel()
+        keyboardAsk = KeyboardAsk(ui.searchInput) { isOpen }.also { it.start() }
     }
 
     // Nebula: Back while the window is open: a typed query goes first, as
@@ -305,6 +306,7 @@ class SearchController(
     fun hide() {
         if (!isOpen) return
         isOpen = false
+        keyboardAsk?.cancel()
         overlaySurface?.topHitShortcuts?.clear()
         overlaySurface?.enterQuery = null
         onHidden()
