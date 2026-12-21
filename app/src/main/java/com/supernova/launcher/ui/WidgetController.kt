@@ -554,8 +554,10 @@ class WidgetController(
         val (cellWidth, cellHeight) = host.currentCellSizePx()
         WidgetPickerSheet.show(
             activity, cellWidth, cellHeight, prefs.gridCols, prefs.gridRows,
+            // Nebula: search widgets that don't declare the category too.
             filter = { info ->
-                info.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_SEARCHBOX != 0
+                val label = info.loadLabel(activity.packageManager)
+                SearchWidgets.offers(info.widgetCategory, info.provider.className, label)
             },
             prefs = prefs,
             onPicked = { info -> bind(info, Target.SearchBar) },
