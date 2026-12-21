@@ -340,8 +340,7 @@ class LayoutEditTest {
         Thread.sleep(ViewConfiguration.getLongPressTimeout() + SETTLE_MS)
         glide(from, to, down)
         // Held over the tab, moved a little as a finger is, until the tab
-        // shows: past the hold on a quick device, longer on a slow one (the
-        // checks' emulator took the finger away before the hold had run).
+        // shows: past the hold on a quick device, longer on a slow one.
         var shown = false
         var step = 0
         val until = SystemClock.uptimeMillis() + WAIT_MS
@@ -375,13 +374,18 @@ class LayoutEditTest {
         event.recycle()
     }
 
+    // By the clock, not by a count of steps: a slow emulator takes a
+    // fifth of a second over each event, and a glide of twenty of them
+    // dwelt on the home plate on its way past, which took the app home.
     private fun glide(from: Point, to: Point, downTime: Long) {
-        for (i in 1..GLIDE_STEPS) {
-            val x = from.x + (to.x - from.x) * i / GLIDE_STEPS
-            val y = from.y + (to.y - from.y) * i / GLIDE_STEPS
+        val began = SystemClock.uptimeMillis()
+        do {
+            val done = ((SystemClock.uptimeMillis() - began).toFloat() / GLIDE_MS).coerceAtMost(1f)
+            val x = from.x + ((to.x - from.x) * done).toInt()
+            val y = from.y + ((to.y - from.y) * done).toInt()
             touch(MotionEvent.ACTION_MOVE, Point(x, y), downTime)
             Thread.sleep(STEP_MS / 4)
-        }
+        } while (done < 1f)
     }
 
     @Test
@@ -510,7 +514,7 @@ class LayoutEditTest {
         const val HALF = 0.5f
         const val SETTLE_MS = 300L
         const val STEP_MS = 100L
-        const val GLIDE_STEPS = 20
+        const val GLIDE_MS = 400L
 
         // A free-positioned icon's cell is worked out from a fraction.
         const val NEAR = 0.05f
