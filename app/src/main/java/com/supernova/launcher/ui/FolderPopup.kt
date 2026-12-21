@@ -421,6 +421,10 @@ class FolderPopup(private val context: Context) {
         }
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
         binding.folderScrim.setOnClickListener { popup.dismiss() }
+        // An immersive card leaves no scrim to tap: its own empty space
+        // closes it, as the space round any other card does. The card is
+        // reused, so a card that is not immersive is given none back.
+        binding.folderCard.setOnClickListener(if (fill) View.OnClickListener { popup.dismiss() } else null)
 
         // Renaming in the title brings up the keyboard, which covered a card
         // opened low on the screen, title and all. While it is up the card
