@@ -1951,7 +1951,8 @@ class DrawerController(
         // full-screen view at half opacity otherwise takes every frame the
         // drawer draws (scrolling included).
         scrim.forceHasOverlappingRendering(false)
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
+        // Nebula: as dark as Background dim sets it.
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(p, viewModel.state.value.prefs.drawerBgDim)
         scrim.visibility = if (p > 0f) View.VISIBLE else View.GONE
         wallpaperBlur.setProgress(p)
     }

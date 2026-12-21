@@ -415,6 +415,7 @@
     <string name="style_background_solid">Heldekkende</string>
     <string name="style_background_glass">Glass</string>
     <string name="style_glass_value">%1$s · %2$s</string>
+    <string name="drawer_bg_dim">Dempet bakgrunn</string>
     <string name="feed_background">Bakgrunn</string>
     <string name="dock_corner_full">Helt (pille)</string>
     <string name="dock_spacing_icons">Ikoner</string>

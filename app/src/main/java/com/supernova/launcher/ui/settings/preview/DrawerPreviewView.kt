@@ -40,6 +40,7 @@ class DrawerPreviewView(
         setPadding(paddingLeft, paddingBottom, paddingRight, paddingBottom)
     }
     private val sheet: FrameLayout
+    private val dim = prefs.drawerBgDim
     private val speed = prefs.animationSpeed.factor
     private var transition = DrawerTransition.SLIDE_UP
     private val clock = PreviewClock(this, ::onFrame)
@@ -121,7 +122,7 @@ class DrawerPreviewView(
         val travel = height.toFloat()
         home.alpha = DrawerOpenCurve.homeAlpha(p)
         home.translationY = -DrawerOpenCurve.homeShift(p) * travel
-        scrim.alpha = DrawerOpenCurve.scrimAlpha(p)
+        scrim.alpha = DrawerOpenCurve.scrimAlpha(p, dim)
         sheet.visibility = if (p > 0f) VISIBLE else INVISIBLE
         if (transition == DrawerTransition.SLIDE_UP) {
             sheet.translationY = (1f - p) * travel

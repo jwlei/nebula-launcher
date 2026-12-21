@@ -385,6 +385,9 @@ data class LauncherPrefs(
     // off, the default. Only offered where the phone can blur behind a
     // window (WindowBlur.isSupported).
     val drawerBgBlur: Int = 0,
+    // Nebula: how dark the wallpaper is behind the open drawer, Search by
+    // index and the full-screen search window, 0-100 (DrawerOpenCurve.scrimAlpha).
+    val drawerBgDim: Int = 50,
     // On by default.
     val drawerFastScroller: Boolean = true,
     // Overscrolling past the bottom of the drawer list opens global search,

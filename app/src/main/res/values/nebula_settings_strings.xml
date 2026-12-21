@@ -508,6 +508,8 @@
     <string name="style_glass_value">%1$s · %2$s</string>
     <string name="glass_keywords" translatable="false">glass background, frost, tint, glass blur</string>
     <!-- G4: the Feed's background, as a surface's. -->
+    <string name="drawer_bg_dim">Background dim</string>
+    <string name="drawer_bg_dim_keywords" translatable="false">dim, darken, scrim, tint, wallpaper dim, transparent drawer</string>
     <string name="feed_background">Background</string>
     <string name="feed_background_keywords" translatable="false">shade color, background blur, feed blur</string>
     <!-- H1: one dock corner radius. -->

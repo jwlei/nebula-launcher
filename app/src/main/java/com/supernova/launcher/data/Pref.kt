@@ -15,6 +15,7 @@ import com.supernova.launcher.ui.DrawerPageEffect
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerScrollSide
 import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerTabAlign
@@ -265,6 +266,7 @@ object Pref {
     val drawerMatchDesktop = bool("drawer_match_desktop")
     val drawerBgOpacity = float("drawer_bg_opacity", 0f..1f)
     val drawerBgBlur = int("drawer_bg_blur", 0..BG_BLUR_MAX)
+    val drawerBgDim = int("drawer_bg_dim", 0..DrawerOpenCurve.DIM_MAX)
     val drawerFastScroller = bool("drawer_fast_scroller")
     val drawerPullSearch = choice("drawer_pull_search", com.supernova.launcher.ui.DrawerPullSearch.entries)
     val drawerSwipeIndicator = bool("drawer_swipe_indicator")

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -10,6 +11,7 @@ import org.junit.Test
 // them.
 class DrawerOpenCurveTest {
     private val steps = (0..100).map { it / 100f }
+    private val half = 0.5f
 
     @Test
     fun restStatesAreClean() {
@@ -20,7 +22,7 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(0f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(1f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(0f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(1f), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f), 0f)
     }
 
     @Test
@@ -32,7 +34,19 @@ class DrawerOpenCurveTest {
         assertEquals(0f, DrawerOpenCurve.contentAlpha(-1f), 0f)
         assertEquals(1f, DrawerOpenCurve.contentAlpha(2f), 0f)
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(-1f), 0f)
-        assertEquals(DrawerOpenCurve.SCRIM_MAX, DrawerOpenCurve.scrimAlpha(2f), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(2f), 0f)
+    }
+
+    @Test
+    fun dimIsAsDarkAsItIsSet() {
+        // Background dim: none at 0 (reported on Reddit as a tint that never
+        // goes), the wallpaper black at 100, and by default the half it
+        // always was.
+        assertEquals(0f, DrawerOpenCurve.scrimAlpha(1f, dim = 0), 0f)
+        assertEquals(0.25f, DrawerOpenCurve.scrimAlpha(1f, dim = 25), 0f)
+        assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 100), 0f)
+        assertEquals(1f, DrawerOpenCurve.scrimAlpha(1f, dim = 140), 0f)
+        assertEquals(half, DrawerOpenCurve.scrimAlpha(1f, dim = LauncherPrefs().drawerBgDim), 0f)
     }
 
     @Test

@@ -25,7 +25,9 @@ object PreviewBehind {
     fun scrim(context: Context, kind: PreviewKind, prefs: LauncherPrefs): Int = when {
         kind !in PreviewFrame.ON_DRAWER -> Color.TRANSPARENT
         floats(kind, prefs) -> context.getColor(R.color.searchBackdrop)
-        else -> ColorUtils.setAlphaComponent(Color.BLACK, (DrawerOpenCurve.scrimAlpha(1f) * OPAQUE).toInt())
+        else -> ColorUtils.setAlphaComponent(
+            Color.BLACK, (DrawerOpenCurve.scrimAlpha(1f, prefs.drawerBgDim) * OPAQUE).toInt()
+        )
     }
 
     private fun floats(kind: PreviewKind, prefs: LauncherPrefs): Boolean =

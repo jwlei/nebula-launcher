@@ -31,6 +31,7 @@ import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerIndexButton
+import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
@@ -908,6 +909,16 @@ object SettingsCatalogue {
                     SurfaceId.DRAWER, borderColor, SurfaceTemplate.Own(parts = emptySet()),
                     SurfaceRows.colors(context, actions, SurfaceId.DRAWER).searchableBy(R.string.drawer_bg_blur)
                 ) + listOf(
+                // Nebula: how dark the wallpaper is behind the open drawer; it
+                // was always half.
+                SettingItem.Slider(
+                    R.string.drawer_bg_dim,
+                    min = 0, max = DrawerOpenCurve.DIM_MAX,
+                    get = { it.drawerBgDim },
+                    set = { viewModel.set(Pref.drawerBgDim, it) },
+                    display = { context.getString(R.string.opacity_percent, it) },
+                    preview = { p, v -> p.copy(drawerBgDim = v) }
+                ).searchableBy(R.string.drawer_bg_dim_keywords),
                 // Nebula: the old Layout group, 33 rows, is four (P1): what the
                 // drawer is, how it opens, its icons and labels, and scrolling.
                 SettingItem.Header(R.string.group_layout),

@@ -24,7 +24,8 @@ object DrawerOpenCurve {
     private const val HOME_DRIFT_REST = 0.5f
     const val CONTENT_FADE_START = 0.35f
     const val CONTENT_FADE_END = 0.7f
-    const val SCRIM_MAX = 0.5f
+    const val DIM_MAX = 100
+    const val DIM_DEFAULT = 50
 
     // The animated opens and closes, before the Animation speed pref: the
     // slide, and Zoom and Fade, which play in place. All of them ease out
@@ -59,5 +60,9 @@ object DrawerOpenCurve {
     fun contentAlpha(progress: Float): Float =
         ((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START)).coerceIn(0f, 1f)
 
-    fun scrimAlpha(progress: Float): Float = SCRIM_MAX * progress.coerceIn(0f, 1f)
+    // Nebula: dim is Background dim, 0-100 (LauncherPrefs.drawerBgDim): how
+    // dark the wallpaper is behind the open drawer. Its default, 50, is the
+    // dim the drawer always had.
+    fun scrimAlpha(progress: Float, dim: Int = DIM_DEFAULT): Float =
+        progress.coerceIn(0f, 1f) * dim.coerceIn(0, DIM_MAX) / DIM_MAX
 }
