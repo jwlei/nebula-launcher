@@ -320,6 +320,9 @@ class LayoutEditTest {
         runBlocking {
             graph.preferences.set(Pref.drawerGroups, prefsBefore.drawerGroups + tab.encode())
             graph.preferences.set(Pref.drawerTabBar, DrawerTabBar.TOP)
+            // No keyboard coming up with the drawer: on a slow emulator it
+            // arrives in the middle of the drag, and the drawer was gone.
+            graph.preferences.set(Pref.drawerAutoKeyboard, false)
         }
         val open = context.getString(R.string.action_open_drawer)
         val page = awaitNode { node -> node.actionList.any { it.label == open } }
@@ -349,8 +352,9 @@ class LayoutEditTest {
             Thread.sleep(STEP_MS)
             shown = step * STEP_MS > HomeDropMark.HOLD_MS && device.findObject(By.text(tab.name))?.isSelected == true
         }
+        val drawer = device.hasObject(By.res(appId, "drawerSheet"))
         if (!shown) touch(MotionEvent.ACTION_UP, to, down)
-        assertTrue("the tab held over didn't show", shown)
+        assertTrue("the tab held over didn't show (the drawer still open: $drawer)", shown)
         glide(to, middle, down)
         Thread.sleep(SETTLE_MS)
         touch(MotionEvent.ACTION_UP, middle, down)
