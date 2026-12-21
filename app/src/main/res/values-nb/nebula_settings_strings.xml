@@ -24,7 +24,6 @@
         <item quantity="one">%1$d endret innstilling på denne siden settes tilbake til standard. Du kan angre rett etterpå.</item>
         <item quantity="other">%1$d endrede innstillinger på denne siden settes tilbake til standard. Du kan angre rett etterpå.</item>
     </plurals>
-    <string name="override_started_as_shown">Startet fra slik den ser ut nå</string>
 
     <string name="color_revert">Tilbakestill</string>
 

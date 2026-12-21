@@ -87,15 +87,6 @@ class SettingsResets(
         }
     }
 
-    // Nebula: an override started from what is drawn (OverrideStart); Undo
-    // writes what it had kept back.
-    fun offerUndo(undo: (LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) {
-        Snackbar.make(host(), R.string.override_started_as_shown, UndoBar.DURATION_MS)
-            .apply { anchorView = anchor() }
-            .setAction(R.string.undo) { viewModel.setAll(undo(prefs())) }
-            .show()
-    }
-
     // Nebula (F2): a change kept outside the prefs (one folder's own look),
     // and what puts it back.
     fun offerUndoOf(done: CharSequence, undo: () -> Unit) {

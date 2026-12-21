@@ -59,7 +59,7 @@ internal object PlainLook {
         return config.copy(
             surfaces = kept.toMap(), general = emptyMap(), own = own,
             material = false, over = emptyMap(), folderIconOver = null, generalOver = emptyMap(),
-            sameAs = emptyMap(), preset = ColorPreset.DEFAULT.name
+            sameAs = emptyMap(), kept = emptySet(), preset = ColorPreset.DEFAULT.name
         )
     }
 

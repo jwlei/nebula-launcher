@@ -59,12 +59,7 @@ object SurfaceRows {
     // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
     // one, set on the Theme page, or as the surface it follows (Search by
     // index, the App drawer), set on that one's.
-    fun own(
-        context: Context,
-        viewModel: LauncherViewModel,
-        surface: SurfaceId,
-        actions: SettingsCatalogue.Actions
-    ): SettingItem {
+    fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
         val on = R.string.surface_own_style_on
         val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
         val off = if (surface.follows == null) {
@@ -75,7 +70,7 @@ object SurfaceRows {
         return SettingItem.Toggle(
             ownTitle(surface),
             get = { isOwn(it, surface) },
-            set = { on -> if (on) setHere(viewModel, surface, actions) else switchedOff(viewModel, surface) },
+            set = { on -> if (on) setHere(viewModel, surface) else switchedOff(viewModel, surface) },
             subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
         ).apply {
             reset?.let { whole ->
@@ -117,20 +112,18 @@ object SurfaceRows {
         }
     ).ownOnly(surface)
 
-    // Its own style, started from what is drawn now; Undo brings back the
-    // one it kept from before (OverrideStart).
-    private fun setHere(viewModel: LauncherViewModel, surface: SurfaceId, actions: SettingsCatalogue.Actions) {
-        val start = OverrideStart.surface(viewModel.state.value.prefs, surface)
-        viewModel.setAll(start.writes)
-        start.undo?.let(actions.offerUndo)
+    // Its own style: the one it had when it was switched off, else started
+    // from what is drawn now (OverrideStart).
+    private fun setHere(viewModel: LauncherViewModel, surface: SurfaceId) {
+        viewModel.setAll(OverrideStart.surface(viewModel.state.value.prefs, surface).writes)
     }
 
-    // Off, it is drawn with the style it follows again, and no longer as the
-    // surface picked; its own stays stored, for Undo to offer once it is on
-    // again (OverrideStart).
+    // Off, it is drawn with the style it follows again. Its own stays
+    // stored, the surface picked for it (Same look as) too, and it is
+    // marked kept: on again, it wears them again (OverrideStart).
     private fun switchedOff(viewModel: LauncherViewModel, surface: SurfaceId) {
         val config = StyleConfig.decode(viewModel.state.value.prefs.styleConfig)
-        val off = config.withOwn(surface, false).let { it.copy(sameAs = it.sameAs - surface) }
+        val off = config.withOwn(surface, false).copy(kept = config.kept + surface)
         viewModel.setAll(listOf(PrefWrite(Pref.styleConfig, off.encode())))
     }
 

@@ -18,8 +18,7 @@ import com.supernova.launcher.ui.theme.SurfaceSpacing
 class IndexAppsRows(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    pickChoice: (Choice) -> Unit,
-    private val offerUndo: ((LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) -> Unit = {}
+    pickChoice: (Choice) -> Unit
 ) {
 
     private val items = IndexAppItems(context, viewModel, pickChoice)
@@ -42,9 +41,7 @@ class IndexAppsRows(
                 if (match) {
                     items.save(IndexApps.withOwn(prefs, false))
                 } else {
-                    val start = OverrideStart.index(prefs)
-                    viewModel.setAll(start.writes)
-                    start.undo?.let(offerUndo)
+                    viewModel.setAll(OverrideStart.index(prefs).writes)
                 }
             }
         ),

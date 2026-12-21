@@ -170,7 +170,6 @@ object SettingsCatalogue {
         val onPopupNotificationsEnabled: () -> Unit = {},
         // Nebula: an override switched on started from what is drawn; a bar
         // offers what it kept before (OverrideStart).
-        val offerUndo: ((LauncherPrefs) -> List<com.supernova.launcher.data.PrefWrite<*>>) -> Unit = {},
         // Nebula: a bar with Undo for a change kept outside the prefs.
         val undoBar: (CharSequence, () -> Unit) -> Unit = { _, _ -> },
         // Gestures that need the accessibility service, and the device-admin
@@ -536,7 +535,7 @@ object SettingsCatalogue {
         }
         val fitHint = IconFitHint(context)
         val stylePage = LauncherStylePage(viewModel)
-        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice, actions.offerUndo)
+        val indexApps = IndexAppsRows(context, viewModel, actions.pickChoice)
         // Nebula: hidden and private apps' own page, linked from App
         // drawer and Search.
         val hiddenApps = HiddenAppsPage(context, viewModel, actions, indexApps)
@@ -765,7 +764,7 @@ object SettingsCatalogue {
                         if (list) viewModel.setListDock(on) else viewModel.set(Pref.dockEnabled, on)
                     }
                 ),
-                SurfaceRows.own(context, viewModel, SurfaceId.DOCK, actions),
+                SurfaceRows.own(context, viewModel, SurfaceId.DOCK),
                 SurfaceRows.sameAs(context, viewModel, SurfaceId.DOCK),
                 SettingItem.Header(R.string.group_appearance),
                 // Colors first: the background switch opens the block under it.
@@ -837,7 +836,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.icon_size_own,
                     get = { !it.dockMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DOCK, !it) },
+                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DOCK, !it) },
                     subtitleText = { SurfaceRows.followsIcons(context, own = !it.dockMatchDesktop) }
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
@@ -1055,7 +1054,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.icon_size_own,
                     get = { !it.drawerMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.DRAWER, !it) },
+                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.DRAWER, !it) },
                     subtitleText = { SurfaceRows.followsIcons(context, own = !it.drawerMatchDesktop) }
                 ),
                 SettingItem.Slider(
@@ -1745,7 +1744,7 @@ object SettingsCatalogue {
                 SettingItem.Toggle(
                     R.string.icon_size_own,
                     get = { !it.folderMatchDesktop },
-                    set = { OverrideStart.matchScale(viewModel, actions.offerUndo, OverrideStart.Scale.FOLDER, !it) },
+                    set = { OverrideStart.matchScale(viewModel, OverrideStart.Scale.FOLDER, !it) },
                     subtitleText = { SurfaceRows.followsIcons(context, own = !it.folderMatchDesktop) }
                 ),
                 SettingItem.Slider(
@@ -2546,12 +2545,10 @@ object SettingsCatalogue {
                 R.string.labels_own,
                 get = ::customized,
                 set = { on ->
-                    // Off keeps the values, which Undo offers back once it
-                    // goes on again from the labels as they show (OverrideStart).
+                    // Off keeps the values, which it has again once it goes
+                    // on again (OverrideStart).
                     if (on) {
-                        val start = OverrideStart.labels(viewModel.state.value.prefs, labelContext)
-                        viewModel.setAll(start.writes)
-                        start.undo?.let(actions.offerUndo)
+                        viewModel.setAll(OverrideStart.labels(viewModel.state.value.prefs, labelContext).writes)
                     } else {
                         viewModel.updateLabelOverride(labelContext) { it.copy(off = true) }
                     }

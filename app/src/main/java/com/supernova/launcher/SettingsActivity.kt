@@ -635,7 +635,6 @@ class SettingsActivity : AppCompatActivity() {
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
 
         val actions = SettingsCatalogue.Actions(
-            offerUndo = resets::offerUndo,
             undoBar = { text, undo -> resets.offerUndoOf(text, undo) },
             pickColor = { pick, onPick ->
                 val prefs = viewModel.state.value.prefs

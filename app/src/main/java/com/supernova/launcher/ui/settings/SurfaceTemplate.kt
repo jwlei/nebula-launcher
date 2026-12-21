@@ -98,7 +98,7 @@ internal class SurfaceTemplate(
 
     // title: the Same look as row's, where a page names it apart.
     fun whose(surface: SurfaceId, @StringRes title: Int = SameAsTitles.of(surface)): List<SettingItem> = listOf(
-        SurfaceRows.own(context, viewModel, surface, actions),
+        SurfaceRows.own(context, viewModel, surface),
         SurfaceRows.sameAs(context, viewModel, surface, title)
     )
 

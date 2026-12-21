@@ -32,8 +32,6 @@
         <item quantity="one">%1$d changed setting on this page goes back to its default. You can undo it right after.</item>
         <item quantity="other">%1$d changed settings on this page go back to their defaults. You can undo it right after.</item>
     </plurals>
-    <!-- An override switched on starts as the page looks now; Undo brings back what it had before. -->
-    <string name="override_started_as_shown">Started from how it looks now</string>
 
     <!-- A colour sheet's Revert: back to the colour it opened on. -->
     <string name="color_revert">Revert</string>

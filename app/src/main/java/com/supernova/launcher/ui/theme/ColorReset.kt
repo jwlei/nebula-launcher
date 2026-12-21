@@ -91,6 +91,7 @@ fun StyleConfig.withoutColors(): StyleConfig {
         folderIconOver = null,
         generalOver = emptyMap(),
         sameAs = emptyMap(),
+        kept = emptySet(),
         preset = null,
         baseColors = emptyMap(),
         borders = emptyMap(),
