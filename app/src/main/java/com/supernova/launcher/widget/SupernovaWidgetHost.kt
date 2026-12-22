@@ -447,7 +447,7 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 longPressFired = false
-                contentOwnsTouch = hasScrollableContent()
+                contentOwnsTouch = false
                 downX = ev.x
                 downY = ev.y
                 postDelayed(longPressCheck, ViewConfiguration.getLongPressTimeout().toLong())
@@ -481,12 +481,13 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         return true
     }
 
-    // True while the hosted content is driving the current gesture: either it
-    // could already scroll where the finger landed, or a child asked its
-    // parents to stop intercepting - what AbsListView, ScrollView and the
-    // stack/flipper widgets all do the moment they start moving. The launcher
-    // reads this so a scroll inside a widget isn't also read as a home swipe
-    // (see LauncherActivity.trackWidgetScroll).
+    // True while the hosted content is driving the current gesture: a child
+    // asked its parents to stop intercepting - what AbsListView, ScrollView
+    // and the stack/flipper widgets all do the moment they start moving. The
+    // launcher reads this so a scroll inside a widget isn't also read as a
+    // home swipe (see WidgetController.trackWidgetScroll).
+    // Nebula: not from the press on for content that could scroll: a list
+    // that goes up and down has no use for a swipe to the side.
     var contentOwnsTouch = false
         private set
 
@@ -497,7 +498,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 
     // Scrollable content announces itself up front, before the finger has
-    // moved far enough for anything to claim the stream.
+    // moved far enough for anything to claim the stream: the swipes up and
+    // down are its own from the press (WidgetController.swipeClaims).
     fun hasScrollableContent(): Boolean = scrollsVertically(this)
 
     // The workspace pager calls this on children when it takes over the

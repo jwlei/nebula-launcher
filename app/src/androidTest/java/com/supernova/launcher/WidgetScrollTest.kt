@@ -1,21 +1,29 @@
 package com.supernova.launcher
 
 import android.content.Context
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.scrollsVertically
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
 // Nebula: what in a widget keeps a swipe from the home screen
-// (SupernovaWidgetHostView.contentOwnsTouch).
+// (SupernovaWidgetHostView.hasScrollableContent and contentOwnsTouch).
 @RunWith(AndroidJUnit4::class)
 class WidgetScrollTest {
 
@@ -47,7 +55,70 @@ class WidgetScrollTest {
         assertTrue(scrollsVertically(widget))
     }
 
+    // The home pages with one page, a widget whose list scrolls up and down.
+    private class Page(private val widget: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = 1
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            object : RecyclerView.ViewHolder(widget) {}
+    }
+
+    private val widget by lazy {
+        SupernovaWidgetHostView(context).apply {
+            layoutParams = ViewGroup.LayoutParams(PAGE, PAGE)
+            val tall = View(context).apply { minimumHeight = 3 * PAGE }
+            addView(ScrollView(context).apply { addView(tall) })
+        }
+    }
+
+    private val pages by lazy {
+        RecyclerView(context).apply {
+            layoutManager = LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false)
+            // As ViewPager2 has it.
+            setScrollingTouchSlop(RecyclerView.TOUCH_SLOP_PAGING)
+            adapter = Page(widget)
+            measure(
+                MeasureSpec.makeMeasureSpec(PAGE, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(PAGE, MeasureSpec.EXACTLY)
+            )
+            layout(0, 0, PAGE, PAGE)
+        }
+    }
+
+    // Drags from the middle of the widget, and reads who has the drag before
+    // it ends: the pages, and the widget's own content.
+    private fun drag(dx: Float, dy: Float): Pair<Boolean, Boolean> {
+        val now = SystemClock.uptimeMillis()
+        fun send(action: Int, x: Float, y: Float) = MotionEvent.obtain(now, now, action, x, y, 0).let {
+            pages.dispatchTouchEvent(it)
+            it.recycle()
+        }
+        val middle = PAGE / 2f
+        send(MotionEvent.ACTION_DOWN, middle, middle)
+        send(MotionEvent.ACTION_MOVE, middle + dx, middle + dy)
+        val pagesHaveIt = pages.scrollState == RecyclerView.SCROLL_STATE_DRAGGING
+        val contentHasIt = widget.contentOwnsTouch
+        send(MotionEvent.ACTION_CANCEL, middle + dx, middle + dy)
+        return pagesHaveIt to contentHasIt
+    }
+
+    private val far: Float get() = ViewConfiguration.get(context).scaledPagingTouchSlop * 2f
+
+    @Test
+    fun aSidewaysDragOverAListIsThePages() = instrumentation.runOnMainSync {
+        assertEquals("right", true to false, drag(far, 0f))
+        assertTrue("the list has to scroll", widget.hasScrollableContent())
+        assertEquals("left", true to false, drag(-far, 0f))
+    }
+
+    @Test
+    fun aDragUpOrDownOverAListIsTheLists() = instrumentation.runOnMainSync {
+        assertEquals("up", false to true, drag(0f, -far))
+        assertEquals("slanted", false to true, drag(far / 4f, -far))
+    }
+
     private companion object {
         const val SIZE = 200
+        const val PAGE = 600
     }
 }

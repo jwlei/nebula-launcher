@@ -1893,11 +1893,14 @@ class LauncherActivity :
 
     // Nebula: a press on a launcher mode's piece keeps the swipes it has a
     // use for from the home gestures: a list its scrolling, as far as it goes;
-    // a widget stack the swipes along its axis.
+    // a widget stack the swipes along its axis, and a widget that scrolls the
+    // ones up and down.
     private fun claimForPieces(ev: MotionEvent) {
         val piece = homePieces.claims(ev.rawX, ev.rawY)
-        val stack = widgets.stackClaims(ev.rawX, ev.rawY)
-        gestureDetector.suppressSwipe(piece.up || stack.up, piece.down || stack.down, piece.sideways || stack.sideways)
+        val widget = widgets.swipeClaims(ev.rawX, ev.rawY)
+        gestureDetector.suppressSwipe(
+            piece.up || widget.up, piece.down || widget.down, piece.sideways || widget.sideways
+        )
     }
 
     // The drawer pull's stream, from the move that started it to the lift.
@@ -2110,10 +2113,10 @@ class LauncherActivity :
     // swipe) is the system's: the pull it started was cancelled a moment
     // later, and the sheet closing again swallowed the Home press that
     // followed. Nebula: nor on the A-Z list, which scrolls there, nor on a
-    // widget stack that turns up and down.
+    // widget that scrolls, or a stack that turns, up and down.
     private fun pullTakenAt(ev: MotionEvent): Boolean =
         inGestureStrip(ev) || homePieces.holdsDrawerPull || homePieces.claims(ev.rawX, ev.rawY).up ||
-            widgets.stackClaims(ev.rawX, ev.rawY).up
+            widgets.swipeClaims(ev.rawX, ev.rawY).up
 
     private fun drawerPullAllowed(ev: MotionEvent): Boolean {
         if (!::drawer.isInitialized || (drawer.isVisible && !drawer.isClosing)) return false

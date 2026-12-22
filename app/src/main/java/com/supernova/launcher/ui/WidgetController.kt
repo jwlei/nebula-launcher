@@ -451,28 +451,21 @@ class WidgetController(
         resizeGrid.show(canvas, frame.cellRect, ev.rawX, ev.rawY, resizeSteps)
     }
 
-    // True while the widget under the finger is handling this gesture itself.
-    // Two signals, because they arrive at different times: content that can
-    // already scroll is known at the down, while a stack or flipper only
-    // claims the stream once the drag passes its own slop.
+    // True while the widget under the finger is handling this gesture itself:
+    // from the move on which its content claimed the stream.
+    // Nebula: content that could scroll up and down had the whole stream from
+    // the press, so a swipe left or right over a list was never seen. What it
+    // keeps from the press on is the swipes up and down (swipeClaims).
     fun trackWidgetScroll(ev: MotionEvent): Boolean {
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 touchedWidget = widgetHostUnder(ev.rawX, ev.rawY)
-                scrollingWidget = touchedWidget?.takeIf { it.hasScrollableContent() }
+                scrollingWidget = null
             }
-            MotionEvent.ACTION_MOVE -> if (scrollingWidget == null) {
-                touchedWidget?.takeIf { it.contentOwnsTouch }?.let {
-                    scrollingWidget = it
-                    // The detector already saw the down and the moves before
-                    // the takeover; cancel so that half-read swipe can't fire.
-                    val cancel = MotionEvent.obtain(ev)
-                    cancel.action = MotionEvent.ACTION_CANCEL
-                    host.cancelGesture(cancel)
-                    cancel.recycle()
-                }
-            }
+            MotionEvent.ACTION_MOVE -> noteContentClaim(ev)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                // In a short flick the last move may be the one it claimed.
+                noteContentClaim(ev)
                 val owned = scrollingWidget != null
                 scrollingWidget = null
                 touchedWidget = null
@@ -482,12 +475,24 @@ class WidgetController(
         return scrollingWidget != null
     }
 
+    private fun noteContentClaim(ev: MotionEvent) {
+        if (scrollingWidget != null) return
+        scrollingWidget = touchedWidget?.takeIf { it.contentOwnsTouch } ?: return
+        // The detector already saw the down and the moves before the
+        // takeover; cancel so that half-read swipe can't fire.
+        val cancel = MotionEvent.obtain(ev)
+        cancel.action = MotionEvent.ACTION_CANCEL
+        host.cancelGesture(cancel)
+        cancel.recycle()
+    }
+
     // For a second finger on a widget handling the stream (#523): the
     // launcher's two-finger gestures take it from the widget. Returns null
     // when no widget had it, else whether trackWidgetScroll had been keeping
     // the stream from the gesture detector.
     fun releaseWidgetScroll(): Boolean? {
-        val owned = scrollingWidget != null || touchedWidget?.contentOwnsTouch == true
+        val owned = scrollingWidget != null ||
+            touchedWidget?.let { it.contentOwnsTouch || it.hasScrollableContent() } == true
         if (!owned) return null
         val keptFromDetector = scrollingWidget != null
         scrollingWidget = null
@@ -774,7 +779,7 @@ class WidgetController(
     // its axis: up and down for one that turns that way, kept from the
     // drawer pull and the shade, else sideways. None for a stack of one,
     // which has nothing to turn to.
-    fun stackClaims(x: Float, y: Float): HomePieces.Claims {
+    private fun stackClaims(x: Float, y: Float): HomePieces.Claims {
         val stack = stackViews.values.firstOrNull {
             it.turns && it.isShown && it.screenRect().contains(x.toInt(), y.toInt())
         }
@@ -784,6 +789,11 @@ class WidgetController(
             else -> HomePieces.Claims(sideways = true)
         }
     }
+
+    // Nebula: the swipes a press there leaves to the widget under it, alone
+    // or in a stack (WidgetSwipes).
+    fun swipeClaims(x: Float, y: Float): HomePieces.Claims =
+        WidgetSwipes.kept(widgetHostUnder(x, y)?.hasScrollableContent() == true, stackClaims(x, y))
 
     fun addToStack(item: LauncherItem) = showPickerForCard { bind(it, Target.Stack(item.id)) }
 
