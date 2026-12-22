@@ -891,9 +891,10 @@ class AppCatalog(
 
     // Nebula: whether a restore keeps an app's place. Only one surely gone
     // loses it: an app just disabled, or in a paused work profile, comes
-    // back. One in a profile this phone doesn't have never would.
+    // back. One in a profile this phone doesn't have never would: asked
+    // afresh, as a profile removed since stays in userForSerial's cache.
     fun keepsPlace(packageName: String, userSerial: Long): Boolean =
-        userForSerial(userSerial) != null && !isUninstalled(packageName, userSerial)
+        userManager.getUserForSerialNumber(userSerial) != null && !isUninstalled(packageName, userSerial)
 
     // Whether the app is surely gone for that user (see InstalledApps).
     fun isUninstalled(packageName: String, userSerial: Long): Boolean =

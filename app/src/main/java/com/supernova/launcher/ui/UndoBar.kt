@@ -37,3 +37,11 @@ object UndoBar {
             elevationPx?.let { view.elevation = it }
         }
 }
+
+// Nebula: the view a bar is made from, for a menu opened on `view` in a window
+// whose root is `root`, taken while `view` was in it. A redraw can have given
+// that item a new view since (a badge arriving redraws an open folder), and a
+// bar can't be made from a view that left its window: Snackbar throws. Null
+// when the window is gone too, and the bar then shows on the home screen.
+fun barHost(view: View, root: View): View? =
+    view.takeIf { it.isAttachedToWindow } ?: root.takeIf { it.isAttachedToWindow }

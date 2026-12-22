@@ -5530,6 +5530,8 @@ class LauncherActivity :
     ): SupernovaPopupMenu {
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
+        // Nebula: a redraw of the folder can give the app a new view while the menu is up (barHost).
+        val root = memberView.rootView
         addNotificationRows(menu, member.packageName, member.userSerial)
         if (!locked) {
             menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {
@@ -5545,7 +5547,7 @@ class LauncherActivity :
                 } else if (left == 2) {
                     removeItemWithUndo(member)
                 } else {
-                    removeItemWithUndo(member, memberView, applied)
+                    removeItemWithUndo(member, com.supernova.launcher.ui.barHost(memberView, root), applied)
                 }
                 applied(before)
             }
@@ -5569,7 +5571,8 @@ class LauncherActivity :
             closeFolder()
             editFolderMember(member, allowSwipe = !locked)
         }
-        if (!locked) addMoveToHomeRow(menu, folder, member, memberView, applied)
+        val barHost = { com.supernova.launcher.ui.barHost(memberView, root) }
+        if (!locked) addMoveToHomeRow(menu, folder, member, barHost, applied)
         member.toLaunchableApp()?.let { app ->
             addHomeExtraRows(menu, app)
         }
@@ -5610,7 +5613,7 @@ class LauncherActivity :
         menu: SupernovaPopupMenu,
         folder: LauncherItem,
         member: LauncherItem,
-        memberView: View,
+        barHost: () -> View?,
         applied: (com.supernova.launcher.data.LauncherModel) -> Unit
     ) {
         menu.addRow(getString(R.string.remove_from_folder), R.drawable.ic_menu_add) {
@@ -5630,7 +5633,7 @@ class LauncherActivity :
                 getString(R.string.moved_to_page, spot.page + 1)
             }
             val home = HomePlace.of(before)
-            showHomeUndo(said, taken, home, memberView.takeIf { folderStays }) {
+            showHomeUndo(said, taken, home, barHost().takeIf { folderStays }) {
                 val moved = viewModel.state.value.model
                 viewModel.restoreFolder(taken, home)
                 if (folderStays) applied(moved)
