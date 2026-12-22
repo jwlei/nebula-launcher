@@ -290,7 +290,6 @@ class LauncherActivity :
             object : com.supernova.launcher.ui.ActionRunner.Host {
                 override val root: View get() = binding.root
                 override fun openDrawer() = this@LauncherActivity.openDrawer()
-                override fun openDrawerByLetter() = this@LauncherActivity.openDrawerByLetter()
                 override fun expandNotificationShade() = this@LauncherActivity.expandNotificationShade()
                 override fun showPage(page: Int) = binding.workspacePager.turnTo(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -1760,7 +1759,6 @@ class LauncherActivity :
         // Home pressed while a circle was still filling, say: that launch is
         // off. One already asked for carries on.
         launchPrelude.cancelPending()
-        if (::drawer.isInitialized) drawer.letterHold.end()
         super.onPause()
     }
 
@@ -1806,8 +1804,6 @@ class LauncherActivity :
         // An active drawer pull owns the stream until the finger lifts; it
         // runs before the visibility gate below, which the pull itself trips.
         if (drawerPullActive) return continueDrawerPull(ev)
-        // Nebula: so does Open drawer by letter, whose drawer is up already.
-        if (::drawer.isInitialized && drawer.letterHold.onTouch(ev)) return heldBySwipe(ev)
         if (dockPageDrag.owns) return dockPageDrag.onOwned(ev)
         // Two fingers that took the stream from a widget keep it to the lift.
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) twoFingersOwnStream = false
@@ -1925,8 +1921,6 @@ class LauncherActivity :
         super.dispatchTouchEvent(cancel)
         gestureDetector.onTouchEvent(cancel)
         cancel.recycle()
-        // Nebula: the letters, if it opened the drawer by letter, start from here.
-        if (::drawer.isInitialized) drawer.letterHold.onTouch(ev)
         return true
     }
 
@@ -3820,17 +3814,11 @@ class LauncherActivity :
         )
     }
 
-    private fun openDrawer(forSearch: Boolean = false, byLetter: Boolean = false) {
+    private fun openDrawer(forSearch: Boolean = false) {
         // Nebula: the A-Z list has every app itself.
         if (!forSearch && homePieces.showAllApps()) return
         animateWallpaperZoom(1f)
-        if (byLetter) drawer.openByLetter() else drawer.open(forSearch, instant = drawerOpensInstantly)
-    }
-
-    // Nebula: with no finger on the screen to go on along the letters, or one
-    // about to lift, it is Open app drawer.
-    private fun openDrawerByLetter() {
-        openDrawer(byLetter = gestureDetector.runsMidMove)
+        drawer.open(forSearch, instant = drawerOpensInstantly)
     }
 
     // Ramp the wallpaper zoom toward target (0 = normal, 1 = zoomed out).

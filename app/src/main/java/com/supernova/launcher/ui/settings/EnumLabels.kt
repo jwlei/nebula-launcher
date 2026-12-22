@@ -62,7 +62,6 @@ object EnumLabels {
         GestureAction.NONE -> R.string.action_none
         GestureAction.SEARCH_QUERY -> R.string.action_open_search
         GestureAction.OPEN_DRAWER -> R.string.action_open_drawer
-        GestureAction.DRAWER_LETTERS -> R.string.action_drawer_letters
         GestureAction.EXPAND_NOTIFICATIONS -> R.string.action_expand_notifications
         GestureAction.OPEN_SETTINGS -> R.string.action_open_settings
         GestureAction.LOCK_SCREEN -> R.string.action_lock_screen

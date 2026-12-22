@@ -34,7 +34,6 @@ class ActionRunner(
         // Where a gesture's haptic tick is played.
         val root: View
         fun openDrawer()
-        fun openDrawerByLetter()
         fun expandNotificationShade()
         fun showPage(page: Int)
         fun openSearch(query: String?)
@@ -74,10 +73,6 @@ class ActionRunner(
             GestureAction.NONE -> false
             GestureAction.OPEN_DRAWER -> {
                 host.openDrawer()
-                true
-            }
-            GestureAction.DRAWER_LETTERS -> {
-                host.openDrawerByLetter()
                 true
             }
             GestureAction.EXPAND_NOTIFICATIONS -> {

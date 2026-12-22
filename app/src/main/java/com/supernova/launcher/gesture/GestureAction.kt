@@ -27,10 +27,6 @@ enum class Gesture {
 enum class GestureAction {
     NONE,
     OPEN_DRAWER,
-    // Nebula: the drawer, whose letters go on with the finger that swiped
-    // (DrawerLetterHold). With no finger on the screen it is Open app drawer,
-    // so only the gestures and the home button offer it.
-    DRAWER_LETTERS,
     EXPAND_NOTIFICATIONS,
     OPEN_SETTINGS,
     LOCK_SCREEN,
@@ -85,8 +81,12 @@ enum class GestureAction {
             this == SEARCH_QUERY || this == LAUNCH_INTENT
 
     companion object {
+        // Nebula: Open drawer by letter, which 0.3.6-dev.1 had.
+        private const val WAS_DRAWER_LETTERS = "DRAWER_LETTERS"
+
         fun fromName(name: String): GestureAction =
-            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: NONE
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) }
+                ?: if (name == WAS_DRAWER_LETTERS) OPEN_DRAWER else NONE
     }
 }
 

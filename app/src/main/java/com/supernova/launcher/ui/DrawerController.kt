@@ -1395,13 +1395,6 @@ class DrawerController(
         }
     }
 
-    // Nebula: the letters under the finger of Open drawer by letter.
-    internal val letterHold = DrawerLetterHold(
-        binding.drawerAlphabetScroller, binding.drawerRecycler,
-        prefs = { viewModel.state.value.prefs },
-        showScrollers = ::updateFastScrollerVisibility
-    )
-
     init {
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
@@ -1793,13 +1786,6 @@ class DrawerController(
         }
     }
 
-    // Nebula: Open drawer by letter, with its finger still on the screen: the
-    // letters have it from here. A list without letters opens as ever.
-    fun openByLetter() {
-        letterHold.begin()
-        open()
-    }
-
     // Everything an open needs ready before the sheet shows: list current,
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
@@ -1917,10 +1903,9 @@ class DrawerController(
     // A phone in landscape overrides even that explicit ask: the keyboard
     // would cover the whole app list (DrawerKeyboardRoom). A tablet in
     // landscape is tall enough and keeps it (#472). The field stays
-    // focusable - one tap still brings the keyboard up. Nebula: nor under a
-    // finger on its way along the letters (openByLetter).
+    // focusable - one tap still brings the keyboard up.
     private fun wantsKeyboard(prefs: LauncherPrefs, forSearch: Boolean = false): Boolean =
-        searchTypable && !letterHold.underFinger && (prefs.drawerAutoKeyboard || forSearch) &&
+        searchTypable && (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
 
     // instant: close with no animation at all, whatever the transition and the
@@ -1929,7 +1914,6 @@ class DrawerController(
     fun hide(instant: Boolean = false) {
         imeSuspended = false
         isPulling = false
-        letterHold.end()
         if (!instant && isVisible && transition == DrawerTransition.SLIDE_UP) {
             beginKeyboardDismissal()
         } else {
@@ -4102,13 +4086,12 @@ class DrawerController(
     private fun updateFastScrollerVisibility() {
         val prefs = viewModel.state.value.prefs
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        // Nebula: as set, but for Open drawer by letter's touch (letterHold).
-        val show = letterHold.scrollerOn(prefs) && searchEmpty && !indexShowing &&
+        val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
         // Nebula: the letter column stands in for the scrollbar, on a list
         // in name order.
-        val letters = letterHold.lettersOn(prefs)
+        val letters = AlphabetLook.lettered(prefs)
         binding.drawerFastScroller.visibility = if (show && !letters) View.VISIBLE else View.GONE
         binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
         if (show && !letters) binding.drawerFastScroller.updateThumb()

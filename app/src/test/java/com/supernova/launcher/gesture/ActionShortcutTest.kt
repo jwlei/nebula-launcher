@@ -39,16 +39,6 @@ class ActionShortcutTest {
         assert(GestureAction.LAUNCH_FOLDER_ITEM !in ActionShortcut.choices)
     }
 
-    // Nebula: Open drawer by letter goes on with the finger that swiped, and
-    // there is none on an icon tapped or an action another app sends.
-    @Test
-    fun openDrawerByLetterIsForGesturesAndTheHomeButton() {
-        assert(GestureAction.DRAWER_LETTERS in GestureDefaults.pickerActions)
-        assert(GestureAction.DRAWER_LETTERS in HomeButtonAction.choices)
-        assert(GestureAction.DRAWER_LETTERS !in ActionShortcut.homeChoices)
-        assert(GestureAction.DRAWER_LETTERS !in ExternalActions.offered)
-    }
-
     @Test
     fun decodeReturnsNullForForeignUris() {
         assertNull(ActionShortcut.decode(null))

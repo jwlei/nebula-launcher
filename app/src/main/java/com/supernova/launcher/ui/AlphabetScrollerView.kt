@@ -279,34 +279,19 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // A touch off the column's strip goes through to the list.
     private fun startTouch(event: MotionEvent): Boolean {
         if (event.x !in strip || letters.isEmpty() || sectionList.isEmpty()) return false
+        touching = true
         // Neither the drawer sheet nor the tab swipe gets this drag.
         parent?.requestDisallowInterceptTouchEvent(true)
-        takeHold()
+        onDragStart()
+        list?.stopScroll()
+        animateSwell(1f)
         slideTo(event.y)
         return true
     }
 
-    private fun takeHold() {
-        touching = true
-        onDragStart()
-        list?.stopScroll()
-        animateSwell(1f)
-    }
-
-    // Nebula: a finger that is on the screen but not on the column slides
-    // along it (Open drawer by letter): y is in this view. False while there
-    // are no letters to slide along, or no room for them yet.
-    internal fun holdAt(y: Float): Boolean {
-        refresh()
-        if (letters.isEmpty() || sectionList.isEmpty() || height == 0) return false
-        if (!touching) takeHold()
-        slideTo(y)
-        return true
-    }
-
     // The finger is gone: the list stays at its letter.
-    internal fun letGo() {
-        if (!touching) return
+    private fun letGo() {
+        if (list != null) stepped = touched
         touching = false
         touched = -1
         animateSwell(0f)

@@ -1094,8 +1094,6 @@
     <string name="folder_place_letter_sorted">At their letter, sorted with its apps</string>
     <string name="letters_marks">Folder and private space icons</string>
     <string name="letters_marks_summary">Among the letters, for the folders at the top and the private space at the end</string>
-    <!-- A gesture: the drawer opens under the finger, which slides from letter to letter. -->
-    <string name="action_drawer_letters">Open drawer by letter</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">After the apps</string>
     <!-- Why Group by letter is greyed. -->

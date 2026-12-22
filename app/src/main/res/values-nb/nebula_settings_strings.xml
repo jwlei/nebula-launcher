@@ -882,8 +882,6 @@
     <string name="folder_place_letter_sorted">Ved bokstaven sin, sortert blant appene der</string>
     <string name="letters_marks">Ikoner for mapper og privat område</string>
     <string name="letters_marks_summary">Blant bokstavene, for mappene øverst og det private området nederst</string>
-    <!-- A gesture: the drawer opens under the finger, which slides from letter to letter. -->
-    <string name="action_drawer_letters">Åpne appskuffen på en bokstav</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">Etter appene</string>
     <!-- Why Group by letter is greyed. -->

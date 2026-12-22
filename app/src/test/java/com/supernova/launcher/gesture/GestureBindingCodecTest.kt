@@ -24,15 +24,14 @@ class GestureBindingCodecTest {
         }
     }
 
-    // Nebula: bound to a swipe it takes over from the drawer's own pull, which
-    // would have the finger first; nothing is bound to it by default.
+    // Nebula: Open drawer by letter was in one dev build. A gesture still set
+    // to it opens the drawer, as it did, rather than doing nothing.
     @Test
-    fun openDrawerByLetterKeepsTheDrawerPullAway() {
-        val stored = setOf(GestureDefaults.encode(Gesture.SWIPE_UP, GestureBinding(GestureAction.DRAWER_LETTERS)))
-        assertEquals(GestureAction.DRAWER_LETTERS, GestureDefaults.decode(stored)[Gesture.SWIPE_UP]?.action)
-        assertEquals(false, GestureDefaults.swipeUpOpensDrawer(stored))
-        assertEquals(true, GestureDefaults.swipeUpOpensDrawer(emptySet()))
-        assert(GestureDefaults.bindings.values.none { it.action == GestureAction.DRAWER_LETTERS })
+    fun aGestureLeftOnOpenDrawerByLetterOpensTheDrawer() {
+        val stored = setOf("SWIPE_UP:DRAWER_LETTERS")
+        assertEquals(GestureAction.OPEN_DRAWER, GestureDefaults.decode(stored)[Gesture.SWIPE_UP]?.action)
+        assertEquals(true, GestureDefaults.swipeUpOpensDrawer(stored))
+        assertEquals(GestureAction.NONE, GestureAction.fromName("NEVER_WAS"))
     }
 
     // An app's shortcut screen hands back an intent, and its URI is full of
