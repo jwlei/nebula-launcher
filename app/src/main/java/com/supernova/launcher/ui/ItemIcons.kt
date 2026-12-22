@@ -103,18 +103,6 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return SupernovaNotificationListener.badgeState.value.sum(targets)
     }
 
-    // Nebula: the count a home or dock item's badge shows, 0 for none. The
-    // badge is only drawn, so TalkBack reads this with the item's name.
-    fun badgeCount(item: LauncherItem): Int {
-        if (item.itemType == ItemType.FOLDER) return folderBadgeCount(item)
-        val prefs = viewModel.state.value.prefs
-        return item.packageName
-            ?.takeIf { prefs.badges && badgeAllowed(prefs, it, item.className, item.userSerial) }
-            ?.let { badgeTarget(it, item.userSerial, item.shortcutId) }
-            ?.let(SupernovaNotificationListener.badgeState.value::count)
-            ?: 0
-    }
-
     // Nebula: an app's count where it is no home item, the drawer's tiles:
     // what withBadge draws on them, for a screen reader to say.
     fun badgeCount(packageName: String, className: String?, userSerial: Long): Int {
