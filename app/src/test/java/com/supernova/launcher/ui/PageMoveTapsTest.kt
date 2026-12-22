@@ -57,6 +57,29 @@ class PageMoveTapsTest {
         assertEquals(0 to 1, tap(0, 1, pageCount = 3))
     }
 
+    // A page dragged by hand to its place, which the previews then show.
+    private fun drag(from: Int, to: Int): Pair<Int, Int>? =
+        taps.moveFor(from, to, 4, dragged = true).also { taps.done(moved = true) }
+
+    @Test
+    fun aDragMovesThePageHeldWhateverTheArrowsDid() {
+        tap(0, 1)
+        assertEquals(0 to 1, drag(0, 1))
+        assertEquals(0 to 3, drag(0, 3))
+    }
+
+    @Test
+    fun anArrowRightAfterADragMovesItsOwnPage() {
+        drag(0, 1)
+        assertEquals(0 to 1, tap(0, 1))
+    }
+
+    @Test
+    fun nothingIsDroppedUntilTheLastMoveShows() {
+        taps.moveFor(0, 1, 4)
+        assertNull(taps.moveFor(2, 0, 4, dragged = true))
+    }
+
     @Test
     fun nothingMovesUntilTheLastMoveShows() {
         taps.moveFor(0, 1, 4)

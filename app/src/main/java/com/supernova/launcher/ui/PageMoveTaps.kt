@@ -6,7 +6,8 @@ import android.os.SystemClock
 // the arrow that was tapped, so a second tap on it moved that page, and the
 // two were back where they started. The same arrow tapped again at once moves
 // the same page on instead; after a pause it is the arrow of the page above
-// it. Nothing moves while the last move is not on screen yet.
+// it. A page dragged to its place is the one that was held, never the arrow's.
+// Nothing moves while the last move is not on screen yet.
 class PageMoveTaps(private val clock: () -> Long = SystemClock::uptimeMillis) {
 
     // An arrow, and the page count it was tapped under: with another count
@@ -23,12 +24,12 @@ class PageMoveTaps(private val clock: () -> Long = SystemClock::uptimeMillis) {
 
     // The page to move and where to, for a tap on the arrow from -> to. Null
     // when nothing moves: a move is under way, or the page is at the end.
-    fun moveFor(from: Int, to: Int, pageCount: Int): Pair<Int, Int>? {
+    fun moveFor(from: Int, to: Int, pageCount: Int, dragged: Boolean = false): Pair<Int, Int>? {
         if (underWay) return null
         val arrow = Arrow(from, to, pageCount)
-        val again = arrow == last && clock() - tappedAt < AGAIN_MS
+        val again = !dragged && arrow == last && clock() - tappedAt < AGAIN_MS
         val page = if (again) place else from
-        last = arrow
+        last = arrow.takeUnless { dragged }
         tappedAt = clock()
         place = (page + to - from).coerceIn(0, pageCount - 1)
         underWay = place != page

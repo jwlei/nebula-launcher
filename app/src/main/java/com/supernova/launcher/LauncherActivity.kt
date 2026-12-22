@@ -929,6 +929,7 @@ class LauncherActivity :
             // Lock layout refuses here as it does in edit mode.
             override fun addPage() {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (pageMoveTaps.underWay) return
                 viewModel.addPage()
                 refreshPreviewsSoon()
             }
@@ -946,15 +947,18 @@ class LauncherActivity :
                 }
                 refreshPreviewsSoon()
             }
-            override fun movePage(from: Int, to: Int) {
+            override val refusesDrag = {
+                com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)
+            }
+            override fun movePage(from: Int, to: Int, dragged: Boolean) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
                 val count = workspaceAdapter.realPageCount
                 if (pageRemoval.busy(count)) return
-                pageMoveTaps.moveFor(from, to, count)?.let { (page, place) -> movePreviewedPage(page, place) }
+                pageMoveTaps.moveFor(from, to, count, dragged)?.let { (page, place) -> movePreviewedPage(page, place) }
             }
             override fun setDefaultPage(page: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (page == defaultPage()) return
+                if (page == defaultPage() || pageMoveTaps.underWay) return
                 viewModel.setDefaultPage(page)
                 refreshPreviewsSoon()
             }
@@ -978,6 +982,7 @@ class LauncherActivity :
     // view, whether it is the one that moved or one that made way for it.
     private fun movePreviewedPage(from: Int, to: Int) {
         val before = viewModel.state.value
+        desktopPreviews.behind = true
         viewModel.movePage(from, to)
         lifecycleScope.launch {
             val saved = withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) {

@@ -59,8 +59,11 @@ class DesktopPreviewsOverlay(
         fun jumpToPage(page: Int)
         fun addPage()
         fun removePage(page: Int)
-        fun movePage(from: Int, to: Int)
+        // dragged (Nebula): let go there, not a tap on an arrow.
+        fun movePage(from: Int, to: Int, dragged: Boolean = false)
         fun setDefaultPage(page: Int)
+        // Nebula: Lock layout is on, and the message has said so.
+        val refusesDrag: () -> Boolean
     }
 
     // The pages the last build drew as a number, with no view to draw from,
@@ -71,10 +74,12 @@ class DesktopPreviewsOverlay(
 
     private var overlay: FrameLayout? = null
     private var thumbRow: LinearLayout? = null
+    // Nebula: a page held and moved along the row.
+    private var drag: PagePreviewDrag? = null
     // By page.
     private val bitmaps = mutableMapOf<Int, Bitmap>()
 
-    // Nebula: set when a page goes or comes. The row still shows the old ones,
+    // Nebula: set when a page goes, comes or moves. The row still shows the old ones,
     // whose controls would act on other pages until it is built again (rebuild).
     var behind = false
 
@@ -122,6 +127,11 @@ class DesktopPreviewsOverlay(
         scrim.elevation = context.dp(24).toFloat()
         overlay = scrim
         thumbRow = row
+        drag = PagePreviewDrag(
+            scroll, row, animationMs, mayLift = { thumbRow != null && !behind && !host.refusesDrag() },
+            // A move under way leaves the row behind until it is built again.
+            onDrop = { from, to -> !behind && run { host.movePage(from, to, dragged = true); behind } }
+        )
         onShowing(true)
         rebuild()
         // Opened on the page shown, which past the first few pages (#453)
@@ -144,6 +154,9 @@ class DesktopPreviewsOverlay(
     // for a reset nobody sees, where a fade might not run.
     fun dismiss(instant: Boolean = false) {
         val scrim = overlay ?: return
+        // Let go of too: it holds the row and its pictures.
+        drag?.cancel()
+        drag = null
         overlay = null
         thumbRow = null
         onShowing(false)
@@ -165,9 +178,10 @@ class DesktopPreviewsOverlay(
 
     // A control's tap, while it is on an overlay that is still open. ofPage:
     // a page's own control, which stands for that page only while the row is
-    // up to date.
+    // up to date. None acts while a page is in the hand.
     private fun View.onTap(ofPage: Boolean = true, action: () -> Unit) = setOnClickListener {
-        if (thumbRow != null && !(ofPage && behind)) action()
+        val free = thumbRow != null && drag?.active != true
+        if (free && !(ofPage && behind)) action()
     }
 
     // Repository ops round-trip through DataStore; the caller re-invokes this
@@ -176,10 +190,12 @@ class DesktopPreviewsOverlay(
     // moment and builds again, once, with every page's live picture. That
     // build keeps the pictures that are whole: with infinite scroll the pages
     // bound for it take the widgets from the copies already drawn. Not when a
-    // page went or moved in between: they would be other pages' pictures.
+    // page went or moved in between: they would be other pages' pictures. Nor
+    // while a change is on its way, which builds the row again itself.
     fun rebuild(fillIn: Boolean = true) {
         behind = false
         val row = thumbRow ?: return
+        drag?.cancel()
         row.removeAllViews()
         if (fillIn) recycleBitmaps() else unfinished.forEach { bitmaps.remove(it)?.recycle() }
         unfinished.clear()
@@ -195,7 +211,7 @@ class DesktopPreviewsOverlay(
         row.addView(buildAddColumn(pages))
         if (!fillIn || unfinished.isEmpty()) return
         val drawn = pager.layout()
-        pager.bindAllPages { if (thumbRow != null) rebuild(fillIn = pager.layout() !== drawn) }
+        pager.bindAllPages { if (thumbRow != null && !behind) rebuild(fillIn = pager.layout() !== drawn) }
     }
 
     private fun buildThumbColumn(
@@ -207,6 +223,8 @@ class DesktopPreviewsOverlay(
     ): View {
         val column = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
+            // A second finger is the picture's too (PagePreviewDrag).
+            isMotionEventSplittingEnabled = false
             gravity = Gravity.CENTER_HORIZONTAL
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -228,6 +246,7 @@ class DesktopPreviewsOverlay(
                 dismiss()
             }
         }
+        drag?.watch(thumb)
         val bitmap = bitmaps[page] ?: capturePage(page, thumbWidth, thumbHeight)
         if (bitmap != null) {
             bitmaps[page] = bitmap
