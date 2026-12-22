@@ -506,7 +506,7 @@ class LauncherActivity :
 
     private lateinit var editMode: com.supernova.launcher.ui.HomeEditController
 
-    // A screen reader's way to move a dock or desktop icon, in place of the
+    // A screen reader's way to move an icon or a widget, in place of the
     // drag it can't perform.
     private val itemMoves = com.supernova.launcher.ui.ItemMoveActions(
         object : com.supernova.launcher.ui.ItemMoveActions.Host {
@@ -517,7 +517,12 @@ class LauncherActivity :
 
             override fun moveToDock(itemId: String, rank: Int) {
                 viewModel.moveItemToDock(itemId, rank)
+                val perPage = com.supernova.launcher.data.DockRows.perPage(viewModel.state.value.prefs)
+                com.supernova.launcher.ui.DockPageSpeech.follow(dockPageDragHost, rank / perPage)
             }
+
+            override fun moveWidget(itemId: String, target: com.supernova.launcher.data.AccessibleMoves.Target.Area) =
+                viewModel.moveWidget(itemId, target.page, target.rect, displace = emptyList())
 
             override fun placeWidget(
                 itemId: String,
