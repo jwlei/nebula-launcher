@@ -11,7 +11,6 @@ import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LetterScroll
 import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
-import com.supernova.launcher.modes.RowSwipe
 import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
@@ -23,7 +22,8 @@ import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: the List style's pages, one to a card on the main list
 // (LauncherStyleMenu): its layout and apps, its backgrounds, its letters and
-// search button, and how it scrolls and swipes. Each has the list's preview.
+// search button, and how it scrolls and swipes. Each has the list's preview,
+// and the first ends with links to the rest (ListPageLinks).
 class HomeListPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -33,11 +33,19 @@ class HomeListPage(
 
     private val items = HomeListItems(context, viewModel, actions, colorRow)
 
+    // Settings in the list's own menu opens the first page alone, on any
+    // home screen the list stands on: the rest are reached from there.
+    private val morePages: List<SettingItem> =
+        listOf(SettingItem.Header(R.string.list_more_pages)) + ListPageLinks(actions, context::getString).others()
+
+    private val swipes: List<SettingItem> = listOf(SettingItem.Header(R.string.list_swipes)) +
+        ListSwipeRows({ viewModel.state.value.prefs }, actions.pickChoice, context::getString, items::edit).rows()
+
     fun sections(): List<SettingsSection> = listOf(
-        page(R.string.home_list, layout() + favorites() + allApps()),
+        page(R.string.home_list, layout() + favorites() + allApps() + morePages),
         page(BACKGROUNDS, items.backgrounds()),
         page(LETTERS, letters() + search()),
-        page(BEHAVIOR, scrolling() + swipes())
+        page(BEHAVIOR, scrolling() + swipes)
     ).onEach { section ->
         section.items.filterNot { it is SettingItem.Preview }.forEach { it.shownWithList(viewModel) }
     }
@@ -114,9 +122,9 @@ class HomeListPage(
             get = { of(it).allApps },
             set = { on -> items.edit { copy(allApps = on) } },
             subtitle = R.string.list_all_apps_summary
-        ),
+        ).blockedWhen(::underLock),
         items.toggle(R.string.list_headers, { it.headers }) { copy(headers = it) }
-            .waitsOn(R.string.list_all_apps_under) { !of(it).allApps },
+            .waitsOn(R.string.list_all_apps_under) { !of(it).allApps }.blockedWhen(::underLock),
         // On its own: a letter also stands over its apps when it is slid to,
         // with or without one over each group.
         items.sp(R.string.letter_heading_size, HEADING_SIZES, { it.headingSp }) { copy(headingSp = it) },
@@ -159,17 +167,22 @@ class HomeListPage(
         fun HomeList.with(change: LettersLook.() -> LettersLook) = copy(letters = letters.change())
         return listOf(
             SettingItem.Header(R.string.list_letters),
-            items.color(R.string.list_text_color, { it.letters.color }) { v -> with { copy(color = v) } },
+            items.color(R.string.list_letter_color, { it.letters.color }) { v -> with { copy(color = v) } },
             items.color(R.string.list_mark_color, { it.letters.markColor }) { v -> with { copy(markColor = v) } },
             items.dp(R.string.list_letters_width, LETTERS_WIDTH, { it.letters.width }) { v ->
                 with { copy(width = v) }
             },
-            // J1: last of the letters' own rows, as in the drawer.
             items.choice(
                 R.string.letters_side, listOf(true, false), { of(it).letters.onLeft }, ::sideLabel,
                 onPick = viewModel::setLettersSide
             ),
+            items.toggle(R.string.letters_hide, { it.letters.autoHide }, R.string.letters_hide_summary) { on ->
+                with { copy(autoHide = on) }
+            },
+            // Letters that hide have none, not even while they show (LettersPiece).
             items.toggle(R.string.list_letters_plate, { it.letters.plate }) { on -> with { copy(plate = on) } }
+                .hiddenWhen { needsOff(R.string.letters_hide, of(it).letters.autoHide) }
+            // The rest draw the search button as well as the letters.
         ) + items.surface(SurfaceId.LETTERS, R.string.list_letters_colors)
     }
 
@@ -211,21 +224,10 @@ class HomeListPage(
                 needsOn(R.string.list_scrolls, of(it).scrollLock)
                     ?: dependsOn(R.string.list_letter_scroll, of(it).letterScroll != LetterScroll.SMOOTH)
             }.nested(),
-            items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
             items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
             items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } }
         )
     }
-
-    private fun swipes(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.list_swipes),
-        items.choice(R.string.list_swipe_right, RowSwipe.entries, { of(it).swipeRight }, ::label) {
-            items.edit { copy(swipeRight = it) }
-        },
-        items.choice(R.string.list_swipe_left, RowSwipe.entries, { of(it).swipeLeft }, ::label) {
-            items.edit { copy(swipeLeft = it) }
-        }
-    )
 
     companion object {
         // The pages after the first, which is R.string.home_list.
@@ -244,6 +246,12 @@ class HomeListPage(
 }
 
 private fun of(prefs: LauncherPrefs): HomeList = HomeScreens.list(prefs)
+
+// Why the rows about all apps in the list do nothing: they start below the
+// favorites, which fill the list, and it doesn't scroll. With no favorites the
+// first of them still show.
+private fun underLock(prefs: LauncherPrefs): Int? =
+    R.string.needs_list_scrolls.takeIf { of(prefs).scrollLock && !of(prefs).favorites.isNullOrEmpty() }
 
 // One of the pages: the list's preview over its rows.
 private fun page(@StringRes title: Int, rows: List<SettingItem>) =
@@ -266,7 +274,7 @@ private fun sideLabel(left: Boolean): Int = if (left) R.string.side_left else R.
 
 private fun label(grow: ListGrow): Int = when (grow) {
     ListGrow.TOP -> R.string.tab_bar_top
-    ListGrow.CENTER -> R.string.tab_align_center
+    ListGrow.CENTER -> R.string.folder_grow_center
     ListGrow.BOTTOM -> R.string.tab_bar_bottom
 }
 
@@ -274,8 +282,6 @@ private fun label(scroll: LetterScroll): Int = when (scroll) {
     LetterScroll.SNAP -> R.string.list_letter_scroll_snap
     LetterScroll.SMOOTH -> R.string.list_letter_scroll_smooth
 }
-
-private fun label(swipe: RowSwipe): Int = swipe.label
 
 // The page's kinds of row, each reading and writing one value of the list.
 private class HomeListItems(
@@ -292,8 +298,10 @@ private class HomeListItems(
     fun toggle(
         @StringRes title: Int,
         get: (HomeList) -> Boolean,
+        @StringRes subtitle: Int = 0,
         set: HomeList.(Boolean) -> HomeList
-    ): SettingItem = SettingItem.Toggle(title, get = { get(of(it)) }, set = { on -> edit { set(on) } })
+    ): SettingItem =
+        SettingItem.Toggle(title, get = { get(of(it)) }, set = { on -> edit { set(on) } }, subtitle = subtitle)
 
     // What all of it stands on, then the apps' own container on that. The
     // letters' is with the letters.
@@ -314,16 +322,19 @@ private class HomeListItems(
     // Nebula: one of the list's surfaces on the template (SurfaceTemplate):
     // whose style it wears, its colours, named apart on a page of several,
     // and its border. No corner or room rows: the list sets their shape and
-    // room itself. drawn: what its colours and border wait on.
+    // room itself. drawn: what they all wait on, a background that is off by
+    // default: without it the first two did nothing either.
     fun surface(
         surface: SurfaceId,
         @StringRes colors: Int,
         @StringRes sameAs: Int = SameAsTitles.of(surface),
         drawn: (SettingItem) -> SettingItem = { it }
-    ): List<SettingItem> = template.whose(surface, sameAs) + template.look(
-        surface, colorRow, SurfaceTemplate.Own(parts = emptySet()),
-        SurfaceRows.colors(context, actions, surface, colors)
-    ).map(drawn)
+    ): List<SettingItem> = (
+        template.whose(surface, sameAs) + template.look(
+            surface, colorRow, SurfaceTemplate.Own(parts = emptySet()),
+            SurfaceRows.colors(context, actions, surface, colors)
+        )
+        ).map(drawn)
 
     fun dp(@StringRes title: Int, range: IntRange, get: (HomeList) -> Int, set: HomeList.(Int) -> HomeList) =
         slider(title, range, get, { context.getString(R.string.padding_dp_value, it) }, set)

@@ -5,7 +5,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LetterGroups
 
-// Nebula: Rows to put first: how many rows of a letter's apps go by the order
+// Nebula: Rows that follow the sort order: how many rows of a letter's apps go by the order
 // set for them (LetterGroups), All as the bar's last step. put: the prefs with
 // that many, for the preview while the bar is dragged; save: writes it.
 internal fun letterFirstRow(
@@ -27,7 +27,7 @@ internal fun letterFirstRow(
     note = { text(R.string.letter_first_note) }
 )
 
-// Show separator after frequently used apps (RestLine).
+// Line after the first rows (RestLine).
 internal fun letterLineRow(get: (LauncherPrefs) -> Boolean, save: (Boolean) -> Unit): SettingItem =
     SettingItem.Toggle(R.string.letter_line, get = get, set = save, subtitle = R.string.letter_line_summary)
 
@@ -35,7 +35,7 @@ internal fun letterLineRow(get: (LauncherPrefs) -> Boolean, save: (Boolean) -> U
 internal fun SettingItem.whileRanked(sort: (LauncherPrefs) -> DrawerSort): SettingItem =
     hiddenWhen { unranked(sort(it)) }.nested()
 
-// And under Rows to put first, while there is a rest for the line to be over.
+// And under Rows that follow the sort order, while there is a rest for the line to be over.
 internal fun SettingItem.whileSomeFirst(
     sort: (LauncherPrefs) -> DrawerSort,
     first: (LauncherPrefs) -> Int

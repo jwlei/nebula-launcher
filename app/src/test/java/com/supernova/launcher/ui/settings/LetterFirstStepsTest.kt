@@ -4,7 +4,7 @@ import com.supernova.launcher.ui.LetterGroups
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-// The Rows to put first bar: 1 to 5 of them, then All.
+// letterFirstRow's bar: 1 to 5 of them, then All.
 class LetterFirstStepsTest {
 
     @Test

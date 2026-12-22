@@ -2,7 +2,7 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.ui.LetterGroups
 
-// Nebula: the steps of the Rows to put first bar: 1 to LetterGroups.MOST
+// Nebula: the steps of letterFirstRow's bar: 1 to LetterGroups.MOST
 // rows, then every one of them, which is stored as LetterGroups.ALL.
 internal object LetterFirstSteps {
 

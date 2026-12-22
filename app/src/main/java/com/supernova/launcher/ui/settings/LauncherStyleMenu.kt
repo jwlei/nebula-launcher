@@ -24,7 +24,8 @@ internal fun styleMissing(prefs: LauncherPrefs, modes: Set<LauncherMode>): Hidde
 }
 
 // Nebula: Launcher style on Settings' main list: the menu that picks the home
-// screen, under Default launcher, and the card of the one picked. The rows
+// screen, under Default launcher, and the card of the one picked; the List's
+// also while a List stands on another style's home screen. The rows
 // follow the style on their own, so the list is built once for all of them.
 class LauncherStyleMenu(
     private val context: Context,
@@ -42,23 +43,8 @@ class LauncherStyleMenu(
     )
 
     fun card(): List<SettingItem> = listOf(
-        SettingItem.Header(R.string.mode_list),
-        link(
-            R.string.home_list_settings, R.drawable.ic_settings_style,
-            R.string.home_list_settings_summary, page = R.string.home_list
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.BACKGROUNDS, R.drawable.ic_settings_style,
-            R.string.list_page_backgrounds_summary, page = HomeListPage.BACKGROUNDS
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.LETTERS, R.drawable.ic_settings_search,
-            R.string.list_page_letters_summary, page = HomeListPage.LETTERS
-        ).shownFor(LauncherMode.LIST),
-        link(
-            HomeListPage.BEHAVIOR, R.drawable.ic_settings_gestures,
-            R.string.list_page_behavior_summary, page = HomeListPage.BEHAVIOR
-        ).shownFor(LauncherMode.LIST),
+        SettingItem.Header(R.string.mode_list)
+    ) + ListPageLinks(actions, context::getString).all().map { it.shownWithList(viewModel) } + listOf(
         SettingItem.Header(R.string.mode_index),
         link(
             R.string.mode_index_settings, R.drawable.ic_settings_search,
