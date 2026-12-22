@@ -6643,12 +6643,15 @@ class LauncherActivity :
             }
     }
 
+    // None under Lock app drawer: a drag then goes straight to the home
+    // screen, as it does from the drawer's list.
     private fun drawerFolderDrag(
         popup: android.widget.PopupWindow?,
         adapter: FolderMemberAdapter,
         group: DrawerGroup
     ): FolderReorderDrag? {
-        val content = popup?.contentView as? ViewGroup ?: return null
+        val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
+        val content = popup?.contentView.takeUnless { locked } as? ViewGroup ?: return null
         return FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }, leavesWindow = true) { order ->
             viewModel.reorderDrawerFolder(group.id, order)
         }

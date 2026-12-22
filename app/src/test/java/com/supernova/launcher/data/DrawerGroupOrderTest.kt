@@ -58,6 +58,28 @@ class DrawerGroupOrderTest {
         assertEquals(listOf("new", "a"), updated.memberOrder)
     }
 
+    // Nebula: Reset custom app order on a tab.
+    @Test
+    fun aResetPutsTheTabsFoldersAndThoseInsideThemBackInTheSort() {
+        val inner = tools.copy(members = setOf("a", "b"), memberOrder = listOf("b", "a"))
+        val outer = social.copy(
+            members = setOf("c", TabFolders.keyOf(inner.id)), memberOrder = listOf(TabFolders.keyOf(inner.id), "c")
+        )
+        val elsewhere = DrawerGroup("Else", setOf("d", "e"), 5, DrawerGroupType.FOLDER, memberOrder = listOf("e", "d"))
+        val folders = listOf(inner, outer, elsewhere)
+        val ids = DrawerGroupOrder.arrangedIn(listOf(outer), folders)
+        assertEquals(setOf(inner.id, outer.id), ids)
+        assertEquals(
+            listOf(inner.copy(memberOrder = emptyList()), outer.copy(memberOrder = emptyList()), elsewhere),
+            DrawerGroupOrder.unarranged(folders, ids)
+        )
+    }
+
+    @Test
+    fun foldersNeverArrangedLeaveNothingToReset() {
+        assertEquals(emptySet<String>(), DrawerGroupOrder.arrangedIn(listOf(social, tools), listOf(social, tools)))
+    }
+
     @Test
     fun aDragReordersTheTabsAndLeavesTheFoldersInPlace() {
         val moved = DrawerGroupOrder.reordered(all, DrawerGroupType.TAB, listOf("Travel", "Money", "Games"))

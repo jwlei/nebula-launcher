@@ -1605,14 +1605,26 @@ class LauncherViewModel(
         set(com.supernova.launcher.data.Pref.drawerExtras, extras.withLook(id, look).encode())
     }
 
-    // Nebula: a tab arranged by drag (DrawerExtras.orders); tab null is the
-    // main list.
+    // Nebula: a tab arranged by drag, its list (DrawerExtras.orders) or a
+    // folder on it (DrawerGroup.memberOrder); tab null is the main list.
     fun hasDrawerOrder(tab: String?): Boolean =
-        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).orderOf(tab) != null
+        com.supernova.launcher.data.DrawerExtras.of(state.value.prefs).orderOf(tab) != null ||
+            arrangedFolders(tab).isNotEmpty()
 
     fun resetDrawerOrder(tab: String?) {
         val extras = com.supernova.launcher.data.DrawerExtras.of(state.value.prefs)
+        val folders = arrangedFolders(tab)
         set(com.supernova.launcher.data.Pref.drawerExtras, extras.withOrder(tab, null).encode())
+        if (folders.isEmpty()) return
+        viewModelScope.launch {
+            preferences.updateDrawerGroups { DrawerGroupOrder.unarranged(it, folders) }
+        }
+    }
+
+    private fun arrangedFolders(tab: String?): Set<String> {
+        val group = tab?.let { id -> drawerGroups().firstOrNull { it.id == id } }
+        val shown = if (tab == null || group != null) drawerFoldersFor(group) else emptyList()
+        return DrawerGroupOrder.arrangedIn(shown, drawerFolderGroups())
     }
 
     // Nebula (F3): the folders with a look of their own, on Home and in the

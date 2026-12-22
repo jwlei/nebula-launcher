@@ -13,8 +13,9 @@ data class DrawerExtras(
     val folderLooks: Map<String, FolderLook> = emptyMap(),
     // A tab's own order (DrawerOrders), by the tab's key; none sorts.
     val orders: Map<String, List<String>> = emptyMap(),
-    // Locked from Settings' top: nothing in the drawer or its dock is moved
-    // by a drag (DrawerController.canReorder).
+    // Locked from Settings' top: nothing in the drawer, its folders or its
+    // dock is moved by a drag (DrawerController.canReorder,
+    // LauncherActivity.drawerFolderDrag).
     val locked: Boolean = false,
     // Folder settings' Centered, under the Window style: every card opens
     // on the row above or below its icon, centred on the screen

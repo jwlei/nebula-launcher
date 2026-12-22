@@ -22,6 +22,17 @@ object DrawerGroupOrder {
         return items.sortedBy { ranks[key(it)] ?: Int.MAX_VALUE }
     }
 
+    // Nebula: the folders arranged by hand among those a list shows, and in
+    // the folders inside them: what Reset custom app order puts back with it.
+    fun arrangedIn(shown: List<DrawerGroup>, folders: List<DrawerGroup>): Set<String> {
+        val ids = shown.flatMapTo(mutableSetOf()) { TabFolders.nestedIds(it, folders) + it.id }
+        return folders.filter { it.id in ids && it.memberOrder.isNotEmpty() }.mapTo(mutableSetOf()) { it.id }
+    }
+
+    // Nebula: those folders back in the drawer's sort, what they hold as it was.
+    fun unarranged(groups: List<DrawerGroup>, ids: Set<String>): List<DrawerGroup> =
+        groups.map { if (it.id in ids) it.copy(memberOrder = emptyList()) else it }
+
     // The order every surface shows groups in: by their stored order, then
     // by name.
     fun sorted(groups: List<DrawerGroup>): List<DrawerGroup> =
