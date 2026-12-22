@@ -463,6 +463,12 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      the same three parts in the same style, more than fifteen lines in a part
      if there are. It has no "Unreleased" section and no heading for the
      Supernova version.
+     A line that answers one of this repo's issues, a bug fixed or a feature
+     asked for, ends with a link to it, after its 80 characters:
+     `([#3](https://github.com/jwlei/nebula-launcher/issues/3))`. Written out,
+     because GitHub makes a bare `#3` a link in comments and on release pages
+     but not in a file. Such a change keeps a line of its own, and Supernova's
+     issues are never linked. The What's new file has no numbers.
      The GitHub release's text is the What's new file, under a link to this
      file.
    - `README.md`: "Features" for everything the release added, and "What's different from Super Launcher" for a major feature people should know of.

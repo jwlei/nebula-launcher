@@ -1,12 +1,12 @@
 # Changelog
 
 What each Nebula release brings, newest first: what it added, what it fixed
-and what it adjusted.
+and what it adjusted. A line that answers a reported issue links to it.
 
 ### 0.3.6 (2026-12-23)
 
 Added:
-- Open folder widget: a folder that stays open on the home screen
+- Open folder widget: a folder that stays open on the home screen ([#2](https://github.com/jwlei/nebula-launcher/issues/2))
 - Immersive full screen folders, where the folder fills the whole screen
 - App drawer: apps grouped by letter, each group with its own order
 - App drawer: drag to reorder the apps inside a drawer folder
@@ -23,7 +23,7 @@ Added:
 - Check for updates, in Settings
 
 Fixed:
-- Swipes over some widgets did not open the app drawer or run their gesture
+- Swipes over some widgets did not open the app drawer or run their gesture ([#3](https://github.com/jwlei/nebula-launcher/issues/3))
 - The search window sometimes opened without the keyboard
 - The app drawer could not be made fully transparent
 - Corner notification badges were cut off in an open folder
