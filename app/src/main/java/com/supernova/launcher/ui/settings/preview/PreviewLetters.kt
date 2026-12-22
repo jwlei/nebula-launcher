@@ -62,13 +62,21 @@ internal class PreviewLetters private constructor(
         headings += this
     }
 
-    // Over the edge the two rows share, taking no room, as RestLine draws it.
-    fun line(): View = View(context).apply {
-        val thick = dp(RestLine.THICK_DP).roundToInt().coerceAtLeast(1)
-        setBackgroundColor(ColorUtils.setAlphaComponent(ink, (Color.alpha(ink) * RestLine.SHADE).roundToInt()))
-        layoutParams = LinearLayout.LayoutParams(dp(RestLine.LENGTH_DP).roundToInt(), thick).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-            setMargins(0, -thick / 2, 0, thick / 2 - thick)
+    // Over the edge the last row and the next one added share, taking no
+    // room, as RestLine draws it.
+    fun addLine(items: LinearLayout) {
+        val line = View(context)
+        val thick = line.dp(RestLine.THICK_DP).roundToInt().coerceAtLeast(1)
+        line.setBackgroundColor(ColorUtils.setAlphaComponent(ink, (Color.alpha(ink) * RestLine.SHADE).roundToInt()))
+        val params = LinearLayout.LayoutParams(line.dp(RestLine.LENGTH_DP).roundToInt(), thick)
+        params.gravity = Gravity.CENTER_HORIZONTAL
+        params.setMargins(0, -thick / 2, 0, thick / 2 - thick)
+        items.addView(line, params)
+        // Each time, as the names move with the icons' size.
+        items.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+            val under = items.getChildAt(items.indexOfChild(line) + 1)
+            val start = under?.let { RestLine.nameStart(it, line.width.toFloat()) }
+            line.translationX = if (start == null) 0f else start - line.left
         }
     }
 

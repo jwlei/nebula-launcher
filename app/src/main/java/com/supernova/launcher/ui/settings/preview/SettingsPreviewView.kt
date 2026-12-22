@@ -1732,7 +1732,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             headings.sample(viewModel.visibleApps(), shown).forEach { (letter, parts) ->
                 items.addView(headings.heading(letter), matchWidth())
                 parts.forEachIndexed { index, under ->
-                    if (index > 0) items.addView(headings.line())
+                    if (index > 0) headings.addLine(items)
                     addDrawerApps(items, sampleApps(viewModel, shown, under), list, columns)
                 }
             }
