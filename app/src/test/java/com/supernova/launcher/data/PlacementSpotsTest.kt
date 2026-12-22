@@ -122,10 +122,27 @@ class PlacementSpotsTest {
 
     @Test
     fun `half-cell widget spans and starting position are in grid units`() {
-        val widget = app("w", 4, 2).copy(itemType = ItemType.WIDGET, halfCells = true, spanX = 3, spanY = 4)
+        val widget = WidgetUnits.withSteps(
+            app("w", 4, 2).copy(itemType = ItemType.WIDGET, spanX = 3, spanY = 4), WidgetUnits.HALVES
+        )
         val cells = spots(LauncherModel(items = listOf(widget)), "w")
         assertEquals(12, cells.size)
         assertTrue(PlacementSpots.isWhere(Cell(0, 2, 1), widget))
+    }
+
+    // Two cells by one and a third, a third of a cell in from cell 2: on a
+    // quarter step across and a third down.
+    @Test
+    fun `a widget on finer steps counts whole cells, each way in its own`() {
+        val widget = WidgetUnits.withSteps(
+            app("w", 5, 4).copy(itemType = ItemType.WIDGET, spanX = 8, spanY = 4), WidgetUnits.Steps(4, 3)
+        )
+        val cells = spots(LauncherModel(items = listOf(widget)), "w").filterIsInstance<Cell>()
+        // Three columns and four rows of top left corners keep it on the page.
+        assertEquals(12, cells.size)
+        assertEquals(2 to 3, cells.maxOf { it.cellX } to cells.maxOf { it.cellY })
+        val own = cells.single { PlacementSpots.isWhere(it, widget) }
+        assertEquals(1 to 1, own.cellX to own.cellY)
     }
 
     @Test

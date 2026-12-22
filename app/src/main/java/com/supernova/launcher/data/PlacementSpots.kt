@@ -62,12 +62,13 @@ object PlacementSpots {
         val cols: Int,
         val rows: Int
     ) {
-        // A widget may span half cells. Check the exact footprint that
-        // widgetDropRect will place at the chosen top-left cell.
-        private val units = if (moving.halfCells) 2f else 1f
+        // A widget may span parts of a cell. Check the exact footprint that
+        // widgetDropRect will place at the chosen top-left cell. Nebula: in
+        // the widget's own steps (WidgetUnits), where upstream has halves.
+        private val steps = WidgetUnits.of(moving)
         private val multi = moving.itemType == ItemType.WIDGET || moving.isLargeIcon
-        private val width = if (multi) moving.spanX / units else 1f
-        private val height = if (multi) moving.spanY / units else 1f
+        private val width = if (multi) moving.spanX / steps.x.toFloat() else 1f
+        private val height = if (multi) moving.spanY / steps.y.toFloat() else 1f
 
         fun spotAt(cellX: Int, cellY: Int, shown: Map<LauncherItem, WorkspaceGeometry.CellRect>): Spot? {
             val cx = cellX + HALF
@@ -137,9 +138,9 @@ object PlacementSpots {
     // The spot the icon stands at now, where the screen reader starts.
     fun isWhere(spot: Spot, item: LauncherItem): Boolean = when (spot) {
         is Cell -> {
-            val units = if (item.halfCells) 2 else 1
+            val steps = WidgetUnits.of(item)
             item.container == ContainerType.WORKSPACE && spot.page == item.page &&
-                spot.cellX == item.cellX / units && spot.cellY == item.cellY / units
+                spot.cellX == item.cellX / steps.x && spot.cellY == item.cellY / steps.y
         }
         is Dock -> spot.target == null && spot.rank == item.rank && item.container == ContainerType.DOCK
         else -> false
