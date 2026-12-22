@@ -52,6 +52,14 @@ class FolderPopup(private val context: Context) {
     // for an immersive card only; set before show() and taken by the next one.
     var largeTitle = false
 
+    // Nebula: what follows once Back has closed the card (FolderBack), for a
+    // folder opened inside another; set before show() and taken by the next.
+    var onBack: (() -> Unit)? = null
+
+    // Nebula: where the card is scrolled to as it opens, for one Back opens
+    // again; set before show() and taken by the next.
+    var place: FolderPlace? = null
+
     // A folder of this many was touched, or let go of.
     fun onFolderTouched(count: Int, down: Boolean) = if (down) parts.prepare(count) else parts.stop()
 
@@ -298,6 +306,7 @@ class FolderPopup(private val context: Context) {
 
         binding.folderGrid.adapter = adapter
         adapter.submit(members)
+        place.also { place = null }?.putBack(binding.folderGrid.layoutManager)
         if (showTitle && showCount) {
             // Kept to the folder's contents as apps leave or are added.
             fun showCount() {
@@ -323,12 +332,7 @@ class FolderPopup(private val context: Context) {
             binding.folderEditButton.setOnClickListener { onMenu(it) }
         }
 
-        val popup = PopupWindow(
-            binding.root,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            ViewGroup.LayoutParams.MATCH_PARENT,
-            true
-        ).apply {
+        val popup = FolderWindow(binding.root, onBack.also { onBack = null }).apply {
             setBackgroundDrawable(ColorDrawable(0))
             elevation = 16f
             isOutsideTouchable = true
@@ -432,14 +436,15 @@ class FolderPopup(private val context: Context) {
             }
         }
         if (animate) popup.exitTransition = PopupExit(anchor, ::collapse)
-        binding.folderScrim.setOnClickListener { popup.dismiss() }
+        fun close() = popup.dismiss(animate = true)
+        binding.folderScrim.setOnClickListener { close() }
         // An immersive card leaves no scrim to tap: its own empty space
         // closes it, as the space round any other card does. The card is
         // reused, so a card that is not immersive is given none back.
-        binding.folderCard.setOnClickListener(if (fill) View.OnClickListener { popup.dismiss() } else null)
+        binding.folderCard.setOnClickListener(if (fill) View.OnClickListener { close() } else null)
         // Nebula: and the cells left empty beside the last icons, whose taps
         // the grid takes from the card.
-        if (fill) binding.folderGrid.addOnItemTouchListener(EmptyTaps(binding.folderGrid) { popup.dismiss() })
+        if (fill) binding.folderGrid.addOnItemTouchListener(EmptyTaps(binding.folderGrid) { close() })
 
         // Renaming in the title brings up the keyboard, which covered a card
         // opened low on the screen, title and all. While it is up the card

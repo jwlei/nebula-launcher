@@ -4,7 +4,6 @@ import android.content.IntentSender
 import android.graphics.drawable.Drawable
 import android.os.SystemClock
 import android.view.View
-import android.view.ViewGroup
 import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -261,14 +260,6 @@ class PrivateSpaceCard(
             className = app.className,
             userSerial = app.userSerial
         )
-    }
-
-    // The home icon or dock icon bound to a desktop item, if it is showing.
-    private fun findItemView(root: View, itemId: String): View? = when {
-        root.getTag(R.id.tag_item_id) == itemId && root.isShown -> root
-        root is ViewGroup ->
-            (0 until root.childCount).firstNotNullOfOrNull { findItemView(root.getChildAt(it), itemId) }
-        else -> null
     }
 
     private companion object {

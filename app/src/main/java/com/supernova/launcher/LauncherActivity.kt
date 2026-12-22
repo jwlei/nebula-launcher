@@ -137,6 +137,8 @@ import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
 import com.supernova.launcher.ui.IconDoubleTap
+import com.supernova.launcher.ui.FolderBack
+import com.supernova.launcher.ui.OuterFolder
 import com.supernova.launcher.ui.FolderPopup
 import com.supernova.launcher.ui.FolderSpacing
 import com.supernova.launcher.ui.FolderReorderDrag
@@ -348,7 +350,7 @@ class LauncherActivity :
                 override fun homeIsClear(): Boolean = this@LauncherActivity.homeIsClear()
 
                 override fun closeOtherCards() {
-                    activeFolderPopup?.dismiss()
+                    activeFolderPopup?.dismiss(animate = true)
                     activeFolderPopup = null
                 }
 
@@ -4412,7 +4414,7 @@ class LauncherActivity :
         // A folder card is a window of its own: a shortcut dragged out of a
         // member's menu left it standing over the home screen. Not the card
         // a drag is carried by, which closes with the drop.
-        activeFolderPopup?.takeUnless { drag.ownsGestureIn(it) }?.dismiss()
+        activeFolderPopup?.takeUnless { drag.ownsGestureIn(it) }?.dismiss(animate = true)
         hideDrawer()
         if (::search.isInitialized && search.isOpen) search.hide()
         if (::feed.isInitialized && feed.isOpen) feed.close()
@@ -4498,7 +4500,7 @@ class LauncherActivity :
             // Past the lock again, if the unlock ran out while its list stayed open.
             val takeOut = {
                 com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
-                source?.dismiss()
+                source?.dismiss(animate = true)
                 Unit
             }
             menu.addRow(getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
@@ -4516,7 +4518,7 @@ class LauncherActivity :
             if (noLock) {
                 Toast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
             } else {
-                source?.dismiss()
+                source?.dismiss(animate = true)
                 com.supernova.launcher.ui.MakePrivate.run(this, viewModel, app, ::showMadePrivateBar)
             }
         }
@@ -4607,7 +4609,7 @@ class LauncherActivity :
                 add(getString(R.string.add_to_home_short), R.drawable.ic_menu_add, getString(R.string.add_to_home)) {
                     placeTapped(viewModel.state.value.currentPage) { spot ->
                         viewModel.addAppToWorkspace(app, spot.page, spot.cellX, spot.cellY)
-                        source?.dismiss()
+                        source?.dismiss(animate = true)
                         closeItemSources()
                     }
                 }
@@ -4620,7 +4622,7 @@ class LauncherActivity :
         }
         addUninstallRow(menu, extras, app)
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
-            source?.dismiss()
+            source?.dismiss(animate = true)
             editDrawerApp(app, inDock = drawer.inDock(anchor))
         }
         // A hidden app only gets here through search or Show hidden apps,
@@ -4628,11 +4630,11 @@ class LauncherActivity :
         if (viewModel.isAppHidden(app)) {
             menu.addRow(getString(R.string.unhide_app), R.drawable.ic_menu_hide) {
                 viewModel.setAppHidden(app, false)
-                source?.dismiss()
+                source?.dismiss(animate = true)
             }
         } else if (PopupExtraRow.HIDE in extras) {
             menu.addRow(getString(R.string.hide_app), R.drawable.ic_menu_hide) {
-                source?.dismiss()
+                source?.dismiss(animate = true)
                 com.supernova.launcher.ui.HideApp.run(binding.root, viewModel, app)
             }
         }
@@ -4650,7 +4652,7 @@ class LauncherActivity :
                 onLongPress = shortcutDrag(menu, app.packageName, shortcut, app.userSerial).takeUnless { homeClosed }
             ) {
                 launchShortcut(app.packageName, shortcut.id, app.userSerial, anchor)
-                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss()
+                if (viewModel.state.value.prefs.folderCloseOnLaunch) source?.dismiss(animate = true)
                 if (::search.isInitialized && search.isOpen) search.hide()
             }
         }
@@ -5628,9 +5630,11 @@ class LauncherActivity :
     }
 
     // A tap in a home folder's card. A folder inside opens in the card's
-    // place (#369); Back then closes it, as a drawer folder's does.
+    // place (#369, openFolder), and Back then returns to this one.
     // look: the settings its card is drawn with (FolderLooks.prefs).
-    private fun openFolderMember(anchor: View, member: LauncherItem, look: LauncherPrefs, closeCard: () -> Unit) {
+    private fun openFolderMember(
+        member: LauncherItem, look: LauncherPrefs, closeCard: () -> Unit, openFolder: (LauncherItem) -> Unit
+    ) {
         // A swipe-to-open folder inside works as on home: a tap opens its
         // first app, and only a folder with nothing to launch opens (#438).
         val target = if (member.itemType == ItemType.FOLDER && member.swipeToOpen) {
@@ -5639,8 +5643,7 @@ class LauncherActivity :
             member
         }
         if (target.itemType == ItemType.FOLDER) {
-            closeCard()
-            showFolderPopup(anchor, target)
+            openFolder(target)
         } else {
             if (look.folderCloseOnLaunch) closeCard()
             if (target === member) launchTappedItem(target, labeled = look.folderLabels) else launchItem(target)
@@ -5686,7 +5689,8 @@ class LauncherActivity :
     private fun onFolderTouched(folder: LauncherItem, down: Boolean) =
         folderPopup.onFolderTouched(if (down) viewModel.folderMembers(folder.id).size else 0, down)
 
-    private fun showFolderPopup(anchor: View, folder: LauncherItem) {
+    // outer: the folders it was opened through, for Back (FolderBack).
+    private fun showFolderPopup(anchor: View, folder: LauncherItem, outer: List<OuterFolder> = emptyList()) {
         var folderAdapter: FolderMemberAdapter? = null
         var popup: android.widget.PopupWindow? = null
         // Moving an app inside the card, before it is taken out past the
@@ -5704,19 +5708,25 @@ class LauncherActivity :
             lifecycleScope.launch {
                 withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) { viewModel.state.first { it.model !== before } }
                 val remaining = viewModel.folderMembers(folder.id)
-                if (remaining.isEmpty()) popup?.dismiss() else folderAdapter?.submit(remaining)
+                if (remaining.isEmpty()) popup?.dismiss(animate = true) else folderAdapter?.submit(remaining)
             }
         }
 
         // Nebula: the Folders page's settings with this folder's own in
         // their place (FolderLooks), for everything the card draws.
         val folderPrefs = com.supernova.launcher.ui.FolderLooks.prefs(viewModel.state.value.prefs, folder.folderLook)
+        // A folder inside, opened in place of this card.
+        val openInPlace: (LauncherItem) -> Unit = {
+            val through = outer + OuterFolder.of(folder.id, popup)
+            popup?.dismiss(animate = true)
+            showFolderPopup(anchor, it, through)
+        }
         val adapter = FolderMemberAdapter(
             appCatalog = viewModel.appCatalog(),
             showLabels = folderPrefs.folderLabels,
             labelPrefs = folderPrefs,
             iconScale = if (folderPrefs.folderMatchDesktop) folderPrefs.iconScale else folderPrefs.folderIconScale,
-            onClick = { openFolderMember(anchor, it, folderPrefs) { popup?.dismiss() } },
+            onClick = { openFolderMember(it, folderPrefs, { popup?.dismiss(animate = true) }, openInPlace) },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
             // another place in the folder, or out past the card's edge onto
@@ -5728,7 +5738,7 @@ class LauncherActivity :
             onLongPress = { memberView, member ->
                 memberMenu?.dismiss()
                 drag.arm(memberView, DragPayload.ExistingItem(member.id), window = popup) {
-                    folderMemberMenu(folder, member, memberView, { popup?.dismiss() }, ::applied).also {
+                    folderMemberMenu(folder, member, memberView, { popup?.dismiss(animate = true) }, ::applied).also {
                         it.show(memberView, menuTouchX)
                         memberMenu = it
                     }
@@ -5741,13 +5751,9 @@ class LauncherActivity :
         // Swipes work in the open folder too, as on the home screen: an
         // app's, and a folder inside's from its Edit sheet. A swipe-to-open
         // folder's swipe up opens it in place of this card.
-        val openInPlace: (LauncherItem) -> Unit = {
-            popup?.dismiss()
-            showFolderPopup(anchor, it)
-        }
         adapter.attachSwipe = { tile, member ->
             attachIconSwipe(tile, member, openFolder = openInPlace) {
-                if (folderPrefs.folderCloseOnLaunch) popup?.dismiss()
+                if (folderPrefs.folderCloseOnLaunch) popup?.dismiss(animate = true)
             }
             bindOpenFolderAction(tile, member, openInPlace)
         }
@@ -5765,6 +5771,13 @@ class LauncherActivity :
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        folderPopup.onBack = FolderBack.action(
+            outer, { FolderBack.homeFolder(viewModel.state.value.model.items, it) }
+        ) { back ->
+            folderPopup.place = back.place
+            val from = FolderBack.anchor(anchor, outer.first().id, binding.workspacePager)
+            showFolderPopup(from, back.folder, back.outer)
+        }
         popup = folderPopup.show(
             anchor = anchor,
             title = folder.label,
@@ -5981,7 +5994,10 @@ class LauncherActivity :
 
     // Drawer folders (FOLDER-type groups): the same popup chrome fed from
     // LaunchableApps via transient items - nothing here touches the model.
-    private fun showDrawerFolderPopup(anchor: View, group: DrawerGroup, members: List<LaunchableApp>) {
+    // outer: the folders it was opened through, for Back (FolderBack).
+    private fun showDrawerFolderPopup(
+        anchor: View, group: DrawerGroup, members: List<LaunchableApp>, outer: List<OuterFolder> = emptyList()
+    ) {
         // Nebula: the Folders page's settings with this folder's own in
         // their place (FolderLooks).
         val prefs = com.supernova.launcher.ui.FolderLooks.prefs(
@@ -6003,10 +6019,11 @@ class LauncherActivity :
             iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
             onClick = { item ->
                 // A folder inside opens in this card's place; Back then
-                // closes it, not back to this one.
+                // returns to this one.
                 val child = held[item.id]
-                if (child != null || prefs.folderCloseOnLaunch) popup?.dismiss()
-                child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it)) }
+                val through = outer + OuterFolder.of(group.id, popup)
+                if (child != null || prefs.folderCloseOnLaunch) popup?.dismiss(animate = true)
+                child?.let { showDrawerFolderPopup(anchor, it, viewModel.drawerFolderApps(it), through) }
                 item.toLaunchableApp()?.let { launchApp(it) }
             },
             // An app in a drawer folder is a drawer icon like any other: its
@@ -6056,6 +6073,14 @@ class LauncherActivity :
         folderPopup.largeTitle = com.supernova.launcher.data.DrawerExtras.of(prefs).folderLargeTitle
         val styled = com.supernova.launcher.ui.theme.Styles.resolve(this, prefs)
             .of(com.supernova.launcher.ui.theme.SurfaceId.FOLDER)
+        folderPopup.onBack = FolderBack.action(
+            outer,
+            { FolderBack.drawerFolder(viewModel.drawerFolderGroups(), it, viewModel::drawerFolderHasContent) }
+        ) { back ->
+            folderPopup.place = back.place
+            val from = FolderBack.anchor(anchor, outer.first().id, binding.workspacePager)
+            showDrawerFolderPopup(from, back.folder, viewModel.drawerFolderApps(back.folder), back.outer)
+        }
         popup = folderPopup.show(
             anchor = anchor,
             title = group.name,
