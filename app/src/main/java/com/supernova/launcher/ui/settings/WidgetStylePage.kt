@@ -22,7 +22,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     private val rows = HeldRows(host.context, host.actions.pickChoice, held)
     private val clock = ClockRows(held, rows)
     private val stack = StackRows(held, rows)
-    private val own = OwnWidgetRows(held, rows)
+    private val own = OwnWidgetRows(held, rows, host.actions)
     private val folderRows = FolderWidgetRows(held, rows)
 
     override val section: SettingsSection by lazy {
@@ -58,6 +58,8 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         host.resets.offerOne(anchor, host.context.getString(R.string.reset_to_default), ::reset)
 
     override fun key(): String = held.target.key()
+
+    override fun resumed() = own.resumed()
 
     override val widget = held.shownWidget()
 

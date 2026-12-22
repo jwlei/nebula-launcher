@@ -86,6 +86,9 @@ class SupernovaNotificationListener : NotificationListenerService() {
         live = java.lang.ref.WeakReference(this)
         handler.removeCallbacks(refreshRunnable)
         handler.post(refreshRunnable)
+        // Nebula: the access was just given, or the app started: the widgets
+        // that show what is playing follow it from here.
+        com.supernova.launcher.widget.own.MediaWatch.ensure(this)
     }
 
     override fun onListenerDisconnected() {

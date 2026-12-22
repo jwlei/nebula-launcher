@@ -1,9 +1,6 @@
 package com.supernova.launcher.ui.settings
 
-import android.content.Intent
 import com.supernova.launcher.R
-import com.supernova.launcher.widget.CalendarEvents
-import com.supernova.launcher.widget.CalendarPermissionActivity
 import com.supernova.launcher.widget.own.BatterySettings
 import com.supernova.launcher.widget.own.GlanceSettings
 import com.supernova.launcher.widget.own.MediaSettings
@@ -17,9 +14,14 @@ import com.supernova.launcher.widget.own.SettingsOf
 // Nebula: the rows of Nebula's own widgets (widget/own) on their widget
 // page, each kind's settings by widget id: stored, and the widget drawn
 // again, with every change.
-internal class OwnWidgetRows(private val held: HeldWidget, private val rows: HeldRows) {
+internal class OwnWidgetRows(
+    private val held: HeldWidget,
+    private val rows: HeldRows,
+    actions: SettingsCatalogue.Actions
+) {
 
     private val kind: OwnWidget? = OwnWidget.of(held.context, held.provider)
+    private val access = GlanceAccess(held.context, actions)
 
     fun rows(): List<SettingItem> = when (kind) {
         OwnWidget.MEDIA -> media()
@@ -40,6 +42,12 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             OwnWidget.SCREEN_TIME -> Held(OwnSettings.screenTime).set(ScreenTimeSettings())
             null -> Unit
         }
+    }
+
+    // At a glance drawn again: the access it lacked may have come on a system
+    // screen, which tells nobody.
+    fun resumed() {
+        if (kind == OwnWidget.GLANCE) OwnWidget.GLANCE.redraw(held.context, held.id)
     }
 
     // One widget's settings of its kind, read as each row is bound.
@@ -89,20 +97,21 @@ internal class OwnWidgetRows(private val held: HeldWidget, private val rows: Hel
             rows.choice(R.string.clock_align, GLANCE_ALIGNS, { own.value().align }) {
                 own.set(own.value().copy(align = it))
             },
-            rows.toggle(R.string.widget_glance_events, { own.value().events }) { on ->
-                own.set(own.value().copy(events = on))
-                // Events need the calendar: asked for here, as the Calendar
-                // widget asks from its own tap.
-                if (on && !CalendarEvents.granted(held.context)) {
-                    held.context.startActivity(Intent(held.context, CalendarPermissionActivity::class.java))
-                }
+            own.panel({ it.panel }) { s, v -> s.copy(panel = v) },
+            // The widget has one line under the date (Glance.pick).
+            SettingItem.Header(R.string.widget_glance_one_at_a_time),
+            rows.toggle(R.string.widget_glance_events, { own.value().events }) {
+                own.set(own.value().copy(events = it))
+                // Switched on by hand, it asks at once.
+                if (access.missing(GlanceAccess.Need.CALENDAR, own.value())) access.ask(GlanceAccess.Need.CALENDAR)
             },
+            access.row(GlanceAccess.Need.CALENDAR, own::value),
             rows.toggle(R.string.widget_glance_alarm, { own.value().alarm }) { own.set(own.value().copy(alarm = it)) },
             rows.toggle(R.string.widget_glance_media, { own.value().media }) { own.set(own.value().copy(media = it)) },
+            access.row(GlanceAccess.Need.NOTIFICATIONS, own::value),
             rows.toggle(R.string.widget_glance_battery, { own.value().battery }) {
                 own.set(own.value().copy(battery = it))
-            },
-            own.panel({ it.panel }) { s, v -> s.copy(panel = v) }
+            }
         )
     }
 

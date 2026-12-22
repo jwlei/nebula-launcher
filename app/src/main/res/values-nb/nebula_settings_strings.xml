@@ -712,6 +712,10 @@
     <string name="widget_glance_battery_low">Batteri på %1$d %%</string>
     <string name="widget_glance_charging">Lader, %1$d %%</string>
     <string name="widget_glance_event">Hendelse</string>
+    <string name="widget_glance_one_at_a_time">Under datoen, én om gangen</string>
+    <string name="widget_glance_needs_calendar">Trenger kalendertilgang</string>
+    <string name="widget_glance_needs_calendar_summary">Trykk for å gi tilgang, så modulen kan vise hendelsene dine</string>
+    <string name="widget_glance_needs_notifications_summary">Trykk for å gi tilgang, så modulen kan vise det som spilles</string>
     <string name="widget_photo_title">Bilderamme</string>
     <string name="widget_photo_description">Et bilde av deg, eller noen som bytter på</string>
     <string name="widget_photo_choose">Trykk for å velge bilder</string>

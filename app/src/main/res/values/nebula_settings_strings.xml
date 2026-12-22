@@ -885,6 +885,13 @@
     <string name="widget_glance_battery_low">Battery at %1$d%%</string>
     <string name="widget_glance_charging">Charging, %1$d%%</string>
     <string name="widget_glance_event">Event</string>
+    <!-- Over the switches for what the widget may say under the date: it shows only the most pressing one. -->
+    <string name="widget_glance_one_at_a_time">Under the date, one at a time</string>
+    <!-- A row under Calendar events while the access is missing; a tap asks for it. -->
+    <string name="widget_glance_needs_calendar">Needs calendar access</string>
+    <string name="widget_glance_needs_calendar_summary">Tap to allow it, so the widget can show your events</string>
+    <!-- The same under What is playing, beneath "Needs notification access". -->
+    <string name="widget_glance_needs_notifications_summary">Tap to allow it, so the widget can show what is playing</string>
     <!-- Between two values on one line (a summary's parts, a widget's title and time). -->
     <string name="separator" translatable="false">" · "</string>
     <!-- A choice's name, then a sentence on what it does: what a screen reader says of a Quick start tile. -->

@@ -992,6 +992,7 @@ class SettingsActivity : AppCompatActivity() {
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
         render()
+        itemPage?.resumed()
     }
 
     // A retained task's dim layer can sit above Settings during the
