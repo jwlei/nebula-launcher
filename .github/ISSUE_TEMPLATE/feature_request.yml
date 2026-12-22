@@ -1,0 +1,18 @@
+name: Feature request
+description: An idea for something new in Nebula, or a change to how it works.
+labels: ["enhancement"]
+body:
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before you post
+      options:
+        - label: I searched [existing issues](https://github.com/jwlei/nebula-launcher/issues?q=is%3Aissue) and this isn't there yet.
+          required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like Nebula to do?
+      description: What you want to do with it, and how you do it today if you can. Screenshots and videos help.
+    validations:
+      required: true
