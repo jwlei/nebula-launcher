@@ -42,6 +42,7 @@ import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import com.supernova.launcher.widget.WidgetResizeFrame
 import com.supernova.launcher.widget.WidgetSizing
 import kotlin.math.abs
@@ -285,6 +286,9 @@ class LiveDragController(
     private var pendingDragStartX = Float.NaN
     private var pendingDragStartY = Float.NaN
     private var dragSourceView: View? = null
+    // Nebula: the widget an icon was lifted out of (an open folder's). Let go
+    // over it, the icon goes back to its place there.
+    private var dragOrigin: SupernovaWidgetHostView? = null
     // The desktop page the dragged item was picked up from: emptied by the
     // drag, it goes even while in view.
     private var dragSourcePage: Int? = null
@@ -842,6 +846,8 @@ class LiveDragController(
         dragLayer.cancel()
         val prefs = viewModel.state.value.prefs
         dragSourceView = anchor
+        dragOrigin = generateSequence(anchor.parent) { it.parent }
+            .firstNotNullOfOrNull { it as? SupernovaWidgetHostView }
         dragSourcePage = (payload as? DragPayload.ExistingItem)?.itemId?.let(::itemById)
             ?.takeIf { it.container == ContainerType.WORKSPACE }?.page
         dragFromDrawer = payload.isNew
@@ -1086,6 +1092,9 @@ class LiveDragController(
     private fun showDockMerge(slot: View?) =
         dockMergeHover.show((slot as? ViewGroup)?.getChildAt(0), viewModel.state.value.prefs)
 
+    private fun overOrigin(x: Int, y: Int): Boolean =
+        dragOrigin?.takeIf { it.isShown }?.screenRect()?.contains(x, y) == true
+
     private fun findDragTarget(rawX: Float, rawY: Float): DragTarget {
         val x = rawX.toInt()
         val y = rawY.toInt()
@@ -1094,6 +1103,7 @@ class LiveDragController(
                 if (zone.isVisible && zone.screenRect().contains(x, y)) return DragTarget.Zone(zone)
             }
         }
+        if (overOrigin(x, y)) return DragTarget.None
         // Widgets never dock, so for one the dock is no target: a release over
         // it counts as a release over nothing, and a placed widget flies back.
         // Nor does a shortcut row from the add sheet.
@@ -1424,7 +1434,8 @@ class LiveDragController(
         dragSourceView = currentDragSource(payload)
         // From a folder inside a folder (#369), the nearest of them whose
         // icon is in view.
-        val holders = (payload as? DragPayload.ExistingItem)
+        // Nebula: one lifted out of a widget goes back to the widget.
+        val holders = (payload as? DragPayload.ExistingItem)?.takeIf { dragOrigin == null }
             ?.let { com.supernova.launcher.data.NestedFolders.holders(viewModel.state.value.model.items, it.itemId) }
             .orEmpty()
         val source = if (holders.isNotEmpty()) {
@@ -1435,8 +1446,9 @@ class LiveDragController(
         // Nebula: and in view. After a page flip the source is still shown,
         // on the page left behind, and the picture flew off the screen's edge
         // to it; it fades at the finger instead.
+        val fromPicker = dragFromDrawer && dragOrigin == null
         val home = source?.takeIf {
-            it.isShown && isOnScreen(it) && !dragFromDrawer &&
+            it.isShown && isOnScreen(it) && !fromPicker &&
                 payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
         }
             ?.let { sourceRect(it, payload) }
@@ -1698,6 +1710,7 @@ class LiveDragController(
         pendingFrontPageCount = -1
         val prefs = viewModel.state.value.prefs
         dragSourceView = null
+        dragOrigin = null
         dragFromDrawer = false
         // A fly-back's picture lands exactly over the source, so the source is
         // simply there as the picture goes: fading in from nothing would leave

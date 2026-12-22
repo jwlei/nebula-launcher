@@ -438,9 +438,9 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     private var downY = 0f
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val longPressCheck = Runnable {
-        if (parent != null && hasWindowFocus() && !longPressFired) {
-            longPressFired = performLongClick()
-        }
+        val waiting = parent != null && hasWindowFocus() && !longPressFired
+        // Nebula: held on an icon in an open folder, that icon has its own.
+        if (waiting && hosted?.holdsPress != true) longPressFired = performLongClick()
     }
 
     override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {

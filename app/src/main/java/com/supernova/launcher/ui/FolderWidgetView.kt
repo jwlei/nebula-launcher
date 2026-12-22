@@ -23,14 +23,16 @@ import java.util.Collections
 import java.util.WeakHashMap
 
 // Nebula: a Folder widget: its folder's icons (FolderWidgetTiles), scrolled
-// up and down where they don't all fit, with the folder's name over or under
-// them (FolderWidgetHeader). Its background, corners, border and padding are
+// where they don't all fit, with the folder's name over or under them
+// (FolderWidgetHeader). Its background, corners, border and padding are
 // the widget's look (WidgetLooks), drawn by the view it is in; the icons and
 // labels are the folder's own, as on its card (FolderLooks).
 //
-// A hold anywhere is the widget's (its menu and its drag), as on any other
-// widget: SupernovaWidgetHostView times it. taps: null where the widget is
-// only shown, on its page in Settings.
+// A hold on an icon is the icon's (its menu, and its drag: among the others,
+// FolderWidgetArrange, or out of the widget), as on its folder's card.
+// Anywhere else it is the widget's, as on any other widget:
+// SupernovaWidgetHostView times it. taps: null where the widget is only
+// shown, on its page in Settings.
 @SuppressLint("ViewConstructor")
 class FolderWidgetView(
     context: Context,
@@ -43,6 +45,7 @@ class FolderWidgetView(
     interface Taps {
         // labeled: whether the tile shows its name.
         fun open(content: FolderWidgetContent, item: LauncherItem, from: View, labeled: Boolean)
+        fun hold(widget: FolderWidgetView, content: FolderWidgetContent, item: LauncherItem, from: View)
         fun choose(widgetId: Int)
     }
 
@@ -61,15 +64,22 @@ class FolderWidgetView(
 
     private val contents = FolderWidgetContents(context, viewModel)
     private val header = FolderWidgetHeader(context)
-    private val tiles = FolderWidgetTiles(context, viewModel, icons) { host.performLongClick() }
+    private val tiles = FolderWidgetTiles(context, viewModel, icons)
     private val notice = TextView(context).apply {
         gravity = Gravity.CENTER
         setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_secondary))
     }
     private var shown: Shown? = null
+    private val arrange = FolderWidgetArrange(
+        host, tiles,
+        keep = { taps?.let { FolderWidgetPicker(context, viewModel, widgetId).arranger() } },
+        redraw = ::refresh
+    )
 
     val widgetId: Int get() = host.appWidgetId
     override val view: View get() = this
+    override val holdsPress: Boolean get() = tiles.holdsPress
+    override var sideways: Boolean by tiles::sideways
 
     init {
         orientation = VERTICAL
@@ -83,8 +93,14 @@ class FolderWidgetView(
         refresh()
     }
 
-    // Its settings, its folder or the launcher's may have changed.
+    // The drag among the others of the icon just held.
+    fun arrangeDrag(layer: DragLayer): LiveDragController.WindowDrag? =
+        arrange.drag(layer) { viewModel.state.value.prefs }
+
+    // Its settings, its folder or the launcher's may have changed. With an
+    // icon in the hand it waits until that is let go of.
     fun refresh() {
+        if (arrange.busy) return
         val settings = FolderWidgetSettings.store.of(context, widgetId)
         val content = contents.of(settings)
         val state = viewModel.state.value
@@ -110,6 +126,8 @@ class FolderWidgetView(
         tiles.wear(text)
     }
 
+    override fun turns(dx: Float): Boolean = tiles.scroll.turns(dx)
+
     // Its folder's card, for its look (WidgetLooks). A folder with a style
     // of its own is resolved with that; the launcher's is put back after it,
     // as the last one resolved is the one drawables read (SurfaceGradients).
@@ -130,9 +148,11 @@ class FolderWidgetView(
             (content.title.isNotBlank() || count != null)
         header.show(content.title, count, next.settings.headerAt)
         placeHeader(next.settings.headerAt.top)
-        tiles.show(content, next.prefs, next.settings) { item, from ->
-            taps?.open(content, item, from, next.prefs.folderLabels)
-        }
+        val acts = FolderWidgetTiles.Acts(
+            tap = { item, from -> taps?.open(content, item, from, next.prefs.folderLabels) },
+            hold = taps?.let { { item, from -> it.hold(this, content, item, from) } }
+        )
+        tiles.show(content, next.prefs, next.settings, acts)
     }
 
     private fun noticeOf(next: Shown): Int? = when {

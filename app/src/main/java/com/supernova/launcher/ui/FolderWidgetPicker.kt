@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.FolderPlaces
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LabelOrder
@@ -51,6 +52,33 @@ class FolderWidgetPicker(
     // is edited where it is.
     fun selectApps() {
         source()?.takeIf { it.kind == Kind.OWN }?.let(::tickApps)
+    }
+
+    // Whether an app can go from its own folder: not the last one, as there
+    // is never an empty one.
+    fun canRemove(key: String): Boolean = ownApps && source()?.apps.orEmpty().let { key in it && it.size > 1 }
+
+    // What saves its folder's icons (their ids) in a new order, by hand
+    // (FolderWidgetArrange). Null where they can't be moved about, as on the
+    // folder's card: under a locked layout, and a drawer folder's under Lock
+    // app drawer.
+    fun arranger(): ((List<String>) -> Unit)? {
+        val prefs = viewModel.state.value.prefs
+        val from = source()
+        val locked = prefs.desktopLocked || (from?.kind == Kind.DRAWER && DrawerExtras.of(prefs).locked)
+        if (from == null || locked) return null
+        return when (from.kind) {
+            Kind.HOME -> { ids -> viewModel.reorderFolder(from.id, ids) }
+            Kind.DRAWER -> { keys -> viewModel.reorderDrawerFolder(from.id, keys) }
+            Kind.OWN -> { keys -> save(from.arranged(keys)) }
+        }
+    }
+
+    // Takes it out. What is returned puts the folder back as it was.
+    fun remove(key: String): () -> Unit {
+        val own = source() ?: return {}
+        save(own.copy(apps = own.apps - key))
+        return { save(own) }
     }
 
     // The home screen's and the dock's, and the folders inside those, by name.

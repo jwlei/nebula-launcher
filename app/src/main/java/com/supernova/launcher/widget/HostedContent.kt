@@ -11,4 +11,15 @@ interface HostedContent {
     // The colour its words are in: the text colour of the widget's look
     // (WidgetLooks), told each time the look is put on.
     fun wear(text: Int)
+
+    // Whether the press under way is on something with a hold of its own, an
+    // icon with its menu: the widget's menu then stays away.
+    val holdsPress: Boolean
+
+    // What doesn't fit is a page away sideways, not a scroll up and down: in
+    // a stack that turns on swipes up and down, which keeps those.
+    var sideways: Boolean
+
+    // Whether a sideways swipe that way (dx < 0: left) brings more of it.
+    fun turns(dx: Float): Boolean
 }

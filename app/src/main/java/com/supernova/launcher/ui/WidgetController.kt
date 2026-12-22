@@ -713,7 +713,10 @@ class WidgetController(
         if (!WidgetStacks.isStack(item)) {
             stackViews.remove(item.id)?.removeAllViews()
             // Out of a stack, it may have been one of those not showing.
-            return buildStackedView(item, 0) { host.onWidgetLongPress(it, item) }.also { it.visibility = View.VISIBLE }
+            return buildStackedView(item, 0) { host.onWidgetLongPress(it, item) }.also {
+                it.visibility = View.VISIBLE
+                scrollSideways(listOf(it), false)
+            }
         }
         val stack = stackViews.getOrPut(item.id) {
             WidgetStackView(activity) { shownInStack[item.id] = it }
@@ -726,8 +729,13 @@ class WidgetController(
         }
         stack.show(pages, shownIn(item))
         styleStack(stack, WidgetStacks.style(item))
+        scrollSideways(pages, stack.turns && stack.vertical)
         return stack
     }
+
+    // Nebula: an open folder scrolls the way its stack doesn't turn.
+    private fun scrollSideways(views: List<View>, sideways: Boolean) =
+        views.forEach { (it as? SupernovaWidgetHostView)?.hosted?.sideways = sideways }
 
     // Nebula: a stack's look, from its settings or their preview.
     fun styleStack(stack: WidgetStackView, style: com.supernova.launcher.data.StackStyle) {
@@ -739,12 +747,18 @@ class WidgetController(
     // The stack view showing this item, if it is one.
     fun stackView(item: LauncherItem): WidgetStackView? = stackViews[item.id]
 
+    // Nebula: the view this item is on its page, a stack's or a widget's.
+    fun viewOf(item: LauncherItem): View? = stackView(item) ?: item.appWidgetId?.let { widgetHostViews[it] }
+
     // The place in its stack of the widget showing.
     fun shownIn(item: LauncherItem): Int = (shownInStack[item.id] ?: 0).coerceIn(0, item.stacked.size)
 
     // Whether a press there, in the screen's coordinates, is on a stack that
-    // turns sideways: a sideways swipe is then its own.
-    fun stackAt(x: Float, y: Float): Boolean = stackClaims(x, y).sideways
+    // turns sideways: a sideways swipe is then its own. Nebula: or on an open
+    // folder with a page before the one it shows, which a swipe to the right
+    // (the feed's) brings back.
+    fun stackAt(x: Float, y: Float): Boolean =
+        stackClaims(x, y).sideways || widgetHostUnder(x, y)?.hosted?.turns(1f) == true
 
     // Nebula: the swipes a press there leaves to a stack, the ones along
     // its axis: up and down for one that turns that way, kept from the

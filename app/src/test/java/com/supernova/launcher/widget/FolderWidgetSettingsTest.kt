@@ -5,6 +5,7 @@ import com.supernova.launcher.widget.FolderWidgetSettings.Kind
 import com.supernova.launcher.widget.FolderWidgetSettings.Side
 import com.supernova.launcher.widget.FolderWidgetSettings.Source
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -46,6 +47,31 @@ class FolderWidgetSettingsTest {
         val places = HeaderAt.entries.map { it.top to it.side }
         assertEquals(6, places.distinct().size)
         assertEquals(true to Side.END, HeaderAt.TOP_END.let { it.top to it.side })
+    }
+
+    // b is private: it isn't among those shown, and is back between the same
+    // two places once it is shown again.
+    @Test
+    fun aNewOrderKeepsThePlaceOfAnAppThatDoesNotShow() {
+        val own = Source(Kind.OWN, apps = listOf("a", "b", "c", "d"))
+        assertEquals(listOf("d", "b", "a", "c"), own.arranged(listOf("d", "a", "c")).apps)
+        assertEquals(own, own.arranged(listOf("a", "c", "d")))
+    }
+
+    @Test
+    fun aFolderIsTheSameOneWithItsAppsMovedAbout() {
+        val own = Source(Kind.OWN, apps = listOf("a", "b"))
+        assertTrue(own.isFolderOf(own.arranged(listOf("b", "a"))))
+        assertFalse(own.isFolderOf(null))
+        assertFalse(Source(Kind.HOME, id = "1").isFolderOf(Source(Kind.HOME, id = "2")))
+    }
+
+    // What is shown may be behind what is kept.
+    @Test
+    fun aNewOrderNeitherAddsNorLosesAnApp() {
+        val own = Source(Kind.OWN, apps = listOf("a", "b", "c"))
+        assertEquals(listOf("c", "a", "b"), own.arranged(listOf("c", "gone", "a", "b")).apps)
+        assertEquals(listOf("b", "a", "c"), own.arranged(listOf("b", "a")).apps)
     }
 
     @Test

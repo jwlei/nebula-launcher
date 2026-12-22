@@ -24,8 +24,8 @@ class FolderMemberAdapter(
     // caller like the drawer's scale. FolderPopup widens its cells with it.
     val iconScale: Float = 1f,
     private val onClick: (LauncherItem) -> Unit,
-    // Nebula: null where a hold is not the tile's own (a Folder widget's,
-    // whose hold anywhere is the widget's).
+    // Nebula: null where a tile has no hold (a Folder widget only shown, on
+    // its page in Settings).
     private val onLongPress: ((View, LauncherItem) -> Unit)?
 ) : RecyclerView.Adapter<FolderMemberAdapter.MemberViewHolder>() {
 

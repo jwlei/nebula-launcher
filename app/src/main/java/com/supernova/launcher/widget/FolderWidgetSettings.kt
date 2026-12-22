@@ -27,7 +27,19 @@ data class FolderWidgetSettings(
         val id: String = "",
         val name: String = "",
         val apps: List<String> = emptyList()
-    )
+    ) {
+        // The same folder, whatever is in it now: its list then stays where it
+        // is scrolled to.
+        fun isFolderOf(other: Source?): Boolean = other != null && kind == other.kind && id == other.id
+
+        // Its apps in the order they show in now. One that doesn't show
+        // (hidden, or made private since) keeps its place among them.
+        fun arranged(shown: List<String>): Source {
+            val moved = shown.filterTo(linkedSetOf()) { it in apps }
+            val next = moved.iterator()
+            return copy(apps = apps.distinct().map { if (it in moved) next.next() else it })
+        }
+    }
 
     enum class Kind { HOME, DRAWER, OWN }
 

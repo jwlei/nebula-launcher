@@ -121,7 +121,10 @@ additions.
 **Widgets**
 - Any app's widgets, alone or in a stack of up to four that you swipe through.
 - Nebula's own: Clock, Clock line, Calendar, Media player, Battery, At a
-  glance, Photo frame, Screen time and a blurred background panel.
+  glance, Photo frame, Screen time, a blurred background panel and Open
+  folder.
+- Open folder: a folder that stays open on the home screen, one you have or
+  a new one. Drag its icons to reorder them; it scrolls when they don't fit.
 - A look for all widgets and a settings page for each one, with the color,
   blur, corners, border, shadow and spacing of the rest of the launcher.
 - Fine positioning: nudge a widget in tiny steps, past the edge of the grid.
@@ -205,6 +208,8 @@ additions.
 - **New widgets.** Clock, Clock line, Calendar, Media player, Battery, At a
   glance, Photo frame, Screen time and a blurred background panel. The
   Clock's font, size, alignment, opacity and gradient are yours to set.
+- **Open folder widget.** A folder that stays open on the home screen, one
+  you have or a new one, with its own columns, rows and header.
 - **Widget style.** A look for all widgets and a page for each one,
   previewed on your wallpaper: color and blur behind it or on it, corners,
   border, shadows, padding, margin and scale.

@@ -346,6 +346,7 @@
     <string name="widget_folder_on_home">%1$s (home screen)</string>
     <string name="widget_folder_in_drawer">%1$s (app drawer)</string>
     <string name="widget_folder_new">New folder for this widget</string>
+    <string name="widget_folder_menu">Widget options</string>
     <string name="widget_folder_columns">Columns</string>
     <string name="widget_folder_rows">Rows</string>
     <string name="widget_folder_header">Header</string>

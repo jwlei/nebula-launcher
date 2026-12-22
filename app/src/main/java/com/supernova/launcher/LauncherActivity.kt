@@ -461,6 +461,45 @@ class LauncherActivity :
         override fun launch(item: LauncherItem, from: View, labeled: Boolean) = launchTappedItem(item, from, labeled)
         override fun openDrawerFolder(folder: DrawerGroup, from: View) =
             showDrawerFolderPopup(from, folder, viewModel.drawerFolderApps(folder))
+
+        override fun holdMember(
+            folder: LauncherItem, member: LauncherItem, from: View, more: (SupernovaPopupMenu) -> Unit
+        ) = drag.arm(from, DragPayload.ExistingItem(member.id)) {
+            // No card to close, and the widget follows its folder by itself.
+            folderMemberMenu(folder, member, from, closeFolder = {}, applied = {}).also {
+                more(it)
+                it.show(from, menuTouchX)
+            }
+        }
+
+        override fun holdApp(app: LaunchableApp, from: View, more: (SupernovaPopupMenu) -> Unit) =
+            drag.arm(from, DragPayload.DrawerApp(app)) { showDrawerItemMenu(from, app, more = more) }
+
+        override fun holdDrawerFolder(folder: DrawerGroup, from: View, more: (SupernovaPopupMenu) -> Unit) {
+            val apps = viewModel.drawerFolderApps(folder)
+            val draggable = viewModel.drawerFolderHasContent(folder)
+            drag.arm(from, DragPayload.DrawerFolder(folder, apps), draggable = draggable) {
+                showDrawerFolderMenu(from, folder, apps, more)
+            }
+        }
+
+        override val arrangeLayer by lazy { com.supernova.launcher.ui.reorderLayerOver(binding.root) }
+
+        override fun arrange(drag: com.supernova.launcher.ui.LiveDragController.WindowDrag) =
+            this@LauncherActivity.drag.armInPlaceDrag(drag)
+
+        override fun holdMovesPage(widget: LauncherItem, from: View) = liftPageFromItem(from, widget)
+
+        override fun openWidgetMenu(widget: LauncherItem, from: View) {
+            val anchor = widgets.viewOf(widget) ?: from
+            drag.activeItemPopup = showWorkspaceItemMenu(anchor, widget).also { it.makeModal() }
+        }
+
+        override fun offerUndo(undo: () -> Unit) {
+            val state = viewModel.state.value
+            if (!com.supernova.launcher.ui.UndoBar.afterRemove(state.prefs)) return
+            showHomeUndo(getString(R.string.item_removed), emptyList(), HomePlace.of(state.model), onUndo = undo)
+        }
     }
 
     override fun folderContent(widget: com.supernova.launcher.widget.SupernovaWidgetHostView) =
@@ -2122,7 +2161,8 @@ class LauncherActivity :
         return y >= binding.workspacePager.top && y < dockTop && x >= 0f
     }
 
-    // Nebula: under the desktop previews, a list's row that has a swipe, or a widget stack.
+    // Nebula: under the desktop previews, a list's row that has a swipe, a
+    // widget stack, or an open folder in one with a page to go back to.
     private fun homeCoveredAt(x: Float, y: Float): Boolean =
         desktopPreviews.isShowing || homePieces.claims(x, y).sideways || widgets.stackAt(x, y)
 
@@ -4922,10 +4962,12 @@ class LauncherActivity :
         )
     }
 
+    // Nebula: more, the rows of where the icon is (a Folder widget's).
     private fun showDrawerItemMenu(
         anchor: View,
         app: LaunchableApp,
-        source: android.widget.PopupWindow? = null
+        source: android.widget.PopupWindow? = null,
+        more: (SupernovaPopupMenu) -> Unit = {}
     ): SupernovaPopupMenu {
         val menu = newItemPopup(forItem = true)
         addNotificationRows(menu, app.packageName, app.userSerial)
@@ -4989,6 +5031,7 @@ class LauncherActivity :
                 if (::search.isInitialized && search.isOpen) search.hide()
             }
         }
+        more(menu)
         menu.show(anchor, menuTouchX)
         return menu
     }
@@ -5022,7 +5065,10 @@ class LauncherActivity :
     // home screen (a drag does too, where it lands); Select apps picks its
     // apps; Edit its sheet, Folder style its Folders page, Group settings its
     // page in Settings > Drawer groups, and Drawer groups that list.
-    private fun showDrawerFolderMenu(anchor: View, group: DrawerGroup, apps: List<LaunchableApp>): SupernovaPopupMenu {
+    // Nebula: more, as in showDrawerItemMenu.
+    private fun showDrawerFolderMenu(
+        anchor: View, group: DrawerGroup, apps: List<LaunchableApp>, more: (SupernovaPopupMenu) -> Unit = {}
+    ): SupernovaPopupMenu {
         val menu = newItemPopup()
         menu.addFold(getString(R.string.add_to), R.drawable.ic_menu_add) {
             com.supernova.launcher.ui.DrawerDockRows(this@LauncherActivity, viewModel, drawer, ::offerDrawerDockUndo)
@@ -5056,6 +5102,7 @@ class LauncherActivity :
         menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
             openDrawerGroupSettings(null)
         }
+        more(menu)
         menu.show(anchor, menuTouchX)
         return menu
     }
@@ -6011,8 +6058,11 @@ class LauncherActivity :
         val locked = desktopLocked
         val menu = newItemPopup(forItem = true)
         // Nebula: a redraw of the folder can give the app a new view while the menu is up (barHost).
+        // One in a Folder widget is on the home screen itself, whose bar it then is.
         val root = memberView.rootView
-        val barHost = { com.supernova.launcher.ui.barHost(memberView, root) }
+        val barHost = {
+            com.supernova.launcher.ui.barHost(memberView, root).takeUnless { root === binding.root.rootView }
+        }
         addNotificationRows(menu, member.packageName, member.userSerial)
         if (!locked) {
             menu.addRow(getString(R.string.remove), R.drawable.ic_menu_remove_item, MenuPlace.REMOVE) {

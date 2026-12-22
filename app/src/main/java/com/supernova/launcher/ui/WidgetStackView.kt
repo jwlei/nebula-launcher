@@ -11,6 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.supernova.launcher.R
 import com.supernova.launcher.data.StackStyle
+import com.supernova.launcher.widget.SupernovaWidgetHostView
 import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
@@ -128,6 +129,14 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         describe()
     }
 
+    // Nebula: an icon of the open folder showing is being moved about: the
+    // stack doesn't turn away from under it.
+    var still = false
+        set(value) {
+            field = value
+            scheduleAutoTurn()
+        }
+
     // A long press took the stream: what follows is a drag, not a swipe.
     fun onHeld() {
         decided = true
@@ -177,15 +186,21 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
     private fun decide(ev: MotionEvent) {
         val vertical = PageSwipeGuard.isVerticalSwipe(ev.x - downX, ev.y - downY, slop) ?: return
         decided = true
-        if (!turns || vertical != this.vertical) {
-            parent?.requestDisallowInterceptTouchEvent(false)
-        } else {
+        if (turns && vertical == this.vertical) {
             swiping = true
             // From here, so the widget doesn't jump by the slop.
             downX = ev.x
             downY = ev.y
+        } else if (vertical || !insideTurns(ev.x - downX)) {
+            parent?.requestDisallowInterceptTouchEvent(false)
         }
     }
+
+    // Whether the open folder showing has a page that way. The swipe is then
+    // kept for it: given back, a fast one is the home pages' before the
+    // folder has seen it go far enough.
+    private fun insideTurns(dx: Float): Boolean =
+        (pages.getOrNull(shown) as? SupernovaWidgetHostView)?.hosted?.turns(dx) == true
 
     // Nebula: auto-turn takes up again when a gesture ends, however it ends:
     // a tap the widget under the finger kept, or a swipe the drawer or the
@@ -231,7 +246,7 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
         removeCallbacks(autoTurn)
         // Nebula: not while the home screen is out of sight, where a turn
         // would only spend the battery.
-        val visible = isAttachedToWindow && windowVisibility == View.VISIBLE
+        val visible = isAttachedToWindow && windowVisibility == View.VISIBLE && !still
         if (style.autoTurnSeconds > 0 && pages.size > 1 && visible) {
             postDelayed(autoTurn, style.autoTurnSeconds * MS_PER_S.toLong())
         }

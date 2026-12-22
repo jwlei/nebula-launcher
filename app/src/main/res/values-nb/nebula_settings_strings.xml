@@ -284,6 +284,7 @@
     <string name="widget_folder_on_home">%1$s (startskjermen)</string>
     <string name="widget_folder_in_drawer">%1$s (appskuffen)</string>
     <string name="widget_folder_new">Ny mappe for denne modulen</string>
+    <string name="widget_folder_menu">Valg for modulen</string>
     <string name="widget_folder_columns">Kolonner</string>
     <string name="widget_folder_rows">Rader</string>
     <string name="widget_folder_header">Overskrift</string>
