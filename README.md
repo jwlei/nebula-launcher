@@ -12,13 +12,6 @@ a workflow that fits you best. It is a fork of
 by [tanujnotes](https://github.com/tanujnotes): it follows Super Launcher's
 updates and adds its own work on top. Free, for Android 9 and newer.
 
-**No internet access, ever.** Nebula has no internet permission and will
-_never_ ask for one, so it cannot show ads, track you or send anything off
-your phone. It is also why a few things are left out on purpose: Nebula has
-no weather widget of its own, for example, because a forecast has to be
-fetched from the internet. For those, add the widget of an app you trust:
-any app's widgets work in Nebula.
-
 ## Why Nebula
 
 A launcher has one job: getting you to the app you want, fast. Nebula lets
@@ -31,6 +24,11 @@ look the way you want, one surface at a time.
   ads, track you or send anything off your phone. Every other permission
   stays off until you turn on a feature that needs it, and private apps sit
   behind your fingerprint, face or PIN.
+  - Nebula will _never_ ask for internet access. That is also why a few
+    things are left out on purpose: it has no weather widget of its own, for
+    example, because a forecast has to be fetched from the internet. For
+    those, add the widget of an app you trust: any app's widgets work in
+    Nebula.
 - **Works the way you want.** Find and launch apps your way: a grid, a list
   or the alphabet as your home screen, a dock on the home screen and another
   in the drawer, your own order for the drawer, search that also sets timers
