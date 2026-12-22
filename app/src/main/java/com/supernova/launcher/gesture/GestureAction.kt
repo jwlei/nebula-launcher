@@ -109,7 +109,8 @@ object HomeButtonAction {
             GestureAction.EXPAND_NOTIFICATIONS,
             GestureAction.DEFAULT_PAGE
         )
-        // Nebula: less its own two that need the accessibility service.
+        // Nebula: less its own two that need the accessibility service. The
+        // picker lists them all by group (ActionGroup).
         first + GestureDefaults.pickerActions.filterNot {
             it in first || it in DeviceActions.needAccessibility
         }

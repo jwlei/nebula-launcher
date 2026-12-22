@@ -95,7 +95,7 @@ class ActivitiesPickerSheet private constructor(
         val empty = adapter.rows.isEmpty()
         val query = binding.activitiesSearch.text?.toString()?.trim().orEmpty()
         binding.activitiesEmpty.text = if (query.isEmpty()) {
-            activity.getString(R.string.no_activities)
+            activity.getString(R.string.app_screens_none)
         } else {
             activity.getString(R.string.widget_search_no_matches, query)
         }
@@ -261,7 +261,7 @@ class ActivitiesPickerSheet private constructor(
                 val count = row.app.activities.size
                 binding.headerLabel.text = row.app.label
                 binding.headerCount.text =
-                    binding.root.resources.getQuantityString(R.plurals.activity_count, count, count)
+                    binding.root.resources.getQuantityString(R.plurals.app_screen_count, count, count)
                 binding.headerChevron.rotation = if (row.expanded) EXPANDED_CHEVRON else 0f
                 SpokenRole.folds(binding.root, row.expanded)
                 bindIcon(binding.headerIcon, row.app, null)

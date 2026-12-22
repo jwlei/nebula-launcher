@@ -16,17 +16,20 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.activity.ComponentActivity
+import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.withStyledAttributes
+import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.SupernovaAccessibilityService
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.gesture.GestureAction
-import com.supernova.launcher.search.AppMatcher
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.settings.EnumLabels
 
 // What the action picker hands back. A Legacy pick still has to run the
@@ -63,18 +66,24 @@ class ActionPickerSheet private constructor(
         // Only the Apps list, with no tabs: a feed card's apps and shortcuts.
         APPS,
         // Only the given actions, with no tabs, no Nothing and no
-        // Activities: the shortcut screen other apps open (#591).
+        // app screens: the shortcut screen other apps open (#591).
         ACTIONS
     }
 
     // keys: what a search matches - the label, plus the app's name for a
     // shortcut screen.
+    // Nebula: note, a second line saying what the row still needs; the icon,
+    // drawn once the row is on screen, as a search builds every tab's rows;
+    // and no onClick for a label over a group.
     private class Row(
-        val icon: Drawable?,
         val label: CharSequence,
         val keys: List<String> = listOf(label.toString()),
-        val onClick: () -> Unit
-    )
+        val note: CharSequence? = null,
+        icon: () -> Drawable? = { null },
+        val onClick: (() -> Unit)?
+    ) {
+        val icon: Drawable? by lazy(LazyThreadSafetyMode.NONE, icon)
+    }
 
     private val sheet = Sheets.open(context)
     private val adapter = RowAdapter(context.getColor(R.color.textPrimary))
@@ -99,26 +108,32 @@ class ActionPickerSheet private constructor(
         root.addView(search)
         if (lists != Lists.APPS) search.setHint(R.string.search_hint)
         if (lists != Lists.ALL) {
-            showSearchable(root, search, list) { if (lists == Lists.APPS) appRows() else launcherRows() }
+            val rows by lazy { if (lists == Lists.APPS) appRows() else launcherRows() }
+            showSearchable(root, search, list, null) { query ->
+                if (query.isEmpty()) rows else found(listOf(rows), query)[0].orEmpty()
+            }
             return sheet
         }
-        // The search sits over the tabs and narrows whichever one is showing;
-        // a tab switch keeps the query. Each tab's rows are built once.
+        // Nebula: the search sits over the tabs and looks through all three:
+        // while something is typed, the tabs make way for what each has,
+        // under its name. Each tab's rows are built once.
         val tabs = TabLayout(context).apply {
             tabMode = TabLayout.MODE_FIXED
             tabGravity = TabLayout.GRAVITY_FILL
             setBackgroundColor(android.graphics.Color.TRANSPARENT)
             setTabTextColors(context.getColor(R.color.textSecondary), context.getColor(R.color.textPrimary))
             setSelectedTabIndicatorColor(com.supernova.launcher.ui.theme.CustomAccent.of(this))
-            addTab(newTab().setText(R.string.app_name))
-            addTab(newTab().setText(R.string.picker_tab_apps))
-            addTab(newTab().setText(R.string.picker_tab_shortcuts))
+            TAB_NAMES.forEach { addTab(newTab().setText(it)) }
         }
-        root.addView(tabs)
-        val built = arrayOfNulls<List<Row>>(TAB_COUNT)
-        val refilter = showSearchable(root, search, list) {
-            val tab = tabs.selectedTabPosition.coerceAtLeast(0)
-            built[tab] ?: rowsFor(tab).also { built[tab] = it }
+        val built = listOf(lazy(::launcherRows), lazy(::appRows), lazy(::shortcutRows))
+        val refilter = showSearchable(root, search, list, tabs) { query ->
+            tabs.isVisible = query.isEmpty()
+            if (query.isEmpty()) {
+                built[tabs.selectedTabPosition.coerceAtLeast(0)].value
+            } else {
+                found(built.map { it.value }, query)
+                    .flatMap { (tab, hits) -> listOf(label(context, TAB_NAMES[tab])) + hits }
+            }
         }
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) = refilter()
@@ -134,11 +149,14 @@ class ActionPickerSheet private constructor(
     // keyboard waits for a tap on the field, and the window shrinks over it
     // with the list, as the Activities picker's does. Returns the re-filter,
     // for when the rows themselves change (a tab switch).
+    // Nebula: rows, those for what is typed ("" for all of them); tabs, over
+    // the list and in its room, so hiding them leaves the sheet's height be.
     private fun showSearchable(
         root: LinearLayout,
         search: EditText,
         list: RecyclerView,
-        rows: () -> List<Row>
+        tabs: View?,
+        rows: (String) -> List<Row>
     ): () -> Unit {
         val empty = TextView(context).apply {
             setTextColor(context.getColor(R.color.textSecondary))
@@ -149,16 +167,20 @@ class ActionPickerSheet private constructor(
             visibility = View.GONE
         }
         val match = ViewGroup.LayoutParams.MATCH_PARENT
+        val column = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            tabs?.let { addView(it, LinearLayout.LayoutParams(match, context.dp(TABS_HEIGHT_DP))) }
+            addView(list, LinearLayout.LayoutParams(match, 0, 1f))
+        }
         val frame = FrameLayout(context).apply {
-            addView(list, FrameLayout.LayoutParams(match, match))
+            addView(column, FrameLayout.LayoutParams(match, match))
             addView(empty, FrameLayout.LayoutParams(match, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
         }
-        val listHeight = context.dp(LIST_HEIGHT_DP)
+        val listHeight = context.dp(if (tabs == null) LIST_HEIGHT_DP else LIST_HEIGHT_DP + TABS_HEIGHT_DP)
         root.addView(frame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, listHeight))
         val refilter = {
             val query = search.text?.toString()?.trim().orEmpty()
-            val all = rows()
-            adapter.rows = if (query.isEmpty()) all else AppMatcher.filterAny(all, query) { it.keys }
+            adapter.rows = rows(query)
             list.scrollToPosition(0)
             empty.text = context.getString(R.string.widget_search_no_matches, query)
             empty.visibility = if (adapter.rows.isEmpty()) View.VISIBLE else View.GONE
@@ -188,42 +210,28 @@ class ActionPickerSheet private constructor(
         }
     }
 
-    private fun rowsFor(tab: Int): List<Row> = when (tab) {
-        0 -> launcherRows()
-        1 -> appRows()
-        else -> shortcutRows()
-    }
-
+    // Nebula: Nothing, the actions in their groups (ActionGroup), and last,
+    // under Advanced, any app's screen.
     private fun launcherRows(): List<Row> {
-        val none = Row(null, context.getString(R.string.swipe_none)) { picked(ActionPick.None) }
+        val none = Row(context.getString(R.string.swipe_none)) { picked(ActionPick.None) }
             .takeIf { lists == Lists.ALL }
         val offered = com.supernova.launcher.gesture.ActionShortcut.offered(
             actions, viewModel.appCatalog().hasPrivateSpace()
         )
-        val actionRows = offered.map { action ->
-            // A folder's own swipe picks a position inside it (the first
-            // app); the payload leaves room for others.
-            val folderItem = action == GestureAction.LAUNCH_FOLDER_ITEM
-            val label = context.getString(EnumLabels.of(action))
-            // The same shaped tile the action gets as a home icon.
-            val tile = AppCompatResources.getDrawable(context, ActionIcons.of(action))
-                ?.let { viewModel.appCatalog().renderActionTile(it) }
-            Row(tile, label) {
-                when {
-                    folderItem -> picked(ActionPick.FolderItem(0, label))
-                    action == GestureAction.JUMP_TO_PAGE ->
-                        pickPage { index, pageLabel -> picked(ActionPick.Page(index, pageLabel)) }
-                    else -> picked(ActionPick.Action(action, label))
-                }
+        val prefs = HomeScreens.onHome(viewModel.state.value.prefs)
+        val serviceOn = SupernovaAccessibilityService.isEnabled(context)
+        val actionRows = ActionGroup.of(offered).flatMap { (group, inGroup) ->
+            listOf(label(context, group.title)) + inGroup.map { action ->
+                actionRow(action, ActionNeeds.missing(action, prefs, serviceOn)?.let(context::getString))
             }
         }
-        // Last, as in the add sheet's launcher group: any app's exported
-        // activity, picked from the same Activities list.
+        // Any app's exported activity, picked from the same list as the add
+        // sheet's launcher group opens.
         val owner = OpenDialogs.ownerOf(context) as? ComponentActivity
-        val activities = owner?.takeIf { lists == Lists.ALL }?.let { host ->
-            val tile = AppCompatResources.getDrawable(context, ActionIcons.of(GestureAction.LAUNCH_INTENT))
-                ?.let { viewModel.appCatalog().renderActionTile(it) }
-            Row(tile, context.getString(R.string.add_category_activities)) {
+        val screens = owner?.takeIf { lists == Lists.ALL }?.let { host ->
+            val name = context.getString(R.string.app_screens)
+            val names = listOf(name, context.getString(R.string.add_category_activities))
+            Row(name, names, icon = { tile(GestureAction.LAUNCH_INTENT) }) {
                 val icons = WidgetPickerIcons.of(viewModel.appCatalog())
                 ActivitiesPickerSheet.show(host, viewModel.state.value.prefs, icons) { pick ->
                     val intent = Intent().setComponent(pick.component).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -231,12 +239,36 @@ class ActionPickerSheet private constructor(
                 }
             }
         }
-        return listOfNotNull(none) + actionRows + listOfNotNull(activities)
+        return listOfNotNull(none) + actionRows +
+            listOfNotNull(screens?.let { label(context, R.string.advanced) }, screens)
     }
+
+    private fun actionRow(action: GestureAction, note: String?): Row {
+        val label = context.getString(EnumLabels.of(action))
+        return Row(label, note = note, icon = { tile(action) }) {
+            when (action) {
+                // A folder's own swipe picks a position inside it (the first
+                // app); the payload leaves room for others.
+                GestureAction.LAUNCH_FOLDER_ITEM -> picked(ActionPick.FolderItem(0, label))
+                GestureAction.JUMP_TO_PAGE -> {
+                    val state = viewModel.state.value
+                    PagePicker.show(PickerLook.of(context, state.prefs), state.model.pageCount) { index, pageLabel ->
+                        picked(ActionPick.Page(index, pageLabel))
+                    }
+                }
+                else -> picked(ActionPick.Action(action, label))
+            }
+        }
+    }
+
+    // The same shaped tile the action gets as a home icon.
+    private fun tile(action: GestureAction): Drawable? =
+        AppCompatResources.getDrawable(context, ActionIcons.of(action))
+            ?.let { viewModel.appCatalog().renderActionTile(it) }
 
     private fun appRows(): List<Row> =
         com.supernova.launcher.data.LabelOrder.sorted(viewModel.appsForPicking()) { it.label }.map { app ->
-            Row(viewModel.appCatalog().iconFor(app), app.label) { pickAppOrShortcut(app) }
+            Row(app.label, icon = { viewModel.appCatalog().iconFor(app) }) { pickAppOrShortcut(app) }
         }
 
     // The app itself, or one of its own shortcuts when it has any.
@@ -273,15 +305,9 @@ class ActionPickerSheet private constructor(
             .map { (info, label) ->
                 val component = ComponentName(info.activityInfo.packageName, info.activityInfo.name)
                 val appName = runCatching { info.activityInfo.applicationInfo.loadLabel(pm).toString() }.getOrNull()
-                Row(runCatching { info.loadIcon(pm) }.getOrNull(), label, listOfNotNull(label, appName)) {
-                    picked(ActionPick.Legacy(component, label))
-                }
+                val icon = { runCatching { info.loadIcon(pm) }.getOrNull() }
+                Row(label, listOfNotNull(label, appName), icon = icon) { picked(ActionPick.Legacy(component, label)) }
             }
-    }
-
-    private fun pickPage(onPage: (Int, String) -> Unit) {
-        val look = PickerLook.of(context, viewModel.state.value.prefs)
-        PagePicker.show(look, viewModel.state.value.model.pageCount, onPage)
     }
 
     private class RowAdapter(private val textColor: Int) : RecyclerView.Adapter<RowAdapter.Holder>() {
@@ -294,16 +320,40 @@ class ActionPickerSheet private constructor(
                 notifyDataSetChanged()
             }
 
-        class Holder(val root: LinearLayout, val icon: ImageView, val label: TextView) : RecyclerView.ViewHolder(root)
+        // Nebula: a label over a group is its text alone.
+        class Holder(root: View, val label: TextView, val note: TextView? = null, val icon: ImageView? = null) :
+            RecyclerView.ViewHolder(root)
+
+        override fun getItemViewType(position: Int): Int = if (rows[position].onClick == null) LABEL else ROW
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder {
-            val context = parent.context
+            val holder = if (viewType == LABEL) labelHolder(parent.context) else rowHolder(parent.context)
+            holder.itemView.layoutParams = RecyclerView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+            return holder
+        }
+
+        private fun labelHolder(context: Context): Holder {
+            val label = TextView(context, null, 0, R.style.SheetSectionLabel)
+            SpokenRole.heading(label)
+            return Holder(label, label)
+        }
+
+        private fun rowHolder(context: Context): Holder {
             val icon = ImageView(context).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
             val label = TextView(context).apply {
                 textSize = LABEL_SP
                 setTextColor(textColor)
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
+            }
+            val note = TextView(context, null, 0, R.style.SheetRowSubtitle)
+            val texts = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                addView(label)
+                addView(note)
             }
             val root = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
@@ -321,17 +371,13 @@ class ActionPickerSheet private constructor(
                 val side = context.dp(ICON_DP)
                 addView(icon, LinearLayout.LayoutParams(side, side))
                 addView(
-                    label,
+                    texts,
                     LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
                         marginStart = context.dp(LABEL_GAP_DP)
                     }
                 )
             }
-            root.layoutParams = RecyclerView.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-            return Holder(root, icon, label)
+            return Holder(root, label, note, icon)
         }
 
         override fun getItemCount(): Int = rows.size
@@ -339,8 +385,16 @@ class ActionPickerSheet private constructor(
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val row = rows[position]
             holder.label.text = row.label
-            holder.icon.setImageDrawable(row.icon)
-            holder.root.setOnClickListener { row.onClick() }
+            val onClick = row.onClick ?: return
+            holder.note?.text = row.note
+            holder.note?.isVisible = row.note != null
+            holder.icon?.setImageDrawable(row.icon)
+            holder.itemView.setOnClickListener { onClick() }
+        }
+
+        private companion object {
+            const val ROW = 0
+            const val LABEL = 1
         }
     }
 
@@ -355,7 +409,11 @@ class ActionPickerSheet private constructor(
         private const val LABEL_SP = 16f
         private const val KEYBOARD_GAP_DP = 24
         private const val MIN_TYPING_LIST_DP = 120
-        private const val TAB_COUNT = 3
+        private const val TABS_HEIGHT_DP = 48
+
+        // Nebula: the first by what is on it, not by the app's name.
+        private val TAB_NAMES =
+            listOf(R.string.picker_tab_actions, R.string.picker_tab_apps, R.string.picker_tab_shortcuts)
 
         fun show(
             context: Context,
@@ -384,6 +442,13 @@ class ActionPickerSheet private constructor(
             onPick: (ActionPick) -> Unit
         ): android.app.Dialog =
             ActionPickerSheet(dressed(context, viewModel), viewModel, actions, Lists.ACTIONS, onPick).show(title)
+
+        // Nebula: a label over a group of rows.
+        private fun label(context: Context, @StringRes title: Int) = Row(context.getString(title), onClick = null)
+
+        // Nebula: what a search finds in each list, its labels aside.
+        private fun found(lists: List<List<Row>>, query: String): Map<Int, List<Row>> =
+            PickerSearch.hits(lists.map { rows -> rows.filter { it.onClick != null } }, query) { it.keys }
 
         // Nebula: in the settings colours.
         private fun dressed(context: Context, viewModel: LauncherViewModel) =

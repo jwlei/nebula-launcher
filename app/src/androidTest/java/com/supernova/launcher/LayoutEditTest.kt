@@ -354,7 +354,7 @@ class LayoutEditTest {
         val spoken = context.getString(
             R.string.a11y_named,
             context.getString(R.string.gesture_swipe_down),
-            context.getString(R.string.action_expand_notifications)
+            context.getString(R.string.action_open_notifications)
         )
         val page = awaitNode { node -> node.actionList.any { it.label == spoken } }
         assertNotNull("no page offers \"$spoken\"", page)
@@ -482,9 +482,10 @@ class LayoutEditTest {
         val list = device.findObject(By.res(appId, "drawerRecycler"))
         // An app, not a drawer folder: only an app goes to a tab (the checks'
         // emulator lists a folder first, and a folder held there went home).
+        // Nor the line under the recent apps, which has no name to read out.
         val folder = context.getString(R.string.folder_named_desc, "")
         val app = list.children.firstOrNull { row ->
-            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.contains(folder) != true
+            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.contains(folder) == false
         }
         assumeNotNull("no app in the drawer to hold", app)
         val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"
