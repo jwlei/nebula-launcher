@@ -112,6 +112,17 @@ class BackupProfilesTest {
         assertEquals(listOf(mine, workHere), extras.orderOf(null))
     }
 
+    @Test
+    fun `a drawer folder's manual order keeps its work apps in place`() {
+        val order = listOf("10/com.mail/Main", "0/com.clock/Main", "10/com.chat/Main")
+        val folder = DrawerGroup("Work", order.toSet(), type = DrawerGroupType.FOLDER, memberOrder = order)
+        val after = moved(prefs = LauncherPrefs(drawerGroups = setOf(folder.encode()))).prefs
+        assertEquals(
+            listOf("12/com.mail/Main", "0/com.clock/Main", "12/com.chat/Main"),
+            DrawerGroup.decode(after.drawerGroups.single())?.memberOrder
+        )
+    }
+
     // The same phone's backup: a setting that can't be read, or that an
     // older build wrote shorter, isn't written again either.
     @Test

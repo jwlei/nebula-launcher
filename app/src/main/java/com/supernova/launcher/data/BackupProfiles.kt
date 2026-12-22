@@ -62,6 +62,7 @@ internal class BackupProfiles(private val here: ProfileKeys) {
         val group = DrawerGroup.decode(stored) ?: return stored
         val moved = group.copy(
             members = group.members.mapTo(LinkedHashSet(), here::key),
+            memberOrder = group.memberOrder.map(here::key).distinct(),
             iconName = here.icon(group.iconPack, group.iconName)
         )
         return if (moved == group) stored else moved.encode()
