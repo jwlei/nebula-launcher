@@ -597,6 +597,8 @@
     <string name="changed_settings_summary">Alle innstillinger som avviker fra standarden</string>
     <string name="changed_settings_about">Disse innstillingene avviker fra standarden. Trykk på en for å gå til den.</string>
     <string name="changed_settings_none">Alle innstillinger står på standard</string>
+    <string name="check_updates">Se etter oppdateringer</string>
+    <string name="check_updates_summary">Åpner den nyeste versjonen på GitHub. Nebula er ikke på Play Store eller F-Droid, så uten Obtainium må du sjekke selv.</string>
     <string name="screen_layouts">Skjermoppsett (beta)</string>
     <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
     <string name="screen_wide_summary">Den indre skjermen på en brettbar telefon, eller et nettbrett, får sin egen startskjerm. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>

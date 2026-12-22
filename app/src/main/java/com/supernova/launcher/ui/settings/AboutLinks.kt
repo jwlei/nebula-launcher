@@ -34,6 +34,11 @@ object AboutLinks {
             "&device=" + android.net.Uri.encode(device)
     }
 
+    // Nebula: the newest public release's page (UpdateCheck). GitHub sends
+    // this address on to it, and leaves the dev pre-release out.
+    fun latestReleaseUrl(context: Context): String =
+        context.getString(R.string.about_source_url) + "/releases/latest"
+
     // One line a report needs: Super Launcher's version, Android's version and
     // the phone's maker and model.
     fun deviceDetails(context: Context): String = context.getString(

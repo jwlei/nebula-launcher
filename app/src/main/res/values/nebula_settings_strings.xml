@@ -748,6 +748,13 @@
     <string name="changed_settings_about">These settings differ from their defaults. Tap one to go to it.</string>
     <string name="changed_settings_none">Every setting is at its default</string>
 
+    <!-- Check for updates (UpdateCheck): on the main list, under the Nebula
+         heading. A tap opens the release page in the browser. Obtainium is an
+         app that installs and updates other apps from GitHub. -->
+    <string name="check_updates">Check for updates</string>
+    <string name="check_updates_summary">Opens the latest release on GitHub. Nebula isn\'t on the Play Store or F-Droid, so without Obtainium you have to check yourself.</string>
+    <string name="check_updates_keywords" translatable="false">new version, latest release, upgrade, download, github, obtainium</string>
+
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
     <string name="screen_layouts">Screen layouts (beta)</string>
     <string name="screen_wide_use">Separate home screen when unfolded</string>

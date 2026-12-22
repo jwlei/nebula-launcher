@@ -93,6 +93,7 @@ import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.settings.SettingsTabSwipe
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.settings.SurfaceOpacity
+import com.supernova.launcher.ui.settings.UpdateCheck
 import com.supernova.launcher.ui.textSizeOf
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.Styles
@@ -1410,6 +1411,7 @@ class SettingsActivity : AppCompatActivity() {
                 }
                 members.forEach { add(styleMenu.fitted(sectionLink(it))) }
             }
+            add(UpdateCheck.link(this@SettingsActivity))
             add(changedLink())
         }
     }
@@ -1659,16 +1661,19 @@ class SettingsActivity : AppCompatActivity() {
         if (query != groupsQuery) openGroups.clear()
         groupsQuery = query
         // Nebula: Launcher style is on the main list too, and Changed
-        // settings (U18): neither is a catalogue row.
+        // settings (U18) and Check for updates: none is a catalogue row.
         val styleName = styleMenu.searchName()
         val changedName = getString(R.string.changed_settings)
+        val updateName = UpdateCheck.searchName(this)
         // Nebula: one typo is put right when the query finds nothing as typed.
-        val found = searchIndex.find(query, viewModel.state.value.prefs, listOfNotNull(styleName, changedName))
+        val beside = listOfNotNull(styleName, changedName, updateName)
+        val found = searchIndex.find(query, viewModel.state.value.prefs, beside)
         val by = found.corrected ?: query
         val onMainList = listOfNotNull(
             styleName?.takeIf { SearchMatch.finds(by, it) }
                 ?.let { styleMenu.searchHit { navigateTo(0, R.string.launcher_style) } },
-            changedLink().takeIf { SearchMatch.finds(by, changedName) }
+            changedLink().takeIf { SearchMatch.finds(by, changedName) },
+            UpdateCheck.link(this).takeIf { SearchMatch.finds(by, updateName) }
         )
         // A query that finds nothing says so, rather than leave a blank list.
         val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
