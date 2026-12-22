@@ -178,6 +178,9 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
     }
 }
 
+// Whether a widget that shows what is playing is up.
+private fun wanted(context: Context): Boolean = OwnWidget.MEDIA.any(context) || OwnWidget.GLANCE.any(context)
+
 // Nebula: what is playing, for the Media player and At a glance widgets,
 // followed while the app runs: the phone's media sessions, the one playing
 // first. Every use is behind the notification access check, and losing the
@@ -244,14 +247,26 @@ object MediaWatch {
         }
     }
 
+    // The private apps changed (OwnWidgets.followPrivate): the player shown
+    // may be one now, and one left out may no longer be.
+    fun lookAgain() {
+        main.post {
+            val app = app ?: return@post
+            val listener = ComponentName(app, SupernovaNotificationListener::class.java)
+            try {
+                manager?.let { adopt(it.getActiveSessions(listener)) }
+            } catch (_: SecurityException) {
+                stop()
+            }
+        }
+    }
+
     // Nebula: ends the watch once no widget needs it, the last one removed.
     // From any thread.
     fun release(context: Context) {
         val app = context.applicationContext
         main.post { if (manager != null && !wanted(app)) stop() }
     }
-
-    private fun wanted(context: Context): Boolean = OwnWidget.MEDIA.any(context) || OwnWidget.GLANCE.any(context)
 
     fun press(context: Context, button: Button) {
         ensure(context)

@@ -1,5 +1,7 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.HomePlace
+
 // A home or dock folder moved into the drawer, as a drawer folder (on the
 // main list, or held by a tab) or as a tab of its own. Its apps become the
 // group's members, and each folder inside it (#369) a drawer folder the group
@@ -30,8 +32,9 @@ object FolderToDrawer {
         newId: () -> String
     ): MovedFolder? {
         val type = if (target == DrawerTarget.OwnTab) DrawerGroupType.TAB else DrawerGroupType.FOLDER
+        val made = Groups(current.items, unnamed, newId)
         val groups = current.items.firstOrNull { it.id == folderId && it.itemType == ItemType.FOLDER }
-            ?.let { Groups(current.items, unnamed, newId).of(it, type) }
+            ?.let { made.of(it, type) }
         if (groups.isNullOrEmpty()) return null
         val after = homeAfterMove(current, folderId)
         val kept = after.items.associateBy { it.id }
@@ -39,9 +42,10 @@ object FolderToDrawer {
         val move = FolderMove(
             items = current.items.filter { kept[it.id] != it },
             leftBehind = leaves.size - movable(leaves).size,
-            groupIds = groups.mapTo(linkedSetOf()) { it.id }
+            groupIds = groups.mapTo(linkedSetOf()) { it.id },
+            home = HomePlace.of(current)
         )
-        return MovedFolder(after, groups, move)
+        return MovedFolder(after, groups, move, made.looks)
     }
 
     private class Groups(
@@ -49,6 +53,11 @@ object FolderToDrawer {
         private val unnamed: String,
         private val newId: () -> String
     ) {
+        // Nebula: the folders' own looks (FolderLook) by their groups' ids,
+        // which is where the drawer keeps them. A tab doesn't open, so it
+        // has none.
+        val looks = LinkedHashMap<String, FolderLook>()
+
         // The folder as a group, then the folders inside it as drawer
         // folders. A folder with no app at any level makes no group, as the
         // drawer would never show it. path: the folders on the way down, so a
@@ -82,7 +91,7 @@ object FolderToDrawer {
                 iconRaw = asFolder && folder.iconRaw,
                 id = newId(),
                 hideLabel = asFolder && folder.hideLabel
-            )
+            ).also { group -> folder.folderLook?.takeIf { asFolder }?.let { looks[group.id] = it } }
         }
     }
 
@@ -142,9 +151,21 @@ sealed interface DrawerTarget {
     data object OwnTab : DrawerTarget
 }
 
-// A move ready to be saved, both sides in one write.
-class MovedFolder(val home: LauncherModel, val groups: List<DrawerGroup>, val move: FolderMove)
+// A move ready to be saved, both sides in one write. looks: the new groups'
+// own looks, by id (DrawerExtras.folderLooks).
+class MovedFolder(
+    val home: LauncherModel,
+    val groups: List<DrawerGroup>,
+    val move: FolderMove,
+    val looks: Map<String, FolderLook>
+)
 
 // One move, for its Undo: every home item it removed or changed, as it was,
-// how many shortcuts stayed on the home screen, and the new groups' ids.
-class FolderMove(val items: List<LauncherItem>, val leftBehind: Int, val groupIds: Set<String>)
+// how many shortcuts stayed on the home screen, the new groups' ids, and the
+// home screen the folder was on.
+class FolderMove(
+    val items: List<LauncherItem>,
+    val leftBehind: Int,
+    val groupIds: Set<String>,
+    val home: HomePlace
+)

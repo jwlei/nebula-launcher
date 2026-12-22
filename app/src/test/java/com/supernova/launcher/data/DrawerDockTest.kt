@@ -108,6 +108,41 @@ class DrawerDockTest {
         assertEquals(dock, DockWidgetRestore.applied(dock) { id, _ -> id })
     }
 
+    // New ids that are other widgets' old ones: moved one after the other,
+    // the first two became one widget and lost a width.
+    @Test
+    fun `restored widgets whose ids overlap each keep their own`() {
+        fun key(id: Int) = DrawerDock.widgetKey(id)
+        val dock = DrawerDock().withAdded(null, key(5)).withAdded(null, key(6)).withAdded(null, app)
+            .copy(spans = mapOf(key(5) to 2, key(6) to 3), providers = mapOf(key(5) to "p/A", key(6) to "p/B"))
+        val moved = DockWidgetRestore.applied(dock) { id, _ -> id + 1 }
+        assertEquals(listOf(key(6), key(7), app), moved.entriesFor(null))
+        assertEquals(mapOf(key(6) to 2, key(7) to 3), moved.spans)
+        assertEquals(mapOf(key(6) to "p/A", key(7) to "p/B"), moved.providers)
+        // Six got no new id, and its old one is five's now.
+        val one = DockWidgetRestore.applied(dock) { id, _ -> if (id == 5) 6 else id }
+        assertEquals(listOf(key(6), DrawerDock.gapKey(1), app), one.entriesFor(null))
+        assertEquals(mapOf(key(6) to 2), one.spans)
+    }
+
+    // Another launcher's import keeps this phone's own dock, and an older
+    // backup names no providers: neither is a reason to empty the dock.
+    @Test
+    fun `a dock widget without a provider stays while this install holds its id`() {
+        val dock = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+            .withWidget(null, DrawerDock.widgetKey(8), 1)
+        val bound = { _: Int, provider: String? -> provider == "p/W" }
+        assertEquals(dock, DockWidgetRestore.checked(dock, setOf(7, 8), bound))
+        assertEquals(setOf(7), DockWidgetRestore.checked(dock, setOf(7), bound).widgetIds())
+        // Named, the name decides: this phone's 8 is another widget.
+        val named = dock.copy(
+            providers = mapOf(DrawerDock.widgetKey(7) to "p/W", DrawerDock.widgetKey(8) to "p/Other")
+        )
+        val checked = DockWidgetRestore.checked(named, setOf(7, 8), bound)
+        assertEquals(setOf(7), checked.widgetIds())
+        assertTrue(checked.providers.isEmpty())
+    }
+
     @Test
     fun `a widget takes its width in cells`() {
         val widget = DrawerDock.widgetKey(7)

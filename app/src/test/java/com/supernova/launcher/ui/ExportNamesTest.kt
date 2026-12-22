@@ -15,6 +15,11 @@ class ExportNamesTest {
     }
 
     @Test
+    fun `an automatic backup's copy is named for when it was taken`() {
+        assertEquals("Nebula-auto_2026-12-14_19-05-42.json", ExportNames.automatic(at))
+    }
+
+    @Test
     fun `an unknown version is left out`() {
         assertEquals("Nebula_2026-12-14_19-05-42.json", ExportNames.backup("", at))
     }

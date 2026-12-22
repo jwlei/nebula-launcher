@@ -132,6 +132,44 @@ class FolderToDrawerTest {
     }
 
     @Test
+    fun aFoldersOwnLookGoesWithItUnderItsNewId() {
+        val look = FolderLook(open = FolderOpen.STATIC, columns = 3)
+        val inner = LauncherItem(
+            id = "in", itemType = ItemType.FOLDER, container = ContainerType.FOLDER, folderId = "f", rank = 1,
+            label = "Inner", folderLook = FolderLook(columns = 2)
+        )
+        val model = LauncherModel(
+            items = listOf(folder.copy(folderLook = look), app("a", 0), inner, app("b", 0).copy(folderId = "in"))
+        )
+        val asFolder = FolderToDrawer.moved(model, "f", DrawerTarget.MainList, "Folder", Ids())!!
+        val byName = asFolder.groups.associate { it.name to asFolder.looks[it.id] }
+        assertEquals(mapOf("Games" to look, "Inner" to FolderLook(columns = 2)), byName)
+        // A tab doesn't open, so only the folder inside it has a look.
+        val asTab = FolderToDrawer.moved(model, "f", DrawerTarget.OwnTab, "Folder", Ids())!!
+        assertEquals(setOf(asTab.groups.single { it.name == "Inner" }.id), asTab.looks.keys)
+    }
+
+    @Test
+    fun aFolderWithoutALookBringsNone() {
+        assertTrue(moved(listOf(app("a", 0)), DrawerTarget.MainList)!!.looks.isEmpty())
+    }
+
+    @Test
+    fun aDrawerFolderPlacedOnHomeKeepsItsOwnLook() {
+        val look = FolderLook(open = FolderOpen.IMMERSIVE)
+        val group = DrawerGroup("Games", emptySet(), type = DrawerGroupType.FOLDER, iconPack = "pack", iconName = "g")
+        val bare = LauncherItem(id = "h", itemType = ItemType.FOLDER, label = "Games")
+        val placed = FolderFromDrawer.dressed(group, bare, mapOf("Games" to look, "Other" to FolderLook(columns = 2)))
+        assertEquals(look, placed.folderLook)
+        assertEquals("g", placed.customIconName)
+        assertNull(FolderFromDrawer.dressed(group, bare, emptyMap()).folderLook)
+        // The folders inside it, too.
+        val inside = listOf(FolderCopy.Folder(group, listOf(FolderCopy.App(LaunchableApp("p", "c", "App", 0L)))))
+        val items = FolderFromDrawer.items("root", inside, Ids(), mapOf("Games" to look))
+        assertEquals(look, items.single { it.itemType == ItemType.FOLDER }.folderLook)
+    }
+
+    @Test
     fun anIconSurvivesTheRoundTripToTheDrawerAndBack() {
         val group = groups(emptyList(), listOf(app("a", 0)), DrawerTarget.MainList).single()
         val back = group.withIconOn(LauncherItem(id = "h", itemType = ItemType.FOLDER, label = "Games"))

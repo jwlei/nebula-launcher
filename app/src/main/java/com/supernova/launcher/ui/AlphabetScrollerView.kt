@@ -173,6 +173,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val labels = now.map { it.label }
         letters = AlphabetMath.letters(LabelSections.alphabet(), labels)
         targets = AlphabetMath.targets(letters, labels)
+        // Nebula: letters can go while a finger rests on the column (an app
+        // uninstalled): the bubble then drew one past the last, and crashed.
+        touched = touched.coerceAtMost(letters.lastIndex)
         followList()
         invalidate()
     }

@@ -43,7 +43,7 @@ data class ActivityPick(val component: ComponentName, val label: String)
 // search field above narrows the list as the widget sheet's does.
 class ActivitiesPickerSheet private constructor(
     private val activity: ComponentActivity,
-    prefs: LauncherPrefs,
+    private val prefs: LauncherPrefs,
     private val icons: WidgetPickerIcons,
     private val onPick: (ActivityPick) -> Unit
 ) {
@@ -78,7 +78,9 @@ class ActivitiesPickerSheet private constructor(
         sheet.show()
 
         activity.lifecycleScope.launch {
+            // Nebula: a private app isn't named here while it is locked.
             val apps = withContext(Dispatchers.IO) { ActivityCatalog.load(pm) }
+                .filterNot { PackageLock.hides(prefs, mySerial, it.packageName) }
             if (!sheet.isShowing) return@launch
             binding.activitiesProgress.visibility = View.GONE
             adapter.submit(apps)

@@ -29,7 +29,8 @@ class PageRemovalGuard(private val clock: () -> Long = SystemClock::uptimeMillis
 
     companion object {
         private const val NONE = -1
-        // The previews rebuild 200 ms after a page edit (refreshPreviewsSoon).
+        // For edit mode's pager to show the new pages. The previews hold their
+        // own controls until they do (DesktopPreviewsOverlay.behind).
         const val MIN_HOLD_MS = 300L
         const val MAX_WAIT_MS = 1_000L
     }

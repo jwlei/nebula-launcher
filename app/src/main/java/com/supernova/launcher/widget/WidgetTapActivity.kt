@@ -46,7 +46,7 @@ class WidgetTapActivity : Activity() {
             if (sender != null) send(sender) else if (open != null) start(open)
             finish()
         }
-        if (!PackageLock.guardPackage(this, target, go, ::finish)) go()
+        if (!PackageLock.guardPackage(this, target, go, ::finish, sender?.creatorUserHandle)) go()
     }
 
     private fun start(open: Intent) {

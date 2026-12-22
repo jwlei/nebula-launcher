@@ -176,6 +176,26 @@ class HomeListTest {
         assertEquals(listOf(hidden, folder, Favorite(app = key("Clock")), Favorite(app = key("Camera"))), after)
     }
 
+    // A folder of hidden apps alone went when it was saved.
+    @Test
+    fun savingAFolderKeepsWhatWasNotOffered() {
+        val offered = apps.map(AppKeys::of)
+        val held = listOf(key("Clock"), key("Hidden"), key("Mail"))
+        assertEquals(held, Favorites.pickedInFolder(held, offered, listOf(key("Mail"), key("Clock"))))
+        assertEquals(
+            listOf(key("Clock"), key("Hidden"), key("Camera")),
+            Favorites.pickedInFolder(held, offered, listOf(key("Camera"), key("Clock")))
+        )
+        assertEquals(listOf(key("Hidden")), Favorites.pickedInFolder(held, offered, emptyList()))
+    }
+
+    // So the picker shows it ticked, and can take it out.
+    @Test
+    fun anAppWhoseActivityWasRenamedHasItsNewKey() {
+        val held = listOf("0/com.Mail/Old", key("Gone"), key("Mail"), key("Maps"))
+        assertEquals(listOf(key("Mail"), key("Gone"), key("Maps")), AppKeys.current(held, apps))
+    }
+
     @Test
     fun favoritesAreEditedInPlace() {
         val two = Favorites.toggled(Favorites.toggled(emptyList(), "a"), "b")

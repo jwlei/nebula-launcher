@@ -1,8 +1,16 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.HomePlace
+
 // A home page removed with what was on it (#215): its items, folder members
-// included, kept as they were for Undo.
-class RemovedPage(val page: Int, val items: List<LauncherItem>, val wasDefault: Boolean) {
+// included, kept as they were for Undo. Nebula: and the home screen it was
+// on, which may no longer be the one that shows by then.
+class RemovedPage(
+    val page: Int,
+    val items: List<LauncherItem>,
+    val wasDefault: Boolean,
+    val home: HomePlace
+) {
     val widgets: List<LauncherItem> get() = items.filter { it.itemType == ItemType.WIDGET }
 }
 
@@ -28,13 +36,18 @@ object PageRemoval {
         val gone = (onPage + members).mapTo(mutableSetOf()) { it.id }
         val left = model.copy(items = model.items.filterNot { it.id in gone })
         val after = LauncherRepository.withoutPages(left.copy(pageCount = shown), listOf(page))
-        return after to RemovedPage(page, onPage + members, wasDefault = model.defaultPage == page)
+        val wasDefault = model.defaultPage == page
+        return after to RemovedPage(page, onPage + members, wasDefault, HomePlace.of(model))
     }
 
-    // Undo: an empty page goes back in where it was, the pages from there on
+    // Undo, on the home screen the page was taken from.
+    fun restored(model: LauncherModel, removed: RemovedPage): LauncherModel =
+        removed.home.edited(model) { putBack(it, removed) }
+
+    // An empty page goes back in where it was, the pages from there on
     // move up, and the items return to it as they were. Items back already
     // (by some other route) are left alone.
-    fun restored(model: LauncherModel, removed: RemovedPage): LauncherModel {
+    private fun putBack(model: LauncherModel, removed: RemovedPage): LauncherModel {
         val shown = shownPages(model)
         val page = removed.page.coerceIn(0, shown)
         val existing = model.items.mapTo(mutableSetOf()) { it.id }

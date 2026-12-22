@@ -31,11 +31,23 @@ class DesktopPreviewsOverlay(
     private val container: ViewGroup,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
-    // Nebula: binds every page in the pager for a moment and runs its
-    // argument once they are laid out, so pages it had let go can be drawn.
-    private val bindAllPages: (then: () -> Unit) -> Unit,
+    private val pager: Pager,
+    // Nebula: opened or closed, whichever way.
+    private val onShowing: (Boolean) -> Unit,
     private val host: Host
 ) {
+
+    // Nebula: what drawing the pages needs of the pager.
+    class Pager(
+        // Binds every page for a moment and runs its argument once they are
+        // laid out, so pages the pager had let go can be drawn.
+        val bindAllPages: (then: () -> Unit) -> Unit,
+        // Whether a page's view has its widgets. With infinite scroll they
+        // can be on another copy of the page.
+        val hasWidgets: (View) -> Boolean,
+        // The layout the pages show, another object once it has changed.
+        val layout: () -> Any
+    )
 
     interface Host {
         fun pageCount(): Int
@@ -51,14 +63,20 @@ class DesktopPreviewsOverlay(
         fun setDefaultPage(page: Int)
     }
 
-    // A page drew as its number in the last build: no view to draw from.
-    private var missing = false
+    // The pages the last build drew as a number, with no view to draw from,
+    // or (Nebula) without their widgets.
+    private val unfinished = mutableSetOf<Int>()
 
     private val density = context.resources.displayMetrics.density
 
     private var overlay: FrameLayout? = null
     private var thumbRow: LinearLayout? = null
-    private val bitmaps = mutableListOf<Bitmap>()
+    // By page.
+    private val bitmaps = mutableMapOf<Int, Bitmap>()
+
+    // Nebula: set when a page goes or comes. The row still shows the old ones,
+    // whose controls would act on other pages until it is built again (rebuild).
+    var behind = false
 
     val isShowing: Boolean get() = overlay != null
 
@@ -104,6 +122,7 @@ class DesktopPreviewsOverlay(
         scrim.elevation = context.dp(24).toFloat()
         overlay = scrim
         thumbRow = row
+        onShowing(true)
         rebuild()
         // Opened on the page shown, which past the first few pages (#453)
         // would start off the screen.
@@ -127,8 +146,9 @@ class DesktopPreviewsOverlay(
         val scrim = overlay ?: return
         overlay = null
         thumbRow = null
+        onShowing(false)
         // Those on show now: opened again mid-fade, it has its own.
-        val shown = bitmaps.toList()
+        val shown = bitmaps.values.toList()
         bitmaps.clear()
         scrim.animate().cancel()
         val remove = Runnable {
@@ -143,20 +163,26 @@ class DesktopPreviewsOverlay(
         }
     }
 
-    // A control's tap, while it is on an overlay that is still open.
-    private fun View.onTap(action: () -> Unit) = setOnClickListener {
-        if (thumbRow != null) action()
+    // A control's tap, while it is on an overlay that is still open. ofPage:
+    // a page's own control, which stands for that page only while the row is
+    // up to date.
+    private fun View.onTap(ofPage: Boolean = true, action: () -> Unit) = setOnClickListener {
+        if (thumbRow != null && !(ofPage && behind)) action()
     }
 
     // Repository ops round-trip through DataStore; the caller re-invokes this
     // once the new model lands (or after a short beat). fillIn (Nebula):
     // pages the pager had let go drew as numbers, so it binds them all for a
-    // moment and builds again, once, with every page's live picture.
+    // moment and builds again, once, with every page's live picture. That
+    // build keeps the pictures that are whole: with infinite scroll the pages
+    // bound for it take the widgets from the copies already drawn. Not when a
+    // page went or moved in between: they would be other pages' pictures.
     fun rebuild(fillIn: Boolean = true) {
+        behind = false
         val row = thumbRow ?: return
         row.removeAllViews()
-        recycleBitmaps()
-        missing = false
+        if (fillIn) recycleBitmaps() else unfinished.forEach { bitmaps.remove(it)?.recycle() }
+        unfinished.clear()
 
         val pages = host.pageCount()
         val current = host.currentPage()
@@ -167,7 +193,9 @@ class DesktopPreviewsOverlay(
             row.addView(buildThumbColumn(page, pages, current, default, accent))
         }
         row.addView(buildAddColumn(pages))
-        if (fillIn && missing) bindAllPages { if (thumbRow != null) rebuild(fillIn = false) }
+        if (!fillIn || unfinished.isEmpty()) return
+        val drawn = pager.layout()
+        pager.bindAllPages { if (thumbRow != null) rebuild(fillIn = pager.layout() !== drawn) }
     }
 
     private fun buildThumbColumn(
@@ -200,9 +228,9 @@ class DesktopPreviewsOverlay(
                 dismiss()
             }
         }
-        val bitmap = capturePage(page, thumbWidth, thumbHeight)
+        val bitmap = bitmaps[page] ?: capturePage(page, thumbWidth, thumbHeight)
         if (bitmap != null) {
-            bitmaps.add(bitmap)
+            bitmaps[page] = bitmap
             thumb.addView(
                 ImageView(context).apply {
                     scaleType = ImageView.ScaleType.FIT_CENTER
@@ -214,8 +242,8 @@ class DesktopPreviewsOverlay(
             )
         } else {
             // Recycled page (outside the pager's offscreen window): numbered
-            // until rebuild has the pager bind it (bindAllPages).
-            missing = true
+            // until rebuild has the pager bind it (pager.bindAllPages).
+            unfinished += page
             thumb.addView(
                 TextView(context).apply {
                     text = (page + 1).toString()
@@ -286,7 +314,7 @@ class DesktopPreviewsOverlay(
             visibility = if (pages < LauncherRepository.MAX_PAGES) View.VISIBLE else View.GONE
             foreground = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
             PressScale.attach(this)
-            onTap { host.addPage() }
+            onTap(ofPage = false) { host.addPage() }
         }
     }
 
@@ -294,6 +322,7 @@ class DesktopPreviewsOverlay(
     private fun capturePage(page: Int, thumbWidth: Int, thumbHeight: Int): Bitmap? {
         val view = host.pageViewFor(page) ?: return null
         if (view.width <= 0 || view.height <= 0) return null
+        if (!pager.hasWidgets(view)) unfinished += page
         val scale = minOf(
             thumbWidth / view.width.toFloat(),
             thumbHeight / view.height.toFloat()
@@ -326,11 +355,11 @@ class DesktopPreviewsOverlay(
             setPadding(context.dp(10), context.dp(6), context.dp(10), context.dp(6))
             background = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
             PressScale.attach(this)
-            onTap(onClick)
+            onTap(action = onClick)
         }
 
     private fun recycleBitmaps() {
-        bitmaps.forEach { it.recycle() }
+        bitmaps.values.forEach { it.recycle() }
         bitmaps.clear()
     }
 

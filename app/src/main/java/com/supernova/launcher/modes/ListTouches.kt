@@ -6,6 +6,7 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.Accessibilit
 import android.view.HapticFeedbackConstants
 import android.view.View
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.ui.HideApp
 import com.supernova.launcher.ui.LauncherViewModel
 
 // What a press on the A-Z list does: a tap, a hold and a swipe on a
@@ -71,7 +72,7 @@ class ListTouches(
             RowSwipe.MENU -> host.openMenu(row, app)
             RowSwipe.FAVORITE -> FavoriteStore.toggle(viewModel, app)
             RowSwipe.APP_INFO -> appInfo(app)
-            RowSwipe.HIDE -> viewModel.setAppHidden(app, true)
+            RowSwipe.HIDE -> HideApp.run(view, viewModel, app)
         }
     }
 

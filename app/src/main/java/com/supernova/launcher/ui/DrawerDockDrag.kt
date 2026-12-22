@@ -32,10 +32,11 @@ class DrawerDockDrag(
         val home: HomeDropMark
     )
 
-    sealed class Drop {
-        class Place(val from: Int, val to: Int) : Drop()
-        class Off(val from: Int) : Drop()
-        class ToTab(val from: Int, val tab: Any) : Drop()
+    // from: the cell it was held in.
+    sealed class Drop(val from: Int) {
+        class Place(from: Int, val to: Int) : Drop(from)
+        class Off(from: Int) : Drop(from)
+        class ToTab(from: Int, val tab: Any) : Drop(from)
     }
 
     private val row get() = parts.row

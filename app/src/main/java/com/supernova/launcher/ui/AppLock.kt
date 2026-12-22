@@ -10,6 +10,9 @@ import android.os.Bundle
 import android.os.CancellationSignal
 import android.os.SystemClock
 import android.widget.Toast
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -126,16 +129,36 @@ object AppLock {
             .setSubtitle(activity.getString(R.string.locked_apps_prompt))
             .apply(allow)
             .build()
+        // Nebula: a rotation replaces the screen that asked (Settings), and
+        // its prompt goes with it: passed, it would open on a dead screen.
+        // Only until it is answered: a cancel later could close a newer one.
+        val gone = CancellationSignal()
+        val stopWatching = whenDestroyed(activity, gone::cancel)
         prompt.authenticate(
-            CancellationSignal(), activity.mainExecutor,
+            gone, activity.mainExecutor,
             object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = passed()
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    stopWatching()
+                    if (!activity.isDestroyed) passed()
+                }
 
                 // Closed, cancelled or locked out: the prompt is gone.
-                override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) = refused()
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
+                    stopWatching()
+                    refused()
+                }
             }
         )
     }
+}
+
+// Runs `gone` once the activity is destroyed; what it returns stops the watch.
+// Never for a bare Activity, which has no lifecycle to watch (WidgetTapActivity).
+private fun whenDestroyed(activity: Activity, gone: () -> Unit): () -> Unit {
+    val lifecycle = (activity as? LifecycleOwner)?.lifecycle ?: return {}
+    val watch = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) gone() }
+    lifecycle.addObserver(watch)
+    return { lifecycle.removeObserver(watch) }
 }
 
 // Nebula: the system's confirm-your-PIN screen, for AppLock on Android 9. No
@@ -184,14 +207,12 @@ class ConfirmCredentialActivity : Activity() {
             // Nebula: passed holds the activity that asked. Destroyed before
             // an answer came (the screen left open behind Home), it is let
             // go of, and a later pass opens nothing on a dead screen.
-            (activity as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.addObserver(
-                androidx.lifecycle.LifecycleEventObserver { _, event ->
-                    if (event == androidx.lifecycle.Lifecycle.Event.ON_DESTROY && waiting === passed) {
-                        waiting = null
-                        refusedWaiting = null
-                    }
+            whenDestroyed(activity) {
+                if (waiting === passed) {
+                    waiting = null
+                    refusedWaiting = null
                 }
-            )
+            }
             activity.startActivity(Intent(activity, ConfirmCredentialActivity::class.java))
         }
     }

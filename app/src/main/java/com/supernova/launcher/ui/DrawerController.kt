@@ -5,8 +5,6 @@ import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
-import com.supernova.launcher.data.cells
-import com.supernova.launcher.data.withPlaced
 import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.Drawable
@@ -697,6 +695,10 @@ class DrawerController(
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
+        // Nebula: its rows measured as they are once it lands, over the height
+        // refreshGridRows last shared: with this tab's measure its icons
+        // jumped as the swipe ended.
+        if (currentStyle == DrawerStyle.VERTICAL_GRID) shareGridRows(adapter, prefs, IconFitRoom.drawerHeightPx)
         // The neighbour slides in where it will land: its kept place, or the top.
         val kept = tabPlaces.of(dockKey(tab))?.list.takeIf { DrawerMemory.of(prefs).keepsEveryTab }
         if (kept != null) peek.layoutManager?.onRestoreInstanceState(kept) else peek.scrollToPosition(0)
@@ -1121,9 +1123,10 @@ class DrawerController(
             list.fadeTop = context.dp(LIST_FADE_DP) + listTopInset
             list.fadeBottom = context.dp(LIST_FADE_DP) + listInset
         }
-        clipListAtDock(listInset)
         padScrollers(topPad + listTopInset, listInset + bottomPad + dockRow.space)
         padFoot(rowOnNavBar, footOverKeyboard)
+        // After the dock's own inset, which its cover takes in.
+        clipListAtDock(listInset)
     }
 
     // Nebula: the scrollbar and the letters stop above a dock, as the list's
@@ -1152,10 +1155,15 @@ class DrawerController(
         placeDockInset(navUnder)
     }
 
-    // Nebula: the drawer dock at the foot, clear of the navigation bar.
+    // Nebula: the drawer dock at the foot, clear of the navigation bar. A tab
+    // bar at the bottom with no tabs in it comes after the dock in the sheet
+    // and shows nothing there; one a search put away is coming back.
     private fun placeDockInset(navUnder: Int) {
         val sheet = binding.drawerSheet
-        val dockAtBottom = sheet.indexOfChild(dockRow.view) == sheet.childCount - 1
+        val dockAtBottom = (sheet.indexOfChild(dockRow.view) + 1 until sheet.childCount).none {
+            val below = sheet.getChildAt(it)
+            below.visibility == View.VISIBLE || (below === binding.drawerTabsRow && tabsHiddenForSearch)
+        }
         dockRow.footInset = if (dockAtBottom) navUnder else 0
     }
 
@@ -2643,8 +2651,11 @@ class DrawerController(
         adapter.customOrder = customOrder(tab, prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         revealPrivateSectionIfDue()
-        // The first apps make a tile measurable.
-        if (adapter.tileHeightPx == 0) refreshGridRows(prefs)
+        // The first apps make a tile measurable. Nebula: and apps come or
+        // gone can change the longest label the rows are measured from (an
+        // empty tab's first ones); a tab just picked measures after this.
+        val relabelled = !replace && adapter.measuredFrom != gridMeasuredFrom
+        if (adapter.tileHeightPx == 0 || relabelled) refreshGridRows(prefs)
         updatePrivateBar()
         updateWorkViews()
         syncPages()
@@ -2770,6 +2781,8 @@ class DrawerController(
         override fun at(rawX: Float, rawY: Float): DrawerReorderDrag.TabSpot? =
             tabAt(rawX, rawY)?.let { (tag, _) -> spot(tag.takeUnless { it == Unit }) }
 
+        override fun covers(rawX: Float, rawY: Float): Boolean = tabAt(rawX, rawY) != null
+
         override fun shown(): DrawerReorderDrag.TabSpot? = spot(selectedTab)
 
         override fun select(spot: DrawerReorderDrag.TabSpot) {
@@ -2789,32 +2802,10 @@ class DrawerController(
     // Add to > Tab and a drag held over a tab both move an app this way.
     val tabMove = TabMove(context, viewModel, binding.root, context.dp(OVER_DRAWER_ELEVATION_DP).toFloat())
 
-    private fun onDockDrop(drop: DrawerDockDrag.Drop) {
-        val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val tab = dockTab
-        val columns = dockColumns()
-        val from = when (drop) {
-            is DrawerDockDrag.Drop.Place -> drop.from
-            is DrawerDockDrag.Drop.Off -> drop.from
-            is DrawerDockDrag.Drop.ToTab -> drop.from
-        }
-        val key = extras.dock.cells(tab, columns).getOrNull(from) ?: return
-        val dock = when (drop) {
-            is DrawerDockDrag.Drop.Place -> extras.dock.withPlaced(tab, key, drop.to, columns)
-            is DrawerDockDrag.Drop.Off -> extras.dock.withRemoved(tab, key)
-            is DrawerDockDrag.Drop.ToTab -> extras.dock.withRemoved(tab, key).also { intoTab(key, drop.tab) }
-        }
-        viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock).encode())
-    }
+    private val dockDrop =
+        DrawerDockDrop(context, viewModel, binding.root, context.dp(OVER_DRAWER_ELEVATION_DP).toFloat())
 
-    // An app dragged off the dock onto a group's tab goes into that group.
-    private fun intoTab(key: String, tab: Any) {
-        val group = tab as? DrawerGroup ?: return
-        val app = com.supernova.launcher.data.DrawerDock.appOf(key)?.let { appKey ->
-            viewModel.appsForPicking().firstOrNull { viewModel.hiddenKey(it) == appKey }
-        } ?: return
-        viewModel.setGroupMembership(group.id, mapOf(com.supernova.launcher.data.GroupPick.App(app) to true))
-    }
+    private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
 
     // An app's or folder's key, while the drawer's order may be changed.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
@@ -4246,28 +4237,39 @@ class DrawerController(
     // tiles at their own height.
     private fun refreshGridRows(prefs: LauncherPrefs) {
         if (currentStyle != DrawerStyle.VERTICAL_GRID) return
-        val recycler = binding.drawerRecycler
-        val rows = setRows(prefs)
         val height = gridRowsHeight()
         if (height > 0) IconFitRoom.drawerHeightPx = height
-        val measured = if (rows > 0 && height > 0) adapter.measureTile(recycler) else null
+        gridMeasuredFrom = adapter.measuredFrom
+        if (!shareGridRows(adapter, prefs, height)) return
+        // The top row takes the tiles' fit (updateFrequentRow).
+        frequentRowKey = null
+        updateFrequentRow()
+    }
+
+    // The label the rows were last measured from; null for an empty tab.
+    private var gridMeasuredFrom: String? = null
+
+    // The list's rows sharing `height` out, measured from its own longest
+    // label; true when that changed its tiles. An empty tab has none to
+    // measure and leaves them as they were: the search window's tiles
+    // follow them (AppDrawerAdapter.tileLook).
+    private fun shareGridRows(list: AppDrawerAdapter, prefs: LauncherPrefs, height: Int): Boolean {
+        val rows = setRows(prefs)
+        val shared = rows > 0 && height > 0
+        val empty = shared && list.measuredFrom == null
+        val measured = if (shared && !empty) list.measureTile(binding.drawerRecycler) else null
         val content = measured?.get(0) ?: 0
         val compact = measured?.get(1) ?: 0
         // A portrait count standing in for landscape keeps the floor.
         val floored = isLandscape() && !landRowsSet(prefs)
         val rowHeight = if (measured == null) 0 else DrawerTileFit.rowHeight(height, rows, compact, floored)
-        if (rowHeight == adapter.tileHeightPx && content == adapter.tileContentPx &&
-            compact == adapter.tileCompactPx
-        ) {
-            return
-        }
-        adapter.tileHeightPx = rowHeight
-        adapter.tileContentPx = content
-        adapter.tileCompactPx = compact
-        adapter.notifyItemRangeChanged(0, adapter.itemCount)
-        // The top row takes the tiles' fit (updateFrequentRow).
-        frequentRowKey = null
-        updateFrequentRow()
+        val same = rowHeight == list.tileHeightPx && content == list.tileContentPx && compact == list.tileCompactPx
+        if (empty || same) return false
+        list.tileHeightPx = rowHeight
+        list.tileContentPx = content
+        list.tileCompactPx = compact
+        list.notifyItemRangeChanged(0, list.itemCount)
+        return true
     }
 
     // The height the rows share out. A keyboard pushing the list up (a

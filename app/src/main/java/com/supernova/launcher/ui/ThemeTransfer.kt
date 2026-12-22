@@ -90,8 +90,7 @@ class ThemeTransfer(
 
     private fun export(theme: ThemeFile, uri: Uri) = working(R.string.backup_export_failed) {
         withContext(Dispatchers.IO) {
-            val stream = checkNotNull(activity.contentResolver.openOutputStream(uri)) { "can't open the file" }
-            stream.bufferedWriter().use { it.write(ThemeFiles.encode(theme)) }
+            activity.contentResolver.openForExport(uri).bufferedWriter().use { it.write(ThemeFiles.encode(theme)) }
         }
         toast(activity.getString(R.string.theme_exported))
     }

@@ -8,6 +8,7 @@ import com.supernova.launcher.data.fits
 import com.supernova.launcher.data.withShortcut
 import android.annotation.SuppressLint
 import com.supernova.launcher.modes.HomePiece
+import com.supernova.launcher.modes.HomePlace
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.LauncherModes
@@ -103,6 +104,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.launchFollowing
 import com.supernova.launcher.data.LauncherRepository
+import com.supernova.launcher.data.PageNumbers
 import com.supernova.launcher.data.SystemApps
 import com.supernova.launcher.data.WorkspaceGeometry
 import com.supernova.launcher.databinding.ActivityLauncherBinding
@@ -145,6 +147,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.BottomChrome
 import com.supernova.launcher.ui.BottomChrome.BarSlot
 import com.supernova.launcher.ui.PageTransformers
+import com.supernova.launcher.ui.openForExport
 import com.supernova.launcher.ui.pagePaddingVPx
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
@@ -631,6 +634,7 @@ class LauncherActivity :
     private var pendingPageAfterRemoval: PageAfterRemoval? = null
     // Nebula: page edits wait while a removal is under way (PageRemovalGuard).
     private val pageRemoval = com.supernova.launcher.ui.PageRemovalGuard()
+    private val pageMoveTaps = com.supernova.launcher.ui.PageMoveTaps()
     // A removal's Undo is waiting: empty pages stay until it goes, so the
     // item it would put back still has its page to go back to.
     private var undoSnackbar: Snackbar? = null
@@ -793,9 +797,9 @@ class LauncherActivity :
         lifecycleScope.launch {
             runLogged("export icon as PNG") {
                 withContext(Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.use {
+                    contentResolver.openForExport(uri).use {
                         bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it)
-                    } ?: error("no output stream")
+                    }
                 }
             }.onSuccess {
                 Toast.makeText(this@LauncherActivity, R.string.export_png_saved, Toast.LENGTH_SHORT).show()
@@ -868,7 +872,7 @@ class LauncherActivity :
         lifecycleScope.launch {
             val result = withContext(Dispatchers.IO) {
                 runLogged("save APK") {
-                    contentResolver.openOutputStream(uri)?.use { output ->
+                    contentResolver.openForExport(uri).use { output ->
                         java.io.File(pending.sourceDir).inputStream().use { it.copyTo(output) }
                     }
                 }
@@ -896,13 +900,20 @@ class LauncherActivity :
             pager.offscreenPageLimit = workspaceAdapter.realPageCount.coerceAtLeast(1)
             list.doOnNextLayout {
                 list.post {
-                    then()
+                    // Before `then`, which may have them all bound once more.
                     pager.offscreenPageLimit = 1
+                    then()
                     workspaceAdapter.claimWidgetsInView()
                 }
             }
         }
-        DesktopPreviewsOverlay(this, binding.root, animationMs, bindAllPages, object : DesktopPreviewsOverlay.Host {
+        val pages = DesktopPreviewsOverlay.Pager(bindAllPages, { workspaceAdapter.hasWidgets(it) }) {
+            viewModel.state.value.model
+        }
+        val onShowing = { showing: Boolean ->
+            com.supernova.launcher.ui.HomeBehindSearch.hide(binding, showing || search.isOpen)
+        }
+        DesktopPreviewsOverlay(this, binding.root, animationMs, pages, onShowing, object : DesktopPreviewsOverlay.Host {
             override fun pageCount(): Int = workspaceAdapter.realPageCount
             override fun currentPage(): Int = viewModel.state.value.currentPage
             override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
@@ -922,22 +933,27 @@ class LauncherActivity :
             }
             override fun removePage(page: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (!pageRemoval.tryStart(workspaceAdapter.realPageCount)) return
+                val count = workspaceAdapter.realPageCount
+                if (pageMoveTaps.underWay || !pageRemoval.tryStart(count)) return
+                // Nebula: the page in view stays in view, as in edit mode.
+                val inView = currentPage()
+                val follow = { followRemovedPages(count - 1, PageNumbers.afterRemoval(inView, page)) }
                 if (viewModel.workspaceItems(page).isEmpty()) {
-                    viewModel.removePage(page)
+                    viewModel.removePage(page, follow)
                 } else {
-                    removePageWithUndo(page, onUndo = ::refreshPreviewsSoon)
+                    removePageWithUndo(page, backTo = inView, onUndo = ::refreshPreviewsSoon, onRemoved = follow)
                 }
                 refreshPreviewsSoon()
             }
             override fun movePage(from: Int, to: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
-                if (pageRemoval.busy(workspaceAdapter.realPageCount)) return
-                viewModel.movePage(from, to)
-                refreshPreviewsSoon()
+                val count = workspaceAdapter.realPageCount
+                if (pageRemoval.busy(count)) return
+                pageMoveTaps.moveFor(from, to, count)?.let { (page, place) -> movePreviewedPage(page, place) }
             }
             override fun setDefaultPage(page: Int) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
+                if (page == defaultPage()) return
                 viewModel.setDefaultPage(page)
                 refreshPreviewsSoon()
             }
@@ -945,9 +961,31 @@ class LauncherActivity :
     }
 
     // Page ops round-trip through DataStore; rebuild once the model lands.
+    // Nebula: called right after the change was asked for, it waits for that
+    // model rather than a set time, then for the pages to rebind.
     private fun refreshPreviewsSoon() {
+        val before = viewModel.state.value.model
+        desktopPreviews.behind = true
         lifecycleScope.launch {
-            delay(200)
+            withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) { viewModel.state.first { it.model !== before } }
+            delay(PAGE_REBIND_WAIT_MS)
+            if (desktopPreviews.isShowing) desktopPreviews.rebuild()
+        }
+    }
+
+    // Nebula: a page moved in Desktop previews. The page in view stays in
+    // view, whether it is the one that moved or one that made way for it.
+    private fun movePreviewedPage(from: Int, to: Int) {
+        val before = viewModel.state.value
+        viewModel.movePage(from, to)
+        lifecycleScope.launch {
+            val saved = withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) {
+                viewModel.state.first { it.model !== before.model }
+            }
+            if (saved != null) landOnPage(PageNumbers.afterMove(before.currentPage, from, to))
+            // The moved pages rebind on the next layout pass.
+            delay(PAGE_REBIND_WAIT_MS)
+            pageMoveTaps.done(moved = saved != null)
             if (desktopPreviews.isShowing) desktopPreviews.rebuild()
         }
     }
@@ -1327,6 +1365,13 @@ class LauncherActivity :
                 // draws, and none of that is in its signature.
                 renderedDock = null
                 applyDockChrome(viewModel.state.value.prefs)
+                // Nebula: no state need follow this, so the dock's labels and
+                // the page dots take the new ink here.
+                val state = viewModel.state.value
+                if (state.iconsReady) {
+                    renderDock(state)
+                    configurePageIndicator(state.prefs)
+                }
                 if (::drawer.isInitialized) drawer.invalidateStyle()
                 if (::search.isInitialized) search.invalidateStyle()
                 homePieces.invalidateStyle()
@@ -1334,6 +1379,18 @@ class LauncherActivity :
                 workspaceAdapter.invalidateAll()
             }
         }
+
+    // Its own color, or the labels' as the swipe arrow has, dark on a pale
+    // wallpaper as they are.
+    private fun configurePageIndicator(prefs: LauncherPrefs) = binding.pageIndicator.configure(
+        prefs.pageIndicatorStyle,
+        workspaceAdapter.realPageCount,
+        prefs.pageIndicatorAutoHide,
+        com.supernova.launcher.ui.WallpaperLabels.ink(
+            this, prefs, prefs.pageIndicatorColor.ifEmpty { prefs.labelColor }
+        ),
+        Animations.factor(prefs)
+    )
 
     override fun onDestroy() {
         liveLaunchers.removeAll { it.get() == null || it.get() === this }
@@ -2213,7 +2270,7 @@ class LauncherActivity :
                 searchOverBars = false
                 applyBarIcons(viewModel.state.value.prefs)
                 drawer.holdHomeForSearch(false)
-                com.supernova.launcher.ui.HomeBehindSearch.hide(binding, false)
+                com.supernova.launcher.ui.HomeBehindSearch.hide(binding, desktopPreviews.isShowing)
                 if (::feed.isInitialized) {
                     feed.setBehindSearch(false)
                     if (feed.isOpen) feed.rebindCards()
@@ -2288,9 +2345,14 @@ class LauncherActivity :
     private var barLayout: String? = null
 
     // The bar's piece is being taken off the page (false) or put back
-    // (true) by hand, with these items.
-    private fun barPieceByHand(items: List<LauncherItem>, onPage: Boolean) {
-        if (items.any { it.homePiece == HomePiece.BAR }) barByHand = onPage
+    // (true) by hand, with these items. Put back on a home screen that no
+    // longer shows, it can't lead: the setting comes back here instead.
+    private fun barPieceByHand(items: List<LauncherItem>, onPage: Boolean, shows: Boolean = true) {
+        when {
+            items.none { it.homePiece == HomePiece.BAR } -> Unit
+            shows -> barByHand = onPage
+            else -> viewModel.editDesktopBar { it.withShown(true).placedAt(SearchBarPlacement.WIDGET) }
+        }
     }
 
     private fun syncBarPiece(state: com.supernova.launcher.ui.LauncherUiState) {
@@ -2635,6 +2697,7 @@ class LauncherActivity :
                     com.supernova.launcher.ui.backdrop.Backdrop.update(state.prefs)
                     com.supernova.launcher.ui.LabelShadow.follow(state.prefs)
                     com.supernova.launcher.widget.WidgetTheme.sync(this@LauncherActivity, state.prefs)
+                    com.supernova.launcher.widget.own.OwnWidgets.followPrivate(this@LauncherActivity, state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
                     // edit mode open: its sheet follows (#539).
                     if (::editMode.isInitialized) editMode.lockedPanel.onLockChanged(state.prefs.desktopLocked)
@@ -2653,13 +2716,15 @@ class LauncherActivity :
                     drawer.onState(state)
                     homePieces.onState(state)
                     syncBarPiece(state)
-                    // Search lists what the apps, the hidden set, app edits
-                    // and the drawer's groups made; a change to any of them
-                    // (Hide, Edit or Rename from one of its own menus, an
-                    // install) runs a showing query again.
+                    // Search lists what the apps, the hidden and private sets,
+                    // app edits and the drawer's groups made; a change to any
+                    // of them (Hide, Make private, Edit or Rename from one of
+                    // its own menus, an install) runs a showing query again.
                     if (last != null) {
                         val searchOptionsChanged = last.prefs.searchShortcuts != state.prefs.searchShortcuts ||
                             last.prefs.hiddenApps != state.prefs.hiddenApps ||
+                            last.prefs.lockedApps != state.prefs.lockedApps ||
+                            last.prefs.privateAppsInSearch != state.prefs.privateAppsInSearch ||
                             last.prefs.drawerGroups != state.prefs.drawerGroups
                         val searchAppsChanged = last.apps !== state.apps || last.pausedApps != state.pausedApps ||
                             last.model.appOverrides != state.model.appOverrides
@@ -2692,19 +2757,7 @@ class LauncherActivity :
                         viewModel.writeAutoBackupOnce(com.supernova.launcher.data.AutoBackupName.Cause.OPENED)
                         viewModel.repinShortcutsOnce()
                     }
-                    // Its own color, or the labels' as the swipe arrow has,
-                    // dark on a pale wallpaper as they are.
-                    binding.pageIndicator.configure(
-                        state.prefs.pageIndicatorStyle,
-                        workspaceAdapter.realPageCount,
-                        state.prefs.pageIndicatorAutoHide,
-                        com.supernova.launcher.ui.WallpaperLabels.ink(
-                            this@LauncherActivity,
-                            state.prefs,
-                            state.prefs.pageIndicatorColor.ifEmpty { state.prefs.labelColor }
-                        ),
-                        Animations.factor(state.prefs)
-                    )
+                    configurePageIndicator(state.prefs)
                     startPageFor?.let { rule ->
                         startPageFor = null
                         landOnPage(rule(state).coerceIn(0, workspaceAdapter.realPageCount - 1))
@@ -3278,6 +3331,7 @@ class LauncherActivity :
             if (barWidget == null) View.GONE else View.VISIBLE
         binding.desktopSearchBar.visibility =
             if (slot == null || barWidget != null) View.GONE else View.VISIBLE
+        if (::editMode.isInitialized) editMode.homeChrome.keepHidden()
         if (slot != null) {
             binding.desktopSearchBar.apply(
                 barConfig,
@@ -4414,9 +4468,14 @@ class LauncherActivity :
     ) {
         val key = viewModel.hiddenKey(app)
         if (com.supernova.launcher.ui.AppLock.isLocked(viewModel.state.value.prefs, key)) {
-            menu.addRow(getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
+            // Past the lock again, if the unlock ran out while its list stayed open.
+            val takeOut = {
                 com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
                 source?.dismiss()
+                Unit
+            }
+            menu.addRow(getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
+                if (!com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, takeOut)) takeOut()
             }
             return
         }
@@ -4430,19 +4489,27 @@ class LauncherActivity :
             if (noLock) {
                 Toast.makeText(this, R.string.locked_apps_no_screen_lock, Toast.LENGTH_LONG).show()
             } else {
-                val searchOn = com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = true)
                 source?.dismiss()
-                // Undo takes it out again, as the Hide bar's does, so a
-                // mistaken tap needs no trip to Private apps.
-                val said = com.supernova.launcher.ui.PrivateSet.lockedSaid(this, app.label, searchOn)
-                Snackbar.make(binding.root, said, UNDO_DURATION_MS)
-                    .setAction(R.string.undo) {
-                        com.supernova.launcher.ui.AppLock.setLocked(viewModel, setOf(key), locked = false)
-                    }
-                    .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
-                    .show()
+                com.supernova.launcher.ui.MakePrivate.run(this, viewModel, app, ::showMadePrivateBar)
             }
         }
+    }
+
+    // Nebula: a page the app's icons left empty stays while the bar does,
+    // for Undo to put them back on.
+    private fun showMadePrivateBar(said: String, undo: () -> Unit) {
+        val snackbar = Snackbar.make(binding.root, said, UNDO_DURATION_MS)
+            .setAction(R.string.undo) { undo() }
+        snackbar.view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP)
+        snackbar.addCallback(object : Snackbar.Callback() {
+            override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
+                if (undoSnackbar !== transientBottomBar) return
+                undoSnackbar = null
+                if (event != DISMISS_EVENT_ACTION) removeEmptyPages()
+            }
+        })
+        undoSnackbar = snackbar
+        snackbar.show()
     }
 
     // Nebula: the extra rows a home, dock or folder item's menu is set to have.
@@ -4538,16 +4605,8 @@ class LauncherActivity :
             }
         } else if (PopupExtraRow.HIDE in extras) {
             menu.addRow(getString(R.string.hide_app), R.drawable.ic_menu_hide) {
-                viewModel.setAppHidden(app, true)
                 source?.dismiss()
-                // Where it went, and the way back.
-                // Raised over the drawer and the search window it was hidden
-                // from: at its own elevation it drew under them, and a tap
-                // on Undo opened the app beneath (#137).
-                Snackbar.make(binding.root, getString(R.string.app_hidden, app.label), UNDO_DURATION_MS)
-                    .setAction(R.string.undo) { viewModel.setAppHidden(app, false) }
-                    .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
-                    .show()
+                com.supernova.launcher.ui.HideApp.run(binding.root, viewModel, app)
             }
         }
         addLockAppRow(menu, extras, app, source)
@@ -5000,6 +5059,8 @@ class LauncherActivity :
         // the item itself is put back as it was (ItemRemoval.taken).
         val dissolved = com.supernova.launcher.data.ItemRemoval.taken(viewModel.state.value.model, item.id)
             .takeIf { it.size > 1 + members.size }
+        // Another home screen can show by the time of the Undo (HomePlace).
+        val home = HomePlace.of(viewModel.state.value.model)
         barPieceByHand(listOf(item), onPage = false)
         viewModel.removeItem(item.id)
         if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -5015,10 +5076,10 @@ class LauncherActivity :
             .setAction(R.string.undo) {
                 val before = viewModel.state.value.model
                 if (dissolved != null) {
-                    viewModel.restoreFolder(dissolved)
+                    viewModel.restoreFolder(dissolved, home)
                 } else {
-                    barPieceByHand(listOf(item), onPage = true)
-                    viewModel.restoreItems(listOf(item) + members)
+                    barPieceByHand(listOf(item), onPage = true, home.shows(before))
+                    viewModel.restoreItems(listOf(item) + members, home)
                     onUndo?.invoke(before)
                 }
             }
@@ -5032,7 +5093,7 @@ class LauncherActivity :
                 if (widget && event != DISMISS_EVENT_ACTION) widgets.releaseWidget(item)
                 if (undoSnackbar !== transientBottomBar) return
                 undoSnackbar = null
-                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = item.desktopPage())
+                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = item.desktopPage(), home)
             }
         })
         undoSnackbar = snackbar
@@ -5055,7 +5116,7 @@ class LauncherActivity :
         viewModel.sortFolder(folderId)
         refresh?.invoke(model)
         // Already A-Z: nothing to take back.
-        if (com.supernova.launcher.data.LabelOrder.sorted(members) { it.label }.map { it.id } == manual) return
+        if (com.supernova.launcher.data.FolderSort.byName(members).map { it.id } == manual) return
         val bar = Snackbar
             .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
@@ -5139,8 +5200,13 @@ class LauncherActivity :
     // A page goes with everything on it (#215). Its widgets keep their host
     // ids while the Undo bar shows, so Undo brings the same widgets back;
     // they go once the bar ends without one. `onRemoved` runs once the page
-    // has gone, `onUndo` once Undo is tapped.
-    private fun removePageWithUndo(page: Int, onUndo: () -> Unit = {}, onRemoved: () -> Unit = {}) {
+    // has gone, `onUndo` once Undo is tapped. `backTo`: the page Undo shows.
+    private fun removePageWithUndo(
+        page: Int,
+        backTo: Int = page,
+        onUndo: () -> Unit = {},
+        onRemoved: () -> Unit = {}
+    ) {
         val count = workspaceAdapter.realPageCount
         barPieceByHand(viewModel.state.value.model.items.filter { it.desktopPage() == page }, onPage = false)
         viewModel.removePageWithItems(page) { removed ->
@@ -5152,9 +5218,12 @@ class LauncherActivity :
             }
             val snackbar = Snackbar.make(binding.root, R.string.page_removed, UNDO_DURATION_MS)
                 .setAction(R.string.undo) {
-                    barPieceByHand(removed.items, onPage = true)
+                    // Nebula: turned or folded since, the page goes back to the
+                    // home screen it was on, and the one showing stays put.
+                    val shows = removed.home.shows(viewModel.state.value.model)
+                    barPieceByHand(removed.items, onPage = true, shows)
                     viewModel.restorePage(removed)
-                    followRemovedPages(count, removed.page)
+                    if (shows) followRemovedPages(count, backTo)
                     onUndo()
                 }
             // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
@@ -5182,15 +5251,29 @@ class LauncherActivity :
         } else {
             resources.getQuantityString(R.plurals.moved_to_drawer_left_behind, move.leftBehind, move.leftBehind)
         }
-        val snackbar = Snackbar.make(binding.root, text, UNDO_DURATION_MS)
-            .setAction(R.string.undo) { viewModel.undoFolderMove(move) }
-        if (binding.dockBar.isVisible) snackbar.anchorView = binding.dockBar
-        val page = move.items.firstNotNullOfOrNull { it.desktopPage() }
+        showHomeUndo(text, move.items, move.home) { viewModel.undoFolderMove(move) }
+    }
+
+    // A bar with the Undo of a change that took these home items away or
+    // moved them, on `home`; a page they left empty goes once it ends
+    // without one. `window` is a view in the window it shows in, as for a
+    // removal.
+    private fun showHomeUndo(
+        text: String,
+        items: List<LauncherItem>,
+        home: HomePlace,
+        window: View? = null,
+        onUndo: () -> Unit
+    ) {
+        val snackbar = com.supernova.launcher.ui.UndoBar.make(
+            window ?: binding.root, text, anchor = binding.dockBar.takeIf { window == null }, onUndo = onUndo
+        )
+        val page = items.firstNotNullOfOrNull { it.desktopPage() }
         snackbar.addCallback(object : Snackbar.Callback() {
             override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
                 if (undoSnackbar !== transientBottomBar) return
                 undoSnackbar = null
-                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = page)
+                if (event != DISMISS_EVENT_ACTION) removeEmptyPages(emptied = page, home)
             }
         })
         undoSnackbar = snackbar
@@ -5216,11 +5299,14 @@ class LauncherActivity :
     // dragged away). It isn't spared for being in view - it is not a page
     // being filled - so it goes if another page is the empty one, and the
     // pager steps back onto the page before it.
-    private fun removeEmptyPages(emptied: Int? = null) {
+    // on: the home screen `emptied` is a page of. With another one showing
+    // by now, the number is one of its pages that nobody emptied.
+    private fun removeEmptyPages(emptied: Int? = null, on: HomePlace? = null) {
         if (!emptyPagesRemovable()) return
         val inView = workspaceAdapter.realPage(binding.workspacePager.currentItem)
         val count = workspaceAdapter.realPageCount
-        val keep = if (emptied == inView) emptySet() else setOf(inView)
+        val shows = on == null || on.shows(viewModel.state.value.model)
+        val keep = if (shows && emptied == inView) emptySet() else setOf(inView)
         viewModel.removeEmptyPages(keep) { removed ->
             val remaining = count - removed.size
             val shifted = inView - removed.count { it < inView }
@@ -5445,7 +5531,7 @@ class LauncherActivity :
             closeFolder()
             editFolderMember(member, allowSwipe = !locked)
         }
-        if (!locked) addMoveToHomeRow(menu, folder, member, applied)
+        if (!locked) addMoveToHomeRow(menu, folder, member, memberView, applied)
         member.toLaunchableApp()?.let { app ->
             addHomeExtraRows(menu, app)
         }
@@ -5479,19 +5565,37 @@ class LauncherActivity :
         }
     }
 
+    // The way out of a folder that covers the screen, where nothing shows the
+    // app land: a bar says it did, with an Undo, in the folder's own window
+    // while the folder stays (folderMemberMenu's Remove).
     private fun addMoveToHomeRow(
         menu: SupernovaPopupMenu,
         folder: LauncherItem,
         member: LauncherItem,
+        memberView: View,
         applied: (com.supernova.launcher.data.LauncherModel) -> Unit
     ) {
         menu.addRow(getString(R.string.remove_from_folder), R.drawable.ic_menu_add) {
-            placeTapped(pageForFolderMembers(folder)) { spot ->
-                val before = viewModel.state.value.model
-                // The move a drag onto that free cell makes, so a folder
-                // left with one app gives way to it here too.
-                viewModel.moveItemToWorkspace(member.id, spot.page, spot.cellX, spot.cellY, mergeFolders = false)
-                applied(before)
+            val page = pageForFolderMembers(folder)
+            val spot = com.supernova.launcher.ui.TappedPlacement.find(viewModel, page) ?: return@addRow
+            val before = viewModel.state.value.model
+            // The move changes what a removal would take, so its Undo is that.
+            val taken = com.supernova.launcher.data.ItemRemoval.taken(before, member.id)
+            val folderStays = taken.none { it.id == folder.id }
+            // The move a drag onto that free cell makes, so a folder
+            // left with one app gives way to it here too.
+            viewModel.moveItemToWorkspace(member.id, spot.page, spot.cellX, spot.cellY, mergeFolders = false)
+            applied(before)
+            val said = if (spot.page == page) {
+                getString(R.string.moved_to_home)
+            } else {
+                getString(R.string.moved_to_page, spot.page + 1)
+            }
+            val home = HomePlace.of(before)
+            showHomeUndo(said, taken, home, memberView.takeIf { folderStays }) {
+                val moved = viewModel.state.value.model
+                viewModel.restoreFolder(taken, home)
+                if (folderStays) applied(moved)
             }
         }
     }
@@ -5589,8 +5693,10 @@ class LauncherActivity :
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
             // another place in the folder, or out past the card's edge onto
-            // the home screen or the dock. The card is its own
-            // window, so the gesture's touches come in through its
+            // the home screen or the dock. An immersive card is the whole
+            // screen, with no edge to pass: there a drag only reorders, and
+            // the menu's Move to Home and Remove take an app out. The card
+            // is its own window, so the gesture's touches come in through its
             // interceptor (below), not dispatchTouchEvent.
             onLongPress = { memberView, member ->
                 memberMenu?.dismiss()
@@ -5717,7 +5823,7 @@ class LauncherActivity :
             }
         }
         reorder = (popup?.contentView as? ViewGroup)?.let { content ->
-            FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }) { order ->
+            FolderReorderDrag(content, adapter, { viewModel.state.value.prefs }, !look.fillsScreen) { order ->
                 viewModel.reorderFolder(folder.id, order)
             }.also { speakFolderMoves(content, adapter, folder.id) }
         }
@@ -5750,8 +5856,8 @@ class LauncherActivity :
 
     // The folder-popup Edit checklist: every visible app, checked = member.
     // Newly checked apps become fresh items inside the folder; unchecked
-    // members move out to a free workspace cell (or are removed when no page
-    // has room).
+    // members are removed, with an Undo that brings each back as it was, its
+    // own name, icon and gestures too, and the folder if it gave way.
     private fun showFolderChecklist(folder: LauncherItem) {
         val apps = viewModel.visibleApps()
         if (apps.isEmpty()) return
@@ -5782,7 +5888,15 @@ class LauncherActivity :
                 }
             }
             if (added.isNotEmpty() || removed.isNotEmpty()) {
-                viewModel.applyFolderChecklist(folder.id, added, removed)
+                val undoable = removed.isNotEmpty() &&
+                    com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)
+                viewModel.applyFolderChecklist(folder.id, added, removed) { change ->
+                    if (undoable) {
+                        showHomeUndo(getString(R.string.folder_changed), change.items, change.home) {
+                            viewModel.undoChange(change)
+                        }
+                    }
+                }
             }
         }
     }
@@ -6852,7 +6966,8 @@ class LauncherActivity :
     }
 
     // The live view rendering this page, when the pager still has one: with
-    // infinite scroll, the copy nearest the one in view.
+    // infinite scroll, the copy that has the page's widgets, of those the one
+    // nearest the one in view.
     private fun attachedPageView(page: Int): View? {
         val recycler = binding.workspacePager.getChildAt(0)
             as? androidx.recyclerview.widget.RecyclerView ?: return null
@@ -6863,7 +6978,7 @@ class LauncherActivity :
                 position != androidx.recyclerview.widget.RecyclerView.NO_POSITION &&
                     workspaceAdapter.realPage(position) == page && !workspaceAdapter.isAddPage(position)
             }
-            .minByOrNull { kotlin.math.abs(it.left) }
+            .minWithOrNull(compareBy<View>({ !workspaceAdapter.hasWidgets(it) }, { kotlin.math.abs(it.left) }))
     }
 
     // The add-page slot's "+" (and a pick from the sheet made on the slot):
@@ -7111,9 +7226,7 @@ class LauncherActivity :
 
         // Undo snackbar lifetime: every Undo bar's (UndoBar).
         private const val UNDO_DURATION_MS = com.supernova.launcher.ui.UndoBar.DURATION_MS
-        // Above the drawer (12dp), the edit sheet (14dp) and the search
-        // window (16dp); below the drop targets (20dp).
-        private const val OVER_OVERLAYS_ELEVATION_DP = 18f
+        private const val OVER_OVERLAYS_ELEVATION_DP = com.supernova.launcher.ui.UndoBar.OVER_OVERLAYS_DP
         private const val MENU_SHORTCUTS = 4
         // Above the Desktop previews scrim (24dp).
         private const val OVER_PREVIEWS_ELEVATION_DP = 26f

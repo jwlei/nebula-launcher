@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.UserHandle
+import android.os.UserManager
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.LauncherPrefs
 
@@ -62,12 +64,21 @@ object PackageLock {
     // Nebula: guardStart by the app's package, for a start that names no
     // intent to resolve (another app's PendingIntent names only its maker).
     // `refused` runs when nothing will open, for a screen that exists only
-    // to make the start (WidgetTapActivity) and closes either way.
-    fun guardPackage(context: Context, packageName: String?, open: () -> Unit, refused: () -> Unit = {}): Boolean {
+    // to make the start (WidgetTapActivity) and closes either way. `user` is
+    // the profile the app is in, where the start names it.
+    fun guardPackage(
+        context: Context,
+        packageName: String?,
+        open: () -> Unit,
+        refused: () -> Unit = {},
+        user: UserHandle? = null
+    ): Boolean {
         val activity = activityOf(context)
         val prefs = context.appGraph.preferences.latest
         if (activity == null || prefs == null) return false
-        return guard(activity, hides(prefs, context.appGraph.catalog.ownSerial, packageName), open, refused)
+        val serial = user?.let { context.getSystemService(UserManager::class.java)?.getSerialNumberForUser(it) }
+            ?: context.appGraph.catalog.ownSerial
+        return guard(activity, hides(prefs, serial, packageName), open, refused)
     }
 
     // The package an intent opens. One with neither a component nor a

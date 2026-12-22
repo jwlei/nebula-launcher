@@ -111,11 +111,15 @@
                 android:textColor="@color/onboardingSummary"
                 android:textSize="14sp" />
 
+            <!-- Nebula: as tall for every step, so the panel stays put, and
+                 taller only for what doesn't fit (a large font), which it
+                 cut off: the last step lost "Try it without". -->
             <FrameLayout
                 android:id="@+id/onboardingOptions"
                 android:layout_width="match_parent"
-                android:layout_height="196dp"
-                android:layout_marginTop="12dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="196dp" />
         </LinearLayout>
         </ScrollView>
 

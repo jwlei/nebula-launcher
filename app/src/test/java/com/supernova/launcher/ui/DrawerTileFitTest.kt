@@ -35,6 +35,23 @@ class DrawerTileFitTest {
         assertEquals(400, DrawerTileFit.rowHeight(800, 2, compact, landscape = true))
     }
 
+    // A tab whose apps are all in its folders has no loose app to measure:
+    // its folders are, or its rows fell back to the tiles' own height.
+    @Test
+    fun aTabOfFoldersAloneIsMeasuredFromAFolder() {
+        assertEquals("Photo editing", longest(folders = listOf("Games", "Photo editing")))
+    }
+
+    @Test
+    fun theLongestLabelIsMeasuredWhetherAnAppsOrAFolders() {
+        assertEquals("Photo editing", longest(listOf("Maps", "Clock"), listOf("Photo editing")))
+        assertEquals("Google Calendar", longest(listOf("Maps", "Google Calendar"), listOf("Games")))
+        assertEquals(null, longest())
+    }
+
+    private fun longest(apps: List<String> = emptyList(), folders: List<String> = emptyList()): String? =
+        DrawerTileFit.longest(apps, folders) { it }
+
     @Test
     fun roomyRowKeepsPadding() {
         assertEquals(DrawerTileFit(pad, false, 1f, topPx = 75), DrawerTileFit.of(400, pad, content, compact))

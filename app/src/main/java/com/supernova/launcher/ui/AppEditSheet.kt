@@ -380,9 +380,9 @@ object IconPickerSheet {
         showIconGrid(context, viewModel, grid, onPick)
     }
 
+    // Nebula: nor the private apps, whose names a long press would give.
     private fun appChoices(viewModel: LauncherViewModel): List<LaunchableApp> =
-        viewModel.state.value.apps
-            .filterNot { it.privateSpace }
+        AppLock.pickable(viewModel.state.value.apps, viewModel.state.value.prefs, viewModel::hiddenKey)
             .distinctBy { "${it.packageName}/${it.className}" }
 
     // What the icon row shows for a pick from a grid: the pack drawable's

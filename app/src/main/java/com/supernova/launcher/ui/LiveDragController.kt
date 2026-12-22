@@ -190,6 +190,11 @@ class LiveDragController(
         // home screen takes it there and then; false, it goes back as it was,
         // so only a held finger takes it home.
         val leavesOnRelease: Boolean get() = true
+
+        // Nebula: false, the drag stays in its window wherever the finger
+        // goes: an immersive folder's card is the whole screen, with no
+        // edge to be taken past.
+        val leavesWindow: Boolean get() = true
     }
 
     private val context: Context get() = binding.root.context
@@ -297,7 +302,7 @@ class LiveDragController(
         val window: PopupWindow?
     ) {
         // Nebula: it ends in its window, never on the home screen (a locked
-        // desktop: armInPlaceDrag).
+        // desktop: armInPlaceDrag; an immersive folder: leavesWindow).
         var stays = false
     }
 
@@ -457,7 +462,11 @@ class LiveDragController(
         // the threshold turns it into the live drag; a lift keeps the menu
         // and makes it modal. Runs before every early return - drawer items
         // arm while the drawer is expanded.
-        pendingDrag?.takeIf { pendingDragWindow === window }?.let { (anchor, payload) ->
+        pendingDrag?.takeIf { pendingDragWindow === window }?.let { (pressed, payload) ->
+            // Nebula: a redraw with the menu up (an app installed or updated)
+            // puts a new view in the pressed one's place. Lifted off the old
+            // one, the picture hung off the finger, and the icon stayed too.
+            val anchor = shownView(pressed, payload)
             // Measured by the finger that long-pressed the item. With a palm
             // or another finger already on the screen that isn't pointer 0,
             // and reading pointer 0 the drag never started, or jumped over
@@ -702,7 +711,9 @@ class LiveDragController(
     // offered right after arm: it has the gesture first once the finger
     // moves. Nothing for a press that is menu-only, or not in a window.
     fun armWindowDrag(drag: WindowDrag) {
-        if (pendingDrag != null && pendingDragWindow != null) pendingWindowDrag = drag
+        if (pendingDrag == null || pendingDragWindow == null) return
+        pendingWindowDrag = drag
+        pendingStays = !drag.leavesWindow
     }
 
     // Nebula: the same for a press armed in this activity's own window: the
@@ -1458,12 +1469,13 @@ class LiveDragController(
     // and the old view, detached, never shows again: a missed drop faded at
     // the finger instead of flying home, and the new view, added hidden,
     // stayed hidden.
-    private fun currentDragSource(payload: DragPayload?): View? {
-        val source = dragSourceView
-        if (source == null || source.isAttachedToWindow) return source
-        val itemId = (payload as? DragPayload.ExistingItem)?.itemId ?: return source
-        val matches = viewsOfItem(itemId)
-        return matches.firstOrNull(::isOnScreen) ?: matches.firstOrNull() ?: source
+    private fun currentDragSource(payload: DragPayload?): View? = dragSourceView?.let { shownView(it, payload) }
+
+    // The item's view as it is now, for one a rebind may have replaced.
+    private fun shownView(view: View, payload: DragPayload?): View {
+        if (view.isAttachedToWindow) return view
+        val matches = (payload as? DragPayload.ExistingItem)?.let { viewsOfItem(it.itemId) }.orEmpty()
+        return matches.firstOrNull(::isOnScreen) ?: matches.firstOrNull() ?: view
     }
 
     // The views an item is drawn in, on the pager's live pages and in the

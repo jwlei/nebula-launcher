@@ -57,7 +57,9 @@ settings, your other widgets' settings, the shrunk copies of the photos you
 picked for a Photo frame widget, your saved themes, recent colours from the colour picker, the app that last played media, which gesture tips you have seen, the wallpaper picture for
 blur, a font file you picked, automatic backups and a crash log are kept in Nebula's private app
 storage on your phone. Uninstalling Nebula, or clearing its storage,
-deletes them.
+deletes them. If you pick a folder under Copy to a folder, Nebula also
+copies its automatic backups there, and those copies stay when Nebula is
+uninstalled.
 
 ## When something leaves your phone
 

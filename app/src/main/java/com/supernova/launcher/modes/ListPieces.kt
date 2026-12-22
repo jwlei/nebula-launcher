@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
@@ -17,6 +16,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AlphabetLook
 import com.supernova.launcher.ui.AlphabetScrollerView
+import com.supernova.launcher.ui.EmptyTaps
 import com.supernova.launcher.ui.FastScrollMath
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.dp
@@ -60,7 +60,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         recycler.overScrollMode = OVER_SCROLL_NEVER
         // Rows change as a finger slides over the letters, many times a second.
         recycler.itemAnimator = null
-        recycler.addOnItemTouchListener(EmptyTaps())
+        recycler.addOnItemTouchListener(EmptyTaps(recycler, { x, y -> recycler.itemAt(x, y) }) { onEmptyTap() })
         addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
             if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resized() }
@@ -68,23 +68,6 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     }
 
     private fun favoritesRoom(): Int = ((recycler.measuredHeight - recycler.paddingTop) * favoritesShare).toInt()
-
-    private inner class EmptyTaps : RecyclerView.SimpleOnItemTouchListener() {
-        private val taps = android.view.GestureDetector(
-            context,
-            object : android.view.GestureDetector.SimpleOnGestureListener() {
-                override fun onSingleTapUp(e: MotionEvent): Boolean {
-                    if (recycler.itemAt(e.x, e.y) == null) onEmptyTap()
-                    return false
-                }
-            }
-        ).apply { setIsLongpressEnabled(false) }
-
-        override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
-            taps.onTouchEvent(e)
-            return false
-        }
-    }
 
     fun itemAt(x: Float, y: Float): View? = recycler.itemAt(x - recycler.left, y - recycler.top)
 

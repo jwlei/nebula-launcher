@@ -3,9 +3,10 @@ package com.supernova.launcher.data
 import kotlinx.serialization.Serializable
 
 // Nebula: one folder's own way of opening, set in its Edit sheet, over the
-// Folder settings every folder follows. Kept on the folder itself
-// (LauncherItem.folderLook on Home, DrawerGroup.folderLook in the drawer).
-// Null in a field follows the setting.
+// Folder settings every folder follows. A home folder keeps it on its item
+// (LauncherItem.folderLook), a drawer folder's is kept by its group's id
+// (DrawerExtras.folderLooks), and one moved or copied from one to the other
+// takes it along. Null in a field follows the setting.
 @Serializable
 data class FolderLook(
     val open: FolderOpen? = null,

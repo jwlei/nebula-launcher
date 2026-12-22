@@ -416,6 +416,8 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
+    <string name="popup_arrow">Vis pil</string>
+    <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
     <plurals name="folder_own_styles">
         <item quantity="one">%d mappe har egendefinert stil</item>
         <item quantity="other">%d mapper har egendefinert stil</item>
@@ -612,6 +614,12 @@
         <item quantity="one">%1$d på startskjermen og i dokken, en mappe som én</item>
         <item quantity="other">%1$d på startskjermen og i dokken, en mappe som én</item>
     </plurals>
+    <string name="backup_folder">Kopier til en mappe</string>
+    <string name="backup_folder_off">Automatiske sikkerhetskopier slettes når Nebula avinstalleres. Ha kopier i en mappe du velger.</string>
+    <string name="backup_folder_failed">%1$s. Den siste kopieringen mislyktes.</string>
+    <string name="backup_folder_message">Hver automatiske sikkerhetskopi kopieres også til %1$s, og gamle kopier slettes sammen med sikkerhetskopiene. Hvis du slår dette av, blir kopiene liggende der.</string>
+    <string name="backup_folder_other">Velg en annen mappe</string>
+    <string name="backup_folder_refused">Kunne ikke bruke den mappen</string>
     <string name="screen_restart_do">Start på nytt</string>
     <string name="widget_panel">Panel bak den</string>
     <string name="widget_duration_h_min">%1$d t %2$d min</string>
@@ -685,6 +693,7 @@
     <string name="surface_padding_top">Toppavstand</string>
     <string name="surface_padding_bottom">Bunnavstand</string>
     <string name="surface_padding_side">Sideavstand</string>
+    <string name="folder_padding_top_bottom">Topp- og bunnavstand</string>
     <string name="widget_look_colors_from">Farger fra</string>
     <string name="widget_look_own_color">Egendefinert farge</string>
     <string name="widget_look_theme">Modulenes utseende</string>
@@ -699,6 +708,9 @@
     <string name="tab_short">Fane</string>
     <string name="move_to_tab">Flytt til fane</string>
     <string name="moved_to_tab">Flyttet til %1$s</string>
+    <string name="moved_to_home">Flyttet til startskjermen</string>
+    <string name="moved_to_page">Flyttet til side %1$d</string>
+    <string name="folder_changed">Mappen er endret</string>
     <string name="about_full_changelog">Hele endringsloggen</string>
     <string name="a11y_move_earlier">Flytt tidligere</string>
     <string name="a11y_move_later">Flytt senere</string>
@@ -748,6 +760,10 @@
     <string name="picker_done">Ferdig</string>
     <string name="app_locked_search_on">%1$s er nå i Private apper, og søket viser dem</string>
     <string name="app_unlocked">%1$s er ikke lenger privat</string>
+    <!-- Asked when an app is made private and has icons on the home screen; %1$s is the app -->
+    <string name="private_copies_title">%1$s er fortsatt på startskjermen</string>
+    <string name="private_copies_message">Appen er privat nå, men den har fortsatt ikoner på startskjermen, i dokken eller i mapper. Et trykk på et av dem ber om skjermlåsen din. Vil du fjerne dem?</string>
+    <string name="private_copies_keep">Behold</string>
     <string name="app_shown_again">%1$s er tilbake i skuffen</string>
     <string name="hidden_app_spoken">%1$s, skjult</string>
     <!-- Decisions of 18 December: home screen and looks -->

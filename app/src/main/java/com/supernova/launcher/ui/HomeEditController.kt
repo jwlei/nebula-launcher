@@ -69,6 +69,9 @@ class HomeEditController(
     // Nebula: the line around the shrunk page (EditPageOutline).
     private val pageOutline = EditPageOutline(binding.workspacePager)
 
+    // The dock, the search bar and the page dots, out of the way meanwhile.
+    val homeChrome = EditHomeChrome(binding) { isOpen }
+
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true
@@ -297,7 +300,7 @@ class HomeEditController(
         pager.animate().scaleX(scale).scaleY(scale).translationY(shift.toFloat()).setDuration(duration)
             .setInterpolator(Motion.OUT).start()
         val fadeMs = Animations.duration(prefs, FADE_MS)
-        fadeHomeChrome(0f, fadeMs)
+        homeChrome.hide(fadeMs)
         ov.root.fade(1f, fadeMs)
         pageOutline.show(scale, fadeMs)
 
@@ -353,11 +356,6 @@ class HomeEditController(
         }
     }
 
-    // The home screen's own chrome, which makes way for edit mode's.
-    private fun fadeHomeChrome(alpha: Float, durationMs: Long) =
-        listOf(binding.dockBar, binding.dockSwipeIndicator, binding.desktopSearchBar, binding.pageIndicator)
-            .forEach { it.fade(alpha, durationMs) }
-
     // animate = false: its buttons are gone at once, for a reset nobody sees.
     fun exit(animate: Boolean = true) {
         if (!isOpen) return
@@ -380,7 +378,7 @@ class HomeEditController(
         val duration = if (animate) Animations.duration(prefs, ZOOM_MS) else 0L
         binding.workspacePager.animate().scaleX(1f).scaleY(1f).translationY(0f).setDuration(duration)
             .setInterpolator(Motion.OUT).start()
-        fadeHomeChrome(1f, fadeMs)
+        homeChrome.show(fadeMs)
         pageOutline.hide(fadeMs)
         // Mirror applySystemChrome's resting nav-bar state.
         activity.window.navigationBarColor =
@@ -458,7 +456,7 @@ private fun View.measuredHeightWithin(width: Int): Int {
 
 // What comes and goes eases out, quicker than the page's zoom, which moves
 // what is already there and keeps its own curve.
-private fun View.fade(alpha: Float, durationMs: Long, end: () -> Unit = {}) {
+internal fun View.fade(alpha: Float, durationMs: Long, end: () -> Unit = {}) {
     animate().cancel()
     if (durationMs <= 0L) {
         this.alpha = alpha

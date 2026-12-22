@@ -1,5 +1,7 @@
 package com.supernova.launcher.data
 
+import com.supernova.launcher.modes.LauncherModes
+
 // Some apps change their icon or name by switching which of their launcher
 // activities is enabled, an activity-alias per look (#433). Icons placed
 // before the switch name one the app no longer lists, and launched nothing.
@@ -10,9 +12,22 @@ package com.supernova.launcher.data
 object AppRetargets {
 
     // Whether any placed app names an activity its app no longer lists.
+    // Nebula: on any home screen, as followedOnEvery then looks at each.
     fun needed(current: LauncherModel, now: List<LaunchableApp>): Boolean {
         val listing = Listing(now)
-        return current.items.any { listing.stale(it) }
+        return LauncherModes.itemsOf(current).any { listing.stale(it) }
+    }
+
+    // Nebula: the activities and the names (AppNames) of every home screen,
+    // another launcher style's or another screen's too: it is only told of a
+    // change once, and showed the old names when it came back.
+    fun followedOnEvery(
+        current: LauncherModel,
+        before: List<LaunchableApp>,
+        now: List<LaunchableApp>,
+        main: (packageName: String, userSerial: Long) -> String? = { _, _ -> null }
+    ): LauncherModel = LauncherModes.onEvery(current) { layout ->
+        AppNames.followed(followed(layout, before, now, main), before, now)
     }
 
     // [main] names an app's own launcher activity (the first the system

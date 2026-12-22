@@ -76,16 +76,15 @@ class LauncherStyleMenu(
             link
         }
 
-    // The menu is on no page the search index reads, so it is matched here.
-    // The styles' names find it too.
-    fun searchHit(query: String, open: () -> Unit): SettingItem.Row? {
-        val words = query.trim().lowercase().split(' ').filter { it.isNotEmpty() }
-        val title = context.getString(R.string.launcher_style)
-        val names = (listOf(title) + styleNames()).joinToString(" ").lowercase()
-        val offered = HomeScreens.of(viewModel.state.value.prefs).experimental
-        if (!offered || words.isEmpty() || !words.all(names::contains)) return null
-        return SettingItem.Row(R.string.launcher_style, subtitle = ::styleName, onClick = open, titleText = title)
-    }
+    // The menu is on no page the search index reads, so the search is given
+    // the words it goes by, the styles' names too; null while it isn't offered.
+    fun searchName(): String? = (listOf(context.getString(R.string.launcher_style)) + styleNames())
+        .joinToString(" ").takeIf { HomeScreens.of(viewModel.state.value.prefs).experimental }
+
+    fun searchHit(open: () -> Unit): SettingItem.Row = SettingItem.Row(
+        R.string.launcher_style, subtitle = ::styleName, onClick = open,
+        titleText = context.getString(R.string.launcher_style)
+    )
 
     private fun pick() {
         val current = LauncherMode.entries.indexOf(HomeScreens.of(viewModel.state.value.prefs).mode)

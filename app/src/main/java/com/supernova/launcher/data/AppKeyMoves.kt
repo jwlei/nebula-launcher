@@ -47,6 +47,12 @@ object AppKeyMoves {
             prefs[key]?.let { prefs[key] = movedSet(it, moves) }
         }
         LauncherPreferences.editDrawerGroups(prefs) { movedGroups(it, moves) }
+        // Nebula: its place in the drawer's dock and in a tab's own order.
+        prefs[Pref.drawerExtras.key]?.let { stored ->
+            val extras = DrawerExtras.decode(stored)
+            val moved = extras.withKeysMoved(app = { moves[it] ?: it })
+            if (moved != extras) prefs[Pref.drawerExtras.key] = moved.encode()
+        }
     }
 
     private fun packageKey(app: LaunchableApp) = "${app.userSerial}/${app.packageName}"

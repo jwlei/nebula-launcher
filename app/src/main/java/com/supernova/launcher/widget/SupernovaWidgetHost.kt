@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.ui.theme.SurfaceShadows
 import android.widget.TextView
 import androidx.core.graphics.withClip
+import java.lang.ref.WeakReference
 import java.util.Collections
 import java.util.WeakHashMap
 import kotlin.math.abs
@@ -54,7 +55,13 @@ class SupernovaWidgetHost(
         context: Context,
         appWidgetId: Int,
         appWidget: AppWidgetProviderInfo?
-    ): AppWidgetHostView = SupernovaWidgetHostView(WidgetClickContext(context)).also { if (live) LiveWidgets.add(it) }
+    ): AppWidgetHostView {
+        val clicks = WidgetClickContext(context)
+        return SupernovaWidgetHostView(clicks).also {
+            clicks.widget = WeakReference(it)
+            if (live) LiveWidgets.add(it)
+        }
+    }
 }
 
 // The context every hosted widget's content sees. A widget click - a plain
@@ -65,6 +72,11 @@ class SupernovaWidgetHost(
 // The public API has no click handler for a host to set, so the options are
 // completed here instead.
 private class WidgetClickContext(base: Context) : ContextWrapper(base) {
+
+    // Nebula: the widget's view, which knows the launcher it is in
+    // (WidgetTapLock); this context is the application's.
+    var widget: WeakReference<View>? = null
+
     override fun startIntentSender(
         intent: IntentSender,
         fillInIntent: Intent?,
@@ -86,10 +98,8 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
                 intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
             )
         }
-        // Nebula: a private app's widget opens the app after the phone's
-        // lock, as its icon does. What the widget shows stays as it is, and
-        // a tap the app answers with a broadcast never comes this way.
-        if (!com.supernova.launcher.ui.PackageLock.guardPackage(this, intent.creatorPackage, start)) start()
+        // Nebula: a private app's widget opens the app after the phone's lock.
+        if (!WidgetTapLock.guard(widget?.get(), intent, start)) start()
     }
 }
 

@@ -2,6 +2,7 @@ package com.supernova.launcher.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -50,6 +51,48 @@ class AppIconSourceTest {
             iconPack = AppIconSource.PACK, iconName = AppIconSource.nameFor(chrome)
         )
         assertEquals(group, DrawerGroup.decode(group.encode()))
+    }
+
+    private val chromePick =
+        AppOverride(iconPackPackage = AppIconSource.PACK, iconDrawableName = AppIconSource.nameFor(chrome))
+    private val packPick = AppOverride(iconPackPackage = "com.pack", iconDrawableName = "browser")
+
+    // The disk copy of a picked icon goes with an update of the app, or the
+    // pack, it was drawn from, not of the one wearing it.
+    @Test
+    fun aPickedIconIsStampedByWhatItWasDrawnFrom() {
+        var chromeApk = "/data/app/chrome-1"
+        var packUpdated = 1L
+        val stamp = { edit: AppOverride? ->
+            AppIconSource.stamp(
+                edit,
+                app = { app -> chromeApk.takeIf { app.packageName == chrome.packageName && app.userSerial == 10L } },
+                pack = { pack -> if (pack == "com.pack") packUpdated else 0L }
+            )
+        }
+        val app = stamp(chromePick)
+        val pack = stamp(packPick)
+        assertEquals("", stamp(null))
+        assertEquals("", stamp(AppOverride(iconVariant = "THEMED")))
+
+        chromeApk = "/data/app/chrome-2"
+        assertNotEquals(app, stamp(chromePick))
+        assertEquals(pack, stamp(packPick))
+
+        packUpdated = 2L
+        assertNotEquals(pack, stamp(packPick))
+    }
+
+    @Test
+    fun wearersAreFoundByTheirAppsAndTheirPacksPackage() {
+        val edits = mapOf(
+            "0/com.b/com.b.Main" to chromePick,
+            "0/com.c/com.c.Main" to packPick,
+            "0/com.d/com.d.Main" to AppOverride(iconVariant = "THEMED")
+        )
+        assertEquals(setOf("0/com.b/com.b.Main"), AppIconSource.wearers(edits, "com.android.chrome"))
+        assertEquals(setOf("0/com.c/com.c.Main"), AppIconSource.wearers(edits, "com.pack"))
+        assertEquals(emptySet<String>(), AppIconSource.wearers(edits, "com.b"))
     }
 
     @Test

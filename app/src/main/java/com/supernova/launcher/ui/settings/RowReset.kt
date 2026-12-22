@@ -24,6 +24,10 @@ class RowReset(
     val apply: (LauncherPrefs) -> Unit
 ) {
     companion object {
+        // For a row of one value: the one it reads, written as its tap does.
+        fun <T> of(current: (LauncherPrefs) -> T, set: (T) -> Unit): RowReset =
+            RowReset({ a, b -> current(a) != current(b) }) { set(current(it)) }
+
         // What a fresh install on this screen starts with, as Backup's
         // Reset to default writes it (LauncherViewModel.resetToDefaults).
         fun defaults(context: Context): LauncherPrefs = fresh(DeviceProfile.forDevice(context.applicationContext))

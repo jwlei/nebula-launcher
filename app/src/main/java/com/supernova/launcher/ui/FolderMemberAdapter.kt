@@ -129,7 +129,7 @@ class FolderMemberAdapter(
             bindName(item)
             labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
             binding.label.visibility =
-                if (showLabels && ownEdit(item)?.hideLabel != true) View.VISIBLE else View.GONE
+                if (showLabels && item.ownEdit?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
             // icon out past its box, where the tile's padding cut it square
@@ -165,18 +165,13 @@ class FolderMemberAdapter(
             attachSwipe?.invoke(binding.root, item)
         }
 
-        // A member's own Edit, as on the home screen (overrideFor): a
-        // shortcut's, or an app copy's. Its Hide label went unread for a
-        // shortcut, and a drawer folder's apps carry the drawer's (#493).
-        private fun ownEdit(item: LauncherItem) =
-            if (item.itemType == ItemType.SHORTCUT) item.shortcutEdit else item.appEdit
-
         // The label, and what a screen reader says even when it is hidden or
-        // blank. An app's own name is from its Edit here.
+        // blank. An app's own name is from its Edit here, as on the home
+        // screen (overrideFor); a drawer folder's apps carry the drawer's
+        // (#493).
         private fun bindName(item: LauncherItem) {
-            val own = ownEdit(item)?.customLabel
-            val name = own ?: item.label
-            binding.label.text = own ?: item.shownLabel
+            val name = item.givenName
+            binding.label.text = if (item.hideLabel) "" else name
             val spoken = if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
             binding.root.contentDescription = binding.root.resources.withBadgeCount(spoken, badgeCount(item))
         }

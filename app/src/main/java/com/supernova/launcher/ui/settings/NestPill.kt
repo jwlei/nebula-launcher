@@ -9,9 +9,26 @@ import com.google.android.material.color.MaterialColors
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemSettingToggleBinding
 
+// Nebula: how many rows a tap on a switch brings: those shown under it, but
+// for the ones a closed switch among them keeps away in its turn, and counts
+// on its own pill (Icon labels over Custom labels over its four). folds: the
+// row is such a switch, closed.
+internal fun rowsOpened(
+    rows: List<SettingItem>,
+    shown: (SettingItem) -> Boolean,
+    folds: (SettingItem) -> Boolean
+): Int {
+    var folded = Int.MAX_VALUE
+    return rows.count { row ->
+        val away = row.nestLevel > folded
+        if (!away) folded = if (shown(row) && folds(row)) row.nestLevel else Int.MAX_VALUE
+        !away && shown(row)
+    }
+}
+
 // Nebula: what says a switch row has rows under it. The row is split by a
-// hairline: before it a pill with how many rows there are and the chevron,
-// which the row's own tap opens; after it the switch, which only switches.
+// hairline: before it a pill with how many rows its tap brings and the
+// chevron, which the row's own tap opens; after it the switch, which only switches.
 // Closed, the pill is a tint of the accent; open, the accent whole with the
 // chevron alone, turned (ChevronTurn).
 internal object NestPill {

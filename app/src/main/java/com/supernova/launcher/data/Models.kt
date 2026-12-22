@@ -157,6 +157,13 @@ data class LauncherItem(
     // The label as drawn under the icon. A folder's hidden one is blank, not
     // gone, so it keeps its line and the icon stays level with its row.
     val shownLabel: String get() = if (hideLabel) "" else label
+
+    // Nebula: the item's own Edit, a shortcut's or an app copy's.
+    val ownEdit: AppOverride? get() = if (itemType == ItemType.SHORTCUT) shortcutEdit else appEdit
+
+    // Nebula: the name it goes by, hidden or not: the one its own Edit gave
+    // it, else its label. A folder shows and sorts what it holds by this.
+    val givenName: String get() = ownEdit?.customLabel ?: label
 }
 
 // Per-app customization, keyed "userSerial/pkg/cls" in LauncherModel: the
@@ -899,7 +906,10 @@ data class BackupPayload(
     // file of their own and no setting. Read one by one, so a theme this
     // build can't read is left out and the rest of the backup still restores.
     @Serializable(with = com.supernova.launcher.ui.theme.ReadableThemes::class)
-    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList()
+    val themes: List<com.supernova.launcher.ui.theme.ThemeFile> = emptyList(),
+    // Nebula: the numbers of the phone's work profiles, which are others on
+    // another phone (PhoneProfiles). Null in a backup from before it.
+    val workProfiles: Set<Long>? = null
 )
 
 // Serializable for AppListCache, the drawer's list kept between runs.

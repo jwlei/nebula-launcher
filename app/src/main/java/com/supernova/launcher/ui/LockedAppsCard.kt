@@ -82,9 +82,12 @@ class LockedAppsCard(
             titleEditable = false,
             keepAboveScreenY = host.dockTopOnScreen(),
             actionLabel = activity.getString(R.string.edit),
+            // Past the lock again, as the rows of a held app's menu (hold).
             onAction = {
-                self?.dismiss()
-                pick()
+                AppLock.authenticate(activity) {
+                    self?.dismiss()
+                    pick()
+                }
             },
             onRename = {},
             onMenu = null,
@@ -121,10 +124,11 @@ class LockedAppsCard(
 
     // Held: take it out of the locked apps, back into the drawer; or lock
     // them all again now rather than when the unlock runs out. Nebula: also
-    // App info and Add to home, each past the lock again if the unlock ran
-    // out while the card stayed open (AppLock.authenticate opens at once
-    // while it holds). The drawer's own menu is not used: its Hide, Edit and
-    // Add to folder rows would put a private app where it shows unlocked.
+    // App info and Add to home. All but Lock now are past the lock again if
+    // the unlock ran out while the card stayed open (AppLock.authenticate
+    // opens at once while it holds). The drawer's own menu is not used: its
+    // Hide, Edit and Add to folder rows would put a private app where it
+    // shows unlocked.
     private fun hold(view: View, key: String, app: LaunchableApp) {
         host.showMenu(view) { menu ->
             // Nebula: Lock now, the card closing with the unlock.
@@ -133,7 +137,7 @@ class LockedAppsCard(
                 card?.dismiss()
             }
             menu.addRow(activity.getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
-                AppLock.setLocked(viewModel, setOf(key), locked = false)
+                AppLock.authenticate(activity) { AppLock.setLocked(viewModel, setOf(key), locked = false) }
             }
             menu.addRow(activity.getString(R.string.add_to_home), R.drawable.ic_menu_add) {
                 AppLock.authenticate(activity) { addToHome(app) }

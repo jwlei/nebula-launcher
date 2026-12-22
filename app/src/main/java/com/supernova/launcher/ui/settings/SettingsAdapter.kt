@@ -36,7 +36,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // Scrolls to a row of this page and flashes it: where a greyed row's tap
     // leads (SettingItem.waitsOn).
-    var onShowRow: ((Int) -> Unit)? = null
+    var onShowRow: ((RowSpot) -> Unit)? = null
 
     // Nebula: debuggable builds log rows nested under nothing (E6).
     var checksNests = false
@@ -61,12 +61,15 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
     private var prefs = LauncherPrefs()
     // One-shot search-navigation cue, consumed by the next bind of the row
-    // whose title matches; 0 = none.
-    private var highlightTitle = 0
+    // it names; null = none. Nebula: by which row it is, as a page can
+    // repeat a title (RowSpot).
+    private var highlight: RowSpot? = null
 
-    fun setHighlight(@StringRes titleRes: Int) {
-        highlightTitle = titleRes
+    fun setHighlight(spot: RowSpot) {
+        highlight = spot
     }
+
+    private fun rowAt(spot: RowSpot): SettingItem? = spot.on(items) { it.shownIn(prefs) }
 
     // Everything that folds rows is closed by default, and remembered
     // (OpenFolds) per page, and per card where a page repeats a title.
@@ -177,20 +180,22 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     }
 
     fun clearHighlight() {
-        highlightTitle = 0
+        highlight = null
     }
 
-    // Position of the row with this title in the currently visible list, or
-    // -1 (also for title 0, which Preview headers share).
-    fun positionOf(@StringRes titleRes: Int): Int =
-        if (titleRes == 0) -1 else visible.indexOfFirst { it.title == titleRes }
+    // Position of the row in the currently visible list, or -1 (also for
+    // title 0, which Preview headers share).
+    fun positionOf(spot: RowSpot): Int {
+        val row = rowAt(spot)
+        return if (row == null) -1 else visible.indexOfFirst { it === row }
+    }
 
     // Sets the row to flash on its next bind and opens what folds it away.
     // Its position, or -1 for a row the page doesn't show.
-    fun reveal(@StringRes titleRes: Int): Int {
-        setHighlight(titleRes)
-        if (positionOf(titleRes) < 0) rebuild()
-        return positionOf(titleRes).also { if (it < 0) clearHighlight() }
+    fun reveal(spot: RowSpot): Int {
+        setHighlight(spot)
+        if (positionOf(spot) < 0) rebuild()
+        return positionOf(spot).also { if (it < 0) clearHighlight() }
     }
 
     // page names the list: a section's title, or 0 for one without
@@ -233,18 +238,19 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private fun rebuild() {
         // A pending search highlight must be reachable: expand the accordion
         // that covers it before computing visibility.
-        if (highlightTitle != 0) {
+        val landing = highlight?.let(::rowAt)
+        if (landing != null) {
             var scope: SettingItem? = null
             // The switches the current row sits under, outermost first.
             val under = ArrayList<SettingItem>()
             for (item in items) {
                 while (under.isNotEmpty() && under.last().nestLevel >= item.nestLevel) under.removeAt(under.lastIndex)
-                if (item.title == highlightTitle) under.forEach(::openUp)
+                if (item === landing) under.forEach(::openUp)
                 if (item in nests) under.add(item)
                 when (item) {
                     is SettingItem.Header, is SettingItem.Preview -> scope = null
                     is SettingItem.Accordion -> scope = item
-                    else -> if (item.title == highlightTitle) {
+                    else -> if (item === landing) {
                         scope?.let(::openUp)
                         // Search lands on the Label card for the controls
                         // inside it, so the card opens too.
@@ -438,22 +444,24 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         view.setPaddingRelative(px, view.paddingTop, view.paddingEnd, view.paddingBottom)
     }
 
-    private fun showRow(@StringRes title: Int) {
-        onShowRow?.invoke(title)
+    // The row called title that waiting waits on: its own card's, where the
+    // page has one on each.
+    private fun showRow(waiting: SettingItem, @StringRes title: Int) {
+        onShowRow?.invoke(RowSpot.over(waiting, title, items) { it.shownIn(prefs) })
     }
 
     private fun nestOf(item: SettingItem): Nest? =
         nests[item]?.let { rows ->
-            val shown = rows.count { it.shownIn(prefs) }
-            Nest(shown > 0, isOpen(item), turnMs, shown)
+            val brings = rowsOpened(rows, { it.shownIn(prefs) }, { it in nests && !isOpen(it) })
+            Nest(brings > 0, isOpen(item), turnMs, brings)
         }
 
     // As long as the rows take to slide (FoldAnimator).
     private val turnMs: Long get() = com.supernova.launcher.ui.Animations.duration(prefs, TURN_MS)
 
     private fun flashIfLanding(holder: RecyclerView.ViewHolder, item: SettingItem) {
-        if (highlightTitle == 0 || item.title != highlightTitle) return
-        highlightTitle = 0
+        if (highlight?.let(::rowAt) !== item) return
+        highlight = null
         flashHighlight((holder as? LabelGroupHolder)?.header ?: holder.itemView)
     }
 
@@ -531,7 +539,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // A switch's nested rows: whether any shows (something to open), and
     // whether they are open.
-    // count: how many show, for a switch row's pill (NestPill).
+    // count: how many a tap brings, for a switch row's pill (NestPill).
     private class Nest(val opens: Boolean, val expanded: Boolean, val turnMs: Long, val count: Int = 0)
 
     // The chevron that opens or closes the rows nested under a row whose own
@@ -561,7 +569,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class ToggleHolder(
         private val binding: ItemSettingToggleBinding,
         private val onToggleNest: (SettingItem) -> Unit,
-        private val onShowRow: (Int) -> Unit
+        private val onShowRow: (SettingItem, Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
         init {
             // Nebula: an On track that stands out from the page (SwitchTrack).
@@ -590,7 +598,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             val waitsFor = item.waitingOn(prefs)
             binding.root.setOnClickListener {
                 when {
-                    waitsFor != null -> onShowRow(waitsFor)
+                    waitsFor != null -> onShowRow(item, waitsFor)
                     open != null -> open()
                     opensNest -> onToggleNest(item)
                     else -> binding.settingSwitch.toggle()
@@ -672,7 +680,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     private class SliderHolder(
         private val binding: ItemSettingSliderBinding,
         private val previews: PreviewController,
-        private val onShowRow: (Int) -> Unit
+        private val onShowRow: (SettingItem, Int) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
 
         // The bound item's max: Big grid can raise it, and a value set while
@@ -708,7 +716,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 note.getSpans(0, note.length, android.text.style.ClickableSpan::class.java).isNotEmpty()
             binding.settingNote.movementMethod =
                 if (linked) android.text.method.LinkMovementMethod.getInstance() else null
-            bindWaiting(item.waitingOn(prefs), blocked != null)
+            bindWaiting(item, item.waitingOn(prefs), blocked != null)
             // Named, and its value read as the row shows it (not a percent).
             val title = binding.root.context.getString(item.title)
             binding.settingSeek.contentDescription = title
@@ -742,8 +750,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             })
             val waitsFor = item.waitingOn(prefs)
             if (waitsFor != null) {
-                Steppers.tap(binding.stepDown) { onShowRow(waitsFor) }
-                Steppers.tap(binding.stepUp) { onShowRow(waitsFor) }
+                Steppers.tap(binding.stepDown) { onShowRow(item, waitsFor) }
+                Steppers.tap(binding.stepUp) { onShowRow(item, waitsFor) }
             } else {
                 val commit = { item.set(item.min + binding.settingSeek.progress) }
                 // A tap moves the value by one, as the bar does.
@@ -756,7 +764,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         // (a disabled SeekBar passes them on) and any tap leads to that row.
         // Blocked (blockedWhen): it fades and takes no touch, but its reason,
         // in the note, stays readable.
-        private fun bindWaiting(waitsFor: Int?, blocked: Boolean) {
+        private fun bindWaiting(item: SettingItem, waitsFor: Int?, blocked: Boolean) {
             val alpha = if (waitsFor != null || blocked) BLOCKED_ALPHA else 1f
             for (view in listOf(binding.settingTitle, binding.settingValue, binding.settingSeek)) {
                 view.alpha = alpha
@@ -769,7 +777,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.stepDown.isEnabled = !blocked
             binding.stepUp.isEnabled = !blocked
             if (waitsFor != null) {
-                binding.root.setOnClickListener { onShowRow(waitsFor) }
+                binding.root.setOnClickListener { onShowRow(item, waitsFor) }
                 WaitingRow.say(binding.root, waitsFor)
             } else {
                 binding.root.setOnClickListener(null)
@@ -797,7 +805,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
     // title.
     private class GroupRowHolder(
         private val binding: ItemSettingGroupRowBinding,
-        private val onShowRow: (Int) -> Unit,
+        private val onShowRow: (SettingItem, Int) -> Unit,
         private val onToggleNest: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -838,7 +846,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.groupRowSwatch.alpha = valueAlpha
             binding.root.isEnabled = blocked == null
             if (waitsFor != null) {
-                binding.root.setOnClickListener { onShowRow(waitsFor) }
+                binding.root.setOnClickListener { onShowRow(item, waitsFor) }
             } else if (item.look.folds) {
                 binding.root.setOnClickListener { if (nest?.opens == true) onToggleNest(item) }
             } else if (item.look.tappable) {
@@ -984,7 +992,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     private class StyleTargetHolder(
         private val binding: ItemSettingStyleTargetBinding,
-        private val onShowRow: (Int) -> Unit,
+        private val onShowRow: (SettingItem, Int) -> Unit,
         private val onToggleNest: (SettingItem) -> Unit,
         private val onTap: (View) -> Unit
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -1004,7 +1012,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             binding.styleTargetChevron.alpha = alpha
             binding.root.setOnClickListener {
                 if (waitsFor != null) {
-                    onShowRow(waitsFor)
+                    onShowRow(item, waitsFor)
                 } else {
                     onTap(it)
                     item.onClick()

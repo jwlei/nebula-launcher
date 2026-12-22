@@ -68,15 +68,18 @@ import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.destructive
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.followLauncherAnimations
+import com.supernova.launcher.ui.openForExport
 import com.supernova.launcher.ui.reason
 import com.supernova.launcher.ui.settings.ChangedPage
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
 import com.supernova.launcher.ui.settings.LauncherStyleMenu
+import com.supernova.launcher.ui.settings.PageTrail
 import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
 import com.supernova.launcher.ui.settings.PreviewKind
+import com.supernova.launcher.ui.settings.RowSpot
 import com.supernova.launcher.ui.settings.SearchGroups
 import com.supernova.launcher.ui.settings.SearchMatch
 import com.supernova.launcher.ui.settings.SearchOpens
@@ -221,6 +224,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
+    private val backupFolder =
+        com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
     private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, { looks })
 
     // Nebula: Undo bars sit above the Settings/Theme tabs while they show,
@@ -306,9 +311,9 @@ class SettingsActivity : AppCompatActivity() {
         lifecycleScope.launch {
             runLogged("export icons") {
                 kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                    contentResolver.openOutputStream(uri)?.use {
+                    contentResolver.openForExport(uri).use {
                         com.supernova.launcher.data.IconExporter.export(this@SettingsActivity, it)
-                    } ?: error("no output stream")
+                    }
                 }
             }.onSuccess { count ->
                 Toast.makeText(
@@ -420,7 +425,7 @@ class SettingsActivity : AppCompatActivity() {
         leaveFor()
         // Nebula: as the page was left; where that isn't known, on the row
         // that led away from it, as each way back above has it.
-        if (shownPage != from) places.back(shownPage.toString())
+        if (searchActive) places.back(resultsPlace()) else if (shownPage != from) places.back(shownPage.toString())
     }
 
     // Nebula: where each page was scrolled to, for Back.
@@ -439,15 +444,19 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
-    // Back onto the row that opened the page, not the top.
-    private fun returnTo(page: Int) {
+    // Back onto the row that opened the page, not the top. Nebula: and onto
+    // the search results, or the Changed list, that led away from it.
+    private fun returnTo(step: PageTrail.Step) {
         val left = here
-        if (page == com.supernova.launcher.ui.settings.PageTrail.ROOT) {
-            showPage(page, 0, flash = false)
+        if (step.page == PageTrail.ROOT) {
+            // Whatever is behind it, such as a search's results.
+            themeFromRow = false
+            showPage(step.page, RowSpot(0), flash = false)
             scrollRootTo(left)
         } else {
-            showPage(page, left, flash = false)
+            showPage(step.page, RowSpot(left), flash = false)
         }
+        step.search?.let(::resumeSearch)
     }
 
     private var navBottom = 0
@@ -718,6 +727,7 @@ class SettingsActivity : AppCompatActivity() {
                 )
             },
             showAutoBackups = ::showAutoBackups,
+            pickBackupFolder = backupFolder::open,
             editGesture = { gesture ->
                 showActionPicker(
                     getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions,
@@ -845,7 +855,8 @@ class SettingsActivity : AppCompatActivity() {
             // opened again before the first render lays the rows out.
             state.getIntArray(STATE_OPEN_ACCORDIONS)?.let { adapter.openFolds = it }
             places.restore(state.getBundle(STATE_PLACES))
-            trail.restore(state.getIntArray(STATE_TRAIL))
+            trail.restore(state.getStringArray(STATE_TRAIL))
+            themeFromRow = state.getBoolean(STATE_THEME_FROM_ROW)
             // A rotation is still the same visit, so a pin holds through it.
             previewFold.reset(pinned = state.getBoolean(STATE_PREVIEW_PINNED))
         }
@@ -928,8 +939,11 @@ class SettingsActivity : AppCompatActivity() {
 
         applySettingsSurface(pagePrefs)
         render()
-        // Nebula: a page kept from long ago (Android ended the app) is not kept.
-        if (savedInstanceState != null && !returning.restoredPage()) showFirstPage()
+        // Nebula: a page kept from long ago (Android ended the app) is not
+        // kept, nor the search over it.
+        if (savedInstanceState != null) {
+            if (returning.restoredPage()) restoreSearch(savedInstanceState) else showFirstPage()
+        }
 
         // A recreate keeps the intent it was opened with, deep link and all,
         // but it has moved on from there: it restores its own page instead.
@@ -954,6 +968,7 @@ class SettingsActivity : AppCompatActivity() {
                         // never leave the Cards row on the stale, empty one.
                         if (!searchActive) render()
                     }
+                    if (changedListIsOld()) render()
                     animateRows(state.prefs)
                     adapter.updatePrefs(state.prefs)
                     groupsPane?.refresh()
@@ -1087,7 +1102,9 @@ class SettingsActivity : AppCompatActivity() {
         itemPage?.let { outState.putString(STATE_FOLDER, it.key()) }
         outState.putIntArray(STATE_OPEN_ACCORDIONS, adapter.openFolds)
         outState.putBundle(STATE_PLACES, places.save())
-        outState.putIntArray(STATE_TRAIL, trail.save())
+        outState.putStringArray(STATE_TRAIL, trail.save())
+        outState.putBoolean(STATE_THEME_FROM_ROW, themeFromRow)
+        if (searchActive) outState.putString(STATE_SEARCH, shownSearch().key())
         outState.putBoolean(STATE_PREVIEW_PINNED, previewFold.pinned)
         pendingPick?.let { outState.putString(STATE_PENDING_PICK, it.key()) }
     }
@@ -1302,8 +1319,7 @@ class SettingsActivity : AppCompatActivity() {
             val results = searchResultItems()
             adapter.submit(results, viewModel.state.value.prefs)
             // Nebula: only a new query goes back to the top.
-            val input = if (section == null) binding.rootSearchInput else binding.settingsSearchInput
-            val query = input.text?.toString().orEmpty()
+            val query = typedQuery
             if (query != resultsQuery) {
                 binding.settingsRecycler.scrollToPosition(0)
                 sayResults(query)
@@ -1327,6 +1343,37 @@ class SettingsActivity : AppCompatActivity() {
     private val openGroups = HashSet<Int>()
     private var groupsQuery: String? = null
     private var resultCount = 0
+
+    // The pill is the search field under the large header; a section screen
+    // searches from its toolbar.
+    private val searchField get() = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
+    private val typedQuery get() = searchField.text?.toString().orEmpty()
+
+    // Nebula: the search showing, for Back from one of its results and for a
+    // recreate to bring back.
+    private fun shownSearch() = PageTrail.Search(typedQuery, openGroups.toSet())
+
+    // Where its results are kept scrolled to (PagePlaces): a search can lead
+    // to a page and be followed by another there, each at its own step.
+    private fun resultsPlace() = "results ${trail.size}"
+
+    // Nebula: a search again as it was left, over the page showing.
+    private fun resumeSearch(search: PageTrail.Search) {
+        openGroups.clear()
+        openGroups += search.opened
+        groupsQuery = search.query
+        searchField.setText(search.query)
+        searchField.setSelection(searchField.length())
+        setSearchActive(true, keyboard = false)
+    }
+
+    private fun restoreSearch(state: Bundle) {
+        val search = state.getString(STATE_SEARCH)?.let(PageTrail.Search::parse) ?: return
+        // No new query, which would take the list to its top: it brings back
+        // its own scroll.
+        resultsQuery = search.query
+        resumeSearch(search)
+    }
 
     private fun showPageRows(section: SettingsSection?) {
         if (currentTab == Tab.STYLE) {
@@ -1712,26 +1759,28 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun searchResultItems(): List<SettingItem> {
-        // The pill is the search field under the large header; a section screen
-        // searches from its toolbar.
-        val input = if (currentSection == null) binding.rootSearchInput else binding.settingsSearchInput
-        val query = input.text?.toString().orEmpty()
+        val query = typedQuery
         // Nebula: nothing typed lists the settings changed from default.
         if (query.isBlank()) return changedItems()
         if (query != groupsQuery) openGroups.clear()
         groupsQuery = query
+        // Nebula: Launcher style is on the main list too, and Changed
+        // settings (U18): neither is a catalogue row.
+        val styleName = styleMenu.searchName()
+        val changedName = getString(R.string.changed_settings)
         // Nebula: one typo is put right when the query finds nothing as typed.
-        val found = searchIndex.find(query, viewModel.state.value.prefs)
-        // Nebula: Launcher style is on the main list too.
-        val style = styleMenu.searchHit(query) { navigateTo(0, R.string.launcher_style) }
-        // Nebula: and Changed settings, which is no catalogue row (U18).
-        val changed = changedLink().takeIf { SearchMatch.finds(query, getString(R.string.changed_settings)) }
-        val onMainList = listOfNotNull(style, changed)
+        val found = searchIndex.find(query, viewModel.state.value.prefs, listOfNotNull(styleName, changedName))
+        val by = found.corrected ?: query
+        val onMainList = listOfNotNull(
+            styleName?.takeIf { SearchMatch.finds(by, it) }
+                ?.let { styleMenu.searchHit { navigateTo(0, R.string.launcher_style) } },
+            changedLink().takeIf { SearchMatch.finds(by, changedName) }
+        )
         // A query that finds nothing says so, rather than leave a blank list.
         val nothing = searchNotice(getString(R.string.settings_search_no_matches, query.trim()))
         resultCount = found.hits.size + onMainList.size
         val showing = found.corrected?.let { searchNotice(getString(R.string.settings_search_showing, it)) }
-        val words = SearchMatch.words(found.corrected ?: query)
+        val words = SearchMatch.words(by)
         return if (resultCount == 0) {
             listOf(nothing)
         } else {
@@ -1792,10 +1841,21 @@ class SettingsActivity : AppCompatActivity() {
     // with nothing typed): each row off its default, as a search hit, under
     // a line that says what the list is.
     private fun changedItems(): List<SettingItem> {
-        val hits = searchIndex.changed(viewModel.state.value.prefs, resets.defaults)
+        val hits = changedHits()
+        listedChanged = hits.map { it.entry.row }
         val about = if (hits.isEmpty()) R.string.changed_settings_none else R.string.changed_settings_about
         return listOf(searchNotice(getString(about))) + hits.map(::hitRow)
     }
+
+    private fun changedHits() = searchIndex.changed(viewModel.state.value.prefs, resets.defaults)
+
+    // Nebula: the rows the Changed list was made with, and whether it shows
+    // without one changed since: an Undo brings back the row a reset took. A
+    // switch put back in the list stays, so it can be flipped again.
+    private var listedChanged: List<SettingItem> = emptyList()
+
+    private fun changedListIsOld(): Boolean =
+        ChangedPage.shows(searchActive, typedQuery) && changedHits().any { it.entry.row !in listedChanged }
 
     private fun searchNotice(text: CharSequence): SettingItem = SettingItem.Row(
         0,
@@ -1821,11 +1881,11 @@ class SettingsActivity : AppCompatActivity() {
         val open: () -> Unit = {
             val hidden = entry.hiddenBy(viewModel.state.value.prefs)
             if (hidden == null) {
-                navigateTo(entry.sectionTitleRes, entry.itemTitleRes)
+                navigateTo(entry.sectionTitleRes, entry.spot)
                 // Nebula: a picker's row opens it too (SearchOpens).
                 SearchOpens.pickerOf(liveRow(entry))?.invoke()
             } else {
-                navigateTo(hidden.pageFrom(entry.sectionTitleRes), hidden.setting)
+                navigateTo(hidden.pageFrom(entry.sectionTitleRes), hiderOf(entry, hidden))
             }
         }
         // The page's own row does the work, with the hooks the index's copy
@@ -1863,17 +1923,27 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // The row a hit names, on its page as the page shows it.
-    private fun liveRow(entry: SettingsSearchIndex.Entry): SettingItem? {
-        val page = if (entry.sectionTitleRes == styleSection.title) styleSection
-        else sections.firstOrNull { it.title == entry.sectionTitleRes }
-        return page?.items?.firstOrNull { it.title == entry.itemTitleRes && it.title != 0 }
+    private fun liveRow(entry: SettingsSearchIndex.Entry): SettingItem? =
+        entry.spot.on(pageItems(entry.sectionTitleRes))
+
+    private fun pageItems(@androidx.annotation.StringRes title: Int): List<SettingItem> =
+        (if (title == styleSection.title) styleSection else sections.firstOrNull { it.title == title })
+            ?.items.orEmpty()
+
+    // Nebula: the row to turn on for a hidden hit: its own card's, where the
+    // page has one of that title on each (Border's color on Theme).
+    private fun hiderOf(entry: SettingsSearchIndex.Entry, hidden: SettingItem.HiddenBy): RowSpot {
+        if (hidden.pageFrom(entry.sectionTitleRes) != entry.sectionTitleRes) return RowSpot(hidden.setting)
+        val prefs = viewModel.state.value.prefs
+        return RowSpot.over(liveRow(entry), hidden.setting, pageItems(entry.sectionTitleRes)) { it.shownIn(prefs) }
     }
 
     // A hit's page, and for a hidden row what brings it back:
     // "Dock · Needs Show dock on". A hit found through its description
     // shows that line, so it's clear why it came up (#218).
     // Nebula: without the page for a hit under its page's name (underPage),
-    // and null where that leaves nothing to say.
+    // and null where that leaves nothing to say. A row whose title its page
+    // repeats names its card: "Theme · Windows" (RowSpot.cards).
     private fun hitSubtitle(
         hit: SettingsSearchIndex.Hit,
         hidden: SettingItem.HiddenBy?,
@@ -1891,10 +1961,14 @@ class SettingsActivity : AppCompatActivity() {
         } else {
             getString(reason, getString(hidden.setting))
         }
-        return listOfNotNull(entry.sectionLabel.takeUnless { underPage }, detail).joinToString(" · ").ifEmpty { null }
+        return listOfNotNull(
+            entry.sectionLabel.takeUnless { underPage }, entry.card.takeIf { it.isNotEmpty() }, detail
+        ).joinToString(" · ").ifEmpty { null }
     }
 
-    private fun setSearchActive(active: Boolean) {
+    // Nebula: keyboard is false for a search brought back, whose results are
+    // there to be read.
+    private fun setSearchActive(active: Boolean, keyboard: Boolean = true) {
         if (searchActive == active) return
         searchActive = active
         // Nebula: the toolbar's button ends the search it began, and says so.
@@ -1914,10 +1988,10 @@ class SettingsActivity : AppCompatActivity() {
             binding.settingsTitleBox.visibility = if (active) View.GONE else View.VISIBLE
             binding.settingsMoreButton.visibility = if (active) View.GONE else View.VISIBLE
             binding.settingsSearchInput.visibility = if (active) View.VISIBLE else View.GONE
-            if (active) {
+            if (active && keyboard) {
                 binding.settingsSearchInput.requestFocus()
                 imm?.showSoftInput(binding.settingsSearchInput, 0)
-            } else {
+            } else if (!active) {
                 binding.settingsSearchInput.text?.clear()
                 imm?.hideSoftInputFromWindow(binding.settingsSearchInput.windowToken, 0)
             }
@@ -1940,7 +2014,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun showFirstPage() {
         setSearchActive(false)
         trail.clear()
-        showPage(com.supernova.launcher.ui.settings.PageTrail.ROOT, 0, flash = false)
+        showPage(PageTrail.ROOT, RowSpot(0), flash = false)
         binding.settingsAppBar.setExpanded(true, false)
         binding.settingsRecycler.scrollToPosition(0)
     }
@@ -1972,7 +2046,7 @@ class SettingsActivity : AppCompatActivity() {
     // A row of the root list into view, a little below the top, unless it is
     // already among the first rows the open header shows.
     private fun scrollRootTo(@androidx.annotation.StringRes title: Int) {
-        val position = adapter.positionOf(title)
+        val position = adapter.positionOf(RowSpot(title))
         if (position < ROOT_ROWS_IN_VIEW) return
         binding.settingsAppBar.setExpanded(false, false)
         (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
@@ -2008,8 +2082,8 @@ class SettingsActivity : AppCompatActivity() {
     // A row of the open page into view, flashed as a search landing is: where
     // a greyed row that waits on it sends a tap (#323). A row already in full
     // view only flashes: the list stays where it is (#406).
-    private fun showRow(@androidx.annotation.StringRes title: Int) {
-        val position = adapter.reveal(title)
+    private fun showRow(spot: RowSpot) {
+        val position = adapter.reveal(spot)
         if (position < 0) return
         if (!fullyInView(position)) {
             (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
@@ -2036,13 +2110,20 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun navigateTo(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean = true) {
-        setSearchActive(false)
-        trail.leave(here, sectionTitleRes)
-        showPage(sectionTitleRes, itemTitleRes, flash)
+        navigateTo(sectionTitleRes, RowSpot(itemTitleRes), flash)
     }
 
-    private fun showPage(sectionTitleRes: Int, itemTitleRes: Int, flash: Boolean) {
-        if (flash) adapter.setHighlight(itemTitleRes)
+    private fun navigateTo(sectionTitleRes: Int, spot: RowSpot, flash: Boolean = true) {
+        // Nebula: from a search's results, Back returns to them.
+        val search = if (searchActive) shownSearch() else null
+        if (search != null) places.leave(resultsPlace())
+        setSearchActive(false)
+        trail.leave(here, sectionTitleRes, search)
+        showPage(sectionTitleRes, spot, flash)
+    }
+
+    private fun showPage(sectionTitleRes: Int, spot: RowSpot, flash: Boolean) {
+        if (flash) adapter.setHighlight(spot)
         if (sectionTitleRes == styleSection.title) {
             currentSection = null
             if (currentTab != Tab.STYLE) selectTab(Tab.STYLE) else render()
@@ -2051,7 +2132,7 @@ class SettingsActivity : AppCompatActivity() {
             currentSection = sections.firstOrNull { it.title == sectionTitleRes }
             render()
         }
-        val position = adapter.positionOf(itemTitleRes)
+        val position = adapter.positionOf(spot)
         if (position >= 0) {
             (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
                 ?.scrollToPositionWithOffset(position, dp(72))
@@ -3409,6 +3490,8 @@ class SettingsActivity : AppCompatActivity() {
         private const val STATE_FOLDER = "settings_folder"
         private const val STATE_PLACES = "settings_places"
         private const val STATE_TRAIL = "settings_trail"
+        private const val STATE_SEARCH = "settings_search"
+        private const val STATE_THEME_FROM_ROW = "settings_theme_from_row"
         private const val STATE_OPEN_ACCORDIONS = "settings_open_accordions"
         private const val UI_STATE_PREFS = com.supernova.launcher.ui.settings.OffSwitch.UI_STATE_PREFS
         private const val STATE_PREVIEW_PINNED = "settings_preview_pinned"

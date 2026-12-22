@@ -37,7 +37,11 @@ class PagePlaces(
     fun back(page: String) {
         val place = left[page] ?: return
         header.setExpanded(!place.away, false)
-        (list.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(place.row, place.offset)
+        // Changed settings is shorter once a row of it was reset.
+        val last = (list.adapter?.itemCount ?: 0) - 1
+        if (last < 0) return
+        (list.layoutManager as? LinearLayoutManager)
+            ?.scrollToPositionWithOffset(place.row.coerceAtMost(last), place.offset)
     }
 
     // Across a recreate, which a new accent or theme makes.

@@ -89,19 +89,23 @@ internal object FolderOpenRows {
             viewModel.set(Pref.drawerExtras, change(now).encode())
         }
         val choose = Chooser(context, pick) { viewModel.state.value.prefs }
+        val resets = FolderOpenResets({ viewModel.state.value.prefs }) { viewModel.setAll(it) }
         return listOf(
             choose.row(R.string.folder_mode, OPENS, ::openLabel, { pageOpen(FolderLooks.page(it), it) }) {
                 viewModel.setAll(opensWrites(viewModel.state.value.prefs, it))
-            },
+            }.resettable(resets.opens),
             choose.row(R.string.folder_look_grow, FolderGrow.entries, ::growLabel, { FolderLooks.page(it).growEdge }) {
                 edit { look -> look.copy(grow = it) }
-            }.hiddenWhen { dependsOn(R.string.folder_mode, !FolderLooks.page(it).grows) }.nested(),
+            }.resettable(resets.grow)
+                .hiddenWhen { dependsOn(R.string.folder_mode, !FolderLooks.page(it).grows) }.nested(),
             choose.row(R.string.folder_card_side, PAGE_SIDES, ::sideLabel, {
                 FolderLooks.page(it).direction
             }) { edit { look -> look.copy(direction = it) } }.windowOnly(),
             // Across the screen: over its icon's middle, or the screen's
             // (Centered, which was a switch).
-            choose.row(R.string.folder_card_across, listOf(false, true), ::acrossLabel, {
+            choose.row(R.string.folder_card_across, listOf(false, true), {
+                if (it) R.string.folder_centred else R.string.folder_across_icon
+            }, {
                 DrawerExtras.of(it).folderCentred
             }) { on -> extras { it.copy(folderCentred = on) } }.windowOnly(),
             SettingItem.Toggle(
@@ -132,10 +136,15 @@ internal object FolderOpenRows {
     // Card and full screen are the old Window and Immersive; Static is the
     // page's look, the folder mode left as it was. Immersive full screen is
     // the page's look too, with the folder mode full screen, so whatever
-    // reads only the mode treats it as full screen.
-    fun opensWrites(prefs: LauncherPrefs, open: FolderOpen): List<PrefWrite<*>> {
+    // reads only the mode treats it as full screen. grow: the edge with it,
+    // kept as it is but for a reset (FolderOpenResets).
+    fun opensWrites(
+        prefs: LauncherPrefs,
+        open: FolderOpen,
+        grow: FolderGrow? = FolderLooks.page(prefs).grow
+    ): List<PrefWrite<*>> {
         val extras = DrawerExtras.of(prefs)
-        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS })
+        val page = extras.folderPage.copy(open = open.takeIf { it in PAGE_LOOK_OPENS }, grow = grow)
         val writes = mutableListOf<PrefWrite<*>>(PrefWrite(Pref.drawerExtras, extras.copy(folderPage = page).encode()))
         if (open != FolderOpen.STATIC) {
             val fullScreen = open == FolderOpen.FULL_SCREEN || open == FolderOpen.IMMERSIVE
@@ -195,9 +204,6 @@ internal object FolderOpenRows {
         FolderDirection.ON_ICON -> R.string.folder_opens_on_row
     }
 
-    private fun acrossLabel(centred: Boolean): Int =
-        if (centred) R.string.folder_centred else R.string.folder_across_icon
-
     // A Folders page row: one of values, its label from a string, or the
     // number itself (null as many rows as fit).
     private class Chooser(
@@ -219,7 +225,7 @@ internal object FolderOpenRows {
             return SettingItem.Row(title, subtitle = { name(current(it)) }, onClick = {
                 val now = current(prefs())
                 pick(Choice(title, values.map(name), values.indexOf(now), onPick = { set(values[it]) }))
-            })
+            }).resettable(RowReset.of(current, set))
         }
     }
 }

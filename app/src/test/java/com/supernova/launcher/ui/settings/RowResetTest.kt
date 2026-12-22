@@ -1,6 +1,12 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.gesture.GestureAction
+import com.supernova.launcher.gesture.GestureBinding
+import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.modes.HomeScreens
+import com.supernova.launcher.modes.LauncherMode
+import com.supernova.launcher.modes.StyleGestures
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -40,6 +46,63 @@ class RowResetTest {
         val now = LauncherPrefs().copy(dockCount = 7)
         val rows = listOf(toggle(), slider())
         assertEquals(listOf(rows[1]), RowReset.pending(rows, now, LauncherPrefs()))
+    }
+
+    // A row that opens a picker, as the Home button's action.
+    @Test
+    fun aRowOfOneValueGoesBackToTheSnapshots() = runTest {
+        val row = SettingItem.Row(3, onClick = {}).resettable(
+            RowReset.of({ it.homeButtonAction }) { store.value = store.value.copy(homeButtonAction = it) }
+        )
+        store.value = LauncherPrefs().copy(homeButtonAction = "NONE")
+
+        assertEquals(listOf(row), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
+        assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
+        assertEquals(LauncherPrefs().homeButtonAction, store.value.homeButtonAction)
+        assertEquals(emptyList(), RowReset.changed(listOf(row), store.value, LauncherPrefs()))
+    }
+
+    // The Home button's row, writing as LauncherViewModel.setHomeButton does:
+    // the grid's in the shared setting, another style's among its own.
+    private val homeButton = SettingItem.Row(4, onClick = {}).resettable(
+        HomeButtonReset.of { binding ->
+            val mode = HomeScreens.mode(store.value)
+            store.value = if (mode == LauncherMode.GRID) {
+                store.value.copy(homeButtonAction = GestureDefaults.encodeBinding(binding))
+            } else {
+                StyleGestures.withHome(store.value, mode, binding)
+            }
+        }
+    )
+
+    private fun inStyle(mode: LauncherMode) =
+        LauncherPrefs(homeScreens = HomeScreens(experimental = true, mode = mode).encode())
+
+    // The List's does nothing until it is given something.
+    @Test
+    fun anUntouchedHomeButtonIsAtItsDefaultInEveryStyle() {
+        LauncherMode.entries.forEach { mode ->
+            assertEquals(
+                emptyList(), RowReset.changed(listOf(homeButton), inStyle(mode), LauncherPrefs()), mode.name
+            )
+        }
+    }
+
+    @Test
+    fun theHomeButtonGoesBackToItsStylesDefaultAndUndoes() = runTest {
+        val defaults = mapOf(
+            LauncherMode.LIST to GestureAction.NONE, LauncherMode.INDEX to GestureAction.OPEN_DRAWER
+        )
+        for ((mode, action) in defaults) {
+            val before = StyleGestures.withHome(inStyle(mode), mode, GestureBinding(GestureAction.OPEN_SEARCH))
+            store.value = before
+
+            assertEquals(1, RowReset.toDefaults(listOf(homeButton), LauncherPrefs(), { store.value }, store))
+            assertEquals(action, HomeButtonReset.current(store.value).action)
+
+            RowReset.run(listOf(homeButton), before, { store.value }, store)
+            assertEquals(before, store.value)
+        }
     }
 
     @Test

@@ -56,8 +56,7 @@ class BackupTransfer(
                 runCatching {
                     val payload = viewModel().exportBackup()
                     withContext(Dispatchers.IO) {
-                        val stream = checkNotNull(app.contentResolver.openOutputStream(uri)) { "can't open the file" }
-                        stream.bufferedWriter().use { it.write(payload) }
+                        app.contentResolver.openForExport(uri).bufferedWriter().use { it.write(payload) }
                     }
                 }.onSuccess {
                     Toast.makeText(app, R.string.backup_exported, Toast.LENGTH_SHORT).show()

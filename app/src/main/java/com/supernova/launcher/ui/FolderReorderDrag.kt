@@ -18,7 +18,9 @@ import com.supernova.launcher.data.LauncherPrefs
 // for a moment the others shift to make room there. Let go inside the card,
 // it settles into that place and the folder keeps the new order. Taken past
 // the card's edge, it goes on to the home screen as any drag out of a folder
-// does (LiveDragController, which runs the gesture and calls in here).
+// does (LiveDragController, which runs the gesture and calls in here). An
+// immersive full screen card has no edge to go past (leavesWindow false): a
+// drag there only reorders, and an app's long-press menu takes it out.
 //
 // root is the folder window's content (FolderPopup): it holds the card,
 // and the picture is drawn in a layer of its own laid over the card, as the
@@ -30,6 +32,7 @@ class FolderReorderDrag(
     root: ViewGroup,
     private val adapter: FolderMemberAdapter,
     private val prefs: () -> LauncherPrefs,
+    override val leavesWindow: Boolean,
     private val onReordered: (List<String>) -> Unit
 ) : LiveDragController.WindowDrag {
 

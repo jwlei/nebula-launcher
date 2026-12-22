@@ -17,6 +17,7 @@ import android.os.SystemClock
 import android.widget.RemoteViews
 import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.widget.WidgetTheme
 import java.time.LocalDate
@@ -76,6 +77,21 @@ object OwnWidgets {
 
     fun redrawAll(context: Context) = OwnWidget.entries.forEach { it.redraw(context) }
 
+    // The private apps as the widgets were last drawn for them; null before
+    // the first look, which draws them once.
+    private var drawnFor: Set<String>? = null
+
+    // From the launcher, with each change of settings: the widgets that name
+    // an app are drawn again once the private apps change. At a glance names
+    // only what is playing, and is drawn when that does (MediaWatch).
+    fun followPrivate(context: Context, prefs: LauncherPrefs) {
+        if (prefs.lockedApps == drawnFor) return
+        drawnFor = prefs.lockedApps
+        MediaWatch.lookAgain()
+        OwnWidget.MEDIA.redraw(context)
+        OwnWidget.SCREEN_TIME.redraw(context)
+    }
+
     // From the app's start: what only a running app can be told. The battery's
     // level is sent to no one who isn't listening, and Screen time moves on
     // with every return to the home screen. Without it the widgets still
@@ -85,9 +101,11 @@ object OwnWidgets {
             private var last = -1 to false
             override fun onReceive(context: Context, intent: Intent) {
                 val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
-                val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
-                if (last == level to plugged) return
-                last = level to plugged
+                // Not whether it is plugged in: a phone can say so first and
+                // that it charges a moment later.
+                val charging = BatteryWidgetProvider.Level.charging(intent)
+                if (last == level to charging) return
+                last = level to charging
                 OwnWidget.BATTERY.redraw(app)
                 OwnWidget.GLANCE.redraw(app)
             }

@@ -54,7 +54,8 @@ object StoreRecovery {
             val bound = SupernovaWidgetHost(context, SupernovaWidgetHost.HOST_ID).appWidgetIds.toSet()
             restoreLatest(repository.autoBackups()) { raw ->
                 repository.importBackup(
-                    raw, catalog::isInstalled,
+                    raw,
+                    isInstalled = catalog::keepsPlace,
                     widgetBound = { id, provider ->
                         id in bound && manager.getAppWidgetInfo(id)?.provider?.flattenToString() == provider
                     },

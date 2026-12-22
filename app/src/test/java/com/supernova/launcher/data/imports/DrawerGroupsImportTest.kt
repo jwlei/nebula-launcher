@@ -253,6 +253,20 @@ class DrawerGroupsImportTest {
         assertEquals(false, tabs[0].keepInMain)
     }
 
+    // The other phone's work profile is number 10, this one's 12.
+    @Test
+    fun workAppsComeUnderThisPhonesWorkProfile() {
+        val mail = ForeignApp("com.mail", null, userSerial = 10L)
+        val here = LayoutConverter.Phone(
+            activityFor = { pkg, _, user -> "$pkg.Main".takeIf { user == 12L } },
+            installed = { _, user -> user == 12L },
+            profileOf = { if (it == 10L) 12L else it }
+        )
+        val made = DrawerGroupConverter.convert(listOf(ForeignGroup(1, "Work", true, 0, apps = listOf(mail))), here)
+        assertEquals(setOf("12/com.mail/com.mail.Main"), made.single().members)
+        assertEquals(mapOf("12/com.mail/com.mail.Main" to "Post"), ImportedAppNames.keyed(mapOf(mail to "Post"), here))
+    }
+
     @Test
     fun missingAppsAndEmptiedFoldersAreLeftOut() {
         val made = DrawerGroupConverter.convert(

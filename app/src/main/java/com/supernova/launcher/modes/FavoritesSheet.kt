@@ -94,12 +94,10 @@ class FavoritesSheet(
     // index: the folder's place, null for a new one.
     private fun editFolder(index: Int?) {
         val folder = index?.let(favorites::getOrNull)
-        val held = folder?.apps.orEmpty()
+        val held = AppKeys.current(folder?.apps.orEmpty(), viewModel.state.value.apps)
         val name = folder?.folder ?: activity.getString(R.string.list_folder)
         checklist { it in held }.showRenamable(name) { ticks, typed ->
-            val ticked = tickedKeys(ticks)
-            // Those already in it keep their order.
-            val members = held.filter { it in ticked } + ticked.filterNot { it in held }
+            val members = Favorites.pickedInFolder(held, apps.map(AppKeys::of), tickedKeys(ticks))
             change(Favorites.withFolder(favorites, index, typed.ifEmpty { name }, members))
         }
     }

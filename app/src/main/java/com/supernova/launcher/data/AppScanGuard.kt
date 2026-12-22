@@ -8,34 +8,39 @@ import android.util.LruCache
 // wrote the app back as it had read it, and an icon drawn from that stayed
 // until a restart: likeliest while the store updates a batch of apps. What
 // the scan read of such an app is left out, and the scan the update itself
-// starts brings the new one.
+// starts brings the new one. The home screen and Settings each scan the one
+// catalog, and may at once: each scan has its own record of what was updated,
+// so one that starts or ends takes nothing from the other's.
 internal class AppScanGuard {
 
-    private var scanning = false
-    private val updated = HashSet<String>()
-
-    // A scan starts: the map it reads into.
-    @Synchronized
-    fun <V> begin(): MutableMap<String, V> {
-        scanning = true
-        updated.clear()
-        return mutableMapOf()
+    // One scan under way: what it has read, and the apps updated since it began.
+    class Scan<V> {
+        val read = mutableMapOf<String, V>()
+        internal val updated = HashSet<String>()
     }
+
+    private val scans = HashSet<Scan<*>>()
+
+    @Synchronized
+    fun <V> begin(): Scan<V> = Scan<V>().also { scans += it }
 
     // invalidatePackages took these.
     @Synchronized
-    fun updated(packageNames: List<String>) {
-        if (scanning) updated += packageNames
-    }
+    fun updated(packageNames: List<String>) = scans.forEach { it.updated += packageNames }
 
     // The scan ends: what it read, without the apps updated meanwhile, whose
     // icons drawn in between go from `icons` too. Keys hold "/package/".
-    @Synchronized
-    fun <V, I> end(read: Map<String, V>, icons: LruCache<String, I>): Map<String, V> {
-        scanning = false
-        val stale = stale(read.keys + icons.snapshot().keys, updated)
+    fun <V, I> end(scan: Scan<V>, icons: LruCache<String, I>): Map<String, V> {
+        val stale = finish(scan, scan.read.keys + icons.snapshot().keys)
         stale.forEach(icons::remove)
-        return if (stale.isEmpty()) read else read - stale.toSet()
+        return if (stale.isEmpty()) scan.read else scan.read - stale.toSet()
+    }
+
+    // The scan ends: which of `keys` are of an app updated since it began.
+    @Synchronized
+    fun finish(scan: Scan<*>, keys: Collection<String>): List<String> {
+        scans -= scan
+        return stale(keys, scan.updated)
     }
 
     companion object {

@@ -40,6 +40,18 @@ class PlantedLayoutTest {
         assertFalse(PlantedLayout.isPlanted(planted.take(1), planted))
     }
 
+    // A foldable planted folded and opened since: the layout is still the
+    // phone's, though the screen asking is a tablet's.
+    @Test
+    fun aLayoutPlantedForTheOtherScreenIsStillPlanted() {
+        val tabletLayout = listOf(app("t", "mail", dock = 0), app("u", "calendar", dock = 1))
+        val plantedFor = { tablet: Boolean -> if (tablet) tabletLayout else planted }
+        assertTrue(PlantedLayout.isPlantedForEither(planted, plantedFor))
+        assertTrue(PlantedLayout.isPlantedForEither(tabletLayout, plantedFor))
+        val moved = listOf(planted[0], planted[1].copy(cellX = 2))
+        assertFalse(PlantedLayout.isPlantedForEither(moved, plantedFor))
+    }
+
     // Nothing planted yet: the planting itself fills it, with the search bar
     // and the smart folders.
     @Test

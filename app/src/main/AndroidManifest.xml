@@ -415,9 +415,11 @@
              app land, to open it from there behind its lock (see the class).
              Seen through, so the lock's prompt has a screen to stand on; it
              closes itself whatever the answer, as the history flag would close
-             it under Android 9's confirm screen before that answered. -->
+             it under Android 9's confirm screen before that answered. A
+             rotation leaves it be, or the prompt's answer would find it gone. -->
         <activity
             android:name="com.supernova.launcher.widget.WidgetTapActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|keyboard|navigation"
             android:excludeFromRecents="true"
             android:exported="false"
             android:noHistory="false"

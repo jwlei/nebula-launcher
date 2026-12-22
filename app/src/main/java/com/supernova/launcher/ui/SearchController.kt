@@ -109,9 +109,11 @@ class SearchController(
         val speech = SearchSpeech()
 
         // A query that led somewhere is kept for the empty window's
-        // Recent searches.
-        fun afterLaunch() {
+        // Recent searches. Nebula: before the launch, as that closes the
+        // drawer, which with animations off empties its field at once.
+        fun launch(start: () -> Unit) {
             rememberQuery(input.text?.toString().orEmpty())
+            start()
             onLaunched()
         }
 
@@ -630,19 +632,13 @@ class SearchController(
         surface.enterQuery = if (waits) query else null
         if (query.isEmpty() || waits) return
         when (val first = SearchResult.firstOpenable(surface.lastResults)) {
-            is SearchResult.App -> {
-                onLaunchApp(null, first.app)
-                surface.afterLaunch()
-            }
+            is SearchResult.App -> surface.launch { onLaunchApp(null, first.app) }
             is SearchResult.Folder -> {
                 onOpenFolder(first)
                 surface.dismiss()
             }
             is SearchResult.Action -> surface.open(first)
-            is SearchResult.Shortcut -> {
-                onLaunchShortcut(null, first)
-                surface.afterLaunch()
-            }
+            is SearchResult.Shortcut -> surface.launch { onLaunchShortcut(null, first) }
             is SearchResult.Contact -> {
                 openContact(first)
                 surface.dismiss()
@@ -657,14 +653,8 @@ class SearchController(
     }
 
     private fun adapterCallbacks(surface: Surface) = SearchResultsAdapter.Callbacks(
-        onApp = { view, app ->
-            onLaunchApp(view, app)
-            surface.afterLaunch()
-        },
-        onShortcut = { view, shortcut ->
-            onLaunchShortcut(view, shortcut)
-            surface.afterLaunch()
-        },
+        onApp = { view, app -> surface.launch { onLaunchApp(view, app) } },
+        onShortcut = { view, shortcut -> surface.launch { onLaunchShortcut(view, shortcut) } },
         onContact = { contact ->
             openContact(contact)
             surface.dismiss()
@@ -684,10 +674,7 @@ class SearchController(
             if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()
         },
         onCopyCalculation = ::copyToClipboard,
-        onFrequentApp = { view, app ->
-            onLaunchApp(view, app)
-            surface.afterLaunch()
-        },
+        onFrequentApp = { view, app -> surface.launch { onLaunchApp(view, app) } },
         onFolder = { folder ->
             onOpenFolder(folder)
             surface.dismiss()

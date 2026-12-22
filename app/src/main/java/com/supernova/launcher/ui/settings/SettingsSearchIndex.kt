@@ -34,6 +34,19 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         @get:StringRes
         val itemTitleRes: Int get() = row.title
 
+        // Nebula: which of its page's rows it is, and the card it stands on
+        // where the page has the same title on another ("" where it hasn't),
+        // so three Borders on Theme are three hits that say whose they are.
+        var spot: RowSpot = RowSpot(row.title)
+            private set
+        var card: String = ""
+            private set
+
+        fun at(spot: RowSpot, card: String): Entry = apply {
+            this.spot = spot
+            this.card = card
+        }
+
         // The description's lowercased words, matched from their start.
         internal val descriptionWords: List<String> =
             fold(description).split(WORD_BREAK).filter { it.isNotEmpty() }
@@ -62,14 +75,31 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
     // index's word it is one typo off (SearchMatch.oneTypoOff), a whole word
     // before one still being typed, then the shorter, then the commoner one. Looser matching
     // on every query would only lengthen lists that are long already.
-    fun find(query: String, prefs: LauncherPrefs): Found {
+    // beside: the names of rows the results list that are on no page here
+    // (Changed settings, Launcher style). One of them found is something
+    // found, and their words are put right too.
+    // A word of theirs can still be a typo for one of a page's rows, where
+    // it finds nothing with the rest ("changed dock").
+    fun find(query: String, prefs: LauncherPrefs, beside: List<String> = emptyList()): Found {
         val exact = search(query, prefs)
+        if (exact.isNotEmpty() || named(query, beside)) return Found(exact, null)
+        return righted(query, prefs, beside) ?: righted(query, prefs, emptyList()) ?: Found(exact, null)
+    }
+
+    private fun named(words: String, beside: List<String>) = beside.any { SearchMatch.finds(words, it) }
+
+    // The query with each word that finds nothing put right, and what it
+    // finds then; null for nothing.
+    private fun righted(query: String, prefs: LauncherPrefs, beside: List<String>): Found? {
         val typed = fold(query.trim()).split(' ').filter { it.isNotEmpty() }
-        val words = typed.takeIf { exact.isNotEmpty() }
-            ?: typed.map { word -> word.takeIf { search(it, prefs).isNotEmpty() } ?: nearest(word) ?: word }
-        val righted = words.joinToString(" ").takeIf { words != typed }
-        val hits = righted?.let { search(it, prefs) }.orEmpty()
-        return if (hits.isEmpty()) Found(exact, null) else Found(hits, righted)
+        val others = beside.flatMap { fold(it).split(WORD_BREAK) }.filter { it.isNotEmpty() }
+        val words = typed.map { word ->
+            word.takeIf { search(it, prefs).isNotEmpty() || named(it, beside) } ?: nearest(word, others) ?: word
+        }
+        if (words == typed) return null
+        val right = words.joinToString(" ")
+        val hits = search(right, prefs)
+        return Found(hits, right).takeIf { hits.isNotEmpty() || named(right, beside) }
     }
 
     // The words the index can be searched by, each with how many rows hold it.
@@ -84,12 +114,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         counts
     }
 
-    private fun nearest(word: String): String? =
-        vocabulary.keys.filter { SearchMatch.oneTypoOff(word, it) }
+    private fun nearest(word: String, others: List<String>): String? =
+        (vocabulary.keys + others).filter { SearchMatch.oneTypoOff(word, it) }
             .minWithOrNull(
                 // Longer by two letters or more is a word still being typed;
                 // the shorter word finds what the longer would, and more.
-                compareBy({ it.length - word.length > 1 }, { it.length }, { -vocabulary.getValue(it) })
+                compareBy({ it.length - word.length > 1 }, { it.length }, { -(vocabulary[it] ?: 1) })
             )
 
     fun search(query: String, prefs: LauncherPrefs, limit: Int = Int.MAX_VALUE): List<Hit> {
@@ -158,6 +188,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             val entries = buildList {
                 for (section in sections) {
                     val sectionLabel = context.getString(section.title)
+                    val cards = RowSpot.cards(section.items)
                     for (item in section.items) {
                         // Preview headers carry no title and aren't rows;
                         // group labels and accordion toggles aren't settings.
@@ -180,7 +211,7 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                                     itemLabel = itemLabel,
                                     haystack = "${itemLabel.lowercase()} ${sectionLabel.lowercase()} $keywords",
                                     description = if (titleRes == item.title) description else ""
-                                )
+                                ).at(RowSpot.of(item, section.items), cards[item]?.let(context::getString).orEmpty())
                             )
                         }
                     }

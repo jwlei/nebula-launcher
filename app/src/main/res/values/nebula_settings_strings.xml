@@ -765,6 +765,14 @@
         <item quantity="one">%1$d on the home screen and dock, a folder as one</item>
         <item quantity="other">%1$d on the home screen and dock, a folder as one</item>
     </plurals>
+    <!-- Nebula: Settings > Backup, the row under Automatic backups. The
+         folder's name stands alone while its copies are up to date. -->
+    <string name="backup_folder">Copy to a folder</string>
+    <string name="backup_folder_off">Automatic backups are deleted when Nebula is uninstalled. Keep copies in a folder you pick.</string>
+    <string name="backup_folder_failed">%1$s. The last copy failed.</string>
+    <string name="backup_folder_message">Every automatic backup is also copied to %1$s, and old copies are deleted along with the backups. If you turn this off, the copies there stay.</string>
+    <string name="backup_folder_other">Pick another folder</string>
+    <string name="backup_folder_refused">Couldn\'t use that folder</string>
     <string name="screen_restart_do">Start again</string>
 
     <!-- Nebula's own widgets (widget/own): their names in the widget picker,
@@ -873,6 +881,9 @@
     <string name="tab_short">Tab</string>
     <string name="move_to_tab">Move to tab</string>
     <string name="moved_to_tab">Moved to %1$s</string>
+    <string name="moved_to_home">Moved to Home</string>
+    <string name="moved_to_page">Moved to page %1$d</string>
+    <string name="folder_changed">Folder changed</string>
     <string name="about_full_changelog">Full changelog</string>
     <string name="a11y_move_earlier">Move earlier</string>
     <string name="a11y_move_later">Move later</string>
@@ -945,6 +956,10 @@
     <string name="picker_done">Done</string>
     <string name="app_locked_search_on">%1$s is now in Private apps, and search shows them</string>
     <string name="app_unlocked">%1$s is no longer private</string>
+    <!-- Asked when an app is made private and has icons on the home screen; %1$s is the app -->
+    <string name="private_copies_title">%1$s is still on the home screen</string>
+    <string name="private_copies_message">The app is private now, but it still has icons on the home screen, in the dock or in folders. A tap on one asks for your screen lock. Remove them?</string>
+    <string name="private_copies_keep">Keep</string>
     <string name="app_shown_again">%1$s is back in the drawer</string>
     <string name="hidden_app_spoken">%1$s, hidden</string>
     <!-- Decisions of 18 December: home screen and looks -->

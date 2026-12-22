@@ -13,6 +13,7 @@ import com.supernova.launcher.data.DeviceProfile
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPrefs
 import java.util.UUID
 
 // Builds the home screen a fresh install starts with, from its recipes
@@ -107,7 +108,14 @@ object DefaultLayoutBuilder {
         )
     }
 
-    fun buildItems(context: Context, catalog: AppCatalog, cols: Int, rows: Int, dockCount: Int): List<LauncherItem> {
+    // On prefs' grid, from the layout of the screen it was picked for: a
+    // tablet grid gets the tablet layout.
+    fun buildItems(
+        context: Context,
+        catalog: AppCatalog,
+        prefs: LauncherPrefs,
+        tablet: Boolean = DeviceProfile.isWide(context)
+    ): List<LauncherItem> {
         val pm = context.packageManager
         val apps = HashMap<String, LaunchableApp?>()
         val own = catalog.ownSerial
@@ -131,13 +139,11 @@ object DefaultLayoutBuilder {
             }
         )
 
-        // The screen the install's grid was picked for: a tablet grid gets
-        // the tablet layout.
-        val places = recipe(DeviceProfile.isWide(context)).map { slot ->
+        val places = recipe(tablet).map { slot ->
             Place(slot.cell, slot.sources.asSequence().map(::resolve))
         }
         var rank = 0
-        return arrange(places, cols, rows, dockCount).mapNotNull { seat ->
+        return arrange(places, prefs.gridCols, prefs.gridRows, prefs.dockCount).mapNotNull { seat ->
             val app = apps[seat.packageName] ?: return@mapNotNull null
             LauncherItem(
                 id = UUID.randomUUID().toString(),

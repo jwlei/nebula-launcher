@@ -12,6 +12,10 @@ object UndoBar {
 
     const val DURATION_MS = 4000
 
+    // Above the drawer (12dp), the edit sheet (14dp) and the search window
+    // (16dp); below the drop targets (20dp).
+    const val OVER_OVERLAYS_DP = 18f
+
     // Whether a removal (a home item, a widget, a feed card) says so with
     // Undo: the "Undo bar after removing" setting. Without the bar it is
     // simply gone.

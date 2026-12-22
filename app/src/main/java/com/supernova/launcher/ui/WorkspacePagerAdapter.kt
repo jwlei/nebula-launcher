@@ -310,6 +310,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         }
     }
 
+    // Whether this attached copy of its page still has the page's widgets.
+    fun hasWidgets(page: View): Boolean =
+        (list?.getChildViewHolder(page) as? PageViewHolder)?.lostWidgets() != true
+
     fun invalidateAll() {
         renderedPages.clear()
         notifyDataSetChanged()
@@ -563,6 +567,10 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
                 // is authoritative that the item lives here, so it always
                 // lands visible and unshifted - unless its drop is still in flight, in which
                 // case the drag layer reveals it.
+                // Nebula: a preview still sliding stops first. An accepted
+                // drop leaves it running, and it would go on to its offset
+                // over the reset below, a cell or more off the widget's own.
+                if (child.getTag(R.id.tag_preview_base) != null) child.animate().cancel()
                 child.alpha = if (host.isSettling(item.id)) 0f else 1f
                 child.translationX = 0f
                 child.translationY = 0f

@@ -48,6 +48,13 @@ data class DrawerTileFit(
             return if (landscape) maxOf(shared, compactPx) else shared
         }
 
+        // Nebula: what a grid's tiles are measured from: the app or folder
+        // whose label, as drawn, runs longest. Folders count, or a tab of
+        // folders alone had nothing to measure and lost its set rows. Null
+        // with neither.
+        fun <T> longest(apps: List<T>, folders: List<T>, label: (T) -> String): T? =
+            (apps + folders).maxByOrNull { label(it).length }
+
         // rowPx: the row's height, 0 for the tile's own. paddingPx: the tile's
         // own top and bottom padding. contentPx: its icon, gap and label with
         // the labels wrapping as set; compactPx: the same on one line. 0 for

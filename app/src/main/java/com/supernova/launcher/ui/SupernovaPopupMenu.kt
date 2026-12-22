@@ -27,6 +27,7 @@ import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
 import androidx.core.view.isVisible
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
 import com.supernova.launcher.ui.backdrop.Backdrop
 import com.supernova.launcher.ui.backdrop.CastShadow
@@ -94,6 +95,12 @@ object PopupRows {
         val named = PopupExtraRow.entries.filter { it in rows }.map { it.name }.ifEmpty { listOf(NONE_TOKEN) }
         return (named + LaterPopupRows.offTokens(rows)).joinToString(",")
     }
+
+    // Nebula: whether either menu has other rows in a than in b, the
+    // defaults ticked by hand being the defaults.
+    fun differ(a: LauncherPrefs, b: LauncherPrefs): Boolean =
+        decode(a.popupItemsHome, homeDefaults) != decode(b.popupItemsHome, homeDefaults) ||
+            decode(a.popupItemsDrawer, drawerDefaults) != decode(b.popupItemsDrawer, drawerDefaults)
 }
 
 // The launcher's own item context menu: a PopupWindow styled by the resolved

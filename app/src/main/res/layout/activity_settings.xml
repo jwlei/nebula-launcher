@@ -78,7 +78,8 @@
 
         <!-- Section search: swapped in for the title while active. The
              row's full height, so a tap anywhere on it brings the
-             keyboard back after a scroll took it down. -->
+             keyboard back after a scroll took it down. Neither search
+             field saves its text: SettingsActivity keeps the search. -->
         <EditText
             android:id="@+id/settingsSearchInput"
             android:layout_width="0dp"
@@ -92,6 +93,7 @@
             android:importantForAutofill="no"
             android:inputType="text"
             android:maxLines="1"
+            android:saveEnabled="false"
             android:textColor="@color/settingsText"
             android:textSize="@dimen/text_body"
             android:visibility="gone" />
@@ -255,6 +257,7 @@
                         android:importantForAutofill="no"
                         android:inputType="text"
                         android:maxLines="1"
+                        android:saveEnabled="false"
                         android:textColor="@color/settingsText"
                         android:textColorHint="@color/settingsTextSecondary"
                         android:textSize="@dimen/text_body" />

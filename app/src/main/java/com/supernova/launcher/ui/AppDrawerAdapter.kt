@@ -155,9 +155,9 @@ class AppDrawerAdapter(
     var tileCompactPx: Int = 0
 
     // A tile's content height at the current icon size and label style
-    // (tileContentPx, then tileCompactPx), taken from the app whose label
-    // runs longest, the likeliest to wrap; null with no apps or no column
-    // width yet. Measured without the tile's padding and its minimum
+    // (tileContentPx, then tileCompactPx), taken from the app or folder whose
+    // label runs longest, the likeliest to wrap; null with neither or no
+    // column width yet. Measured without the tile's padding and its minimum
     // height: a tile whose icon the column's width shrank is shorter than
     // that minimum, and a row only has to hold what the tile draws.
     fun measureTile(parent: ViewGroup): IntArray? {
@@ -165,10 +165,13 @@ class AppDrawerAdapter(
         val width = tileWidthPx
         if (longest == null || width <= 0) return null
         val binding = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        val holder = TileHolder(binding)
+        binding.appLabel.text = drawnLabel(longest)
+        styleLabel(binding.appLabel, inGrid = true)
+        val hidden = !showLabels || (longest as? Entry)?.app?.hideLabel == true
+        binding.appLabel.visibility = if (hidden) View.GONE else View.VISIBLE
         val fixed = tileHeightPx
         tileHeightPx = 0
-        holder.bind(longest.app)
+        applyTileFit(binding, binding.appIcon.layoutParams.width)
         tileHeightPx = fixed
         val root = binding.root
         root.minimumHeight = 0
@@ -185,12 +188,19 @@ class AppDrawerAdapter(
         return intArrayOf(content, measured())
     }
 
-    private fun longestLabelled(): Entry? =
-        allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length } ?: allEntries.firstOrNull()
+    private fun longestLabelled(): Any? = DrawerTileFit.longest(allEntries, folderEntries, ::drawnLabel)
+
+    // A tile's label as it shows: none where it is hidden.
+    private fun drawnLabel(item: Any): String = when (item) {
+        is Entry -> if (item.app.hideLabel) "" else item.app.label
+        is FolderEntry -> item.group.shownLabel
+        else -> ""
+    }
 
     // What measureTile's answer hangs on besides the sizes: another tab's
-    // longest label may wrap where this one's does not.
-    val measuredFrom: String? get() = longestLabelled()?.app?.label
+    // longest label may wrap where this one's does not. Null with nothing
+    // to measure.
+    val measuredFrom: String? get() = longestLabelled()?.let(::drawnLabel)
 
     // How a grid tile with an `iconPx` icon box sits in its row now.
     private fun tileFit(density: Float, iconPx: Int): DrawerTileFit = DrawerTileFit.of(

@@ -57,6 +57,28 @@ class AppRetargetsTest {
         assertEquals("My files", after.items.single().label)
     }
 
+    // A home screen that waits (another style's, another screen's) follows
+    // too: it kept the old name and the dead activity until it was touched.
+    @Test
+    fun everyHomeScreenFollows() {
+        val old = HomeLayout(items = listOf(icon("waits", "com.vault.Default", "Vault")))
+        val model = LauncherModel(
+            layouts = mapOf("INDEX" to old), screens = mapOf("wide" to ScreenLayout(home = old))
+        )
+        assertTrue(AppRetargets.needed(model, listOf(masked)))
+        val after = AppRetargets.followedOnEvery(model, listOf(vault), listOf(masked))
+        val waiting = listOf(after.layouts.getValue("INDEX"), after.screens.getValue("wide").home)
+        waiting.map { it.items.single() }.forEach {
+            assertEquals("com.vault.Masked" to "Calculator", it.className to it.label)
+        }
+        // The same app under a new name, as after a change of language.
+        val renamed = AppRetargets.followedOnEvery(model, listOf(vault), listOf(app("com.vault.Default", "Hvelv")))
+        assertEquals("Hvelv", renamed.layouts.getValue("INDEX").items.single().label)
+        assertEquals("Hvelv", renamed.screens.getValue("wide").home.items.single().label)
+        // Nothing to follow is no change, so nothing is written.
+        assertEquals(model, AppRetargets.followedOnEvery(model, listOf(vault), listOf(vault)))
+    }
+
     // Left so by an older version: the old alias isn't in the last list.
     @Test
     fun anIconLeftBehindEarlierIsFixedOnTheNextScan() {

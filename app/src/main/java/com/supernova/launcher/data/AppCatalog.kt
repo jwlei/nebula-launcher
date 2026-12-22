@@ -93,7 +93,7 @@ class AppCatalog(
     private val diskIcons = IconDiskCache(context)
 
     fun listLaunchableApps(): List<LaunchableApp> {
-        val infoCache = scanGuard.begin<LauncherActivityInfo>()
+        val scan = scanGuard.begin<LauncherActivityInfo>()
         val privateUser = privateSpaceUser()
         val self = android.os.Process.myUserHandle()
         val apps = launcherApps.profiles.flatMap { user ->
@@ -104,7 +104,7 @@ class AppCatalog(
             if (isPrivate && userManager.isQuietModeEnabled(user)) return@flatMap emptyList()
             launcherApps.getActivityList(null, user).map { info ->
                 val component = info.componentName
-                infoCache["$serial/${component.packageName}/${component.className}"] = info
+                scan.read["$serial/${component.packageName}/${component.className}"] = info
                 LaunchableApp(
                     packageName = component.packageName,
                     className = component.className,
@@ -117,7 +117,7 @@ class AppCatalog(
             }
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
         // Without what an app updated meanwhile was read as (AppScanGuard).
-        activityInfoByKey = synchronized(renderLock) { scanGuard.end(infoCache, iconCache) }
+        activityInfoByKey = synchronized(renderLock) { scanGuard.end(scan, iconCache) }
         return apps
     }
 
@@ -254,11 +254,16 @@ class AppCatalog(
         val ready = packCalendarIcon(job, override) ?: storedIcon(job, override)
         return ready ?: drawEdited(job.app, job.user, override)?.let { rendered ->
             storeIcon(job, override, rendered)
-            if (job.own == null && LARGE_KEY !in job.cacheKey) {
-                dominantColorOf(IconRenderer.bitmapOf(rendered))?.let { dominantColors[job.appKey] = it }
-            }
+            noteColor(job, rendered)
             profileBadge.on(rendered, job.user).also { iconCache.put(job.cacheKey, it) }
         }
+    }
+
+    // The color DYNAMIC badges take from the app's icon as rendered: not from
+    // a placed copy's own, nor again from a Large one.
+    private fun noteColor(job: RenderJob, rendered: Drawable) {
+        if (job.own != null || LARGE_KEY in job.cacheKey) return
+        dominantColorOf(IconRenderer.bitmapOf(rendered))?.let { dominantColors[job.appKey] = it }
     }
 
     // A rendered icon from the disk cache (IconDiskCache), badged and in
@@ -267,9 +272,7 @@ class AppCatalog(
     private fun storedIcon(job: RenderJob, override: AppOverride?): Drawable? {
         val stamp = diskStamp(job, override)?.takeUnless { job.dated } ?: return null
         return diskIcons.read(diskSignature(), job.cacheKey, stamp)?.let { stored ->
-            if (job.own == null && LARGE_KEY !in job.cacheKey) {
-                dominantColorOf(IconRenderer.bitmapOf(stored))?.let { dominantColors[job.appKey] = it }
-            }
+            noteColor(job, stored)
             profileBadge.on(stored, job.user).also { iconCache.put(job.cacheKey, it) }
         }
     }
@@ -286,15 +289,21 @@ class AppCatalog(
     // Nebula: with the colors, whether the plate was left off, which reaches
     // the same icons the colors do.
     private fun diskStamp(job: RenderJob, override: AppOverride?): String? {
-        val sourceDir = job.info?.applicationInfo?.sourceDir ?: return null
+        val own = apkStamp(job.info) ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
-        // A picked pack icon's own pack too: updated, its icon stayed.
-        val picked = override?.iconPackPackage?.let { "|${pm.updateStamp(it)}" }.orEmpty()
-        return "$sourceDir|${java.io.File(sourceDir).lastModified()}|${override?.hashCode()}|" +
-            "${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
+        // A picked icon's own pack or app too: updated, its icon stayed.
+        val picked = AppIconSource.stamp(override, ::sourceStamp) { pm.updateStamp(it) }
+        return "$own|${override?.hashCode()}|${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
             iconPacks.systemColorsFor(override?.iconPackPackage) + picked
     }
+
+    private fun apkStamp(info: LauncherActivityInfo?): String? =
+        info?.applicationInfo?.sourceDir?.let { "$it|${java.io.File(it).lastModified()}" }
+
+    // In its own profile: a work app is no package to ours.
+    private fun sourceStamp(app: LaunchableApp): String? =
+        userForSerial(app.userSerial)?.let { apkStamp(resolveActivity(app.packageName, app.className, it)) }
 
     // Every setting the icons share; a change starts a new disk folder.
     private fun diskSignature(): String =
@@ -327,6 +336,7 @@ class AppCatalog(
                 }.getOrNull()
             }
             ?.let { rendered ->
+                noteColor(job, rendered)
                 profileBadge.on(rendered, job.user).also { iconCache.put(calKey, it) }
             }
     }
@@ -542,13 +552,18 @@ class AppCatalog(
     // The icons drawn Themed whatever the switch: apps set to Themed in
     // Edit, and placed copies with an icon edit of their own ("#" keys,
     // few, and their edit may be Themed). Called under renderLock.
-    private fun evictForcedThemed(): Boolean {
-        val forced = overrides.filterValues { it.iconVariant == "THEMED" }.keys
+    private fun evictForcedThemed(): Boolean =
+        evictEdited(overrides.filterValues { it.iconVariant == "THEMED" }.keys)
+
+    // Drops these apps' icons, by the day and Large too, and every placed
+    // copy with an icon of its own, whose edit may be the one meant. True
+    // when there were any. Called under renderLock.
+    private fun evictEdited(apps: Set<String>): Boolean {
         val stale = iconCache.snapshot().keys.filter { key ->
-            '#' in key || forced.any { key == it || key.startsWith("$it@") || key.startsWith("$it$LARGE_KEY") }
+            '#' in key || apps.any { key == it || key.startsWith("$it@") || key.startsWith("$it$LARGE_KEY") }
         }
         stale.forEach(iconCache::remove)
-        forced.forEach(dominantColors::remove)
+        apps.forEach(dominantColors::remove)
         return stale.isNotEmpty()
     }
 
@@ -874,10 +889,11 @@ class AppCatalog(
         return className?.takeIf { activities.isEmpty() || it in activities } ?: activities.firstOrNull()
     }
 
-    fun isInstalled(packageName: String, userSerial: Long): Boolean {
-        val user = userForSerial(userSerial) ?: return false
-        return runCatching { launcherApps.isPackageEnabled(packageName, user) }.getOrDefault(false)
-    }
+    // Nebula: whether a restore keeps an app's place. Only one surely gone
+    // loses it: an app just disabled, or in a paused work profile, comes
+    // back. One in a profile this phone doesn't have never would.
+    fun keepsPlace(packageName: String, userSerial: Long): Boolean =
+        userForSerial(userSerial) != null && !isUninstalled(packageName, userSerial)
 
     // Whether the app is surely gone for that user (see InstalledApps).
     fun isUninstalled(packageName: String, userSerial: Long): Boolean =
@@ -946,21 +962,16 @@ class AppCatalog(
             dynamicIcons.forget(packageName)
             iconCache.snapshot().keys.filter { it.contains(marker) }.forEach(iconCache::remove)
             dominantColors.keys.filter { it.contains(marker) }.forEach(dominantColors::remove)
-            // An app wearing this app's icon (picked in Edit) draws it afresh too.
-            overrides.filterValues { override ->
-                AppIconSource.isAppIcon(override.iconPackPackage) &&
-                    override.iconDrawableName?.let(AppIconSource::appOf)?.packageName == packageName
-            }.keys.forEach { key ->
-                iconCache.remove(key)
-                dominantColors.remove(key)
-            }
-            // So may a placed copy with an icon of its own: few, so all of them.
-            iconCache.snapshot().keys.filter { '#' in it }.forEach(iconCache::remove)
+            // An app wearing this app's icon, or one of this pack's (picked in
+            // Edit), draws it afresh too, the pack opened as it now is.
+            iconPacks.forgetBrowsed(packageName)
+            evictEdited(AppIconSource.wearers(overrides, packageName))
         }
     }
 
-    // The icon pack in use was updated: it is read again, and every icon
-    // renders afresh from it, where before only the pack app's own icon did
+    // The icon pack in use was updated, or installed after it was set (a
+    // restored backup names it): it is read again, and every icon renders
+    // afresh from it, where before only the pack app's own icon did
     // and its new icons waited for a restart. Off the main thread - reading
     // a big pack takes a while.
     fun onPackagesUpdated(packageNames: List<String>): Boolean = synchronized(renderLock) {
@@ -973,7 +984,6 @@ class AppCatalog(
         dominantColors.clear()
         true
     }
-
 
     companion object {
         // Bumped when a render changes how an icon looks for the same

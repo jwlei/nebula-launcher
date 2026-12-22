@@ -27,7 +27,6 @@ import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
-import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerIndexButton
@@ -136,6 +135,7 @@ object SettingsCatalogue {
         // page's title, the row's), with back returning to Theme.
         val showSurface: (Int, Int) -> Unit = { _, _ -> },
         val showAutoBackups: () -> Unit = {},
+        val pickBackupFolder: () -> Unit = {},
         val exportBackup: () -> Unit = {},
         val importBackup: () -> Unit = {},
         // Phase 8 backup extras: ACTION_SEND a fresh export, factory-reset
@@ -432,9 +432,7 @@ object SettingsCatalogue {
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
     // Home's Infinite scroll, on its own page, stands in for swipe left and right.
     // Nebula: the Home button's action in the style on the home screen.
-    private val homeButton: (LauncherPrefs) -> GestureBinding = { prefs ->
-        HomeScreens.onHome(prefs).let { HomeButtonAction.effective(it.homeButtonAction) }
-    }
+    private val homeButton: (LauncherPrefs) -> GestureBinding = HomeButtonReset::current
 
     private val infiniteScrollHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = {
         needsOff(R.string.home_infinite_scroll, it.infiniteScroll, R.string.settings_section_home)
@@ -2144,6 +2142,15 @@ object SettingsCatalogue {
                         )
                     },
                     onClick = actions.editPopupRows
+                ).resettable(
+                    RowReset({ a, b -> com.supernova.launcher.ui.PopupRows.differ(a, b) }) {
+                        viewModel.setAll(
+                            listOf(
+                                PrefWrite(Pref.popupItemsHome, it.popupItemsHome),
+                                PrefWrite(Pref.popupItemsDrawer, it.popupItemsDrawer)
+                            )
+                        )
+                    }
                 ),
                 SettingItem.Toggle(
                     R.string.popup_action_icons,
@@ -2262,7 +2269,7 @@ object SettingsCatalogue {
                         bindingLabel(context, homeButton(it), viewModel)
                     },
                     onClick = { actions.editHomeButton() }
-                )
+                ).resettable(HomeButtonReset.of { viewModel.setHomeButton(it) })
             ) + stylePage.homeOnMain().map { row ->
                 row.waitsOn(R.string.home_button_action) { homeButton(it).action == GestureAction.NONE }
             } + stylePage.returnHome() + listOf(
@@ -2277,7 +2284,7 @@ object SettingsCatalogue {
                         )
                     },
                     onClick = actions.pickLockMethod
-                ),
+                ).resettable(RowReset.of({ it.lockMethod }) { viewModel.set(Pref.lockMethod, it) }),
                 warningRow(
                     context,
                     R.string.device_admin_inactive,
@@ -2313,6 +2320,12 @@ object SettingsCatalogue {
                     },
                     onClick = actions.showAutoBackups
                 ),
+                // Nebula: the automatic ones go when Nebula is uninstalled.
+                SettingItem.Row(
+                    R.string.backup_folder,
+                    subtitle = { com.supernova.launcher.ui.BackupFolderPicker.summary(context) },
+                    onClick = actions.pickBackupFolder
+                ).describedBy(R.string.backup_folder_off),
                 SettingItem.Header(R.string.group_backup_restore),
                 SettingItem.Row(
                     R.string.import_backup,

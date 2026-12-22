@@ -172,6 +172,26 @@ class SettingsSearchIndexTest {
         assertEquals("automatic" to pages.labels("automatic"), pages.found("autonat"))
     }
 
+    // Changed settings and Launcher style are on no page of the index: their
+    // names were taken for typos ("changed" for the "change" of a row).
+    @Test
+    fun aRowBesideTheIndexIsFoundAndItsNamePutRight() {
+        val index = SettingsSearchIndex(listOf(entry("Pages change on swipe", toggle())))
+        val beside = listOf("Launcher style Grid List Index", "Changed settings")
+        fun found(query: String) = index.find(query, LauncherPrefs(), beside)
+
+        assertEquals("change", index.find("changed", LauncherPrefs()).corrected)
+        assertNull(found("changed").corrected)
+        assertTrue(found("changed").hits.isEmpty())
+        assertEquals("changed settings", found("chagned settings").corrected)
+        assertEquals("launcher style", found("launcher stile").corrected)
+        // A word of theirs beside one that isn't: a typo for the row's after all.
+        assertEquals("change dock", found("changed dock").corrected)
+        assertEquals(1, found("changed dock").hits.size)
+        // What is on neither is still nothing.
+        assertNull(found("zebra").corrected)
+    }
+
     @Test
     fun aQueryThatFindsSomethingIsLeftAsTyped() {
         assertEquals(null to pages.labels("dock"), pages.found("dock"))

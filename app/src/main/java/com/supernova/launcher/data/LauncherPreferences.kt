@@ -53,6 +53,12 @@ class LauncherPreferences(private val context: Context) {
             prefs[Pref.drawerGroups.key] = (undecodable + transform(groups).map { it.encode() }).toSet()
         }
 
+        // Nebula: the same for what DrawerExtras holds.
+        internal fun editDrawerExtras(prefs: MutablePreferences, transform: (DrawerExtras) -> DrawerExtras) {
+            val stored = DrawerExtras.decode(prefs[Pref.drawerExtras.key].orEmpty())
+            prefs[Pref.drawerExtras.key] = transform(stored).encode()
+        }
+
         // The read-side twin: what the store holds, on LauncherPrefs' defaults.
         fun decode(values: Preferences): LauncherPrefs = PrefStoreFormat.read(values)
 
