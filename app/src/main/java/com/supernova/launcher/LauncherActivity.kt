@@ -163,6 +163,7 @@ import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.DockBgStyle
 import com.supernova.launcher.ui.DockFrame
 import com.supernova.launcher.ui.DrawerController
+import com.supernova.launcher.ui.ExportNames
 import com.supernova.launcher.ui.FeedController
 import com.supernova.launcher.ui.IconFitRoom
 import com.supernova.launcher.ui.IndicatorStyle
@@ -921,7 +922,7 @@ class LauncherActivity :
             viewModel.pendingExportPng = runLogged("draw icon for PNG export") {
                 view.drawToBitmap()
             }.getOrNull() ?: return@addRow
-            val file = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { "super-launcher" }
+            val file = name.replace(Regex("[\\\\/:*?\"<>|]"), "_").trim().ifEmpty { ExportNames.PICTURE }
             exportPngLauncher.launch("$file.png")
         }
     }

@@ -11,6 +11,9 @@ object ExportNames {
     const val ICONS = "nebula-icons.zip"
     const val CRASH_LOG = "nebula-crash-log.txt"
 
+    // A picture of an icon or widget that has no name of its own.
+    const val PICTURE = "nebula"
+
     // Nebula-theme_Dusk.json: the theme's name, down to what any file
     // provider takes.
     fun theme(name: String): String {
