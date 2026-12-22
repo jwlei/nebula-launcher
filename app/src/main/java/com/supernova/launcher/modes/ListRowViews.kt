@@ -109,7 +109,6 @@ class AppRow(context: Context) : LinearLayout(context) {
 class LetterRow(context: Context) : AppCompatTextView(context) {
 
     init {
-        setTextSize(TypedValue.COMPLEX_UNIT_SP, TEXT_SP)
         isAllCaps = true
         setPadding(0, dp(TOP_DP), 0, dp(BOTTOM_DP))
         // A heading, so a screen reader can go from letter to letter.
@@ -119,15 +118,23 @@ class LetterRow(context: Context) : AppCompatTextView(context) {
     fun wear(look: ListLook, label: String) {
         text = label
         gravity = Gravity.START
+        setTextSize(TypedValue.COMPLEX_UNIT_SP, look.list.headingSp.toFloat())
         setTypeface(look.font, Typeface.BOLD)
         setTextColor(look.color(look.list.letters.color))
         shade(look.list.textShadow)
     }
 
-    private companion object {
-        const val TEXT_SP = 14f
-        const val TOP_DP = 20
-        const val BOTTOM_DP = 4
+    companion object {
+        private const val TOP_DP = 20
+        private const val BOTTOM_DP = 4
+
+        // Measured rather than worked out: the text's size, the font and the
+        // phone's own text size all have a say in it.
+        fun heightOf(context: Context, look: ListLook): Int = LetterRow(context).run {
+            wear(look, "A")
+            measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            measuredHeight
+        }
     }
 }
 

@@ -190,7 +190,6 @@
     <string name="drawer_sort_apps_desc">アプリの並び順: %1$s</string>
     <string name="drawer_remember_position">位置を記憶</string>
     <string name="drawer_auto_close">自動的に閉じる</string>
-    <string name="drawer_folders_first">フォルダを先に表示</string>
     <string name="smart_folders">スマートフォルダ</string>
     <string name="smart_folders_summary">アプリをカテゴリ別のフォルダにまとめます</string>
     <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
@@ -204,7 +203,6 @@
     <string name="category_finance">ファイナンス</string>
     <string name="drawer_icon_scale">アイコンサイズ</string>
     <string name="drawer_bg_blur">背景のぼかし</string>
-    <string name="drawer_fast_scroller">高速スクロールバー</string>
     <string name="drawer_labels">アイコンのラベル</string>
     <string name="drawer_sort">並び順</string>
     <!-- The app drawer's sort orders. -->

@@ -26,6 +26,8 @@ import kotlin.math.abs
 // after WINDOW_EXIT_DELAY_MS). Held as long over another tab, an app goes
 // to that tab, and the list there makes room for it; let go, it moves
 // there (TabMove). What a drop does is the drawer's (onDrop).
+// Under letters (AppDrawerAdapter.headed) every row has its place already:
+// none makes room, and the held one goes everywhere else it otherwise could.
 @Suppress("TooManyFunctions")
 class DrawerReorderDrag(
     private val list: RecyclerView,
@@ -239,12 +241,13 @@ class DrawerReorderDrag(
         val position = under?.let(list::getChildAdapterPosition) ?: RecyclerView.NO_POSITION
         val at = heldAt()
         when {
+            adapter.isLetterAt(position) -> clearMerge()
             under == null || at == RecyclerView.NO_POSITION || adapter.itemKeyAt(position) == null -> Unit
             position == at -> clearMerge()
             isMiddle(under, x, y) && adapter.appAt(at) != null && !changedTab() -> aimMerge(position)
             else -> {
                 clearMerge()
-                moveHeld(at, position)
+                if (!adapter.headed) moveHeld(at, position)
             }
         }
     }
@@ -256,12 +259,15 @@ class DrawerReorderDrag(
     }
 
     // A tab shown mid-drag lists its own apps: one the held app is not in
-    // takes it where the finger is, so it can be placed there.
+    // takes it where the finger is, so it can be placed there. Under letters
+    // it waits at the end, where its gap is out of the way: its letter
+    // places it once it is let go.
     private fun restart() {
         val app = heldApp
         inserted = heldAt() == RecyclerView.NO_POSITION && app != null && changedTab()
         if (inserted && app != null) {
-            val under = list.findChildViewUnder(lastX, lastY)?.let(list::getChildAdapterPosition)
+            val under = list.findChildViewUnder(lastX, lastY).takeUnless { adapter.headed }
+                ?.let(list::getChildAdapterPosition)
             ownMove = true
             adapter.insertShown(app, under?.takeIf { it >= 0 } ?: adapter.itemCount)
             ownMove = false

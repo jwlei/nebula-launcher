@@ -28,11 +28,10 @@ internal class IndexAppItems(
     fun <T> choice(
         @StringRes title: Int,
         values: List<T>,
-        get: (IndexApps) -> T,
+        current: (LauncherPrefs) -> T,
         label: (T) -> Int,
         put: IndexApps.(T) -> IndexApps
     ): SettingItem {
-        fun current(prefs: LauncherPrefs) = get(IndexApps.stored(prefs))
         fun pick(value: T) = edit { put(value) }
         return SettingItem.Row(
             title,

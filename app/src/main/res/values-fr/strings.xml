@@ -188,7 +188,6 @@
     <string name="drawer_sort_apps_desc">Ordre des applis : %1$s</string>
     <string name="drawer_remember_position">Mémoriser la position</string>
     <string name="drawer_auto_close">Fermer automatiquement</string>
-    <string name="drawer_folders_first">Afficher les dossiers en premier</string>
     <string name="smart_folders">Dossiers intelligents</string>
     <string name="smart_folders_summary">Regroupe les applis dans des dossiers selon leur catégorie</string>
     <string name="category_games">Jeux</string>
@@ -201,7 +200,6 @@
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Taille des icônes</string>
     <string name="drawer_bg_blur">Flou de l\'arrière-plan</string>
-    <string name="drawer_fast_scroller">Défilement rapide</string>
     <string name="drawer_labels">Libellés des icônes</string>
     <string name="drawer_sort">Ordre de tri</string>
     <string name="sort_alpha">Alphabétique</string>

@@ -12,6 +12,7 @@ object ActionIcons {
     @DrawableRes
     fun of(action: GestureAction): Int = when (action) {
         GestureAction.OPEN_DRAWER -> R.drawable.ic_action_drawer
+        GestureAction.DRAWER_LETTERS -> R.drawable.ic_action_drawer_letters
         GestureAction.OPEN_SEARCH -> R.drawable.ic_action_search
         GestureAction.INDEX_SEARCH -> R.drawable.ic_action_index_search
         GestureAction.EXPAND_NOTIFICATIONS -> R.drawable.ic_action_notifications

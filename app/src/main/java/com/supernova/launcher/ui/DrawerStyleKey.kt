@@ -38,6 +38,9 @@ object DrawerStyleKey {
         prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
         prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
         prefs.drawerAlphabetBubble,
+        // The list's headings, whose size its rows' heights are kept for, and
+        // the line under each letter's first rows.
+        DrawerLetters.of(prefs),
         // Which the drawer's effect follows until it has its own.
         prefs.scrollEffect,
         // Turns the effect between tabs off with the rest (Animations.pageEffects).

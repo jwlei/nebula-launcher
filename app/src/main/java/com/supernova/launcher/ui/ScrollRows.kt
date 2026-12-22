@@ -13,6 +13,10 @@ internal class ScrollRows {
     private var heights = IntArray(0)
     private var typical = 0
     private var typicalStale = false
+    // Nebula: the rows that are a letter's heading, far shorter than an app's
+    // and maybe as many (DrawerLetterList): each kind has a guess of its own.
+    private var headings = BooleanArray(0)
+    private var typicalHeading = 0
 
     val rowCount: Int get() = heights.size
     val itemCount: Int get() = starts[rowCount]
@@ -22,7 +26,7 @@ internal class ScrollRows {
     // Groups the items the way GridLayoutManager does: a row takes items
     // until the next one would overflow it. The measured heights stay when
     // the rows come out the same, as after a rebind that moved nothing.
-    fun group(itemCount: Int, spanCount: Int, spanSize: (Int) -> Int) {
+    fun group(itemCount: Int, spanCount: Int, heading: (Int) -> Boolean = { false }, spanSize: (Int) -> Int) {
         val next = IntArray(itemCount + 1)
         var rows = 0
         var used = 0
@@ -36,8 +40,12 @@ internal class ScrollRows {
         }
         next[rows] = itemCount
         val grouped = next.copyOf(rows + 1)
-        if (grouped.contentEquals(starts)) return
+        // Nebula: in one column every item starts a row, and the headings can
+        // move while the starts stay as they were.
+        val letters = BooleanArray(rows) { heading(grouped[it]) }
+        if (grouped.contentEquals(starts) && letters.contentEquals(headings)) return
         starts = grouped
+        headings = letters
         heights = IntArray(rows)
         typicalStale = true
     }
@@ -94,25 +102,32 @@ internal class ScrollRows {
         return starts[row] + into * items / height
     }
 
-    private fun heightOf(row: Int): Int = heights[row].takeIf { it > 0 } ?: typicalHeight()
+    private fun heightOf(row: Int): Int = heights[row].takeIf { it > 0 } ?: typicalHeight(headings[row])
 
-    // The height most measured rows share; on a tie, the shorter one, as
-    // the frequent row is the tall one.
-    private fun typicalHeight(): Int {
-        if (!typicalStale) return typical
-        typicalStale = false
-        val known = heights.filter { it > 0 }.sorted()
-        var best = 0
-        var bestRun = 0
-        var run = 0
-        for (index in known.indices) {
-            run = if (index > 0 && known[index] == known[index - 1]) run + 1 else 1
-            if (run > bestRun) {
-                bestRun = run
-                best = known[index]
-            }
+    // The height most measured rows share, a letter's heading apart from the rest.
+    private fun typicalHeight(heading: Boolean): Int {
+        if (typicalStale) {
+            typicalStale = false
+            val (letters, others) = heights.indices.filter { heights[it] > 0 }.partition { headings[it] }
+            typical = commonest(others.map(heights::get))
+            typicalHeading = commonest(letters.map(heights::get))
         }
-        typical = best
-        return typical
+        return if (heading && typicalHeading > 0) typicalHeading else typical
     }
+}
+
+// On a tie, the shorter one, as the frequent row is the tall one.
+private fun commonest(heights: List<Int>): Int {
+    val known = heights.sorted()
+    var best = 0
+    var bestRun = 0
+    var run = 0
+    for (index in known.indices) {
+        run = if (index > 0 && known[index] == known[index - 1]) run + 1 else 1
+        if (run > bestRun) {
+            bestRun = run
+            best = known[index]
+        }
+    }
+    return best
 }

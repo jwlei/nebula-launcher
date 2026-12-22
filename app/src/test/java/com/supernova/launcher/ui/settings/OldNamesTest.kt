@@ -17,6 +17,17 @@ class OldNamesTest {
         assertNull(OldNames.of(R.string.themed_icons))
     }
 
+    // The drawer's scrollbar and folders by what they were called before its
+    // lists by letter.
+    @Test
+    fun theDrawersScrollbarAndFoldersKeepTheirOldNames() {
+        assertEquals(R.string.was_drawer_scrollbar, OldNames.of(R.string.drawer_scrollbar))
+        assertEquals(R.string.was_scroller_hide, OldNames.of(R.string.scroller_hide))
+        assertEquals(R.string.was_folder_place, OldNames.of(R.string.folder_place))
+        // The A-Z list's page has the letters alone, under the name they had.
+        assertEquals(R.string.was_letters_hide, OldNames.of(R.string.letters_hide))
+    }
+
     // A row's own words and an old name both count: each call adds.
     @Test
     fun searchWordsAddUp() {

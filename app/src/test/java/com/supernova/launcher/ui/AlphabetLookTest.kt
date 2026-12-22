@@ -33,4 +33,13 @@ class AlphabetLookTest {
     fun `the scrollbar style has no letters`() {
         assertFalse(AlphabetLook.lettered(LauncherPrefs(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR)))
     }
+
+    @Test
+    fun `only letters that stay in sight take room beside the list`() {
+        for (hides in listOf(false, true)) {
+            val bar = LauncherPrefs(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR, drawerAlphabetAutoHide = hides)
+            assertEquals(0, AlphabetLook.roomDp(bar))
+        }
+        assertEquals(0, AlphabetLook.roomDp(letters(DrawerSort.ALPHA).copy(drawerAlphabetAutoHide = true)))
+    }
 }

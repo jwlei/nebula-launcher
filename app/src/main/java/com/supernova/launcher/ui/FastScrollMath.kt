@@ -1,14 +1,29 @@
 package com.supernova.launcher.ui
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
 import kotlin.math.roundToInt
+
+// Nebula: the parts of the drawer's list with an icon in the letter column
+// (DrawerLetters.marks): the folders above the apps, and the private space
+// at the end. spoken: what a screen reader calls it.
+internal enum class SectionMark(@DrawableRes val icon: Int, @StringRes val spoken: Int) {
+    FOLDERS(R.drawable.ic_folder, R.string.group_folders_header),
+    PRIVATE(R.drawable.ic_padlock, R.string.action_private_space)
+}
 
 // The fast scrollbar's arithmetic, apart from the view: the list's letter
 // sections, and where the thumb sits for the list.
 internal object FastScrollMath {
 
     // A letter the name-sorted list reaches, from the adapter position of
-    // its first item.
-    data class Section(val label: String, val position: Int)
+    // its first item. Nebula: or, with a mark, a part of the list no letter
+    // stands for, which the letter column draws as an icon; its label is then
+    // the mark's name.
+    data class Section(val label: String, val position: Int, val mark: SectionMark? = null) {
+        constructor(mark: SectionMark, position: Int) : this(mark.name, position, mark)
+    }
 
     // `labels` is the list's name-sorted run as (position, the name's
     // letter: LabelSections), in list order. Each letter starts a section

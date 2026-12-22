@@ -1,0 +1,121 @@
+package com.supernova.launcher.ui.settings.preview
+
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.graphics.ColorUtils
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LabelOrder
+import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelSections
+import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterGroups.Arranged
+import com.supernova.launcher.ui.RestLine
+import com.supernova.launcher.ui.dp
+import kotlin.math.roundToInt
+
+// Nebula: the App drawer preview's list by letter (DrawerLetters.headed):
+// which sample apps it shows under which letters, and each letter's heading,
+// drawn as the A-Z list draws its own (modes/LetterRow) in the drawer's text
+// colour and label font.
+internal class PreviewLetters private constructor(
+    private val context: Context,
+    private val prefs: LauncherPrefs,
+    private val ink: Int
+) {
+    private val headings = ArrayList<TextView>()
+
+    // Each letter shown with its apps, in two parts where the line between the
+    // rows that go first and the rest falls among them. count: the list's
+    // rows, or the grid's columns.
+    fun sample(apps: List<LaunchableApp>, count: Int): List<Pair<String, List<List<LaunchableApp>>>> {
+        val list = prefs.drawerStyle == DrawerStyle.VERTICAL_LIST
+        val letters = DrawerLetters.of(prefs)
+        val byName = if (prefs.drawerSort.byName) apps else LabelOrder.sorted(apps) { it.label }
+        val rows = if (prefs.drawerSort.ranks) letters.first else LetterGroups.ALL
+        val groups = LetterGroups.of(byName, apps, LetterGroups.First(rows, columns = if (list) 1 else count)) {
+            LabelSections.of(it.label)
+        }.map { (letter, under) -> letter to if (letters.line) under else under.copy(restAt = null) }
+        return (if (list) rows(groups, count) else tiles(groups, count))
+            .map { (letter, under) -> letter to parts(under) }
+    }
+
+    fun heading(letter: String): View = TextView(context).apply {
+        text = letter
+        isAllCaps = true
+        gravity = Gravity.START
+        setTypeface(LabelStyler.typeface(prefs, LabelContext.DRAWER), Typeface.BOLD)
+        setTextColor(ink)
+        // From where a row's icon starts (item_drawer_app_row.xml).
+        val side = resources.getDimensionPixelSize(R.dimen.space_ml)
+        setPaddingRelative(side, dp(TOP_DP), side, dp(BOTTOM_DP))
+        headings += this
+    }
+
+    // Over the edge the two rows share, taking no room, as RestLine draws it.
+    fun line(): View = View(context).apply {
+        val thick = dp(RestLine.THICK_DP).roundToInt().coerceAtLeast(1)
+        setBackgroundColor(ColorUtils.setAlphaComponent(ink, (Color.alpha(ink) * RestLine.SHADE).roundToInt()))
+        layoutParams = LinearLayout.LayoutParams(dp(RestLine.LENGTH_DP).roundToInt(), thick).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setMargins(0, -thick / 2, 0, thick / 2 - thick)
+        }
+    }
+
+    // The size bar, as it is dragged.
+    fun tick(prefs: LauncherPrefs) {
+        val size = DrawerLetters.of(prefs).headingSp.toFloat()
+        headings.forEach { it.setTextSize(TypedValue.COMPLEX_UNIT_SP, size) }
+    }
+
+    companion object {
+        private const val TOP_DP = 20
+        private const val BOTTOM_DP = 4
+
+        // Null while the drawer's list has no headings.
+        fun of(context: Context, prefs: LauncherPrefs, ink: Int): PreviewLetters? =
+            if (DrawerLetters.headed(prefs)) PreviewLetters(context, prefs, ink) else null
+
+        // The list's few rows: a letter's apps and then the next one's, which
+        // always gets a row, so a second heading shows. From the first letter
+        // whose line is among its rows, else from the top.
+        fun <T> rows(groups: List<Pair<String, Arranged<T>>>, count: Int): List<Pair<String, Arranged<T>>> {
+            val lined = groups.indexOfFirst { (_, under) -> (under.restAt ?: count) < count - 1 }
+            val from = groups.drop(lined.coerceAtLeast(0))
+            val next = from.drop(1).take(1)
+            val first = from.take(1).map { (letter, under) -> letter to under.cut(count - next.size) }
+            val left = count - first.sumOf { it.second.items.size }
+            return first + next.map { (letter, under) -> letter to under.cut(left) }
+        }
+
+        // The grid's one row is one letter's: the first with enough apps to
+        // fill it, else the one with the most. A second row comes with it
+        // where the line is between the two.
+        fun <T> tiles(groups: List<Pair<String, Arranged<T>>>, columns: Int): List<Pair<String, Arranged<T>>> {
+            val lined = groups.firstOrNull { it.second.restAt == columns }
+            val shown = lined
+                ?: groups.firstOrNull { it.second.items.size >= columns }
+                ?: groups.maxByOrNull { it.second.items.size }
+            val count = if (lined == null) columns else columns * 2
+            return listOfNotNull(shown).map { (letter, under) -> letter to under.cut(count) }
+        }
+
+        // Its apps before the line and after it, or all of them with no line.
+        fun <T> parts(under: Arranged<T>): List<List<T>> = under.restAt
+            ?.let { listOf(under.items.take(it), under.items.drop(it)) }
+            ?: listOf(under.items)
+
+        private fun <T> Arranged<T>.cut(count: Int) =
+            Arranged(items.take(count), restAt?.takeIf { it < count })
+    }
+}

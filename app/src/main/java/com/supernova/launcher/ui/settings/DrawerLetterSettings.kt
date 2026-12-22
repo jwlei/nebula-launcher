@@ -1,0 +1,156 @@
+package com.supernova.launcher.ui.settings
+
+import android.content.Context
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.PrefWrite
+import com.supernova.launcher.ui.DrawerFolderPlace
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.LetterGroups
+
+// Nebula: the App drawer page's rows about its list by letter
+// (DrawerLetters), where its folders go (DrawerFolderPlace), and what its
+// scrollbar does. Most are kept in Pref.drawerExtras, beside the drawer dock
+// and the tabs' orders, so each write, a reset's too, starts from the prefs
+// as they are and changes its own value alone.
+internal class DrawerLetterSettings(
+    private val prefs: () -> LauncherPrefs,
+    private val write: (List<PrefWrite<*>>) -> Unit,
+    private val pickChoice: (Choice) -> Unit,
+    private val text: (Int) -> String,
+    private val sp: (Int) -> String
+) {
+
+    constructor(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) : this(
+        prefs = { viewModel.state.value.prefs },
+        write = { viewModel.setAll(it) },
+        pickChoice = actions.pickChoice,
+        text = { context.getString(it) },
+        sp = { context.getString(R.string.label_size_value, it) }
+    )
+
+    // In Layout, under Sort order.
+    fun layout(): List<SettingItem> = listOf(grouped(), headingSize(), first(), line(), folders())
+
+    private fun grouped(): SettingItem = SettingItem.Toggle(
+        R.string.drawer_group_letters,
+        get = { DrawerLetters.of(it).grouped },
+        set = { on -> edit { copy(grouped = on) } },
+        subtitle = R.string.drawer_group_letters_summary
+    ).hiddenWhen(::paged).blockedWhen {
+        R.string.needs_sort_not_custom.takeIf { _ -> it.drawerSort == DrawerSort.CUSTOM }
+    }
+
+    private fun headingSize(): SettingItem = SettingItem.Slider(
+        R.string.letter_heading_size,
+        min = DrawerLetters.HEADING_MIN, max = DrawerLetters.HEADING_MAX,
+        get = { DrawerLetters.of(it).headingSp },
+        set = { edit { copy(headingSp = it) } },
+        display = sp,
+        preview = { p, v -> DrawerLetters.with(p) { copy(headingSp = v) } }
+    ).hiddenWhen(::noHeadings).nested()
+
+    private fun first(): SettingItem = letterFirstRow(
+        text,
+        get = { DrawerLetters.of(it).first },
+        put = { p, first -> DrawerLetters.with(p) { copy(first = first) } },
+        save = { first -> edit { copy(first = first) } }
+    ).hiddenWhen(::noRanks).nested()
+
+    // Beside the bar above and not a level under it: only a switch or a row
+    // can have rows under it (orphanNests).
+    private fun line(): SettingItem = letterLineRow(
+        get = { DrawerLetters.of(it).line },
+        save = { on -> edit { copy(line = on) } }
+    ).hiddenWhen {
+        noRanks(it) ?: dependsOn(R.string.letter_first, DrawerLetters.of(it).first == LetterGroups.ALL)
+    }.nested()
+
+    private fun folders(): SettingItem = SettingItem.Row(
+        R.string.folder_place,
+        subtitle = { text(placeLabel(DrawerFolderPlace.of(it), it)) },
+        onClick = {
+            val now = prefs()
+            val places = placesOffered(now)
+            pickChoice(
+                Choice(
+                    R.string.folder_place, places.map { text(placeLabel(it, now)) },
+                    places.indexOf(DrawerFolderPlace.of(now)), onPick = { putFolders(places[it]) }
+                )
+            )
+        }
+    ).resettable(RowReset.of({ DrawerFolderPlace.of(it) }, ::putFolders))
+
+    // Under Scrollbar, whichever its style.
+    fun hideUntilUsed(): SettingItem = SettingItem.Toggle(
+        R.string.scroller_hide,
+        get = { it.drawerAlphabetAutoHide },
+        set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
+        subtitle = R.string.scroller_hide_summary
+        // What it was called before its last name.
+    ).searchableBy(R.string.was_letters_hide).hiddenWhen {
+        paged(it) ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
+    }.nested()
+
+    // Among the letter column's own rows, which hide together.
+    fun marks(): SettingItem = SettingItem.Toggle(
+        R.string.letters_marks,
+        get = { DrawerLetters.of(it).marks },
+        set = { on -> edit { copy(marks = on) } },
+        subtitle = R.string.letters_marks_summary
+    )
+
+    private fun edit(change: DrawerLetters.() -> DrawerLetters) =
+        write(listOf(PrefWrite(Pref.drawerExtras, DrawerLetters.with(prefs(), change).drawerExtras)))
+
+    private fun putFolders(place: DrawerFolderPlace) {
+        val then = DrawerFolderPlace.with(prefs(), place)
+        write(
+            listOf(
+                PrefWrite(Pref.drawerFoldersFirst, then.drawerFoldersFirst),
+                PrefWrite(Pref.drawerExtras, then.drawerExtras)
+            )
+        )
+    }
+
+    companion object {
+
+        // The places that differ in the list as it is now. With no letters
+        // to put a folder at, both places at a letter are after the apps:
+        // that is offered once, as the one already picked, so a list that
+        // gets its letters back has the folders where they were.
+        fun placesOffered(prefs: LauncherPrefs): List<DrawerFolderPlace> {
+            val atLetter = DrawerFolderPlace.of(prefs).takeIf { it != DrawerFolderPlace.TOP }
+                ?: DrawerFolderPlace.LETTER_SORTED
+            return if (DrawerLetters.lettered(prefs)) {
+                DrawerFolderPlace.entries
+            } else {
+                listOf(DrawerFolderPlace.TOP, atLetter)
+            }
+        }
+
+        @StringRes
+        fun placeLabel(place: DrawerFolderPlace, prefs: LauncherPrefs): Int =
+            if (place == DrawerFolderPlace.TOP || DrawerLetters.lettered(prefs)) {
+                EnumLabels.of(place)
+            } else {
+                R.string.folder_place_after
+            }
+    }
+}
+
+private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+
+// What keeps the rows about the headings away: what DrawerLetters.headed asks.
+private fun noHeadings(prefs: LauncherPrefs) = paged(prefs)
+    ?: dependsOn(R.string.drawer_sort, prefs.drawerSort == DrawerSort.CUSTOM)
+    ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.of(prefs).grouped)
+
+// And the rows about what goes first in a letter: a sort by name has nothing to put there.
+private fun noRanks(prefs: LauncherPrefs) =
+    noHeadings(prefs) ?: dependsOn(R.string.drawer_sort, !prefs.drawerSort.ranks)

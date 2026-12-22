@@ -7,9 +7,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import com.supernova.launcher.R
-import com.supernova.launcher.data.AppIndex
 import com.supernova.launcher.data.IndexGrid
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 
@@ -26,8 +24,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     interface Host {
         fun prefs(): LauncherPrefs
-        // The drawer's apps, in its order, with those revealed.
-        fun apps(reveal: IndexReveal): List<LaunchableApp>
+        // The letters with the drawer's apps, and those revealed, under each
+        // (IndexReveal.letters).
+        fun letters(reveal: IndexReveal): List<Pair<String, LetterApps>>
         val hiddenShown: Boolean
         fun toggleHidden()
         // A menu of these rows, and the page's settings, at the anchor.
@@ -35,7 +34,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         // A list of the drawer's own showing apps, set out as the drawer is;
         // update: the letter it shows again, whose rows that stay keep still.
         // room: the height the panel holds for them, 0 for as much as they take.
-        fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int): View
+        fun appList(apps: LetterApps, update: Boolean, room: Int): View
         // The drawer's full list, leaving the index.
         fun allApps()
         // Closes the drawer, index and all: a tap off the panel.
@@ -46,12 +45,8 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     private val context = container.context
     private var root: FrameLayout? = null
-    private var groups: List<Pair<String, List<LaunchableApp>>> = emptyList()
+    private var groups: List<Pair<String, LetterApps>> = emptyList()
     private var shownKey: String? = null
-    private val grouped: List<Pair<String, List<LaunchableApp>>>
-        get() = AppIndex.group(
-            host.apps(menu.reveal), numbersTogether = SurfaceSpacing.numbersTogether(host.prefs())
-        ) { it.label }
     private val lettersHeight: Int
         get() = views.tileGrid(groups.size, look.width, host.prefs())
             .let { (grid, side) -> IndexGrid.height(grid.rows, side, look.room.rowGap) }
@@ -80,7 +75,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     val scroller: View? get() = if (isShowing) scroll else null
 
     fun show() {
-        groups = grouped
+        groups = host.letters(menu.reveal)
         val shown = root ?: build().also { root = it }
         wear(Look.of(host, container))
         shown.visibility = View.VISIBLE
@@ -158,7 +153,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         val restyled = now != look
         if (restyled) wear(now)
         val before = groups.map { it.first }
-        groups = grouped
+        groups = host.letters(menu.reveal)
         val key = shownKey
         when (IndexRefresh.of(key, before, groups.map { it.first }, restyled)) {
             IndexRefresh.ROWS -> {
@@ -223,7 +218,13 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     private inner class Root : FrameLayout(context) {
         override fun onWindowVisibilityChanged(visibility: Int) {
             super.onWindowVisibilityChanged(visibility)
-            if (visibility != VISIBLE) menu.relock()
+            if (visibility != VISIBLE) {
+                menu.relock()
+            } else if (IndexApps.letterOrder(host.prefs()).ranks) {
+                // It stayed up while an app opened from it was in front, and
+                // that launch moved an order by use.
+                refresh()
+            }
         }
     }
 
@@ -239,7 +240,14 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         setHeader(title, drawerButton)
         val (grid, side) = views.tileGrid(groups.size, look.width, prefs)
         scroll.hold(null, 0)
-        val tiles = groups.map { (key, _) -> views.letterTile(key, side, look.tiles) { showLetter(key) } }
+        val tiles = groups.map { (key, _) ->
+            views.letterTile(key, side, look.tiles) {
+                // In the order of now, and with as many to a row as the list
+                // is about to be laid out with.
+                groups = host.letters(menu.reveal)
+                showLetter(key)
+            }
+        }
         // Back from a letter: a screen reader goes on from that letter's
         // tile. The view it was on, in the letter's list, is gone.
         tiles.getOrNull(groups.indexOfFirst { it.first == left })?.let(SpokenRole::readFrom)

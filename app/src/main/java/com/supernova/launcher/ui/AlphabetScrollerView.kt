@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Typeface
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.util.AttributeSet
 import android.view.HapticFeedbackConstants
@@ -13,9 +14,13 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewTreeObserver
 import android.view.accessibility.AccessibilityNodeInfo
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.graphics.withTranslation
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
+import java.util.EnumMap
+import kotlin.math.roundToInt
 
 // Nebula: the drawer's letter column, the fast scroller's other style
 // (DrawerScrollStyle.ALPHABET). The letters the list has apps under ("#"
@@ -26,7 +31,8 @@ import com.supernova.launcher.R
 // a wave that follows it. The letter the list is at stands out in the
 // highlight colour, while it scrolls too. As AlphabetLook sets: hidden
 // until touched, a tick per letter, and the letter in a circle beside the
-// finger, as the scrollbar's bubble.
+// finger, as the scrollbar's bubble. The parts of the list no letter stands
+// for (SectionMark) have an icon in the column, which acts as a letter does.
 // A view's touch, drawing and screen reader overrides make up most of its
 // functions.
 @Suppress("TooManyFunctions")
@@ -125,8 +131,12 @@ class AlphabetScrollerView @JvmOverloads constructor(
 
     private var list: RecyclerView? = null
     private var sectionList: List<FastScrollMath.Section> = emptyList()
+    // The column's labels, top to bottom, and the mark at each place that has
+    // one: its label is a name for the code, never drawn or spoken.
     private var letters: List<String> = emptyList()
+    private var marks: List<SectionMark?> = emptyList()
     private var targets = IntArray(0)
+    private val icons = EnumMap<SectionMark, Drawable>(SectionMark::class.java)
 
     // The letter the list is at, and while a finger is on the column, its
     // place there (in letters) and the letter under it.
@@ -172,9 +182,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val now = sections()
         if (now == sectionList && letters.isNotEmpty()) return
         sectionList = now
-        val labels = now.map { it.label }
-        letters = AlphabetMath.letters(LabelSections.alphabet(), labels)
-        targets = AlphabetMath.targets(letters, labels)
+        letters = AlphabetMath.places(LabelSections.alphabet(), now)
+        targets = AlphabetMath.targets(letters, now.map { it.label })
+        marks = letters.map { label -> now.firstOrNull { it.label == label }?.mark }
         // Nebula: letters can go while a finger rests on the column (an app
         // uninstalled): the bubble then drew one past the last, and crashed.
         touched = touched.coerceAtMost(letters.lastIndex)
@@ -229,8 +239,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
             paint.textSize = size * (1f + rise * WAVE_GROWTH)
             paint.alpha = alpha
             val x = centreX + toward * rise * waveShift
-            val y = top + step * (index + HALF) - (paint.ascent() + paint.descent()) * HALF
-            canvas.drawText(letters[index], x, y, paint)
+            drawPlace(canvas, index, x, top + step * (index + HALF), paint)
         }
         if (look.bubble && lit >= 0 && swell > 0f) {
             // The letter in a circle out beside the finger, kept on the column.
@@ -239,37 +248,76 @@ class AlphabetScrollerView @JvmOverloads constructor(
             bubblePaint.alpha = (swell * OPAQUE).toInt()
             bubbleTextPaint.alpha = bubblePaint.alpha
             canvas.drawCircle(x, y, bubbleRadius, bubblePaint)
-            val baseline = y - (bubbleTextPaint.ascent() + bubbleTextPaint.descent()) * HALF
-            canvas.drawText(letters[lit], x, baseline, bubbleTextPaint)
+            drawPlace(canvas, lit, x, y, bubbleTextPaint)
         }
+    }
+
+    // The letter or the icon at `index`, centred on x and y.
+    private fun drawPlace(canvas: Canvas, index: Int, x: Float, y: Float, paint: Paint) {
+        val mark = marks[index]
+        if (mark == null) {
+            canvas.drawText(letters[index], x, y - (paint.ascent() + paint.descent()) * HALF, paint)
+        } else {
+            drawMark(canvas, mark, x, y, paint)
+        }
+    }
+
+    // In the letter's colour, which has the column's fade in it. The icon's
+    // box is the text's size: with the margin inside it, the icon itself comes
+    // out about as tall as a capital.
+    private fun drawMark(canvas: Canvas, mark: SectionMark, x: Float, y: Float, paint: Paint) {
+        val icon = icons[mark]
+            ?: AppCompatResources.getDrawable(context, mark.icon)?.mutate()?.also { icons[mark] = it }
+            ?: return
+        val side = paint.textSize.roundToInt()
+        icon.setBounds(0, 0, side, side)
+        icon.setTint(paint.color)
+        canvas.withTranslation(x - side * HALF, y - side * HALF) { icon.draw(this) }
     }
 
     @Suppress("ClickableViewAccessibility")
     override fun onTouchEvent(event: MotionEvent): Boolean = when (event.actionMasked) {
         MotionEvent.ACTION_DOWN -> startTouch(event)
         MotionEvent.ACTION_MOVE -> touching.also { if (it) slideTo(event.y) }
-        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching.also {
-            if (it) {
-                touching = false
-                touched = -1
-                animateSwell(0f)
-                followList()
-            }
-        }
+        MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> touching.also { if (it) letGo() }
         else -> false
     }
 
     // A touch off the column's strip goes through to the list.
     private fun startTouch(event: MotionEvent): Boolean {
         if (event.x !in strip || letters.isEmpty() || sectionList.isEmpty()) return false
-        touching = true
         // Neither the drawer sheet nor the tab swipe gets this drag.
         parent?.requestDisallowInterceptTouchEvent(true)
+        takeHold()
+        slideTo(event.y)
+        return true
+    }
+
+    private fun takeHold() {
+        touching = true
         onDragStart()
         list?.stopScroll()
         animateSwell(1f)
-        slideTo(event.y)
+    }
+
+    // Nebula: a finger that is on the screen but not on the column slides
+    // along it (Open drawer by letter): y is in this view. False while there
+    // are no letters to slide along, or no room for them yet.
+    internal fun holdAt(y: Float): Boolean {
+        refresh()
+        if (letters.isEmpty() || sectionList.isEmpty() || height == 0) return false
+        if (!touching) takeHold()
+        slideTo(y)
         return true
+    }
+
+    // The finger is gone: the list stays at its letter.
+    internal fun letGo() {
+        if (!touching) return
+        touching = false
+        touched = -1
+        animateSwell(0f)
+        followList()
     }
 
     private fun slideTo(y: Float) {
@@ -286,7 +334,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // The list at that letter's apps; y: how far down the view the letter is.
     private fun goTo(index: Int, y: Float): Boolean {
         val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return false
-        saidByOwner = onLetter?.invoke(section.label, y) == true
+        saidByOwner = section.mark == null && onLetter?.invoke(section.label, y) == true
         list?.jumpToRowOf(section.position)
         return true
     }
@@ -301,7 +349,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         if (letters.isEmpty()) return
         val at = if (stepped >= 0) stepped else current
         info.className = android.widget.SeekBar::class.java.name
-        info.contentDescription = letters.getOrNull(at)
+        info.contentDescription = spokenAt(at)
             ?.let { context.getString(R.string.letters_at, it) } ?: context.getString(R.string.piece_letters)
         if (at < letters.lastIndex) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD)
         if (at > 0) info.addAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_BACKWARD)
@@ -329,9 +377,12 @@ class AlphabetScrollerView @JvmOverloads constructor(
         stepped = next
         current = next
         invalidate()
-        if (!saidByOwner) announceForAccessibility(letters[next])
+        if (!saidByOwner) announceForAccessibility(spokenAt(next))
         return true
     }
+
+    private fun spokenAt(index: Int): String? =
+        marks.getOrNull(index)?.let { context.getString(it.spoken) } ?: letters.getOrNull(index)
 
     // Explore by touch finds the column on its strip; off it, a finger is on
     // the list under the rest of the view.
@@ -438,8 +489,8 @@ data class AlphabetLook(
         // The letter column picked, over a list in name order (or dragged
         // into its own from there). Sorted by date or use, the list has no
         // letters to go by, and the scrollbar stands in.
+        // Nebula: grouped by letter it has them in any order.
         fun lettered(prefs: com.supernova.launcher.data.LauncherPrefs): Boolean =
-            prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET &&
-                (prefs.drawerSort.byName || prefs.drawerSort == DrawerSort.CUSTOM)
+            prefs.drawerScrollStyle == DrawerScrollStyle.ALPHABET && DrawerLetters.lettered(prefs)
     }
 }

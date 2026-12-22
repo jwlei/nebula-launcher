@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.AlphabetScrollerView
 import com.supernova.launcher.ui.EmptyTaps
 import com.supernova.launcher.ui.FastScrollMath
 import com.supernova.launcher.ui.LabelStyler
+import com.supernova.launcher.ui.RestLine
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -45,6 +46,9 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private var lower = 0
     private var under = 0
 
+    // A letter over its apps, as tall as this look draws one.
+    private var letterHeight = 0
+
     // One column, or a letter's tiles in several with the rest across them.
     private val lines = LockableLines(context).apply {
         spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
@@ -53,8 +57,11 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         }
     }
 
+    private val restLine = RestLine(context) { (recycler.adapter as? HomeListAdapter)?.isLined(it) == true }
+
     init {
         recycler.layoutManager = lines
+        recycler.addItemDecoration(restLine)
         recycler.clipToPadding = false
         recycler.isVerticalFadingEdgeEnabled = true
         recycler.setFadingEdgeLength(dp(FADE_DP))
@@ -80,7 +87,9 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null
 
     fun wear(look: ListLook) {
+        if (look !== this.look) letterHeight = LetterRow.heightOf(context, look)
         this.look = look
+        restLine.color = look.color(look.list.appsLook.color)
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
         lines.locked = look.list.scrollLock
         (recycler.adapter as? HomeListAdapter)?.room = ::favoritesRoom
@@ -101,7 +110,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
     fun lowered(count: Int, list: HomeList, y: Float): Int {
-        val rowsHeight = lineHeight(list) * ListRows.lines(count, lines.spanCount)
+        val rowsHeight = ListRows.height(count, lines.spanCount, lineHeight(list), letterHeight)
         val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
         return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
     }
@@ -109,7 +118,7 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     // What is left of the piece under a letter of so many rows at its top.
     fun under(count: Int, list: HomeList): Int {
         val apps = lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
-        return recycler.height - recycler.paddingTop - dp(LETTER_DP) - apps
+        return recycler.height - recycler.paddingTop - letterHeight - apps
     }
 
     private fun lineHeight(list: HomeList): Int {
@@ -147,8 +156,6 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val FADE_DP = 32
         const val NEAR_ROWS = 12
         const val LAST_ROW_DP = 40
-        // A letter over its apps (LetterRow).
-        const val LETTER_DP = 44
         const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
     }

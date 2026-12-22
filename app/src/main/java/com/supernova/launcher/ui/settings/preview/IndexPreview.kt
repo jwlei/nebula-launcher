@@ -8,18 +8,19 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
-import com.supernova.launcher.data.AppIndex
 import com.supernova.launcher.data.IndexGrid
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.IndexAppsLayout
+import com.supernova.launcher.ui.IndexLetters
 import com.supernova.launcher.ui.IndexReveal
 import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.IndexSearchViews
 import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.RestLine
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
@@ -57,6 +58,11 @@ class IndexPreview(
         it.itemAnimator = null
         it.adapter = adapter
     }
+    private var restAt: Int? = null
+
+    init {
+        list.addItemDecoration(RestLine(context) { it == restAt }.also { it.color = textColor })
+    }
 
     // Nebula: the tiles' room, which gives way to the panel's Bottom margin.
     private val tilesRoom = FrameLayout(context).apply {
@@ -81,21 +87,22 @@ class IndexPreview(
         val views = IndexSearchViews(
             context, textColor, LabelStyler.typeface(prefs, LabelContext.DRAWER), context.dp(room.gap)
         )
-        val together = SurfaceSpacing.numbersTogether(prefs)
-        val groups = AppIndex.group(apps, numbersTogether = together) { it.label }
-        val letters = groups.map { it.first }
         val width = context.resources.displayMetrics.widthPixels
-        val (grid, tile) = views.tileGrid(letters.size, width - edge * 2, prefs)
         val look = if (page.showsApps) IndexApps.look(prefs) else null
+        val columns = look?.let { IndexAppsLayout.columns(context, it, width) } ?: 1
+        val groups = IndexLetters.of(apps, prefs, columns, viewModel::sortedApps)
+        val letters = groups.map { it.first }
+        val (grid, tile) = views.tileGrid(letters.size, width - edge * 2, prefs)
         // The letter with the most apps, to fill the most columns.
-        val (letter, its) = groups.takeIf { look != null }?.maxByOrNull { it.second.size } ?: (null to emptyList())
+        val (letter, its) = groups.takeIf { look != null }?.maxByOrNull { it.second.items.size } ?: (null to null)
         tiles.visibility = if (letter == null) View.VISIBLE else View.GONE
         list.visibility = if (letter == null) View.GONE else View.VISIBLE
         showHeader(prefs, views, letter)
-        if (look != null && letter != null) {
+        if (look != null && its != null) {
+            restAt = its.restAt
             // Rows share the panel's own height, more of it than shows here.
             val height = if (room.fixedSize) IndexGrid.height(grid.rows, tile, context.dp(room.rowGap)) else 0
-            IndexAppsLayout(list, adapter).show(viewModel.sortedApps(its, look.drawerSort), look, width, height)
+            IndexAppsLayout(list, adapter).show(its.items, look, width, height)
         } else {
             showTiles(prefs, views, letters, grid.columns, tile)
         }

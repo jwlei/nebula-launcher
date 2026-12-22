@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.LabelConfig
 import com.supernova.launcher.ui.LabelContext
@@ -130,6 +131,20 @@ class OverrideStartTest {
 
         assertEquals(3, assertNotNull(IndexApps.of(switched)).columns)
         assertEquals(true, SurfaceSpacing.of(switched, SurfaceId.INDEX).apps?.own)
+    }
+
+    // Whatever the drawer goes by, and whether or not one was picked.
+    @Test
+    fun searchByIndexKeepsTheOrderUnderItsLetters() {
+        for (drawers in DrawerSort.entries) for (picked in DrawerSort.entries + null) {
+            val prefs = IndexApps.with(LauncherPrefs(drawerSort = drawers, drawerColumns = 6)) {
+                copy(letterSort = picked, first = 2)
+            }
+            val switched = on(prefs, OverrideStart.index(prefs))
+
+            assertEquals(IndexApps.letterOrder(prefs), IndexApps.letterOrder(switched), "$drawers, $picked")
+            assertEquals(2 to 6, assertNotNull(IndexApps.of(switched)).let { it.first to it.columns })
+        }
     }
 
     @Test

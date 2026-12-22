@@ -1,0 +1,31 @@
+package com.supernova.launcher.ui
+
+import com.supernova.launcher.data.DrawerExtras
+import com.supernova.launcher.data.LauncherPrefs
+
+// Nebula: where the drawer's folders go in its list. Kept as two values: the
+// switch there was before (drawerFoldersFirst), and which of the two places
+// at a letter it is (DrawerLetters.foldersLead), so a drawer set up earlier
+// draws as it did.
+enum class DrawerFolderPlace {
+    // Above every app.
+    TOP,
+
+    // Under its name's letter, before that letter's apps.
+    LETTER_FIRST,
+
+    // Under its name's letter, among the apps as they are sorted.
+    LETTER_SORTED;
+
+    companion object {
+        fun of(prefs: LauncherPrefs): DrawerFolderPlace = when {
+            prefs.drawerFoldersFirst -> TOP
+            DrawerExtras.of(prefs).letters.foldersLead -> LETTER_FIRST
+            else -> LETTER_SORTED
+        }
+
+        fun with(prefs: LauncherPrefs, place: DrawerFolderPlace): LauncherPrefs = DrawerLetters.with(prefs) {
+            copy(foldersLead = place == LETTER_FIRST)
+        }.copy(drawerFoldersFirst = place == TOP)
+    }
+}

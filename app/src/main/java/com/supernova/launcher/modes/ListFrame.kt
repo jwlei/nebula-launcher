@@ -18,6 +18,9 @@ class ListFrame(
     val search: SearchPiece
 ) : HomePieceFrame(context) {
 
+    // Back in sight: the launcher back in front, or the list's page turned to.
+    var onShown: () -> Unit = {}
+
     private var arranged = Arrangement()
 
     init {
@@ -38,6 +41,11 @@ class ListFrame(
         arranged = next
         search.isVisible = next.search
         requestLayout()
+    }
+
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        super.onWindowVisibilityChanged(visibility)
+        if (visibility == VISIBLE) onShown()
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

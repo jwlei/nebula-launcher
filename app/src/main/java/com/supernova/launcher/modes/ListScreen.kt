@@ -59,8 +59,8 @@ class ListScreen(
         override fun bound(view: AppRow, row: ListRow) = touches.speak(view)
     })
 
-    private var rows = ListRows(emptyList(), LabelSections::of)
-    private var shownApps: List<LaunchableApp>? = null
+    private val order = ListOrder(LabelSections::of, viewModel::sortedApps)
+    private val rows: ListRows get() = order.rows
     private var drawn: LauncherUiState? = null
     private var look: ListLook? = null
 
@@ -87,6 +87,7 @@ class ListScreen(
 
     init {
         list.recycler.adapter = adapter
+        frame.onShown = { if (order.refresh()) redraw() }
         list.backgrounds.spreadBehind(listOf(letters, search))
         val speed = { Animations.factor(viewModel.state.value.prefs) }
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed))
@@ -123,11 +124,7 @@ class ListScreen(
         }
         val last = drawn
         drawn = state
-        val apps = viewModel.visibleApps()
-        if (apps !== shownApps) {
-            shownApps = apps
-            rows = ListRows(apps, LabelSections::of)
-        }
+        order.follow(viewModel.visibleApps(), HomeScreens.list(state.prefs))
         val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
             last.pausedApps != state.pausedApps
         val now = look?.takeUnless { restyled } ?: ListLook(list.context, state.prefs).also { look = it }

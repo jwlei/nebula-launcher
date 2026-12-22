@@ -198,7 +198,6 @@
     <string name="drawer_sort_apps_desc">Σειρά εφαρμογών: %1$s</string>
     <string name="drawer_remember_position">Απομνημόνευση θέσης</string>
     <string name="drawer_auto_close">Αυτόματο κλείσιμο</string>
-    <string name="drawer_folders_first">Εμφάνιση φακέλων πρώτα</string>
     <string name="smart_folders">Έξυπνοι φάκελοι</string>
     <string name="smart_folders_summary">Ομαδοποιεί τις εφαρμογές σε φακέλους ανά κατηγορία</string>
     <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
@@ -212,7 +211,6 @@
     <string name="category_finance">Οικονομικά</string>
     <string name="drawer_icon_scale">Μέγεθος εικονιδίων</string>
     <string name="drawer_bg_blur">Θόλωμα φόντου</string>
-    <string name="drawer_fast_scroller">Γρήγορη κύλιση</string>
     <string name="drawer_labels">Ετικέτες εικονιδίων</string>
     <string name="drawer_sort">Σειρά ταξινόμησης</string>
     <!-- The app drawer's sort orders. -->

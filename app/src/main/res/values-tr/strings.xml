@@ -199,7 +199,6 @@
     <string name="drawer_sort_apps_desc">Uygulama sırası: %1$s</string>
     <string name="drawer_remember_position">Konumu hatırla</string>
     <string name="drawer_auto_close">Otomatik kapat</string>
-    <string name="drawer_folders_first">Önce klasörleri göster</string>
     <string name="smart_folders">Akıllı klasörler</string>
     <string name="smart_folders_summary">Uygulamaları kategorilerine göre klasörlere ayırır</string>
     <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
@@ -213,7 +212,6 @@
     <string name="category_finance">Finans</string>
     <string name="drawer_icon_scale">Simge boyutu</string>
     <string name="drawer_bg_blur">Arka plan bulanıklığı</string>
-    <string name="drawer_fast_scroller">Hızlı kaydırıcı</string>
     <string name="drawer_labels">Simge etiketleri</string>
     <string name="drawer_sort">Sıralama düzeni</string>
     <!-- The app drawer's sort orders. -->

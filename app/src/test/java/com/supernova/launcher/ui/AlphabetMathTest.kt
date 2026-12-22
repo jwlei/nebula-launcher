@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.ui.FastScrollMath.Section
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -17,6 +18,45 @@ class AlphabetMathTest {
     @Test
     fun `a list sorted Z to A turns the column upside down`() {
         assertEquals(listOf("D", "B", "A"), AlphabetMath.letters(alphabet, listOf("D", "B", "A")))
+    }
+
+    private val folders = Section(SectionMark.FOLDERS, 0)
+
+    private fun lettersFrom(position: Int, vararg labels: String) =
+        labels.mapIndexed { index, label -> Section(label, position + index) }
+
+    @Test
+    fun `the folders' mark goes above the letters and the private space's below`() {
+        val sections = listOf(folders) + lettersFrom(4, "#", "A", "C") + Section(SectionMark.PRIVATE, 9)
+        assertEquals(listOf("FOLDERS", "#", "A", "C", "PRIVATE"), AlphabetMath.places(alphabet, sections))
+    }
+
+    @Test
+    fun `the marks keep their ends when the list runs Z to A`() {
+        val sections = listOf(folders) + lettersFrom(4, "D", "B", "#") + Section(SectionMark.PRIVATE, 9)
+        assertEquals(listOf("FOLDERS", "D", "B", "#", "PRIVATE"), AlphabetMath.places(alphabet, sections))
+    }
+
+    @Test
+    fun `without marks the column is its letters, and without letters its marks`() {
+        val labels = listOf("D", "B", "A")
+        assertEquals(
+            AlphabetMath.letters(alphabet, labels),
+            AlphabetMath.places(alphabet, lettersFrom(0, "D", "B", "A"))
+        )
+        val marks = listOf(folders, Section(SectionMark.PRIVATE, 3))
+        assertEquals(listOf("FOLDERS", "PRIVATE"), AlphabetMath.places(alphabet, marks))
+        assertEquals(emptyList<String>(), AlphabetMath.places(alphabet, emptyList()))
+    }
+
+    @Test
+    fun `every place in a column with marks goes to its own section`() {
+        // Dragged into an order of its own, the list has its letters in another
+        // order than the column.
+        val sections = listOf(folders) + lettersFrom(4, "A", "D", "B") + Section(SectionMark.PRIVATE, 9)
+        val places = AlphabetMath.places(alphabet, sections)
+        assertEquals(listOf("FOLDERS", "A", "B", "D", "PRIVATE"), places)
+        assertArrayEquals(intArrayOf(0, 1, 3, 2, 4), AlphabetMath.targets(places, sections.map { it.label }))
     }
 
     @Test

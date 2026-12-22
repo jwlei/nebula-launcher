@@ -13,6 +13,8 @@ import com.supernova.launcher.modes.LettersLook
 import com.supernova.launcher.modes.ListGrow
 import com.supernova.launcher.modes.RowSwipe
 import com.supernova.launcher.modes.SearchLook
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LabelFont
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
@@ -114,6 +116,20 @@ class HomeListPage(
         ),
         items.toggle(R.string.list_headers, { it.headers }) { copy(headers = it) }
             .waitsOn(R.string.list_all_apps_under) { !of(it).allApps },
+        // On its own: a letter also stands over its apps when it is slid to,
+        // with or without one over each group.
+        items.sp(R.string.letter_heading_size, HEADING_SIZES, { it.headingSp }) { copy(headingSp = it) },
+        items.choice(
+            R.string.letter_sort, DrawerSort.entries - DrawerSort.CUSTOM, { of(it).letterSort }, { EnumLabels.of(it) }
+        ) { items.edit { copy(letterSort = it) } },
+        letterFirstRow(
+            context::getString,
+            get = { of(it).letterFirst },
+            put = { prefs, first -> HomeScreens.withList(prefs) { copy(letterFirst = first) } },
+            save = { first -> items.edit { copy(letterFirst = first) } }
+        ).whileRanked { of(it).letterSort },
+        letterLineRow(get = { of(it).letterLine }, save = { on -> items.edit { copy(letterLine = on) } })
+            .whileSomeFirst({ of(it).letterSort }, { of(it).letterFirst }),
         items.choice(R.string.list_apps_layout, listOf(false, true), { of(it).grid }, ::layoutLabel) {
             items.edit { copy(grid = it) }
         },
@@ -212,6 +228,7 @@ class HomeListPage(
         private const val MARGIN_SIDE_MAX = 80
         private const val ROW_GAP_MAX = 40
         private val TEXT_SIZES = 10..40
+        private val HEADING_SIZES = DrawerLetters.HEADING_MIN..DrawerLetters.HEADING_MAX
         private val ICON_SIZES = 20..72
         private val COLUMNS = 2..8
         private val LETTERS_WIDTH = 32..120

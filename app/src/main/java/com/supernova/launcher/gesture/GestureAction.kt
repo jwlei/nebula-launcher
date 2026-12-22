@@ -27,6 +27,10 @@ enum class Gesture {
 enum class GestureAction {
     NONE,
     OPEN_DRAWER,
+    // Nebula: the drawer, whose letters go on with the finger that swiped
+    // (DrawerLetterHold). With no finger on the screen it is Open app drawer,
+    // so only the gestures and the home button offer it.
+    DRAWER_LETTERS,
     EXPAND_NOTIFICATIONS,
     OPEN_SETTINGS,
     LOCK_SCREEN,

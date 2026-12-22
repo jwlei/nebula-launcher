@@ -202,7 +202,6 @@
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
     <string name="drawer_remember_position">Remember tab position</string>
     <string name="drawer_auto_close">Automatically close</string>
-    <string name="drawer_folders_first">Show folders first</string>
     <string name="smart_folders">Smart folders</string>
     <string name="smart_folders_summary">Groups apps into folders by their category</string>
     <!-- The smart folders' names, one for each category of app. Travel holds maps apps. -->
@@ -216,7 +215,6 @@
     <string name="category_finance">Finance</string>
     <string name="drawer_icon_scale">Icon size</string>
     <string name="drawer_bg_blur">Background blur</string>
-    <string name="drawer_fast_scroller">Fast scroller</string>
     <string name="drawer_labels">Icon labels</string>
     <string name="drawer_sort">Sort order</string>
     <!-- The app drawer's sort orders. -->
@@ -574,7 +572,7 @@
     <string name="folder_window_radius">Window corner radius</string>
     <string name="drawer_bar_filled">Filled background</string>
     <string name="drawer_search_bar">Drawer search bar</string>
-    <string name="scroll_style_bar">Scrollbar</string>
+    <string name="scroll_style_bar">Plain</string>
     <string name="scroll_style_alphabet">Alphabet list</string>
     <string name="side_right">Right</string>
     <string name="side_left">Left</string>

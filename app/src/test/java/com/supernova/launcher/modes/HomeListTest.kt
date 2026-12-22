@@ -6,6 +6,8 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.LetterGroups
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -145,6 +147,74 @@ class HomeListTest {
     fun aLettersTilesShareLinesUnderIt() {
         assertEquals(listOf(0, 1, 2, 2, 3), listOf(0, 1, 2, 5, 6).map { ListRows.lines(it, columns = 4) })
         assertEquals(3, ListRows.lines(3, columns = 1))
+    }
+
+    // The letters in name order, the apps under each as they are sorted, and
+    // the favorites as they were put.
+    @Test
+    fun aLettersAppsHaveAnOrderOfTheirOwn() {
+        val byUse = listOf(app("Maps"), app("Clock"), app("Mail"), app("Camera"))
+        val sorted = ListRows(apps, byUse) { it.take(1) }
+        val list = HomeList(favorites = listOf(Favorite(app = key("Camera")), Favorite(app = key("Maps"))))
+        val expected = listOf(
+            ListRow.Favorites(listOf(ListRow.Fav(app("Camera")), ListRow.Fav(app("Maps")))),
+            ListRow.Letter("C"), ListRow.App(app("Clock")), ListRow.App(app("Camera")),
+            ListRow.Letter("M"), ListRow.App(app("Maps")), ListRow.App(app("Mail"))
+        )
+        assertEquals(expected, sorted.home(list, openFolder = null))
+        assertEquals(expected.drop(4), sorted.letter("M"))
+        assertEquals(rows.letters, sorted.letters)
+    }
+
+    @Test
+    fun onlySoManyRowsOfALettersAppsGoByItsOrder() {
+        val more = apps + app("Music")
+        val byUse = listOf(app("Music"), app("Maps"), app("Mail"), app("Clock"), app("Camera"))
+        fun under(columns: Int) = ListRows(more, byUse, LetterGroups.First(1, columns)) { it.take(1) }
+            .letter("M").mapNotNull { it.app?.label }
+        assertEquals(listOf("Music", "Mail", "Maps"), under(columns = 1))
+        assertEquals(listOf("Music", "Maps", "Mail"), under(columns = 2))
+    }
+
+    // Where the line goes: over the first app past them, under each letter.
+    @Test
+    fun theRestOfALettersAppsIsMarkedWhereItBegins() {
+        val more = apps + app("Music")
+        val byUse = listOf(app("Music"), app("Maps"), app("Mail"), app("Clock"), app("Camera"))
+        fun lined(columns: Int, shown: ListRows.() -> List<ListRow>) =
+            ListRows(more, byUse, LetterGroups.First(1, columns)) { it.take(1) }.shown()
+                .mapIndexedNotNull { index, row -> index.takeIf { (row as? ListRow.App)?.startsRest == true } }
+        // C, Clock, Camera, M, Music, Mail, Maps.
+        assertEquals(listOf(2, 5), lined(columns = 1) { home(HomeList(), null) })
+        assertEquals(listOf(2, 5), lined(columns = 1) { allLetters })
+        assertEquals(listOf(2), lined(columns = 1) { letter("M") })
+        // Two to a line: C has no rest, M's is Mail.
+        assertEquals(listOf(6), lined(columns = 2) { home(HomeList(), null) })
+        // No letters: tiles run on from C's to M's, and rows still end.
+        assertEquals(emptyList(), lined(columns = 2) { home(HomeList(headers = false), null) })
+        assertEquals(listOf(1, 3), lined(columns = 1) { home(HomeList(headers = false), null) })
+    }
+
+    // At the size it comes with a letter has a line's room, as it always had.
+    @Test
+    fun aBigLetterTakesTheRoomItNeedsOverItsApps() {
+        assertEquals(54 * 4, ListRows.height(4, columns = 1, line = 54, letter = 43))
+        assertEquals(54 * 4, ListRows.height(4, columns = 1, line = 54, letter = 37))
+        assertEquals(88 + 54 * 3, ListRows.height(4, columns = 1, line = 54, letter = 88))
+        assertEquals(88 + 54, ListRows.height(5, columns = 4, line = 54, letter = 88))
+        assertEquals(0, ListRows.height(0, columns = 1, line = 54, letter = 88))
+    }
+
+    @Test
+    fun theLettersOrderAndSizeAreStoredWithTheList() {
+        val set = HomeScreens.withList(LauncherPrefs()) {
+            copy(headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false)
+        }
+        assertEquals(
+            HomeList(headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false),
+            HomeScreens.list(set)
+        )
+        assertEquals("", HomeScreens.withList(set) { HomeList() }.homeScreens)
     }
 
     @Test

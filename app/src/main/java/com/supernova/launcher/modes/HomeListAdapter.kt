@@ -63,6 +63,10 @@ class HomeListAdapter(private val host: Host) : RecyclerView.Adapter<HomeListAda
     // Whether the row is one of a letter's apps, which can share a line.
     fun isApp(position: Int): Boolean = rows.getOrNull(position) is ListRow.App
 
+    // Whether the line between a letter's first apps and the rest is over it.
+    fun isLined(position: Int): Boolean =
+        (rows.getOrNull(position) as? ListRow.App)?.startsRest == true && look.list.letterLine
+
     override fun getItemViewType(position: Int): Int = when (rows[position]) {
         is ListRow.Letter -> TYPE_LETTER
         is ListRow.Favorites -> TYPE_FAVORITES

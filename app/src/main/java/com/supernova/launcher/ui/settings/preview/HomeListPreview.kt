@@ -17,9 +17,9 @@ import com.supernova.launcher.modes.LettersPiece
 import com.supernova.launcher.modes.ListIcons
 import com.supernova.launcher.modes.ListFrame
 import com.supernova.launcher.modes.ListLook
+import com.supernova.launcher.modes.ListOrder
 import com.supernova.launcher.modes.ListPiece
 import com.supernova.launcher.modes.ListRow
-import com.supernova.launcher.modes.ListRows
 import com.supernova.launcher.modes.SearchPiece
 import com.supernova.launcher.modes.WidgetStandIn
 import com.supernova.launcher.ui.ItemIcons
@@ -39,7 +39,7 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
     private val search = SearchPiece(context)
     private val screen = ListFrame(context, list, letters, search)
     private val apps = viewModel.visibleApps()
-    private val rows = ListRows(apps, LabelSections::of)
+    private val order = ListOrder(LabelSections::of, viewModel::sortedApps)
     // Nebula: the icons as the list draws them (ListIcons): badged, and a
     // folder's made of its apps.
     private val icons = ListIcons(viewModel, ItemIcons(context, viewModel))
@@ -62,12 +62,13 @@ class HomeListPreview(context: Context, private val viewModel: LauncherViewModel
 
     fun show(prefs: LauncherPrefs) {
         val look = ListLook(context, prefs)
+        order.follow(apps, look.list)
         // Not filled until the list is first turned on.
         val shown = if (look.list.favorites == null) look.list.copy(favorites = sample()) else look.list
-        adapter.show(rows.home(shown, openFolder = null), look, restyled = true)
+        adapter.show(order.rows.home(shown, openFolder = null), look, restyled = true)
         screen.arrange(look.list)
         list.wear(look)
-        letters.wear(prefs, look, rows.letters)
+        letters.wear(prefs, look, order.rows.letters)
         search.wear(prefs, look.list.search)
     }
 

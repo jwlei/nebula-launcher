@@ -55,6 +55,17 @@ class FastScrollMathTest {
     }
 
     @Test
+    fun aboveTheFirstLetterTheListIsAtItsFoldersWhenTheyHaveAMark() {
+        // The frequent row at 0, the folders from 1, the private space at 11.
+        val marked = listOf(Section(SectionMark.FOLDERS, 1)) + sections + Section(SectionMark.PRIVATE, 11)
+        assertEquals("FOLDERS", FastScrollMath.label(0, marked))
+        assertEquals("FOLDERS", FastScrollMath.label(1, marked))
+        assertEquals("A", FastScrollMath.label(2, marked))
+        assertEquals("M", FastScrollMath.label(10, marked))
+        assertEquals("PRIVATE", FastScrollMath.label(12, marked))
+    }
+
+    @Test
     fun aListNotByNameHasNoLetter() {
         assertNull(FastScrollMath.label(5, emptyList()))
     }

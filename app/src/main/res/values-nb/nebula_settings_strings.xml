@@ -832,4 +832,32 @@
     <!-- A toast (two lines at most): the accessibility service is on, but it did not connect or Android turned
          the action down (Recent apps, Quick settings, lock screen, power menu, screenshot). -->
     <string name="service_action_failed">Det gikk ikke. Slå tilgjengelighetstjenesten til Nebula av og på igjen.</string>
+    <!-- Lists by letter (22 December): the app drawer, the A-Z list and Search by index. -->
+    <string name="drawer_scrollbar">Rullefelt</string>
+    <!-- The scrollbar, or the letters in its place, is out of sight until the list is scrolled or a finger is on it. -->
+    <string name="scroller_hide">Skjul til det brukes</string>
+    <string name="scroller_hide_summary">Feltet vises når listen ruller, bokstavene når du tar på dem</string>
+    <string name="drawer_group_letters">Grupper etter bokstav</string>
+    <string name="drawer_group_letters_summary">En bokstav over hver gruppe med apper, med sorteringsrekkefølgen i hver</string>
+    <string name="letter_heading_size">Størrelse på bokstaven over hver gruppe</string>
+    <string name="letter_sort">Sortering under hver bokstav</string>
+    <!-- How many rows of a letter's apps go first, as sorted; the value is a number or All. -->
+    <string name="letter_first">Rader som kommer først</string>
+    <string name="letter_first_note">Under hver bokstav, etter sorteringsrekkefølgen. Resten følger etter navn. I en liste er én rad én app.</string>
+    <string name="letter_first_all">Alle</string>
+    <!-- Between the rows that go first in a letter and the rest of its apps. -->
+    <string name="letter_line">Vis skille etter appene du bruker mest</string>
+    <string name="letter_line_summary">En kort linje mellom radene som kommer først og resten</string>
+    <string name="folder_place">Plassering av mapper</string>
+    <string name="folder_place_top">Øverst i listen</string>
+    <string name="folder_place_letter_first">Ved bokstaven sin, før appene der</string>
+    <string name="folder_place_letter_sorted">Ved bokstaven sin, sortert blant appene der</string>
+    <string name="letters_marks">Ikoner for mapper og privat område</string>
+    <string name="letters_marks_summary">Blant bokstavene, for mappene øverst og det private området nederst</string>
+    <!-- A gesture: the drawer opens under the finger, which slides from letter to letter. -->
+    <string name="action_drawer_letters">Åpne appskuffen på en bokstav</string>
+    <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
+    <string name="folder_place_after">Etter appene</string>
+    <!-- Why Group by letter is greyed. -->
+    <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
 </resources>

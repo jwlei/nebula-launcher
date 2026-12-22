@@ -182,7 +182,6 @@
     <string name="drawer_sort_apps_desc">Apprekkefølge: %1$s</string>
     <string name="drawer_remember_position">Husk fanen</string>
     <string name="drawer_auto_close">Lukk automatisk</string>
-    <string name="drawer_folders_first">Vis mapper først</string>
     <string name="smart_folders">Smarte mapper</string>
     <string name="smart_folders_summary">Samler apper i mapper etter kategori</string>
     <string name="category_games">Spill</string>
@@ -195,7 +194,6 @@
     <string name="category_finance">Økonomi</string>
     <string name="drawer_icon_scale">Ikonstørrelse</string>
     <string name="drawer_bg_blur">Uskarp bakgrunn</string>
-    <string name="drawer_fast_scroller">Hurtigrulling</string>
     <string name="drawer_labels">Ikonetiketter</string>
     <string name="drawer_sort">Sorteringsrekkefølge</string>
     <string name="sort_alpha">Alfabetisk</string>
@@ -499,7 +497,7 @@
     <string name="folder_window_radius">Hjørneradius på vinduet</string>
     <string name="drawer_bar_filled">Fylt bakgrunn</string>
     <string name="drawer_search_bar">Søkefelt i skuffen</string>
-    <string name="scroll_style_bar">Rullefelt</string>
+    <string name="scroll_style_bar">Enkelt</string>
     <string name="scroll_style_alphabet">Alfabetliste</string>
     <string name="side_right">Høyre</string>
     <string name="side_left">Venstre</string>

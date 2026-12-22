@@ -171,6 +171,9 @@ class SettingsPreviewView @JvmOverloads constructor(
     private val drawerDockIcons = mutableListOf<PreviewIcon>()
     // Nebula: the letter column, whose height bar ticks it.
     private var drawerLetters: com.supernova.launcher.ui.AlphabetScrollerView? = null
+    // Nebula: the headings over its apps, whose size bar ticks them; null
+    // while the list has none.
+    private var drawerHeadings: PreviewLetters? = null
     // Home strip: the row its padding bar insets.
     private var homeRow: View? = null
     // Dock: whether its background runs to the edges with square bottom
@@ -360,6 +363,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         drawerTabsView = null
         listIconViews.clear()
         drawerLetters = null
+        drawerHeadings = null
         homeRow = null
         folderCells.clear()
         folderColumnCount = 0
@@ -795,7 +799,8 @@ class SettingsPreviewView @JvmOverloads constructor(
             val dockBox = (base * dock.iconScale(prefs)).toInt()
             for (icon in drawerDockIcons) icon.box = dockBox
         }
-        drawerLetters?.look = com.supernova.launcher.ui.AlphabetLook.of(prefs)
+        drawerLetters?.look = letterLook(prefs)
+        drawerHeadings?.tick(prefs)
     }
 
     // A few icons as the home screen draws them, one badged and one with a
@@ -1718,18 +1723,19 @@ class SettingsPreviewView @JvmOverloads constructor(
             clipChildren = false
         }
         drawerItems = items
-        if (list) {
-            apps.take(DRAWER_LIST_ROWS).forEach { (app, icon) ->
-                items.addView(drawerListRow(icon, app.label), matchWidth())
-            }
+        val shown = if (list) DRAWER_LIST_ROWS else columns
+        // Nebula: under their letters while the list is by letter.
+        val headings = PreviewLetters.of(context, prefs, resolved.text).also { drawerHeadings = it }
+        if (headings == null) {
+            addDrawerApps(items, apps.take(shown), list, columns)
         } else {
-            val row = newRow()
-            apps.take(columns).forEach { (app, icon) ->
-                // The drawer's labels wrap to two lines (item_drawer_app.xml)
-                // unless Single-line labels is on (#326).
-                row.addView(iconColumn(icon, app.label, labelLines = 2, keepInsideSlot = true), slotParams())
+            headings.sample(viewModel.visibleApps(), shown).forEach { (letter, parts) ->
+                items.addView(headings.heading(letter), matchWidth())
+                parts.forEachIndexed { index, under ->
+                    if (index > 0) items.addView(headings.line())
+                    addDrawerApps(items, sampleApps(viewModel, shown, under), list, columns)
+                }
             }
-            items.addView(row, matchWidth())
         }
         val listFrame = drawerListFrame(prefs, resolved, items)
         val dock = drawerDockRow(prefs, viewModel, apps, columns)
@@ -1762,6 +1768,27 @@ class SettingsPreviewView @JvmOverloads constructor(
             FitWidthFrame(context, keepsHeight = false, childWidth = screen).apply { addView(content) },
             LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL)
         )
+    }
+
+    // The list's rows, or one row of the grid, its cells empty past the last.
+    private fun addDrawerApps(
+        items: LinearLayout,
+        apps: List<Pair<LaunchableApp, Drawable>>,
+        list: Boolean,
+        columns: Int
+    ) {
+        if (list) {
+            apps.forEach { (app, icon) -> items.addView(drawerListRow(icon, app.label), matchWidth()) }
+            return
+        }
+        val row = newRow()
+        apps.forEach { (app, icon) ->
+            // The drawer's labels wrap to two lines (item_drawer_app.xml)
+            // unless Single-line labels is on (#326).
+            row.addView(iconColumn(icon, app.label, labelLines = 2, keepInsideSlot = true), slotParams())
+        }
+        repeat(columns - apps.size) { row.addView(android.widget.Space(context), slotParams()) }
+        items.addView(row, matchWidth())
     }
 
     // Nebula: the drawer dock, while it is on: the entries put in it for
@@ -1863,7 +1890,7 @@ class SettingsPreviewView @JvmOverloads constructor(
                     LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
                     context.getColor(R.color.onAccent)
                 )
-                look = com.supernova.launcher.ui.AlphabetLook.of(prefs)
+                look = letterLook(prefs)
                 refresh()
             }
             drawerLetters = column
@@ -1877,6 +1904,12 @@ class SettingsPreviewView @JvmOverloads constructor(
             left = left
         ).apply { layoutParams = LayoutParams(dp(FAST_SCROLL_WIDTH_DP), LayoutParams.MATCH_PARENT, edge) }
     }
+
+    // Nebula: the letters show here with Hide until used on too, as the plain
+    // bar does: hidden, the preview would look as if there were none, and
+    // nothing set about them could be seen.
+    private fun letterLook(prefs: LauncherPrefs) =
+        com.supernova.launcher.ui.AlphabetLook.of(prefs).copy(hideAtRest = false)
 
     // The drawer's search row (activity_launcher.xml's drawerSearchRow): the
     // field, styled as the Drawer search bar page sets it, and Nebula's
@@ -2117,9 +2150,13 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Cache-shared drawables have exactly one bounds; every preview draw at
     // non-standard bounds must work on its own copy.
-    private fun sampleApps(viewModel: LauncherViewModel, count: Int): List<Pair<LaunchableApp, Drawable>> {
+    private fun sampleApps(
+        viewModel: LauncherViewModel,
+        count: Int,
+        from: List<LaunchableApp> = viewModel.visibleApps()
+    ): List<Pair<LaunchableApp, Drawable>> {
         val catalog = viewModel.appCatalog()
-        return viewModel.visibleApps().asSequence()
+        return from.asSequence()
             .mapNotNull { app -> catalog.iconFor(app)?.copied()?.let { app to it } }
             .take(count)
             .toList()

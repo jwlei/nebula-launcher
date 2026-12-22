@@ -3,11 +3,11 @@ package com.supernova.launcher.modes
 import android.annotation.SuppressLint
 import android.content.Context
 import android.view.View
-import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.IndexReveal
 import com.supernova.launcher.ui.IndexSearchPanel
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.LetterApps
 import com.supernova.launcher.ui.SupernovaPopupMenu
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -32,8 +32,8 @@ class IndexPiece(
         }
         override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) =
             this@IndexPiece.apps.showMenu(anchor, rows)
-        override fun apps(reveal: IndexReveal) = reveal.apps(viewModel)
-        override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int): View =
+        override fun letters(reveal: IndexReveal) = reveal.letters(viewModel, apps.across())
+        override fun appList(apps: LetterApps, update: Boolean, room: Int): View =
             this@IndexPiece.apps.show(apps, update, room)
         override fun allApps() = host.openDrawer()
         // The panel stays up: a press beside it goes back to the letters.

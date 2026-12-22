@@ -591,9 +591,9 @@
     <string name="labels_own">Custom labels</string>
     <string name="search_bar_shadow_named">Search bar shadow</string>
     <string name="search_bar_place">Search bar placement</string>
-    <string name="scroller_color">Scroller color</string>
-    <string name="scroller_style">Scroller style</string>
-    <string name="scroller_height">Scroller height</string>
+    <string name="scroller_color">Scrollbar color</string>
+    <string name="scroller_style">Scrollbar style</string>
+    <string name="scroller_height">Scrollbar height</string>
     <string name="badge_corner">Badge corner radius</string>
     <string name="list_text_color">Text color</string>
     <string name="folder_columns_named">Folder columns</string>
@@ -648,9 +648,9 @@
     <string name="was_icon_size_same" translatable="false">Same icon size as the home screen, Match desktop icon size, Own icon size</string>
     <string name="was_search_bar_shadow_named" translatable="false">Shadow</string>
     <string name="was_search_bar_place" translatable="false">Placement</string>
-    <string name="was_scroller_color" translatable="false">Color</string>
-    <string name="was_scroller_style" translatable="false">Style</string>
-    <string name="was_scroller_height" translatable="false">Height</string>
+    <string name="was_scroller_color" translatable="false">Scroller color, Color</string>
+    <string name="was_scroller_style" translatable="false">Scroller style, Style</string>
+    <string name="was_scroller_height" translatable="false">Scroller height, Height</string>
     <string name="was_badge_corner" translatable="false">Corner radius</string>
     <string name="was_list_text_color" translatable="false">Color</string>
     <string name="was_folder_columns_named" translatable="false">Columns</string>
@@ -1041,4 +1041,35 @@
     <!-- A toast (two lines at most): the accessibility service is on, but it did not connect or Android turned
          the action down (Recent apps, Quick settings, lock screen, power menu, screenshot). -->
     <string name="service_action_failed">That didn\'t work. Turn Nebula\'s accessibility service off and on again.</string>
+    <!-- Lists by letter (22 December): the app drawer, the A-Z list and Search by index. -->
+    <string name="drawer_scrollbar">Scrollbar</string>
+    <!-- The scrollbar, or the letters in its place, is out of sight until the list is scrolled or a finger is on it. -->
+    <string name="scroller_hide">Hide until used</string>
+    <string name="scroller_hide_summary">The bar shows as the list moves, the letters as you touch them</string>
+    <string name="drawer_group_letters">Group by letter</string>
+    <string name="drawer_group_letters_summary">A letter above each group of apps, with the sort order inside each</string>
+    <string name="letter_heading_size">Letter heading size</string>
+    <string name="letter_sort">Sort within each letter</string>
+    <!-- How many rows of a letter's apps go first, as sorted; the value is a number or All. -->
+    <string name="letter_first">Rows to put first</string>
+    <string name="letter_first_note">In each letter, by the sort order. The rest follow by name. In a list, one row is one app.</string>
+    <string name="letter_first_all">All</string>
+    <!-- Between the rows that go first in a letter and the rest of its apps. -->
+    <string name="letter_line">Show separator after frequently used apps</string>
+    <string name="letter_line_summary">A short line between the rows that go first and the rest</string>
+    <string name="folder_place">Folder placement</string>
+    <string name="folder_place_top">At the top of the list</string>
+    <string name="folder_place_letter_first">At their letter, before its apps</string>
+    <string name="folder_place_letter_sorted">At their letter, sorted with its apps</string>
+    <string name="letters_marks">Folder and private space icons</string>
+    <string name="letters_marks_summary">Among the letters, for the folders at the top and the private space at the end</string>
+    <!-- A gesture: the drawer opens under the finger, which slides from letter to letter. -->
+    <string name="action_drawer_letters">Open drawer by letter</string>
+    <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
+    <string name="folder_place_after">After the apps</string>
+    <!-- Why Group by letter is greyed. -->
+    <string name="needs_sort_not_custom">Not while the sort order is Custom</string>
+    <string name="was_drawer_scrollbar" translatable="false">Fast scroller</string>
+    <string name="was_scroller_hide" translatable="false">Hide letters until used</string>
+    <string name="was_folder_place" translatable="false">Show folders first</string>
 </resources>

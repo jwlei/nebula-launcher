@@ -197,7 +197,6 @@
     <string name="drawer_sort_apps_desc">Порядок приложений: %1$s</string>
     <string name="drawer_remember_position">Запоминать позицию</string>
     <string name="drawer_auto_close">Закрывать автоматически</string>
-    <string name="drawer_folders_first">Сначала папки</string>
     <string name="smart_folders">Умные папки</string>
     <string name="smart_folders_summary">Приложения собираются в папки по категориям</string>
     <string name="category_games">Игры</string>
@@ -210,7 +209,6 @@
     <string name="category_finance">Финансы</string>
     <string name="drawer_icon_scale">Размер иконок</string>
     <string name="drawer_bg_blur">Размытие фона</string>
-    <string name="drawer_fast_scroller">Быстрая прокрутка</string>
     <string name="drawer_labels">Подписи иконок</string>
     <string name="drawer_sort">Порядок сортировки</string>
     <string name="sort_alpha">По алфавиту</string>

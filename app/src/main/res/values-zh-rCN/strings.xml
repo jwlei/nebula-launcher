@@ -170,7 +170,6 @@
     <string name="drawer_sort_apps_desc">应用排序方式：%1$s</string>
     <string name="drawer_remember_position">记住位置</string>
     <string name="drawer_auto_close">自动关闭</string>
-    <string name="drawer_folders_first">文件夹排在最前</string>
     <string name="smart_folders">智能文件夹</string>
     <string name="smart_folders_summary">按类别将应用归入文件夹</string>
     <string name="category_games">游戏</string>
@@ -183,7 +182,6 @@
     <string name="category_finance">财务</string>
     <string name="drawer_icon_scale">图标大小</string>
     <string name="drawer_bg_blur">背景模糊</string>
-    <string name="drawer_fast_scroller">快速滚动条</string>
     <string name="drawer_labels">图标名称</string>
     <string name="drawer_sort">排序方式</string>
     <string name="sort_alpha">按字母顺序</string>

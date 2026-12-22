@@ -76,6 +76,7 @@ class AppDrawerAdapter(
     private fun keyAt(position: Int): String = when (val item = displayItems[position]) {
         is Entry -> item.key
         is FolderEntry -> item.key
+        is LetterHeading -> item.key
         HeaderItem -> HEADER_KEY
         PrivateHeaderItem -> PRIVATE_HEADER_KEY
         else -> position.toString()
@@ -331,6 +332,43 @@ class AppDrawerAdapter(
     // sort's order: an app installed since goes at the end. Set before submit.
     var customOrder: List<String>? = null
 
+    // Nebula: how the list goes by its letters (DrawerLetterList); null
+    // where it doesn't, as in Search by index. Set before submit.
+    internal var letterList: DrawerLetterList? = null
+    private val letterReads = DrawerLetterList.Reads(::labelOf, ::sectionOf, ::appsOf)
+
+    // The list's columns: the rows that go first under a letter are so many
+    // apps wide, so the list is arranged again when they change.
+    var columns: Int = 1
+        set(value) {
+            if (field == value) return
+            field = value
+            if (headed) applyFilter(replace = true)
+        }
+
+    // The list as last arranged by its letters, while no search filters it.
+    private var letterRows: DrawerLetterList.Rows? = null
+
+    private fun arrangeByLetter(): List<Any>? {
+        letterRows = letterList?.rows(allEntries, folderEntries, letterReads, columns)
+        return letterRows?.items
+    }
+
+    // Whether a letter's rest begins there, after the rows that go first.
+    fun isRestAt(position: Int): Boolean =
+        query.isBlank() && displayItems.getOrNull(position)?.let { letterRows?.restStarts?.contains(it) } == true
+
+    // Its headings show, so every row has the place its letter gives it.
+    val headed: Boolean get() = letterList?.headed == true
+
+    fun isLetterAt(position: Int): Boolean = displayItems.getOrNull(position) is LetterHeading
+
+    private fun appsOf(item: Any): List<LaunchableApp> = when (item) {
+        is Entry -> listOf(item.app)
+        is FolderEntry -> item.members
+        else -> emptyList()
+    }
+
     // The keys of the rows as shown: what a drag's new order is written as.
     fun shownKeys(): List<String> = displayItems.filter { it is Entry || it is FolderEntry }.map(::keyOf)
 
@@ -385,7 +423,9 @@ class AppDrawerAdapter(
     }
 
     // The flat, filtered list the paged style cuts its pages from.
-    fun items(): List<Any> = displayItems.filter { it !== HeaderItem }
+    // Nebula: nor has a page room for a letter, which the list still has as
+    // the style changes.
+    fun items(): List<Any> = displayItems.filter { it !== HeaderItem && it !is LetterHeading }
 
     // Paged mode: a page is an exact slice of items(), already ordered and
     // filtered, so it bypasses submit()/applyFilter() entirely.
@@ -402,7 +442,7 @@ class AppDrawerAdapter(
 
     // The apps and folders with no search: folders first, after the apps,
     // or among them by name.
-    private fun unfiltered(): List<Any> = when {
+    private fun unfiltered(): List<Any> = arrangeByLetter() ?: when {
         folderEntries.isEmpty() -> allEntries
         foldersFirst -> folderEntries + allEntries
         // Not first, and no name order to put them in: after the apps.
@@ -459,7 +499,7 @@ class AppDrawerAdapter(
                     // Folder rows always rebind: their composed icon is a
                     // fresh drawable each submit and rebinding is cheap.
                     if (old is FolderEntry || new is FolderEntry) return false
-                    return (old as? Entry)?.app == (new as? Entry)?.app
+                    return if (old is LetterHeading) old == new else (old as? Entry)?.app == (new as? Entry)?.app
                 }
             }
         ).dispatchUpdatesTo(this)
@@ -468,6 +508,7 @@ class AppDrawerAdapter(
     private fun keyOf(item: Any): String = when (item) {
         is Entry -> item.key
         is FolderEntry -> item.key
+        is LetterHeading -> item.key
         HeaderItem -> HEADER_KEY
         PrivateHeaderItem -> PRIVATE_HEADER_KEY
         else -> ""
@@ -480,19 +521,27 @@ class AppDrawerAdapter(
     // run. Folders shown first sit outside the name order, so they don't
     // count - a folder called Travel at the top would otherwise open T there.
     // None for a list not sorted by name.
+    // Nebula: under headings they are where those are, in any sort, and the
+    // folders on top and the private space have a mark (DrawerLetterList).
     internal fun fastScrollSections(): List<FastScrollMath.Section> {
-        if (order == Order.UNSORTED) return emptyList()
+        val atHeadings = headed && query.isBlank()
+        if (order == Order.UNSORTED && !atHeadings) return emptyList()
         val privateStart = privateSectionPosition().takeIf { it >= 0 } ?: displayItems.size
         val initials = displayItems.withIndex()
             .filter { (index, _) -> index < privateStart }
-            .filter { (_, item) -> item is Entry || (item is FolderEntry && !foldersFirst) }
+            .filter { (_, item) ->
+                if (atHeadings) item is LetterHeading else item is Entry || (item is FolderEntry && !foldersFirst)
+            }
             .map { (index, item) -> index to sectionOf(item) }
-        return FastScrollMath.sections(initials)
+        val sections = FastScrollMath.sections(initials)
+        val firstFolder = displayItems.indexOfFirst { it is FolderEntry }
+        return letterList?.marked(sections, firstFolder, privateSectionPosition()) ?: sections
     }
 
     private fun sectionOf(item: Any): String = when (item) {
         is Entry -> item.section
         is FolderEntry -> item.section
+        is LetterHeading -> item.letter
         else -> "#"
     }
 
@@ -551,13 +600,14 @@ class AppDrawerAdapter(
         if (showWebRow() || showEmpty() || isHeaderAt(position)) spanCount else 1
 
     private fun isHeaderAt(position: Int): Boolean =
-        displayItems.getOrNull(position).let { it === HeaderItem || it === PrivateHeaderItem }
+        displayItems.getOrNull(position).let { it === HeaderItem || it === PrivateHeaderItem || it is LetterHeading }
 
     override fun getItemViewType(position: Int): Int = when {
         showWebRow() -> footerTypes()[position]
         showEmpty() -> TYPE_EMPTY
         displayItems[position] === HeaderItem -> TYPE_LIST_HEADER
         displayItems[position] === PrivateHeaderItem -> TYPE_PRIVATE_HEADER
+        displayItems[position] is LetterHeading -> TYPE_LETTER
         displayItems[position] is FolderEntry ->
             if (displayMode == DisplayMode.ROW) TYPE_FOLDER_ROW else TYPE_FOLDER_TILE
         displayMode == DisplayMode.ROW -> TYPE_ROW
@@ -595,12 +645,15 @@ class AppDrawerAdapter(
                     )
                 }
             )
-            TYPE_EMPTY -> EmptyHolder(parent.context)
+            TYPE_EMPTY, TYPE_LETTER -> textHolder(parent.context, viewType)
             TYPE_FOLDER_TILE -> FolderTileHolder(tileBinding(inflater, parent))
             TYPE_FOLDER_ROW -> FolderRowHolder(rowBinding(inflater, parent))
             else -> TileHolder(tileBinding(inflater, parent))
         }
     }
+
+    private fun textHolder(context: android.content.Context, viewType: Int): RecyclerView.ViewHolder =
+        if (viewType == TYPE_LETTER) LetterHeadingHolder(context) else EmptyHolder(context)
 
     private fun tileBinding(inflater: LayoutInflater, parent: ViewGroup) =
         ItemDrawerAppBinding.inflate(inflater, parent, false).also { PressScale.attachIcon(it.appIcon) }
@@ -620,6 +673,7 @@ class AppDrawerAdapter(
             is ListHeaderHolder -> holder.bind(
                 if (displayItems[position] === PrivateHeaderItem) privateHeader else headerView
             )
+            is LetterHeadingHolder -> labelPrefs?.let { holder.bind(displayItems[position] as LetterHeading, it) }
             is EmptyHolder -> emptyState?.let(holder::bind)
         }
     }
@@ -902,6 +956,7 @@ class AppDrawerAdapter(
         private const val TYPE_WEB_ROW = 8
         private const val TYPE_PRIVATE_HEADER = 9
         private const val TYPE_NO_MATCHES = 10
+        private const val TYPE_LETTER = 11
         private const val EMPTY_PAD_DP = 32
         private const val EMPTY_BUTTON_SP = 16f
         private const val EMPTY_BUTTON_MIN_DP = 48

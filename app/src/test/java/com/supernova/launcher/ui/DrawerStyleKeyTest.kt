@@ -53,6 +53,8 @@ class DrawerStyleKeyTest {
         assertNewStyle("letters hidden") { it.copy(drawerAlphabetAutoHide = !it.drawerAlphabetAutoHide) }
         assertNewStyle("letters' haptic") { it.copy(drawerAlphabetHaptic = !it.drawerAlphabetHaptic) }
         assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
+        assertNewStyle("letter headings") { DrawerLetters.with(it) { copy(grouped = true) } }
+        assertNewStyle("letter headings' size") { DrawerLetters.with(it) { copy(headingSp = headingSp + 1) } }
         val follows = DrawerExtras(drawerScreenCorners = true).encode()
         assertNewStyle("corners") { it.copy(drawerExtras = follows) }
         assertNewStyle("home effect") { it.copy(scrollEffect = other(it.scrollEffect)) }

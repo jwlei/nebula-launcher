@@ -316,8 +316,14 @@ class HomeGestureDetector(
             !(if (up) suppressUp else suppressDown) && !pageOwnsLift(dx)
         if (!swiped) return false
         swipeTracking = false
-        return onGesture(if (up) Gesture.SWIPE_UP else Gesture.SWIPE_DOWN)
+        runsMidMove = true
+        return onGesture(if (up) Gesture.SWIPE_UP else Gesture.SWIPE_DOWN).also { runsMidMove = false }
     }
+
+    // Nebula: true while a swipe up or down is run with its finger still on
+    // the screen, for an action that goes on with it (Open drawer by letter).
+    var runsMidMove = false
+        private set
 
     private fun fireSwipeIfAny(event: MotionEvent) {
         if (!swipeTracking || event.pointerCount != 1) return

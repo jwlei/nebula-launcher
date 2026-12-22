@@ -2,6 +2,9 @@ package com.supernova.launcher.modes
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.LetterGroups
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -123,6 +126,13 @@ data class HomeList(
     val tiles: AppRowLook = AppRowLook(iconSize = 48, textSize = 12, gap = 16),
     // A letter over each one's apps.
     val headers: Boolean = true,
+    // That letter's size, in sp, and the order of the apps under it: so many
+    // rows of them first where it is by use or date (LetterGroups).
+    val headingSp: Int = DrawerLetters.HEADING_SP,
+    val letterSort: DrawerSort = DrawerSort.ALPHA,
+    val letterFirst: Int = LetterGroups.ALL,
+    // A thin line between those rows and the rest (RestLine).
+    val letterLine: Boolean = true,
     // How one letter's apps lead on to the next one's.
     val letterScroll: LetterScroll = LetterScroll.SNAP,
     // The shelf stays put: no finger scrolls it, and the letters are the

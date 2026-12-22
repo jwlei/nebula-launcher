@@ -339,8 +339,8 @@ class DrawerController(
             override val hiddenShown get() = hiddenAppsShown
             override fun toggleHidden() = toggleHiddenApps()
             override fun showMenu(anchor: View, rows: (SupernovaPopupMenu) -> Unit) = indexList.showMenu(anchor, rows)
-            override fun apps(reveal: IndexReveal) = reveal.apps(viewModel)
-            override fun appList(apps: List<LaunchableApp>, update: Boolean, room: Int) =
+            override fun letters(reveal: IndexReveal) = reveal.letters(viewModel, indexList.across())
+            override fun appList(apps: LetterApps, update: Boolean, room: Int) =
                 indexList.show(apps, update, room)
             override fun allApps() = showIndex(false)
             override fun close() = hide()
@@ -357,31 +357,49 @@ class DrawerController(
     inner class IndexAppList(private val widthPx: (() -> Int)? = null) {
         private var list: RecyclerView? = null
         private val adapter by lazy { newCellAdapter().apply { surface = SurfaceId.INDEX } }
+        private val width: Int get() = widthPx?.invoke() ?: gridWidthPx(padded = false)
+        private var restAt: Int? = null
+        private val restLine by lazy { RestLine(context) { it == restAt } }
+
+        // How many apps share a row: a letter's first rows are counted in it
+        // (IndexLetters).
+        fun across(): Int {
+            val prefs = viewModel.state.value.prefs
+            val own = IndexApps.of(prefs)?.over(prefs)
+            return when {
+                own != null -> IndexAppsLayout.columns(context, own, width)
+                currentStyle == DrawerStyle.VERTICAL_LIST -> 1
+                else -> columnCount(prefs)
+            }
+        }
 
         // room: the height its rows share, when they are set on their own.
-        fun show(apps: List<LaunchableApp>, update: Boolean, room: Int): View {
+        fun show(letter: LetterApps, update: Boolean, room: Int): View {
+            val apps = letter.items
             val prefs = viewModel.state.value.prefs
             val view = list ?: RecyclerView(context).apply {
                 itemAnimator = null
                 isNestedScrollingEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
                 this.adapter = this@IndexAppList.adapter
+                addItemDecoration(restLine)
             }.also { list = it }
+            restAt = letter.restAt
+            restLine.color = Styles.resolve(context, prefs).of(SurfaceId.INDEX).text
+            // The line can come or go with every row where it was.
+            view.invalidate()
             val own = IndexApps.of(prefs)?.over(prefs)
             if (own == null) {
                 showAsDrawer(view, apps, prefs, update)
             } else {
-                IndexAppsLayout(view, adapter).show(
-                    viewModel.sortedApps(apps, own.drawerSort), own,
-                    width = widthPx?.invoke() ?: gridWidthPx(padded = false), height = room, update = update
-                )
+                IndexAppsLayout(view, adapter).show(apps, own, width = width, height = room, update = update)
             }
             return view
         }
 
         private fun showAsDrawer(view: RecyclerView, apps: List<LaunchableApp>, prefs: LauncherPrefs, update: Boolean) {
             val main = binding.drawerRecycler
-            val columns = if (currentStyle == DrawerStyle.VERTICAL_LIST) 1 else columnCount(prefs)
+            val columns = across()
             if (currentStyle == DrawerStyle.PAGED_GRID) {
                 sizeIndexTiles(adapter, columns)
                 view.setPadding(sidePaddingPx(), 0, sidePaddingPx(), 0)
@@ -553,6 +571,8 @@ class DrawerController(
     private var peekList: EdgeFadeRecyclerView? = null
     private var peekAdapter: AppDrawerAdapter? = null
     private var peekIndex = -1
+    // Nebula: the line under each letter's first rows, in both lists.
+    private val restLines = DrawerRestLines()
     // Nebula: the drawer's effect on the list and its neighbour.
     private val tabEffect = TabSwipeEffect()
     // The All tab's list header height (top row, sort strip), as last laid
@@ -637,6 +657,7 @@ class DrawerController(
         }
         val adapter = newCellAdapter()
         peek.adapter = adapter
+        restLines.add(peek, adapter)
         // Spare tiles made while the drawer is idle, so the neighbour doesn't
         // inflate a screenful on a swipe's first frame. A pool of its own:
         // a tile belongs to the adapter that made it.
@@ -754,6 +775,8 @@ class DrawerController(
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
+        adapter.letterList = letterList(prefs)
+        adapter.columns = columns
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace = true)
         // Nebula: its rows measured as they are once it lands, over the height
         // refreshGridRows last shared: with this tab's measure its icons
@@ -1371,6 +1394,13 @@ class DrawerController(
         }
     }
 
+    // Nebula: the letters under the finger of Open drawer by letter.
+    internal val letterHold = DrawerLetterHold(
+        binding.drawerAlphabetScroller, binding.drawerRecycler,
+        prefs = { viewModel.state.value.prefs },
+        showScrollers = ::updateFastScrollerVisibility
+    )
+
     init {
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
@@ -1392,6 +1422,7 @@ class DrawerController(
             insets
         }
         binding.drawerRecycler.adapter = adapter
+        restLines.add(binding.drawerRecycler, adapter)
         // Nebula: the list's own order without a drag, for a screen reader.
         ListMoveActions.attach(binding.drawerRecycler, ::orderKey, ::moveInOrder)
         // Full-list rebinds shouldn't cross-fade every tile. The view cache
@@ -1761,6 +1792,13 @@ class DrawerController(
         }
     }
 
+    // Nebula: Open drawer by letter, with its finger still on the screen: the
+    // letters have it from here. A list without letters opens as ever.
+    fun openByLetter() {
+        letterHold.begin()
+        open()
+    }
+
     // Everything an open needs ready before the sheet shows: list current,
     // scroll parked. Shared by open() and the finger pull.
     private fun prepareContent(prefs: LauncherPrefs) {
@@ -1878,9 +1916,10 @@ class DrawerController(
     // A phone in landscape overrides even that explicit ask: the keyboard
     // would cover the whole app list (DrawerKeyboardRoom). A tablet in
     // landscape is tall enough and keeps it (#472). The field stays
-    // focusable - one tap still brings the keyboard up.
+    // focusable - one tap still brings the keyboard up. Nebula: nor under a
+    // finger on its way along the letters (openByLetter).
     private fun wantsKeyboard(prefs: LauncherPrefs, forSearch: Boolean = false): Boolean =
-        searchTypable && (prefs.drawerAutoKeyboard || forSearch) &&
+        searchTypable && !letterHold.underFinger && (prefs.drawerAutoKeyboard || forSearch) &&
             DrawerKeyboardRoom.hasRoom(isLandscape(), context.resources.configuration.screenHeightDp)
 
     // instant: close with no animation at all, whatever the transition and the
@@ -1889,6 +1928,7 @@ class DrawerController(
     fun hide(instant: Boolean = false) {
         imeSuspended = false
         isPulling = false
+        letterHold.end()
         if (!instant && isVisible && transition == DrawerTransition.SLIDE_UP) {
             beginKeyboardDismissal()
         } else {
@@ -2813,6 +2853,7 @@ class DrawerController(
             if (section) viewModel.privateApps() else emptyList()
         )
         adapter.customOrder = customOrder(tab, prefs)
+        adapter.letterList = letterList(prefs)
         adapter.submit(content.apps, content.folders, prefs.drawerFoldersFirst, listOrder(prefs), replace)
         revealPrivateSectionIfDue()
         // The first apps make a tile measurable. Nebula: and apps come or
@@ -2973,17 +3014,19 @@ class DrawerController(
 
     private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
 
-    // An app's or folder's key, while the drawer's order may be changed.
+    // An app's or folder's key, while the drawer's order may be changed:
+    // under letters it isn't, since an order of its own would end them.
     private fun orderKey(holder: RecyclerView.ViewHolder): String? {
         val at = holder.bindingAdapterPosition
         val item = adapter.appAt(at) != null || adapter.folderAt(at) != null
         val locked = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).locked
-        return adapter.itemKeyAt(at).takeIf { item && !locked }
+        return adapter.itemKeyAt(at).takeIf { item && !locked && !adapter.headed }
     }
 
     // As a drag's drop would, one place over in the order shown.
     private fun moveInOrder(key: String, delta: Int): Boolean {
-        val keys = if (canReorder()) ListMoveActions.moved(adapter.shownKeys(), key, delta) else null
+        val movable = canReorder() && !adapter.headed
+        val keys = if (movable) ListMoveActions.moved(adapter.shownKeys(), key, delta) else null
         keys?.let { onReorderDrop(DrawerReorderDrag.Drop.Reordered(it)) }
         return keys != null
     }
@@ -3091,6 +3134,12 @@ class DrawerController(
             DrawerSort.INSTALL_DATE, DrawerSort.MOST_USED,
             DrawerSort.RECENTLY_USED -> AppDrawerAdapter.Order.UNSORTED
         }
+
+    // Nebula: how a tab's list goes by its letters, the one showing's and a
+    // swiped one's alike.
+    private fun letterList(prefs: LauncherPrefs) = DrawerLetterList(prefs) {
+        if (hiddenAppsShown) viewModel.appsForPicking() else viewModel.visibleApps()
+    }
 
     // The top row above the list: All tab only, hidden while a query
     // filters, rebound only when its membership or the icons change.
@@ -3787,6 +3836,7 @@ class DrawerController(
                 adapter.displayMode = AppDrawerAdapter.DisplayMode.TILE
                 val columns = columnCount(prefs)
                 adapter.tileWidthPx = gridWidthPx() / columns
+                adapter.columns = columns
                 adapter.sizePool(recycler.recycledViewPool, columns)
                 adapter.prefillPool(recycler, columns)
                 refreshGridRows(prefs)
@@ -3796,7 +3846,7 @@ class DrawerController(
                 }
                 setListLayout(
                     recycler,
-                    DrawerLayoutManager(context, columns).apply {
+                    DrawerLayoutManager(context, columns, adapter::isLetterAt).apply {
                         spanSizeLookup = object : GridLayoutManager.SpanSizeLookup() {
                             override fun getSpanSize(position: Int): Int =
                                 adapter.spanSizeAt(position, columns)
@@ -3807,8 +3857,9 @@ class DrawerController(
             DrawerStyle.VERTICAL_LIST -> {
                 adapter.tileHeightPx = 0
                 adapter.displayMode = AppDrawerAdapter.DisplayMode.ROW
+                adapter.columns = 1
                 // One column: a list, with the grid's scrollbar arithmetic.
-                setListLayout(recycler, DrawerLayoutManager(context, 1))
+                setListLayout(recycler, DrawerLayoutManager(context, 1, adapter::isLetterAt))
             }
             DrawerStyle.PAGED_GRID -> {
                 adapter.tileHeightPx = 0
@@ -3836,6 +3887,7 @@ class DrawerController(
         (binding.drawerFrequentDivider.background?.mutate() as? GradientDrawable)
             ?.setColor((0x33 shl 24) or (resolvedDrawer.text and 0xFFFFFF))
         sortBars.applyColors(resolvedDrawer.text)
+        restLines.refresh(resolvedDrawer.text)
         binding.drawerFastScroller.setColors(
             thumb = LabelStyler.parseColor(prefs.drawerScrubberColor, resolvedDrawer.accent),
             track = (FAST_SCROLL_TRACK_ALPHA shl 24) or (resolvedDrawer.text and 0xFFFFFF),
@@ -3849,6 +3901,8 @@ class DrawerController(
             bubbleText = context.getColor(R.color.onAccent)
         )
         binding.drawerAlphabetScroller.look = AlphabetLook.of(prefs)
+        // Nebula: hides until used, as the letters do.
+        binding.drawerFastScroller.hideAtRest = prefs.drawerAlphabetAutoHide
         placeFastScroller(prefs.drawerScrollSide == DrawerScrollSide.LEFT)
         paintSheet(prefs)
 
@@ -4047,12 +4101,13 @@ class DrawerController(
     private fun updateFastScrollerVisibility() {
         val prefs = viewModel.state.value.prefs
         val searchEmpty = binding.drawerSearch.text.isNullOrBlank()
-        val show = prefs.drawerFastScroller && searchEmpty && !indexShowing &&
+        // Nebula: as set, but for Open drawer by letter's touch (letterHold).
+        val show = letterHold.scrollerOn(prefs) && searchEmpty && !indexShowing &&
             prefs.drawerStyle != DrawerStyle.PAGED_GRID &&
             binding.drawerWorkPaused.visibility != View.VISIBLE
         // Nebula: the letter column stands in for the scrollbar, on a list
         // in name order.
-        val letters = AlphabetLook.lettered(prefs)
+        val letters = letterHold.lettersOn(prefs)
         binding.drawerFastScroller.visibility = if (show && !letters) View.VISIBLE else View.GONE
         binding.drawerAlphabetScroller.visibility = if (show && letters) View.VISIBLE else View.GONE
         if (show && !letters) binding.drawerFastScroller.updateThumb()

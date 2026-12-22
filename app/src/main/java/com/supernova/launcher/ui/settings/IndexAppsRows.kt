@@ -32,7 +32,7 @@ class IndexAppsRows(
     ).searchableBy(R.string.index_always_hidden)
 
     // labels: the rows that customize the labels, as every page has them.
-    fun rows(labels: List<SettingItem>): List<SettingItem> = listOf(
+    fun rows(labels: List<SettingItem>): List<SettingItem> = letterOrder() + listOf(
         SettingItem.Toggle(
             R.string.index_apps_match,
             get = { IndexApps.of(it) == null },
@@ -47,13 +47,8 @@ class IndexAppsRows(
         ),
         items.choice(
             R.string.index_apps_style, listOf(DrawerStyle.VERTICAL_GRID, DrawerStyle.VERTICAL_LIST),
-            { it.style }, { EnumLabels.of(it) }
+            { IndexApps.stored(it).style }, { EnumLabels.of(it) }
         ) { copy(style = it) }.ownOnly(),
-        // Custom comes from a drag in the drawer, not from here.
-        items.choice(R.string.drawer_sort, DrawerSort.entries - DrawerSort.CUSTOM, { it.sort }, { EnumLabels.of(it) }) {
-            copy(sort = it)
-        }
-            .ownOnly(),
         items.count(
             R.string.index_apps_columns, GridLimits.drawerColumns(viewModel.state.value.prefs), { it.columns }
         ) { copy(columns = it) }.gridOnly(),
@@ -83,6 +78,32 @@ class IndexAppsRows(
     ).hiddenWhen { labelsHidden(it) ?: notGrid(it) }.nested().blockedWhen {
         R.string.needs_two_line_labels_icons.takeIf { _ -> LabelStyler.singleLineFor(LabelContext.INDEX, it) }
     }
+
+    // The order under each letter, with a layout of its own or the drawer's.
+    // Until one is picked the row says the one they come in, the drawer's or
+    // that of the layout's old Sort order row (sort), whose name still finds it.
+    private fun letterOrder(): List<SettingItem> = listOf(
+        // Custom comes from a drag in the drawer, not from here.
+        items.choice(
+            R.string.letter_sort, DrawerSort.entries - DrawerSort.CUSTOM,
+            { IndexApps.letterOrder(it) }, { EnumLabels.of(it) }
+        ) { copy(letterSort = it) }
+            // Back to none picked, so it follows the drawer's again.
+            .resettable(
+                RowReset.of({ prefs -> IndexApps.stored(prefs).let { it.letterSort to it.sort } }) { (picked, own) ->
+                    items.edit { copy(letterSort = picked, sort = own) }
+                }
+            )
+            .searchableBy(R.string.drawer_sort),
+        letterFirstRow(
+            context::getString,
+            get = { IndexApps.stored(it).first },
+            put = { prefs, first -> IndexApps.with(prefs) { copy(first = first) } },
+            save = { first -> items.edit { copy(first = first) } }
+        ).whileRanked { IndexApps.letterOrder(it) },
+        letterLineRow(get = { IndexApps.stored(it).line }, save = { on -> items.edit { copy(line = on) } })
+            .whileSomeFirst({ IndexApps.letterOrder(it) }, { IndexApps.stored(it).first })
+    )
 
     // What hides the rows about the labels: a list always shows its own.
     fun labelsHidden(prefs: LauncherPrefs): SettingItem.HiddenBy? = follows(prefs) ?: SettingItem.HiddenBy(

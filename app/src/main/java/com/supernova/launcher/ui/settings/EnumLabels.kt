@@ -62,6 +62,7 @@ object EnumLabels {
         GestureAction.NONE -> R.string.action_none
         GestureAction.SEARCH_QUERY -> R.string.action_open_search
         GestureAction.OPEN_DRAWER -> R.string.action_open_drawer
+        GestureAction.DRAWER_LETTERS -> R.string.action_drawer_letters
         GestureAction.EXPAND_NOTIFICATIONS -> R.string.action_expand_notifications
         GestureAction.OPEN_SETTINGS -> R.string.action_open_settings
         GestureAction.LOCK_SCREEN -> R.string.action_lock_screen
@@ -348,6 +349,14 @@ object EnumLabels {
         com.supernova.launcher.ui.DrawerTransition.SLIDE_UP -> R.string.transition_slide_up
         com.supernova.launcher.ui.DrawerTransition.ZOOM -> R.string.transition_zoom
         com.supernova.launcher.ui.DrawerTransition.FADE -> R.string.transition_fade
+    }
+
+    // Nebula: where the drawer's folders go in its list.
+    @StringRes
+    fun of(place: com.supernova.launcher.ui.DrawerFolderPlace): Int = when (place) {
+        com.supernova.launcher.ui.DrawerFolderPlace.TOP -> R.string.folder_place_top
+        com.supernova.launcher.ui.DrawerFolderPlace.LETTER_FIRST -> R.string.folder_place_letter_first
+        com.supernova.launcher.ui.DrawerFolderPlace.LETTER_SORTED -> R.string.folder_place_letter_sorted
     }
 
     fun of(sort: DrawerSort): Int = when (sort) {

@@ -1807,7 +1807,8 @@ class LauncherViewModel(
         if (folders.isEmpty()) return DrawerGroupOrder.orderedMembers(group, items, ::memberKey)
         val prefs = state.value.prefs
         val byName = prefs.drawerSort == DrawerSort.ALPHA || prefs.drawerSort == DrawerSort.ALPHA_REVERSE
-        val defaults = if (byName && !prefs.drawerFoldersFirst) {
+        // Nebula: first at their letter is first in a folder too.
+        val defaults = if (byName && DrawerFolderPlace.of(prefs) == DrawerFolderPlace.LETTER_SORTED) {
             val descending = prefs.drawerSort == DrawerSort.ALPHA_REVERSE
             LabelOrder.sorted(folders + items, descending) { it.label }
         } else {

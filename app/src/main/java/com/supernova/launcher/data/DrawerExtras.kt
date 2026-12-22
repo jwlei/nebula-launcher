@@ -43,7 +43,10 @@ data class DrawerExtras(
     // Nebula (F3): the Folders page's Static opening with its grow edge, a
     // card's side and the rows shown before scrolling, which were a
     // folder's own only: every folder that doesn't say follows these.
-    val folderPage: FolderLook = FolderLook()
+    val folderPage: FolderLook = FolderLook(),
+    // Nebula: the list by its letters: headings, how many go first in each,
+    // where folders go and the letter column's icons (ui/DrawerLetters).
+    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters()
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]
