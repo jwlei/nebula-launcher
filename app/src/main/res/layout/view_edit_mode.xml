@@ -241,7 +241,7 @@
         <TextView
             android:id="@+id/editChipWidgets"
             style="@style/EditAction"
-            android:text="@string/edit_widgets_title"
+            android:text="@string/edit_widgets_shortcuts_short"
             app:drawableTopCompat="@drawable/ic_menu_widgets" />
 
         <TextView

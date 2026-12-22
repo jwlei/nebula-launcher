@@ -1126,4 +1126,68 @@
     <string name="was_drawer_scrollbar" translatable="false">Fast scroller</string>
     <string name="was_scroller_hide" translatable="false">Hide letters until used</string>
     <string name="was_folder_place" translatable="false">Show folders first</string>
+    <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
+    <string name="was_lock_home_layout">Lock home screen layout, Lock home</string>
+    <string name="was_lock_drawer_order">Lock drawer order, Lock drawer</string>
+    <string name="was_drawer_tabs_folders">Drawer groups</string>
+    <string name="was_folder_card_side">Window opens, On the folder\'s row, One row offset</string>
+    <string name="was_launcher_settings">Launcher settings</string>
+    <string name="was_scroller_width">Scrollbar width</string>
+    <string name="was_list_letters_width">Column width</string>
+
+    <!-- Words the settings search finds a row by (SearchWords), never shown: what people
+         type where the row says it otherwise. Say what a user of the language would type;
+         they need not match the English ones. -->
+    <string name="colors_keywords">opacity, see-through, blur</string>
+    <string name="theme_mode_keywords">sunset, sunrise, automatic, night</string>
+    <string name="grid_size_keywords">grid size, layout size, icons per row</string>
+    <string name="wallpaper_keywords">wallpaper</string>
+    <string name="hide_status_bar_keywords">full screen, fullscreen, notification bar, immersive</string>
+    <string name="page_indicator_keywords">page dots</string>
+    <string name="dock_count_keywords">columns, number of icons, icons per row</string>
+    <string name="drawer_frequent_row_keywords">recent apps, frequent apps, suggested apps</string>
+    <string name="scroller_style_keywords">alphabet list, a-z, letter bar, index bar, fast scroller, jump to letter</string>
+    <string name="letter_place_keywords">jump to letter, scroll to letter, snap</string>
+    <string name="drawer_groups_keywords">tabs, folders, category, categories, organize apps, group apps</string>
+    <string name="private_apps_keywords">password, pin code, fingerprint, app lock, lock apps</string>
+    <string name="search_bar_show_keywords">google bar, google search bar, remove</string>
+    <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, browser</string>
+    <string name="voice_search_keywords">microphone</string>
+    <string name="recent_searches_keywords">search history</string>
+    <string name="index_letters_keywords">a-z, alphabet, letter grid, first letter</string>
+    <string name="launcher_styles_keywords">a-z, alphabet, minimal</string>
+    <string name="feed_enabled_keywords">discover, news, minus one, left page</string>
+    <string name="media_controls_keywords">music, song, player, spotify, podcast</string>
+    <string name="feed_calendar_keywords">agenda, appointments</string>
+    <string name="feed_contacts_keywords">favorites, favourites, people</string>
+    <string name="cards_add_keywords">add widget</string>
+    <string name="folder_mode_keywords">full screen, fullscreen, immersive, static, window, popup, folder position</string>
+    <string name="folder_side_keywords">folder position, placement, above, below, centered</string>
+    <string name="folder_scroll_keywords">swipe, pages, horizontal, vertical</string>
+    <string name="folder_preview_keywords">folder icon style, layout, grid, stack, fan</string>
+    <string name="one_folder_keywords">single folder, one folder, individual, per folder</string>
+    <string name="show_labels_keywords">app names, hide names</string>
+    <string name="label_size_keywords">font size, text size</string>
+    <string name="label_font_keywords">custom font, text font</string>
+    <string name="label_color_keywords">text color, font color, name color</string>
+    <string name="icon_shape_keywords">round, circle, square, squircle</string>
+    <string name="themed_icons_keywords">monochrome, material you, one color</string>
+    <string name="badge_keywords">badge number, notification count, notification dot</string>
+    <string name="popup_rows_keywords">context menu, uninstall, app info, close app</string>
+    <string name="double_tap_keywords">double tap to sleep, turn off screen, lock screen, flashlight, torch, screenshot, camera, power menu, volume</string>
+    <string name="swipe_down_keywords">notification shade, quick settings</string>
+    <string name="pinch_keywords">zoom, fingers</string>
+    <string name="export_backup_keywords">save, file, transfer, new phone</string>
+    <string name="auto_backups_keywords">restore, undo, go back, history</string>
+    <string name="backup_folder_keywords">backup folder, sync, cloud</string>
+    <string name="import_backup_keywords">restore, transfer, migrate, nova, new phone</string>
+    <string name="quick_start_keywords">wizard, setup, onboarding</string>
+    <string name="reset_to_default_keywords">factory reset, erase, start over</string>
+    <string name="whats_new_keywords">changelog, release notes</string>
+    <string name="report_issue_keywords">bug, feedback, contact, problem</string>
+    <string name="clear_icon_cache_keywords">refresh icons, broken icons, wrong icons</string>
+    <!-- The sheet edit mode's button opens lists both. The button's own
+         text is the short form: it has a fifth of the screen and two lines. -->
+    <string name="edit_widgets_shortcuts">Widgets and shortcuts</string>
+    <string name="edit_widgets_shortcuts_short">Widgets &amp; shortcuts</string>
 </resources>

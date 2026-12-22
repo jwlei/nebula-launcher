@@ -156,7 +156,7 @@ class EditWidgetSheet(
         paint()
         fitHeight()
         binding.editWidgetSearch.setText("")
-        PaneTitles.name(sheet, activity.getString(R.string.edit_widgets_title))
+        PaneTitles.name(sheet, activity.getString(R.string.edit_widgets_shortcuts))
         scrim.alpha = if (instant()) 1f else 0f
         scrim.visibility = View.VISIBLE
         onTurned()

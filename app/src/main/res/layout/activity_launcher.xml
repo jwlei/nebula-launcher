@@ -571,7 +571,7 @@
             android:id="@+id/editWidgetTitle"
             style="@style/SheetTitle"
             android:accessibilityHeading="true"
-            android:text="@string/edit_widgets_title" />
+            android:text="@string/edit_widgets_shortcuts" />
 
         <!-- No saved state, as with drawerSearch. -->
         <EditText

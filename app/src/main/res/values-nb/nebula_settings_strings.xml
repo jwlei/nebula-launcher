@@ -906,4 +906,73 @@
     <string name="folder_place_after">Etter appene</string>
     <!-- Why Group by letter is greyed. -->
     <string name="needs_sort_not_custom">Ikke mens sorteringsrekkefølgen er Egendefinert</string>
+    <!-- What rows and pages were called before December 2026, in each language (OldNames). -->
+    <string name="was_lock_home_layout">Lås oppsettet på startskjermen, Lås startskjermen</string>
+    <string name="was_lock_drawer_order">Lås rekkefølgen i skuffen, Lås skuffen</string>
+    <string name="was_drawer_tabs_folders">Grupper i skuffen</string>
+    <string name="was_folder_card_side">Vinduet åpnes, På mappens rad, Én rad forskjøvet</string>
+    <string name="was_launcher_settings">Innstillinger for Nebula</string>
+    <string name="was_scroller_width">Bredde på rullefeltet</string>
+    <string name="was_list_letters_width">Kolonnebredde</string>
+    <string name="was_home_infinite_scroll">Uendelig rulling på startskjermen, Infinite scroll</string>
+    <string name="was_dock_infinite">Uendelig rulling i dokken, Infinite scroll</string>
+    <string name="was_drawer_infinite">Uendelig rulling i skuffen, Infinite scroll</string>
+    <string name="was_drawer_opening">Overgangsanimasjon</string>
+    <string name="was_drawer_close_on_launch">Lukk automatisk</string>
+    <string name="was_dock_hide_on_launch">Lukk automatisk</string>
+    <string name="was_scroller_height">Høyde på rullefeltet</string>
+
+    <!-- Words the settings search finds a row by (SearchWords), never shown: what people
+         type where the row says it otherwise. Say what a user of the language would type;
+         they need not match the English ones. -->
+    <string name="colors_keywords">opasitet, gjennomsiktighet, uskarphet, blur</string>
+    <string name="theme_mode_keywords">solnedgang, soloppgang, automatisk, natt</string>
+    <string name="grid_size_keywords">rutenettstørrelse, størrelse på rutenettet, ikoner per rad, grid size</string>
+    <string name="wallpaper_keywords">bakgrunnsbilde, wallpaper</string>
+    <string name="hide_status_bar_keywords">fullskjerm, varslingsfelt, full screen</string>
+    <string name="page_indicator_keywords">sideprikker, prikker</string>
+    <string name="dock_count_keywords">kolonner, antall ikoner, ikoner per rad</string>
+    <string name="drawer_frequent_row_keywords">nylige apper, siste apper, ofte brukte apper, foreslåtte apper</string>
+    <string name="scroller_style_keywords">alfabetliste, a-å, a-z, bokstavrad, hurtigrulling, hopp til bokstav</string>
+    <string name="letter_place_keywords">hopp til bokstav, rull til bokstav</string>
+    <string name="drawer_groups_keywords">faner, mapper, kategori, kategorier, ordne apper, gruppere apper</string>
+    <string name="private_apps_keywords">passord, pinkode, fingeravtrykk, applås, lås apper</string>
+    <string name="search_bar_show_keywords">google-felt, google bar, fjern</string>
+    <string name="web_engine_keywords">google, duckduckgo, brave, bing, ecosia, startpage, qwant, yahoo, yandex, kagi, nettleser, browser</string>
+    <string name="voice_search_keywords">mikrofon</string>
+    <string name="recent_searches_keywords">søkehistorikk, historikk</string>
+    <string name="index_letters_keywords">a-å, a-z, alfabet, bokstaver, første bokstav, register, registerknapp i appskuffen</string>
+    <string name="launcher_styles_keywords">a-å, a-z, alfabet, minimal, register</string>
+    <string name="feed_enabled_keywords">discover, nyheter, side til venstre</string>
+    <string name="media_controls_keywords">musikk, sang, spiller, spotify, podkast</string>
+    <string name="feed_calendar_keywords">agenda, avtaler</string>
+    <string name="feed_contacts_keywords">favoritter, personer</string>
+    <string name="cards_add_keywords">legg til modul, widget</string>
+    <string name="folder_mode_keywords">fullskjerm, oppslukende, vindu, fast plassering, full screen</string>
+    <string name="folder_side_keywords">plassering, over, under, midtstilt</string>
+    <string name="folder_scroll_keywords">sveip, sider, vannrett, loddrett</string>
+    <string name="folder_preview_keywords">mappeikon, stil, rutenett, stabel, vifte</string>
+    <string name="one_folder_keywords">én mappe, enkelt mappe, egen stil, per mappe</string>
+    <string name="show_labels_keywords">appnavn, navn, skjul navn</string>
+    <string name="label_size_keywords">skriftstørrelse, tekststørrelse, fontstørrelse, font size</string>
+    <string name="label_font_keywords">skrifttype, font, egen skrift</string>
+    <string name="label_color_keywords">tekstfarge, skriftfarge, navnefarge</string>
+    <string name="icon_shape_keywords">runde, avrundet, sirkel, kvadrat, firkant</string>
+    <string name="themed_icons_keywords">monokrom, ensfarget, material you</string>
+    <string name="badge_keywords">merke, varselprikk, prikker, antall varsler, tall</string>
+    <string name="popup_rows_keywords">langt trykk, trykk lenge, kontekstmeny, avinstaller, appinfo, lukk app</string>
+    <string name="double_tap_keywords">dobbelttrykk for å sove, slå av skjermen, lås skjermen, lommelykt, skjermbilde, kamera, av/på-meny, volum</string>
+    <string name="swipe_down_keywords">varsler, varselpanel, hurtiginnstillinger</string>
+    <string name="pinch_keywords">zoom, fingre</string>
+    <string name="export_backup_keywords">lagre, fil, overfør, ny telefon</string>
+    <string name="auto_backups_keywords">gjenoppretting, angre, gå tilbake, historikk</string>
+    <string name="backup_folder_keywords">synkronisering, sky</string>
+    <string name="import_backup_keywords">gjenoppretting, overfør, flytt, nova, ny telefon</string>
+    <string name="quick_start_keywords">veiviser, oppsett</string>
+    <string name="reset_to_default_keywords">fabrikkinnstillinger, slett, begynn på nytt</string>
+    <string name="whats_new_keywords">endringslogg, versjonsmerknader</string>
+    <string name="report_issue_keywords">feil, tilbakemelding, kontakt</string>
+    <string name="clear_icon_cache_keywords">oppdater ikoner, ødelagte ikoner, feil ikoner</string>
+    <string name="edit_widgets_shortcuts">Moduler og snarveier</string>
+    <string name="edit_widgets_shortcuts_short">Moduler og snarveier</string>
 </resources>
