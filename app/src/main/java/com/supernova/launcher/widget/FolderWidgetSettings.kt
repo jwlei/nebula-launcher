@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 // Nebula: what one Folder widget (FolderWidgetProvider) is set to, by widget
 // id in WidgetSettings, so a backup, Android's own restore and Undo carry it
 // as they do every widget's of Nebula's own: which folder it shows, how many
-// columns and rows, and its header. The rest of its look is a widget's
+// columns and rows, its icons' labels, the scroll hint and its header. The rest of its look is a widget's
 // (WidgetLooks), the folder card's until it is changed (FolderCard).
 @Serializable
 data class FolderWidgetSettings(
@@ -16,7 +16,12 @@ data class FolderWidgetSettings(
     val columns: Int = AUTO,
     val rows: Int = AUTO,
     val header: Boolean = true,
-    val headerAt: HeaderAt = HeaderAt.TOP_START
+    val headerAt: HeaderAt = HeaderAt.TOP_START,
+    // The names under its icons; null as the folder has them.
+    val labels: Boolean? = null,
+    // What says there are more icons than show: arrows at that edge, and a
+    // fade there (FolderWidgetHint, FolderWidgetScroll).
+    val scrollHint: Boolean = true
 ) {
     // The folder it shows: one on the home screen or the dock by its item's
     // id, one in the app drawer by its group's, or one that is this widget's
@@ -53,6 +58,9 @@ data class FolderWidgetSettings(
     }
 
     enum class Side { START, CENTER, END }
+
+    // folder: whether its folder's icons have theirs.
+    fun showsLabels(folder: Boolean): Boolean = labels ?: folder
 
     fun bounded(): FolderWidgetSettings =
         copy(columns = columns.coerceIn(AUTO, MAX), rows = rows.coerceIn(AUTO, MAX))

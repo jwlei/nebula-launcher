@@ -287,6 +287,8 @@
     <string name="widget_folder_menu">Valg for modulen</string>
     <string name="widget_folder_columns">Kolonner</string>
     <string name="widget_folder_rows">Rader</string>
+    <string name="widget_folder_hint">Rullehint</string>
+    <string name="widget_folder_hint_summary">En pil og en myk kant der det er flere ikoner</string>
     <string name="widget_folder_header">Overskrift</string>
     <string name="widget_folder_header_at">Plassering av overskriften</string>
     <string name="widget_folder_top_start">Øverst til venstre</string>

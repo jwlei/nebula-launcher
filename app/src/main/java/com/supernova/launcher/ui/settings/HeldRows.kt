@@ -41,8 +41,14 @@ internal class HeldRows(
         }
     )
 
-    fun toggle(@StringRes title: Int, get: () -> Boolean, set: (Boolean) -> Unit): SettingItem.Toggle =
-        SettingItem.Toggle(title, get = { get() }, set = { if (it != get()) set(it) })
+    // subtitle: what the switch does, under its title; 0 for none.
+    fun toggle(
+        @StringRes title: Int,
+        get: () -> Boolean,
+        @StringRes subtitle: Int = 0,
+        set: (Boolean) -> Unit
+    ): SettingItem.Toggle =
+        SettingItem.Toggle(title, get = { get() }, set = { if (it != get()) set(it) }, subtitle = subtitle)
 
     // How a bar's value reads, and the page's preview with a value still
     // under the finger (none for a bar the preview doesn't draw).

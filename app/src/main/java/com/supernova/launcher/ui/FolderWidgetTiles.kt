@@ -69,12 +69,13 @@ internal class FolderWidgetTiles(
         itemAnimator = null
     }
 
-    // prefs: the folder's (FolderLooks.prefs).
+    // prefs: the folder's (FolderLooks.prefs), with the widget's own labels.
     fun show(content: FolderWidgetContent, prefs: LauncherPrefs, settings: FolderWidgetSettings, acts: Acts) {
         // Another folder starts from its first icon; the same one, changed,
         // stays where it was scrolled to.
         if (settings.source?.isFolderOf(this.settings.source) != true) fromStart = true
         this.settings = settings
+        scroll.hint = settings.scrollHint
         smooth = Animations.enabled(prefs)
         holds = acts.hold != null
         val next = FolderMemberAdapter(

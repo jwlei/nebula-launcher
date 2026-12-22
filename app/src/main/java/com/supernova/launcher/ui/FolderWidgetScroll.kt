@@ -17,6 +17,10 @@ internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
 
     var sideways = false
 
+    // Whether an edge with more icons past it fades (FolderWidgetSettings
+    // .scrollHint).
+    var hint = true
+
     private val columns = Columns(list.context)
     private val slop = ViewConfiguration.get(list.context).scaledTouchSlop
     private val pages: PagedGridLayoutManager? get() = list.layoutManager as? PagedGridLayoutManager
@@ -74,7 +78,7 @@ internal class FolderWidgetScroll(private val list: EdgeFadeRecyclerView) {
             columns.scrolls = grid.scrolls
             columns.scrollToPositionWithOffset(from.icon, from.offset)
         }
-        fade(upDown = grid.scrolls && !paged, across = paged)
+        fade(upDown = hint && grid.scrolls && !paged, across = hint && paged)
     }
 
     private fun fade(upDown: Boolean, across: Boolean) {

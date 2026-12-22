@@ -65,6 +65,7 @@ class FolderWidgetView(
     private val contents = FolderWidgetContents(context, viewModel)
     private val header = FolderWidgetHeader(context)
     private val tiles = FolderWidgetTiles(context, viewModel, icons)
+    private val hint = FolderWidgetHint(context, tiles)
     private val notice = TextView(context).apply {
         gravity = Gravity.CENTER
         setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_secondary))
@@ -86,6 +87,7 @@ class FolderWidgetView(
         val body = FrameLayout(context)
         body.addView(tiles, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         body.addView(notice, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        body.addView(hint, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
         addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
         addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
         if (taps != null) notice.setOnClickListener { taps.choose(widgetId) }
@@ -104,7 +106,8 @@ class FolderWidgetView(
         val settings = FolderWidgetSettings.store.of(context, widgetId)
         val content = contents.of(settings)
         val state = viewModel.state.value
-        val prefs = FolderLooks.prefs(state.prefs, content.look)
+        val folder = FolderLooks.prefs(state.prefs, content.look)
+        val prefs = folder.copy(folderLabels = settings.showsLabels(folder.folderLabels))
         val next = Shown(settings, content, prefs, state.iconGeneration, state.pausedApps, state.apps.isNotEmpty())
         if (next == shown) return
         shown = next
@@ -124,6 +127,7 @@ class FolderWidgetView(
         header.wear(text)
         notice.setTextColor(text)
         tiles.wear(text)
+        hint.wear(text)
     }
 
     override fun turns(dx: Float): Boolean = tiles.scroll.turns(dx)
@@ -143,6 +147,7 @@ class FolderWidgetView(
         notice.isVisible = said != null
         said?.let(notice::setText)
         tiles.isVisible = said == null
+        hint.isVisible = said == null && next.settings.scrollHint
         val count = content.items.size.takeIf { next.prefs.folderShowCount }
         header.isVisible = next.settings.header && content.state == State.SHOWN &&
             (content.title.isNotBlank() || count != null)

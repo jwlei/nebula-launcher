@@ -23,13 +23,24 @@ class FolderWidgetSettingsTest {
         assertEquals(FolderWidgetSettings.AUTO, new.rows)
         assertTrue(new.header)
         assertEquals(HeaderAt.TOP_START, new.headerAt)
+        assertTrue(new.scrollHint)
+    }
+
+    // As the folder has them until the widget is given its own.
+    @Test
+    fun itsLabelsAreTheFoldersUntilSetHere() {
+        val new = store.decode(null)
+        assertEquals(listOf(true, false), listOf(true, false).map(new::showsLabels))
+        assertFalse(new.copy(labels = false).showsLabels(folder = true))
+        assertTrue(new.copy(labels = true).showsLabels(folder = false))
     }
 
     @Test
     fun settingsComeBackAsSaved() {
         val own = FolderWidgetSettings(
             Source(Kind.OWN, name = "Work", apps = listOf("0/com.a/com.a.Main", "10/com.b/com.b.Main")),
-            columns = 4, rows = 2, header = false, headerAt = HeaderAt.BOTTOM_CENTER
+            columns = 4, rows = 2, header = false, headerAt = HeaderAt.BOTTOM_CENTER,
+            labels = false, scrollHint = false
         )
         assertEquals(own, store.decode(store.encode(own)))
     }

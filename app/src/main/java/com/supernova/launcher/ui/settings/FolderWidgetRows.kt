@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderWidgetContent
 import com.supernova.launcher.ui.FolderWidgetContents
 import com.supernova.launcher.ui.FolderWidgetPicker
@@ -10,14 +11,14 @@ import com.supernova.launcher.widget.FolderWidgetSettings
 import com.supernova.launcher.widget.FolderWidgetSettings.HeaderAt
 
 // Nebula: a Folder widget's rows on its page: the folder it shows, its
-// columns and rows, and its header. Kept by widget id
+// columns and rows, its icons' labels, the scroll hint and its header. Kept by widget id
 // (FolderWidgetSettings), and the widget drawn again, with every change.
 internal class FolderWidgetRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private val shown: Boolean = FolderWidgetProvider.isFolder(held.provider)
     private val picker = FolderWidgetPicker(held.context, held.viewModel, held.id, held::refresh)
 
-    fun rows(): List<SettingItem> = if (shown) folder() + grid() + header() else emptyList()
+    fun rows(): List<SettingItem> = if (shown) folder() + grid() + icons() + header() else emptyList()
 
     // Back to the defaults, with the folder it shows kept.
     fun reset() {
@@ -65,6 +66,17 @@ internal class FolderWidgetRows(private val held: HeldWidget, private val rows: 
         } else {
             count.toString()
         }
+
+    // The labels are the folder's until they are set here.
+    private fun icons(): List<SettingItem> = listOf(
+        rows.toggle(R.string.folder_labels, {
+            val folder = FolderWidgetContents(held.context, held.viewModel).of(value()).look
+            value().showsLabels(FolderLooks.prefs(held.viewModel.state.value.prefs, folder).folderLabels)
+        }) { set(value().copy(labels = it)) },
+        rows.toggle(R.string.widget_folder_hint, { value().scrollHint }, R.string.widget_folder_hint_summary) {
+            set(value().copy(scrollHint = it))
+        }
+    )
 
     private fun header(): List<SettingItem> = listOf(
         rows.toggle(R.string.widget_folder_header, { value().header }) { set(value().copy(header = it)) },

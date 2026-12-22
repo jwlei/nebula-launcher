@@ -1,6 +1,9 @@
 package com.supernova.launcher
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
@@ -13,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.supernova.launcher.ui.EdgeFadeRecyclerView
 import com.supernova.launcher.ui.FolderWidgetGrid
+import com.supernova.launcher.ui.FolderWidgetHint
 import com.supernova.launcher.ui.FolderWidgetScroll
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,9 +55,10 @@ class FolderWidgetScrollTest {
     private val list by lazy { EdgeFadeRecyclerView(context) }
 
     // Five icons, two to a page.
-    private fun laid(sideways: Boolean, from: Int = 0): FolderWidgetScroll {
+    private fun laid(sideways: Boolean, from: Int = 0, hint: Boolean = true): FolderWidgetScroll {
         val scroll = FolderWidgetScroll(list)
         scroll.sideways = sideways
+        scroll.hint = hint
         scroll.lay(FolderWidgetGrid(2, 1, CELL, CELL, scrolls = true), 2 * CELL, FolderWidgetScroll.Place(from), smooth = false)
         list.adapter = Tiles()
         around.addView(list, FrameLayout.LayoutParams(2 * CELL, CELL))
@@ -111,6 +116,54 @@ class FolderWidgetScrollTest {
     fun aNewLayoutStaysOnItsPage() = instrumentation.runOnMainSync {
         val scroll = laid(sideways = true, from = 3)
         assertEquals(2, scroll.place.icon)
+    }
+
+    // The arrows, as they are drawn: whether anything is at the middle of
+    // each edge.
+    private fun arrows(): Map<String, Boolean> {
+        val hint = FolderWidgetHint(context, list).apply { wear(Color.WHITE) }
+        around.addView(hint, FrameLayout.LayoutParams(2 * CELL, CELL))
+        hint.layout(0, 0, 2 * CELL, CELL)
+        val drawn = Bitmap.createBitmap(2 * CELL, CELL, Bitmap.Config.ARGB_8888)
+        hint.draw(Canvas(drawn))
+        around.removeView(hint)
+        val near = (12 * context.resources.displayMetrics.density).toInt()
+        fun inked(xs: IntRange, ys: IntRange) = xs.any { x -> ys.any { y -> Color.alpha(drawn.getPixel(x, y)) > 0 } }
+        val midX = CELL - near..CELL + near
+        val midY = CELL / 2 - near..CELL / 2 + near
+        return mapOf(
+            "up" to inked(midX, 0 until near), "down" to inked(midX, CELL - near until CELL),
+            "left" to inked(0 until near, midY), "right" to inked(2 * CELL - near until 2 * CELL, midY)
+        )
+    }
+
+    private fun pointed() = arrows().filterValues { it }.keys
+
+    @Test
+    fun anArrowStandsAtEachEdgeWithMorePastIt() = instrumentation.runOnMainSync {
+        laid(sideways = false)
+        assertEquals(setOf("down"), pointed())
+        list.scrollBy(0, CELL)
+        assertEquals(setOf("up", "down"), pointed())
+        list.scrollBy(0, 4 * CELL)
+        assertEquals(setOf("up"), pointed())
+    }
+
+    @Test
+    fun sidewaysTheArrowsPointAtThePages() = instrumentation.runOnMainSync {
+        laid(sideways = true)
+        assertEquals(setOf("right"), pointed())
+        list.scrollBy(2 * CELL, 0)
+        assertEquals(setOf("left", "right"), pointed())
+    }
+
+    @Test
+    fun withoutTheHintNoEdgeFades() = instrumentation.runOnMainSync {
+        laid(sideways = false)
+        assertTrue(list.fadeBottom > 0)
+        around.removeAllViews()
+        laid(sideways = false, hint = false)
+        assertEquals(0, list.fadeBottom)
     }
 
     private companion object {

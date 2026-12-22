@@ -349,6 +349,8 @@
     <string name="widget_folder_menu">Widget options</string>
     <string name="widget_folder_columns">Columns</string>
     <string name="widget_folder_rows">Rows</string>
+    <string name="widget_folder_hint">Scroll hint</string>
+    <string name="widget_folder_hint_summary">An arrow and a soft edge where there are more icons</string>
     <string name="widget_folder_header">Header</string>
     <string name="widget_folder_header_at">Header position</string>
     <string name="widget_folder_top_start">Top left</string>
