@@ -672,7 +672,7 @@ class LauncherActivity :
     // A launcher action another app asked for (ExternalActions, #591), waiting
     // for the window's focus, as the search field only gets the keyboard
     // then, and for the layout when the request is what started the launcher.
-    private var pendingExternalAction: com.supernova.launcher.gesture.GestureBinding? = null
+    private val waitingAction = com.supernova.launcher.gesture.WaitingAction()
     // While an action from another app runs as the launcher comes to front:
     // the drawer it opens is up at once (runExternalAction).
     private var drawerOpensInstantly = false
@@ -2960,11 +2960,9 @@ class LauncherActivity :
     // The action another app asked for (#591, takeExternalAction), once the
     // layout is in and the window has focus, whichever comes last.
     private fun runExternalAction() {
-        val bound = pendingExternalAction ?: return
         val state = viewModel.state.value
         if (!state.loaded || !state.iconsReady || !hasWindowFocus()) return
-        pendingExternalAction = null
-        runExternalAction(bound)
+        runExternalAction(waitingAction.take(SystemClock.elapsedRealtime()) ?: return)
     }
 
     private fun applyScrollEffect(effect: ScrollEffect) {
@@ -3139,6 +3137,7 @@ class LauncherActivity :
         if (hasFocus) {
             refreshHomePaneTitle()
             syncWallpaperToPage()
+            waitingAction.focusBack()
             runExternalAction()
         }
         if (!hasFocus) dialogDims.onFocusLost()
@@ -3930,7 +3929,7 @@ class LauncherActivity :
                 launchDrawerHoldUntil = SystemClock.uptimeMillis() + LAUNCH_DRAWER_HOLD_MS
                 binding.root.viewTreeObserver.addOnPreDrawListener(launchDrawerHold)
             }
-            else -> pendingExternalAction = bound
+            else -> waitingAction.hold(bound, SystemClock.elapsedRealtime(), fromElsewhere = startedSinceResume)
         }
         // One that isn't an action offered to other apps only brings the launcher up.
         return bound != null || intent.action == com.supernova.launcher.ui.ExternalActions.ACTION_RUN
@@ -3955,6 +3954,7 @@ class LauncherActivity :
         resetToHome(animate = false, keepDrawer = keepDrawer, keepPage = true)
         if (keepDrawer) drawer.startOver()
         drawerOpensInstantly = instant
+        waitingAction.ran(bound)
         try {
             actions.run(bound)
         } finally {
@@ -3981,8 +3981,10 @@ class LauncherActivity :
     }
 
     private fun onHomeIntent(intent: Intent) {
-        // Home puts an icon being moved (Move item) down where it was.
+        // Home puts an icon being moved (Move item) down where it was, and
+        // calls off another app's action that has not run yet.
         moveMode.cancel()
+        waitingAction.drop()
         // Settings' Add card chose a widget: the feed opens and the picker
         // comes up over it (only the launcher can bind one).
         // Nebula: signed by Settings (OwnIntents), as any app can start this.
