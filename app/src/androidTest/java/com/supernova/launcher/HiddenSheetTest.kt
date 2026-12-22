@@ -1,0 +1,123 @@
+package com.supernova.launcher
+
+import android.content.Context
+import android.os.SystemClock
+import android.view.MotionEvent
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.coordinatorlayout.widget.CoordinatorLayout
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.supernova.launcher.ui.WidgetStackView
+import com.supernova.launcher.ui.keepOutWhileHidden
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+// Nebula: a swipe up over a list in a widget stack that turns sideways
+// scrolls the list, and leaves a hidden sheet of the home screen hidden
+// (keepOutWhileHidden).
+@RunWith(AndroidJUnit4::class)
+class HiddenSheetTest {
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+
+    private class Rows : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+        override fun getItemCount() = ROWS
+        override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
+            object : RecyclerView.ViewHolder(
+                View(parent.context).apply {
+                    layoutParams = ViewGroup.LayoutParams(SIDE, ROW)
+                    // As an icon is: the list then takes the swipe from it
+                    // one move later than it would take its own.
+                    isClickable = true
+                }
+            ) {}
+    }
+
+    private fun list(context: Context) = RecyclerView(context).apply {
+        layoutManager = LinearLayoutManager(context)
+        adapter = Rows()
+        isNestedScrollingEnabled = false
+    }
+
+    private fun filling() =
+        ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+
+    private fun swipeUp(over: View) {
+        val start = SystemClock.uptimeMillis()
+        fun send(action: Int, step: Int) {
+            val y = SIDE * 0.75f - step * STEP
+            val event = MotionEvent.obtain(start, start + step * STEP_MS, action, SIDE / 2f, y, 0)
+            over.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        send(MotionEvent.ACTION_DOWN, 0)
+        (1..STEPS).forEach { send(MotionEvent.ACTION_MOVE, it) }
+        send(MotionEvent.ACTION_UP, STEPS)
+    }
+
+    @Test
+    fun aSwipeInAStackLeavesItHidden() {
+        // In a window: a sheet that isn't in one is asked about no touches.
+        ActivityScenario.launch(SettingsActivity::class.java).use { scenario ->
+            lateinit var shown: RecyclerView
+            lateinit var home: CoordinatorLayout
+            lateinit var behavior: BottomSheetBehavior<View>
+            scenario.onActivity { activity ->
+                shown = list(activity)
+                behavior = hiddenSheet(activity)
+                home = home(activity, shown, behavior)
+                activity.addContentView(home, FrameLayout.LayoutParams(SIDE, SIDE))
+            }
+            instrumentation.waitForIdleSync()
+            SystemClock.sleep(SETTLE_MS)
+            scenario.onActivity {
+                assertTrue("laid out", home.isLaidOut && shown.childCount > 0)
+                swipeUp(home)
+            }
+            SystemClock.sleep(SETTLE_MS)
+            scenario.onActivity {
+                assertEquals(BottomSheetBehavior.STATE_HIDDEN, behavior.state)
+                assertTrue("the list scrolled", shown.computeVerticalScrollOffset() > 0)
+            }
+        }
+    }
+
+    // As the drawer's and edit mode's are set up.
+    private fun hiddenSheet(context: Context) = BottomSheetBehavior<View>(context, null).apply {
+        isHideable = true
+        skipCollapsed = true
+        state = BottomSheetBehavior.STATE_HIDDEN
+        keepOutWhileHidden()
+    }
+
+    // The stack with the list, under a sheet with a list of its own.
+    private fun home(context: Context, shown: RecyclerView, behavior: BottomSheetBehavior<View>): CoordinatorLayout {
+        val stack = WidgetStackView(context) {}.apply { show(listOf(shown, list(context)), 0) }
+        val sheet = FrameLayout(context).apply {
+            addView(RecyclerView(context).apply { layoutManager = LinearLayoutManager(context) }, filling())
+        }
+        return CoordinatorLayout(context).apply {
+            addView(stack, CoordinatorLayout.LayoutParams(filling()))
+            addView(sheet, CoordinatorLayout.LayoutParams(filling()).also { it.behavior = behavior })
+        }
+    }
+
+    private companion object {
+        const val SIDE = 1000
+        const val ROW = 200
+        const val ROWS = 20
+        const val STEPS = 10
+        const val STEP = 50f
+        const val STEP_MS = 10L
+        const val SETTLE_MS = 600L
+    }
+}

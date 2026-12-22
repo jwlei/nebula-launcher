@@ -56,6 +56,7 @@ class EditWidgetSheet(
             // with through a rotation, and never heard of the keyboard.
             isGestureInsetBottomIgnored = true
             state = BottomSheetBehavior.STATE_HIDDEN
+            keepOutWhileHidden()
         }
 
     private val adapter = WidgetPickerAdapter(

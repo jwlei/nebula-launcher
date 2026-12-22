@@ -170,6 +170,7 @@ class DrawerController(
             skipCollapsed = true
             state = BottomSheetBehavior.STATE_HIDDEN
             peekHeight = 0
+            keepOutWhileHidden()
         }
 
     // Fires as the sheet starts to open or close, a swipe's close included
