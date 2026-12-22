@@ -39,6 +39,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
 
     private val root get() = overlay.root
     private var accent = Color.WHITE
+    private val remover = EditRemoveButton(overlay)
 
     // On the screen's own chrome, not on the pages: no tap there leaves edit
     // mode, and no press there is a drag of what is under it.
@@ -76,7 +77,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         fun View.onTap(action: (View) -> Unit) = setOnClickListener { if (open()) action(it) }
         overlay.editDone.onTap { taps.done() }
         overlay.editHomeMarker.onTap(taps::home)
-        overlay.editRemovePage.onTap { taps.removePage() }
+        overlay.editRemovePage.onTap { remover.tap(taps::removePage) }
         overlay.editAddPage.onTap { taps.addPage() }
         overlay.editChipWidgets.onTap { taps.widgets() }
         overlay.editChipWallpapers.onTap { taps.wallpapers() }
@@ -94,8 +95,10 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         root.fade(1f, fadeMs)
     }
 
-    fun hide(fadeMs: Long, stillClosed: () -> Boolean) =
+    fun hide(fadeMs: Long, stillClosed: () -> Boolean) {
+        remover.rest()
         root.fade(0f, fadeMs) { if (stillClosed()) root.visibility = View.GONE }
+    }
 
     // Under the widgets sheet they are out of a screen reader's reach.
     fun reachable(yes: Boolean) {
@@ -115,7 +118,6 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
 
     internal fun showRow(state: EditRowState) {
         overlay.editPageDots.show(state, onStage(accent))
-        overlay.editAddPage.isVisible = state.canAdd
         overlay.editHomeMarker.apply {
             enable(state.homeEnabled)
             wear(if (state.isHome) accent else PLAIN)
@@ -125,10 +127,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
                 if (state.isHome) R.string.edit_home_page else R.string.set_default_page
             )
         }
-        overlay.editRemovePage.apply {
-            enable(state.canRemove)
-            wear(PLAIN)
-        }
+        overlay.editRemovePage.enable(state.canRemove)
+        remover.show(state)
     }
 
     // Puts every control in its place; the card is where the page goes.
@@ -187,7 +187,7 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
         private const val BUTTONS_DP = 148
 
         // A round button that is not lit: white at 14%.
-        private const val PLAIN = 0x24FFFFFF
+        internal const val PLAIN = 0x24FFFFFF
     }
 }
 
@@ -197,7 +197,7 @@ private fun View.enable(on: Boolean) {
 }
 
 // A round button's fill, and its icon in what reads on it.
-private fun ImageView.wear(fill: Int) {
+internal fun ImageView.wear(fill: Int) {
     background = disc(fill)
     imageTintList = ColorStateList.valueOf(inkOn(fill))
 }

@@ -187,7 +187,7 @@ class SupernovaPopupMenu(
     private enum class Group { NOTIFICATION, MAIN, SHORTCUT }
 
     private val density = context.resources.displayMetrics.density
-    private val textColor = surface.text
+    internal val textColor = surface.text
     private val subTextColor = (0xB3 shl 24) or (surface.text and 0xFFFFFF)
     private val dividerColor = (0x33 shl 24) or (surface.text and 0xFFFFFF)
 
@@ -467,12 +467,14 @@ class SupernovaPopupMenu(
         place: MenuPlace = MenuPlace.ACTION,
         dimmed: Boolean = false,
         onClick: () -> Unit
-    ) {
+    ): View {
         beginGroup(Group.MAIN)
-        if (actionIcons) {
+        rowCount++
+        return if (actionIcons) {
             val button = addActionIcon(label, icon, onClick)
             if (dimmed) dim(button, listOf(button))
             places[button] = place
+            button
         } else {
             val row = buildRow(label, MenuIcon.Glyph(icon), sub = false, onClick)
             if (dimmed) dim(row, row.children.toList())
@@ -481,8 +483,8 @@ class SupernovaPopupMenu(
             content.addView(row, next?.let(content::indexOfChild) ?: -1)
             places[row] = place
             if (next != null) sortPlaces()
+            row
         }
-        rowCount++
     }
 
     // Nebula: rows gathered under one, its label and a chevron (Add to: the

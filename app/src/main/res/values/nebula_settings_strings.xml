@@ -920,6 +920,8 @@
     <string name="previews_more">More for page %1$d</string>
     <string name="previews_make_home">Make home page</string>
     <string name="previews_remove_page">Remove page</string>
+    <!-- The first tap on a page's remove button turns it into this; the second removes the page. -->
+    <string name="remove_again">Tap again to remove</string>
     <string name="previews_remember">Remember previews layout</string>
     <string name="previews_remember_summary">Home screen previews open as you left them, as a grid or a row. When off, always as a grid.</string>
     <!-- The buttons in Home screen previews that switch between its two views. -->

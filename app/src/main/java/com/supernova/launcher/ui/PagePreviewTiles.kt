@@ -140,8 +140,13 @@ internal class PagePreviewTiles(
             act {
                 host.home.showMenu(button) { menu ->
                     actions.forEach { action ->
-                        menu.addRow(context.getString(action.label), action.icon) {
-                            act { action.run(page, host, fromMenu = true) }
+                        val label = context.getString(action.label)
+                        val run = { act { action.run(page, host, fromMenu = true) } }
+                        if (action == PreviewPageAction.REMOVE) {
+                            val again = context.getString(R.string.remove_again)
+                            menu.addConfirmRow(label, again, action.icon, host.refusesDrag, run)
+                        } else {
+                            menu.addRow(label, action.icon, onClick = run)
                         }
                     }
                 }

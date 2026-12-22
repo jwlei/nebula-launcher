@@ -100,6 +100,24 @@
             android:gravity="center"
             android:orientation="horizontal">
 
+            <!-- In place of the dots and "+" while the remove button asks for
+                 its second tap, which it says itself (EditRemoveButton). -->
+            <TextView
+                android:id="@+id/editRemoveAgain"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:maxLines="2"
+                android:paddingHorizontal="@dimen/space_xs"
+                android:text="@string/remove_again"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone"
+                app:autoSizeMaxTextSize="@dimen/text_caption"
+                app:autoSizeMinTextSize="8sp"
+                app:autoSizeTextType="uniform" />
+
             <com.supernova.launcher.ui.EditPageDots
                 android:id="@+id/editPageDots"
                 android:layout_width="wrap_content"
