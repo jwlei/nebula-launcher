@@ -3748,15 +3748,7 @@ class DrawerController(
     // Reconfigures layout manager, cell sizing, background, and scrubber when
     // the drawer-affecting prefs change; guarded so emissions are cheap.
     private fun applyStyle(prefs: LauncherPrefs) {
-        // Nebula: the prefs of its own this pass reads, beside upstream's.
-        val key = DrawerStyleKey.of(prefs, iconScale(prefs)) + listOf<Any?>(
-            prefs.drawerIndexButton, prefs.drawerSearchShow,
-            prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
-            prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
-            prefs.drawerAlphabetBubble,
-            // Which the drawer's effect follows until it has its own.
-            prefs.scrollEffect
-        )
+        val key = DrawerStyleKey.of(prefs, iconScale(prefs))
         if (key == appliedStyle) return
         appliedStyle = key
 

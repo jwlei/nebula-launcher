@@ -33,4 +33,31 @@ class DrawerStyleKeyTest {
         val blurred = prefs.copy(drawerBgBlur = 40)
         assertEquals(DrawerStyleKey.of(blurred, 1f), DrawerStyleKey.of(blurred.copy(), 1f))
     }
+
+    // Nebula: the effect between tabs goes and comes with Disable animations.
+    @Test
+    fun animationsTurnedOffIsNewStyle() {
+        assertNewStyle("animations") { it.copy(disableAnimations = !it.disableAnimations) }
+    }
+
+    // Nebula: each of its own settings the style pass draws from.
+    @Test
+    fun eachNebulaSettingIsNewStyle() {
+        assertNewStyle("index button") { it.copy(drawerIndexButton = other(it.drawerIndexButton)) }
+        assertNewStyle("search field") { it.copy(drawerSearchShow = other(it.drawerSearchShow)) }
+        assertNewStyle("letters") { it.copy(drawerScrollStyle = other(it.drawerScrollStyle)) }
+        assertNewStyle("letters' side") { it.copy(drawerScrollSide = other(it.drawerScrollSide)) }
+        assertNewStyle("letters' color") { it.copy(drawerAlphabetColor = "#FF123456") }
+        assertNewStyle("letters' height") { it.copy(drawerAlphabetHeight = it.drawerAlphabetHeight / 2) }
+        assertNewStyle("letters hidden") { it.copy(drawerAlphabetAutoHide = !it.drawerAlphabetAutoHide) }
+        assertNewStyle("letters' haptic") { it.copy(drawerAlphabetHaptic = !it.drawerAlphabetHaptic) }
+        assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
+        assertNewStyle("home effect") { it.copy(scrollEffect = other(it.scrollEffect)) }
+    }
+
+    private inline fun <reified T : Enum<T>> other(now: T): T = enumValues<T>().first { it != now }
+
+    private fun assertNewStyle(what: String, change: (LauncherPrefs) -> LauncherPrefs) {
+        assertNotEquals(what, DrawerStyleKey.of(prefs, 1f), DrawerStyleKey.of(change(prefs), 1f))
+    }
 }

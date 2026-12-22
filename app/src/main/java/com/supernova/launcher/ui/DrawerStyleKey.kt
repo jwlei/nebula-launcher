@@ -26,5 +26,20 @@ object DrawerStyleKey {
         // (columnCount, syncPages).
         iconScale,
         prefs.drawerPaddingH, prefs.drawerPaddingV
+    ) + nebulas(prefs)
+
+    // Nebula: what the pass reads of its own beside upstream's. Not here, as
+    // it is set apart from the pass on every emission or read where it is
+    // used: the drawer dock, the page dots, the labels, the tabs' own look,
+    // the remembered scroll and how folders open.
+    private fun nebulas(prefs: LauncherPrefs): List<Any?> = listOf(
+        prefs.drawerIndexButton, prefs.drawerSearchShow,
+        prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
+        prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
+        prefs.drawerAlphabetBubble,
+        // Which the drawer's effect follows until it has its own.
+        prefs.scrollEffect,
+        // Turns the effect between tabs off with the rest (Animations.pageEffects).
+        prefs.disableAnimations
     )
 }
