@@ -1458,16 +1458,24 @@ class LauncherRepository(private val context: Context) {
         ShortcutPins.repin(context, LauncherModes.itemsOf(model))
     }
 
-    // Both checks run under the layout lock, after the apps for the new
-    // grid have been resolved. A home edit or import may have landed since.
-    private val defaultLayout = DefaultLayoutSeed()
-
+    // The fresh-install layout (see DefaultLayoutBuilder), written only into a
+    // model that holds nothing at all: an upgrade from an older version, a
+    // restored backup, or anything the user has already placed keeps its own
+    // layout untouched. Being once-per-install is the caller's business -
+    // LauncherPreferences.claimDefaultLayoutSeed.
     suspend fun seedDefaultLayout(items: List<LauncherItem>) {
-        mutate { current -> defaultLayout.plant(current, items) }
+        if (items.isEmpty()) return
+        mutate { current -> if (current.items.isEmpty()) current.copy(items = items) else current }
     }
 
-    suspend fun replantDefaultLayout(items: List<LauncherItem>) {
-        mutate { current -> defaultLayout.replant(current, items) }
+    // The first run's grid step: the planted layout again, built for the
+    // grid just picked. Nebula: over the items its caller found still as
+    // planted (PlantedLayout), whichever run planted them, where upstream
+    // remembers in memory what this process planted. They are looked at
+    // again under the lock: a home edit or a restore may have landed since.
+    suspend fun replantDefaultLayout(found: List<LauncherItem>, items: List<LauncherItem>) {
+        if (items.isEmpty()) return
+        mutate { current -> if (current.items == found) current.copy(items = items) else current }
     }
 
     // Settings > Reset to default. The auto-backup snapshot goes first so the

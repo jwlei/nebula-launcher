@@ -208,8 +208,8 @@ class LauncherViewModel(
     // of two quick taps, the first's layout could land after the second's
     // and stay under its grid. And only over the layout still as planted for
     // the grid before, so a first run opened again keeps what was arranged
-    // since (PlantedLayout). The repository asks more of it: that this
-    // process planted it (DefaultLayoutSeed).
+    // since (PlantedLayout). That reads the stored layout, so one planted
+    // before the app was killed is built again too.
     private val replanting = kotlinx.coroutines.sync.Mutex()
 
     private suspend fun replantFor(writes: List<com.supernova.launcher.data.PrefWrite<*>>) {
@@ -223,7 +223,9 @@ class LauncherViewModel(
                     DefaultLayoutBuilder.buildItems(getApplication(), catalog, before, tablet)
                 }
             }
-            if (planted) repository.replantDefaultLayout(withContext(Dispatchers.Default) { defaultItems(after) })
+            if (planted) {
+                repository.replantDefaultLayout(current, withContext(Dispatchers.Default) { defaultItems(after) })
+            }
         }
     }
 
