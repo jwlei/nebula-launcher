@@ -13,6 +13,7 @@ class OldNamesTest {
         assertEquals(R.string.was_old_style_icons, OldNames.of(R.string.old_style_icons))
         assertEquals(R.string.was_launcher_palette, OldNames.of(R.string.launcher_palette))
         assertEquals(R.string.was_status_dock_shade, OldNames.of(R.string.status_dock_shade))
+        assertEquals(R.string.was_search_suggested_apps, OldNames.of(R.string.search_suggested_apps))
         assertNull(OldNames.of(R.string.themed_icons))
     }
 

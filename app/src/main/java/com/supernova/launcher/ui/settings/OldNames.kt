@@ -56,7 +56,8 @@ internal object OldNames {
         R.string.drawer_page_transition to R.string.was_drawer_page_transition,
         R.string.status_dock_shade to R.string.was_status_dock_shade,
         R.string.index_button_shadow to R.string.was_search_bar_shadow_named,
-        R.string.settings_palette to R.string.was_launcher_palette
+        R.string.settings_palette to R.string.was_launcher_palette,
+        R.string.search_suggested_apps to R.string.was_search_suggested_apps
     )
 
     @StringRes

@@ -661,6 +661,7 @@
     <string name="was_home_page_transition" translatable="false">Page scroll effect</string>
     <string name="was_drawer_page_transition" translatable="false">Page transition effect</string>
     <string name="was_status_dock_shade" translatable="false">Show shadow</string>
+    <string name="was_search_suggested_apps" translatable="false">Recent apps</string>
     <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
     <!-- K1: the locks as rows. -->
     <string name="lock_home_layout">Lock home screen layout</string>
