@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
-import android.provider.ContactsContract
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -16,6 +15,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.runLogged
@@ -31,9 +31,21 @@ import com.supernova.launcher.search.ShortcutSearchProvider
 import com.supernova.launcher.search.WebProvider
 import com.supernova.launcher.search.SearchChip
 import com.supernova.launcher.search.WebSearchProvider
+import com.supernova.launcher.search.viewIntent
 import com.supernova.launcher.ui.theme.Styles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+
+private const val WINDOW_HISTORY_LIMIT = 3
+
+// Leave room for shortcuts and apps above the keyboard in the floating
+// window (#662). Keep the full newest-first list for Clear all.
+// Nebula: in either floating window, the one on the keyboard too.
+internal fun LauncherPrefs.visibleRecentQueries(queries: List<String>): List<String> = when {
+    !searchHistory -> emptyList()
+    searchWindowMode.floats -> queries.take(WINDOW_HISTORY_LIMIT)
+    else -> queries
+}
 
 // Owns the global search overlay: ViewStub-lazy inflation, the orchestrator
 // and its providers, the results adapter, and IME choreography. Launch paths
@@ -60,9 +72,7 @@ class SearchController(
     // The drawer's column count, which the app tiles share so they line up
     // with the drawer's grid in either orientation.
     private val drawerColumns: (() -> Int)? = null,
-    // The drawer's grid tile with Rows set (its row height, icon box and
-    // fit), which the app tiles copy so their rows sit as close as the
-    // drawer's; null keeps the tiles at their own height.
+    // Match the drawer's icon size and row fit, including automatic rows.
     private val drawerTiles: (() -> AppDrawerAdapter.TileLook?)? = null,
     // The overlay has opened, full screen or as the inset window.
     private val onShown: (fullScreen: Boolean) -> Unit = {},
@@ -79,6 +89,12 @@ class SearchController(
     private val privateSpaceLabel: () -> String? = { null },
     private val privateSpaceIcon: () -> android.graphics.drawable.Drawable? = { null }
 ) {
+
+    // An app's menu rows a screen reader also gets as actions on it.
+    var appActions: (LaunchableApp) -> List<IconAction> = { emptyList() }
+
+    // A contact long-press offers Add to Home and a drag to a chosen cell.
+    var onContactLongPress: (View, SearchResult.Contact) -> Unit = { _, _ -> }
 
     private var overlay: ViewSearchOverlayBinding? = null
     private var keyboardAsk: KeyboardAsk? = null
@@ -136,6 +152,7 @@ class SearchController(
         }
 
         var lastResults: List<SearchResult> = emptyList()
+        var pendingDrawerSwap: (() -> Unit)? = null
         var appliedStyle: List<Any?>? = null
 
         // Nebula: the query an Enter is waiting on, until the slower
@@ -177,7 +194,7 @@ class SearchController(
     // The app drawer's hand-off: it forwards its field's text and the IME's
     // search action, and shows the results list while a query is typed.
     interface DrawerSearch {
-        fun query(text: String)
+        fun query(text: String, onReady: () -> Unit = {})
 
         fun submit()
     }
@@ -197,7 +214,19 @@ class SearchController(
         surface.adapter.showNoMatches = false
         drawerSurface = surface
         return object : DrawerSearch {
-            override fun query(text: String) = onQueryChanged(surface, text)
+            override fun query(text: String, onReady: () -> Unit) {
+                // The drawer hides its recent apps immediately after the first
+                // query. Keep their icon position through subsequent keystrokes.
+                val row = binding.drawerFrequentRow
+                if (text.isBlank()) {
+                    surface.adapter.drawerIconTop = null
+                } else if (row.isVisible && row.isLaidOut) {
+                    val cell = row.getChildAt(0)
+                    surface.adapter.drawerIconTop = cell?.let { row.top + it.top + it.paddingTop }
+                }
+                surface.pendingDrawerSwap = onReady.takeIf { text.isNotBlank() }
+                onQueryChanged(surface, text)
+            }
 
             override fun submit() = onSearchAction(surface)
         }
@@ -217,6 +246,9 @@ class SearchController(
     // The empty window's Recent searches, newest first; read when the
     // window opens (the store is read off the main thread).
     private var recentQueries: List<String> = emptyList()
+
+    // The WINDOW card's picked tab (#590).
+    private val appTab = SearchAppTabs.Choice(scope, viewModel)
 
     // Not while the keyboard is in private mode: nothing typed is kept then.
     private fun rememberQuery(query: String) {
@@ -326,7 +358,7 @@ class SearchController(
         backdrop.animate().cancel()
         val ms = motionMs(CLOSE_MS)
         motion().close(ui.root, ms) { if (!isOpen) ui.root.visibility = View.GONE }
-        if (ms > 0L && backdrop.visibility == View.VISIBLE) {
+        if (ms > 0L && backdrop.isVisible) {
             backdrop.animate().alpha(0f).setDuration(ms).setInterpolator(Motion.OUT)
                 .withEndAction { if (!isOpen) backdrop.visibility = View.GONE }
                 .start()
@@ -387,6 +419,10 @@ class SearchController(
     // their own menus: a surface showing results runs its query again. Left
     // as they were, a renamed folder's row opened nothing (it goes by name).
     fun refresh() {
+        // After a visibility or profile change, don't reuse the previous
+        // query's shortcuts while the new set of apps is being searched.
+        overlaySurface?.orchestrator?.cancel()
+        drawerSurface?.orchestrator?.cancel()
         overlaySurface?.let { surface ->
             if (isOpen) onQueryChanged(surface, surface.input.text?.toString().orEmpty())
         }
@@ -419,13 +455,13 @@ class SearchController(
 
         // The window is adjustNothing and edge-to-edge, so the panel pads
         // itself out of the system bars. The keyboard overlaps the panel, but
-        // the results pad past it: a list that nearly fits can't be dragged,
-        // so the drag that drops the keyboard never came and its last rows
-        // stayed under it (#284). WINDOW mode's card already starts below
-        // the status bar (its top margin clears it), so it pads only by what
-        // the margin leaves, and it is sized by its list instead of the
-        // screen: the list is capped where the keyboard (or the card's own
-        // bottom gap) begins, so a short list leaves a short card (#456).
+        // the results pad past it, so their last rows scroll up above it: a
+        // list that nearly fits couldn't be dragged otherwise (#284, #594).
+        // WINDOW mode's card starts below the
+        // status bar (its top margin clears it, #560), and it is sized by its
+        // list instead of the screen: the list is capped where the keyboard
+        // (or the card's own bottom gap) begins, so a short list leaves a
+        // short card (#456).
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
             padPanel(ui, view, insets)
             insets
@@ -454,23 +490,18 @@ class SearchController(
         )
         surface.pin(ui.searchPinned)
         overlaySurface = surface
+        surface.adapter.onAppTab = { tab ->
+            appTab.pick(tab)
+            showZeroState()
+        }
+        SearchWindowFit.onRowCountChange(surface.adapter) { fitWindowFoot(ui) }
 
-        // A finger drag on the results takes the keyboard down, as in the
-        // drawer, so the whole list can be read.
-        val dropsKeyboard = object : androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(rv: androidx.recyclerview.widget.RecyclerView, newState: Int) {
-                if (newState == androidx.recyclerview.widget.RecyclerView.SCROLL_STATE_DRAGGING &&
-                    ui.searchInput.hasFocus()
-                ) {
-                    ui.searchInput.clearFocus()
-                    imm()?.hideSoftInputFromWindow(ui.searchInput.windowToken, 0)
-                }
-            }
-        }
-        for (list in listOf(ui.searchResults, ui.searchPinned)) {
-            list.addOnScrollListener(dropsKeyboard)
-            list.cutAtOwnEdges()
-        }
+        // A drag on the results scrolls them and leaves the keyboard up, as
+        // the reference launcher's search does, so the rows past the
+        // keyboard's top (the Search with engines last) are reached while
+        // typing. Taking the keyboard down on a drag left them out of reach
+        // until it was gone, and grew the card under the finger (#594).
+        for (list in listOf(ui.searchResults, ui.searchPinned)) list.cutAtOwnEdges()
 
         ui.searchInput.doAfterTextChanged { text ->
             if (suppressQueryEvents) return@doAfterTextChanged
@@ -543,10 +574,18 @@ class SearchController(
             surface.onEmptyQuery(surface)
         } else {
             styleSurface(surface)
-            surface.orchestrator.search(query) { results ->
+            // Autocomplete and Enter follow the new text immediately. The
+            // provider footer must never occupy a pending shortcut's slot.
+            fun preview(results: List<SearchResult>) {
                 surface.lastResults = results
-                submitResults(surface, query.trim())
                 showCompletion(surface, query, results)
+            }
+            val swap = surface.pendingDrawerSwap
+            surface.orchestrator.search(query, onPreview = if (swap != null) ::preview else null) { results ->
+                surface.pendingDrawerSwap = null
+                preview(results)
+                submitResults(surface, query.trim())
+                swap?.invoke()
                 // Nebula: said once every provider has answered. A web
                 // search's row is always there, and is no match.
                 if (surface.orchestrator.settled) {
@@ -606,7 +645,8 @@ class SearchController(
         val app = (surface.lastResults.firstOrNull { it is SearchResult.App } as? SearchResult.App)?.app
             ?.takeIf { SearchTopHit.takes(it.label, query) }
         val shortcuts = surface.topHitShortcuts.forApp(app) {
-            submitResults(surface, surface.input.text.toString().trim())
+            // An earlier card can finish loading while a new query is pending.
+            if (surface.pendingDrawerSwap == null) submitResults(surface, surface.input.text.toString().trim())
         }
         return app?.let { SearchResultsAdapter.TopHit(it, shortcuts) }
     }
@@ -690,19 +730,26 @@ class SearchController(
         onRecent = ::runRecentQuery,
         onRemoveRecent = ::removeRecentQuery,
         onClearRecents = ::clearRecentQueries
-    )
+    ).also {
+        it.appActions = { app -> appActions(app) }
+        it.onContactLongPress = { view, contact -> onContactLongPress(view, contact) }
+    }
 
     // The empty search window: recent searches, suggested shortcuts, the
     // recently opened apps, then - under a hairline - the drawer's folders
-    // and every app that isn't in one. The floating WINDOW card stops after
-    // the recent apps, as the reference's window does: it is not a second
-    // drawer, and it stays the size of what it shows (#456).
+    // and every app that isn't in one. The floating WINDOW card has the
+    // Frequent, Recent and New/Updated tabs with two rows of apps in place
+    // of the recent apps (#590), and stops there, as the reference's window
+    // does: it is not a second drawer, and it stays the size of what it
+    // shows (#456).
     private fun showZeroState() {
         val prefs = viewModel.state.value.prefs
         // Each list has its own switch (#368, #509); the store keeps the
         // queries, so turning Recent searches back on brings them back.
-        val frequent = if (prefs.searchRecentApps) viewModel.recentApps(gridColumns()) else emptyList()
-        val queries = if (RecentSearches.kept(prefs)) recentQueries else emptyList()
+        // Suggested apps covers the tabs too.
+        val tab = appTab.tab.takeIf { windowMode() && prefs.searchRecentApps }
+        val frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, gridColumns()) else emptyList()
+        val queries = if (RecentSearches.kept(prefs)) prefs.visibleRecentQueries(recentQueries) else emptyList()
         // Suggested shortcuts are app shortcuts too: "Search app shortcuts"
         // off leaves them out (#510).
         val shortcuts = if (prefs.searchShortcuts) {
@@ -740,24 +787,23 @@ class SearchController(
         val head = surface.head?.takeIf { !windowMode() }
         if (head == null) {
             surface.head?.clear()
-            surface.adapter.submitZeroState(surface.prefs(), shortcuts, frequent, allApps, folders, queries)
+            surface.adapter.submitZeroState(surface.prefs(), shortcuts, frequent, allApps, folders, queries, tab)
             return
         }
         head.submitZeroState(
-            surface.prefs(), shortcuts, frequent, allApps, folders, queries, SearchResultsAdapter.ZeroPart.PINNED
+            surface.prefs(), shortcuts, frequent, allApps, folders, queries,
+            part = SearchResultsAdapter.ZeroPart.PINNED
         )
         surface.adapter.submitZeroState(
-            surface.prefs(), shortcuts, frequent, allApps, folders, queries, SearchResultsAdapter.ZeroPart.SCROLLED
+            surface.prefs(), shortcuts, frequent, allApps, folders, queries,
+            part = SearchResultsAdapter.ZeroPart.SCROLLED
         )
-    }
-
-    private fun openContact(contact: SearchResult.Contact) {
-        val uri = ContactsContract.Contacts.getLookupUri(contact.contactId, contact.lookupKey)
-        start("open contact", Intent(Intent.ACTION_VIEW, uri))
     }
 
     // Nebula: the contacts app, dialer or messages app a contact's row
     // opens may be private: behind its lock, as its icon is.
+    private fun openContact(contact: SearchResult.Contact) = start("open contact", contact.viewIntent())
+
     private fun start(what: String, intent: Intent) {
         val context = binding.root.context
         if (PackageLock.guardStart(context, intent) { start(what, intent) }) return
@@ -819,8 +865,7 @@ class SearchController(
         val up = growsUp()
         val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
         val gap = (WINDOW_IME_GAP_DP * density).toInt()
-        val top = if (up) 0 else (bars.top - panelTop).coerceAtLeast(0)
-        view.setPadding(bars.left + gutter, top, bars.right + gutter, 0)
+        view.setPadding(bars.left + gutter, 0, bars.right + gutter, 0)
         ui.searchResults.fadeEdges(null)
         val reserve = if (up) {
             maxOf(bars.bottom, imeHeight) + gap
@@ -828,7 +873,7 @@ class SearchController(
             maxOf((windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(), imeHeight + gap)
         }
         if (up) standOn(view, reserve)
-        val head = if (up) maxOf(panelTop, bars.top + gap) else panelTop + top
+        val head = if (up) maxOf(panelTop, bars.top + gap) else SearchWindowFit.placeTop(view, panelTop, bars.top)
         val pill = (WINDOW_PILL_DP * density).toInt()
         val screen = (view.parent as? View)?.height?.takeIf { it > 0 }
             ?: view.resources.displayMetrics.heightPixels
@@ -838,10 +883,7 @@ class SearchController(
         val grows = capped != BoundedRecyclerView.NO_CAP && cap > capped
         laterCap = cap.takeIf { up && grows && ride?.busy == true }
         if (laterCap == null) ui.searchResults.maxHeight = cap
-        // The last row's own spacing already sits under it; the card
-        // ends a step past it, near its side margins.
-        val foot = (WINDOW_FOOT_DP * density).toInt()
-        ui.searchResults.setPadding(0, if (up) foot else 0, 0, if (up) 0 else foot)
+        fitWindowFoot(ui)
     }
 
     private fun standOn(view: View, foot: Int) {
@@ -850,6 +892,17 @@ class SearchController(
         if (params.bottomMargin == foot) return
         params.bottomMargin = foot
         view.layoutParams = params
+    }
+
+    private fun fitWindowFoot(ui: ViewSearchOverlayBinding) {
+        if (!windowMode()) return
+        val foot = binding.root.dp(WINDOW_FOOT_DP).toInt()
+        // Nebula: the window that grows up ends over its list, not under it.
+        if (growsUp()) {
+            ui.searchResults.setPadding(0, foot, 0, 0)
+        } else {
+            SearchWindowFit.fitFoot(ui.searchResults, ui.searchPill, foot)
+        }
     }
 
     private fun applyStyle(ui: ViewSearchOverlayBinding) {

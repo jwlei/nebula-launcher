@@ -159,6 +159,17 @@ class SourceRulesTest {
         assertEquals("name these for TalkBack", emptyList<String>(), unnamed)
     }
 
+    @Test
+    fun `edit page buttons take taps above the shadowed top search bar`() {
+        // Touch order compares the bar with the overlay root, not its buttons.
+        val searchShadowDp = 4 // SearchBarView.apply
+        val overlay = viewWithId("view_edit_mode.xml", "editModeRoot")
+        val sheet = viewWithId("activity_launcher.xml", "editWidgetSheet")
+        fun Element.elevationDp() = androidAttr("elevation").removeSuffix("dp").toFloatOrNull() ?: 0f
+        assertTrue(overlay.elevationDp() > searchShadowDp)
+        assertTrue(overlay.elevationDp() < sheet.elevationDp())
+    }
+
     private fun viewWithId(layout: String, id: String): Element {
         val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
             .newDocumentBuilder().parse(File(layouts, layout))

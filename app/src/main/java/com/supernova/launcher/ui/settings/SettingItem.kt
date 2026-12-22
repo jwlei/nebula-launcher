@@ -30,7 +30,7 @@ sealed class SettingItem {
 
     // Nebula (K1): the settings inside the dialog a row opens, each found by
     // its own name and leading to the row.
-    private var innerTitles: List<Int> = emptyList()
+    protected var innerTitles: List<Int> = emptyList()
 
     fun findsInside(vararg titles: Int): SettingItem = apply { innerTitles = titles.toList() }
 
@@ -203,6 +203,9 @@ sealed class SettingItem {
         val titleText: CharSequence? = null,
         val look: RowLook = RowLook()
     ) : SettingItem() {
+        // Nebula: kept where every row keeps them (findsInside).
+        fun withSearchTitles(@StringRes vararg titles: Int): Row = apply { innerTitles = titles.toList() }
+
         // A long press, for a row that also offers it (About's version
         // copies the device details, #279); null for none.
         var onLongClick: (() -> Unit)? = null
@@ -210,6 +213,7 @@ sealed class SettingItem {
 
         fun withLook(look: RowLook): Row =
             Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
+                row.innerTitles = innerTitles
                 row.onLongClick = onLongClick
                 reset?.let { row.resettable(it) }
             }

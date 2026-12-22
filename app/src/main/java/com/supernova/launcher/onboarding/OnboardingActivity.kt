@@ -86,11 +86,18 @@ import kotlin.random.Random
 //
 // The fresh-install home screen is planted as the wizard opens, so it is
 // there under the first run and in the preview; picking another grid
-// plants it again on that grid. Finishing, skipping or restoring a backup
-// writes onboarding_done and homePromptShown together, so the launcher's own
-// home prompt never asks again. Settings' "Quick start" re-runs it with
-// EXTRA_RERUN: the same pages over the current setup, back to Settings at
-// the end.
+// plants it again on that grid. The starting picks come with the planting
+// only: a run that opens again, after one left unfinished, shows the home
+// screen as it now is and changes nothing until something is picked (#583).
+// Nebula: a grid picked then plants it again only while it is still as
+// planted (PlantedLayout), whichever run planted it, where upstream leaves
+// that to the run that did.
+// Finishing, skipping or restoring a backup writes onboarding_done and
+// homePromptShown together, so the launcher's own home prompt never asks
+// again; a restore writes them as it lands, not once the home-role prompt
+// answers, which a process restart loses. Settings' "Quick start" re-runs it
+// with EXTRA_RERUN: the same pages over the current setup, back to Settings
+// at the end.
 class OnboardingActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityOnboardingBinding
@@ -117,7 +124,9 @@ class OnboardingActivity : AppCompatActivity() {
     // The backup brought its own home screen and settings: nothing is left
     // to set up but making it the home app, as the last page would.
     private val backup = com.supernova.launcher.ui.BackupTransfer(
-        this, { viewModel }, onImported = { askHomeRoleThen(::finishOnboarding) }
+        this, { viewModel },
+        onRestored = { viewModel.markOnboardingComplete() },
+        onImported = { askHomeRoleThen(::finishOnboarding) }
     )
 
     // What Set as my home screen does once the default-home prompt answers

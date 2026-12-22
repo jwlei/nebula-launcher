@@ -132,7 +132,7 @@ object LauncherSettingsPage {
             ),
             SettingItem.Row(
                 R.string.restart_link,
-                subtitle = { context.getString(R.string.restart_supernova_subtitle) },
+                subtitle = { context.getString(R.string.restart_launcher_subtitle) },
                 onClick = actions.restartLauncher,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_restart, end = 0)
             ),

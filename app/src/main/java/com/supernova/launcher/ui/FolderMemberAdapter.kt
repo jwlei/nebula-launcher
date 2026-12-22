@@ -33,9 +33,6 @@ class FolderMemberAdapter(
     // drawer; set before the first bind.
     var decorateIcon: (Drawable?, LauncherItem) -> Drawable? = { icon, _ -> icon }
 
-    // Nebula: a member's notification count, said after its name.
-    var badgeCount: (LauncherItem) -> Int = { 0 }
-
     // A member shortcut's own stored picture, as the home screen draws it;
     // null falls back to its app's icon. Set before the first bind.
     var shortcutIcon: (LauncherItem) -> Drawable? = { null }
@@ -53,6 +50,10 @@ class FolderMemberAdapter(
     // icon-swipe listener to each tile it binds. Unset elsewhere (drawer
     // folders, the private space), where tiles have no swipes.
     var attachSwipe: ((View, LauncherItem) -> Unit)? = null
+
+    // A member's menu rows a screen reader also gets as actions on its tile
+    // (IconActions), given the tile they act from.
+    var actions: (View, LauncherItem) -> List<IconAction> = { _, _ -> emptyList() }
 
     // Where a tile's views come from: FolderPopup has some ready.
     var newTile: (ViewGroup) -> ItemIconBinding = { parent ->
@@ -149,6 +150,8 @@ class FolderMemberAdapter(
                     ?.let { decorateIcon(it, item) }
                     ?: binding.root.context.getDrawable(com.supernova.launcher.R.drawable.ic_folder)
             )
+            // The shown badge's count, said with the name bindName set.
+            binding.root.redescribeIcon(binding.icon.drawable)
             binding.icon.foreground = swipeMark(item)
             binding.root.onTouched = if (opensOnTap(item)) {
                 { down -> onFolderTouched?.invoke(item, down) }
@@ -163,17 +166,17 @@ class FolderMemberAdapter(
             // A recycled tile drops the last member's swipe first.
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
+            IconActions.attach(binding.root) { actions(binding.root, item) }
         }
 
         // The label, and what a screen reader says even when it is hidden or
-        // blank. An app's own name is from its Edit here, as on the home
-        // screen (overrideFor); a drawer folder's apps carry the drawer's
-        // (#493).
+        // blank: a folder inside says "folder" too (#602). An app's own name
+        // is from its Edit here, as on the home screen (overrideFor); a
+        // drawer folder's apps carry the drawer's (#493).
         private fun bindName(item: LauncherItem) {
             val name = item.givenName
             binding.label.text = if (item.hideLabel) "" else name
-            val spoken = if (item.itemType == ItemType.FOLDER) binding.root.context.shownFolderName(name) else name
-            binding.root.contentDescription = binding.root.resources.withBadgeCount(spoken, badgeCount(item))
+            binding.root.describeIcon(name, item.itemType == ItemType.FOLDER, icon = null)
         }
 
         // A folder opens on a tap, unless it is swipe-to-open: its tap opens

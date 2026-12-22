@@ -400,15 +400,21 @@ class LauncherRepository(private val context: Context) {
     // The app list went from [before] to [now]: see AppNames and
     // AppRetargets. Icons left on a switched-off activity are looked for on
     // every scan, not only on a change: one may have been left so while the
-    // launcher wasn't running, or by an older version.
+    // launcher wasn't running, or by an older version. So are app icons an
+    // older import left with no name (AppNames.filled, #610).
     suspend fun followApps(
         before: List<LaunchableApp>,
         now: List<LaunchableApp>,
         main: (packageName: String, userSerial: Long) -> String?
     ) {
         AppKeyMoves.moves(before, now).takeIf { it.isNotEmpty() }?.let { moveAppKeys(it) }
-        if (before == now && !AppRetargets.needed(modelFlow.first(), now)) return
-        mutate { current -> AppRetargets.followedOnEvery(current, before, now, main) }
+        val model = modelFlow.first()
+        // Nebula: a missing name is filled in on every home screen too.
+        val everywhere = model.copy(items = LauncherModes.itemsOf(model))
+        if (before == now && !AppRetargets.needed(model, now) && AppNames.blanks(everywhere, now) == 0) return
+        mutate { current ->
+            LauncherModes.onEvery(AppRetargets.followedOnEvery(current, before, now, main)) { AppNames.filled(it, now) }
+        }
     }
 
     // What the drawer keeps by activity, moved to the one an app swapped to:
@@ -997,8 +1003,8 @@ class LauncherRepository(private val context: Context) {
         mutate { CustomIcons.reset(it, kinds) }
     }
 
-    suspend fun resetHiddenLabels() {
-        mutate { HiddenLabels.reset(it) }
+    suspend fun resetHiddenLabels(apps: List<LaunchableApp>) {
+        mutate { HiddenLabels.reset(it, apps) }
     }
 
     // Feed cards (model v5). Upsert-by-id so the editor's save path is one
@@ -1201,7 +1207,7 @@ class LauncherRepository(private val context: Context) {
         // Nebula: the apps not on this phone (SkippedApps).
         val droppedApps: List<SkippedApp>,
         val widgetsNeedingRebind: Int,
-        // Another launcher's items Supernova has no place for.
+        // Another launcher's items Super Launcher has no place for.
         val leftOut: Int = 0,
         // Nebula: the parts of another launcher's backup besides its home
         // screen, and whether that came too.
@@ -1274,7 +1280,14 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload
         }
-        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current))
+        // Nebula: on every home screen, not only the one that shows.
+        val named = LauncherModes.onEvery(current.model) { layout ->
+            AppNames.restored(
+                layout, context.packageName, context.getString(R.string.app_label),
+                context.getString(R.string.settings_launcher_label)
+            )
+        }
+        val retired = withRetiredPrefs(raw, withRetiredFolderSort(raw, current.copy(model = named)))
         // Each bar's own search behaviour, folded into one (SearchUnify).
         val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
         // Nebula: before anything is looked up here by its profile.
@@ -1301,7 +1314,7 @@ class LauncherRepository(private val context: Context) {
 
     // Another launcher's home screen in place of this one: its icons, folders
     // and widgets where they were, the grids sized to hold them. Everything
-    // else stays Supernova's: the other settings, per-app looks, feed cards.
+    // else stays Super Launcher's: the other settings, per-app looks, feed cards.
     internal suspend fun importLayout(
         picked: com.supernova.launcher.data.imports.PickedLayout,
         currentPrefs: LauncherPrefs,
@@ -1445,22 +1458,16 @@ class LauncherRepository(private val context: Context) {
         ShortcutPins.repin(context, LauncherModes.itemsOf(model))
     }
 
-    // The fresh-install layout (see DefaultLayoutBuilder), written only into a
-    // model that holds nothing at all: an upgrade from an older version, a
-    // restored backup, or anything the user has already placed keeps its own
-    // layout untouched. Being once-per-install is the caller's business -
-    // LauncherPreferences.claimDefaultLayoutSeed.
+    // Both checks run under the layout lock, after the apps for the new
+    // grid have been resolved. A home edit or import may have landed since.
+    private val defaultLayout = DefaultLayoutSeed()
+
     suspend fun seedDefaultLayout(items: List<LauncherItem>) {
-        if (items.isEmpty()) return
-        mutate { current -> if (current.items.isEmpty()) current.copy(items = items) else current }
+        mutate { current -> defaultLayout.plant(current, items) }
     }
 
-    // The first run's grid step: the planted layout again, built for the
-    // grid just picked. Only ever over the layout the wizard planted, which
-    // nobody can have touched under it.
     suspend fun replantDefaultLayout(items: List<LauncherItem>) {
-        if (items.isEmpty()) return
-        mutate { current -> current.copy(items = items) }
+        mutate { current -> defaultLayout.replant(current, items) }
     }
 
     // Settings > Reset to default. The auto-backup snapshot goes first so the

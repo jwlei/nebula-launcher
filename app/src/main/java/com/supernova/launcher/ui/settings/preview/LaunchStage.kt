@@ -14,6 +14,7 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.IconLanding
 import com.supernova.launcher.ui.IconLift
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.LaunchPrelude
@@ -29,7 +30,7 @@ import kotlin.math.max
 // system plays, at the system's (LaunchPreviewTime.Speeds).
 internal class LaunchStage(
     private val host: FrameLayout,
-    private val home: View,
+    home: View,
     private val target: View?,
     // The tapped app's colour, null when it has none: Circle then fills
     // white, as the launcher does.
@@ -38,6 +39,7 @@ internal class LaunchStage(
     private val context: Context = host.context
     private val density = context.resources.displayMetrics.density
     private val targetIcon = (target as? ImageView)?.drawable
+    private val landing = target?.let(::IconLanding)
     private val circle = CircleView(context, appColor ?: Color.WHITE)
     val window: FrameLayout = appWindow(appColor ?: context.getColor(R.color.textSecondary))
     private val liftSize = (MotionPreviewParts.ICON_DP * density).toInt().toFloat()
@@ -48,10 +50,14 @@ internal class LaunchStage(
         pivotY = 0f
     }
     private val placed = RectF()
-    private val from = RectF()
 
     // How long each part takes against normal speed.
     var speeds = LaunchPreviewTime.Speeds.NORMAL_SPEEDS
+
+    // Nebula: the icon settles at the launcher's speed (LaunchPrelude), so
+    // the way back lasts that long, and never less than the app's fade.
+    private val settleMs: Long get() = LaunchPreviewTime.scaled(IconLanding.SETTLE_MS.toFloat(), speeds.own)
+    val closeMs: Long get() = maxOf(FADE_OUT_MS.toLong(), settleMs)
 
     private val decelerate = DecelerateInterpolator(DECELERATE)
     private val accelerateCubic = AccelerateInterpolator(ACCELERATE_CUBIC)
@@ -68,7 +74,7 @@ internal class LaunchStage(
     // Everything at rest: the home page alone, its tapped icon at `press`
     // of its size.
     fun reset(press: Float = 1f) {
-        listOf(home, window, circle, target).forEach { view ->
+        listOf(window, circle, target).forEach { view ->
             view ?: return@forEach
             view.alpha = 1f
             view.scaleX = 1f
@@ -101,12 +107,16 @@ internal class LaunchStage(
         }
     }
 
-    // The app fading off the home page, `alpha` of the way back in.
-    fun closing(alpha: Float) {
-        window.alpha = alpha
-        circle.alpha = alpha
+    // Preview button Back, with the app fading over the home page.
+    fun closing(style: LaunchAnimation, elapsed: Long) {
+        window.visibility = View.VISIBLE
+        window.alpha = 1f - (elapsed / FADE_OUT_MS).coerceAtMost(1f)
+        circle.alpha = window.alpha
         lift.visibility = View.INVISIBLE
         target?.alpha = 1f
+        if (style == LaunchAnimation.ADAPTIVE_ICON) {
+            landing?.place(LaunchPreviewTime.fraction(elapsed, settleMs))
+        }
     }
 
     private fun fraction(o: Long, duration: Long, curve: TimeInterpolator): Float =
@@ -129,9 +139,9 @@ internal class LaunchStage(
         window.translationY = lerp(start.top, 0f, f)
     }
 
-    // The launcher's lifted icon (IconLift): it heads for the centre,
-    // swelling as it fades, and once nearly gone the system scales the app
-    // up from where it has got to.
+    // The launcher's lifted icon (IconLift): it heads for the center,
+    // swelling as it fades, while the system scales the app up from the
+    // tapped icon's place.
     private fun adaptive(o: Long, icon: Rect) {
         target?.alpha = 0f
         lift.visibility = View.VISIBLE
@@ -148,13 +158,8 @@ internal class LaunchStage(
         lift.scaleX = placed.width() / liftSize
         lift.scaleY = placed.height() / liftSize
         lift.alpha = timeline.alpha(ms)
-        val handOff = LaunchPreviewTime.scaled(timeline.handOffMs, speeds.own)
-        if (o < handOff) {
-            window.visibility = View.INVISIBLE
-        } else {
-            timeline.place(timeline.handOffMs, start, from)
-            scaleUp(fraction(o - handOff, speeds.bySystem(ZOOM_MS), decelerate), from)
-        }
+        window.alpha = 1f - lift.alpha
+        scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), start)
     }
 
     // The icon's colour fills the screen as a circle from it, on the
@@ -203,6 +208,7 @@ internal class LaunchStage(
     }
 
     private companion object {
+        const val FADE_OUT_MS = 240f
         const val REVEAL_MS = 350L
         const val ZOOM_MS = 300L
         // launch_fade_enter's length.

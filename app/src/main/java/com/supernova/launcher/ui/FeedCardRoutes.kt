@@ -6,6 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchTarget
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.feed.CardItems
 import com.supernova.launcher.feed.FeaturedType
 import com.supernova.launcher.feed.FeedCard
 import java.util.UUID
@@ -143,7 +144,7 @@ class FeedCardRoutes(
         at: android.graphics.PointF,
         onResize: ((FeedCard, View) -> Unit)?
     ) {
-        val widgetCard = com.supernova.launcher.feed.CardItems.isWidget(card)
+        val widgetCard = CardItems.isWidget(card)
         val widget = widgetCard && widgets().hosts(card)
         val rows = ArrayList<Triple<Int, Int, () -> Unit>>()
         fun add(label: Int, icon: Int, run: () -> Unit) {
@@ -164,8 +165,8 @@ class FeedCardRoutes(
         }
         // The widget's own settings screen, as its menu on the home screen
         // offers (#417).
-        if (widget && widgets().isReconfigurable(card.appWidgetId)) {
-            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(card.appWidgetId) }
+        CardItems.widgetSettingsId(card) { widget && widgets().isReconfigurable(it) }?.let { widgetId ->
+            add(R.string.widget_settings, R.drawable.ic_menu_edit) { widgets().openWidgetSettings(widgetId) }
         }
         if (widget) {
             val label = if (card.fillPage) R.string.card_menu_fullscreen_off else R.string.card_menu_fullscreen

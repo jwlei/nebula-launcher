@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemWidgetPickerHeaderBinding
@@ -132,6 +133,7 @@ class WidgetPickerAdapter(
     var onNoMatches: (Boolean) -> Unit = {}
 
     private fun rebuild() {
+        val previous = flat.toList()
         flat.clear()
         val q = query
         for (group in groups) {
@@ -171,7 +173,22 @@ class WidgetPickerAdapter(
             }
             flat.addAll(shortcuts)
         }
-        notifyDataSetChanged()
+        // Keep the focused header and unchanged rows in place as groups
+        // expand or finish loading. Nebula: a row also draws its slice of the
+        // one card, which the rows beside it shape.
+        DiffUtil.calculateDiff(object : DiffUtil.Callback() {
+            override fun getOldListSize() = previous.size
+            override fun getNewListSize() = flat.size
+
+            override fun areItemsTheSame(old: Int, new: Int): Boolean {
+                val a = previous[old]
+                val b = flat[new]
+                return if (a is WidgetPickerEntry.Header && b is WidgetPickerEntry.Header) a.key == b.key else a == b
+            }
+
+            override fun areContentsTheSame(old: Int, new: Int) =
+                previous[old] == flat[new] && previous.shapeAt(old) == flat.shapeAt(new)
+        }, false).dispatchUpdatesTo(this)
         onNoMatches(q.isNotEmpty() && flat.isEmpty() && loading.isEmpty())
     }
 
@@ -179,12 +196,9 @@ class WidgetPickerAdapter(
     // hairline between two closed apps, and an open app tinted with its rows.
     private fun shapeAsCard(view: View, position: Int) {
         val colors = look ?: return
-        val entry = flat[position]
-        val over = flat.getOrNull(position - 1)
-        val closed = entry is WidgetPickerEntry.Header && !entry.expanded
-        val lined = closed && over is WidgetPickerEntry.Header && !over.expanded
-        val fill = if (closed) colors.card else colors.tinted
-        view.background = colors.row(position == 0, position == flat.lastIndex, fill, lined)
+        val shape = flat.shapeAt(position)
+        val fill = if (shape.closed) colors.card else colors.tinted
+        view.background = colors.row(shape.first, shape.last, fill, shape.lined)
         (view.layoutParams as? ViewGroup.MarginLayoutParams)?.let { lp ->
             val side = view.resources.getDimensionPixelSize(R.dimen.settings_gutter)
             lp.setMargins(side, 0, side, 0)
@@ -246,6 +260,9 @@ class WidgetPickerAdapter(
                 }
             }
             binding.headerCount.text = parts.joinToString(", ")
+            // One focus stop per app, including its count. Nebula: open or
+            // closed is the row's state (SpokenRole.folds), said with it.
+            binding.root.contentDescription = (listOf(entry.label) + parts).joinToString(", ")
             binding.headerChevron.rotation = if (entry.expanded) 180f else 0f
             SpokenRole.folds(binding.root, entry.expanded)
             binding.root.setOnClickListener { toggle(entry.key) }
@@ -323,7 +340,7 @@ class WidgetPickerAdapter(
                 when (entry.target) {
                     is ShortcutTarget.Action -> R.string.launcher_action_row_subtitle
                     ShortcutTarget.Activities -> R.string.activities_row_subtitle
-                    is ShortcutTarget.Create -> R.string.shortcut_row_subtitle
+                    is ShortcutTarget.Create, is ShortcutTarget.Contact -> R.string.shortcut_row_subtitle
                 }
             )
             binding.root.setOnClickListener { onPickShortcut(entry.target) }
@@ -348,3 +365,16 @@ class WidgetPickerAdapter(
         private val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
     }
 }
+
+// Nebula: a row's slice of the list's one card: whether it is at the card's
+// top or bottom, a closed app, and under another closed one, where a hairline
+// parts the two.
+private data class RowShape(val first: Boolean, val last: Boolean, val closed: Boolean, val lined: Boolean)
+
+private fun List<WidgetPickerEntry>.shapeAt(position: Int): RowShape {
+    val closed = isClosedApp(position)
+    return RowShape(position == 0, position == lastIndex, closed, lined = closed && isClosedApp(position - 1))
+}
+
+private fun List<WidgetPickerEntry>.isClosedApp(position: Int): Boolean =
+    (getOrNull(position) as? WidgetPickerEntry.Header)?.expanded == false

@@ -15,24 +15,21 @@ import java.util.concurrent.atomic.AtomicReference
 // still waiting, as Launcher3 does.
 object WallpaperOffsets {
 
-    private class Offset(val token: IBinder, val x: Float, val step: Float?)
+    private class Offset(val token: IBinder, val x: Float, val step: Float)
 
     private val handler by lazy {
         Handler(HandlerThread("wallpaper-offsets").apply { start() }.looper)
     }
 
-    // Nebula: swapped atomically. A flush taking the offset between the
-    // check and the store left one waiting that no later call posted for,
-    // and the wallpaper stopped following the pages.
-    private val pending = AtomicReference<Offset?>(null)
+    private val pending = AtomicReference<Offset>()
     private var manager: WallpaperManager? = null
     private var sentStep: Float? = null
 
-    // `step` is the offset step for the page count, or null when unchanged.
-    fun send(context: Context, token: IBinder, x: Float, step: Float?) {
+    // Swap in one operation: a flush must never clear a newer page's
+    // offset between reading the previous one and claiming it.
+    fun send(context: Context, token: IBinder, x: Float, step: Float) {
         if (manager == null) manager = WallpaperManager.getInstance(context.applicationContext)
-        val queued = pending.getAndUpdate { Offset(token, x, step ?: it?.step) }
-        if (queued == null) handler.post(::flush)
+        if (pending.getAndSet(Offset(token, x, step)) == null) handler.post(::flush)
     }
 
     // A wallpaper command - a tap on the home screen (#379), say. A live
@@ -85,9 +82,9 @@ object WallpaperOffsets {
         val offset = pending.getAndSet(null) ?: return
         val wallpaper = manager ?: return
         runLogged("set wallpaper offset") {
-            offset.step?.takeIf { it != sentStep }?.let {
-                wallpaper.setWallpaperOffsetSteps(it, 0f)
-                sentStep = it
+            if (offset.step != sentStep) {
+                wallpaper.setWallpaperOffsetSteps(offset.step, 0f)
+                sentStep = offset.step
             }
             wallpaper.setWallpaperOffsets(offset.token, offset.x, 0f)
         }

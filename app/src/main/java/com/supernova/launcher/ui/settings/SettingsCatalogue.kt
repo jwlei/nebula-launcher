@@ -601,7 +601,7 @@ object SettingsCatalogue {
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
                     onClick = actions.pickDesktopGrid
-                ).resettable(
+                ).withSearchTitles(R.string.grid_rows, R.string.grid_cols, R.string.subgrid).resettable(
                     RowReset({ a, b ->
                         a.gridCols != b.gridCols || a.gridRows != b.gridRows || a.subgrid != b.subgrid
                     }) {
@@ -843,7 +843,7 @@ object SettingsCatalogue {
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Slider(
                     R.string.dock_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     get = { (it.dockIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.dockIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -962,6 +962,8 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.pickDrawerGrid
+                ).withSearchTitles(
+                    R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
                 ).resettable(
                     RowReset({ a, b ->
                         a.drawerRows != b.drawerRows || a.drawerColumns != b.drawerColumns ||
@@ -1061,7 +1063,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.drawer_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     get = { (it.drawerIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.drawerIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -1399,10 +1401,13 @@ object SettingsCatalogue {
                     get = { it.searchWindowHint },
                     set = { viewModel.set(Pref.searchWindowHint, it) }
                 ),
+                // Kept under its old key and field: the recent apps row, and
+                // in WINDOW mode the tabs that took its place (#590).
                 SettingItem.Toggle(
-                    R.string.search_recent_apps,
+                    R.string.search_suggested_apps,
                     get = { it.searchRecentApps },
-                    set = { viewModel.set(Pref.searchRecentApps, it) }
+                    set = { viewModel.set(Pref.searchRecentApps, it) },
+                    subtitle = R.string.search_suggested_apps_summary
                 ),
                 SettingItem.Toggle(
                     R.string.search_contact_cards,
@@ -1751,7 +1756,7 @@ object SettingsCatalogue {
                 ),
                 SettingItem.Slider(
                     R.string.folder_icon_scale,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     get = { (it.folderIconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.folderIconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -1864,7 +1869,7 @@ object SettingsCatalogue {
                 SettingItem.Header(R.string.group_size_labels),
                 SettingItem.Slider(
                     R.string.icon_size,
-                    min = 70, max = 200,
+                    min = Pref.ICON_PERCENT_MIN, max = 200,
                     get = { (it.iconScale * 100f).roundToInt() },
                     set = { viewModel.set(Pref.iconScale, it / 100f) },
                     display = { context.getString(R.string.opacity_percent, it) },
@@ -2282,9 +2287,11 @@ object SettingsCatalogue {
                     R.string.lock_method,
                     subtitle = {
                         context.getString(
-                            if (it.lockMethod == LockMethod.DEVICE_ADMIN)
-                                R.string.lock_method_device_admin
-                            else R.string.lock_method_accessibility
+                            when (it.lockMethod) {
+                                LockMethod.DEVICE_ADMIN -> R.string.lock_method_device_admin
+                                LockMethod.ROOT -> R.string.lock_method_root
+                                LockMethod.ACCESSIBILITY -> R.string.lock_method_accessibility
+                            }
                         )
                     },
                     onClick = actions.pickLockMethod
@@ -2436,7 +2443,7 @@ object SettingsCatalogue {
                 ).describedBy(R.string.labs_clear_icon_cache_summary)
             )
         ),
-        // Every access Supernova can ask for, each with its state; a tap
+        // Every access Super Launcher can ask for, each with its state; a tap
         // grants it or opens the system screen that does.
         SettingsSection(
             R.string.permissions,

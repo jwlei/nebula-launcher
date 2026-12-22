@@ -47,7 +47,7 @@ internal object DockShape {
     // Behind the navigation bar the dock's bottom corners are the screen's
     // own, unless it is the pill (DockPill), which stays round.
     fun screenCornered(prefs: LauncherPrefs, edges: Edges, corners: ScreenCorners): Boolean =
-        edges.behindNav && corners.known && !prefs.dockBgPill
+        edges.behindNav && corners.hasBottomCorners && !prefs.dockBgPill
 
     // [TL, TR, BR, BL] in px: the top ones the Background radius, the bottom
     // ones the screen's where it meets them, square where the dock runs to

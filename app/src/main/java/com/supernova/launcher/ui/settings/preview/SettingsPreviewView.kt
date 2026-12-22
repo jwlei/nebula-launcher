@@ -18,6 +18,7 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.BadgeLook
 import com.supernova.launcher.ui.DockBgStyle
+import com.supernova.launcher.ui.DrawerTabSlot
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderPreviewStyle
 import com.supernova.launcher.ui.IconFitRoom
@@ -25,6 +26,7 @@ import com.supernova.launcher.ui.LabelContext
 import com.supernova.launcher.ui.LabelStyler
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SearchBarButtons
+import com.supernova.launcher.ui.alignSearchBarDate
 import com.supernova.launcher.ui.SearchBarChip
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchBarView
@@ -959,6 +961,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         if (buttons.isNotEmpty() || index) {
             field.setPaddingRelative(dp(SEARCH_BAR_INSET_DP), 0, dp(DRAWER_BUTTON_END_DP), 0)
         }
+        alignSearchBarDate(field, dp(DRAWER_ICON_DP))
         drawerField = field
         drawerFieldPill = pill
         drawerFieldIcon = icon
@@ -1135,12 +1138,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         val apps by lazy { sampleApps(viewModel, slots) }
         repeat(slots) { index ->
             val (label, icon) = dockSlot(index, own) { apps } ?: return@repeat
-            // A dock item's own padding, which its box stays inside, so a
-            // big icon stops growing where the dock's does.
+            // The whole slot width is available to the icon, as in the dock.
             // Two label lines, as item_icon.xml has them (LabelStyler).
             val column = iconColumn(icon, label, labelLines = 2, keepInsideSlot = true)
             val padV = dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
-            column.setPadding(dp(DOCK_ITEM_PADDING_H_DP), padV, dp(DOCK_ITEM_PADDING_H_DP), padV)
+            column.setPadding(0, padV, 0, padV)
             slotViews += column
             bar.addView(column, slotParams())
         }
@@ -1264,8 +1266,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         val width = resources.displayMetrics.widthPixels
         val count = prefs.dockCount.coerceAtLeast(1)
         val scale = if (prefs.dockMatchDesktop) prefs.iconScale * desktopDrawnFit(prefs) else prefs.dockIconScale
-        val slotLimit = (width - 2 * frame.padSide) / count - dp(DOCK_ITEM_PADDING_H_DP * 2)
-        val box = minOf((dp(ICON_BASE_DP) * scale).toInt(), slotLimit.coerceAtLeast(1))
+        val slotWidth = (width - 2 * frame.padSide) / count
+        val box = IconFitRoom.dockBoxPx((dp(ICON_BASE_DP) * scale).toInt(), slotWidth.coerceAtLeast(1))
         val iconTop = frame.padTop + dp(DOCK_SLOT_PADDING_V_DP + DOCK_ITEM_PADDING_V_DP)
         return com.supernova.launcher.ui.DockShape.cornerRoomPx(
             dockRadiusPx(prefs).toInt(),
@@ -1462,7 +1464,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         )
         val image = ImageView(context)
         val folderIcon = FolderIconDrawable.composed(context, prefs, icons, dp(64))
-        // Badge folders: the members' count on the folder's icon.
+        // Folder badges: the members' count on the folder's icon.
         image.setImageDrawable(
             if (prefs.badges && prefs.folderBadges && icons.isNotEmpty()) {
                 BadgeLook(prefs, resources.displayMetrics.density).wrap(folderIcon, SAMPLE_COUNT)
@@ -1954,18 +1956,21 @@ class SettingsPreviewView @JvmOverloads constructor(
         val tabs = android.view.LayoutInflater.from(context)
             .inflate(R.layout.preview_drawer_tabs, this, false) as com.google.android.material.tabs.TabLayout
         styleTabs(tabs, prefs, resolved)
-        // All, Work, the group tabs with their picked icons, and Private,
-        // each with the group id it stands for.
+        // All, the group tabs with their picked icons, Work and Private, in
+        // the drawer's order (DrawerTabSlot), each with the group id it
+        // stands for.
         val glyph = com.supernova.launcher.ui.TabIcons
         val icons = com.supernova.launcher.ui.ItemIcons(context, viewModel)
-        val entries = buildList {
-            if (set.all) add(Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) })
-            if (set.work) {
-                add(Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) })
-            }
-            if (set.groups) groups.forEach { group -> add(Triple(group.id, group.name) { groupTabIcon(icons, group) }) }
-            if (set.private) {
-                add(Triple(null, context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) })
+        val tabGroups = if (set.groups) groups else emptyList()
+        val entries = DrawerTabSlot.order(set.all, tabGroups, set.work, set.private).map { slot ->
+            when (slot) {
+                DrawerTabSlot.All ->
+                    Triple(null, context.getString(R.string.drawer_all)) { glyph.glyph(context, glyph.ALL) }
+                is DrawerTabSlot.Group -> Triple(slot.group.id, slot.group.name) { groupTabIcon(icons, slot.group) }
+                DrawerTabSlot.Work ->
+                    Triple(null, context.getString(R.string.drawer_work)) { glyph.glyph(context, glyph.WORK) }
+                DrawerTabSlot.Private ->
+                    Triple(null, context.getString(R.string.drawer_private)) { glyph.glyph(context, glyph.PRIVATE) }
             }
         }
         val content = prefs.drawerTabContent
@@ -2362,9 +2367,6 @@ class SettingsPreviewView @JvmOverloads constructor(
         const val ICON_BASE_DP = 48
         const val MAX_ICON_SCALE = 2f
         const val ROOM_SHARE = 0.5f
-        // A dock item's side padding (LauncherActivity.DOCK_ITEM_PADDING_H_DP).
-        // A dock item's side padding, as the dock's (IconFitRoom.PADDING_DP).
-        const val DOCK_ITEM_PADDING_H_DP = IconFitRoom.PADDING_DP
         // The apps the closed icon shows, which the window's automatic
         // column count is worked out for.
         const val FOLDER_SAMPLE_APPS = 9

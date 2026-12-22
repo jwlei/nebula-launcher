@@ -3,7 +3,6 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import android.widget.LinearLayout
 import androidx.core.view.isNotEmpty
 import com.supernova.launcher.data.DockRows
 
@@ -17,7 +16,7 @@ import com.supernova.launcher.data.DockRows
 class DockGridLayout @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null
-) : LinearLayout(context, attrs) {
+) : DockBar(context, attrs) {
 
     var columns: Int = 1
         set(value) {

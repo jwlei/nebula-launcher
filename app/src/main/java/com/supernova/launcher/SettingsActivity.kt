@@ -5,6 +5,7 @@ import com.supernova.launcher.ui.theme.AccentTheme
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
@@ -31,6 +32,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.data.CornerCut
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
@@ -88,6 +90,7 @@ import com.supernova.launcher.ui.settings.SettingsAdapter
 import com.supernova.launcher.ui.settings.SettingsCatalogue
 import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
+import com.supernova.launcher.ui.settings.SettingsTabSwipe
 import com.supernova.launcher.ui.settings.StylePickerSheet
 import com.supernova.launcher.ui.settings.SurfaceOpacity
 import com.supernova.launcher.ui.textSizeOf
@@ -159,11 +162,17 @@ class SettingsActivity : AppCompatActivity() {
     private lateinit var previewFold: com.supernova.launcher.ui.settings.PreviewFold
     private lateinit var sections: List<SettingsSection>
     private lateinit var styleSection: SettingsSection
-    // The cards under the root list's and the Style tab's rows.
+    // The cards under the root list's and the Styles tab's rows.
     private lateinit var groupCards: com.supernova.launcher.ui.settings.SettingsGroupDecoration
     private lateinit var stickyLabels: com.supernova.launcher.ui.settings.StickyGroupLabels
 
     private var currentTab = Tab.SETTINGS
+    private lateinit var tabSwipe: SettingsTabSwipe
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) tabSwipe.finishSettle()
+        return super.dispatchTouchEvent(ev)
+    }
 
     // Nebula: the pages Back returns through.
     private val trail = com.supernova.launcher.ui.settings.PageTrail()
@@ -187,6 +196,8 @@ class SettingsActivity : AppCompatActivity() {
     // wallpaper under it, which only the pane's hole lets through.
     private val windowBlur by lazy { WindowBlur(window) }
     private val previewBlur by lazy { windowBlur.source() }
+    private var previewNeedsBlur = false
+    private var windowEntered = false
 
     // A picker sheet over the blurred preview leaves the blur be (DialogDims).
     private val dialogDims by lazy { com.supernova.launcher.ui.DialogDims(window) { windowBlur.isBlurring } }
@@ -228,13 +239,9 @@ class SettingsActivity : AppCompatActivity() {
         com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
     private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, { looks })
 
-    // Nebula: Undo bars sit above the Settings/Theme tabs while they show,
-    // as the card editor's do.
-    private val undoAnchor: () -> View? = { binding.settingsTabs.takeIf { it.isVisible } }
-
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
-        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold, { binding.root }, undoAnchor)
+        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold, { binding.root }, { null })
     }
     private val ownFont =
         com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
@@ -459,23 +466,6 @@ class SettingsActivity : AppCompatActivity() {
         step.search?.let(::resumeSearch)
     }
 
-    private var navBottom = 0
-    private var navButtonsBottom = 0
-    private var listBottomPadding = 0
-
-    // A section page has no tab bar to take the navigation bar. Navigation
-    // buttons get a strip of their own under the page (the root's padding),
-    // so rows never scroll behind them (#322); a gesture handle has the rows
-    // run under it and the list only keeps its last row clear of it. The
-    // keyboard is left to cover the list: a drag on the list takes it down.
-    private fun applyListBottomPadding() {
-        val covered = if (binding.settingsTabs.isVisible) 0 else navBottom - navButtonsBottom
-        val padding = listBottomPadding + covered
-        if (binding.settingsRecycler.paddingBottom != padding) {
-            binding.settingsRecycler.updatePadding(bottom = padding)
-        }
-    }
-
     // Half the width landscape has beyond the capped content column, or 0
     // in portrait / when the window is already narrower than the cap.
     private fun contentGutter(bars: androidx.core.graphics.Insets): Int {
@@ -510,9 +500,6 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         // Nebula (C1): a long page title wraps rather than being cut.
         com.supernova.launcher.ui.settings.TitleFit.watch(binding.settingsTitle)
-        // Edge-to-edge, like the launcher window: the toolbar takes the status
-        // bar and the tab bar takes the navigation bar, so the background runs
-        // to both edges.
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // Reaches into the cutout in landscape; the inset listener below
         // unions displayCutout() so content still clears the notch.
@@ -531,67 +518,19 @@ class SettingsActivity : AppCompatActivity() {
         // screen's own background covers it.
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WALLPAPER)
         window.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
-        // Without this the system paints its own scrim over a transparent nav
-        // bar, which would sit on top of the tab bar's extended background.
+        // Keep the page colour behind the navigation buttons.
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        // Dark clock and buttons over the light surfaces, light ones over the
-        // dark; the theme's windowLightStatusBar does not survive the
-        // edge-to-edge setup above on every device, so it is set here too.
-        val lightBars = resources.getBoolean(R.bool.lightSystemBars)
-        WindowCompat.getInsetsController(window, binding.root).apply {
-            isAppearanceLightStatusBars = lightBars
-            isAppearanceLightNavigationBars = lightBars
-        }
-        // The status bar inset goes on the root, not on the toolbar: the root
-        // list hides the toolbar and shows its own big header instead, which
-        // would otherwise ride up under the clock. The side insets go on the
-        // children instead, so the tab bar's own background still reaches the
-        // window edges past a landscape cutout. Each child's design padding is
-        // captured first, because insets are re-applied on every change and
-        // setPadding is absolute, not additive.
-        val sideInsetViews = listOf(
-            binding.settingsToolbar, binding.previewFrame, binding.rootTitle, binding.rootSearch,
-            binding.settingsRecycler, binding.groupsPane, binding.settingsTabs
-        )
-        val basePadding = sideInsetViews.map { Triple(it.paddingLeft, it.paddingRight, it.paddingBottom) }
-        listBottomPadding = binding.settingsRecycler.paddingBottom
+        // Keep scrolling rows clear of the navigation buttons or gesture handle.
         ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            // tappableElement() is the 3-button bar's height and 0 for a
-            // gesture handle, which taps pass through.
-            val buttons = insets.getInsets(WindowInsetsCompat.Type.tappableElement()).bottom
-                .coerceAtMost(bars.bottom)
-            val tabsShown = binding.settingsTabs.isVisible
-            view.updatePadding(top = bars.top, bottom = if (tabsShown) 0 else buttons)
-            // Wide-screen gutter (landscape, or a tablet in either
-            // orientation): the content column is capped and centred, see
-            // WideScreen. The tab bar is excluded - its background is meant
-            // to reach both window edges.
             val gutter = contentGutter(bars)
-            sideInsetViews.forEachIndexed { index, child ->
-                val (left, right, bottom) = basePadding[index]
-                val column = if (child === binding.settingsTabs) 0 else gutter
-                child.updatePadding(
-                    left = left + bars.left + column,
-                    right = right + bars.right + column
-                )
-                if (child === binding.settingsTabs) {
-                    child.updatePadding(bottom = bottom + bars.bottom)
-                }
-                // Section pages have no tab bar to take the navigation bar,
-                // so the Drawer groups page keeps clear of a gesture handle
-                // itself; the root's padding already lifts it over buttons.
-                if (child === binding.groupsPane) {
-                    child.updatePadding(bottom = bottom + if (tabsShown) 0 else bars.bottom - buttons)
-                }
-            }
-            navBottom = bars.bottom
-            navButtonsBottom = buttons
-            applyListBottomPadding()
+            view.updatePadding(
+                left = bars.left + gutter, top = bars.top, right = bars.right + gutter, bottom = bars.bottom
+            )
             insets
         }
         // A finger drag on the list takes the keyboard down, as in the
@@ -638,8 +577,7 @@ class SettingsActivity : AppCompatActivity() {
                     ThemeEngine.applyMode(this, viewModel.state.value.prefs)
                     recreateForAccent(viewModel.state.value.prefs)
                 }
-            },
-            anchor = undoAnchor
+            }
         )
         adapter.checksNests =
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -799,7 +737,7 @@ class SettingsActivity : AppCompatActivity() {
             onFeedContactsEnabled = ::requestFeedContactsIfNeeded,
             editCard = { card ->
                 com.supernova.launcher.ui.CustomCardEditorSheet
-                    .show(this, viewModel, card, undoAnchor = binding.settingsTabs.takeIf { it.isVisible })
+                    .show(this, viewModel, card)
             },
             openNotificationAccess = {
                 com.supernova.launcher.ui.PermissionPrompts.openNotificationAccessWithHelp(this)
@@ -818,7 +756,7 @@ class SettingsActivity : AppCompatActivity() {
                     },
                     onShortcuts = {
                         com.supernova.launcher.ui.CustomCardEditorSheet
-                            .show(this, viewModel, null, undoAnchor = binding.settingsTabs.takeIf { it.isVisible })
+                            .show(this, viewModel, null)
                     },
                     requestCalendar = ::requestFeedCalendarIfNeeded,
                     requestContacts = ::requestFeedContactsIfNeeded
@@ -840,16 +778,13 @@ class SettingsActivity : AppCompatActivity() {
         sections = catalogue()
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
         renderedFeedCards = viewModel.state.value.model.feedCards
-        // A recreate (a theme or accent change) stays on the same page. The
-        // tab bar restores its own selection, and the list has to agree.
+        // A recreate (a theme or accent change) stays on the same page.
         savedInstanceState?.let { state ->
             currentTab = if (state.getString(STATE_TAB) == Tab.STYLE.name) Tab.STYLE else Tab.SETTINGS
             val sectionTitle = state.getInt(STATE_SECTION, 0)
             currentSection = sections.firstOrNull { it.title == sectionTitle && sectionTitle != 0 }
             restoredGroup = state.getString(STATE_GROUP)
-            // Where it was on the page, too. The list and the app bar bring
-            // back their own scroll, which a first showing of the page would
-            // reset to the top.
+            // Let the list restore its scroll position on the first render.
             shownPage = currentTab to currentSection?.title
             // That scroll is a row position, so the accordions open then are
             // opened again before the first render lays the rows out.
@@ -877,6 +812,9 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
         binding.settingsRecycler.addItemDecoration(stickyLabels)
+        tabSwipe = SettingsTabSwipe(binding, previews, groupCards) {
+            if (currentTab == Tab.SETTINGS) styleRows() else rootItems()
+        }
         // Watched rather than consumed: the row's own click listener still
         // runs, this only remembers where the press landed so the menu it
         // opens can appear there.
@@ -931,11 +869,16 @@ class SettingsActivity : AppCompatActivity() {
             binding.rootSearchInput.requestFocus()
             getSystemService(InputMethodManager::class.java)?.showSoftInput(binding.rootSearchInput, 0)
         }
-        binding.tabSettings.setOnClickListener { tapTab(Tab.SETTINGS) }
-        binding.tabStyle.setOnClickListener { tapTab(Tab.STYLE) }
-        // Each pill clips its press ripple to its own rounded shape.
-        binding.tabSettings.clipToOutline = true
-        binding.tabStyle.clipToOutline = true
+        // Nebula: a tab tapped or swiped to, the one showing included, is a
+        // way in (tapTab); one that only follows the page (applyHeader) isn't.
+        binding.settingsTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                val picked = Tab.entries[tab.position]
+                if (picked != currentTab) tapTab(picked)
+            }
+            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
+            override fun onTabReselected(tab: TabLayout.Tab) = tapTab(Tab.entries[tab.position])
+        })
 
         applySettingsSurface(pagePrefs)
         render()
@@ -1021,12 +964,12 @@ class SettingsActivity : AppCompatActivity() {
     private fun applySettingsSurface(prefs: LauncherPrefs) {
         val resolved = Styles.resolve(this, prefs).of(SurfaceId.SETTINGS)
         val surface = resolved.surface
-        pageSurface = surface
         binding.root.setBackgroundColor(surface)
-        // The clock sits on this background: dark icons on a light one, like
-        // a yellow Background in dark mode (#281).
-        WindowCompat.getInsetsController(window, binding.root).isAppearanceLightStatusBars =
-            androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF
+        val light = androidx.core.graphics.ColorUtils.calculateLuminance(surface or OPAQUE) > HALF
+        WindowCompat.getInsetsController(window, binding.root).apply {
+            isAppearanceLightStatusBars = light
+            isAppearanceLightNavigationBars = light
+        }
         groupCards.cardColor = com.supernova.launcher.ui.theme.SettingsColors.cardOn(
             surface, com.supernova.launcher.ui.theme.SettingsColors.scheme(this, prefs)
         )
@@ -1045,45 +988,6 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
-        styleTabBar(surface, resolved.text)
-    }
-
-    // The page colour the navigation bar sits on where the tab bar is hidden.
-    private var pageSurface = 0
-
-    // The theme's tab colours, kept for the selected tab's accent.
-    private val themeTabColors by lazy { binding.tabSettings.textColors }
-
-    // The Settings/Style bar takes the settings colours too (#364): a
-    // styled background gives it the cards' shade, and the tab that isn't
-    // current the settings text. Unstyled, it keeps the theme's own shade.
-    private fun styleTabBar(surface: Int, text: Int) {
-        val plate =
-            if (surface == getColor(R.color.settingsPage)) getColor(R.color.settingsNav) else groupCards.cardColor
-        ((binding.settingsTabs.background?.mutate() as? android.graphics.drawable.LayerDrawable)
-            ?.getDrawable(0) as? android.graphics.drawable.GradientDrawable)?.setColor(plate)
-        val selected = themeTabColors.getColorForState(intArrayOf(android.R.attr.state_selected), 0)
-        val idle = androidx.core.graphics.ColorUtils.setAlphaComponent(text, TAB_TEXT_ALPHA)
-        val colors = android.content.res.ColorStateList(
-            arrayOf(intArrayOf(android.R.attr.state_selected), intArrayOf()),
-            intArrayOf(selected, idle)
-        )
-        for (tab in listOf(binding.tabSettings, binding.tabStyle)) {
-            tab.setTextColor(colors)
-            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(tab, colors)
-        }
-        tabPlate = plate
-        applyNavButtons()
-    }
-
-    private var tabPlate = 0
-
-    // The navigation buttons read against what they sit on: the tab bar on
-    // the two root lists, the page on a section (#364).
-    private fun applyNavButtons() {
-        val under = if (binding.settingsTabs.isVisible) tabPlate else pageSurface
-        WindowCompat.getInsetsController(window, binding.root).isAppearanceLightNavigationBars =
-            androidx.core.graphics.ColorUtils.calculateLuminance(under or OPAQUE) > HALF
     }
 
     override fun onResume() {
@@ -1092,6 +996,14 @@ class SettingsActivity : AppCompatActivity() {
         // The default-home row depends on role state that can change while
         // the activity is backgrounded.
         render()
+    }
+
+    // A retained task's dim layer can sit above Settings during the
+    // return from Home. Blur only after the window is back in place.
+    override fun onEnterAnimationComplete() {
+        super.onEnterAnimationComplete()
+        windowEntered = true
+        updatePreviewBlur()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -1110,6 +1022,8 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        windowEntered = false
+        updatePreviewBlur()
         super.onStop()
         returning.left()
         // What is open stays so the next time Settings opens.
@@ -1156,7 +1070,7 @@ class SettingsActivity : AppCompatActivity() {
         currentSection?.title == R.string.drawer_groups && !searchActive && currentTab == Tab.SETTINGS
 
     private fun showGroupsPane(visible: Boolean) {
-        binding.settingsRecycler.isVisible = !visible
+        binding.settingsPages.isVisible = !visible
         if (!visible) {
             // Left for another page, it opens on the groups next time.
             val stays = currentSection?.title == R.string.drawer_groups
@@ -1296,8 +1210,6 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun render() {
-        binding.tabSettings.isSelected = currentTab == Tab.SETTINGS
-        binding.tabStyle.isSelected = currentTab == Tab.STYLE
         val section = currentSection
         backCallback.isEnabled = section != null || searchActive || !trail.isEmpty
 
@@ -1379,10 +1291,7 @@ class SettingsActivity : AppCompatActivity() {
         if (currentTab == Tab.STYLE) {
             // A section's pinned preview stays behind with it.
             bindPreviewPane(null)
-            // Nebula: blur that can't show the wallpaper says so here too,
-            // where the looks that blur are picked.
-            val rows = listOf(styleWarning) + styleSection.items
-            adapter.submit(rows, viewModel.state.value.prefs, page = styleSection.title, tiled = true)
+            adapter.submit(styleRows(), viewModel.state.value.prefs, page = styleSection.title, tiled = true)
             return
         }
 
@@ -1402,6 +1311,10 @@ class SettingsActivity : AppCompatActivity() {
         if (section == null) bindPreviewPane(null)
         adapter.submit(items, viewModel.state.value.prefs, page = section?.title ?: 0, tiled = section == null)
     }
+
+    // Nebula: blur that can't show the wallpaper says so on Theme too, where
+    // the looks that blur are picked.
+    private fun styleRows(): List<SettingItem> = listOf(styleWarning) + styleSection.items
 
     // Nebula: Launcher style and the picked style's card, on the root list.
     private lateinit var styleMenu: LauncherStyleMenu
@@ -1484,8 +1397,8 @@ class SettingsActivity : AppCompatActivity() {
                     if (index == groups.lastIndex) unplaced else emptyList()
                 if (members.isEmpty()) return@forEachIndexed
                 add(SettingItem.Header(label))
-                // The Style tab is reachable from the list too: it was looked
-                // for here, among the other sections, and taken for gone.
+                // Nebula: the Theme tab is reachable from the list too: it was
+                // looked for here, among the other sections, and taken for gone.
                 if (label == R.string.settings_group_customize) {
                     add(
                         SettingItem.SectionLink(
@@ -1523,7 +1436,7 @@ class SettingsActivity : AppCompatActivity() {
         if (isHomeRoleNeeded()) requestHomeRole() else openHomeSettings()
     }
 
-    // Supernova's language, apart from the phone's (#462, AppLanguage):
+    // Super Launcher's language, apart from the phone's (#462, AppLanguage):
     // the phone's, or one of those the app ships, each named in itself.
     // Nebula: Android 13 and later keep it in the phone's settings for the
     // app, which the row opens there.
@@ -1547,7 +1460,7 @@ class SettingsActivity : AppCompatActivity() {
         val labels = listOf(getString(R.string.app_language_system)) + languages.map {
             if (it.tag in AppLanguage.PARTIAL) getString(R.string.app_language_partial, it.name) else it.name
         }
-        // A language set from outside (adb) that Supernova doesn't ship
+        // A language set from outside (adb) that Super Launcher doesn't ship
         // ticks nothing.
         val selected = if (current == null) 0 else AppLanguage.indexOf(current).let { if (it < 0) -1 else it + 1 }
         showChoice(R.string.app_language, labels, selected) { which ->
@@ -1569,11 +1482,7 @@ class SettingsActivity : AppCompatActivity() {
             }
         )
 
-    // The root list and the Style tab wear the large header: a title that
-    // scrolls away over the pinned search pill. A section screen wears the
-    // toolbar (back, title, search button) instead. A different page starts
-    // at its top with the title showing; searching does not count as one, so
-    // the pill stays where it is while it is typed into.
+    // A different page starts at the top. Searching stays on the same page.
     private var shownPage: Pair<Tab, Int?>? = null
 
     private fun applyHeader(section: SettingsSection?) {
@@ -1582,18 +1491,15 @@ class SettingsActivity : AppCompatActivity() {
         val changed = ChangedPage.asPage(searchActive, binding.rootSearchInput.text, section != null)
         val asPage = ChangedPage.pageTitle(changed, themeFromRow && currentTab == Tab.STYLE && section == null)
         val root = section == null && asPage == null
-        binding.rootTitle.isVisible = root
-        binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
-        if (root) sayPage(binding.rootTitle.text)
+        tabSwipe.enabled = root && !searchActive
+        binding.settingsTabs.isVisible = root
+        if (root) sayPage(getString(ChangedPage.title(currentTab == Tab.STYLE, changed)))
         ChangedPage.toolbar(binding, asPage, searchActive)
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
-        // The Settings/Style tabs belong to the two root lists; a section
-        // page gives their room to its list, and Back leads to them (#283).
-        if (binding.settingsTabs.isVisible != root) {
-            binding.settingsTabs.isVisible = root
-            ViewCompat.requestApplyInsets(binding.root)
-            applyNavButtons()
+        // A restored page or a search result can change tabs without a tap.
+        if (root && binding.settingsTabs.selectedTabPosition != currentTab.ordinal) {
+            binding.settingsTabs.getTabAt(currentTab.ordinal)?.select()
         }
         // A page opened from the main list takes the keyboard down, whether
         // or not the pill still holds focus (a tap on a row can take it
@@ -1668,7 +1574,12 @@ class SettingsActivity : AppCompatActivity() {
             opaque = SurfaceOpacity.isOpaque(prefs, surface)
         )
         // Nebula: not under the floating search window (PreviewBehind).
-        previewBlur.setProgress(if (com.supernova.launcher.ui.settings.PreviewBehind.blurs(kind, prefs)) 1f else 0f)
+        previewNeedsBlur = com.supernova.launcher.ui.settings.PreviewBehind.blurs(kind, prefs)
+        updatePreviewBlur()
+    }
+
+    private fun updatePreviewBlur() {
+        previewBlur.setProgress(if (windowEntered && previewNeedsBlur) 1f else 0f)
     }
 
     private fun visiblePreview(section: SettingsSection?): SettingItem.Preview? {
@@ -1685,7 +1596,8 @@ class SettingsActivity : AppCompatActivity() {
             binding.previewFrame.visibility = View.GONE
             holdPreviewFrame(false)
             binding.previewPane.showsWallpaper = false
-            previewBlur.setProgress(0f)
+            previewNeedsBlur = false
+            updatePreviewBlur()
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
@@ -2006,7 +1918,7 @@ class SettingsActivity : AppCompatActivity() {
         render()
     }
 
-    // Lands on the section (or the Style tab) holding the matched row, then
+    // Lands on the section (or the Styles tab) holding the matched row, then
     // scrolls it into view; the adapter flashes it on its next bind.
     // singleTask in its own task: reopening Settings resumes the existing
     // instance, so a deep link arrives here and not through onCreate.
@@ -2051,11 +1963,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // A row of the root list into view, a little below the top, unless it is
-    // already among the first rows the open header shows.
+    // already among the first rows the header shows.
     private fun scrollRootTo(@androidx.annotation.StringRes title: Int) {
         val position = adapter.positionOf(RowSpot(title))
         if (position < ROOT_ROWS_IN_VIEW) return
-        binding.settingsAppBar.setExpanded(false, false)
         (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
             ?.scrollToPositionWithOffset(position, dp(72))
     }
@@ -2694,13 +2605,18 @@ class SettingsActivity : AppCompatActivity() {
         SettingsCatalogue.colorLabel(this, stored, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
 
     private fun showLockMethodPicker() {
-        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN)
+        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN, LockMethod.ROOT)
         val labels = arrayOf(
             getString(R.string.lock_method_accessibility),
-            getString(R.string.lock_method_device_admin)
+            getString(R.string.lock_method_device_admin),
+            getString(R.string.lock_method_root)
         )
         val current = methods.indexOf(viewModel.state.value.prefs.lockMethod).coerceAtLeast(0)
         showChoice(R.string.lock_method, labels, current) { which ->
+            if (methods[which] == LockMethod.ROOT) {
+                pickRootLock()
+                return@showChoice
+            }
             if (methods[which] != LockMethod.DEVICE_ADMIN || SupernovaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])
                 return@showChoice
@@ -2714,6 +2630,20 @@ class SettingsActivity : AppCompatActivity() {
                 .setNegativeButton(R.string.cancel, null)
                 .show()
         }
+    }
+
+    // Root is asked for once here, as device admin is: the method is kept
+    // only when su grants, and the result is said either way (#599).
+    private fun pickRootLock() {
+        // The answer replaces the "asking" note rather than queueing behind it.
+        val asking = Toast.makeText(this, R.string.root_asking, Toast.LENGTH_SHORT)
+        val asked = RootLock.test { result ->
+            asking.cancel()
+            if (isDestroyed) return@test
+            if (result == RootLock.Result.OK) viewModel.set(Pref.lockMethod, LockMethod.ROOT)
+            Toast.makeText(this, RootLock.message(result) ?: R.string.root_granted, Toast.LENGTH_SHORT).show()
+        }
+        if (asked) asking.show()
     }
 
     private val deviceAdminLauncher =
@@ -2808,7 +2738,7 @@ class SettingsActivity : AppCompatActivity() {
     // FileProvider exposes.
     private fun shareCrashLog() {
         runLogged("share crash log") {
-            val header = "Nebula ${SupernovaApp.versionLabel(this)}\n" +
+            val header = "${getString(R.string.app_name)} ${SupernovaApp.versionLabel(this)}\n" +
                 "Android ${android.os.Build.VERSION.RELEASE} (API ${android.os.Build.VERSION.SDK_INT}), " +
                 "${android.os.Build.MANUFACTURER} ${android.os.Build.MODEL}\n"
             val dir = java.io.File(cacheDir, "share").apply { mkdirs() }
@@ -3475,7 +3405,6 @@ class SettingsActivity : AppCompatActivity() {
         // white they are lifted from it, light or dark.
         private const val OPAQUE = 0xFF000000.toInt()
         private const val HALF = 0.5
-        private const val TAB_TEXT_ALPHA = 0xB3
         // The icon pack sheet: its rows' text inset, the preview icons, and
         // the current pack's accent wash.
         private const val PACK_TEXT_START_DP = 24
@@ -3515,7 +3444,7 @@ class SettingsActivity : AppCompatActivity() {
 
         // A permission refusal quicker than this never showed a dialog.
         private const val NO_DIALOG_MS = 400L
-        // Rows the root list shows under its open header on a phone: one of
+        // Rows the root list shows under its header on a phone: one of
         // these needs no scroll to come back to.
         private const val ROOT_ROWS_IN_VIEW = 8
 
