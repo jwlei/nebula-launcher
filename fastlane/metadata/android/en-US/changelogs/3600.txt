@@ -1,0 +1,37 @@
+Added:
+- Open folder widget: a folder that stays open on the home screen
+- Immersive full screen folders, where the folder fills the whole screen
+- App drawer: apps grouped by letter, each group with its own order
+- App drawer: drag to reorder the apps inside a drawer folder
+- App drawer: each tab can remember scroll position
+- App drawer: wallpaper dim adjustable from none to black
+- Apps can open out of the icon you tap and settle back on it
+- Search window: tabs for frequent, recent and new or updated apps
+- Search: call or message a phone number you typed
+- Automatic backups can be copied to a folder you pick
+- Greek, Japanese and Turkish translations
+- Check for updates, in Settings
+
+Fixed:
+- Swipes over some widgets did not open the app drawer or run their gesture
+- The search window sometimes opened without the keyboard
+- The app drawer could not be made fully transparent
+- Corner notification badges were cut off in an open folder
+- Private apps could show in widgets, shortcuts, the feed and the drawer dock
+- A restore or import lost the dock, links, work apps and dock widgets
+- Text was hard to read on some background colors picked in Theme
+- A widget's text color tinted the whole widget, not only its text
+- Another app or a damaged usage file could crash Nebula
+- Many smaller fixes for search, widgets, gestures, icons and the feed
+
+Adjusted:
+- Settings: every page tidied, with clearer names, groups and order
+- Settings: swipe sideways between Settings and Theme
+- Settings search groups results by page, forgives a typo and knows old names
+- Home screen edit mode reworked: whole pages and one bar of actions
+- Home screen previews reworked: a grid of pages, drag to reorder, pinch to open
+- The gesture picker's search finds actions, apps and shortcuts at once
+- Faded blur borders can now be set on individual widgets
+- Search results can be scrolled with the keyboard up
+- Back from a folder inside a folder returns to the outer folder
+- Screen readers: pages and folders are announced, and more can be moved

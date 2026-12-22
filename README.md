@@ -81,6 +81,9 @@ additions.
   margins and padding.
 - A feed page beside the first home page, with cards for your calendar,
   contacts and playing media.
+- Page previews: every home page at once as a small home screen on your
+  wallpaper, in a grid or a row. Drag a page to move it, add or remove one;
+  a pinch in opens them.
 - Two more home styles in Labs (beta): an A to Z list with its letters down
   the side, or Search by index as the home screen. The list can also sit on
   any home page as one frame that moves and resizes.
@@ -88,19 +91,24 @@ additions.
   home screen of their own.
 
 **App drawer**
-- A grid, a list or pages, sorted by name or in an order you drag into place.
+- A grid, a list or pages with page dots, sorted by name, grouped by letter
+  with an order for each letter, or in an order you drag into place.
 - Tabs and folders, and a dock of its own over the tab bar. Hold an app
-  over a tab to move it there.
-- An alphabet bar that follows your finger, on the left or the right.
+  over a tab to move it there, and drag the apps inside a drawer folder into
+  your own order.
+- Each tab can remember scroll position.
+- An alphabet bar that follows your finger, on the left or the right, as
+  wide as you set it.
 - Hidden apps, and private apps behind your fingerprint, face or PIN.
 
 **Finding things**
-- Search for apps, contacts and phone settings.
+- Search for apps, contacts and phone settings. Drag a contact from search
+  to the home screen, and call or message a phone number you type.
 - Set a timer or an alarm, create an event or open a web address from the
   search bar. Web results can be turned off.
 - Search by index: tap a letter to see only the apps that start with it.
 - A search window that can sit on the keyboard and grow upwards, in reach of
-  your thumb.
+  your thumb, with tabs for frequent, recent and new or updated apps.
 - Search ignores accents and finds Chinese and Japanese app names by their
   sound.
 
@@ -120,6 +128,8 @@ additions.
   values.
 - Icon packs, icon shapes and sizes, glass icons, and your own font for
   labels.
+- App animation: an app can open out of the icon you tap and settle back on
+  it.
 - Themed icons in your wallpaper's colors or ones you choose, with or
   without a plate behind them. An app that ships no themed icon gets one
   generated from its own icon, so the whole screen matches, and any single
@@ -137,7 +147,8 @@ additions.
 - Fine positioning: nudge a widget in tiny steps, past the edge of the grid.
 
 **Folders**
-- Open as a window by the icon or as a full screen, with their own columns,
+- Open as a window by the icon, as a full screen, or immersive, where the
+  folder fills the whole screen edge to edge, with their own columns,
   preview, colors and icon. They can darken and blur what is behind them.
 - Create a folder from an app's menu, or add the app to one you have.
 - Swipe to open: a tap opens the folder's first app, a swipe up opens the
@@ -148,7 +159,8 @@ additions.
   gestures on every icon.
 - Actions for each: an app or shortcut, the drawer, search, notifications,
   quick settings, recent apps, lock screen, flashlight, screenshot, camera,
-  media controls, volume and more.
+  media controls, volume and more. On a rooted phone the screen can be
+  locked with root.
 - Search, the drawer, the feed, notifications, quick settings, recent apps,
   settings and more for other apps such as Tasker, through intents
   (`com.jwlei.nebula.action.*`).
@@ -160,8 +172,10 @@ additions.
   settings and a list of everything you changed.
 - Support for screen readers: every drag and gesture also has an action, and
   what is only drawn is read out.
-- Backups to a file, automatic backups before big changes, and import from
-  Super Launcher, Nova Launcher, Lawnchair and Smart Launcher.
+- Backups to a file, automatic backups before big changes, which can also be
+  copied to a folder you pick, and import from Super Launcher, Nova
+  Launcher, Lawnchair and Smart Launcher.
+- Check for updates in Settings, which opens the latest release.
 
 **Privacy**
 - No internet permission, no ads, no tracking, no account, no Google services
@@ -222,6 +236,13 @@ additions.
   border, shadows, padding, margin and scale.
 - **Fine positioning for widgets.** Nudge a widget in tiny steps, past the
   edge of the grid.
+- **Immersive full screen folders.** A folder can fill the whole screen,
+  edge to edge, in its own color or blacked out.
+- **App drawer grouped by letter.** Each letter is a group with its own sort
+  order, with folders at the top or at their letter.
+- **Page previews and edit mode.** Every home page at once as a small home
+  screen on your wallpaper, in a grid or a row, with pages moved by
+  dragging. Edit mode shows whole pages over one bar of actions.
 - **Search bar anywhere.** Place the search bar freely on a page, then move
   and resize it like a widget. The search window can sit on the keyboard and
   grow upwards.
@@ -243,10 +264,15 @@ additions.
 - Create a folder straight from an app's menu, or add the app to one you
   have.
 - Hold an app over a drawer tab to move it there.
+- Each drawer tab can remember scroll position.
+- Set how dark the wallpaper gets behind the app drawer, down to none.
+- Call or message a phone number you type in search.
 - Folders can darken and blur what is behind them.
 - Search ignores accents and finds Chinese and Japanese app names by their
   sound.
-- Automatic backups before every big change.
+- Automatic backups before every big change, copied to a folder you pick
+  if you want them to outlive an uninstall.
+- Check for updates from Settings.
 - Copy the look of one surface to another.
 - Open search, the drawer and more from apps such as Tasker, through intent
   actions (`com.jwlei.nebula.action.*`).

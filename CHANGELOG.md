@@ -3,6 +3,63 @@
 What each Nebula release brings, newest first: what it added, what it fixed
 and what it adjusted.
 
+### 0.3.6 (2026-12-23)
+
+Added:
+- Open folder widget: a folder that stays open on the home screen
+- Immersive full screen folders, where the folder fills the whole screen
+- App drawer: apps grouped by letter, each group with its own order
+- App drawer: drag to reorder the apps inside a drawer folder
+- App drawer: each tab can remember scroll position
+- App drawer: wallpaper dim adjustable from none to black
+- App drawer: page dots, a scrollbar width and corners as round as the screen's
+- Apps can open out of the icon you tap and settle back on it
+- Search window: tabs for frequent, recent and new or updated apps
+- Search: call or message a phone number you typed
+- Search: drag a contact to the home screen
+- Automatic backups can be copied to a folder you pick
+- Lock the screen with root, on rooted phones
+- Greek, Japanese and Turkish translations
+- Check for updates, in Settings
+
+Fixed:
+- Swipes over some widgets did not open the app drawer or run their gesture
+- The search window sometimes opened without the keyboard
+- The app drawer could not be made fully transparent
+- Corner notification badges were cut off in an open folder
+- Folder badges counted the same app more than once
+- Private apps could show in widgets, shortcuts, the feed and the drawer dock
+- The Private apps list was still open when you came back to it
+- A restore or import lost the dock, links, work apps and dock widgets
+- Text was hard to read on some background colors picked in Theme
+- A widget's text color tinted the whole widget, not only its text
+- Another app or a damaged usage file could crash Nebula
+- The calculator in search got percentages and long decimals wrong
+- Search missed folders and shortcuts typed without their accents
+- Some search widgets, such as Firefox's, were missing from Replace
+- App names slightly too wide lost their last letter
+- A picked letter could land in the wrong place or stay lit
+- Many smaller fixes for widgets, gestures, icons and the feed
+
+Adjusted:
+- Settings: every page tidied, with clearer names, groups and order
+- Settings: a row that cannot do anything now says why
+- Settings: swipe sideways between Settings and Theme
+- Settings search groups results by page, forgives a typo and knows old names
+- Home screen edit mode reworked: whole pages and one bar of actions
+- Home screen previews reworked: a grid of pages, drag to reorder, pinch to open
+- The gesture picker's search finds actions, apps and shortcuts at once
+- Faded blur borders can now be set on individual widgets
+- Widget previews update while you drag a slider or pick a color
+- Search results can be scrolled with the keyboard up
+- Back from a folder inside a folder returns to the outer folder
+- A restore keeps the place of apps still installing and names skipped ones
+- One dock per tab starts each tab with the apps already in the dock
+- Drawer dock: its apps can now be added, moved and removed in Settings
+- Screen readers: pages and folders are announced, and more can be moved
+- Wallpapers can now be picked from Settings too
+- Removing a home page takes a second tap to confirm
+
 ### 0.3.5.7 (2026-12-21)
 
 Added:

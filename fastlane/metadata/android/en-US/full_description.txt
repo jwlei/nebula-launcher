@@ -38,9 +38,9 @@
 <li>Adjustable grid, icon size, labels and margins</li>
 <li>A dock with up to three rows, as a pill, rounded or square</li>
 <li>A dock in the app drawer too, shared by every tab or one per tab</li>
-<li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame and Screen time widgets</li>
+<li>Widget stacks, and Clock, Calendar, Media player, Battery, At a glance, Photo frame, Screen time and Open folder widgets</li>
 <li>Fine positioning for widgets, and a search bar you can place anywhere on a page</li>
-<li>Folders that each look, lay out and open their own way</li>
+<li>Folders that each look, lay out and open their own way: a window, a full screen, or the whole screen edge to edge</li>
 <li>Tabs, a Work tab and hidden apps</li>
 <li>Gestures on the home screen and on single icons</li>
 <li>Works with screen readers: every drag and gesture also has an action</li>
@@ -50,6 +50,7 @@
 <ul>
 <li>Search by index: tap a letter to see only the apps that start with it</li>
 <li>An alphabet bar in the drawer, on either side</li>
+<li>The drawer sorted by name, grouped by letter or in your own order</li>
 <li>Search that opens a web address in its app, finds Chinese and Japanese app names by their sound, also opens settings pages, sets timers and alarms and creates events</li>
 </ul>
 
@@ -58,7 +59,7 @@
 <li>Back up and restore your whole setup to a file</li>
 <li>Automatic backups before a preset, a reset or an import, so any of them can be taken back</li>
 <li>Import backups from Supernova by tanujnotes, or the parts you pick from Nova Launcher, Lawnchair or Smart Launcher</li>
-<li>In ten languages</li>
+<li>In thirteen languages</li>
 </ul>
 
 <p>Nebula is built on Supernova by tanujnotes, the open source launcher inspired by the popular Nova Launcher. It takes in every update from there, adds its own, and installs beside the original. Nova Launcher is a trademark of its owner; Nebula is not affiliated with it.</p>
