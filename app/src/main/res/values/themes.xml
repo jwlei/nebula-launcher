@@ -539,11 +539,13 @@
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things
          rather than one run-on line. -->
-    <!-- Nebula: Settings' Lock home screen and Lock app drawer, two pills
+    <!-- Nebula: Settings' Lock layout and Lock app order, two pills
          side by side under the search. -->
     <style name="SettingsLockButton">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingVertical">@dimen/space_xs</item>
         <item name="android:layout_weight">1</item>
         <item name="android:background">@drawable/bg_settings_pill</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
@@ -551,7 +553,8 @@
         <item name="android:drawablePadding">@dimen/space_sm</item>
         <item name="android:drawableTint">@color/settingsText</item>
         <item name="android:paddingHorizontal">@dimen/space_sm</item>
-        <item name="android:maxLines">1</item>
+        <!-- Two, as "Unlock app order" and its Norwegian don't fit half a narrow phone. -->
+        <item name="android:maxLines">2</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textColor">@color/settingsText</item>
         <item name="android:textSize">@dimen/text_secondary</item>

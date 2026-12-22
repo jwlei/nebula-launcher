@@ -54,10 +54,10 @@
     <string name="search_web_bar">Søk på nettet</string>
     <string name="search_keyboard_learns">Tastaturet lærer av søk</string>
     <string name="search_keyboard_learns_keywords">privat inkognito tastatur modus historikk private incognito keyboard history</string>
-    <string name="index_shown_summary">Knappen i appskuffen. Når den er av, åpnes den fortsatt av en bevegelse eller Dra for å søke som er satt til den.</string>
+    <string name="index_shown_summary">I appskuffen. Åpner et rutenett med bokstaver: Trykk på en av dem for å se appene som begynner på den. En bevegelse eller Dra for å søke kan også åpne det, selv om dette er av.</string>
     <string name="launcher_styles">Startskjermstiler</string>
     <string name="launcher_styles_use">Startskjermstiler (beta)</string>
-    <string name="launcher_styles_summary">Legger til Startskjermstil øverst i Innstillinger, med andre startskjermer å prøve. Startskjermen din med rutenett beholdes til du bytter tilbake.</string>
+    <string name="launcher_styles_summary">En liste fra A til Å eller et sett med bokstavknapper som startskjerm. Velg den under Startskjermstil, øverst i Innstillinger. Rutenettet ditt beholdes til du bytter tilbake.</string>
     <string name="launcher_style">Startskjermstil</string>
     <string name="style_gestures_own">Egne bevegelser for denne stilen</string>
     <string name="style_gestures_own_summary">Når den er av, gjelder endringer i bevegelsene nedenfor for alle stiler</string>
@@ -66,8 +66,12 @@
     <string name="list_return_favorites_summary">Hjem fra en app eller etter at skjermen slås av, går til favorittene dine</string>
     <string name="mode_grid">Rutenett</string>
     <string name="mode_list">Liste</string>
-    <string name="mode_index">Register</string>
-    <string name="mode_index_settings">Tilpass Register</string>
+    <string name="mode_index">Forbokstav</string>
+    <!-- Under each style's name in the Launcher style menu, in small text. -->
+    <string name="mode_grid_note">Ikoner, mapper og moduler</string>
+    <string name="mode_list_note">Favorittene dine, deretter alle appene fra A til Å</string>
+    <string name="mode_index_note">Trykk på en bokstav for å se appene på den</string>
+    <string name="mode_index_settings">Tilpass Forbokstav</string>
     <string name="mode_index_settings_summary">Bokstavknapper, farger og oppsett</string>
     <string name="piece_letters">Bokstaver</string>
     <string name="piece_search">Søk</string>
@@ -126,7 +130,7 @@
     <string name="list_letter_scroll_snap">Stopp på én bokstav om gangen</string>
     <string name="list_letter_scroll_smooth">Jevnt, gjennom alle</string>
     <string name="list_letters_plate">Bakgrunn bak bokstavene</string>
-    <string name="list_letters_width">Kolonnebredde</string>
+    <string name="list_letters_width">Bredde på bokstavkolonnen</string>
     <string name="list_mark_color">Farge på valgt bokstav</string>
     <string name="list_scrolls">Rull listen</string>
     <string name="list_scrolls_summary">Når av, står listen stille, og bokstavene viser appene for hver bokstav</string>
@@ -374,7 +378,7 @@
     <string name="preview_fold">Fold sammen forhåndsvisningen</string>
     <string name="preview_unfold">Åpne forhåndsvisningen</string>
     <string name="preview_auto_collapse">Fold sammen forhåndsvisninger ved rulling</string>
-    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av i Innstillinger for Nebula.</string>
+    <string name="preview_fold_hint">Forhåndsvisninger foldes sammen når du ruller. Slå det av under Språk og app.</string>
     <string name="preview_auto_collapse_summary">Når du ruller en side, foldes forhåndsvisningen til en stripe, med mindre den er festet. Åpner du den igjen, festes den</string>
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
@@ -386,8 +390,8 @@
     <string name="drawer_dock_move_back">Flytt tilbake til skuffen</string>
     <string name="drawer_dock_summary">En rad med apper og mapper over fanelinjen, én per kolonne</string>
     <string name="drawer_dock_full">Skuffedokken er full</string>
-    <string name="settings_group_surfaces">Flater</string>
-    <string name="launcher_settings">Innstillinger for Nebula</string>
+    <string name="settings_group_surfaces">Skjermer og menyer</string>
+    <string name="launcher_settings">Språk og app</string>
     <string name="needs_two_line_labels_icons">Etiketter på én linje er på, under Ikoner og etiketter</string>
     <string name="needs_feed_off_swipe">Feeden åpnes med dette sveipet mens den er på, under Feed</string>
     <string name="permission_asks_reset">Vis forklaringer på tillatelser igjen</string>
@@ -422,7 +426,7 @@
     <string name="private_space_note">Androids private område er noe annet: det har sin egen lås, og innstillingene for det er i Androids innstillinger.</string>
     <string name="icons_between_cells">Ikoner mellom cellene</string>
     <string name="widget_precision">Modulpresisjon</string>
-    <string name="widget_precision_keywords">delrutenett halve celler fint rutenett steg fest subgrid half cells fine grid steps snap</string>
+    <string name="widget_precision_keywords">delrutenett halve celler fint rutenett steg fest størrelse flytte justere subgrid half cells fine grid steps snap</string>
     <string name="widget_precision_own">Presisjon</string>
     <string name="widget_precision_default">Standard (%1$s)</string>
     <string name="widget_precision_same_as_icons">Samme som ikonene (%1$s)</string>
@@ -441,7 +445,7 @@
     <string name="folder_style_reset_nothing">Denne mappen følger allerede Mapper-siden</string>
     <string name="padding_margins">Avstand og marger</string>
     <string name="group_folder_behavior">Oppførsel</string>
-    <string name="folder_card_side">Vinduet åpnes</string>
+    <string name="folder_card_side">Plassering av vinduet</string>
     <string name="folder_card_across">Bortover skjermen</string>
     <string name="folder_across_icon">Ved ikonet</string>
     <string name="folder_arrow">Vis pil</string>
@@ -481,7 +485,8 @@
     <string name="index_place_bar_start">Til venstre for søkefeltet</string>
     <string name="index_place_bar_end">I søkefeltet, til høyre</string>
     <string name="index_place_needs_bar">Trenger søkefeltet i skuffen</string>
-    <string name="index_in_drawer">Registerknapp i appskuffen</string>
+    <string name="index_in_drawer">Knapp for Søk etter forbokstav</string>
+    <string name="index_place_keywords">plassering av registerknappen, ved siden av søkefeltet, ved siden av fanene</string>
     <string name="system_bars_fold">Status- og navigasjonsfelt</string>
     <string name="search_also_finds">Finner også</string>
     <string name="search_also_finds_value">%1$d av %2$d på</string>
@@ -518,17 +523,25 @@
     <string name="search_bar_place">Plassering av søkefeltet</string>
     <string name="scroller_color">Farge på rullefeltet</string>
     <string name="scroller_style">Stil på rullefeltet</string>
-    <string name="scroller_height">Høyde på rullefeltet</string>
+    <string name="scroller_height">Høyde på bokstavkolonnen</string>
     <!-- The drawer's letter column: how wide a strip at the edge reacts to a finger. -->
-    <string name="scroller_width">Bredde på rullefeltet</string>
+    <string name="scroller_width">Bredde på bokstavkolonnen</string>
     <string name="scroller_width_note">Stripen fingeren glir på. Appene gir plass til den mens bokstavene vises.</string>
     <string name="scroller_width_keywords">rullefelt bokstaver alfabet berøringsområde størrelse</string>
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="list_text_color">Tekstfarge</string>
     <string name="folder_columns_named">Mappekolonner</string>
-    <string name="home_infinite_scroll">Uendelig rulling på startskjermen</string>
-    <string name="dock_infinite">Uendelig rulling i dokken</string>
-    <string name="drawer_infinite">Uendelig rulling i skuffen</string>
+    <string name="home_infinite_scroll">Startskjermsidene går i ring</string>
+    <string name="home_infinite_scroll_summary">Sveip forbi den siste siden for å komme til den første. Med mer enn én side virker ikke bevegelsene sveip til venstre og høyre, og du kan bare sveipe til feeden fra venstre kant.</string>
+    <!-- On the Gestures page, for swipe left and right. -->
+    <string name="gesture_left_right_looping">Virker ikke mens startskjermsidene går i ring</string>
+    <string name="dock_infinite">Dokksidene går i ring</string>
+    <string name="drawer_infinite">Skuffesidene går i ring</string>
+    <!-- How the app drawer opens, on the Animations page; and what an app opened does to the drawer and to the dock. -->
+    <string name="drawer_opening">Åpning av appskuffen</string>
+    <string name="drawer_close_on_launch">Lukk etter at en app åpnes</string>
+    <string name="dock_hide_on_launch">Skjul etter at en app åpnes</string>
+    <string name="dock_hide_on_launch_summary">Dokken kommer tilbake når du går til startskjermen</string>
     <string name="search_bar_hint">Vis «Søk» i feltet på startskjermen</string>
     <string name="drawer_bar_hint">Vis «Søk» i feltet i skuffen</string>
     <string name="search_bar_place_free">Plasser fritt</string>
@@ -554,11 +567,15 @@
     <string name="settings_colors_theme">Følg temaet</string>
     <string name="settings_colors_black">Svart i mørk modus</string>
     <string name="old_style_icons_all_themed">Brukes ikke mens alle ikoner er temaikoner</string>
-    <string name="lock_home_layout">Lås oppsettet på startskjermen</string>
+    <string name="lock_home_layout">Lås oppsettet</string>
     <string name="lock_home_layout_summary">Ikoner og moduler blir der de er; trykk lenge på hengelåsen for å låse opp</string>
-    <string name="lock_drawer_order">Lås rekkefølgen i skuffen</string>
+    <string name="lock_drawer_order">Lås apprekkefølgen</string>
     <string name="lock_drawer_order_summary">Appene blir der de er i appskuffen</string>
-    <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet på startskjermen)</string>
+    <!-- What a tap on the two lock buttons at the top of Settings did. -->
+    <string name="lock_home_done">Ikoner og moduler blir der de er</string>
+    <string name="unlock_home_done">Ikoner og moduler kan flyttes</string>
+    <string name="unlock_drawer_done">Appene kan flyttes i appskuffen</string>
+    <string name="desktop_auto_relock_stays">Oppsettet forblir ulåst (lås det igjen i Innstillinger &gt; Startskjerm &gt; Lås oppsettet)</string>
     <string name="index_columns">Knappekolonner</string>
     <string name="color_name_red">Rød</string>
     <string name="color_name_orange">Oransje</string>
@@ -640,6 +657,7 @@
     <string name="changed_settings_none">Alle innstillinger står på standard</string>
     <string name="check_updates">Se etter oppdateringer</string>
     <string name="check_updates_summary">Åpner den nyeste versjonen på GitHub. Nebula er ikke på Play Store eller F-Droid, så uten Obtainium må du sjekke selv.</string>
+    <string name="check_updates_keywords">ny versjon, nyeste versjon, oppgrader, last ned, github, obtainium</string>
     <string name="screen_layouts">Skjermoppsett (beta)</string>
     <string name="screen_wide_use">Separat startskjerm når telefonen er brettet ut</string>
     <string name="screen_wide_summary">Den indre skjermen på en brettbar telefon, eller et nettbrett, får sin egen startskjerm. Den starter som en kopi av din, og modulene på den må kanskje settes opp på nytt.</string>
@@ -858,8 +876,8 @@
     <string name="sample_wallpaper_message">Nebula har ikke noe bilde av bakgrunnen din, så forhåndsvisningen viser et eksempel. Nebula tar det bildet for uskarphet, gjennom tilgjengelighetstjenesten sin. Slå på tjenesten, så viser forhåndsvisningen din egen bakgrunn.</string>
     <string name="sample_wallpaper_use_mine">Bruk min</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
-    <string name="folder_opens_on_row">På mappens rad</string>
-    <string name="folder_opens_row_away">Én rad forskjøvet</string>
+    <string name="folder_opens_on_row">Oppå ikonet</string>
+    <string name="folder_opens_row_away">Over eller under ikonet</string>
     <!-- Fine positioning: a widget nudged from its long-press menu -->
     <string name="fine_position">Finplassering</string>
     <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->
@@ -886,6 +904,10 @@
     <string name="letters_room_summary">En tom stripe ved siden av listen, der du tar på bokstavene</string>
     <string name="drawer_group_letters">Grupper etter bokstav</string>
     <string name="drawer_group_letters_summary">En bokstav over hver gruppe med apper, med sorteringsrekkefølgen i hver</string>
+    <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
+    <string name="drawer_tabs_folders">Faner og mapper i skuffen</string>
+    <string name="group_tab_bar">Fanelinje</string>
+    <string name="drawer_tab_bar_add_tabs">%1$s · legg til faner under Faner og mapper i skuffen</string>
     <string name="letter_heading_size">Størrelse på bokstaven over hver gruppe</string>
     <string name="letter_sort">Sortering under hver bokstav</string>
     <!-- How many rows of a letter's apps go first, as sorted; the value is a number or All. -->

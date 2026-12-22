@@ -60,7 +60,16 @@ internal object OldNames {
         R.string.status_dock_shade to R.string.was_status_dock_shade,
         R.string.index_button_shadow to R.string.was_search_bar_shadow_named,
         R.string.settings_palette to R.string.was_launcher_palette,
-        R.string.search_suggested_apps to R.string.was_search_suggested_apps
+        R.string.search_suggested_apps to R.string.was_search_suggested_apps,
+        R.string.lock_home_layout to R.string.was_lock_home_layout,
+        R.string.lock_drawer_order to R.string.was_lock_drawer_order,
+        R.string.drawer_tabs_folders to R.string.was_drawer_tabs_folders,
+        R.string.folder_card_side to R.string.was_folder_card_side,
+        R.string.scroller_width to R.string.was_scroller_width,
+        R.string.list_letters_width to R.string.was_list_letters_width,
+        R.string.drawer_opening to R.string.was_drawer_opening,
+        R.string.drawer_close_on_launch to R.string.was_drawer_close_on_launch,
+        R.string.dock_hide_on_launch to R.string.was_dock_hide_on_launch
     )
 
     @StringRes

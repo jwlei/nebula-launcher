@@ -481,7 +481,7 @@
 
                 <TextView
                     style="@style/SheetRowTitle"
-                    android:text="@string/drawer_groups" />
+                    android:text="@string/drawer_tabs_folders" />
 
                 <TextView
                     android:id="@+id/drawerGroupsValue"

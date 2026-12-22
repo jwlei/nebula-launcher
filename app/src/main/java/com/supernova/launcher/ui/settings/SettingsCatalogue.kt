@@ -159,7 +159,7 @@ object SettingsCatalogue {
         val restartScreen: (com.supernova.launcher.modes.ScreenKind) -> Unit = {},
         val quickStart: () -> Unit = {},
         val restartLauncher: () -> Unit = {},
-        // Nebula: Launcher settings' rows (LauncherSettingsPage): the app's
+        // Nebula: Language and app's rows (LauncherSettingsPage): the app's
         // language, the default launcher, and the permission explanations
         // shown again.
         val pickLanguage: () -> Unit = {},
@@ -433,7 +433,7 @@ object SettingsCatalogue {
     private val indicatorOff: (LauncherPrefs) -> Boolean = { !OffSwitch.INDICATOR.isOn(it) }
     private val tabsOff: (LauncherPrefs) -> Boolean = { !OffSwitch.TAB_BAR.isOn(it) }
     private val statusBarOff: (LauncherPrefs) -> Boolean = { it.hideStatusBar }
-    // Home's Infinite scroll, on its own page, stands in for swipe left and right.
+    // Home's Loop home pages, on its own page, stands in for swipe left and right.
     // Nebula: the Home button's action in the style on the home screen.
     private val homeButton: (LauncherPrefs) -> GestureBinding = HomeButtonReset::current
 
@@ -605,7 +605,7 @@ object SettingsCatalogue {
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
                     onClick = actions.pickDesktopGrid
-                ).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.subgrid).resettable(
+                ).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.icons_between_cells).resettable(
                     RowReset({ a, b ->
                         a.gridCols != b.gridCols || a.gridRows != b.gridRows || a.subgrid != b.subgrid
                     }) {
@@ -702,7 +702,7 @@ object SettingsCatalogue {
                     R.string.home_infinite_scroll,
                     get = { it.infiniteScroll },
                     set = { viewModel.set(Pref.infiniteScroll, it) },
-                    subtitle = R.string.infinite_scroll_summary
+                    subtitle = R.string.home_infinite_scroll_summary
                 ),
                 SettingItem.Toggle(
                     R.string.remove_empty_pages,
@@ -735,7 +735,7 @@ object SettingsCatalogue {
                 // Moving and removing things on the home screen.
                 SettingItem.Header(R.string.group_editing),
                 // Nebula (K1): the layout's lock, as edit mode's button and
-                // the main list's Lock home have it, and its relock.
+                // the main list's Lock layout have it, and its relock.
                 LockRows.home(viewModel),
                 LockRows.relock(viewModel),
                 SettingItem.Toggle(
@@ -888,9 +888,10 @@ object SettingsCatalogue {
                     subtitle = R.string.dock_overlay_summary
                 ).waitsOn(R.string.dock_enabled, dockOff),
                 SettingItem.Toggle(
-                    R.string.dock_auto_close,
+                    R.string.dock_hide_on_launch,
                     get = { it.dockAutoClose },
-                    set = { viewModel.set(Pref.dockAutoClose, it) }
+                    set = { viewModel.set(Pref.dockAutoClose, it) },
+                    subtitle = R.string.dock_hide_on_launch_summary
                 ).hiddenWhen { needsOn(R.string.dock_overlay, !it.dockOverlay) }
                     .waitsOn(R.string.dock_enabled, dockOff).nested()
             )
@@ -937,7 +938,7 @@ object SettingsCatalogue {
                 ) { viewModel.set(Pref.drawerSort, it) }
                 // Nebula: by letter, and where the folders go.
             ) + letterRows.layout() + listOf(
-                // Nebula (K1): as the main list's Lock drawer.
+                // Nebula (K1): as the main list's Lock app order.
                 LockRows.drawer(viewModel),
                 SettingItem.Toggle(
                     R.string.drawer_sort_buttons,
@@ -1175,7 +1176,7 @@ object SettingsCatalogue {
                     R.string.letters_bubble,
                     get = { it.drawerAlphabetBubble },
                     set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
-                ).hiddenWhen(::noLetterColumn).nested(2),
+                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(2),
                 SettingItem.Toggle(
                     R.string.letters_vibrate,
                     get = { it.drawerAlphabetHaptic },
@@ -1185,7 +1186,7 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
                         ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                }.nested(2)
+                }.searchableBy(R.string.drawer_scrollbar).nested(2)
             ) + letterRows.hiding() + listOf(
                 rows.choice(
                     R.string.letters_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
@@ -1194,7 +1195,7 @@ object SettingsCatalogue {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
                         ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
                 }.searchableBy(R.string.drawer_scrollbar).nested(),
-                SettingItem.Header(R.string.group_tabs),
+                SettingItem.Header(R.string.group_tab_bar),
                 OffSwitch.TAB_BAR.row(context, viewModel, R.string.drawer_tab_bar_shown) { prefs ->
                     context.getString(R.string.drawer_tab_bar_hidden_note).takeIf { tabsOff(prefs) }
                 },
@@ -1207,7 +1208,7 @@ object SettingsCatalogue {
                     subtitle = { prefs ->
                         val bar = context.getString(EnumLabels.of(prefs.drawerTabBar))
                         if (viewModel.drawerTabGroups().isEmpty() && !viewModel.hasWorkApps()) {
-                            context.getString(R.string.drawer_tab_bar_no_tabs, bar)
+                            context.getString(R.string.drawer_tab_bar_add_tabs, bar)
                         } else {
                             bar
                         }
@@ -1299,7 +1300,7 @@ object SettingsCatalogue {
                 // and search.
                 SettingItem.Accordion(R.string.advanced),
                 SettingItem.Toggle(
-                    R.string.drawer_auto_close,
+                    R.string.drawer_close_on_launch,
                     get = { it.drawerAutoClose },
                     set = { viewModel.set(Pref.drawerAutoClose, it) }
                 ),
@@ -1431,7 +1432,7 @@ object SettingsCatalogue {
         // The Drawer groups page, opened from the App drawer page's row;
         // back returns there. It has no rows of its own: SettingsActivity
         // shows DrawerGroupsPane in the list's place.
-        SettingsSection(R.string.drawer_groups, emptyList()),
+        SettingsSection(R.string.drawer_tabs_folders, emptyList()),
         // The Desktop search bar's own page, opened from the Home screen
         // page (and the bar's long-press menu); back returns there.
         SettingsSection(
@@ -2262,7 +2263,7 @@ object SettingsCatalogue {
                     .blockedWhen(FeedSwipe.reason(context, Gesture.SWIPE_RIGHT)),
                 SettingItem.Row(
                     0,
-                    subtitle = { context.getString(R.string.gesture_left_right_conflict_summary) },
+                    subtitle = { context.getString(R.string.gesture_left_right_looping) },
                     onClick = {},
                     visibleIf = { it.infiniteScroll },
                     titleText = context.getString(R.string.gesture_left_right_conflict),

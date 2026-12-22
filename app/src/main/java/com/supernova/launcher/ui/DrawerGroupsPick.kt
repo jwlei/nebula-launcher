@@ -45,7 +45,7 @@ class DrawerGroupsPick(
             "${group.name} · $type"
         }
         val look = PickerLook.of(context, viewModel.state.value.prefs)
-        PickSheet(look, context.getString(R.string.drawer_groups), labels).many(ticks, onSave = onOk)
+        PickSheet(look, context.getString(R.string.drawer_tabs_folders), labels).many(ticks, onSave = onOk)
     }
 
     companion object {

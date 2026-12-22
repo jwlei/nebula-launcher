@@ -21,4 +21,12 @@ object HomePieceLabels {
         LauncherMode.LIST -> R.string.mode_list
         LauncherMode.INDEX -> R.string.mode_index
     }
+
+    // What the style's home screen is, under its name where it is picked.
+    @StringRes
+    fun note(mode: LauncherMode): Int = when (mode) {
+        LauncherMode.GRID -> R.string.mode_grid_note
+        LauncherMode.LIST -> R.string.mode_list_note
+        LauncherMode.INDEX -> R.string.mode_index_note
+    }
 }

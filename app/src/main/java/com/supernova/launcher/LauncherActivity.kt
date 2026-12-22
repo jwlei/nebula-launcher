@@ -4598,7 +4598,7 @@ class LauncherActivity :
         app: LaunchableApp
     ) {
         if (PopupExtraRow.DRAWER_GROUPS !in extras || app.privateSpace || viewModel.drawerGroups().isEmpty()) return
-        menu.add(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+        menu.add(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             com.supernova.launcher.ui.DrawerGroupsPick.pickNow(this, viewModel, app)
         }
     }
@@ -5092,7 +5092,7 @@ class LauncherActivity :
         menu.addRow(getString(R.string.group_settings), R.drawable.ic_menu_settings) {
             openDrawerGroupSettings(group.id)
         }
-        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+        menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             openDrawerGroupSettings(null)
         }
         more(menu)
@@ -6671,7 +6671,7 @@ class LauncherActivity :
             }
     }
 
-    // None under Lock app drawer: a drag then goes straight to the home
+    // None under Lock app order: a drag then goes straight to the home
     // screen, as it does from the drawer's list.
     private fun drawerFolderDrag(
         popup: android.widget.PopupWindow?,
@@ -6738,7 +6738,7 @@ class LauncherActivity :
         if (PopupExtraRow.LOCK in drawerRows && viewModel.state.value.prefs.lockedApps.isNotEmpty()) {
             addLockedAppsRow(menu, anchor)
         }
-        menu.addRow(getString(R.string.drawer_groups), R.drawable.ic_menu_drawer_groups) {
+        menu.addRow(getString(R.string.drawer_tabs_folders), R.drawable.ic_menu_drawer_groups) {
             openDrawerGroupSettings(null)
         }
         // Tracked as the item menus are, so back and home close it.

@@ -1052,7 +1052,7 @@ class SettingsActivity : AppCompatActivity() {
     private val subPageParents = mapOf(
         R.string.desktop_search_bar to R.string.settings_section_home,
         R.string.drawer_search_bar to R.string.settings_section_drawer,
-        R.string.drawer_groups to R.string.settings_section_drawer,
+        R.string.drawer_tabs_folders to R.string.settings_section_drawer,
         com.supernova.launcher.ui.settings.FolderStylePage.TITLE to R.string.settings_section_folders,
         R.string.action_index_search to R.string.settings_section_drawer,
         R.string.drawer_dock to R.string.settings_section_drawer,
@@ -1064,13 +1064,13 @@ class SettingsActivity : AppCompatActivity() {
     // The Drawer groups page is the pane's, not the list's. A search from
     // its toolbar shows results in the list, and Back returns to the pane.
     private fun onGroupsPage(): Boolean =
-        currentSection?.title == R.string.drawer_groups && !searchActive && currentTab == Tab.SETTINGS
+        currentSection?.title == R.string.drawer_tabs_folders && !searchActive && currentTab == Tab.SETTINGS
 
     private fun showGroupsPane(visible: Boolean) {
         binding.settingsPages.isVisible = !visible
         if (!visible) {
             // Left for another page, it opens on the groups next time.
-            val stays = currentSection?.title == R.string.drawer_groups
+            val stays = currentSection?.title == R.string.drawer_tabs_folders
             groupsPane?.let { it.show(false, it.editing.takeIf { stays }) }
             return
         }
@@ -1132,7 +1132,7 @@ class SettingsActivity : AppCompatActivity() {
     // A group's own page goes by the group's name.
     private fun applyGroupsTitle() {
         if (!onGroupsPage()) return
-        binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_groups)
+        binding.settingsTitle.text = groupsPane?.title ?: getString(R.string.drawer_tabs_folders)
         sayPage(binding.settingsTitle.text)
     }
 
@@ -1376,7 +1376,7 @@ class SettingsActivity : AppCompatActivity() {
             add(com.supernova.launcher.ui.settings.LockButtons(viewModel))
             add(blurWarning())
             // Nebula: only while another launcher is the default; it is
-            // always in Launcher settings.
+            // always in Language and app.
             add(
                 SettingItem.SectionLink(
                     R.string.default_launcher,
@@ -1940,7 +1940,7 @@ class SettingsActivity : AppCompatActivity() {
         val page = when {
             item != null -> item.section.title
             intent.getBooleanExtra(EXTRA_OPEN_SEARCH_BAR, false) -> R.string.desktop_search_bar
-            group != null -> R.string.drawer_groups
+            group != null -> R.string.drawer_tabs_folders
             else -> intent.getIntExtra(EXTRA_SECTION_TITLE_RES, 0)
         }
         if (page == 0) return

@@ -110,6 +110,26 @@ class SettingsSearchIndexTest {
         assertTrue(index.search("ecran", LauncherPrefs()).single().byDescription)
     }
 
+    // Nebula: å is a letter of its own, typed whole or as a with a ring.
+    @Test
+    fun aWithARingIsNotAnA() {
+        val index = SettingsSearchIndex(listOf(entry("Lås oppsettet", toggle()), entry("Plassering", toggle())))
+
+        assertEquals(listOf("Lås oppsettet"), index.search("LÅS", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf("Lås oppsettet"), index.search("la\u030As", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf("Plassering"), index.search("las", LauncherPrefs()).map { it.entry.itemLabel })
+        assertEquals(listOf(0..2), SearchMatch.marks("Lås oppsettet", SearchMatch.words("lås")))
+    }
+
+    // Nebula: the synonyms are in more than one language; a typo is put
+    // right only to one that finds something in this one's texts.
+    @Test
+    fun aTypoIsNotPutRightToAnotherLanguagesWord() {
+        assertNull(pages.find("vibrasjom", LauncherPrefs()).corrected)
+        val norwegian = SettingsSearchIndex(listOf(on("Bevegelser", "Vibrer ved sveip ned")))
+        assertEquals("vibrasjon", norwegian.find("vibrasjom", LauncherPrefs()).corrected)
+    }
+
     // Nebula: words matched on their own, their synonyms too, and the hits
     // ranked by their title (U25, U18, C2).
     private fun on(page: String, label: String, keywords: String = "") = SettingsSearchIndex.Entry(

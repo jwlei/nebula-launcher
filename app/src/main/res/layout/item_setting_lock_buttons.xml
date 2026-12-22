@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Nebula: lock or unlock the home screen's layout and the drawer's order,
-     the first row of Settings' main list (LockButtons). -->
+     the first row of Settings' main list (LockButtons). Not aligned by
+     their text's baseline: a name on two lines would push its pill down
+     past the other one. Both are as tall as the taller of the two. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:baselineAligned="false"
     android:orientation="horizontal"
     android:paddingHorizontal="@dimen/settings_gutter"
     android:paddingBottom="@dimen/space_sm">

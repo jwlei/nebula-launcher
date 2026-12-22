@@ -26,7 +26,7 @@ class GridSettingsSearchTest {
                     .map { it.entry.itemTitleRes }
                     .filter { it == R.string.desktop_grid || it == R.string.drawer_grid }
 
-                assertEquals(listOf(R.string.desktop_grid), targets(R.string.subgrid))
+                assertEquals(listOf(R.string.desktop_grid), targets(R.string.icons_between_cells))
                 assertEquals(listOf(R.string.drawer_grid), targets(R.string.grid_landscape))
                 assertEquals(setOf(R.string.desktop_grid, R.string.drawer_grid), targets(R.string.grid_rows).toSet())
             }

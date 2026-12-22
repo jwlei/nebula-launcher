@@ -8,7 +8,7 @@ import com.supernova.launcher.ui.LauncherViewModel
 // Nebula (K1): the locks as rows, so search finds them: the home screen's
 // layout (desktopLocked) and its relock (desktopAutoRelock), which edit
 // mode's panel had alone (EditLockedPanel), and the drawer's order
-// (DrawerExtras.locked). The main list's Lock home and Lock drawer
+// (DrawerExtras.locked). The main list's two buttons of the same names
 // (LockButtons) stay as shortcuts to the same values.
 internal object LockRows {
 
@@ -17,7 +17,7 @@ internal object LockRows {
         get = { it.desktopLocked },
         set = { viewModel.set(Pref.desktopLocked, it) },
         subtitle = R.string.lock_home_layout_summary
-    ).searchableBy(R.string.lock_home_layout_keywords)
+    )
 
     fun relock(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
         R.string.desktop_auto_relock,
@@ -34,5 +34,5 @@ internal object LockRows {
             viewModel.set(Pref.drawerExtras, extras.copy(locked = on).encode())
         },
         subtitle = R.string.lock_drawer_order_summary
-    ).searchableBy(R.string.lock_drawer_order_keywords)
+    )
 }

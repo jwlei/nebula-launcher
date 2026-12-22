@@ -1,0 +1,108 @@
+package com.supernova.launcher.ui.settings
+
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
+
+// Nebula: the words people type for a row whose own texts say it otherwise
+// ("font size" for Label size, "changelog" for What's new), which the
+// settings search finds it by (SettingsSearchIndex.wordsOf). By title, as
+// OldNames: a control found inside a row has words of its own, and a title
+// on several pages has them on each. Words of one page's row alone go on that
+// row (searchableBy), and a word that stands for another one everywhere
+// goes in SearchSynonyms. Every word here should name what the row sets: one
+// that only touches it makes the results longer, not better.
+internal object SearchWords {
+
+    // Each text of words, and the titles it is for.
+    private val rows: Map<Int, List<Int>> = mapOf(
+        // Opacity and blur are inside the colour sheet, which the row does not say.
+        R.string.colors_keywords to listOf(
+            R.string.surface_colors, R.string.index_tile_colors, R.string.feed_card_colors,
+            R.string.feed_background, R.string.list_panel_colors, R.string.list_container_colors,
+            R.string.list_letters_colors, R.string.general_panels, R.string.general_windows,
+            R.string.general_bars
+        ),
+        R.string.theme_mode_keywords to listOf(R.string.theme_mode, R.string.theme_schedule_times),
+        // Home screen and dock.
+        R.string.grid_size_keywords to listOf(R.string.desktop_grid, R.string.drawer_grid),
+        R.string.wallpaper_keywords to listOf(
+            R.string.wallpaper_scroll, R.string.wallpaper_zoom, R.string.drawer_bg_dim
+        ),
+        R.string.hide_status_bar_keywords to listOf(R.string.hide_status_bar),
+        R.string.page_indicator_keywords to listOf(R.string.page_indicator, R.string.page_indicator_look),
+        R.string.dock_count_keywords to listOf(R.string.dock_count),
+        // App drawer.
+        R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_frequent_row),
+        R.string.scroller_style_keywords to listOf(R.string.scroller_style),
+        R.string.letter_place_keywords to listOf(R.string.letter_place),
+        R.string.drawer_groups_keywords to listOf(R.string.drawer_tabs_folders),
+        R.string.private_apps_keywords to listOf(R.string.choose_private_apps),
+        // Search.
+        R.string.search_bar_show_keywords to listOf(R.string.search_bar_show),
+        R.string.web_engine_keywords to listOf(R.string.search_web_provider),
+        R.string.voice_search_keywords to listOf(R.string.search_bar_chip_voice),
+        R.string.recent_searches_keywords to listOf(R.string.search_recent_searches),
+        R.string.index_letters_keywords to listOf(R.string.index_in_drawer),
+        R.string.launcher_styles_keywords to listOf(R.string.launcher_styles_use),
+        // Feed.
+        R.string.feed_enabled_keywords to listOf(R.string.feed_enabled),
+        R.string.media_controls_keywords to listOf(R.string.cards_media_title),
+        R.string.feed_calendar_keywords to listOf(R.string.feed_calendar_title),
+        R.string.feed_contacts_keywords to listOf(R.string.feed_contacts_title),
+        R.string.cards_add_keywords to listOf(R.string.cards_add),
+        // Folders.
+        R.string.folder_mode_keywords to listOf(R.string.folder_mode),
+        R.string.folder_side_keywords to listOf(R.string.folder_card_side, R.string.folder_card_across),
+        R.string.folder_scroll_keywords to listOf(R.string.folder_scroll),
+        R.string.folder_preview_keywords to listOf(R.string.folder_preview_style),
+        R.string.one_folder_keywords to listOf(R.string.folder_own_styles_reset),
+        // Icons, labels and badges.
+        R.string.show_labels_keywords to listOf(R.string.show_labels),
+        R.string.label_size_keywords to listOf(R.string.label_size, R.string.list_name_size),
+        R.string.label_font_keywords to listOf(R.string.label_font),
+        R.string.label_color_keywords to listOf(R.string.label_color),
+        R.string.icon_shape_keywords to listOf(R.string.icon_shape),
+        R.string.themed_icons_keywords to listOf(R.string.themed_icons),
+        R.string.badge_keywords to listOf(
+            R.string.badges, R.string.badge_style, R.string.badge_text_color, R.string.badge_outline
+        ),
+        // Long-press menu and gestures.
+        R.string.popup_rows_keywords to listOf(R.string.popup_menu_rows),
+        R.string.double_tap_keywords to listOf(R.string.gesture_double_tap),
+        R.string.swipe_down_keywords to listOf(R.string.gesture_swipe_down),
+        R.string.pinch_keywords to listOf(R.string.gesture_pinch_in, R.string.gesture_pinch_out),
+        // Backup, About and Labs.
+        R.string.export_backup_keywords to listOf(R.string.export_backup, R.string.share_backup),
+        R.string.auto_backups_keywords to listOf(R.string.auto_backups),
+        R.string.backup_folder_keywords to listOf(R.string.backup_folder),
+        R.string.import_backup_keywords to listOf(R.string.import_backup),
+        R.string.quick_start_keywords to listOf(R.string.quick_start),
+        R.string.reset_to_default_keywords to listOf(R.string.reset_to_default),
+        R.string.whats_new_keywords to listOf(R.string.about_whats_new),
+        R.string.report_issue_keywords to listOf(R.string.about_report_issue),
+        R.string.clear_icon_cache_keywords to listOf(R.string.labs_clear_icon_cache),
+        // What a row offers or is part of, by the texts that name it there.
+        R.string.settings_section_drawer to listOf(R.string.drawer_opening),
+        R.string.drawer_scrollbar to listOf(R.string.scroller_hide),
+        R.string.subgrid to listOf(R.string.icons_between_cells),
+        R.string.style_paged_grid to listOf(R.string.drawer_style),
+        R.string.style_vertical_grid to listOf(R.string.drawer_style),
+        R.string.style_vertical_list to listOf(R.string.drawer_style),
+        R.string.sort_most_used to listOf(R.string.drawer_sort),
+        R.string.sort_recently_used to listOf(R.string.drawer_sort),
+        R.string.sort_install to listOf(R.string.drawer_sort),
+        R.string.chip_play_store to listOf(R.string.search_chips),
+        R.string.chip_maps to listOf(R.string.search_chips),
+        R.string.chip_youtube to listOf(R.string.search_chips),
+        R.string.chip_wikipedia to listOf(R.string.search_chips),
+        R.string.chip_spotify to listOf(R.string.search_chips)
+    )
+
+    private val byTitle: Map<Int, List<Int>> =
+        rows.flatMap { (words, titles) -> titles.map { it to words } }.groupBy({ it.first }, { it.second })
+
+    // The titles that have words, for the tests.
+    val titles: Set<Int> get() = byTitle.keys
+
+    fun of(@StringRes title: Int): List<Int> = byTitle[title].orEmpty()
+}

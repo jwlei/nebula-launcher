@@ -110,7 +110,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                 .filter { it.length >= MIN_DESCRIPTION_WORD && it !in STOP_WORDS }
                 .forEach { counts[it] = (counts[it] ?: 0) + 1 }
         }
-        SearchSynonyms.WORDS.keys.forEach { counts.putIfAbsent(it, 1) }
+        // Nebula: a synonym only where a word it stands for is in the index:
+        // the list has more than one language, and a typo isn't put right to
+        // a word that finds nothing in this one.
+        SearchSynonyms.WORDS
+            .filterValues { words -> words.any { word -> entries.any { word in it.haystack } } }
+            .keys.forEach { counts.putIfAbsent(it, 1) }
         counts
     }
 
@@ -164,9 +169,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
         private val WORD_BREAK = Regex("[^\\p{L}\\p{N}]+")
 
         // Nebula: lowercased, without accents, and ß as ss, on both sides,
-        // so "grosse" finds Größe and "ecran" finds Écran.
+        // so "grosse" finds Größe and "ecran" finds Écran. Not å, a letter of
+        // its own as æ and ø are: as an a, "lås" was in every "Plassering".
         internal fun fold(text: String): String =
             Normalizer.normalize(text.lowercase(), Normalizer.Form.NFD)
+                .replace("a\u030A", "å")
                 .filterNot { Character.getType(it) == Character.NON_SPACING_MARK.toInt() }
                 .replace("ß", "ss")
 
@@ -176,6 +183,12 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
             "the", "and", "for", "you", "your", "its", "with", "from",
             "when", "while", "into", "onto", "are", "will", "than", "then"
         )
+
+        // Nebula: the texts with more words an entry is found by: its row's
+        // own and its old name, and those for the title it is listed under,
+        // which for a control inside the row is the control's (SearchWords).
+        internal fun wordsOf(item: SettingItem, @StringRes title: Int): List<Int> =
+            item.keywords + listOfNotNull(OldNames.of(item.title)) + SearchWords.of(title)
 
         // Built from the declarative catalogue with inert Actions: the index
         // needs only titles and visibility, never behavior. Every row is
@@ -198,11 +211,11 @@ class SettingsSearchIndex internal constructor(val entries: List<Entry>) {
                         // A row's inner controls are listed under their own
                         // names but lead to the row that holds them; the
                         // row's description is the row's own, not theirs.
-                        val keywords = (item.keywords + listOfNotNull(OldNames.of(item.title)))
-                            .joinToString(" ") { context.getString(it).lowercase() }
                         val description = item.searchDescription.takeIf { it != 0 }?.let(context::getString).orEmpty()
                         for (titleRes in listOf(item.title) + item.searchTitles) {
                             val itemLabel = context.getString(titleRes)
+                            val keywords = wordsOf(item, titleRes)
+                                .joinToString(" ") { context.getString(it).lowercase() }
                             add(
                                 Entry(
                                     sectionTitleRes = section.title,

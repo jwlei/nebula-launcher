@@ -60,9 +60,11 @@ class SubPageLinks(
         }
     }
 
-    fun drawerGroups(): SettingItem = link(R.string.drawer_groups, R.drawable.ic_settings_folders) {
+    // Its page is a list of the user's own, with no rows for the settings
+    // search to find: it is found here by what is made on it.
+    fun drawerGroups(): SettingItem = link(R.string.drawer_tabs_folders, R.drawable.ic_settings_folders) {
         GroupListBuilder(context, viewModel).summary() ?: context.getString(R.string.option_none)
-    }
+    }.findsInside(R.string.new_tab, R.string.new_folder_group)
 
     // The Feed's bar has no page of its own: its row on the Feed page.
     fun feedBar(): SettingItem = SettingItem.SectionLink(

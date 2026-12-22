@@ -498,7 +498,7 @@
     <string name="drawer_bar_filled">Fylt bakgrunn</string>
     <string name="drawer_search_bar">Søkefelt i skuffen</string>
     <string name="scroll_style_bar">Enkelt</string>
-    <string name="scroll_style_alphabet">Alfabetliste</string>
+    <string name="scroll_style_alphabet">Bokstaver</string>
     <string name="side_right">Høyre</string>
     <string name="side_left">Venstre</string>
     <string name="drawer_alphabet_color">Bokstavfarge</string>
@@ -518,7 +518,7 @@
     <string name="tab_align_center">Midtstilt</string>
     <string name="index_button_start">Venstre</string>
     <string name="index_button_end">Høyre</string>
-    <string name="index_button_side">Plassering av registerknappen</string>
+    <string name="index_button_side">Plassering av knappen</string>
     <string name="pull_search_type">Søk ved å skrive</string>
     <string name="group_keep_in_main">Vis appene også i Alle</string>
     <string name="group_keep_in_main_summary">Appene blir også værende i fanen Alle</string>
@@ -1204,10 +1204,10 @@
     <string name="folder_look_open">Åpnes som</string>
     <string name="folder_look_grow">Vokser fra</string>
     <string name="folder_look_follow">Som i Mapper</string>
-    <string name="folder_open_window">Vindu på raden over eller under</string>
-    <string name="folder_open_full_screen">Fullskjerm</string>
-    <string name="folder_open_immersive">Oppslukende fullskjerm</string>
-    <string name="folder_open_static">Fast, på ett sted</string>
+    <string name="folder_open_window">Vindu</string>
+    <string name="folder_open_full_screen">Fullskjerm, som et kort</string>
+    <string name="folder_open_immersive">Fullskjerm, helt ut til kantene</string>
+    <string name="folder_open_static">Vindu på et fast sted</string>
     <string name="folder_grow_top">Toppen</string>
     <string name="folder_grow_center">Midten</string>
     <string name="folder_grow_bottom">Bunnen</string>
@@ -1221,10 +1221,10 @@
     <string name="add_to_dock_short">Skuffedokk</string>
     <string name="sort_custom">Egendefinert (slik du ordner dem)</string>
     <string name="reset_order">Tilbakestill egen apprekkefølge</string>
-    <string name="lock_home">Lås startskjermen</string>
-    <string name="unlock_home">Lås opp startskjermen</string>
-    <string name="lock_drawer">Lås skuffen</string>
-    <string name="unlock_drawer">Lås opp skuffen</string>
+    <string name="lock_home">Lås oppsettet</string>
+    <string name="unlock_home">Lås opp oppsettet</string>
+    <string name="lock_drawer">Lås apprekkefølgen</string>
+    <string name="unlock_drawer">Lås opp apprekkefølgen</string>
     <string name="reset_order_title">Vil du tilbakestille den egne apprekkefølgen?</string>
     <string name="reset_order_message">Appene går tilbake til sorteringsrekkefølgen. Rekkefølgen du laget ved å dra, går tapt.</string>
     <string name="reset_order_confirm">Tilbakestill</string>

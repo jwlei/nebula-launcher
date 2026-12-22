@@ -79,11 +79,11 @@
     <string name="search_keyboard_learns_keywords">private incognito keyboard mode history</string>
     <!-- First on each search bar's page: the bar on or off. -->
     <!-- Search by index's page: first its switch, then where its button is. -->
-    <string name="index_shown_summary">Its button in the app drawer. When off, a gesture or Pull to search set to it still opens it.</string>
+    <string name="index_shown_summary">In the app drawer. Opens a grid of letters: tap one for the apps that start with it. A gesture or Pull to search can open it too, even with this off.</string>
     <!-- Launcher styles: other home screens than the grid. Labs turns them on. -->
     <string name="launcher_styles">Launcher styles</string>
     <string name="launcher_styles_use">Launcher styles (beta)</string>
-    <string name="launcher_styles_summary">Adds Launcher style at the top of Settings, with other home screens to try. Your grid home screen is kept for when you switch back.</string>
+    <string name="launcher_styles_summary">An A-Z list or a set of letter buttons as your home screen. Pick one under Launcher style, at the top of Settings. Your grid is kept for when you switch back.</string>
     <string name="launcher_style">Launcher style</string>
     <string name="style_gestures_own">Separate gestures for this style</string>
     <string name="style_gestures_own_summary">When off, changes to the gestures below apply to every style</string>
@@ -93,6 +93,10 @@
     <string name="mode_grid">Grid</string>
     <string name="mode_list">List</string>
     <string name="mode_index">Index</string>
+    <!-- Under each style's name in the Launcher style menu, in small text. -->
+    <string name="mode_grid_note">Icons, folders and widgets</string>
+    <string name="mode_list_note">Your favorites, then every app from A to Z</string>
+    <string name="mode_index_note">Tap a letter to see its apps</string>
     <string name="mode_index_settings">Customize Index</string>
     <string name="mode_index_settings_summary">Letter buttons, colors and layout</string>
     <string name="piece_letters">Letters</string>
@@ -153,7 +157,7 @@
     <string name="list_letter_scroll_smooth">Smooth, through all of them</string>
     <string name="list_letters_plate">Background behind the letters</string>
     <string name="list_letters_colors">Background colors</string>
-    <string name="list_letters_width">Column width</string>
+    <string name="list_letters_width">Letter column width</string>
     <string name="list_mark_color">Selected letter color</string>
     <string name="list_scrolls">Scroll the list</string>
     <string name="list_scrolls_summary">When off, the list stays put and the letters show each letter\'s apps</string>
@@ -447,7 +451,7 @@
     <string name="preview_fold">Fold the preview</string>
     <string name="preview_unfold">Open the preview</string>
     <string name="preview_auto_collapse">Fold previews on scroll</string>
-    <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in Launcher settings.</string>
+    <string name="preview_fold_hint">Previews fold when you scroll. Turn that off in Language and app.</string>
     <string name="preview_auto_collapse_summary">Scrolling a page folds its preview to a strip, unless it is pinned. Opening it again pins it.</string>
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
@@ -468,8 +472,8 @@
     <string name="drawer_dock_summary">A row of apps and folders over the tab bar, one per column</string>
     <string name="drawer_dock_full">The drawer dock is full</string>
     <!-- Settings clean-up: navigation (A1, A2, A3, B1, B2, E1) -->
-    <string name="settings_group_surfaces">Surfaces</string>
-    <string name="launcher_settings">Launcher settings</string>
+    <string name="settings_group_surfaces">Screens and menus</string>
+    <string name="launcher_settings">Language and app</string>
     <string name="section_launcher_subtitle">Settings look, language and restart</string>
     <string name="needs_animations_off">Animations are off, on the Animations page</string>
     <!-- Nebula: Animations as a page of its own on the main list. -->
@@ -511,7 +515,7 @@
     <!-- Widget precision (B3) -->
     <string name="icons_between_cells">Icons between cells</string>
     <string name="widget_precision">Widget precision</string>
-    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap</string>
+    <string name="widget_precision_keywords">subgrid half cells fine grid steps snap resize move align</string>
     <string name="widget_precision_own">Precision</string>
     <string name="widget_precision_default">Default (%1$s)</string>
     <string name="widget_precision_same_as_icons">Same as icons (%1$s)</string>
@@ -531,7 +535,7 @@
     <string name="folder_style_reset_nothing">This folder already follows the Folders page</string>
     <string name="padding_margins">Padding and margins</string>
     <string name="group_folder_behavior">Behavior</string>
-    <string name="folder_card_side">Window opens</string>
+    <string name="folder_card_side">Window position</string>
     <string name="folder_card_across">Across the screen</string>
     <string name="folder_across_icon">At the icon</string>
     <string name="folder_arrow">Show arrow</string>
@@ -585,7 +589,7 @@
     <string name="index_place_bar_start">Left of the search bar</string>
     <string name="index_place_bar_end">In the search bar, at the right</string>
     <string name="index_place_needs_bar">Needs the drawer search bar</string>
-    <string name="index_place_keywords" translatable="false">index button side, beside search bar, beside tabs</string>
+    <string name="index_place_keywords">index button side, beside search bar, beside tabs</string>
     <string name="index_in_drawer">Index button in app drawer</string>
     <string name="index_in_drawer_keywords" translatable="false">enable search by index</string>
     <!-- I2: more folds. -->
@@ -630,17 +634,25 @@
     <string name="search_bar_place">Search bar placement</string>
     <string name="scroller_color">Scrollbar color</string>
     <string name="scroller_style">Scrollbar style</string>
-    <string name="scroller_height">Scrollbar height</string>
+    <string name="scroller_height">Letter column height</string>
     <!-- The drawer's letter column: how wide a strip at the edge reacts to a finger. -->
-    <string name="scroller_width">Scrollbar width</string>
+    <string name="scroller_width">Letter column width</string>
     <string name="scroller_width_note">The strip your finger slides on. Apps make room for it while the letters show.</string>
     <string name="scroller_width_keywords">fast scroller letters alphabet touch area trigger size</string>
     <string name="badge_corner">Badge corner radius</string>
     <string name="list_text_color">Text color</string>
     <string name="folder_columns_named">Folder columns</string>
-    <string name="home_infinite_scroll">Infinite scroll on Home</string>
-    <string name="dock_infinite">Infinite scroll in the dock</string>
-    <string name="drawer_infinite">Infinite scroll in the drawer</string>
+    <string name="home_infinite_scroll">Loop home pages</string>
+    <string name="home_infinite_scroll_summary">Swipe past the last page to reach the first. With more than one page, left and right swipe gestures stop working, and swiping to the feed works only from the left edge.</string>
+    <!-- On the Gestures page, for swipe left and right. -->
+    <string name="gesture_left_right_looping">Don\'t work while Loop home pages is on</string>
+    <string name="dock_infinite">Loop dock pages</string>
+    <string name="drawer_infinite">Loop drawer pages</string>
+    <!-- How the app drawer opens, on the Animations page; and what an app opened does to the drawer and to the dock. -->
+    <string name="drawer_opening">App drawer opening</string>
+    <string name="drawer_close_on_launch">Close after launching</string>
+    <string name="dock_hide_on_launch">Hide after launching</string>
+    <string name="dock_hide_on_launch_summary">The dock comes back when you return to the home screen</string>
     <string name="search_bar_hint">Show “Search” in the home screen bar</string>
     <string name="drawer_bar_hint">Show “Search” in the drawer bar</string>
     <!-- The home search bar's menu: onto the page, moved and resized as a widget is, and back. -->
@@ -691,13 +703,16 @@
     <string name="was_search_bar_place" translatable="false">Placement</string>
     <string name="was_scroller_color" translatable="false">Scroller color, Color</string>
     <string name="was_scroller_style" translatable="false">Scroller style, Style</string>
-    <string name="was_scroller_height" translatable="false">Scroller height, Height</string>
+    <string name="was_scroller_height">Scrollbar height, Scroller height, Height</string>
     <string name="was_badge_corner" translatable="false">Corner radius</string>
     <string name="was_list_text_color" translatable="false">Color</string>
     <string name="was_folder_columns_named" translatable="false">Columns</string>
-    <string name="was_home_infinite_scroll" translatable="false">Infinite scroll</string>
-    <string name="was_dock_infinite" translatable="false">Infinite scroll</string>
-    <string name="was_drawer_infinite" translatable="false">Infinite scroll</string>
+    <string name="was_home_infinite_scroll">Infinite scroll on Home</string>
+    <string name="was_dock_infinite">Infinite scroll in the dock</string>
+    <string name="was_drawer_infinite">Infinite scroll in the drawer</string>
+    <string name="was_drawer_opening">Transition animation</string>
+    <string name="was_drawer_close_on_launch">Automatically close</string>
+    <string name="was_dock_hide_on_launch">Automatically close</string>
     <string name="was_search_bar_hint" translatable="false">Show “Search” text</string>
     <string name="was_drawer_bar_hint" translatable="false">Show “Search” text</string>
     <string name="was_search_window_hint" translatable="false">Show “Search” text</string>
@@ -708,13 +723,15 @@
     <string name="was_search_suggested_apps" translatable="false">Recent apps</string>
     <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
     <!-- K1: the locks as rows. -->
-    <string name="lock_home_layout">Lock home screen layout</string>
+    <string name="lock_home_layout">Lock layout</string>
     <string name="lock_home_layout_summary">Icons and widgets stay put; long-press the padlock to unlock</string>
-    <string name="lock_home_layout_keywords" translatable="false">lock layout, lock home</string>
-    <string name="lock_drawer_order">Lock drawer order</string>
+    <string name="lock_drawer_order">Lock app order</string>
     <string name="lock_drawer_order_summary">Apps stay where they are in the app drawer</string>
-    <string name="lock_drawer_order_keywords" translatable="false">lock drawer</string>
-    <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again with Lock home screen layout, on the Home screen page)</string>
+    <!-- What a tap on the two lock buttons at the top of Settings did. -->
+    <string name="lock_home_done">Icons and widgets stay put</string>
+    <string name="unlock_home_done">Icons and widgets can be moved</string>
+    <string name="unlock_drawer_done">Apps can be moved in the app drawer</string>
+    <string name="desktop_auto_relock_stays">The layout stays unlocked (lock it again with Lock layout, on the Home screen page)</string>
     <string name="index_columns">Button columns</string>
     <!-- C2: the wallpaper's colours by family; what a screen reader says of a gradient. -->
     <string name="color_name_red">Red</string>
@@ -798,7 +815,7 @@
          app that installs and updates other apps from GitHub. -->
     <string name="check_updates">Check for updates</string>
     <string name="check_updates_summary">Opens the latest release on GitHub. Nebula isn\'t on the Play Store or F-Droid, so without Obtainium you have to check yourself.</string>
-    <string name="check_updates_keywords" translatable="false">new version, latest release, upgrade, download, github, obtainium</string>
+    <string name="check_updates_keywords">new version, latest release, upgrade, download, github, obtainium</string>
 
     <!-- Labs: a home screen of its own per screen (ScreenLayoutRows). -->
     <string name="screen_layouts">Screen layouts (beta)</string>
@@ -1074,8 +1091,8 @@
     <string name="sample_wallpaper_message">Nebula has no picture of your wallpaper, so the preview shows a sample. Nebula takes that picture for blur, through its accessibility service. Turn the service on and the preview shows your own wallpaper.</string>
     <string name="sample_wallpaper_use_mine">Use mine</string>
     <!-- Decisions of 18 December: settings, folders and first run -->
-    <string name="folder_opens_on_row">On the folder\'s row</string>
-    <string name="folder_opens_row_away">One row offset</string>
+    <string name="folder_opens_on_row">On top of the icon</string>
+    <string name="folder_opens_row_away">Above or below the icon</string>
     <!-- Fine positioning: a widget nudged from its long-press menu -->
     <string name="fine_position">Fine positioning</string>
     <!-- Where the widget is, in cells from the grid's top-left: X across, Y down -->
@@ -1102,6 +1119,10 @@
     <string name="letters_room_summary">An empty strip beside the list, where you touch for the letters</string>
     <string name="drawer_group_letters">Group by letter</string>
     <string name="drawer_group_letters_summary">A letter above each group of apps, with the sort order inside each</string>
+    <!-- The page of drawer tabs and folders, and its rows in menus and sheets; the card of the tab bar's look; and the tab bar's value until there is a tab. -->
+    <string name="drawer_tabs_folders">Drawer tabs and folders</string>
+    <string name="group_tab_bar">Tab bar</string>
+    <string name="drawer_tab_bar_add_tabs">%1$s · add tabs in Drawer tabs and folders</string>
     <string name="letter_heading_size">Letter heading size</string>
     <string name="letter_sort">Sort within each letter</string>
     <!-- How many rows of a letter's apps go first, as sorted; the value is a number or All. -->

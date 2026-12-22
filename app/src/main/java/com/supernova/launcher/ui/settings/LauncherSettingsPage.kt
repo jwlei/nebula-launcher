@@ -39,12 +39,15 @@ object LauncherSettingsPage {
     fun section(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(
             R.string.launcher_settings,
-            listOf(SettingItem.Preview(PreviewKind.SETTINGS)) + look(context, viewModel, actions) +
-                app(context, actions)
+            // The page's old name finds its rows, as the one it has does: it
+            // has no row of its own that OldNames could give it to.
+            listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
+                (look(context, viewModel, actions) + app(context, actions))
+                    .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
-    // Nebula: the animations' own page, which was a group of Launcher
-    // settings; a row of the main list's Customize card.
+    // Nebula: the animations' own page, which was a group of Language
+    // and app; a row of the main list's Customize card.
     fun animationsSection(context: Context, viewModel: LauncherViewModel, actions: SettingsCatalogue.Actions) =
         SettingsSection(R.string.group_animations, animations(context, viewModel, actions))
 
@@ -107,7 +110,7 @@ object LauncherSettingsPage {
             ) { viewModel.set(Pref.drawerPageEffect, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .searchableBy(R.string.drawer_swipe_keywords),
             motionRows.choice(
-                R.string.drawer_transition, ChoicePreview.Drawer,
+                R.string.drawer_opening, ChoicePreview.Drawer,
                 { it.drawerTransition }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.drawerTransition, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),

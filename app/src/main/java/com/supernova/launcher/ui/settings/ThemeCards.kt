@@ -21,7 +21,7 @@ import com.supernova.launcher.ui.theme.SurfaceId
 // icon: the surfaces under it take its colours unless they have their own.
 // They follow the launcher's colours; the home screen's tint belongs to no
 // kind, and closes the page on a card of its own, without a label as the
-// kinds' (others). Settings' own look is in Launcher settings.
+// kinds' (others). Settings' own look is in Language and app.
 class ThemeCards(
     private val context: Context,
     private val viewModel: LauncherViewModel,

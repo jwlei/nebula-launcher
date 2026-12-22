@@ -28,6 +28,14 @@ class OldNamesTest {
         assertEquals(R.string.was_letters_hide, OldNames.of(R.string.letters_hide))
     }
 
+    // The letters' width has one name on both of its pages, and each keeps
+    // the one it had there. By their texts: SearchWordsTest.
+    @Test
+    fun theLettersWidthKeepsTheNameItHadOnEachPage() {
+        assertEquals(R.string.was_scroller_width, OldNames.of(R.string.scroller_width))
+        assertEquals(R.string.was_list_letters_width, OldNames.of(R.string.list_letters_width))
+    }
+
     // A row's own words and an old name both count: each call adds.
     @Test
     fun searchWordsAddUp() {
