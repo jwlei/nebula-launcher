@@ -12,6 +12,13 @@ a workflow that fits you best. It is a fork of
 by [tanujnotes](https://github.com/tanujnotes): it follows Super Launcher's
 updates and adds its own work on top. Free, for Android 9 and newer.
 
+**No internet access, ever.** Nebula has no internet permission and will
+_never_ ask for one, so it cannot show ads, track you or send anything off
+your phone. It is also why a few things are left out on purpose: Nebula has
+no weather widget of its own, for example, because a forecast has to be
+fetched from the internet. For those, add the widget of an app you trust:
+any app's widgets work in Nebula.
+
 ## Why Nebula
 
 A launcher has one job: getting you to the app you want, fast. Nebula lets
