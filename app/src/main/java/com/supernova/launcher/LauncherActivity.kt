@@ -2315,14 +2315,10 @@ class LauncherActivity :
             onChipSearch = { chip, query ->
                 if (openUri(chip.url(query), chip.fallbackUrl(query))) hideDrawer()
             },
-            // Deferred: `search` is initialized right after the drawer, and
-            // this only runs on a user tap.
-            onGlobalSearch = {
-                hideDrawer()
-                search.open()
-            },
             // Pull to search leaves the drawer open under the window: Back
             // or a tap beside it comes back to the same tab and place (#619).
+            // Deferred: `search` is initialized right after the drawer, and
+            // this only runs on a user's pull.
             onPullSearch = { search.open() },
             buildFolderIcon = { group, members, onLate ->
                 itemIcons.drawerFolderIcon(group, members, onLate = onLate)
