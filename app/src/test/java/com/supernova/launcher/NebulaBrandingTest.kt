@@ -93,7 +93,7 @@ class NebulaBrandingTest {
 
     @Test
     fun `action tiles and the placeholder icon wear Nebula's colours`() {
-        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIconBackground")
+        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIcon", "@drawable/ic_launcher_gear")
         val drawables = File(src, "main/res/drawable")
         val tiles = drawables.listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty().toList()
         val left = (tiles + File(drawables, "ic_supernova.xml"))
