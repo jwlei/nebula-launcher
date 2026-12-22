@@ -33,7 +33,7 @@ enum class LabsPermission(
             emptyArray()
         }
     ),
-    ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_use),
+    ACCESSIBILITY(R.string.permission_accessibility, R.string.permission_accessibility_used_for),
     DEVICE_ADMIN(R.string.permission_device_admin, R.string.permission_device_admin_use);
 
     // Posting notifications is a permission only from Android 13; before

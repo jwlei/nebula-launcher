@@ -24,7 +24,7 @@ import com.supernova.launcher.ui.theme.ThemeFiles
 
 // Nebula: My themes, the looks the user saved (SavedThemes), each drawn as
 // it would look, large, in a page-tall carousel, the one worn now ringed. As
-// presets, a tap only looks: Set theme, under them, asks first, then wears
+// presets, a tap only looks: Apply theme, under them, asks first, then wears
 // the one in the middle. A hold updates, shares, exports, renames or deletes
 // it. The first tile saves the look in use, the last brings one in from a
 // file: those run on a tap.
@@ -99,9 +99,9 @@ class ThemesSheet(
 
     private fun menu(look: PickerLook, theme: ThemeFile) {
         val rows = listOf<Pair<Int, () -> Unit>>(
-            R.string.theme_update to { confirmUpdate(theme) },
             R.string.theme_share to { host.share(theme) },
             R.string.theme_export to { host.export(theme) },
+            R.string.theme_update to { confirmUpdate(theme) },
             R.string.theme_rename to { rename(theme) },
             R.string.theme_delete to { confirmDelete(theme) }
         )

@@ -2548,10 +2548,10 @@ class LauncherActivity :
     // The home search bar tapped, in its fixed place or as a piece of the
     // page (BarPiece).
     private fun onHomeBarTap() {
-        if (homeBarOpensSearchWindow(viewModel.state.value.prefs)) {
-            search.open()
-        } else {
+        if (com.supernova.launcher.ui.HomeBarTap.opensDrawer(viewModel.state.value.prefs)) {
             openDrawer(forSearch = true)
+        } else {
+            search.open()
         }
     }
 

@@ -30,10 +30,14 @@ class ThemeTransfer(
     // Nebula: the Backup page's own export, for a theme about to be replaced.
     private val backup: BackupTransfer,
     // Nebula: puts a theme on with an Undo bar after (Settings' own).
-    private val looks: () -> LookUndo? = { null }
+    private val looks: () -> LookUndo? = { null },
+    // Nebula: a theme was saved, renamed or deleted, for the row that names
+    // the one worn (PresetRow.themes).
+    private val onSaved: () -> Unit = {}
 ) : ThemesSheet.Host {
 
-    private val store by lazy { SavedThemes(activity.applicationContext) }
+    // An import writes off the main thread.
+    private val store by lazy { SavedThemes(activity.applicationContext) { activity.runOnUiThread(onSaved) } }
 
     // The theme the file picker is open for.
     private var exporting: ThemeFile? = null

@@ -11,8 +11,6 @@ import androidx.core.content.edit
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
-import com.supernova.launcher.data.LockMethod
-import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.gesture.HomeButtonAction
 import com.supernova.launcher.notification.SupernovaNotificationListener
@@ -165,13 +163,9 @@ object PermissionPrompts {
     // bound to something only the accessibility service can do.
     fun gesturesNeedAccessibility(prefs: LauncherPrefs): Boolean {
         val home = HomeButtonAction.effective(prefs.homeButtonAction)
+        // Nebula: which those are, as the action picker says it too (ActionNeeds).
         return (GestureDefaults.decode(prefs.gestureBindings).values + home).any { binding ->
-            when (binding.action) {
-                GestureAction.RECENTS, GestureAction.QUICK_SETTINGS -> true
-                in com.supernova.launcher.gesture.DeviceActions.needAccessibility -> true
-                GestureAction.LOCK_SCREEN -> prefs.lockMethod == LockMethod.ACCESSIBILITY
-                else -> false
-            }
+            ActionNeeds.service(binding.action, prefs)
         }
     }
 }

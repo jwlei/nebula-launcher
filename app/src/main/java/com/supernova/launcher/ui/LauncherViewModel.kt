@@ -381,7 +381,7 @@ class LauncherViewModel(
             }
         }
         viewModelScope.launch {
-            // Labs' Clear icon cache, asked for from whichever activity:
+            // Redraw all icons (Icons and labels), asked for from whichever activity:
             // the first value is only where the store stands.
             preferences.iconCacheClearsFlow.drop(1).collect {
                 withContext(Dispatchers.Default) { catalog.clearIconCache() }

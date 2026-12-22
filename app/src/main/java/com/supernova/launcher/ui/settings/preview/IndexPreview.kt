@@ -13,6 +13,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.AppDrawerAdapter
 import com.supernova.launcher.ui.IndexApps
 import com.supernova.launcher.ui.IndexAppsLayout
+import com.supernova.launcher.ui.IndexFill
 import com.supernova.launcher.ui.IndexLetters
 import com.supernova.launcher.ui.IndexReveal
 import com.supernova.launcher.ui.IndexSearchPanel
@@ -93,13 +94,15 @@ class IndexPreview(
         val groups = IndexLetters.of(apps, prefs, columns, viewModel::sortedApps)
         val letters = groups.map { it.first }
         val (grid, tile) = views.tileGrid(letters.size, width - edge * 2, prefs)
-        // The letter with the most apps, to fill the most columns.
-        val (letter, its) = groups.takeIf { look != null }?.maxByOrNull { it.second.items.size } ?: (null to null)
+        val (letter, its) = groups.takeIf { look != null }
+            ?.let { IndexPreviewPage.letterAt(it.map { g -> g.second.items.size }, columns, page.aboutPosition) }
+            ?.let(groups::get) ?: (null to null)
         tiles.visibility = if (letter == null) View.VISIBLE else View.GONE
         list.visibility = if (letter == null) View.GONE else View.VISIBLE
         showHeader(prefs, views, letter)
         if (look != null && its != null) {
             restAt = its.restAt
+            placeApps(IndexPreviewPage.position(prefs))
             // Rows share the panel's own height, more of it than shows here.
             val height = if (room.fixedSize) IndexGrid.height(grid.rows, tile, context.dp(room.rowGap)) else 0
             IndexAppsLayout(list, adapter).show(its.items, look, width, height)
@@ -125,6 +128,18 @@ class IndexPreview(
         views.rows(shown, columns, side).forEachIndexed { i, row ->
             tiles.addView(row, LinearLayout.LayoutParams(MATCH, WRAP).apply { if (i > 0) topMargin = gap })
         }
+    }
+
+    // Where the apps lie in the room, as the panel's own scroll has them
+    // (IndexSearchViews.CappedScroll).
+    private fun placeApps(fill: IndexFill) {
+        val params = list.layoutParams as FrameLayout.LayoutParams
+        val gravity = when (fill) {
+            IndexFill.TOP -> Gravity.TOP
+            IndexFill.CENTER -> Gravity.CENTER_VERTICAL
+            IndexFill.BOTTOM -> Gravity.BOTTOM
+        }
+        if (params.gravity != gravity) list.layoutParams = params.apply { this.gravity = gravity }
     }
 
     // The panel's Bottom margin under the tiles, taken from their room so

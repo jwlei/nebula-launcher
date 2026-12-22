@@ -17,6 +17,19 @@ class OldNamesTest {
         assertNull(OldNames.of(R.string.themed_icons))
     }
 
+    @Test
+    fun theIconAndLongPressMenuRowsKeepTheirOldNames() {
+        assertEquals(R.string.was_home_labels, OldNames.of(R.string.home_labels))
+        assertEquals(R.string.was_label_shadow_color, OldNames.of(R.string.label_shadow_color))
+        assertEquals(R.string.was_text_shadow_strength, OldNames.of(R.string.text_shadow_strength))
+        assertEquals(R.string.was_themed_icons_all, OldNames.of(R.string.themed_icons_all))
+        assertEquals(R.string.was_themed_icon_colors, OldNames.of(R.string.themed_icon_colors))
+        assertEquals(R.string.was_themed_icon_plate, OldNames.of(R.string.themed_icon_plate))
+        assertEquals(R.string.was_badge_number_color, OldNames.of(R.string.badge_number_color))
+        assertEquals(R.string.was_badge_outline, OldNames.of(R.string.badge_outline_named))
+        assertEquals(R.string.was_popup_shape, OldNames.of(R.string.popup_shape))
+    }
+
     // The drawer's scrollbar and folders by what they were called before its
     // lists by letter.
     @Test
@@ -26,6 +39,25 @@ class OldNamesTest {
         assertEquals(R.string.was_folder_place, OldNames.of(R.string.folder_place))
         // The A-Z list's page has the letters alone, under the name they had.
         assertEquals(R.string.was_letters_hide, OldNames.of(R.string.letters_hide))
+    }
+
+    // Swipe between tabs is the old switch the other way round, and Sort
+    // button says how many there are: both by Supernova's own texts.
+    @Test
+    fun theDrawersOtherRowsKeepTheirOldNames() {
+        assertEquals(R.string.drawer_isolate_tabs, OldNames.of(R.string.drawer_tabs_swipe))
+        assertEquals(R.string.drawer_sort_buttons, OldNames.of(R.string.drawer_sort_button))
+        assertEquals(R.string.was_drawer_remember_position, OldNames.of(R.string.drawer_remember_position))
+        assertEquals(R.string.was_drawer_bg_dim, OldNames.of(R.string.drawer_bg_dim))
+        assertEquals(R.string.was_letter_first, OldNames.of(R.string.letter_first))
+        assertEquals(R.string.was_letter_line, OldNames.of(R.string.letter_line))
+        assertEquals(R.string.was_letters_room, OldNames.of(R.string.letters_room))
+        assertEquals(R.string.was_letters_marks, OldNames.of(R.string.letters_marks))
+    }
+
+    @Test
+    fun theWidgetsStepKeepsItsOldName() {
+        assertEquals(R.string.was_widget_precision, OldNames.of(R.string.widget_precision))
     }
 
     // The letters' width has one name on both of its pages, and each keeps

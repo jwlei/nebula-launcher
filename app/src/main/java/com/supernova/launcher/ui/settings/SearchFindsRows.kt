@@ -1,8 +1,11 @@
 package com.supernova.launcher.ui.settings
 
+import android.content.Context
 import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.ListWords
 import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchFinds
 
@@ -17,14 +20,22 @@ object SearchFindsRows {
         viewModel, R.string.search_phone_settings, R.string.search_phone_settings_summary, { it.phoneSettings }
     ) { copy(phoneSettings = it) }
 
-    // Nebula (I2): the Also finds fold's value: how many of its kinds are on.
-    fun summary(context: android.content.Context, prefs: com.supernova.launcher.data.LauncherPrefs): String {
+    // Nebula (I2): the Also finds fold's value: the kinds that are on, or Off.
+    fun summary(context: Context, prefs: LauncherPrefs): String =
+        ListWords.join(context, kindsOn(prefs).map(context::getString))
+            .ifEmpty { context.getString(R.string.mode_off) }
+
+    // Each kind's short name, in the fold's order.
+    internal fun kindsOn(prefs: LauncherPrefs): List<Int> {
         val finds = SearchBarConfig.decode(prefs.searchBarConfig).finds
-        val on = listOf(
-            prefs.searchContacts, prefs.searchShortcuts, prefs.searchFolders, prefs.searchCards,
-            prefs.searchCalculator, finds.actions, finds.phoneSettings
-        )
-        return context.getString(R.string.search_also_finds_value, on.count { it }, on.size)
+        return listOf(
+            R.string.popup_row_shortcuts to prefs.searchShortcuts,
+            R.string.settings_section_folders to prefs.searchFolders,
+            R.string.settings_section_cards to prefs.searchCards,
+            R.string.search_calculator to prefs.searchCalculator,
+            R.string.search_quick_actions to finds.actions,
+            R.string.search_phone_settings to finds.phoneSettings
+        ).filter { (_, on) -> on }.map { (name, _) -> name }
     }
 
     private fun finds(

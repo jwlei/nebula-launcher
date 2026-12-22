@@ -14,9 +14,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Nebula: Settings' Copy to a folder, under Automatic backups: picks the
-// folder their copies go to (BackupFolder), another one, or none. A field of
-// the activity, so the picker is registered before it starts.
+// Nebula: Settings' Copy automatic backups to a folder: picks the folder
+// their copies go to (BackupFolder), another one, or none. A field of the
+// activity, so the picker is registered before it starts.
 class BackupFolderPicker(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,

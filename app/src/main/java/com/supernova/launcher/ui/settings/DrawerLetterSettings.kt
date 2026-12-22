@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
@@ -36,8 +37,8 @@ internal class DrawerLetterSettings(
         sp = { context.getString(R.string.label_size_value, it) }
     )
 
-    // In Layout, under Sort order.
-    fun layout(): List<SettingItem> = listOf(grouped(), headingSize(), first(), line(), folders())
+    // In Order, under Sort order and its button.
+    fun order(): List<SettingItem> = listOf(grouped(), headingSize(), first(), line(), folders())
 
     private fun grouped(): SettingItem = SettingItem.Toggle(
         R.string.drawer_group_letters,
@@ -86,7 +87,12 @@ internal class DrawerLetterSettings(
                 )
             )
         }
-    ).resettable(RowReset.of({ DrawerFolderPlace.of(it) }, ::putFolders))
+    ).resettable(RowReset.of({ DrawerFolderPlace.of(it) }, ::putFolders)).blockedWhen {
+        // Dragged, the main list has its folders where they were put. Until
+        // then a Custom order is by name, folders placed as set here.
+        val dragged = it.drawerSort == DrawerSort.CUSTOM && !DrawerExtras.of(it).orderOf(null).isNullOrEmpty()
+        R.string.needs_sort_not_custom.takeIf { _ -> dragged }
+    }
 
     // Under Scrollbar, whichever its style; keeping their room is for the
     // letters, the only one the list leaves any.
@@ -174,10 +180,13 @@ internal class DrawerLetterSettings(
 
 private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
 
-// What keeps the letter column's own rows away.
+// What keeps the letter column's own rows away. Last, a list that is by use
+// or date has no letters to go by until it is grouped by them, and the plain
+// bar stands in (AlphabetLook.lettered).
 internal fun noLetterColumn(prefs: LauncherPrefs) = paged(prefs)
     ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
     ?: dependsOn(R.string.scroller_style, prefs.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
+    ?: needsOn(R.string.drawer_group_letters, !DrawerLetters.lettered(prefs))
 
 // What keeps the rows about the headings away: what DrawerLetters.headed asks.
 private fun noHeadings(prefs: LauncherPrefs) = paged(prefs)

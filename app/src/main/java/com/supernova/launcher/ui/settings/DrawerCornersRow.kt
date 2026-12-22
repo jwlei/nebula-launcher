@@ -5,7 +5,7 @@ import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
+// Nebula: App drawer > Appearance's Corners follow the screen (ui/DrawerCorners).
 internal object DrawerCornersRow {
 
     fun row(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(

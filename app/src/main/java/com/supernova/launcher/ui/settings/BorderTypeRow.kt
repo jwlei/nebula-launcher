@@ -49,6 +49,7 @@ object BorderTypeRow {
             }
         ).hiddenWhen { BorderSettings.needsBorder(it, surface, group) ?: needsBlur(it, surface, group) }
             .layered(viewModel, surface, group, BorderPart.TYPE)
+            .unlessSameLook(surface, group)
     }
 
     // Why a line's own row (its colour) isn't there: the border is a fade.

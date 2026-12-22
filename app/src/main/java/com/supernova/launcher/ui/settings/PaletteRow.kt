@@ -7,16 +7,17 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.theme.AccentColor
 import com.supernova.launcher.ui.theme.ColorPreset
 import com.supernova.launcher.ui.theme.ColorPresets
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.PaletteSourceMode
 import com.supernova.launcher.ui.theme.StyleConfig
 
-// Nebula: the Theme page's Color palette, the one choice of what colours the
-// launcher: Default, Nebula's own colours (null), or the tones of the phone's palette
-// (System), the wallpaper's or a picked colour on every surface
-// (MaterialSurfaces). Default is the same however it is reached: the
+// Nebula: the Theme page's Launcher palette, the one choice of what colours
+// the launcher: From the preset, no palette at all (null, Default in the
+// code), or the tones of the phone's palette (System), the wallpaper's or a
+// picked colour on every surface (MaterialSurfaces). Default is the same however it is reached: the
 // palette goes back to a fresh install's too, which themed icons and the
 // colour picker's tones are drawn from, rather than the one picked last,
 // and so does the accent, which a palette kept hidden under it (the first
@@ -24,6 +25,15 @@ import com.supernova.launcher.ui.theme.StyleConfig
 object PaletteRow {
 
     val OPTIONS: List<PaletteSourceMode?> = listOf(null) + PaletteSourceMode.entries
+
+    // The ones the menu lists: the phone's palette only where Android has
+    // one, as below Android 12 it is the wallpaper's under another name, or
+    // while it is picked already.
+    fun offered(
+        prefs: LauncherPrefs,
+        phoneHasPalette: Boolean = AccentColor.SYSTEM in AccentColor.offered()
+    ): List<PaletteSourceMode?> =
+        OPTIONS.filter { it != PaletteSourceMode.SYSTEM || phoneHasPalette || it == current(prefs) }
 
     fun row(context: Context, viewModel: LauncherViewModel, onClick: () -> Unit): SettingItem = SettingItem.Row(
         R.string.launcher_palette,
@@ -40,9 +50,9 @@ object PaletteRow {
 
     @StringRes
     fun label(choice: PaletteSourceMode?): Int = when (choice) {
-        null -> R.string.option_default
-        PaletteSourceMode.SYSTEM -> R.string.palette_system
-        PaletteSourceMode.WALLPAPER -> R.string.palette_wallpaper
+        null -> R.string.palette_from_preset
+        PaletteSourceMode.SYSTEM -> R.string.palette_phone
+        PaletteSourceMode.WALLPAPER -> R.string.palette_from_wallpaper
         PaletteSourceMode.CUSTOM -> R.string.palette_one_color
     }
 

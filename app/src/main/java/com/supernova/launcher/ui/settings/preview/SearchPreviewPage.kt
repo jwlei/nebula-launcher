@@ -3,6 +3,7 @@ package com.supernova.launcher.ui.settings.preview
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.RecentSearches
 import com.supernova.launcher.ui.SearchAppTab
+import com.supernova.launcher.ui.SearchBarConfig
 
 // Nebula: which state the Search page's preview shows: the window as it
 // opens, before anything is typed (its hint, recent apps and recent
@@ -38,7 +39,8 @@ class SearchPreviewPage {
 
     private fun ofTyping(prefs: LauncherPrefs): List<Any?> = listOf(
         prefs.searchCalculator, prefs.searchContacts, prefs.searchContactCards, prefs.searchFolders,
-        prefs.searchCards, prefs.searchAppsOneRow, prefs.searchWeb, prefs.searchWebProvider, prefs.searchChips
+        prefs.searchCards, prefs.searchAppsOneRow, prefs.searchWeb, prefs.searchWebProvider, prefs.searchChips,
+        SearchBarConfig.decode(prefs.searchBarConfig).finds
     )
 
     private fun ofEmpty(prefs: LauncherPrefs): List<Any?> =

@@ -2,10 +2,12 @@ package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.PopupExtraRow.CLOSE_APP
+import com.supernova.launcher.ui.PopupExtraRow.DRAWER_GROUPS
 import com.supernova.launcher.ui.PopupExtraRow.HIDE
 import com.supernova.launcher.ui.PopupExtraRow.LOCK
 import com.supernova.launcher.ui.PopupExtraRow.PLAY_STORE
 import com.supernova.launcher.ui.PopupExtraRow.RELAUNCH
+import com.supernova.launcher.ui.PopupExtraRow.SAVE_APK
 import com.supernova.launcher.ui.PopupExtraRow.SHORTCUTS
 import com.supernova.launcher.ui.PopupExtraRow.UNINSTALL
 import kotlin.test.Test
@@ -34,6 +36,16 @@ class PopupRowsTest {
         listOf(emptySet(), setOf(PLAY_STORE), setOf(PLAY_STORE, SHORTCUTS)).forEach { rows ->
             assertEquals(rows, PopupRows.decode(PopupRows.encode(rows), PopupRows.homeDefaults))
         }
+    }
+
+    // As the menu itself has them: Add to first, Uninstall last of the
+    // actions, the app's shortcuts at the end.
+    @Test
+    fun theRowsAreListedInTheMenusOrder() {
+        val home = listOf(PLAY_STORE, CLOSE_APP, RELAUNCH, SAVE_APK, UNINSTALL, SHORTCUTS)
+
+        assertEquals(home, PopupRows.homeChoices)
+        assertEquals(listOf(DRAWER_GROUPS, HIDE, LOCK) + home, PopupRows.drawerChoices)
     }
 
     // Android 14 (34) ended a launcher's say over other apps' processes.

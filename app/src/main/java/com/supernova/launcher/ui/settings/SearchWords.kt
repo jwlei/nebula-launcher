@@ -17,7 +17,7 @@ internal object SearchWords {
     private val rows: Map<Int, List<Int>> = mapOf(
         // Opacity and blur are inside the colour sheet, which the row does not say.
         R.string.colors_keywords to listOf(
-            R.string.surface_colors, R.string.index_tile_colors, R.string.feed_card_colors,
+            R.string.surface_colors, R.string.home_tint, R.string.index_tile_colors, R.string.feed_card_colors,
             R.string.feed_background, R.string.list_panel_colors, R.string.list_container_colors,
             R.string.list_letters_colors, R.string.general_panels, R.string.general_windows,
             R.string.general_bars
@@ -28,14 +28,24 @@ internal object SearchWords {
         R.string.wallpaper_keywords to listOf(
             R.string.wallpaper_scroll, R.string.wallpaper_zoom, R.string.drawer_bg_dim
         ),
+        R.string.change_wallpaper_keywords to listOf(R.string.wallpaper_change),
         R.string.hide_status_bar_keywords to listOf(R.string.hide_status_bar),
         R.string.page_indicator_keywords to listOf(R.string.page_indicator, R.string.page_indicator_look),
-        R.string.dock_count_keywords to listOf(R.string.dock_count),
+        R.string.dock_count_keywords to listOf(R.string.dock_columns),
+        R.string.dock_overlay_keywords to listOf(R.string.dock_overlay),
+        // The ends' own words, which the titles were made of in Norwegian.
+        R.string.tab_bar_top to listOf(R.string.dock_padding_top, R.string.dock_bg_padding_top),
+        R.string.tab_bar_bottom to listOf(R.string.dock_padding_bottom, R.string.dock_bg_padding_bottom),
         // App drawer.
         R.string.drawer_frequent_row_keywords to listOf(R.string.drawer_frequent_row),
         R.string.scroller_style_keywords to listOf(R.string.scroller_style),
         R.string.letter_place_keywords to listOf(R.string.letter_place),
+        R.string.letter_scroll_keywords to listOf(R.string.list_letter_scroll),
+        R.string.list_behavior_keywords to listOf(R.string.list_page_behavior),
         R.string.drawer_groups_keywords to listOf(R.string.drawer_tabs_folders),
+        // On a tab's and a folder's own page, by what they were called.
+        R.string.group_keep_in_main to listOf(R.string.group_keep_in_list),
+        R.string.group_put_in to listOf(R.string.group_shown_in),
         R.string.private_apps_keywords to listOf(R.string.choose_private_apps),
         // Search.
         R.string.search_bar_show_keywords to listOf(R.string.search_bar_show),
@@ -45,7 +55,7 @@ internal object SearchWords {
         R.string.index_letters_keywords to listOf(R.string.index_in_drawer),
         R.string.launcher_styles_keywords to listOf(R.string.launcher_styles_use),
         // Feed.
-        R.string.feed_enabled_keywords to listOf(R.string.feed_enabled),
+        R.string.feed_enabled_keywords to listOf(R.string.feed_show),
         R.string.media_controls_keywords to listOf(R.string.cards_media_title),
         R.string.feed_calendar_keywords to listOf(R.string.feed_calendar_title),
         R.string.feed_contacts_keywords to listOf(R.string.feed_contacts_title),
@@ -54,7 +64,7 @@ internal object SearchWords {
         R.string.folder_mode_keywords to listOf(R.string.folder_mode),
         R.string.folder_side_keywords to listOf(R.string.folder_card_side, R.string.folder_card_across),
         R.string.folder_scroll_keywords to listOf(R.string.folder_scroll),
-        R.string.folder_preview_keywords to listOf(R.string.folder_preview_style),
+        R.string.folder_preview_keywords to listOf(R.string.folder_icon_apps),
         R.string.one_folder_keywords to listOf(R.string.folder_own_styles_reset),
         // Icons, labels and badges.
         R.string.show_labels_keywords to listOf(R.string.show_labels),
@@ -63,8 +73,10 @@ internal object SearchWords {
         R.string.label_color_keywords to listOf(R.string.label_color),
         R.string.icon_shape_keywords to listOf(R.string.icon_shape),
         R.string.themed_icons_keywords to listOf(R.string.themed_icons),
+        R.string.redraw_icons_keywords to listOf(R.string.redraw_icons),
         R.string.badge_keywords to listOf(
-            R.string.badges, R.string.badge_style, R.string.badge_text_color, R.string.badge_outline
+            R.string.badges, R.string.badge_style, R.string.badge_number_color,
+            R.string.badge_outline_named
         ),
         // Long-press menu and gestures.
         R.string.popup_rows_keywords to listOf(R.string.popup_menu_rows),
@@ -80,7 +92,6 @@ internal object SearchWords {
         R.string.reset_to_default_keywords to listOf(R.string.reset_to_default),
         R.string.whats_new_keywords to listOf(R.string.about_whats_new),
         R.string.report_issue_keywords to listOf(R.string.about_report_issue),
-        R.string.clear_icon_cache_keywords to listOf(R.string.labs_clear_icon_cache),
         // What a row offers or is part of, by the texts that name it there.
         R.string.settings_section_drawer to listOf(R.string.drawer_opening),
         R.string.drawer_scrollbar to listOf(R.string.scroller_hide),
@@ -91,11 +102,11 @@ internal object SearchWords {
         R.string.sort_most_used to listOf(R.string.drawer_sort),
         R.string.sort_recently_used to listOf(R.string.drawer_sort),
         R.string.sort_install to listOf(R.string.drawer_sort),
-        R.string.chip_play_store to listOf(R.string.search_chips),
-        R.string.chip_maps to listOf(R.string.search_chips),
-        R.string.chip_youtube to listOf(R.string.search_chips),
-        R.string.chip_wikipedia to listOf(R.string.search_chips),
-        R.string.chip_spotify to listOf(R.string.search_chips)
+        R.string.chip_play_store to listOf(R.string.search_with_sites),
+        R.string.chip_maps to listOf(R.string.search_with_sites),
+        R.string.chip_youtube to listOf(R.string.search_with_sites),
+        R.string.chip_wikipedia to listOf(R.string.search_with_sites),
+        R.string.chip_spotify to listOf(R.string.search_with_sites)
     )
 
     private val byTitle: Map<Int, List<Int>> =

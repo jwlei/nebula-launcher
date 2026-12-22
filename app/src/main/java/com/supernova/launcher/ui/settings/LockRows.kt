@@ -23,7 +23,7 @@ internal object LockRows {
         R.string.desktop_auto_relock,
         get = { it.desktopAutoRelock },
         set = { viewModel.set(Pref.desktopAutoRelock, it) },
-        subtitle = R.string.desktop_auto_relock_on
+        subtitle = R.string.lock_relock_summary
     ).nested()
 
     fun drawer(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(

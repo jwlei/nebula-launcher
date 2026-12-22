@@ -97,6 +97,18 @@
         </LinearLayout>
     </com.supernova.launcher.ui.WallpaperWell>
 
+    <!-- What the changes reach: this icon alone, or the app in the drawer
+         (EditNotes). -->
+    <TextView
+        android:id="@+id/editScope"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:paddingHorizontal="@dimen/space_ml"
+        android:textColor="@color/textSecondary"
+        android:textSize="@dimen/text_secondary"
+        android:visibility="gone" />
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -137,9 +149,23 @@
                 style="@style/SheetRow"
                 android:layout_marginTop="@dimen/space_sm">
 
-                <TextView
-                    style="@style/SheetRowTitle"
-                    android:text="@string/hide_label" />
+                <LinearLayout style="@style/SheetRowText">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/hide_label"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="@dimen/text_body" />
+
+                    <!-- Why it can do nothing where the item is (EditNotes). -->
+                    <TextView
+                        android:id="@+id/hideLabelNote"
+                        style="@style/SheetRowSubtitle"
+                        android:text="@string/labels_off_here"
+                        android:visibility="gone" />
+                </LinearLayout>
 
                 <androidx.appcompat.widget.SwitchCompat
                     android:id="@+id/hideLabelSwitch"

@@ -39,7 +39,7 @@ class DrawerLetterSettingsTest {
         text = { "$it" },
         sp = { "$it sp" }
     )
-    private val all = rows.layout() + rows.hiding() + rows.column()
+    private val all = rows.order() + rows.hiding() + rows.column()
 
     private fun row(title: Int) = all.single { it.title == title }
     private fun toggle(title: Int) = row(title) as SettingItem.Toggle
@@ -55,7 +55,7 @@ class DrawerLetterSettingsTest {
         drawerFoldersFirst = foldersFirst
     )
 
-    private fun shown(prefs: LauncherPrefs) = rows.layout().filter { it.shownIn(prefs) }.map { it.title }
+    private fun shown(prefs: LauncherPrefs) = rows.order().filter { it.shownIn(prefs) }.map { it.title }
 
     private fun pickPlace(place: Int) {
         (row(R.string.folder_place) as SettingItem.Row).onClick()
@@ -93,6 +93,32 @@ class DrawerLetterSettingsTest {
         assertEquals(R.string.needs_sort_not_custom, toggle(R.string.drawer_group_letters).blockedBy(custom))
         assertEquals(listOf(R.string.drawer_group_letters, R.string.folder_place), shown(custom))
         assertNull(toggle(R.string.drawer_group_letters).blockedBy(prefs()))
+    }
+
+    // The folders go where they were dragged, once the main list was.
+    @Test
+    fun aDraggedListSaysWhyFoldersHaveNoPlaceOfTheirOwn() {
+        val folders = row(R.string.folder_place)
+        fun LauncherPrefs.dragged(tab: String?) =
+            copy(drawerExtras = DrawerExtras.of(this).withOrder(tab, listOf("b", "a")).encode())
+        val custom = prefs(sort = DrawerSort.CUSTOM)
+
+        assertNull(folders.blockedBy(custom))
+        assertNull(folders.blockedBy(custom.dragged("other")))
+        assertEquals(R.string.needs_sort_not_custom, folders.blockedBy(custom.dragged(null)))
+        assertNull(folders.blockedBy(prefs().dragged(null)))
+    }
+
+    // The letters' rows show exactly while the drawer has the letters.
+    @Test
+    fun theLettersRowsShowWhileThereAreLetters() {
+        for (style in DrawerStyle.entries) for (sort in DrawerSort.entries) for (grouped in listOf(true, false)) {
+            val now = prefs(DrawerLetters(grouped = grouped), sort, style)
+                .copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET)
+            val letters = style != DrawerStyle.PAGED_GRID && DrawerLetters.lettered(now)
+            assertEquals(letters, row(R.string.letters_marks).shownIn(now), "$style $sort $grouped")
+        }
+        assertFalse(row(R.string.letters_marks).shownIn(prefs()))
     }
 
     // The heading rows show exactly while the drawer has headings.
@@ -135,7 +161,7 @@ class DrawerLetterSettingsTest {
         store.value = prefs()
         (row(R.string.letter_place) as SettingItem.Row).onClick()
         val choice = assertNotNull(asked)
-        choice.onPick(choice.labels.indexOf("${R.string.tab_align_center}"))
+        choice.onPick(choice.labels.indexOf("${R.string.letter_place_middle}"))
         assertEquals(prefs(DrawerLetters(place = LetterPlace.CENTER)), store.value)
     }
 
@@ -257,7 +283,7 @@ class DrawerLetterSettingsTest {
 
     @Test
     fun eachRowIsNestedUnderTheSwitchItNeeds() {
-        assertEquals(emptyList(), orphanNests(rows.layout()))
+        assertEquals(emptyList(), orphanNests(rows.order()))
         assertEquals(listOf(1, 2), rows.hiding().map { it.nestLevel })
     }
 }

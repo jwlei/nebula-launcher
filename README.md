@@ -104,7 +104,7 @@ additions.
 - Color, opacity, blur, glass, borders and corners for the dock, drawer,
   folders, menus, search bars, feed cards and widgets, each on its own or
   following a general style.
-- Background dim for the app drawer: how dark the wallpaper gets behind it,
+- Wallpaper dim for the app drawer: how dark the wallpaper gets behind it,
   down to none for a fully clear drawer.
 - Shadows for the dock, search bars, drawer dock, menus and widgets, in your
   color, strength and direction.
@@ -258,7 +258,7 @@ Everything else in the [feature list](#features) comes from
 Releases marked Pre-release are test builds from the `dev` branch.
 
 To bring your setup across, export a backup from your launcher and import it
-in Nebula: on the welcome page (Import your settings), or later in Settings >
+in Nebula: on the welcome page (Restore from a file), or later in Settings >
 Backup > Import backup.
 
 - **Super Launcher:** the whole backup (Settings > Backup in Super Launcher)

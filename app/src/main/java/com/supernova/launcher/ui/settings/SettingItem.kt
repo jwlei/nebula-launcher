@@ -13,7 +13,10 @@ enum class PreviewKind {
     ICON_ROW, HOME, WIDGETS, DOCK, FOLDER, DRAWER, SEARCH, SEARCH_BAR, INDEX, LIST, THEME, SETTINGS,
 
     // Nebula: the feed's miniature (FeedPreview).
-    FEED
+    FEED,
+
+    // Nebula: the Icons and labels page's icons, with no menu beside them (IconSamples).
+    ICONS
 }
 
 // One user-facing setting row. The catalogue declares these; the adapter

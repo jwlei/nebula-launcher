@@ -5,7 +5,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.LauncherViewModel
 
-// Nebula: whether Home screen previews open as they were left, grid or row,
+// Nebula: whether the page overview opens as it was left, grid or row,
 // with the home screen's other page settings. Kept in HomeScreens, as
 // LauncherPrefs has no room; a Toggle brings its own reset.
 internal object PreviewViewRow {

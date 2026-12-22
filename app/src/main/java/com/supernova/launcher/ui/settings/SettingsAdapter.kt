@@ -119,6 +119,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     private var places: List<SettingsBlocks.Place> = emptyList()
 
+    // How deep each row is nested among the rows that show (shownNests).
+    private var nestDepths: Map<SettingItem, Int> = emptyMap()
+
     // Where each shown row's text starts, in dp.
     private var starts: List<Int> = emptyList()
 
@@ -130,7 +133,8 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
             is SettingItem.Accordion -> true
             else -> nestOf(item)?.opens == true
         }
-        val depth = if (isGroupCard(position)) SettingsBlocks.depth(item.nestLevel, underAccordion[position]) else 0
+        val nested = nestDepths[item] ?: 0
+        val depth = if (isGroupCard(position)) SettingsBlocks.depth(nested, underAccordion[position]) else 0
         return SettingsBlocks.Place(depth, opens && isOpen(item))
     }
 
@@ -280,6 +284,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         val before = visible
         visible = out
         underAccordion = accordionRows(out)
+        nestDepths = shownNests(items, out)
         places = out.mapIndexed(::place)
         starts = SettingsBlocks.starts(out.mapIndexed(::shape))
         notifyRows(before, out)

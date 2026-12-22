@@ -109,7 +109,7 @@ class DesktopPreviewsOverlay(
             isMotionEventSplittingEnabled = false
             setOnClickListener { dismiss() }
             // Named, so a screen reader says what opened (PaneTitles).
-            PaneTitles.name(this, context.getString(R.string.action_desktop_previews))
+            PaneTitles.name(this, context.getString(R.string.page_overview))
         }
         container.addView(
             scrim,

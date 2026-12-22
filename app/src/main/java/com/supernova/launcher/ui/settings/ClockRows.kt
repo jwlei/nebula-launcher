@@ -35,7 +35,7 @@ internal class ClockRows(private val held: HeldWidget, private val rows: HeldRow
                 R.string.clock_date_style, ClockStyle.DateStyle.entries,
                 { android.text.format.DateFormat.format(ClockWidgetProvider.datePattern(it), today).toString() },
                 { style().dateStyle }
-            ) { set(style().copy(dateStyle = it)) },
+            ) { set(style().copy(dateStyle = it)) }.hiddenWhen { noDate() }.nested(),
             rows.choice(R.string.clock_align, ALIGNS, { style().align }) { set(style().copy(align = it)) },
             rows.choice(R.string.clock_font, FONTS, { style().font }) { set(style().copy(font = it)) },
             rows.slider(R.string.clock_size, SIZES, { style().size }, rows::percent) { set(style().copy(size = it)) },
@@ -45,10 +45,22 @@ internal class ClockRows(private val held: HeldWidget, private val rows: HeldRow
         ) + switches()
     }
 
+    private fun noDate(): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(R.string.clock_date, SettingItem.HiddenBy.Needs.OTHER)
+            .takeIf { style().date == ClockStyle.DatePlace.HIDDEN }
+
+    // The look's Content shadow is drawn in place of the Clock's own
+    // (ClockDecor).
+    private fun shadowed(): SettingItem.HiddenBy? =
+        SettingItem.HiddenBy(R.string.widget_look_content_shadow, SettingItem.HiddenBy.Needs.OFF)
+            .takeIf { held.look().contentShadow.shown }
+
     private fun switches(): List<SettingItem> = listOf(
         rows.toggle(R.string.clock_tight, { style().tight }) { set(style().copy(tight = it)) },
         rows.toggle(R.string.clock_gradient, { style().gradient }) { set(style().copy(gradient = it)) },
-        rows.toggle(R.string.clock_shadow, { style().shadow }) { set(style().copy(shadow = it)) },
+        rows.toggle(R.string.clock_shadow, { style().shadow }, R.string.clock_shadow_summary) {
+            set(style().copy(shadow = it))
+        }.hiddenWhen { shadowed() },
         rows.toggle(R.string.clock_alarm, { style().showAlarm }) { set(style().copy(showAlarm = it)) }
     )
 

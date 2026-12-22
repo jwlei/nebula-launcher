@@ -78,7 +78,7 @@ class IconDiskCache(context: Context) {
         }
     }
 
-    // Labs' Clear icon cache.
+    // Redraw all icons (Icons and labels).
     fun clear() {
         writer.execute { runLogged("clear cached icons") { root.deleteRecursively() } }
     }

@@ -12,8 +12,8 @@ import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula: what belongs to the launcher as a whole rather than to one of its
-// surfaces: how Settings looks, the language, the default launcher and a
-// restart, in the main list's Nebula card; and every animation, on a page of
+// surfaces: the language, the default launcher, a restart and how Settings
+// looks, in the main list's Nebula card; and every animation, on a page of
 // its own under Customize.
 object LauncherSettingsPage {
 
@@ -42,7 +42,7 @@ object LauncherSettingsPage {
             // The page's old name finds its rows, as the one it has does: it
             // has no row of its own that OldNames could give it to.
             listOf(SettingItem.Preview(PreviewKind.SETTINGS)) +
-                (look(context, viewModel, actions) + app(context, actions))
+                (app(context, actions) + look(context, viewModel, actions))
                     .onEach { it.searchableBy(R.string.was_launcher_settings) }
         )
 
@@ -154,12 +154,6 @@ object LauncherSettingsPage {
                 subtitle = { context.getString(R.string.restart_launcher_subtitle) },
                 onClick = actions.restartLauncher,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_restart, end = 0)
-            ),
-            SettingItem.Row(
-                R.string.permission_asks_reset,
-                subtitle = { context.getString(R.string.permission_asks_reset_summary) },
-                onClick = actions.resetPermissionAsks,
-                look = SettingItem.RowLook(icon = R.drawable.ic_settings_permissions, end = 0)
             )
         )
 }

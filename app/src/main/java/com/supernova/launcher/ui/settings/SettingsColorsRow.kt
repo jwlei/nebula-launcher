@@ -45,6 +45,6 @@ object SettingsColorsRow {
         SettingsColors.THEME -> R.string.settings_colors_theme
         SettingsColors.NEBULA -> R.string.option_default
         SettingsColors.BLACK -> R.string.settings_colors_black
-        SettingsColors.SYSTEM -> R.string.palette_system
+        SettingsColors.SYSTEM -> R.string.palette_phone
     }
 }

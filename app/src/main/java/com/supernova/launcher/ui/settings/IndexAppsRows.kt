@@ -32,7 +32,7 @@ class IndexAppsRows(
     ).searchableBy(R.string.index_always_hidden)
 
     // labels: the rows that customize the labels, as every page has them.
-    fun rows(labels: List<SettingItem>): List<SettingItem> = letterOrder() + listOf(
+    fun layout(labels: List<SettingItem>): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.index_apps_match,
             get = { IndexApps.of(it) == null },
@@ -63,8 +63,8 @@ class IndexAppsRows(
             { it.iconSize },
             { context.getString(R.string.opacity_percent, it) }
         ) { copy(iconSize = it) }.ownOnly(),
-        items.padding(R.string.drawer_padding_h, { it.paddingH }) { copy(paddingH = it) }.ownOnly(),
-        items.padding(R.string.drawer_padding_v, { it.paddingV }) { copy(paddingV = it) }.ownOnly(),
+        items.padding(R.string.index_apps_padding_h, { it.paddingH }) { copy(paddingH = it) }.ownOnly(),
+        items.padding(R.string.index_apps_padding_v, { it.paddingV }) { copy(paddingV = it) }.ownOnly(),
         SettingItem.Toggle(
             R.string.drawer_labels,
             get = { IndexApps.stored(it).labels },
@@ -82,7 +82,7 @@ class IndexAppsRows(
     // The order under each letter, with a layout of its own or the drawer's.
     // Until one is picked the row says the one they come in, the drawer's or
     // that of the layout's old Sort order row (sort), whose name still finds it.
-    private fun letterOrder(): List<SettingItem> = listOf(
+    fun letterOrder(): List<SettingItem> = listOf(
         // Custom comes from a drag in the drawer, not from here.
         items.choice(
             R.string.letter_sort, DrawerSort.entries - DrawerSort.CUSTOM,

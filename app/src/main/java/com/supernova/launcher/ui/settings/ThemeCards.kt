@@ -3,7 +3,6 @@ package com.supernova.launcher.ui.settings
 import android.content.Context
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
-import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceGroup
@@ -34,13 +33,16 @@ class ThemeCards(
             SurfaceGroup.PANELS,
             link(R.string.settings_section_dock, SurfaceId.DOCK),
             link(R.string.settings_section_drawer, SurfaceId.DRAWER),
-            listLink(R.string.list_panel, SurfaceId.LIST_PANEL, HomeListPage.BACKGROUNDS, R.string.list_panel_colors)
+            listLink(
+                R.string.list_panel_named, SurfaceId.LIST_PANEL,
+                HomeListPage.BACKGROUNDS, R.string.list_panel_colors
+            )
         ) + card(
             SurfaceGroup.WINDOWS,
             link(R.string.settings_section_folders, SurfaceId.FOLDER),
             link(R.string.style_popup, SurfaceId.POPUP, page = R.string.group_popup),
             link(
-                R.string.style_cards, SurfaceId.CARDS,
+                R.string.surface_feed_cards, SurfaceId.CARDS,
                 page = R.string.settings_section_feed, row = R.string.feed_card_colors
             ),
             link(
@@ -48,7 +50,7 @@ class ThemeCards(
                 page = R.string.action_index_search, row = R.string.index_tile_colors
             ),
             listLink(
-                R.string.list_container, SurfaceId.LIST_APPS,
+                R.string.list_container_named, SurfaceId.LIST_APPS,
                 HomeListPage.BACKGROUNDS, R.string.list_container_colors
             )
         ) + card(
@@ -59,7 +61,8 @@ class ThemeCards(
         )
 
     fun others(): List<SettingItem> =
-        listOf(link(R.string.settings_section_home, SurfaceId.HOME).leadingCard())
+        listOf(link(R.string.settings_section_home, SurfaceId.HOME, row = R.string.home_tint)
+            .describedBy(R.string.theme_home_summary).leadingCard())
 
     private fun card(group: SurfaceGroup, vararg members: SettingItem): List<SettingItem> {
         val sample = group.sample
@@ -68,7 +71,7 @@ class ThemeCards(
                 EnumLabels.of(group), sample, { actions.openGeneralPicker(group) },
                 group = group,
                 subtitle = { context.getString(EnumLabels.membersOf(group)) }
-            )
+            ).describedBy(EnumLabels.membersOf(group))
         )
         val border = listOfNotNull(
             BorderSettings.toggle(context, viewModel, sample, group).withIcon(R.drawable.ic_style_border),
@@ -90,17 +93,17 @@ class ThemeCards(
         return kind + members.map { it.nested() } + border
     }
 
-    // One of the A-Z list's, listed while that is the home screen.
+    // One of the A-Z list's, listed while that is on the home screen.
     private fun listLink(
         @StringRes title: Int,
         surface: SurfaceId,
         @StringRes page: Int,
         @StringRes row: Int
-    ): SettingItem = link(title, surface, page = page, row = row).shownFor(LauncherMode.LIST)
+    ): SettingItem = link(title, surface, page = page, row = row).shownWithList(viewModel)
 
-    // The surface's colours at a glance, whether they are its own, and a tap
-    // that opens its page on its Colors row, or on Custom style while it
-    // follows the general one. The page is the one named title unless given.
+    // The surface's colours at a glance, whose they are, and a tap that
+    // opens its page on the row that decides it (SurfaceStanding). The page
+    // is the one named title unless given.
     private fun link(
         @StringRes title: Int,
         surface: SurfaceId,
@@ -109,17 +112,13 @@ class ThemeCards(
     ): SettingItem = SettingItem.StyleTarget(
         title, surface,
         {
-            val own = SurfaceRows.isOwn(viewModel.state.value.prefs, surface)
-            actions.showSurface(page, if (own) row else SurfaceRows.ownTitle(surface))
+            val standing = SurfaceStanding.of(viewModel.state.value.prefs, surface)
+            actions.showSurface(page, standing.landing(surface, row))
         },
         subtitle = { prefs ->
-            SurfaceGroup.of(surface)?.let { group ->
-                if (SurfaceRows.isOwn(prefs, surface)) {
-                    context.getString(R.string.theme_own_style)
-                } else {
-                    context.getString(R.string.general_follows, context.getString(EnumLabels.of(group)))
-                }
-            }
+            // The home screen's is no kind's: what its row opens.
+            SurfaceGroup.of(surface)?.let { SurfaceStanding.text(context, prefs, surface, EnumLabels.of(it)) }
+                ?: context.getString(R.string.theme_home_summary)
         }
     ).let { row -> if (SurfaceGroup.of(surface) != null) row.withoutStrip() else row }
 }

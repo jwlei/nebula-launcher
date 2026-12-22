@@ -102,7 +102,7 @@ internal class AppEditDraft(
         binding.shapeValue.text = shapeLabel(shape?.let(IconShape::fromName))
         binding.variantHint.setText(
             when (variant) {
-                THEMED -> R.string.variant_themed_hint
+                THEMED -> R.string.variant_themed_note
                 ORIGINAL -> R.string.variant_original_hint
                 else -> R.string.variant_default_hint
             }

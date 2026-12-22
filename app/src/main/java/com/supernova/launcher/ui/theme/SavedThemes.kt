@@ -11,9 +11,14 @@ import java.io.FileOutputStream
 // Nebula: the user's own themes (ThemeFile), by name, in one file in the
 // app's storage. Not settings: wearing one writes the settings it holds. A
 // backup carries them (BackupPayload.themes).
-class SavedThemes(private val file: File) {
+//
+// onChange: the file was written, on the thread that wrote it.
+class SavedThemes(private val file: File, private val onChange: () -> Unit = {}) {
 
-    constructor(context: Context) : this(File(context.filesDir, FILE))
+    constructor(context: Context, onChange: () -> Unit = {}) : this(File(context.filesDir, FILE), onChange)
+
+    // Another one once the file has changed (WornTheme).
+    fun stamp(): Any = file.lastModified() to file.length()
 
     // What the file holds: the themes this build reads, and the ones it
     // can't (from a newer build), kept as they are and written back with
@@ -83,6 +88,7 @@ class SavedThemes(private val file: File) {
             out.fd.sync()
         }
         check(next.renameTo(file) || (file.delete() && next.renameTo(file))) { "couldn't save the themes" }
+        onChange()
     }
 
     companion object {

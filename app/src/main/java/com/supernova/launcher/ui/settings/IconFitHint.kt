@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerColumns
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.IconFitRoom
+import com.supernova.launcher.ui.ListWords
 
 // The note under an Icon size row when icons at that size don't fit their
 // grid cells and are drawn smaller (IconFitRoom), so a larger size seemingly
@@ -26,6 +27,13 @@ class IconFitHint(private val context: Context) {
             cell.first, cell.second, (dp(ICON_BASE_DP) * prefs.iconScale).toInt(), dp(ICON_PADDING_DP)
         )
         return note(fitted || (prefs.drawerMatchDesktop && drawerFitted(prefs, prefs.iconScale)))
+    }
+
+    // Nebula: the pages whose icons the home screen's size does not change.
+    fun ownSizes(prefs: LauncherPrefs): CharSequence? {
+        val pages = ownIconSizePages(prefs).map(context::getString)
+        if (pages.isEmpty()) return null
+        return context.getString(R.string.icon_size_own_on, ListWords.join(context, pages))
     }
 
     fun drawer(prefs: LauncherPrefs): CharSequence? = note(drawerFitted(prefs, prefs.drawerIconScale))
@@ -60,3 +68,11 @@ class IconFitHint(private val context: Context) {
         const val TILE_PADDING_H_DP = IconFitRoom.PADDING_DP
     }
 }
+
+// Nebula: the pages with Custom icon size on, by their titles; the dock only
+// while there is one.
+internal fun ownIconSizePages(prefs: LauncherPrefs): List<Int> = listOfNotNull(
+    R.string.settings_section_dock.takeIf { prefs.dockEnabled && !prefs.dockMatchDesktop },
+    R.string.settings_section_drawer.takeIf { !prefs.drawerMatchDesktop },
+    R.string.settings_section_folders.takeIf { !prefs.folderMatchDesktop }
+)

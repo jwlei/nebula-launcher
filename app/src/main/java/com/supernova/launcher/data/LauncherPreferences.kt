@@ -277,7 +277,7 @@ class LauncherPreferences(private val context: Context) {
     // Read once at process start so the theme is set before any inflation.
     suspend fun snapshot(): LauncherPrefs = flow.first()
 
-    // Labs' Clear icon cache: every catalog listening drops its icons.
+    // Redraw all icons (Icons and labels): every catalog listening drops its icons.
     val iconCacheClearsFlow: Flow<Long> = context.supernovaStore.data
         .map { it[StoreKeys.iconCacheCleared] ?: 0L }
         .distinctUntilChanged()

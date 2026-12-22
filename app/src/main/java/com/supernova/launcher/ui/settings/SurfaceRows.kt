@@ -38,13 +38,20 @@ object SurfaceRows {
             when {
                 !isOwn(prefs, surface) ->
                     context.getString(R.string.surface_own_needed, context.getString(ownTitle(surface)))
+                SameLook.of(prefs, surface) != null -> SameLook.text(context, prefs, surface)
                 // The home screen's tint is no kind's, and keeps its colour.
                 MaterialSurfaces.on(prefs) && surface != SurfaceId.HOME ->
                     context.getString(materialNote(prefs, surface, ThemedColors.isNight(context)))
-                else -> null
+                // The home screen's sheet has no text to color.
+                surface == SurfaceId.HOME -> context.getString(R.string.surface_colors_about_home)
+                else -> context.getString(R.string.surface_colors_about)
             }
         }
-    ).ownOnly(surface)
+    ).ownOnly(surface).waitsOn(SameAsTitles.of(surface)) {
+        // Glass is the surface's own whichever look it has, and only this
+        // row's sheet turns it off.
+        SameLook.of(it, surface) != null && !SheetGlass.isDrawn(it, surface)
+    }
 
     // Whose colours it has while Material You is on.
     @StringRes
@@ -56,11 +63,11 @@ object SurfaceRows {
         }
 
     // Nebula: first on a surface's page, and never greyed out, whatever else
-    // is off. On, the page sets the surface's own style; off, it is drawn with its kind's general
-    // one, set on the Theme page, or as the surface it follows (Search by
+    // is off (but for the List's backgrounds, and Search by index's buttons,
+    // which only wear it filled). On, the page sets the surface's own style;
+    // off, it is drawn with its kind's general one, set on the Theme page, or as the surface it follows (Search by
     // index, the App drawer), set on that one's.
     fun own(context: Context, viewModel: LauncherViewModel, surface: SurfaceId): SettingItem {
-        val on = R.string.surface_own_style_on
         val followed = requireNotNull(followedLabel(surface)) { "$surface follows nothing" }
         val off = if (surface.follows == null) {
             context.getString(R.string.surface_own_style_off, context.getString(followed))
@@ -71,7 +78,10 @@ object SurfaceRows {
             ownTitle(surface),
             get = { isOwn(it, surface) },
             set = { on -> if (on) setHere(viewModel, surface) else switchedOff(viewModel, surface) },
-            subtitleText = { prefs -> if (isOwn(prefs, surface)) context.getString(on) else off }
+            subtitleText = { prefs ->
+                val used = SameLook.text(context, prefs, surface) ?: context.getString(R.string.surface_own_style_used)
+                if (isOwn(prefs, surface)) used else off
+            }
         ).apply {
             reset?.let { whole ->
                 resettable(RowReset(whole.differs, ThemeDefaults::onto, whole.apply))
@@ -83,7 +93,8 @@ object SurfaceRows {
     // follows (the App drawer), else its kind's general style (Panels).
     @StringRes
     fun followedLabel(surface: SurfaceId): Int? =
-        surface.follows?.let { EnumLabels.of(it) } ?: SurfaceGroup.of(surface)?.let { EnumLabels.of(it) }
+        surface.follows?.let { EnumLabels.of(it) }
+            ?: SurfaceGroup.of(surface)?.let { EnumLabels.of(it) }
 
     // Under Custom style: its own style, or another surface's look, which it
     // then follows (StyleConfig.sameAs), picked on a page of previews.
@@ -134,6 +145,10 @@ object SurfaceRows {
         SurfaceId.LETTERS -> R.string.list_letters_own_style
         SurfaceId.LIST_PANEL -> R.string.list_panel_own_style
         SurfaceId.LIST_APPS -> R.string.list_container_own_style
+        // Beside the panel's own, on Search by index.
+        SurfaceId.INDEX_TILE -> R.string.index_tiles_own_style
+        // On the Feed page, whose background is not theirs.
+        SurfaceId.CARDS -> R.string.cards_own_style
         else -> if (surface.follows == null) R.string.own_style_switch else R.string.surface_own_drawer
     }
 

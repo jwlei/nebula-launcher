@@ -75,7 +75,9 @@ import com.supernova.launcher.ui.settings.ChangedPage
 import com.supernova.launcher.ui.settings.ColorPick
 import com.supernova.launcher.ui.settings.ColorSheet
 import com.supernova.launcher.ui.settings.EnumLabels
+import com.supernova.launcher.ui.settings.GestureTitles
 import com.supernova.launcher.ui.settings.LauncherStyleMenu
+import com.supernova.launcher.ui.settings.NotedOption
 import com.supernova.launcher.ui.settings.PageTrail
 import com.supernova.launcher.ui.settings.PaletteRow
 import com.supernova.launcher.ui.settings.PreviewController
@@ -137,7 +139,8 @@ class SettingsActivity : AppCompatActivity() {
     // The settings row last tapped, and so what a choice menu opens under.
     // The card list the catalogue was last built from; a change rebuilds the
     // Cards section (its rows are the cards).
-    private var renderedFeedCards: List<com.supernova.launcher.feed.FeedCard>? = null
+    // Nebula: in the feed's order, so a card moved there moves its row here.
+    private var renderedFeedCards: List<com.supernova.launcher.feed.FeedOrder.Entry>? = null
 
     // Held as a field rather than threaded through SettingsCatalogue.Actions:
     // every action there is a plain () -> Unit, and the adapter reports the
@@ -239,7 +242,10 @@ class SettingsActivity : AppCompatActivity() {
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
     private val backupFolder =
         com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
-    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, backup, { looks })
+    private val wallpapers = com.supernova.launcher.ui.WallpaperSources(this) { viewModel }
+    private val themes = com.supernova.launcher.ui.ThemeTransfer(
+        this, { viewModel }, backup, { looks }, onSaved = { adapter.updatePrefs(viewModel.state.value.prefs) }
+    )
 
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
@@ -620,9 +626,10 @@ class SettingsActivity : AppCompatActivity() {
             managePermission = ::manageLabsPermission,
             clearIconCache = {
                 viewModel.clearIconCache()
-                Toast.makeText(this, R.string.labs_icon_cache_cleared, Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, R.string.redraw_icons_done, Toast.LENGTH_SHORT).show()
             },
             pickDesktopGrid = ::showDesktopGridDialog,
+            pickWallpaper = wallpapers::show,
             editSearchChips = ::showSearchChipsEditor,
             pickDrawerGrid = ::showDrawerGridDialog,
             editFolderIcon = ::showFolderIconEditor,
@@ -665,14 +672,14 @@ class SettingsActivity : AppCompatActivity() {
             pickBackupFolder = backupFolder::open,
             editGesture = { gesture ->
                 showActionPicker(
-                    getString(EnumLabels.of(gesture)), GestureDefaults.pickerActions,
+                    getString(GestureTitles.of(gesture)), GestureDefaults.pickerActions,
                     com.supernova.launcher.ui.settings.PendingPick.OnGesture(gesture)
                 ) {
                     viewModel.setGestureBinding(gesture, it)
                 }
             },
             editHomeButton = {
-                val title = getString(R.string.home_button_action)
+                val title = getString(R.string.home_press_action)
                 showActionPicker(
                     title, HomeButtonAction.choices, com.supernova.launcher.ui.settings.PendingPick.HomeButton,
                     viewModel::setHomeButton
@@ -683,6 +690,7 @@ class SettingsActivity : AppCompatActivity() {
             pickRootLock = ::pickRootLock,
             editHiddenApps = { afterAppsLoad(::showHiddenAppsPicker) },
             changeFontFile = { remove, then -> if (remove) ownFont.remove() else ownFont.pick(then) },
+            editDrawerDock = { com.supernova.launcher.ui.settings.groups.DockEntriesSheet.show(this, viewModel) },
             editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
             exportBackup = backup::pickExportFile,
             importBackup = backup::pickImportFile,
@@ -775,7 +783,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         sections = catalogue()
         styleSection = SettingsCatalogue.styleSection(context = this, viewModel = viewModel, actions = actions)
-        renderedFeedCards = viewModel.state.value.model.feedCards
+        renderedFeedCards = com.supernova.launcher.feed.FeedOrder.listed(viewModel.feedOrder(), viewModel.feedCards())
         // A recreate (a theme or accent change) stays on the same page.
         savedInstanceState?.let { state ->
             currentTab = if (state.getString(STATE_TAB) == Tab.STYLE.name) Tab.STYLE else Tab.SETTINGS
@@ -893,8 +901,10 @@ class SettingsActivity : AppCompatActivity() {
                     // The Cards section's rows ARE the cards: a save, delete
                     // or pin from the editor rebuilds the catalogue so the
                     // list under the sheet is current when it closes.
-                    if (state.model.feedCards != renderedFeedCards) {
-                        renderedFeedCards = state.model.feedCards
+                    val cards = com.supernova.launcher.feed.FeedOrder
+                        .listed(state.model.feedOrder, state.model.feedCards)
+                    if (cards != renderedFeedCards) {
+                        renderedFeedCards = cards
                         val shownTitle = currentSection?.title
                         sections = catalogue()
                         if (shownTitle != null) {
@@ -1496,7 +1506,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.rootTitle.isVisible = root
         binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
         if (root) sayPage(binding.rootTitle.text)
-        ChangedPage.toolbar(binding, asPage, searchActive)
+        ChangedPage.toolbar(binding, asPage, searchActive, menu = ChangedPage.canReset(section, itemPage))
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
         // A page opened from the main list takes the keyboard down, whether
@@ -1619,6 +1629,7 @@ class SettingsActivity : AppCompatActivity() {
             previews.shown = item?.let { it::shown } ?: { it }
             view.widget = item?.widget
             view.folder = item?.folder()
+            view.listPage.page = section?.title ?: 0
             previews.attach(view, preview.kind)
             fitPaneTo(view)
         }
@@ -2053,7 +2064,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun showPaletteSourcePicker() {
         // Nebula: with Nebula's own colours, and the others on every surface.
-        val modes = PaletteRow.OPTIONS
+        val modes = PaletteRow.offered(viewModel.state.value.prefs)
         val muted = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs).muted
         val labels = modes.map { PaletteRow.menuLabel(this, it, muted) }
         val current = modes.indexOf(PaletteRow.current(viewModel.state.value.prefs))
@@ -2598,12 +2609,14 @@ class SettingsActivity : AppCompatActivity() {
         // Nebula: Root is under Advanced on the page (RootLockRow), and in
         // force it ticks neither of these.
         val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN)
-        val labels = arrayOf(
-            getString(R.string.lock_method_accessibility),
-            getString(R.string.lock_method_device_admin)
-        )
+        // Each with how the phone unlocks after it, their one real difference.
+        val muted = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs).muted
+        val labels = listOf(
+            R.string.lock_method_accessibility to R.string.lock_how_accessibility_note,
+            R.string.lock_method_device_admin to R.string.lock_how_device_admin_note
+        ).map { (name, note) -> NotedOption.of(getString(name), getString(note), muted) }
         val current = methods.indexOf(viewModel.state.value.prefs.lockMethod)
-        showChoice(R.string.lock_method, labels, current) { which ->
+        showChoice(R.string.lock_how, labels, current) { which ->
             if (methods[which] != LockMethod.DEVICE_ADMIN || SupernovaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])
                 return@showChoice
@@ -2612,7 +2625,7 @@ class SettingsActivity : AppCompatActivity() {
             // method is kept only once the admin is really on.
             MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.device_admin_confirm_title)
-                .setMessage(R.string.lock_admin_note)
+                .setMessage(R.string.lock_how_device_admin_ask)
                 .setPositiveButton(R.string.continue_label) { _, _ -> launchDeviceAdminRequest() }
                 .setNegativeButton(R.string.cancel, null)
                 .show()
@@ -3022,7 +3035,8 @@ class SettingsActivity : AppCompatActivity() {
             .decode(viewModel.state.value.prefs.searchChips)
         val checked = BooleanArray(all.size) { all[it] in selected }
 
-        pickSheet(getString(R.string.search_chips), all.map { getString(EnumLabels.of(it)) }).many(checked) { ticks ->
+        val names = all.map { getString(EnumLabels.of(it)) }
+        pickSheet(getString(R.string.search_with_sites), names).many(checked) { ticks ->
             viewModel.set(
                 Pref.searchChips,
                 com.supernova.launcher.search.SearchChip.encode(all.filterIndexed { index, _ -> ticks[index] })
@@ -3327,6 +3341,12 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
+        // Nebula: only the rows that can be left out are listed; the rest are not missing.
+        column.addView(android.widget.TextView(this).apply {
+            setText(R.string.popup_items_note)
+            setTextColor(getColor(R.color.textSecondary))
+            textSizeOf(R.dimen.text_secondary)
+        })
         header(R.string.settings_section_home)
         checkboxes(com.supernova.launcher.ui.PopupRows.homeChoices, homeSelected)
         header(R.string.settings_section_drawer)
@@ -3373,10 +3393,10 @@ class SettingsActivity : AppCompatActivity() {
 
         // Each root section's icon and the blurb under its title.
         private val ROOT_SECTIONS: Map<Int, Pair<Int, Int>> = mapOf(
-            R.string.settings_section_home to (R.drawable.ic_settings_home to R.string.section_home_subtitle),
+            R.string.settings_section_home to (R.drawable.ic_settings_home to R.string.section_home_summary),
             R.string.settings_section_dock to (R.drawable.ic_settings_dock to R.string.section_dock_subtitle),
-            R.string.settings_section_drawer to (R.drawable.ic_settings_drawer to R.string.section_drawer_subtitle),
-            R.string.settings_section_search to (R.drawable.ic_settings_search to R.string.section_search_subtitle),
+            R.string.settings_section_drawer to (R.drawable.ic_settings_drawer to R.string.section_drawer_summary),
+            R.string.settings_section_search to (R.drawable.ic_settings_search to R.string.section_search_summary),
             R.string.settings_section_feed to (R.drawable.ic_settings_feed to R.string.section_feed_subtitle),
             R.string.settings_section_folders to (R.drawable.ic_settings_folders to R.string.section_folders_subtitle),
             R.string.group_popup to (R.drawable.ic_settings_popup to R.string.section_popup_subtitle),

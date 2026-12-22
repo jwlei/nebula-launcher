@@ -154,7 +154,7 @@ internal class SurfaceTemplate(
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, surface, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
         preview = { prefs, v -> withCorner(prefs, surface, v) }
-    ).ownOnly(surface)
+    ).ownOnly(surface).unlessSameLook(surface)
 
     // The Layout group with the room's fold, none with no room to set.
     fun spacing(surface: SurfaceId, own: Own = Own()): List<SettingItem> =

@@ -21,6 +21,12 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
 
     // The icons' room.
     fun dockIcons(): List<SettingItem> = listOf(
+        row(R.string.dock_padding_side, 0..SurfaceSpacing.MARGIN_MAX, DockSidePadding::of, DockSidePadding::with)
+            .resettable(
+                RowReset(DockSidePadding::differs) {
+                    write(DockSidePadding.copied(from = it, onto = viewModel.state.value.prefs))
+                }
+            ),
         row(
             R.string.dock_padding_top, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
             { it.dockPaddingV }, pinned(SurfaceSpacing::withDockTopPadding)
@@ -28,19 +34,16 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
         row(
             R.string.dock_padding_bottom, SurfaceSpacing.PADDING_MIN..SurfaceSpacing.PADDING_MAX,
             SurfaceSpacing::dockBottomPadding, pinned(set(SurfaceId.DOCK) { dp -> copy(paddingBottom = dp) })
-        ),
-        // With no background the icons stand on the grid's columns.
-        row(
-            R.string.margin_side, 0..DOCK_MARGIN_MAX, DockFrame::iconSide,
-            pinned(SurfaceSpacing::withDockSideMargin)
-        ).waitsOn(R.string.dock_bg_style) { it.dockBgStyle == DockBgStyle.NONE }
+        )
     )
 
-    // The dock's gap to the screen's bottom.
-    fun dockBottomMargin(): SettingItem = row(
+    // The dock's gap to the screen's bottom. barUnder: why it does nothing
+    // while the search bar is under the dock, which then stands on the bar
+    // whatever its background's edges (BottomChrome, DockShape.edges).
+    fun dockBottomMargin(barUnder: (LauncherPrefs) -> Int?): SettingItem = row(
         R.string.margin_bottom, 0..SurfaceSpacing.MARGIN_MAX,
         SurfaceSpacing::dockBottomMargin, pinned(set(SurfaceId.DOCK) { dp -> copy(marginBottom = dp) })
-    ).waitsOnFloatingDock()
+    ).blockedWhen(barUnder).waitsOnFloatingDock(barUnder)
 
     // The background's own room, apart from the icons' (DockFrame): its gap
     // to the screen's sides, 0 for edge to edge, and how far it reaches over
@@ -69,10 +72,11 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
 
     // A background that runs to the screen's edges rests on the navigation
     // bar, or runs under it, so nothing is under it to keep clear of.
-    private fun SettingItem.waitsOnFloatingDock(): SettingItem =
-        waitsOn(R.string.dock_bg_margin_side) {
-            it.dockBgStyle != DockBgStyle.NONE && DockFrame.bgSide(it) == 0
-        }.waitsOn(R.string.dock_bg_behind_nav) { it.dockBgStyle != DockBgStyle.NONE && it.dockBgBehindNav }
+    private fun SettingItem.waitsOnFloatingDock(barUnder: (LauncherPrefs) -> Int?): SettingItem {
+        fun free(prefs: LauncherPrefs) = prefs.dockBgStyle != DockBgStyle.NONE && barUnder(prefs) == null
+        return waitsOn(R.string.dock_bg_margin_side) { free(it) && DockFrame.bgSide(it) == 0 }
+            .waitsOn(R.string.dock_bg_behind_nav) { free(it) && it.dockBgBehindNav }
+    }
 
     // Each dock bar first writes down what the background and icons show
     // (DockFrame.pin), so moving one leaves the other where it is.
@@ -95,18 +99,18 @@ class SpacingRows(private val context: Context, private val viewModel: LauncherV
     ): SettingItem = SettingItem.Slider(
         title, min = range.first, max = range.last,
         get = get,
-        set = { dp ->
-            val next = with(viewModel.state.value.prefs, dp)
-            viewModel.setAll(
-                listOf(
-                    PrefWrite(Pref.styleConfig, next.styleConfig),
-                    PrefWrite(Pref.dockPaddingV, next.dockPaddingV),
-                    PrefWrite(Pref.dockMargin, next.dockMargin)
-                )
-            )
-        },
+        set = { dp -> write(with(viewModel.state.value.prefs, dp)) },
         display = display,
         preview = with
+    )
+
+    private fun write(next: LauncherPrefs) = viewModel.setAll(
+        listOf(
+            PrefWrite(Pref.styleConfig, next.styleConfig),
+            PrefWrite(Pref.dockPaddingH, next.dockPaddingH),
+            PrefWrite(Pref.dockPaddingV, next.dockPaddingV),
+            PrefWrite(Pref.dockMargin, next.dockMargin)
+        )
     )
 
     private companion object {

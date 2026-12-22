@@ -2,10 +2,13 @@ package com.supernova.launcher.ui.settings.preview
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.IndexApps
+import com.supernova.launcher.ui.IndexFill
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 // Which list Search by index's preview shows.
@@ -33,6 +36,38 @@ class IndexPreviewPageTest {
         page.follow(start)
         page.follow(SurfaceSpacing.with(start, SurfaceId.INDEX) { it.copy(marginSide = 40) })
         assertTrue(page.showsApps)
+    }
+
+    private fun placed(fill: IndexFill, fixed: Boolean) =
+        SurfaceSpacing.with(start, SurfaceId.INDEX) { it.copy(fill = fill, fixedSize = fixed) }
+
+    @Test
+    fun thePositionOfTheAppsShowsOnThemUntilSomethingElseChanges() {
+        val bottom = placed(IndexFill.BOTTOM, fixed = true)
+        page.follow(bottom)
+        assertTrue(page.showsApps)
+        assertTrue(page.aboutPosition)
+
+        page.follow(bottom.copy(indexTileSize = start.indexTileSize + 5))
+        assertFalse(page.aboutPosition)
+    }
+
+    // The preview has one height, so a change it can't show leaves it alone.
+    @Test
+    fun aChangeThePreviewCannotShowLeavesTheLetters() {
+        page.follow(placed(IndexFill.TOP, fixed = true))
+        page.follow(placed(IndexFill.TOP, fixed = false))
+        assertFalse(page.showsApps)
+        assertEquals(IndexFill.TOP, IndexPreviewPage.position(placed(IndexFill.BOTTOM, fixed = false)))
+    }
+
+    @Test
+    fun aPositionShowsOnTheFullestLetterThatFitsOneRow() {
+        val counts = listOf(2, 9, 4, 1)
+        assertEquals(1, IndexPreviewPage.letterAt(counts, columns = 4, oneRow = false))
+        assertEquals(2, IndexPreviewPage.letterAt(counts, columns = 4, oneRow = true))
+        assertEquals(1, IndexPreviewPage.letterAt(listOf(8, 9), columns = 4, oneRow = true))
+        assertNull(IndexPreviewPage.letterAt(emptyList(), columns = 4, oneRow = true))
     }
 
     @Test

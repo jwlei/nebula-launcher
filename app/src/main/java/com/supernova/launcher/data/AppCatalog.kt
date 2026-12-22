@@ -479,7 +479,7 @@ class AppCatalog(
         true
     }
 
-    // Labs' Clear icon cache: the pack is read again, since it may have
+    // Redraw all icons (Icons and labels): the pack is read again, since it may have
     // been updated since it was parsed, and every icon renders afresh.
     fun clearIconCache() = synchronized(renderLock) {
         iconPacks.reload()

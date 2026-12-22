@@ -6,12 +6,15 @@ import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.search.Calculator
 import com.supernova.launcher.search.LetterTileDrawable
+import com.supernova.launcher.search.PhoneSettingsProvider
+import com.supernova.launcher.search.QuickActionProvider
 import com.supernova.launcher.search.SearchResult
 import com.supernova.launcher.search.WebEngine
 import com.supernova.launcher.ui.CardViewBinder
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.SearchAppTab
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.SearchResultsAdapter
 import com.supernova.launcher.ui.SearchTopHit
 import com.supernova.launcher.ui.SuggestedShortcuts
@@ -68,6 +71,7 @@ internal object SearchPreviewSamples {
             apps.filter { it != hit }.take(columns * APP_ROWS).mapTo(this) { SearchResult.App(it) }
             // Another app's shortcut: the top hit's card lists its own.
             addAll(others(context, viewModel, prefs, apps.firstOrNull { it.packageName != hit.packageName } ?: hit))
+            addAll(asked(context, prefs))
             if (prefs.searchWeb) add(SearchResult.Web(query, WebEngine.of(prefs)))
         }
         val topHit = SearchResultsAdapter.TopHit(hit, TopHitShortcuts.read(viewModel.appCatalog(), hit))
@@ -112,6 +116,19 @@ internal object SearchPreviewSamples {
         return SearchResult.Calculation(expression, shown)
     }
 
+    // Quick actions' timer and a page of the phone's settings, from the real
+    // providers: none where the phone has no app for it, as in search.
+    private fun asked(context: Context, prefs: LauncherPrefs): List<SearchResult> = buildList {
+        val finds = SearchBarConfig.decode(prefs.searchBarConfig).finds
+        if (finds.actions) {
+            val timer = context.getString(R.string.quick_words_timer).substringBefore(',').trim()
+            addAll(QuickActionProvider(context).search("$timer $SAMPLE_MINUTES"))
+        }
+        if (finds.phoneSettings) {
+            addAll(PhoneSettingsProvider(context).search(context.getString(R.string.phone_bluetooth)).take(1))
+        }
+    }
+
     // A feed card, a folder, an app's shortcut and a contact, in the order
     // the list puts them.
     private fun others(
@@ -140,5 +157,6 @@ internal object SearchPreviewSamples {
         }
     }
 
+    private const val SAMPLE_MINUTES = 5
     private const val SAMPLE_ID = "settings-preview"
 }

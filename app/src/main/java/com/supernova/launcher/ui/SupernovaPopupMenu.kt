@@ -77,13 +77,14 @@ object PopupRows {
 
     // HIDE only makes sense in the drawer (the workspace has Remove).
     // Nebula: UNINSTALL can be ticked for home too, beside its Remove; off
-    // there until it is (homeDefaults).
+    // there until it is (homeDefaults). In the menu's own order, where
+    // Uninstall ends the actions (MenuPlace) and the shortcuts come last.
     val homeChoices = listOf(
-        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS, PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP,
-        PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK
+        PopupExtraRow.PLAY_STORE, PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH, PopupExtraRow.SAVE_APK,
+        PopupExtraRow.UNINSTALL, PopupExtraRow.SHORTCUTS
     )
-    val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK) +
-        homeChoices + PopupExtraRow.DRAWER_GROUPS
+    // Drawer groups is in Add to, the menu's first row.
+    val drawerChoices = listOf(PopupExtraRow.DRAWER_GROUPS, PopupExtraRow.HIDE, PopupExtraRow.LOCK) + homeChoices
 
     // Nebula: the rows that can do what they say on this Android. From 14 on
     // it ends no other app's processes, so Close app would do nothing and
@@ -823,8 +824,11 @@ class SupernovaPopupMenu(
     // with no touch to point at pass nothing and get the anchor's edge.
     // The menu as built, never shown: the Icons & labels preview draws it
     // beside its icons.
+    // Nebula: with its arrow, up at the corner nearest the icons, as there is
+    // no anchor for it to find.
     fun previewView(): View {
         balanceActionStrips()
+        bubble?.takeIf { arrow }?.let { it.point(up = true, tipX = it.inset) }
         return popup.contentView
     }
 

@@ -28,6 +28,12 @@ internal class FolderStyleRows(
             private set
 
         fun gated(gate: (T?, T?, () -> Unit) -> Unit): Own<T> = apply { this.gate = gate }
+
+        // A line under its bar, null for none (Slider.note).
+        var note: ((LauncherPrefs) -> CharSequence?)? = null
+            private set
+
+        fun noted(note: (LauncherPrefs) -> CharSequence?): Own<T> = apply { this.note = note }
     }
 
     private val follow: String = context.getString(R.string.folder_look_follow)
@@ -53,17 +59,24 @@ internal class FolderStyleRows(
                     val follows = own.get(look()) == null && it == page(viewModel.state.value.prefs)
                     if (follows) follow else show(it)
                 },
-                preview = { p, v -> FolderLooks.prefs(p, own.put(look(), v)) }
+                preview = { p, v -> FolderLooks.prefs(p, own.put(look(), v)) },
+                note = own.note
             ),
             own
         )
 
-    fun toggle(title: Int, own: Own<Boolean>, page: (LauncherPrefs) -> Boolean) = owned(
+    // A switch, saying whose value it has: the folder's own or the page's.
+    // about: what it does, on a line over that, for one the Folders page
+    // explains too; 0 for none.
+    fun toggle(title: Int, own: Own<Boolean>, about: Int = 0, page: (LauncherPrefs) -> Boolean) = owned(
         SettingItem.Toggle(
             title,
             get = { own.get(look()) ?: page(it) },
             set = { write(own.put(look(), it)) },
-            subtitleText = { follow.takeIf { own.get(look()) == null } }
+            subtitleText = {
+                val whose = if (own.get(look()) == null) follow else context.getString(R.string.folder_style_set)
+                if (about == 0) whose else "${context.getString(about)}\n$whose"
+            }
         ),
         own
     )

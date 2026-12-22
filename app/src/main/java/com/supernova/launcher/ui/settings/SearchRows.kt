@@ -43,14 +43,26 @@ object SearchRows {
     fun keyboardLearns(viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_keyboard_learns,
         get = { !it.searchPrivateKeyboard },
-        set = { viewModel.set(Pref.searchPrivateKeyboard, !it) }
+        set = { viewModel.set(Pref.searchPrivateKeyboard, !it) },
+        subtitle = R.string.search_keyboard_learns_summary
     ).searchableBy(R.string.search_keyboard_learns_keywords)
 
-    fun recentSearches(viewModel: LauncherViewModel) = SettingItem.Toggle(
+    // While it waits on that, its line says so.
+    fun recentSearches(context: Context, viewModel: LauncherViewModel) = SettingItem.Toggle(
         R.string.search_recent_searches,
         get = { it.searchHistory },
-        set = { viewModel.set(Pref.searchHistory, it) }
-    ).waitsOn(R.string.search_keyboard_learns) { it.searchPrivateKeyboard }.nested()
+        set = { viewModel.set(Pref.searchHistory, it) },
+        subtitleText = {
+            context.getString(
+                if (it.searchPrivateKeyboard) {
+                    R.string.search_recent_searches_waits
+                } else {
+                    R.string.search_recent_searches_summary
+                }
+            )
+        }
+    ).describedBy(R.string.search_recent_searches_summary)
+        .waitsOn(R.string.search_keyboard_learns) { it.searchPrivateKeyboard }.nested()
 
     private fun LauncherViewModel.save(row: LauncherPrefs) = setAll(
         listOf(

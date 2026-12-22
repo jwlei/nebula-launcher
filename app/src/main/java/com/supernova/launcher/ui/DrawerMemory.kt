@@ -3,7 +3,7 @@ package com.supernova.launcher.ui
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 
-// Nebula: what the app drawer remembers. Remember tab position
+// Nebula: what the app drawer remembers. Remember position
 // (drawerRememberPosition) reopens it on the tab it was left on; Remember
 // scroll position under it (DrawerExtras.drawerRememberScroll) where that
 // tab's list was; and For every tab under that (drawerRememberEveryTab)

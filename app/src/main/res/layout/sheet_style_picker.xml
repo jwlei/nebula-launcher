@@ -182,7 +182,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_xxs"
-                android:text="@string/style_min_contrast_summary"
+                android:text="@string/min_contrast_summary"
                 android:textColor="@color/textSecondary"
                 android:textSize="@dimen/text_secondary" />
 

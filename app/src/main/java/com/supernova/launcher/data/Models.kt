@@ -359,7 +359,7 @@ data class LauncherPrefs(
     val indexRows: Int = 0,
     val indexTitle: Boolean = true,
     val indexTileShadow: Boolean = false,
-    // Isolate tabs: a sideways swipe on the list stays on the tab.
+    // A sideways swipe on the list stays on the tab: Swipe between tabs off.
     val drawerTabsNoSwipe: Boolean = false,
     val drawerTabsLoop: Boolean = false,
     // The top row over the drawer list: the recently opened apps.

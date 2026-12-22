@@ -50,7 +50,7 @@ class DrawerOpenCurveTest {
 
     @Test
     fun dimIsAsDarkAsItIsSet() {
-        // Background dim: none at 0 (reported on Reddit as a tint that never
+        // Wallpaper dim: none at 0 (reported on Reddit as a tint that never
         // goes), the wallpaper black at 100, and by default the half it
         // always was.
         assertEquals(0f, DrawerOpenCurve.scrimAlpha(1f, dim = 0), 0f)
@@ -76,7 +76,7 @@ class DrawerOpenCurveTest {
 
     @Test
     fun theDrawerStaysDimmedOnceOpenAndSearchHoldsTheDimWhileItCloses() {
-        // Nebula: Background dim stays behind the open drawer, where upstream
+        // Nebula: Wallpaper dim stays behind the open drawer, where upstream
         // lets it go once the apps are in.
         assertTrue(DrawerOpenCurve.scrimAlpha(0.2f) > 0f)
         for (p in steps) {

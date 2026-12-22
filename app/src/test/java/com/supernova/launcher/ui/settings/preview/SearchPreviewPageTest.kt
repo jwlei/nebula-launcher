@@ -1,6 +1,8 @@
 package com.supernova.launcher.ui.settings.preview
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.SearchBarConfig
+import com.supernova.launcher.ui.SearchFinds
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -26,6 +28,14 @@ class SearchPreviewPageTest {
 
         page.follow(typed.copy(searchWindowHint = !start.searchWindowHint))
         assertFalse(page.typing)
+    }
+
+    // Quick actions and Phone settings are kept with the bars' setup.
+    @Test
+    fun whatElseSearchFindsBringsUpTheResults() {
+        page.pick(typing = false)
+        page.follow(start.copy(searchBarConfig = SearchBarConfig(finds = SearchFinds(actions = false)).encode()))
+        assertTrue(page.typing)
     }
 
     @Test

@@ -44,7 +44,7 @@ object DrawerTabSet {
     }
 
     // Hide the All tab counts only while the bar has a group tab to show instead.
-    private fun hidesAll(prefs: LauncherPrefs, groups: Boolean): Boolean =
+    fun hidesAll(prefs: LauncherPrefs, groups: Boolean): Boolean =
         prefs.drawerHideAllTab && groups && prefs.drawerTabBar != DrawerTabBar.NONE
 
     // Default tab's value with no group picked, where there are group tabs to

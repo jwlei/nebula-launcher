@@ -200,7 +200,7 @@
     <string name="drawer_sort_buttons">Sort buttons</string>
     <string name="drawer_sort_buttons_summary">Change the order from the top of the app list</string>
     <string name="drawer_sort_apps_desc">App order: %1$s</string>
-    <string name="drawer_remember_position">Remember tab position</string>
+    <string name="drawer_remember_position">Remember position</string>
     <string name="drawer_auto_close">Automatically close</string>
     <string name="smart_folders">Smart folders</string>
     <string name="smart_folders_summary">Groups apps into folders by their category</string>
@@ -430,7 +430,7 @@
     <string name="blur_panel_corners">Corners</string>
     <string name="blur_panel_margin_x">Side margins</string>
     <string name="blur_panel_margin_y">Top and bottom margins</string>
-    <string name="blur_panel_dp">%1$d</string>
+    <string name="blur_panel_dp">%1$d dp</string>
     <!-- What a screen reader says for a folder icon: its name, then the word folder. -->
     <string name="folder_named_desc">%1$s, folder</string>
     <!-- What a screen reader says for an app icon showing a notification badge: its name, then how many notifications it has. -->
@@ -495,7 +495,7 @@
     <string name="index_tile_circle">Circle</string>
     <string name="index_tile_square">Square</string>
     <string name="index_tile_size">Button size</string>
-    <string name="index_rows">Rows</string>
+    <string name="index_rows">Button rows</string>
     <string name="index_rows_summary">A set number keeps the panel the same height whatever apps you have. With Button columns on Auto, the letters spread over these rows.</string>
     <!-- Nebula: an outline round the dock, a folder or the popup menu: its width, then its colour. -->
     <string name="surface_border">Border</string>
@@ -594,7 +594,7 @@
     <string name="tab_align_center">Center</string>
     <string name="index_button_start">Left</string>
     <string name="index_button_end">Right</string>
-    <string name="index_button_side">Index button placement</string>
+    <string name="index_button_side">Button placement</string>
     <string name="pull_search_type">Search by typing</string>
     <string name="group_keep_in_main">Also show its apps in All</string>
     <string name="group_keep_in_main_summary">Its apps stay in the All tab too</string>
@@ -719,7 +719,7 @@
     <string name="section_feed_subtitle">The page before home and its cards</string>
     <string name="section_folders_subtitle">Window, icon and labels</string>
     <string name="section_icons_subtitle">Shape, packs, labels and badges</string>
-    <string name="section_style_subtitle">Palette, light or dark, and each surface\'s colors</string>
+    <string name="section_style_subtitle">Presets, light or dark, and the colors of each part</string>
     <string name="section_gestures_subtitle">Swipes, taps, pinch and home button</string>
     <string name="section_backup_subtitle">Back up, restore or reset</string>
     <string name="advanced">Advanced</string>
@@ -757,7 +757,7 @@
     <string name="color_hex">Hex</string>
     <!-- Nebula: the colour picker (ColorPickerPanel). Its two tabs, the
          check that closes it, the square, its bars and the hex buttons. -->
-    <string name="color_tab_picker">Picker</string>
+    <string name="color_tab_picker">Any color</string>
     <string name="color_tab_palette">Palette</string>
     <string name="color_plane">Saturation and brightness</string>
     <string name="color_plane_state">Saturation %1$d%%, brightness %2$d%%</string>
@@ -889,14 +889,14 @@
     <string name="general_panels">Panels</string>
     <string name="general_windows">Windows and menus</string>
     <string name="general_bars">Search bars</string>
-    <string name="general_panels_members">Dock and app drawer</string>
-    <string name="general_windows_members">Folders, long-press menu, feed cards and letter buttons</string>
-    <string name="general_bars_members">Home screen and drawer search bars</string>
+    <string name="general_panels_members">Colors, opacity and blur of the dock and app drawer</string>
+    <string name="general_windows_members">Colors, opacity and blur of folders, the long-press menu, feed cards, widgets and letter buttons</string>
+    <string name="general_bars_members">Colors, opacity and blur of the home screen and drawer search bars</string>
     <!-- Under a surface on the Theme page: it follows its kind's general style, named. -->
     <string name="general_follows">Follows %1$s</string>
     <string name="surface_own_style_on">Set here</string>
     <!-- %1$s: the kind of surface, as Panels. -->
-    <string name="surface_own_style_off">Follows %1$s</string>
+    <string name="surface_own_style_off">Follows %1$s on the Theme page</string>
     <string name="style_tab">Theme</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
@@ -1418,20 +1418,20 @@
     <string name="a11y_shorter">Make shorter</string>
     <string name="a11y_no_room">No free spot there</string>
     <string name="folder_look_open">Opens as</string>
-    <string name="folder_look_grow">Grows from</string>
+    <string name="folder_look_grow">Anchored to</string>
     <string name="folder_look_follow">Same as Folders</string>
     <string name="folder_open_window">Window</string>
     <string name="folder_open_full_screen">Full screen, as a card</string>
     <string name="folder_open_immersive">Full screen, edge to edge</string>
     <string name="folder_open_static">Window in a fixed place</string>
-    <string name="folder_grow_top">Top</string>
-    <string name="folder_grow_center">Center</string>
-    <string name="folder_grow_bottom">Bottom</string>
+    <string name="folder_grow_top">Top of the screen</string>
+    <string name="folder_grow_center">Middle of the screen</string>
+    <string name="folder_grow_bottom">Bottom of the screen</string>
     <string name="folder_direction_up">Up, on the row above</string>
     <string name="folder_direction_down">Down, on the row below</string>
     <string name="folder_look_rows">Rows shown</string>
     <string name="folder_rows_fit">As many as fit</string>
-    <string name="folder_centred">Centered</string>
+    <string name="folder_centred">The screen</string>
     <string name="add_to">Add to</string>
     <string name="add_to_home_short">Home</string>
     <string name="add_to_dock_short">Drawer dock</string>

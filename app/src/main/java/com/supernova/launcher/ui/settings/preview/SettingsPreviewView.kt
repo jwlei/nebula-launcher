@@ -104,8 +104,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         get() = fillsPane && kind != PreviewKind.DOCK
 
     private val iconViews = mutableListOf<PreviewIcon>()
-    // The drawer's and the dock's icon size bars tick this view as they move
-    // (see onMeasure).
+    // The icons', the drawer's and the dock's icon size bars tick this view
+    // as they move (see onMeasure).
     private var keepsLargestIconRoom = false
     private val labelViews = mutableListOf<TextView>()
     private val slotViews = mutableListOf<View>()
@@ -134,6 +134,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var folderBuilt: Pair<LauncherViewModel, Int>? = null
     private var widgetPage: WidgetPagePreview? = null
     private var listPreview: HomeListPreview? = null
+    // Nebula: whether that shows a picked letter; its page is set before each bind.
+    val listPage = ListPreviewPage()
     // Folder preview: the open window's card, its background and its title, so
     // a tick can move radius, shadow and the name without rebuilding.
     private var folderCard: View? = null
@@ -193,6 +195,8 @@ class SettingsPreviewView @JvmOverloads constructor(
     private var badgeLetter = ""
     private var badgeIconColor: Int? = null
     private var swipeIcon: ImageView? = null
+    // Nebula: the app whose icon shows what Old-style icons does, kept once found.
+    private val oldStyle = OldStyleApp()
     // Nebula: the long-press menu, its room set again as the padding moves.
     private var popupMenu: com.supernova.launcher.ui.SupernovaPopupMenu? = null
 
@@ -211,10 +215,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         this.kind = kind
         removeAllViews()
         forget()
-        keepsLargestIconRoom = kind == PreviewKind.DRAWER || kind == PreviewKind.DOCK
+        keepsLargestIconRoom = kind in ICON_SIZE_BARS
 
         when (kind) {
-            PreviewKind.ICON_ROW -> buildIconRow(prefs, viewModel)
+            PreviewKind.ICON_ROW, PreviewKind.ICONS ->
+                buildIconRow(prefs, viewModel, menu = kind == PreviewKind.ICON_ROW)
             PreviewKind.HOME -> buildHome(prefs, viewModel)
             PreviewKind.WIDGETS -> buildWidgets(prefs)
             PreviewKind.DOCK -> buildDock(prefs, viewModel)
@@ -223,7 +228,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.SEARCH -> buildSearch(prefs, viewModel)
             PreviewKind.SEARCH_BAR -> buildSearchBar(prefs)
             PreviewKind.INDEX -> buildIndex(prefs, viewModel)
-            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel).also {
+            PreviewKind.LIST -> listPreview = HomeListPreview(context, viewModel, listPage).also {
                 addView(it, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
             }
             PreviewKind.THEME, PreviewKind.SETTINGS, PreviewKind.FEED -> buildTheme(kind, viewModel)
@@ -243,7 +248,7 @@ class SettingsPreviewView @JvmOverloads constructor(
             PreviewKind.DOCK -> StageMap.BOTTOM
             // The icons' row stands on the wallpaper with its popup menu.
             PreviewKind.HOME, PreviewKind.WIDGETS, PreviewKind.FOLDER, PreviewKind.THEME,
-            PreviewKind.ICON_ROW, PreviewKind.LIST, PreviewKind.FEED -> StageMap.CENTER
+            PreviewKind.ICON_ROW, PreviewKind.ICONS, PreviewKind.LIST, PreviewKind.FEED -> StageMap.CENTER
             PreviewKind.SEARCH_BAR -> when (
                 com.supernova.launcher.ui.SearchBarPlacement.fromName(
                     SearchBarConfig.decode(prefs.searchBarConfig).desktop.placement
@@ -287,11 +292,11 @@ class SettingsPreviewView @JvmOverloads constructor(
     private fun standOnDrawerSide(kind: PreviewKind, prefs: LauncherPrefs) {
         if (pane == null) return
         val scrim = com.supernova.launcher.ui.settings.PreviewBehind.scrim(context, kind, prefs)
-        // None at all (Background dim at 0) takes the last one off.
+        // None at all (Wallpaper dim at 0) takes the last one off.
         wallpaper = scrim.takeIf { it != android.graphics.Color.TRANSPARENT }?.toDrawable()
     }
 
-    // Nebula: the drawer's dim follows its slider (Background dim).
+    // Nebula: the drawer's dim follows its slider (Wallpaper dim).
     private fun tickDim(prefs: LauncherPrefs) {
         kind?.takeIf { it in com.supernova.launcher.ui.settings.PreviewFrame.ON_DRAWER }
             ?.let { standOnDrawerSide(it, prefs) }
@@ -301,7 +306,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // or the Feed page's miniature.
     private fun buildTheme(kind: PreviewKind, viewModel: LauncherViewModel) {
         settingsWindow = null
-        if (kind == PreviewKind.FEED) return buildFeed()
+        if (kind == PreviewKind.FEED) return buildFeed(viewModel)
         if (kind == PreviewKind.THEME) {
             val samples = ThemeSamples(context, this, onSample, framed).also { themeSamples = it }
             samples.build().let { addView(it, it.layoutParams) }
@@ -314,8 +319,8 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     // Nebula: the feed in miniature (FeedPreview), its cards' blurs staged
     // as the others' are, its bar's as the search bar's (tickBlurs).
-    private fun buildFeed() {
-        val feed = FeedPreview(context)
+    private fun buildFeed(viewModel: LauncherViewModel) {
+        val feed = FeedPreview(context, FeedPreviewCards.names(context, viewModel), dims = !framed)
         feed.blurs.forEach { blurs += it to SurfaceId.CARDS }
         feedPreview = feed
         searchBar = feed.bar
@@ -378,7 +383,7 @@ class SettingsPreviewView @JvmOverloads constructor(
 
     fun tick(prefs: LauncherPrefs) {
         when (kind) {
-            PreviewKind.ICON_ROW -> {
+            PreviewKind.ICON_ROW, PreviewKind.ICONS -> {
                 // Nebula: the size the desktop draws, its cell's fit taken in.
                 sizeIcons(prefs.iconScale * desktopDrawnFit(prefs))
                 styleLabels(prefs, visible = prefs.showLabels, onWallpaper = true)
@@ -804,36 +809,60 @@ class SettingsPreviewView @JvmOverloads constructor(
     }
 
     // A few icons as the home screen draws them, one badged and one with a
-    // swipe mark, beside the long-press menu with its notification, an app
-    // shortcut and its rows, shrunk to fit: every setting on the page shows.
-    private fun buildIconRow(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
+    // swipe mark. With menu, beside the long-press menu with its
+    // notification, an app shortcut and its rows, shrunk to fit; without, a
+    // row of them across the card (IconSamples). Every setting on the page
+    // shows.
+    private fun buildIconRow(prefs: LauncherPrefs, viewModel: LauncherViewModel, menu: Boolean) {
+        if (!menu) {
+            val samples = sampleApps(viewModel, IconSamples.COUNT, pickSamples(viewModel))
+            addView(markedIcons(viewModel, samples), stripParams())
+            return
+        }
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             clipChildren = false
         }
-        val icons = newRow()
         val apps = sampleApps(viewModel, ICON_ROW_APPS + 1)
-        apps.take(ICON_ROW_APPS).forEachIndexed { index, (app, icon) ->
-            // Two label lines, as item_icon.xml has them (LabelStyler).
-            icons.addView(iconColumn(icon, app.label, labelLines = 2), slotParams())
-            val image = iconViews.last()
-            when (index) {
-                1 -> {
-                    badgeIcon = image
-                    badgeRaw = icon
-                    badgeLetter = app.label.take(1).toString()
-                    badgeIconColor = dominantColor(viewModel, app)
-                }
-                2 -> swipeIcon = image
-            }
-        }
+        val icons = markedIcons(viewModel, apps.take(ICON_ROW_APPS))
         row.addView(icons, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         row.addView(
             FitWidthFrame(context, keepsHeight = false).apply { addView(popupPreview(prefs, apps)) },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, ICON_ROW_POPUP_WEIGHT)
         )
         addView(row, stripParams())
+    }
+
+    // Nebula: the Icons and labels page's apps, one with an old-style icon
+    // among them once one is found (OldStyleApp).
+    private fun pickSamples(viewModel: LauncherViewModel): List<LaunchableApp> {
+        val apps = viewModel.visibleApps()
+        oldStyle.find(viewModel, apps) {
+            if (kind == PreviewKind.ICONS && isAttachedToWindow) {
+                bind(PreviewKind.ICONS, viewModel.state.value.prefs, viewModel)
+            }
+        }
+        return IconSamples.arrange(apps, oldStyle.app) { it.label }
+    }
+
+    private fun markedIcons(viewModel: LauncherViewModel, apps: List<Pair<LaunchableApp, Drawable>>): LinearLayout {
+        val icons = newRow()
+        apps.forEachIndexed { index, (app, icon) ->
+            // Two label lines, as item_icon.xml has them (LabelStyler).
+            icons.addView(iconColumn(icon, app.label, labelLines = 2), slotParams())
+            val image = iconViews.last()
+            when (index) {
+                IconSamples.BADGED -> {
+                    badgeIcon = image
+                    badgeRaw = icon
+                    badgeLetter = app.label.take(1).toString()
+                    badgeIconColor = dominantColor(viewModel, app)
+                }
+                IconSamples.MARKED -> swipeIcon = image
+            }
+        }
+        return icons
     }
 
     // The long-press menu as the popup settings build it, with the rows a
@@ -849,6 +878,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         menu.actionIcons = prefs.popupActionIcons
         menu.room = com.supernova.launcher.ui.PopupRoom.of(prefs)
         menu.shadow = com.supernova.launcher.ui.theme.SurfaceShadows.of(prefs, SurfaceId.POPUP)
+        menu.arrow = com.supernova.launcher.data.DrawerExtras.of(prefs).menuArrow
         popupMenu = menu
         val shown = PreviewMenuRows.of(prefs.popupItemsHome, prefs.popupNotifications)
         if (shown.notification) {
@@ -1491,7 +1521,11 @@ class SettingsPreviewView @JvmOverloads constructor(
         // IMMERSIVE fills the screen over its shade (tickFolderBehind); the
         // stage shows that rather than pretending the card just got wider.
         if (folderOpening.mode(prefs.folderMode) != com.supernova.launcher.ui.FolderMode.IMMERSIVE) {
-            return FitWidthFrame(context).apply { addView(card) }
+            // Nebula: only a window in a fixed place gets here (FolderStage has the others).
+            return FitWidthFrame(context).apply { addView(FolderBackdrop.anchored(card, folderOpening.growEdge)) }
+        }
+        if (folderOpening.fillsScreen && card is LinearLayout) {
+            FolderBackdrop.anchorContents(card, folderOpening.growEdge)
         }
         val stage = FrameLayout(context)
         stage.addView(
@@ -1885,7 +1919,13 @@ class SettingsPreviewView @JvmOverloads constructor(
                 val all = alphabet.mapIndexed { index, letter ->
                     com.supernova.launcher.ui.FastScrollMath.Section(letter, index)
                 }
-                sections = { all }
+                // Nebula: with the folders' icon over them, as the list has
+                // folders at its top. The private space's is past the last
+                // letter there is room for.
+                val icon = com.supernova.launcher.ui.FastScrollMath.Section(
+                    com.supernova.launcher.ui.SectionMark.FOLDERS, 0
+                ).takeIf { com.supernova.launcher.ui.DrawerLetters.marksFolders(prefs) }
+                sections = { listOfNotNull(icon) + all }
                 setColors(
                     LabelStyler.parseColor(prefs.drawerAlphabetColor, resolved.text), accent,
                     context.getColor(R.color.onAccent)
@@ -2443,6 +2483,8 @@ class SettingsPreviewView @JvmOverloads constructor(
         // Icons & labels: the icons beside the menu, and the menu's share
         // of the row.
         const val ICON_ROW_APPS = 3
+        // The previews over an Icon size bar of their own.
+        val ICON_SIZE_BARS = setOf(PreviewKind.ICONS, PreviewKind.DRAWER, PreviewKind.DOCK)
         const val ICON_ROW_POPUP_WEIGHT = 1.2f
     }
 }

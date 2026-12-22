@@ -6,7 +6,11 @@ import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.TabFolders
+import com.supernova.launcher.ui.DrawerFolderPlace
+import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.LauncherViewModel
 
@@ -37,7 +41,9 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
             add(GroupListRow.Header(R.string.group_folders_header))
             folders.forEach { add(row(it, apps, 0, false)) }
             add(GroupListRow.Add(DrawerGroupType.FOLDER))
-            if (folders.isNotEmpty()) add(GroupListRow.Caption(R.string.group_folder_hint))
+            if (folders.isNotEmpty()) add(GroupListRow.Caption(folderHint(viewModel.state.value.prefs)))
+            // Nebula: what Smart on a folder means, and what stops them.
+            if (folders.any { it.smart }) add(GroupListRow.Caption(R.string.group_smart_hint))
         }
     }
 
@@ -92,7 +98,15 @@ class GroupListBuilder(private val context: Context, private val viewModel: Laun
         return apps.filter { viewModel.hiddenKey(it) !in isolated && !(work && it.work) }
     }
 
-    private companion object {
-        const val PREVIEW_APPS = 5
+    internal companion object {
+        private const val PREVIEW_APPS = 5
+
+        // Nebula: the folders keep this page's order in the drawer's list
+        // unless Folder placement puts each at its letter there.
+        fun folderHint(prefs: LauncherPrefs): Int {
+            val atLetters = DrawerFolderPlace.of(prefs) != DrawerFolderPlace.TOP &&
+                DrawerLetters.lettered(prefs) && prefs.drawerSort != DrawerSort.CUSTOM
+            return if (atLetters) R.string.group_folder_letter_hint else R.string.group_folder_hint
+        }
     }
 }

@@ -106,6 +106,7 @@ object AppEditSheet {
 
         dressForPreview(context, viewModel, dialog, binding)
         EditPreviewLook.dress(binding, viewModel, place)
+        EditNotes.bind(binding, viewModel, place, fromDrawer, shortcut = shortcut != null)
         if (viewModel.state.value.prefs.labsShowComponent && app != null && shortcut == null) {
             binding.editComponent.text = "${app.packageName}/${app.className}"
             binding.editComponent.visibility = android.view.View.VISIBLE

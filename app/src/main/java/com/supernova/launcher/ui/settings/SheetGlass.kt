@@ -7,17 +7,19 @@ import android.widget.SeekBar
 import android.widget.TextView
 import androidx.core.view.ViewCompat
 import com.supernova.launcher.R
+import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PaneGlass
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.databinding.SheetStylePickerBinding
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchBarConfig
 import com.supernova.launcher.ui.WindowBlur
 import com.supernova.launcher.ui.theme.PaletteFactory
 import com.supernova.launcher.ui.theme.SurfaceId
 
 // Nebula (G3): in the colour sheet of the home and drawer search bars and
-// the folder window, their background: Solid (the colour, with the sheet's
+// the folder window, their background: Color (with the sheet's
 // opacity and blur) or Glass, with its Frost and Tint, and for the folder
 // window the Glass blur. What it stores is where it always was: the bars'
 // configs (DesktopSearchBarConfig.glassStored) and GlassPrefs for folders.
@@ -163,6 +165,19 @@ internal class SheetGlass private constructor(
 
     companion object {
         private val SURFACES = setOf(SurfaceId.SEARCH_BAR, SurfaceId.DRAWER_SEARCH_BAR, SurfaceId.FOLDER)
+
+        // Whether glass draws the surface now, in place of its colour with
+        // the opacity and blur.
+        fun isDrawn(prefs: LauncherPrefs, surface: SurfaceId): Boolean {
+            val bars = SearchBarConfig.decode(prefs.searchBarConfig)
+            val glass = when (surface) {
+                SurfaceId.SEARCH_BAR -> IconGlass.fromName(bars.desktop.glass)
+                SurfaceId.DRAWER_SEARCH_BAR -> IconGlass.fromName(bars.drawer.glass)
+                SurfaceId.FOLDER -> prefs.folderGlass
+                else -> IconGlass.OFF
+            }
+            return glass != IconGlass.OFF
+        }
 
         // The block, for a surface that has glass; null for the others.
         fun of(

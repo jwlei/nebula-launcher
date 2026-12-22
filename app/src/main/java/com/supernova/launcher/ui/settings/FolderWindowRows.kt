@@ -5,6 +5,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
+import com.supernova.launcher.ui.FolderLooks
 import com.supernova.launcher.ui.FolderSpacing
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.StyleConfig
@@ -29,7 +30,12 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         },
         set = { v -> viewModel.set(Pref.styleConfig, withCorner(viewModel.state.value.prefs, v).styleConfig) },
         display = { context.getString(R.string.padding_dp_value, it) },
-        preview = ::withCorner
+        preview = ::withCorner,
+        // Said, not greyed: the private apps' card and an Open folder widget
+        // are as round as this whichever way folders open.
+        note = { prefs ->
+            context.getString(R.string.folder_corner_square).takeIf { FolderLooks.page(prefs).fillsScreen }
+        }
     ).searchableBy(R.string.folder_window_radius)
 
     val own = SurfaceTemplate.Own(
@@ -40,10 +46,10 @@ internal class FolderWindowRows(private val context: Context, private val viewMo
         roomRows = listOf(
             SettingsFold.label(R.string.dock_spacing_icons),
             // Below 0 draws the card in closer to the icons.
-            gap(R.string.drawer_padding_h, { it.folderPaddingH }, Pref.folderPaddingH) { p, v ->
+            gap(R.string.folder_gap_side, { it.folderPaddingH }, Pref.folderPaddingH) { p, v ->
                 p.copy(folderPaddingH = v)
             },
-            gap(R.string.drawer_padding_v, { it.folderPaddingV }, Pref.folderPaddingV) { p, v ->
+            gap(R.string.folder_gap_ends, { it.folderPaddingV }, Pref.folderPaddingV) { p, v ->
                 p.copy(folderPaddingV = v)
             }
         )

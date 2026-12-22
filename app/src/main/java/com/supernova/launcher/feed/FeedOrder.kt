@@ -36,17 +36,16 @@ object FeedOrder {
     // else is a scroll up away. Disabled cards drop out, and so does a
     // built-in not in `shownBuiltIns` (switched off, or nothing to show).
     fun layout(order: List<String>, cards: List<FeedCard>, shownBuiltIns: Set<String>): List<Entry> {
+        return listed(order, cards).filter { it.card?.enabled ?: (it.key in shownBuiltIns) }
+    }
+
+    // Nebula: every card in the feed's order, those that are off or have
+    // nothing to show too: the Feed page's rows, and what `layout` leaves
+    // the off ones out of.
+    fun listed(order: List<String>, cards: List<FeedCard>): List<Entry> {
         val byId = cards.associateBy { it.id }
-        val shown = ArrayList<Entry>()
-        for (key in resolve(order, cards.map { it.id })) {
-            val card = byId[key]
-            when {
-                card == null -> if (key in shownBuiltIns) shown.add(Entry(key, null))
-                card.enabled -> shown.add(Entry(key, card))
-                else -> Unit
-            }
-        }
-        val (fullPage, others) = shown.partition { it.card?.fillPage == true }
+        val all = resolve(order, cards.map { it.id }).map { Entry(it, byId[it]) }
+        val (fullPage, others) = all.partition { it.card?.fillPage == true }
         return others + fullPage
     }
 

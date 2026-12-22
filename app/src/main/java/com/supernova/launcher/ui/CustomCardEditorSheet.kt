@@ -127,6 +127,8 @@ object CustomCardEditorSheet {
                 ?: activity.getString(R.string.card_widget_unavailable)
             binding.cardWidgetIcon.setImageDrawable(info?.loadIcon(activity, 0))
             binding.cardWidgetChange.visibility = if (widgetFlow == null) View.GONE else View.VISIBLE
+            // Nebula: from Settings, where they are changed instead.
+            binding.cardWidgetInFeed.visibility = if (widgetFlow == null) View.VISIBLE else View.GONE
             binding.cardWidgetChange.setOnClickListener {
                 widgetFlow?.pick { picked ->
                     // Saved first, so the new widget binds to the card as
