@@ -2183,7 +2183,7 @@ class DrawerController(
         // The search window can fade in or out over a fully open drawer
         // without moving the desktop at all.
         val scrim = binding.drawerScrim
-        // Nebula: as dark as Background dim sets it.
+        // Nebula: as dark as Wallpaper dim sets it.
         val dim = viewModel.state.value.prefs.drawerBgDim
         scrim.alpha = DrawerOpenCurve.scrimAlpha(drawerHomeProgress, dim, searchHold)
         if (p == homeProgress) return
@@ -4618,8 +4618,8 @@ class DrawerController(
         // An unselected tab's label, and the Bubble pill's fill (TabPill).
         const val TAB_TEXT_ALPHA = 0xB3
         // The drawer dock's keys for the Work and private space tabs.
-        const val DOCK_WORK = "work"
-        const val DOCK_PRIVATE = "private"
+        const val DOCK_WORK = DrawerDockTabs.WORK
+        const val DOCK_PRIVATE = DrawerDockTabs.PRIVATE
         // The panel put up empty for a swipe from a tab with no dock.
         const val EMPTY_DOCK = "empty"
         const val TAB_BUBBLE_ALPHA = 0x3D

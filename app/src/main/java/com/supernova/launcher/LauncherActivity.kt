@@ -6762,7 +6762,9 @@ class LauncherActivity :
                 val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
                 val dock = extras.dock.withRemoved(drawer.dockTab, key)
                 viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
-                offerDrawerDockUndo(extras.dock, com.supernova.launcher.data.DrawerDock.widgetOf(key))
+                // Its id is kept while another tab's dock, or the shared one, has it.
+                val widget = com.supernova.launcher.data.DrawerDock.widgetOf(key)?.takeIf { it !in dock.widgetIds() }
+                offerDrawerDockUndo(extras.dock, widget)
             }
             drag.activeItemPopup = menu
             menu.show(view, menuTouchX)

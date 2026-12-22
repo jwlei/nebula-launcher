@@ -27,7 +27,7 @@ data class DrawerExtras(
     // Folder settings' Large title, for Immersive full screen: the name
     // above the apps, large, as a settings page's title is (FolderPopup).
     val folderLargeTitle: Boolean = false,
-    // App drawer's Remember scroll position, under Remember tab position
+    // App drawer's Remember scroll position, under Remember position
     // (drawerRememberPosition): the drawer reopens where its list was left
     // (ui/DrawerMemory). On, as the drawer always kept its scroll.
     val drawerRememberScroll: Boolean = true,
@@ -94,7 +94,8 @@ data class DrawerExtras(
 
 // The drawer's dock: a row over the tab bar, one cell per drawer column,
 // holding apps and the drawer's folders. One row for every tab (shared), or
-// one per tab (perTab), each tab's its own and empty until filled. Entries
+// one per tab (perTab), each tab's its own, started from the shared one
+// (withPerTab). Entries
 // are keyed by what they hold (appKey, folderKey); a folder in the dock
 // leaves the drawer's list it would show in.
 @Serializable

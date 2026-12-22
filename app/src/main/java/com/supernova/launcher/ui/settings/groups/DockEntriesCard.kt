@@ -12,15 +12,12 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.ColorRes
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
-import com.supernova.launcher.data.DrawerGroup
-import com.supernova.launcher.data.DrawerGroupType
 import com.supernova.launcher.data.Pref
-import com.supernova.launcher.databinding.PageGroupEditBinding
 import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
 import com.supernova.launcher.ui.LauncherViewModel
@@ -28,57 +25,57 @@ import com.supernova.launcher.ui.MoveActions
 import com.supernova.launcher.ui.dp
 import kotlin.math.roundToInt
 
-// Nebula: a tab's drawer dock on its Drawer groups page: each entry in
+// Nebula: a drawer dock's entries, on a tab's own page (GroupEditPage) and in
+// the Drawer dock page's sheet (DockEntriesSheet): each in
 // order, dragged up or down by its handle to another place or taken off,
 // an empty cell among them ("x x o x") as a row of its own, and a row to
 // add an app or one of its shortcuts. A widget is added from the drawer, where its host
-// lives. With one dock for every tab, the card edits that one and says so.
-// Each change is written at once; the page's next bind draws it again.
+// lives. Each change is written at once; the next bind draws it again.
 internal class DockEntriesCard(
-    private val binding: PageGroupEditBinding,
-    private val viewModel: LauncherViewModel
+    private val card: LinearLayout,
+    private val viewModel: LauncherViewModel,
+    private val inks: DockCardInks = DockCardInks.PAGE
 ) {
-    private val context get() = binding.root.context
-    private val views get() = DockCardViews(context)
+    private val context get() = card.context
+    private val views get() = DockCardViews(context, inks)
 
     private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
 
-    fun bind(group: DrawerGroup) {
-        val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
-        val shown = group.type == DrawerGroupType.TAB && dock.enabled
-        binding.groupDockLabel.isVisible = shown
-        binding.groupDockCard.isVisible = shown
-        if (!shown) return
-        val card = binding.groupDockCard
+    // tab: whose dock (DrawerDock.scopeOf), null for All's; hints: what is
+    // said over its entries.
+    fun bind(tab: String?, hints: List<Int>) {
+        val keys = DrawerExtras.of(viewModel.state.value.prefs).dock.entriesFor(tab)
         card.removeAllViews()
-        if (!dock.perTab) card.addView(views.hint(R.string.drawer_dock_shared_hint))
-        val keys = dock.entriesFor(group.id)
-        val rows = keys.map { key -> entryRow(group.id, key) }
+        hints.forEach { card.addView(views.hint(it)) }
+        val rows = keys.map { key -> entryRow(tab, key) }
         rows.forEach(card::addView)
         rows.forEachIndexed { index, row ->
             val handle = row.getChildAt(0)
-            RowDrag(row, rows, index) { to -> move(group.id, keys[index], to) }.attach(handle)
+            RowDrag(row, rows, index, context.getColor(inks.plate)) { to -> move(tab, keys[index], to) }.attach(handle)
             // The same moves for a screen reader, which cannot drag.
             MoveActions.set(handle) { delta ->
                 val to = index + delta
-                (to in keys.indices).also { moves -> if (moves) move(group.id, keys[index], to) }
+                (to in keys.indices).also { moves -> if (moves) move(tab, keys[index], to) }
             }
         }
-        card.addView(addRow(group.id))
+        card.addView(addRow(tab))
     }
 
-    private fun entryRow(tab: String, key: String): LinearLayout {
+    // An empty cell has nothing to take off: no X on its row.
+    private fun entryRow(tab: String?, key: String): LinearLayout {
         val (label, icon) = describe(key)
         val views = views
         return views.row(label, icon).apply {
             addView(views.handle(), 0)
-            addView(views.button(R.drawable.ic_menu_remove_item, R.string.drawer_dock_remove, true) {
-                remove(tab, key)
-            })
+            if (!DrawerDock.isGap(key)) {
+                addView(views.button(R.drawable.ic_menu_remove_item, R.string.drawer_dock_remove, true) {
+                    remove(tab, key)
+                })
+            }
         }
     }
 
-    private fun addRow(tab: String): View {
+    private fun addRow(tab: String?): View {
         val title = context.getString(R.string.drawer_dock_add_app)
         return views.row(title, drawable(R.drawable.ic_menu_add)).apply {
             setOnClickListener { ActionPickerSheet.showApps(context, viewModel, title) { add(tab, it) } }
@@ -104,11 +101,11 @@ internal class DockEntriesCard(
         }
     }
 
-    private fun move(tab: String, key: String, to: Int) = write { it.withMoved(tab, key, to) }
+    private fun move(tab: String?, key: String, to: Int) = write { it.withMoved(tab, key, to) }
 
-    private fun remove(tab: String, key: String) = write { it.withRemoved(tab, key) }
+    private fun remove(tab: String?, key: String) = write { it.withRemoved(tab, key) }
 
-    private fun add(tab: String, pick: ActionPick) {
+    private fun add(tab: String?, pick: ActionPick) {
         val dock = DrawerExtras.of(viewModel.state.value.prefs).dock
         // The drawer's own count when set; an automatic one is left to the
         // drawer, which shows what fits.
@@ -136,9 +133,15 @@ internal class DockEntriesCard(
     }
 }
 
-// Its rows' views: an icon and label with buttons at the end, in the
-// settings colours.
-private class DockCardViews(private val context: android.content.Context) {
+// The colours its rows are drawn in: a settings page's, or a sheet's
+// (SettingsContext). plate: under a row while it is dragged.
+internal enum class DockCardInks(@ColorRes val text: Int, @ColorRes val muted: Int, @ColorRes val plate: Int) {
+    PAGE(R.color.settingsText, R.color.settingsTextSecondary, R.color.settingsCard),
+    SHEET(R.color.textPrimary, R.color.textSecondary, R.color.raised)
+}
+
+// Its rows' views: an icon and label with buttons at the end.
+private class DockCardViews(private val context: android.content.Context, private val inks: DockCardInks) {
     private fun drawable(id: Int) = AppCompatResources.getDrawable(context, id)
 
     fun row(label: String, icon: Drawable?) = LinearLayout(context).apply {
@@ -156,7 +159,7 @@ private class DockCardViews(private val context: android.content.Context) {
             TextView(context).apply {
                 text = label
                 maxLines = 1
-                setTextColor(context.getColor(R.color.settingsText))
+                setTextColor(context.getColor(inks.text))
                 textSize = BODY_SP
             },
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -165,7 +168,7 @@ private class DockCardViews(private val context: android.content.Context) {
 
     fun button(icon: Int, label: Int, enabled: Boolean, onClick: () -> Unit) = ImageButton(context).apply {
         setImageResource(icon)
-        imageTintList = ColorStateList.valueOf(context.getColor(R.color.settingsTextSecondary))
+        imageTintList = ColorStateList.valueOf(context.getColor(inks.muted))
         background = ripple(android.R.attr.selectableItemBackgroundBorderless)
         contentDescription = context.getString(label)
         isEnabled = enabled
@@ -177,7 +180,7 @@ private class DockCardViews(private val context: android.content.Context) {
     // What a row is dragged by.
     fun handle() = ImageView(context).apply {
         setImageResource(R.drawable.ic_drag_handle)
-        imageTintList = ColorStateList.valueOf(context.getColor(R.color.settingsTextSecondary))
+        imageTintList = ColorStateList.valueOf(context.getColor(inks.muted))
         contentDescription = context.getString(R.string.drawer_dock_drag)
         scaleType = ImageView.ScaleType.CENTER
         layoutParams = LinearLayout.LayoutParams(context.dp(ROW_DP), context.dp(ROW_DP)).apply {
@@ -193,7 +196,7 @@ private class DockCardViews(private val context: android.content.Context) {
 
     fun hint(text: Int) = TextView(context).apply {
         setText(text)
-        setTextColor(context.getColor(R.color.settingsTextSecondary))
+        setTextColor(context.getColor(inks.muted))
         textSize = HINT_SP
         setPaddingRelative(context.dp(SIDE_DP), context.dp(SIDE_DP / 2), context.dp(SIDE_DP), context.dp(SIDE_DP / 2))
     }
@@ -216,6 +219,7 @@ private class RowDrag(
     private val row: View,
     private val rows: List<View>,
     private val index: Int,
+    private val plate: Int,
     private val onMoved: (Int) -> Unit
 ) {
     private var startY = 0f
@@ -229,7 +233,7 @@ private class RowDrag(
                 startY = event.rawY
                 row.elevation = row.context.dp(LIFT_DP).toFloat()
                 // Lifted over the rows it passes, on the card's colour.
-                row.setBackgroundColor(row.context.getColor(R.color.settingsCard))
+                row.setBackgroundColor(plate)
             }
             android.view.MotionEvent.ACTION_MOVE -> follow(event.rawY - startY)
             android.view.MotionEvent.ACTION_UP -> settle(event.rawY - startY, commit = true)

@@ -6,6 +6,9 @@ import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.data.withPerTab
+import com.supernova.launcher.ui.DrawerDockTabs
+import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Spacing
@@ -19,7 +22,8 @@ import com.supernova.launcher.ui.theme.SurfaceRoom
 internal class DrawerDockSettings(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val template: SurfaceTemplate
+    private val template: SurfaceTemplate,
+    private val editEntries: () -> Unit
 ) {
     private val off: (LauncherPrefs) -> Boolean = { !dock(it).enabled }
     private val noBackground: (LauncherPrefs) -> SettingItem.HiddenBy? = {
@@ -31,11 +35,31 @@ internal class DrawerDockSettings(
         listOf(
             SettingItem.Preview(PreviewKind.DRAWER),
             toggle(R.string.drawer_dock_show, { it.enabled }, R.string.drawer_dock_summary) { copy(enabled = it) },
+            entries().waitsOn(R.string.drawer_dock_show, off),
             toggle(R.string.drawer_dock_per_tab, { it.perTab }, R.string.drawer_dock_per_tab_summary) {
-                copy(perTab = it)
+                withPerTab(it, DrawerDockTabs.of(viewModel))
             }.waitsOn(R.string.drawer_dock_show, off)
         ) + (rows(borderColor) + others()).map { it.waitsOn(R.string.drawer_dock_show, off) }
     )
+
+    // What is in the dock, or in the All tab's with one per tab: that tab has
+    // no page of its own to fill it on. While it is hidden too, every dock
+    // there is belongs to a tab with a page.
+    private fun entries(): SettingItem = SettingItem.Row(
+        R.string.drawer_dock_entries,
+        subtitle = { prefs ->
+            val count = dock(prefs).entriesFor(null).count { !DrawerDock.isGap(it) }
+            if (count == 0) {
+                context.getString(R.string.drawer_dock_entries_none)
+            } else {
+                context.resources.getQuantityString(R.plurals.drawer_dock_entries_count, count, count)
+            }
+        },
+        onClick = editEntries
+    ).searchableBy(R.string.drawer_dock_add).blockedWhen { prefs ->
+        val allHidden = DrawerTabSet.hidesAll(prefs, viewModel.drawerTabGroups().isNotEmpty())
+        R.string.drawer_dock_entries_on_tabs.takeIf { dock(prefs).perTab && allHidden }
+    }
 
     // The template's rows, the background's switch first in Appearance: its
     // corner and border are drawn with no background too, round the same
@@ -59,7 +83,10 @@ internal class DrawerDockSettings(
             display = { context.getString(R.string.opacity_percent, it) },
             preview = { prefs, v -> prefs.withDock { copy(iconScale = v) } }
         ),
-        toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }
+        // Drawn with the drawer's own labels only (DrawerController.dockCells).
+        toggle(R.string.dock_labels, { it.labels }) { copy(labels = it) }.blockedWhen { prefs ->
+            R.string.needs_drawer_labels.takeIf { !prefs.drawerLabels }
+        }
     )
 
     // What is the drawer dock's own on the template: its corner, ending at
