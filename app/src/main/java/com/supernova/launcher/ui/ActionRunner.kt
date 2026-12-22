@@ -1,11 +1,11 @@
 package com.supernova.launcher.ui
 
-import android.app.Activity
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.view.View
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.RootLock
 import com.supernova.launcher.SettingsActivity
@@ -26,7 +26,7 @@ import com.supernova.launcher.runLogged
 // target all resolve to a GestureBinding and land in run(); the launcher
 // activity supplies the surfaces they act on.
 class ActionRunner(
-    private val activity: Activity,
+    private val activity: ComponentActivity,
     private val viewModel: LauncherViewModel,
     private val host: Host
 ) {
@@ -67,6 +67,8 @@ class ActionRunner(
     // gesture bound to nothing falls through to whatever else wants it.
     // anchor: the home icon that ran it, for the actions that open over it.
     fun run(bound: GestureBinding, anchor: View? = null): Boolean {
+        // Nebula: one still waiting for the accessibility service gives way.
+        if (bound.action != GestureAction.NONE) ServiceActions.callOff()
         return when (bound.action) {
             GestureAction.NONE -> false
             GestureAction.OPEN_DRAWER -> {
@@ -100,8 +102,8 @@ class ActionRunner(
                 val query = bound.payload
                 if (query.isNullOrBlank()) false else { host.openSearch(query); true }
             }
-            GestureAction.RECENTS -> globalAction(SupernovaAccessibilityService.showRecents())
-            GestureAction.QUICK_SETTINGS -> globalAction(SupernovaAccessibilityService.showQuickSettings())
+            GestureAction.RECENTS -> globalAction { SupernovaAccessibilityService.showRecents() }
+            GestureAction.QUICK_SETTINGS -> globalAction { SupernovaAccessibilityService.showQuickSettings() }
             GestureAction.ASSISTANT -> {
                 if (!AssistantLaunch.start(activity)) {
                     Toast.makeText(activity, R.string.assistant_unavailable, Toast.LENGTH_SHORT).show()
@@ -211,8 +213,9 @@ class ActionRunner(
     // Recents and quick settings both need the accessibility service, same as
     // lock; say why and offer the way there, rather than fail silently or
     // throw the user out of the home screen.
-    private fun globalAction(performed: Boolean): Boolean {
-        if (!performed) PermissionPrompts.explainAccessibility(activity)
+    // Nebula: only when it is off; one still connecting is waited for.
+    private fun globalAction(act: () -> Boolean): Boolean {
+        ServiceActions.run(activity, act)
         return true
     }
 
@@ -224,8 +227,7 @@ class ActionRunner(
             LockMethod.DEVICE_ADMIN -> if (!SupernovaDeviceAdmin.lock(activity)) promptDeviceAdmin()
             // su runs off the main thread and says itself why it failed.
             LockMethod.ROOT -> RootLock.lock(activity)
-            LockMethod.ACCESSIBILITY ->
-                if (!SupernovaAccessibilityService.lockScreen()) PermissionPrompts.explainAccessibility(activity)
+            LockMethod.ACCESSIBILITY -> globalAction { SupernovaAccessibilityService.lockScreen() }
         }
         return true
     }

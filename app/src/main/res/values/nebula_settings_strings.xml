@@ -1031,4 +1031,7 @@
     <!-- A surface's own shadow (SurfaceShadow): its switch on the surface's
          page, with the shadow colour and strength rows under it. -->
     <string name="surface_shadow">Shadow</string>
+    <!-- A toast (two lines at most): the accessibility service is on, but it did not connect or Android turned
+         the action down (Recent apps, Quick settings, lock screen, power menu, screenshot). -->
+    <string name="service_action_failed">That didn\'t work. Turn Nebula\'s accessibility service off and on again.</string>
 </resources>

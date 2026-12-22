@@ -9,6 +9,7 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.view.KeyEvent
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.annotation.StringRes
 import com.supernova.launcher.R
 import com.supernova.launcher.SupernovaAccessibilityService
@@ -19,7 +20,7 @@ import com.supernova.launcher.gesture.GestureAction
 object DeviceActionRunner {
 
     // True when the action was taken up (as ActionRunner.run).
-    fun run(activity: Activity, action: GestureAction): Boolean {
+    fun run(activity: ComponentActivity, action: GestureAction): Boolean {
         val handled = action in com.supernova.launcher.gesture.DeviceActions.actions
         when (action) {
             GestureAction.FLASHLIGHT ->
@@ -56,9 +57,8 @@ object DeviceActionRunner {
 
     // Through the accessibility service; without it, say why and offer the
     // way there, as Recents and Quick settings do.
-    private fun global(activity: Activity, action: Int) {
-        val done = SupernovaAccessibilityService.service()?.performGlobalAction(action) == true
-        if (!done) PermissionPrompts.explainAccessibility(activity)
+    private fun global(activity: ComponentActivity, action: Int) = ServiceActions.run(activity) {
+        SupernovaAccessibilityService.service()?.performGlobalAction(action) == true
     }
 
     private fun start(activity: Activity, intent: Intent) {

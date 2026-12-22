@@ -827,4 +827,7 @@
     <!-- A surface's own shadow (SurfaceShadow): its switch on the surface's
          page, with the shadow colour and strength rows under it. -->
     <string name="surface_shadow">Skygge</string>
+    <!-- A toast (two lines at most): the accessibility service is on, but it did not connect or Android turned
+         the action down (Recent apps, Quick settings, lock screen, power menu, screenshot). -->
+    <string name="service_action_failed">Det gikk ikke. Slå tilgjengelighetstjenesten til Nebula av og på igjen.</string>
 </resources>
