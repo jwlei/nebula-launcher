@@ -1291,7 +1291,9 @@ class LauncherRepository(private val context: Context) {
         // Each bar's own search behaviour, folded into one (SearchUnify).
         val carried = retired.copy(prefs = SearchUnify.carried(retired.prefs))
         // Nebula: before anything is looked up here by its profile.
-        val here = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
+        val moved = BackupProfiles(ProfileKeys.here(context, carried.workProfiles)).moved(carried)
+        val now = LauncherPreferences.decode(context.supernovaStore.data.first())
+        val here = moved.copy(prefs = ImportedLockMethod.applied(moved.prefs, now))
         return restore(here, isInstalled, widgetBound, snapshotFirst, preview)
     }
 

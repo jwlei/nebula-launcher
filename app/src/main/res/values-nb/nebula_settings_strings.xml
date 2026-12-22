@@ -458,6 +458,10 @@
     <string name="fit_large_icons_summary">Ikoner fra ikonpakker, og gammeldagse ikoner vist som de er, blir ikke bredere enn de andre ikonene</string>
     <string name="drawer_swipe_vibrate">Vibrer når skuffen åpnes</string>
     <string name="swipe_down_vibrate">Vibrer ved sveip ned</string>
+    <!-- Under Advanced on the Gestures page, below Screen lock method. -->
+    <string name="lock_with_root">Lås med root</string>
+    <string name="lock_with_root_summary">For rootede telefoner: slår av skjermen med su i stedet for metoden for skjermlås over</string>
+    <string name="lock_with_root_keywords">root su superbruker magisk lås skjerm av</string>
     <string name="letters_vibrate">Vibrer ved hver bokstav</string>
     <string name="letters_hide">Skjul bokstavene til de brukes</string>
     <string name="letters_bubble">Vis bokstaven ved siden av fingeren</string>

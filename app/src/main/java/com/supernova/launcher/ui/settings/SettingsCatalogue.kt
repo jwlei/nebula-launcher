@@ -112,6 +112,8 @@ object SettingsCatalogue {
         // Gestures page (its title, what it offers, what a pick writes).
         val pickAction: (Int, List<GestureAction>, (GestureBinding) -> Unit) -> Unit = { _, _, _ -> },
         val pickLockMethod: () -> Unit = {},
+        // Nebula: Root as the lock method (RootLockRow): asked for, then kept.
+        val pickRootLock: () -> Unit = {},
         val editHiddenApps: () -> Unit = {},
         // Nebula: the Private apps (ui/AppLock), past the phone's lock.
         val editLockedApps: () -> Unit = {},
@@ -2305,7 +2307,7 @@ object SettingsCatalogue {
                     it.lockMethod == LockMethod.DEVICE_ADMIN &&
                         !com.supernova.launcher.SupernovaDeviceAdmin.isActive(context)
                 }
-            )
+            ) + RootLockRow.section(viewModel, actions.pickRootLock)
         ),
         SettingsSection(
             R.string.settings_section_backup,

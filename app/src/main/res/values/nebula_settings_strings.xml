@@ -562,6 +562,10 @@
     <string name="fit_large_icons_summary">Icon pack art, and old-style icons shown as they are, no wider than the other icons</string>
     <string name="drawer_swipe_vibrate">Vibrate as the drawer opens</string>
     <string name="swipe_down_vibrate">Vibrate on swipe down</string>
+    <!-- Under Advanced on the Gestures page, below Screen lock method. -->
+    <string name="lock_with_root">Lock with root</string>
+    <string name="lock_with_root_summary">For rooted phones: turns the screen off with su instead of the screen lock method above</string>
+    <string name="lock_with_root_keywords">root su superuser magisk lock screen off</string>
     <string name="letters_vibrate">Vibrate at each letter</string>
     <string name="letters_hide">Hide letters until used</string>
     <string name="letters_bubble">Show the letter beside your finger</string>

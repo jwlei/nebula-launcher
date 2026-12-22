@@ -683,6 +683,7 @@ class SettingsActivity : AppCompatActivity() {
             },
             pickAction = { title, choices, save -> showActionPicker(getString(title), choices, save = save) },
             pickLockMethod = ::showLockMethodPicker,
+            pickRootLock = ::pickRootLock,
             editHiddenApps = { afterAppsLoad(::showHiddenAppsPicker) },
             changeFontFile = { remove, then -> if (remove) ownFont.remove() else ownFont.pick(then) },
             editLockedApps = { com.supernova.launcher.ui.LockedAppsPicker.openLocked(this, viewModel) },
@@ -2605,18 +2606,15 @@ class SettingsActivity : AppCompatActivity() {
         SettingsCatalogue.colorLabel(this, stored, com.supernova.launcher.ui.FolderIconDrawable.DEFAULT_PLATE_COLOR)
 
     private fun showLockMethodPicker() {
-        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN, LockMethod.ROOT)
+        // Nebula: Root is under Advanced on the page (RootLockRow), and in
+        // force it ticks neither of these.
+        val methods = listOf(LockMethod.ACCESSIBILITY, LockMethod.DEVICE_ADMIN)
         val labels = arrayOf(
             getString(R.string.lock_method_accessibility),
-            getString(R.string.lock_method_device_admin),
-            getString(R.string.lock_method_root)
+            getString(R.string.lock_method_device_admin)
         )
-        val current = methods.indexOf(viewModel.state.value.prefs.lockMethod).coerceAtLeast(0)
+        val current = methods.indexOf(viewModel.state.value.prefs.lockMethod)
         showChoice(R.string.lock_method, labels, current) { which ->
-            if (methods[which] == LockMethod.ROOT) {
-                pickRootLock()
-                return@showChoice
-            }
             if (methods[which] != LockMethod.DEVICE_ADMIN || SupernovaDeviceAdmin.isActive(this)) {
                 viewModel.set(Pref.lockMethod, methods[which])
                 return@showChoice
@@ -2640,7 +2638,12 @@ class SettingsActivity : AppCompatActivity() {
         val asked = RootLock.test { result ->
             asking.cancel()
             if (isDestroyed) return@test
-            if (result == RootLock.Result.OK) viewModel.set(Pref.lockMethod, LockMethod.ROOT)
+            if (result == RootLock.Result.OK) {
+                viewModel.set(Pref.lockMethod, LockMethod.ROOT)
+            } else {
+                // Nebula: without root its switch goes back off (RootLockRow).
+                render()
+            }
             Toast.makeText(this, RootLock.message(result) ?: R.string.root_granted, Toast.LENGTH_SHORT).show()
         }
         if (asked) asking.show()
