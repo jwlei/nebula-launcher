@@ -32,7 +32,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.data.CornerCut
 import com.supernova.launcher.data.CustomIcons
 import com.supernova.launcher.data.CustomShapeSpec
@@ -88,6 +87,7 @@ import com.supernova.launcher.ui.settings.SearchOpens
 import com.supernova.launcher.ui.settings.SettingItem
 import com.supernova.launcher.ui.settings.SettingsAdapter
 import com.supernova.launcher.ui.settings.SettingsCatalogue
+import com.supernova.launcher.ui.settings.SettingsFrame
 import com.supernova.launcher.ui.settings.SettingsSearchIndex
 import com.supernova.launcher.ui.settings.SettingsSection
 import com.supernova.launcher.ui.settings.SettingsTabSwipe
@@ -168,6 +168,7 @@ class SettingsActivity : AppCompatActivity() {
 
     private var currentTab = Tab.SETTINGS
     private lateinit var tabSwipe: SettingsTabSwipe
+    private lateinit var frame: SettingsFrame
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) tabSwipe.finishSettle()
@@ -241,7 +242,9 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
-        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold) { binding.root }
+        com.supernova.launcher.ui.settings.LookUndo(
+            this, viewModel, resets.hold, { binding.root }, anchor = { frame.undoAnchor }
+        )
     }
     private val ownFont =
         com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
@@ -437,7 +440,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: where each page was scrolled to, for Back.
     private val places by lazy {
-        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler)
+        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler, binding.settingsAppBar)
     }
     // Whether the list shows search results, not the page they cover.
     private var listsResults = false
@@ -522,17 +525,9 @@ class SettingsActivity : AppCompatActivity() {
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
             window.isNavigationBarContrastEnforced = false
         }
-        // Keep scrolling rows clear of the navigation buttons or gesture handle.
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-            )
-            val gutter = contentGutter(bars)
-            view.updatePadding(
-                left = bars.left + gutter, top = bars.top, right = bars.right + gutter, bottom = bars.bottom
-            )
-            insets
-        }
+        // Nebula: the tab bar at the foot takes the navigation bar.
+        frame = SettingsFrame(window, binding, ::contentGutter)
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { _, insets -> insets.also(frame::fit) }
         // A finger drag on the list takes the keyboard down, as in the
         // drawer and home search, so the results under it can be read.
         binding.settingsRecycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -577,7 +572,8 @@ class SettingsActivity : AppCompatActivity() {
                     ThemeEngine.applyMode(this, viewModel.state.value.prefs)
                     recreateForAccent(viewModel.state.value.prefs)
                 }
-            }
+            },
+            anchor = { frame.undoAnchor }
         )
         adapter.checksNests =
             (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0
@@ -876,14 +872,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         // Nebula: a tab tapped or swiped to, the one showing included, is a
         // way in (tapTab); one that only follows the page (applyHeader) isn't.
-        binding.settingsTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
-            override fun onTabSelected(tab: TabLayout.Tab) {
-                val picked = Tab.entries[tab.position]
-                if (picked != currentTab) tapTab(picked)
-            }
-            override fun onTabUnselected(tab: TabLayout.Tab) = Unit
-            override fun onTabReselected(tab: TabLayout.Tab) = tapTab(Tab.entries[tab.position])
-        })
+        binding.settingsTabs.onPick = { tapTab(Tab.entries[it]) }
 
         applySettingsSurface(pagePrefs)
         render()
@@ -993,6 +982,7 @@ class SettingsActivity : AppCompatActivity() {
         )
         binding.settingsRecycler.invalidateItemDecorations()
         groupsPane?.cardColor = groupCards.cardColor
+        frame.wear(surface, resolved.text, groupCards.cardColor)
     }
 
     override fun onResume() {
@@ -1497,15 +1487,15 @@ class SettingsActivity : AppCompatActivity() {
         val asPage = ChangedPage.pageTitle(changed, themeFromRow && currentTab == Tab.STYLE && section == null)
         val root = section == null && asPage == null
         tabSwipe.enabled = root && !searchActive
-        binding.settingsTabs.isVisible = root
-        if (root) sayPage(getString(ChangedPage.title(currentTab == Tab.STYLE, changed)))
+        frame.showTabs(root)
+        // A restored page or a search result can change tabs without a tap.
+        binding.settingsTabs.current = currentTab.ordinal
+        binding.rootTitle.isVisible = root
+        binding.rootTitle.setText(ChangedPage.title(currentTab == Tab.STYLE, changed))
+        if (root) sayPage(binding.rootTitle.text)
         ChangedPage.toolbar(binding, asPage, searchActive)
         binding.rootSearch.isVisible = root
         binding.settingsToolbar.isVisible = !root
-        // A restored page or a search result can change tabs without a tap.
-        if (root && binding.settingsTabs.selectedTabPosition != currentTab.ordinal) {
-            binding.settingsTabs.getTabAt(currentTab.ordinal)?.select()
-        }
         // A page opened from the main list takes the keyboard down, whether
         // or not the pill still holds focus (a tap on a row can take it
         // first). A section's own search brings it back up after this.
@@ -1519,6 +1509,10 @@ class SettingsActivity : AppCompatActivity() {
             shownPage = page
             // Nebula: a pin holds for this visit to the page only.
             previewFold.reset(pinned = false)
+            // Nebula: its title showing. A tab swiped to slid in under the
+            // pill, so a title scrolled away moves back rather than push it
+            // down at once.
+            binding.settingsAppBar.setExpanded(true, tabSwipe.landing)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
         }
@@ -1922,6 +1916,7 @@ class SettingsActivity : AppCompatActivity() {
         setSearchActive(false)
         trail.clear()
         showPage(PageTrail.ROOT, RowSpot(0), flash = false)
+        binding.settingsAppBar.setExpanded(true, false)
         binding.settingsRecycler.scrollToPosition(0)
     }
 
@@ -1950,10 +1945,11 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     // A row of the root list into view, a little below the top, unless it is
-    // already among the first rows the header shows.
+    // already among the first rows the open header shows.
     private fun scrollRootTo(@androidx.annotation.StringRes title: Int) {
         val position = adapter.positionOf(RowSpot(title))
         if (position < ROOT_ROWS_IN_VIEW) return
+        binding.settingsAppBar.setExpanded(false, false)
         (binding.settingsRecycler.layoutManager as? LinearLayoutManager)
             ?.scrollToPositionWithOffset(position, dp(72))
     }

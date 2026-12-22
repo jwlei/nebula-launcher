@@ -33,6 +33,10 @@ internal class SettingsTabSwipe(
     private var side = 1
     var enabled = false
 
+    // Nebula: the other tab has slid in and its page is being shown.
+    var landing = false
+        private set
+
     init {
         incoming.layoutManager = LinearLayoutManager(list.context)
         incoming.itemAnimator = null
@@ -56,7 +60,7 @@ internal class SettingsTabSwipe(
             incoming.isVisible = false
             return
         }
-        from = tabs.selectedTabPosition
+        from = tabs.current
         val rtl = tabs.layoutDirection == View.LAYOUT_DIRECTION_RTL
         side = if ((from == 0) != rtl) 1 else -1
         background.cardColor = cards.cardColor
@@ -74,16 +78,19 @@ internal class SettingsTabSwipe(
     override fun onOffset(offset: Float) {
         incoming.translationX = side * list.width + offset
         val progress = (-side * offset / list.width.coerceAtLeast(1)).coerceIn(0f, 1f)
-        tabs.setScrollPosition(0, abs(from - progress), true)
+        tabs.follow(abs(from - progress))
     }
 
     override fun onLanded(delta: Int) {
         list.translationX = 0f
         incoming.isVisible = false
-        if (enabled && tabs.selectedTabPosition == from) {
-            val target = 1 - from
-            tabs.getTabAt(target)?.select()
-            tabs.setScrollPosition(target, 0f, true)
+        if (enabled && tabs.current == from) {
+            landing = animate()
+            tabs.onPick(1 - from)
+            landing = false
+        } else {
+            // Another page came while it slid.
+            tabs.follow(tabs.current.toFloat())
         }
     }
 }

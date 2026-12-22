@@ -30,7 +30,10 @@ class SettingsResets(
     // after. A reset of the Settings colours recreates the page, which
     // would stop the reset partway and take its Undo with it, so the
     // activity holds that until the bar is gone.
-    val hold: (Boolean) -> Unit = {}
+    val hold: (Boolean) -> Unit = {},
+    // Nebula: what the bar sits above (the Settings/Theme tabs, when shown),
+    // so it doesn't cover them.
+    private val anchor: () -> View? = { null }
 ) {
     val defaults by lazy { RowReset.defaults(activity) }
 
@@ -64,6 +67,7 @@ class SettingsResets(
                 return@launch
             }
             Snackbar.make(host(), done, UndoBar.DURATION_MS)
+                .apply { anchorView = anchor() }
                 .setAction(R.string.undo) {
                     activity.lifecycleScope.launch {
                         RowReset.run(rows, before, ::prefs, updates())
@@ -87,6 +91,7 @@ class SettingsResets(
     // and what puts it back.
     fun offerUndoOf(done: CharSequence, undo: () -> Unit) {
         Snackbar.make(host(), done, UndoBar.DURATION_MS)
+            .apply { anchorView = anchor() }
             .setAction(R.string.undo) { undo() }
             .show()
     }

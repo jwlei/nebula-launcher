@@ -153,9 +153,11 @@ object CustomCardEditorSheet {
             viewModel.removeFeedCard(removed.id)
             dialog.dismiss()
             if (UndoBar.afterRemove(viewModel.state.value.prefs)) {
-                UndoBar.make(activity.findViewById(android.R.id.content), activity.getString(R.string.card_removed)) {
-                    viewModel.restoreFeedCard(removed, index.coerceAtLeast(0))
-                }.show()
+                // Nebula: over Settings' tab bar, where it shows.
+                UndoBar.make(
+                    activity.findViewById(android.R.id.content), activity.getString(R.string.card_removed),
+                    anchor = activity.findViewById(R.id.settingsTabs)
+                ) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }.show()
             }
         }
         binding.cardCancel.setOnClickListener { dialog.dismiss() }
