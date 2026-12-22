@@ -12,8 +12,12 @@ import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.activity.ComponentDialog
 import androidx.activity.addCallback
 import androidx.core.view.doOnLayout
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import androidx.appcompat.app.AlertDialog
@@ -127,6 +131,20 @@ fun Context.dialogColors(): Context =
 fun MaterialAlertDialogBuilder.showTracked(): AlertDialog = create().also {
     OpenDialogs.track(it)
     it.show()
+}
+
+// Nebula: for a dialog opened past the phone's lock (AppLock), once it shows:
+// it closes when the activity under it goes out of sight (Home, recents, the
+// screen off), or whoever opened that again would find it still there with no
+// lock asked for. The watch ends with the dialog, as the home screen's
+// activity lives on for days and would keep every closed one.
+fun ComponentDialog.closeOnStop() {
+    val screen = (OpenDialogs.ownerOf(context) as? LifecycleOwner)?.lifecycle ?: return
+    val watch = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_STOP) dismiss() }
+    screen.addObserver(watch)
+    lifecycle.addObserver(
+        LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_DESTROY) screen.removeObserver(watch) }
+    )
 }
 
 // Nebula: a confirm whose button takes something away for good (Reset,

@@ -10,6 +10,7 @@ import com.supernova.launcher.data.PrivateKeys
 // card's Edit and from Settings > App drawer. Past the phone's lock either
 // way, as the list names them. A tick applies at once, with Undo in a bar
 // (AppChecklist.showLive), as Choose hidden apps does (HiddenAppsPicker).
+// Left with the list open, it closes: coming back asks for the lock again.
 object LockedAppsPicker {
 
     // From Settings. The unlock was for this list alone: back on the home
@@ -47,6 +48,7 @@ object LockedAppsPicker {
         )
         AppChecklist(look, apps, checked, viewModel.appCatalog()::iconFor, LaunchableApp::label)
             .showLive(activity.getString(R.string.locked_apps), live)
+            ?.closeOnStop()
     }
 
     // The private apps after one tick: the app in, or every stored entry of
