@@ -58,6 +58,18 @@ class IconLiftTest {
         assertEquals(0f, icon.alpha(75f), 0f)
     }
 
+    // Nebula: with Open from icon off the app is asked for once the icon is
+    // 87% gone.
+    @Test
+    fun withOpenFromIconOffTheAppStartsAsTheIconIsNearlyGone() {
+        val dock = lift(left = 465f, top = 2000f)
+        val top = lift(left = 60f, top = 300f)
+
+        assertEquals(68.5f, dock.handOffMs, 0.001f)
+        assertEquals(59.8f, top.handOffMs, 0.001f)
+        assertTrue(dock.alpha(dock.handOffMs + 0.1f) < IconLift.HAND_OFF_ALPHA)
+    }
+
     @Test
     fun eachPartsProgressStopsAtItsEnd() {
         val icon = lift(left = 60f, top = 2000f)

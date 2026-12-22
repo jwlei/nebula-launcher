@@ -499,6 +499,10 @@
     <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
     <string name="drawer_effect_same_as_home">Som på startskjermen</string>
     <string name="drawer_swipe_keywords">side fane sideovergang i skuffen</string>
+    <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
+    <string name="open_from_icon">Åpne fra ikonet</string>
+    <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>
+    <string name="open_from_icon_keywords">app start åpning lukking tilbake vokse animasjon ikon</string>
     <string name="status_dock_shade">Toning bak statusfeltet og dokken</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="index_button_shadow">Knappeskygge</string>

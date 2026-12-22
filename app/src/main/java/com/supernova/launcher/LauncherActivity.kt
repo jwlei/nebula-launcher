@@ -1687,7 +1687,7 @@ class LauncherActivity :
 
     private fun animateAppReturn(returning: AppReturn) {
         val prefs = viewModel.state.value.prefs
-        if (!Animations.enabled(prefs) || prefs.launchAnimation != LaunchAnimation.ADAPTIVE_ICON) return
+        if (!com.supernova.launcher.ui.OpenFromIcon.plays(prefs)) return
         if (drawer.isVisible || search.isOpen || feed.isOpen) return
         launchPrelude.settleIcon(Animations.factor(prefs)) {
             returning.landingIcon(binding, viewModel.state.value.model.items)
@@ -4107,9 +4107,7 @@ class LauncherActivity :
                 viewModel.appCatalog().launchFollowing(app, bounds, options)
             }.onSuccess {
                 val prefs = viewModel.state.value.prefs
-                appReturn = if (bounds != null && prefs.launchAnimation == LaunchAnimation.ADAPTIVE_ICON &&
-                    Animations.enabled(prefs)
-                ) {
+                appReturn = if (bounds != null && com.supernova.launcher.ui.OpenFromIcon.plays(prefs)) {
                     AppReturn.fromHome(app, anchor)
                 } else null
                 viewModel.noteLaunch(app)
@@ -4230,6 +4228,16 @@ class LauncherActivity :
             item?.let {
                 it.isPressed = false
                 it.jumpDrawablesToCurrentState()
+            }
+            // Nebula: Open from icon off, the icon lifts first and the app
+            // starts from where it got to.
+            if (!com.supernova.launcher.ui.OpenFromIcon.plays(prefs)) {
+                val height = (item ?: anchor).height.toFloat()
+                launchPrelude.liftIcon(anchor, rect, snapshot, height, Animations.factor(prefs)) { from ->
+                    val lifted = com.supernova.launcher.ui.OpenFromIcon.fromLifted(binding.root, from)
+                    if (!launch(bounds, lifted)) launchPrelude.clear()
+                }
+                return
             }
             // Ask immediately, from the pressed icon. The system gets the same
             // origin even when the next animation frame arrives late.

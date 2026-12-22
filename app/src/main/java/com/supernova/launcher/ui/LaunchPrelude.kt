@@ -135,6 +135,28 @@ class LaunchPrelude(private val root: ViewGroup) {
         animator?.start()
     }
 
+    // Nebula: with Open from icon off the lift comes first, and [onHandOff]
+    // starts the app from the lifted picture's bounds once it has nearly
+    // faded (IconLift). Until then the launch can still be called off.
+    fun liftIcon(
+        icon: View,
+        iconRect: RectF,
+        snapshot: Bitmap,
+        cellHeight: Float,
+        speed: Float,
+        onHandOff: (Rect) -> Unit
+    ) {
+        liftIcon(icon, iconRect, snapshot, cellHeight, speed)
+        val picture = floating ?: return
+        launched = false
+        animator?.addUpdateListener {
+            if (!launched && picture.alpha < IconLift.HAND_OFF_ALPHA * 255) {
+                launched = true
+                onHandOff(Rect(picture.bounds))
+            }
+        }
+    }
+
     // Wait for layout so the returning app can find its original icon.
     fun settleIcon(speed: Float, measureTarget: () -> View?) {
         clear()
@@ -291,6 +313,10 @@ class IconLift(
         min(windowWidth, windowHeight) / iconHeight
     )
 
+    // Nebula: when the app is started with Open from icon off: the first
+    // moment the icon's alpha is under HAND_OFF_ALPHA.
+    val handOffMs = FADE_DELAY_MS + fadeMs * (1f - HAND_OFF_ALPHA)
+
     fun xProgress(ms: Float) = fraction(ms, 0f, xMs)
     fun yProgress(ms: Float) = fraction(ms, 0f, yMs)
     fun scaleProgress(ms: Float) = fraction(ms, 0f, TOTAL_MS)
@@ -313,5 +339,6 @@ class IconLift(
     companion object {
         const val TOTAL_MS = 450f
         const val FADE_DELAY_MS = 25f
+        const val HAND_OFF_ALPHA = 0.13f
     }
 }

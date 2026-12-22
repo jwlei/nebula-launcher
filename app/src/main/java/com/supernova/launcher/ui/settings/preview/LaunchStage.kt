@@ -50,14 +50,18 @@ internal class LaunchStage(
         pivotY = 0f
     }
     private val placed = RectF()
+    private val from = RectF()
 
     // How long each part takes against normal speed.
     var speeds = LaunchPreviewTime.Speeds.NORMAL_SPEEDS
 
+    // Nebula: Open from icon, for Adaptive icon (ui/OpenFromIcon).
+    var fromIcon = true
+
     // Nebula: the icon settles at the launcher's speed (LaunchPrelude), so
     // the way back lasts that long, and never less than the app's fade.
     private val settleMs: Long get() = LaunchPreviewTime.scaled(IconLanding.SETTLE_MS.toFloat(), speeds.own)
-    val closeMs: Long get() = maxOf(FADE_OUT_MS.toLong(), settleMs)
+    val closeMs: Long get() = if (fromIcon) maxOf(FADE_OUT_MS.toLong(), settleMs) else FADE_OUT_MS.toLong()
 
     private val decelerate = DecelerateInterpolator(DECELERATE)
     private val accelerateCubic = AccelerateInterpolator(ACCELERATE_CUBIC)
@@ -114,7 +118,7 @@ internal class LaunchStage(
         circle.alpha = window.alpha
         lift.visibility = View.INVISIBLE
         target?.alpha = 1f
-        if (style == LaunchAnimation.ADAPTIVE_ICON) {
+        if (fromIcon && style == LaunchAnimation.ADAPTIVE_ICON) {
             landing?.place(LaunchPreviewTime.fraction(elapsed, settleMs))
         }
     }
@@ -158,8 +162,24 @@ internal class LaunchStage(
         lift.scaleX = placed.width() / liftSize
         lift.scaleY = placed.height() / liftSize
         lift.alpha = timeline.alpha(ms)
-        window.alpha = 1f - lift.alpha
-        scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), start)
+        if (fromIcon) {
+            window.alpha = 1f - lift.alpha
+            scaleUp(fraction(o, speeds.bySystem(ZOOM_MS), decelerate), start)
+        } else {
+            afterLift(o, timeline, start)
+        }
+    }
+
+    // Nebula: Open from icon off: once the lifted icon is nearly gone the
+    // system scales the app up from where it has got to.
+    private fun afterLift(o: Long, timeline: IconLift, start: RectF) {
+        val handOff = LaunchPreviewTime.scaled(timeline.handOffMs, speeds.own)
+        if (o < handOff) {
+            window.visibility = View.INVISIBLE
+        } else {
+            timeline.place(timeline.handOffMs, start, from)
+            scaleUp(fraction(o - handOff, speeds.bySystem(ZOOM_MS), decelerate), from)
+        }
     }
 
     // The icon's colour fills the screen as a circle from it, on the
