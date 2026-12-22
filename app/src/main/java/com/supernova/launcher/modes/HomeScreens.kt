@@ -5,7 +5,8 @@ import com.supernova.launcher.runLogged
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-// Nebula: the launcher mode, and the settings of the A-Z list, as one JSON
+// Nebula: the launcher mode, the settings of the A-Z list and what else the
+// home screens keep, as one JSON
 // pref (Pref.homeScreens): LauncherPrefs has no room for a field each. Where
 // a mode's pieces lie is in the layout (LauncherModes).
 @Serializable
@@ -19,7 +20,9 @@ data class HomeScreens(
     val gestures: Map<String, ModeGestures> = emptyMap(),
     // The screens with a home screen of their own, and their grids
     // (ScreenLayouts).
-    val screens: ScreenSettings = ScreenSettings()
+    val screens: ScreenSettings = ScreenSettings(),
+    // Desktop previews in a row rather than the grid, as its button left it.
+    val previewsInRow: Boolean = false
 ) {
     fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
@@ -61,6 +64,9 @@ data class HomeScreens(
             LauncherMode.LIST -> StyleGestures.onHome(prefs, LauncherMode.LIST).copy(dockEnabled = list(prefs).dock)
             LauncherMode.INDEX -> StyleGestures.onHome(prefs, LauncherMode.INDEX).copy(dockEnabled = false)
         }
+
+        fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).copy(previewsInRow = inRow).encode())
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 

@@ -39,6 +39,17 @@ class HomeListTest {
         assertEquals("", HomeScreens().encode())
     }
 
+    // Desktop previews open as a grid until its button is used, and stay as it
+    // was left. What an earlier version stored says nothing of it.
+    @Test
+    fun thePreviewsAreAGridUntilTheRowIsPicked() {
+        assertEquals(false, HomeScreens.of(LauncherPrefs()).previewsInRow)
+        assertEquals(false, HomeScreens.decode("""{"mode":"LIST"}""").previewsInRow)
+        val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
+        assertEquals(true, HomeScreens.of(row).previewsInRow)
+        assertEquals("", HomeScreens.withPreviewsInRow(row, false).homeScreens)
+    }
+
     @Test
     fun whatIsStoredReadsBack() {
         val screens = HomeScreens(

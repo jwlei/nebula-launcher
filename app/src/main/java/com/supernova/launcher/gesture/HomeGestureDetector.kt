@@ -15,9 +15,9 @@ import kotlin.math.hypot
 //
 // Contract: this detector observes the dispatchTouchEvent stream and consumes
 // nothing - drags, page swipes and icon taps keep working underneath - with
-// one exception: a swipe up or down it runs as the finger moves, which
-// takeSwipedMidStream() reports once, for the caller to take the rest of the
-// stream.
+// one exception: a swipe up or down, or a pinch, it runs as the fingers move,
+// which takeSwipedMidStream() reports once, for the caller to take the rest of
+// the stream.
 class HomeGestureDetector(
     context: Context,
     private val onGesture: (Gesture) -> Boolean,
@@ -159,7 +159,9 @@ class HomeGestureDetector(
                 return false
             }
             pinchHandled = true
-            return onGesture(gesture)
+            // Nebula: the views are cancelled as by a swipe, or the lift was a
+            // tap on the icon under a finger too, behind what the pinch opened.
+            return onGesture(gesture).also { if (it) swipedMidStream = true }
         }
     }).apply {
         // The platform's "quick scale" reads a double tap held and dragged as
@@ -188,13 +190,15 @@ class HomeGestureDetector(
                 // a stream that ends without one must not arm the next.
                 doubleTapActive = false
                 sawSecondFinger = false
-                // The same for the two-finger state: a pinch that opened the
-                // desktop previews ends in a lift this detector never sees
-                // (the previews take the stream), and left pinchHandled set -
+                // The same for the two-finger state: a pinch whose lift this
+                // detector never saw, as when the desktop previews it opened
+                // took the stream, left pinchHandled set -
                 // the next pinch, and two-finger swipe, did nothing.
                 pinchHandled = false
                 rotateHandled = false
                 twoFingerTracking = false
+                // Left by a pinch over a widget, whose stream was taken already.
+                swipedMidStream = false
                 previousPressOnItem = pressOnItemNow
                 pressOnItemNow = pressOnItem(event.rawX, event.rawY)
             }
@@ -294,7 +298,7 @@ class HomeGestureDetector(
     // the lift, which never comes when the system takes the stream (#476).
     var moveSwipeDownAllowed = true
 
-    // True once after a swipe up or down ran mid-stream: the caller cancels
+    // True once after a swipe up or down or a pinch ran mid-stream: the caller cancels
     // the views under it and keeps the rest of the stream from them.
     fun takeSwipedMidStream(): Boolean = swipedMidStream.also { swipedMidStream = false }
 

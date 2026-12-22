@@ -3,25 +3,19 @@ package com.supernova.launcher.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.drawable.GradientDrawable
-import android.util.TypedValue
-import android.view.Gravity
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
-import android.widget.ImageView
-import android.widget.LinearLayout
-import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.runLogged
 
 // Full-screen desktop-previews overlay (the DESKTOP_PREVIEWS action): page
-// thumbnails in a horizontal row over a dim scrim, with jump / set-default /
+// thumbnails over a dim scrim, in a grid or (Nebula: a button switches,
+// PagePreviewGrid) in a horizontal row, with jump / set-default /
 // remove / reorder / add-page controls. Thumbnails are live renders of
-// the attached page views captured ONCE per (re)build at 1/4 scale. Pages the
+// the attached page views captured ONCE per (re)build, small. Pages the
 // pager has recycled (beyond its offscreen window) draw as a numbered
 // placeholder at first; Nebula then has the pager bind every page for a
 // moment (bindAllPages) and draws them all - the pager, not this,
@@ -56,6 +50,8 @@ class DesktopPreviewsOverlay(
         // The live view rendering this page, when the pager still has one.
         fun pageViewFor(page: Int): View?
         fun accentColor(): Int
+        // Nebula: the row rather than the grid, as last left. Kept when set.
+        var previewsInRow: Boolean
         fun jumpToPage(page: Int)
         fun addPage()
         fun removePage(page: Int)
@@ -70,17 +66,19 @@ class DesktopPreviewsOverlay(
     // or (Nebula) without their widgets.
     private val unfinished = mutableSetOf<Int>()
 
-    private val density = context.resources.displayMetrics.density
-
     private var overlay: FrameLayout? = null
-    private var thumbRow: LinearLayout? = null
-    // Nebula: a page held and moved along the row.
+    // Nebula: the row or the grid on show, the button that switches between
+    // them, and a page held and moved over it.
+    private var board: PreviewBoard? = null
+    private var viewButton: PreviewViewButton? = null
     private var drag: PagePreviewDrag? = null
     // By page.
     private val bitmaps = mutableMapOf<Int, Bitmap>()
+    // Nebula: the layout they were taken of (Pager.layout).
+    private var drawn: Any? = null
 
-    // Nebula: set when a page goes, comes or moves. The row still shows the old ones,
-    // whose controls would act on other pages until it is built again (rebuild).
+    // Nebula: set when a page goes, comes or moves. The previews still show the old
+    // ones, whose controls would act on other pages until it is built again (rebuild).
     var behind = false
 
     val isShowing: Boolean get() = overlay != null
@@ -90,63 +88,67 @@ class DesktopPreviewsOverlay(
         val scrim = FrameLayout(context).apply {
             setBackgroundColor(SCRIM_COLOR)
             isClickable = true
+            // A second finger is the picture's in the hand (PagePreviewDrag).
+            isMotionEventSplittingEnabled = false
             setOnClickListener { dismiss() }
             // Named, so a screen reader says what opened (PaneTitles).
             PaneTitles.name(this, context.getString(R.string.action_desktop_previews))
         }
-        val scroll = HorizontalScrollView(context).apply {
-            isHorizontalScrollBarEnabled = false
-            // Taps on the strip's empty space fall through to the scrim.
-            isClickable = false
-        }
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(context.dp(24), 0, context.dp(24), 0)
-        }
-        scroll.addView(
-            row,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-        )
-        scrim.addView(
-            scroll,
-            FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER
-            )
-        )
         container.addView(
             scrim,
-            ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-            )
+            ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
-        scrim.elevation = context.dp(24).toFloat()
+        scrim.elevation = context.dp(ELEVATION_DP).toFloat()
         overlay = scrim
-        thumbRow = row
-        drag = PagePreviewDrag(
-            scroll, row, animationMs, mayLift = { thumbRow != null && !behind && !host.refusesDrag() },
-            // A move under way leaves the row behind until it is built again.
-            onDrop = { from, to -> !behind && run { host.movePage(from, to, dragged = true); behind } }
-        )
-        onShowing(true)
-        rebuild()
-        // Opened on the page shown, which past the first few pages (#453)
-        // would start off the screen.
-        scroll.post {
-            val thumb = row.getChildAt(host.currentPage()) ?: return@post
-            scroll.scrollTo(thumb.left + thumb.width / 2 - scroll.width / 2, 0)
+        viewButton = PreviewViewButton(context).also {
+            it.onTap(action = ::switchView)
+            scrim.addView(it)
         }
+        onShowing(true)
+        layOut(inRow = host.previewsInRow, fillIn = true)
         val duration = animationMs(OPEN_MS)
         if (duration <= 0L) return
         scrim.alpha = 0f
         scrim.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
-        scroll.scaleX = FROM_SCALE
-        scroll.scaleY = FROM_SCALE
-        scroll.animate().scaleX(1f).scaleY(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
+    }
+
+    // Nebula: in place, with the pictures there are, unless the pages have
+    // changed since. Like a page's own controls, not with one in the hand or
+    // on its way (onTap): the build would show the old pages as up to date.
+    private fun switchView() {
+        val toRow = board?.grid ?: return
+        host.previewsInRow = toRow
+        layOut(toRow, fillIn = pager.layout() !== drawn)
+    }
+
+    private fun layOut(inRow: Boolean, fillIn: Boolean) {
+        val scrim = overlay ?: return
+        drag?.cancel()
+        board?.let { scrim.removeView(it.room) }
+        val next = PreviewBoard(context, grid = !inRow)
+        next.onTapBeside { dismiss() }
+        // Under the button.
+        scrim.addView(
+            next.room, 0,
+            FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        )
+        board = next
+        viewButton?.offer(grid = inRow)
+        drag = PagePreviewDrag(
+            next.scroll, next.pages, animationMs,
+            mayLift = { board != null && !behind && !host.refusesDrag() },
+            // A move under way leaves the row behind until it is built again.
+            onDrop = { from, to -> !behind && run { host.movePage(from, to, dragged = true); behind } }
+        )
+        rebuild(fillIn)
+        // Opened on the page shown, which past the first few pages (#453)
+        // would start off the screen.
+        next.scroll.post { next.show(host.currentPage()) }
+        val duration = animationMs(OPEN_MS)
+        if (duration <= 0L) return
+        next.scroll.scaleX = FROM_SCALE
+        next.scroll.scaleY = FROM_SCALE
+        next.scroll.animate().scaleX(1f).scaleY(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
     }
 
     // Closed at once; only its picture fades. The scrim still takes the
@@ -158,7 +160,8 @@ class DesktopPreviewsOverlay(
         drag?.cancel()
         drag = null
         overlay = null
-        thumbRow = null
+        board = null
+        viewButton = null
         onShowing(false)
         // Those on show now: opened again mid-fade, it has its own.
         val shown = bitmaps.values.toList()
@@ -180,7 +183,7 @@ class DesktopPreviewsOverlay(
     // a page's own control, which stands for that page only while the row is
     // up to date. None acts while a page is in the hand.
     private fun View.onTap(ofPage: Boolean = true, action: () -> Unit) = setOnClickListener {
-        val free = thumbRow != null && drag?.active != true
+        val free = board != null && drag?.active != true
         if (free && !(ofPage && behind)) action()
     }
 
@@ -194,201 +197,61 @@ class DesktopPreviewsOverlay(
     // while a change is on its way, which builds the row again itself.
     fun rebuild(fillIn: Boolean = true) {
         behind = false
-        val row = thumbRow ?: return
+        val board = board ?: return
         drag?.cancel()
-        row.removeAllViews()
+        board.pages.removeAllViews()
         if (fillIn) recycleBitmaps() else unfinished.forEach { bitmaps.remove(it)?.recycle() }
         unfinished.clear()
 
         val pages = host.pageCount()
-        val current = host.currentPage()
-        val default = host.defaultPage()
-        val accent = host.accentColor()
-
+        val sizes = PreviewSizes(container, tiles = if (pages < LauncherRepository.MAX_PAGES) pages + 1 else pages)
+        board.place(sizes)
+        viewButton?.place(sizes.insets)
+        val tiles = PagePreviewTiles(
+            context, host, if (board.grid) sizes.grid else sizes.row, sizes.fit.cellWidth.takeIf { board.grid }
+        ) { view, ofPage, action -> view.onTap(ofPage, action) }
         for (page in 0 until pages) {
-            row.addView(buildThumbColumn(page, pages, current, default, accent))
-        }
-        row.addView(buildAddColumn(pages))
-        if (!fillIn || unfinished.isEmpty()) return
-        val drawn = pager.layout()
-        pager.bindAllPages { if (thumbRow != null && !behind) rebuild(fillIn = pager.layout() !== drawn) }
-    }
-
-    private fun buildThumbColumn(
-        page: Int,
-        pages: Int,
-        current: Int,
-        default: Int,
-        accent: Int
-    ): View {
-        val column = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            // A second finger is the picture's too (PagePreviewDrag).
-            isMotionEventSplittingEnabled = false
-            gravity = Gravity.CENTER_HORIZONTAL
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = context.dp(12) }
-        }
-
-        val metrics = context.resources.displayMetrics
-        val thumbWidth = metrics.widthPixels / 4
-        val thumbHeight = metrics.heightPixels / 4
-
-        val thumb = FrameLayout(context).apply {
-            background = thumbBackground(highlighted = page == current, accent = accent)
-            layoutParams = LinearLayout.LayoutParams(thumbWidth, thumbHeight)
-            contentDescription = context.getString(R.string.page_desc, page + 1, pages)
-            foreground = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap {
+            val bitmap = bitmaps[page] ?: capturePage(page, sizes.captured.width, sizes.captured.height)
+            if (bitmap == null) unfinished += page else bitmaps[page] = bitmap
+            val column = tiles.page(page, bitmap) {
                 host.jumpToPage(page)
                 dismiss()
             }
+            drag?.watch(column.getChildAt(0))
+            board.pages.addView(column)
         }
-        drag?.watch(thumb)
-        val bitmap = bitmaps[page] ?: capturePage(page, thumbWidth, thumbHeight)
-        if (bitmap != null) {
-            bitmaps[page] = bitmap
-            thumb.addView(
-                ImageView(context).apply {
-                    scaleType = ImageView.ScaleType.FIT_CENTER
-                    setImageBitmap(bitmap)
-                },
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
-        } else {
-            // Recycled page (outside the pager's offscreen window): numbered
-            // until rebuild has the pager bind it (pager.bindAllPages).
-            unfinished += page
-            thumb.addView(
-                TextView(context).apply {
-                    text = (page + 1).toString()
-                    setTextColor(Color.WHITE)
-                    textSizeOf(R.dimen.text_headline)
-                    gravity = Gravity.CENTER
-                },
-                FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT
-                )
-            )
-        }
-        column.addView(thumb)
-
-        val actions = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = context.dp(6) }
-        }
-        if (page > 0) {
-            actions.addView(glyphButton("◀", R.string.move_page_left) {
-                host.movePage(page, page - 1)
-            })
-        }
-        actions.addView(
-            glyphButton(
-                if (page == default) "★" else "☆",
-                R.string.set_default_page
-            ) { host.setDefaultPage(page) }.apply {
-                if (page == default) {
-                    setTextColor(accent)
-                    // The filled star, in words: this one is the home page.
-                    androidx.core.view.ViewCompat.setStateDescription(this, context.getString(R.string.edit_home_page))
-                }
-            }
-        )
-        if (pages > 1) {
-            actions.addView(glyphButton("✕", R.string.remove_page) {
-                host.removePage(page)
-            })
-        }
-        if (page < pages - 1) {
-            actions.addView(glyphButton("▶", R.string.move_page_right) {
-                host.movePage(page, page + 1)
-            })
-        }
-        column.addView(actions)
-        // Nebula: the controls take a touch a little above them too, short of
-        // the page; side by side, they have no gap to share.
-        TouchRoom.attach(column, others = { listOf(thumb) }) { (0 until actions.childCount).map(actions::getChildAt) }
-        return column
+        board.pages.addView(tiles.add())
+        drawn = pager.layout()
+        if (!fillIn || unfinished.isEmpty()) return
+        pager.bindAllPages { if (this.board != null && !behind) rebuild(fillIn = pager.layout() !== drawn) }
     }
 
-    private fun buildAddColumn(pages: Int): View {
-        val metrics = context.resources.displayMetrics
-        val thumbWidth = metrics.widthPixels / 4
-        val thumbHeight = metrics.heightPixels / 4
-        return TextView(context).apply {
-            text = "+"
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 32f)
-            background = thumbBackground(highlighted = false, accent = 0)
-            contentDescription = context.getString(R.string.add_page)
-            layoutParams = LinearLayout.LayoutParams(thumbWidth, thumbHeight)
-            visibility = if (pages < LauncherRepository.MAX_PAGES) View.VISIBLE else View.GONE
-            foreground = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap(ofPage = false) { host.addPage() }
-        }
-    }
-
-    // ~1/4-scale live render of the page view. Runs once per (re)build.
+    // A small live render of the page view, on a picture of the whole screen
+    // (Nebula: where the page lies on it). Runs once per (re)build.
     private fun capturePage(page: Int, thumbWidth: Int, thumbHeight: Int): Bitmap? {
         val view = host.pageViewFor(page) ?: return null
         if (view.width <= 0 || view.height <= 0) return null
         if (!pager.hasWidgets(view)) unfinished += page
-        val scale = minOf(
-            thumbWidth / view.width.toFloat(),
-            thumbHeight / view.height.toFloat()
-        )
-        val bitmap = Bitmap.createBitmap(
-            (view.width * scale).toInt().coerceAtLeast(1),
-            (view.height * scale).toInt().coerceAtLeast(1),
-            Bitmap.Config.ARGB_8888
-        )
+        val list = view.parent as View
+        val at = Rect().also { container.offsetDescendantRectToMyCoords(list, it) }
+        val bitmap = Bitmap.createBitmap(thumbWidth, thumbHeight, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)
+        val scale = thumbWidth / container.width.toFloat()
         canvas.scale(scale, scale)
+        canvas.translate(at.left.toFloat(), (at.top + view.top).toFloat())
         runLogged("draw page preview") { view.draw(canvas) }
         return bitmap
     }
-
-    private fun thumbBackground(highlighted: Boolean, accent: Int): GradientDrawable =
-        GradientDrawable().apply {
-            setColor(THUMB_BG)
-            cornerRadius = context.dp(THUMB_CORNER_DP).toFloat()
-            if (highlighted) setStroke(context.dp(2), accent) else setStroke(context.dp(1), THUMB_STROKE)
-        }
-
-    private fun glyphButton(glyph: String, descriptionRes: Int, onClick: () -> Unit): TextView =
-        TextView(context).apply {
-            text = glyph
-            gravity = Gravity.CENTER
-            setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
-            contentDescription = context.getString(descriptionRes)
-            setPadding(context.dp(10), context.dp(6), context.dp(10), context.dp(6))
-            background = PressScale.ripple(Color.WHITE, context.dp(THUMB_CORNER_DP).toFloat())
-            PressScale.attach(this)
-            onTap(action = onClick)
-        }
 
     private fun recycleBitmaps() {
         bitmaps.values.forEach { it.recycle() }
         bitmaps.clear()
     }
 
-
     private companion object {
         // 70%-black dim, matching the immersive folder scrim.
         const val SCRIM_COLOR = -0x4D000000
-        const val THUMB_BG = 0x33000000
-        const val THUMB_STROKE = 0x66FFFFFF
-        const val THUMB_CORNER_DP = 12
+        const val ELEVATION_DP = 24
 
         const val FROM_SCALE = 0.95f
         const val OPEN_MS = Motion.SHORT_MS

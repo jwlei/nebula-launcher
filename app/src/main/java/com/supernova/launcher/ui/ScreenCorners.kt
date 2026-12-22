@@ -6,12 +6,18 @@ import android.view.WindowInsets
 import androidx.annotation.RequiresApi
 import kotlin.math.sqrt
 
-// The screen's rounded corners along its bottom edge, in px: the ones a dock
-// drawn behind the navigation bar runs into. 0 for a corner the system
+// The screen's rounded corners, in px: the bottom ones are what a dock drawn
+// behind the navigation bar runs into, and all four shape a page's picture in
+// Desktop previews (PreviewScreen). 0 for a corner the system
 // doesn't report: before Android 12, on a phone whose maker left its corner
 // radius out of the display config, and for a window that doesn't reach that
 // corner of the screen (split screen, a pop-up window).
-data class ScreenCorners(val bottomLeft: Int, val bottomRight: Int) {
+data class ScreenCorners(
+    val bottomLeft: Int,
+    val bottomRight: Int,
+    val topLeft: Int = 0,
+    val topRight: Int = 0
+) {
     val known: Boolean get() = bottomLeft > 0 || bottomRight > 0
 
     companion object {
@@ -21,7 +27,9 @@ data class ScreenCorners(val bottomLeft: Int, val bottomRight: Int) {
             if (insets == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return NONE
             return ScreenCorners(
                 radius(insets, RoundedCorner.POSITION_BOTTOM_LEFT),
-                radius(insets, RoundedCorner.POSITION_BOTTOM_RIGHT)
+                radius(insets, RoundedCorner.POSITION_BOTTOM_RIGHT),
+                radius(insets, RoundedCorner.POSITION_TOP_LEFT),
+                radius(insets, RoundedCorner.POSITION_TOP_RIGHT)
             )
         }
 

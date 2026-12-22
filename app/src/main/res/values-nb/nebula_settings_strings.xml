@@ -720,6 +720,9 @@
     <string name="about_full_changelog">Hele endringsloggen</string>
     <string name="a11y_move_earlier">Flytt tidligere</string>
     <string name="a11y_move_later">Flytt senere</string>
+    <!-- The button in Home screen previews that switches between its two views. -->
+    <string name="previews_as_grid">Vis sidene i et rutenett</string>
+    <string name="previews_as_row">Vis sidene på rad</string>
     <string name="a11y_item_menu">Valg</string>
     <string name="a11y_paused_app">%1$s, satt på pause</string>
     <string name="settings_search_showing">Viser treff for «%1$s»</string>

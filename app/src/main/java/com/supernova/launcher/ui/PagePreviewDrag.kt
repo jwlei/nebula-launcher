@@ -6,18 +6,20 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
-import android.widget.HorizontalScrollView
+import android.widget.FrameLayout
+import android.widget.ScrollView
 import androidx.core.view.children
-import kotlin.math.abs
 import kotlin.math.hypot
 
-// Nebula: a page's picture held in Desktop previews and moved along the row.
+// Nebula: a page's picture held in Desktop previews and moved along the row,
+// or over the grid, whose pages stand in reading order.
 // The page lifts with its controls and follows the finger, the pages it
 // passes make room, and letting go moves it there in one go. Near either end
-// of the screen the row scrolls under it. The moved pages keep their places
-// until the row is built again from the stored order (the overlay's rebuild).
+// the row, or a grid taller than its room, scrolls under it. The moved pages
+// keep their places until the row is built again from the stored order (the overlay's rebuild).
 class PagePreviewDrag(
-    private val scroll: HorizontalScrollView,
+    // A ScrollView for the grid, a HorizontalScrollView for the row.
+    private val scroll: FrameLayout,
     // A column for each page, then the "+".
     private val row: ViewGroup,
     // A duration under the launcher's animation settings (Animations.duration).
@@ -27,6 +29,7 @@ class PagePreviewDrag(
     // False when the move was not made, and the pages go back.
     private val onDrop: (from: Int, to: Int) -> Boolean
 ) {
+    private val grid = scroll is ScrollView
     private val slop = ViewConfiguration.get(row.context).scaledTouchSlop
 
     // The press under way on a picture. spent: it was a hold, so its lift is no tap.
@@ -38,10 +41,11 @@ class PagePreviewDrag(
     // The page in the hand, with where the pages were when it was taken.
     private var held: View? = null
     private var columns: List<View> = emptyList()
-    private var places = PreviewPlaces(emptyList(), emptyList(), 0, 0)
+    private var places = PreviewPlaces(emptyList(), 0, 0)
     private var from = 0
     private var target = 0
     private var startScrollX = 0
+    private var startScrollY = 0
     private var lastX = 0f
     private var lastY = 0f
     // Past the slop since it was taken: until then nothing moves or scrolls,
@@ -54,24 +58,27 @@ class PagePreviewDrag(
 
     private val edgeScroll = object : Runnable {
         override fun run() {
-            val step = if (active) edgeStep(scroll, lastX) else 0
-            val before = scroll.scrollX
-            scroll.scrollBy(step, 0)
-            if (scroll.scrollX == before) return
+            val step = if (active) edgeStep() else 0
+            val before = scroll.scrollX + scroll.scrollY
+            scroll.scrollBy(if (grid) 0 else step, if (grid) step else 0)
+            if (scroll.scrollX + scroll.scrollY == before) return
             aim()
             row.postOnAnimation(this)
         }
     }
 
     init {
-        listOf(scroll.parent as ViewGroup, scroll, row).forEach {
+        val room = scroll.parent as ViewGroup
+        listOf(room, scroll, row).forEach {
             // The page in the hand is drawn past the row's edges.
             it.clipChildren = false
+            it.clipToPadding = false
             // A second finger anywhere on the previews goes to the picture
             // held, which it puts back; it presses nothing of its own.
             it.isMotionEventSplittingEnabled = false
         }
-        row.clipToPadding = false
+        // Not past a grid that scrolls: its other pages would show there too.
+        row.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> room.clipChildren = row.height > scroll.height }
     }
 
     // No long-click listener: a screen reader would offer a hold that does
@@ -120,8 +127,9 @@ class PagePreviewDrag(
         from = pages.indexOf(column)
         target = from
         val gap = (column.layoutParams as ViewGroup.MarginLayoutParams).marginEnd
-        places = PreviewPlaces(pages.map { it.left }, pages.map { it.right }, from, gap)
+        places = PreviewPlaces(pages.map { PreviewBox(it.left, it.top, it.right, it.bottom) }, from, gap)
         startScrollX = scroll.scrollX
+        startScrollY = scroll.scrollY
         moved = false
         held = column
         // Its scale only: its place is the finger's (aim).
@@ -144,21 +152,21 @@ class PagePreviewDrag(
         if (!moved) return
         aim()
         row.removeCallbacks(edgeScroll)
-        if (edgeStep(scroll, rawX) != 0) row.postOnAnimation(edgeScroll)
+        if (edgeStep() != 0) row.postOnAnimation(edgeScroll)
     }
 
     // The page under the finger, and the others out of the place it would take.
     private fun aim() {
         val column = held ?: return
         column.translationX = lastX - downX + scroll.scrollX - startScrollX
-        column.translationY = lastY - downY
+        column.translationY = lastY - downY + scroll.scrollY - startScrollY
         val was = target
-        target = places.nearest(column.left + column.translationX)
+        target = places.nearest(column.left + column.translationX, column.top + column.translationY)
         if (target == was) return
         columns.forEachIndexed { page, other ->
             val to = places.offset(page, target)
             if (page != from && to != places.offset(page, was)) {
-                slide(other, to.toFloat(), animationMs(SHIFT_MS))
+                slide(other, to, animationMs(SHIFT_MS))
             }
         }
     }
@@ -181,11 +189,23 @@ class PagePreviewDrag(
     // Every page to its place with the held one at `to`.
     private fun settle(to: Int) {
         columns.forEachIndexed { page, column ->
-            slide(column, places.offset(page, to).toFloat(), animationMs(SHIFT_MS)) { column.translationZ = 0f }
+            slide(column, places.offset(page, to), animationMs(SHIFT_MS)) { column.translationZ = 0f }
         }
     }
 
+    // This frame's scroll with the finger where it is: 0 away from the ends.
+    private fun edgeStep(): Int {
+        val at = IntArray(2).also(scroll::getLocationOnScreen)
+        val start = (if (grid) at[1] else at[0]).toFloat()
+        val end = start + if (grid) scroll.height else scroll.width
+        return FolderReorderMath.edgeScrollStep(
+            if (grid) lastY else lastX, start, end, scroll.dp(EDGE_DP).toFloat(), scroll.dp(EDGE_STEP_DP).toFloat()
+        ).toInt()
+    }
+
     private companion object {
+        const val EDGE_DP = 48
+        const val EDGE_STEP_DP = 8
         const val LIFT = 1.05f
         const val LIFT_DP = 6
         const val LIFT_MS = Motion.DRAG_LIFT_MS
@@ -193,57 +213,72 @@ class PagePreviewDrag(
     }
 }
 
-// Where the pages of the row stand and how they lie with the page `from`
-// taken to another place: the pages between close up by its width and the gap
-// after it. lefts and rights are the columns' edges in page order; the
-// columns differ in width with the controls they have. A right-to-left row
-// needs nothing of its own: its later pages just lie further left.
+// A page's column where it stands, and how far one goes from there.
+internal data class PreviewBox(val left: Int, val top: Int, val right: Int, val bottom: Int)
+internal data class PreviewOffset(val x: Int, val y: Int)
+
+// Where the pages stand, in page order, and how they lie with the page `from`
+// taken to another place: each page between goes one place back or on. Along a
+// line that is by the held page's width and the gap after it, as the row's
+// columns differ in width with the controls they have. To another line of
+// the grid, whose columns are all alike, it is to where that place's page
+// stood. The row is one line. Right to left needs nothing of its own: later
+// pages just lie further left.
 internal class PreviewPlaces(
-    private val lefts: List<Int>,
-    private val rights: List<Int>,
+    private val boxes: List<PreviewBox>,
     private val from: Int,
     private val gap: Int
 ) {
-    // The place whose landing is nearest to the held page's left edge.
-    fun nearest(left: Float): Int = lefts.indices.minBy { abs(lefts[from] + offset(from, it) - left) }
+    // The place whose landing is nearest to the held page's top left corner.
+    fun nearest(left: Float, top: Float): Int = boxes.indices.minBy {
+        val landing = offset(from, it)
+        hypot(boxes[from].left + landing.x - left, boxes[from].top + landing.y - top)
+    }
 
     // How far a page lies from where it stands, with the held one at `to`.
-    fun offset(page: Int, to: Int): Int {
-        val width = rights[from] - lefts[from]
-        val passed = page in (from + 1)..to || page in to until from
+    fun offset(page: Int, to: Int): PreviewOffset {
+        val place = when (page) {
+            from -> to
+            in (from + 1)..to -> page - 1
+            in to until from -> page + 1
+            else -> page
+        }
+        val stands = boxes[page]
+        val goes = boxes[place]
+        val sameLine = goes.top < stands.bottom && stands.top < goes.bottom
+        return if (sameLine) {
+            PreviewOffset(along(page, place), 0)
+        } else {
+            PreviewOffset(goes.left - stands.left, goes.top - stands.top)
+        }
+    }
+
+    private fun along(page: Int, place: Int): Int {
+        val width = boxes[from].right - boxes[from].left
+        val right = boxes[place].left > boxes[page].left
         return when {
-            page == from && lefts[to] > lefts[from] -> rights[to] - width - lefts[from]
-            page == from -> lefts[to] - lefts[from]
-            !passed -> 0
-            lefts[page] > lefts[from] -> -(width + gap)
-            else -> width + gap
+            page == place -> 0
+            page == from && right -> boxes[place].right - width - boxes[from].left
+            page == from -> boxes[place].left - boxes[from].left
+            right -> width + gap
+            else -> -(width + gap)
         }
     }
 }
 
-// This frame's scroll of the row with the finger at rawX: 0 away from the ends.
-private fun edgeStep(scroll: View, rawX: Float): Int {
-    val left = IntArray(2).also(scroll::getLocationOnScreen)[0].toFloat()
-    return FolderReorderMath.edgeScrollStep(
-        rawX, left, left + scroll.width, scroll.dp(EDGE_DP).toFloat(), scroll.dp(EDGE_STEP_DP).toFloat()
-    ).toInt()
-}
-
-// Along the row to x, level with it and at its own size, at once when
-// animations are off.
-private fun slide(view: View, x: Float, ms: Long, then: () -> Unit = {}) {
+// To its place and at its own size, at once when animations are off.
+private fun slide(view: View, to: PreviewOffset, ms: Long, then: () -> Unit = {}) {
+    val x = to.x.toFloat()
+    val y = to.y.toFloat()
     view.animate().cancel()
     if (ms > 0L) {
-        view.animate().translationX(x).translationY(0f).scaleX(1f).scaleY(1f)
+        view.animate().translationX(x).translationY(y).scaleX(1f).scaleY(1f)
             .setDuration(ms).setInterpolator(Motion.MOVE).withEndAction(then).start()
         return
     }
     view.translationX = x
-    view.translationY = 0f
+    view.translationY = y
     view.scaleX = 1f
     view.scaleY = 1f
     then()
 }
-
-private const val EDGE_DP = 48
-private const val EDGE_STEP_DP = 8

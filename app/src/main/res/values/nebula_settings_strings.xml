@@ -895,6 +895,9 @@
     <string name="about_full_changelog">Full changelog</string>
     <string name="a11y_move_earlier">Move earlier</string>
     <string name="a11y_move_later">Move later</string>
+    <!-- The button in Home screen previews that switches between its two views. -->
+    <string name="previews_as_grid">Show the pages in a grid</string>
+    <string name="previews_as_row">Show the pages in a row</string>
     <string name="a11y_item_menu">Options</string>
     <string name="a11y_paused_app">%1$s, paused</string>
     <string name="settings_search_showing">Showing results for “%1$s”</string>

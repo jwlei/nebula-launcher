@@ -128,7 +128,9 @@ object GestureDefaults {
         Gesture.SWIPE_UP to GestureBinding(GestureAction.OPEN_DRAWER),
         Gesture.SWIPE_DOWN to GestureBinding(GestureAction.EXPAND_NOTIFICATIONS),
         Gesture.DOUBLE_TAP to GestureBinding(GestureAction.NONE),
-        Gesture.PINCH_IN to GestureBinding(GestureAction.NONE),
+        // Nebula: the pages at a glance. Stored only once it is set, so
+        // Nothing picked for it stays Nothing.
+        Gesture.PINCH_IN to GestureBinding(GestureAction.DESKTOP_PREVIEWS),
         Gesture.PINCH_OUT to GestureBinding(GestureAction.NONE),
         Gesture.TWO_FINGER_SWIPE_UP to GestureBinding(GestureAction.NONE),
         Gesture.TWO_FINGER_SWIPE_DOWN to GestureBinding(GestureAction.NONE),

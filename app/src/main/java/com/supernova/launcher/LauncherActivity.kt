@@ -252,8 +252,11 @@ class LauncherActivity :
         HomeGestureDetector(
             this,
             {
-                gestureHints.used(it)
-                homePieces.takes(it) || actions.runGesture(it)
+                // Nebula: a pinch does nothing while an icon is held, with its menu up or its drag armed.
+                val pinch = it == Gesture.PINCH_IN || it == Gesture.PINCH_OUT
+                val held = pinch && (drag.isArmed || drag.activeItemPopup != null)
+                if (!held) gestureHints.used(it)
+                !held && (homePieces.takes(it) || actions.runGesture(it))
             },
             ::workspaceCanScroll,
             ::pressOnItem,
@@ -928,6 +931,12 @@ class LauncherActivity :
             override fun pageViewFor(page: Int): View? = attachedPageView(page)
             override fun accentColor(): Int =
                 AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
+            override var previewsInRow: Boolean
+                get() = HomeScreens.of(viewModel.state.value.prefs).previewsInRow
+                set(inRow) = viewModel.set(
+                    com.supernova.launcher.data.Pref.homeScreens,
+                    HomeScreens.withPreviewsInRow(viewModel.state.value.prefs, inRow).homeScreens
+                )
             override fun jumpToPage(page: Int) {
                 binding.workspacePager.setCurrentItem(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
@@ -1721,7 +1730,7 @@ class LauncherActivity :
         return true
     }
 
-    // A home swipe ran mid-stream: the views under the finger are cancelled
+    // A home swipe or pinch ran mid-stream: the views under the finger are cancelled
     // and the rest of the stream is held from them (heldBySwipe).
     private fun takeStreamForSwipe(ev: MotionEvent): Boolean {
         swipeOwnsStream = true

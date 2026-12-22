@@ -8,6 +8,22 @@ class GestureBindingCodecTest {
     private fun roundTrip(binding: GestureBinding): GestureBinding? =
         GestureDefaults.decode(setOf(GestureDefaults.encode(Gesture.DOUBLE_TAP, binding)))[Gesture.DOUBLE_TAP]
 
+    // Nebula: with nothing set. Pinch out does nothing.
+    @Test
+    fun pinchInOpensThePreviewsByDefault() {
+        val bindings = GestureDefaults.decode(setOf("DOUBLE_TAP:LOCK_SCREEN"))
+        assertEquals(GestureAction.DESKTOP_PREVIEWS, bindings[Gesture.PINCH_IN]?.action)
+        assertEquals(GestureAction.NONE, bindings[Gesture.PINCH_OUT]?.action)
+    }
+
+    @Test
+    fun whatWasSetForPinchInHoldsNothingIncluded() {
+        for (action in listOf(GestureAction.NONE, GestureAction.OPEN_SEARCH)) {
+            val stored = setOf(GestureDefaults.encode(Gesture.PINCH_IN, GestureBinding(action)))
+            assertEquals(action, GestureDefaults.decode(stored)[Gesture.PINCH_IN]?.action)
+        }
+    }
+
     // An app's shortcut screen hands back an intent, and its URI is full of
     // ':'s - the field separator - which used to cut it short.
     @Test
