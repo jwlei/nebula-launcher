@@ -1237,4 +1237,48 @@
     <string name="drawer_dock_empty_cell">Tom plass</string>
     <string name="drawer_dock_drag">Dra for å flytte</string>
     <string name="drawer_dock_shared_hint">Den samme dokken i alle faner. Slå på Én dokk per fane på Skuffedokk-siden for å gi denne fanen sin egen.</string>
+
+    <string name="popup_menu_title">%1$s, valg</string>
+    <string name="folder_named_desc">%1$s, mappe</string>
+    <string name="home_page_pane_title">Startskjerm, side %1$d av %2$d</string>
+    <string name="folder_opened_pane_title">Mappen %1$s er åpnet</string>
+    <string name="folder_opened_pane_title_page">Mappen %1$s er åpnet, side %2$d av %3$d</string>
+    <string name="folder_opened_pane_title_unnamed">Mappen er åpnet</string>
+    <string name="folder_opened_pane_title_page_unnamed">Mappen er åpnet, side %1$d av %2$d</string>
+    <string name="folder_closed">Mappen er lukket</string>
+    <string name="drawer_pane_title_page">Appskuff, side %1$d av %2$d</string>
+    <string name="subgrid">Halve ruter i rutenettet</string>
+    <string name="search_suggested_apps_summary">Nylige apper, eller fanene Ofte brukt, Nylig og Nye/oppdaterte i vindusstilen</string>
+    <string name="search_tab_frequent">Ofte brukt</string>
+    <string name="search_tab_recent">Nylig</string>
+    <string name="search_tab_new_updated">Nye/oppdaterte</string>
+    <string name="lock_method_root">Root</string>
+    <string name="root_asking">Ber om root-tilgang…</string>
+    <string name="root_granted">Root-tilgang er gitt</string>
+    <string name="root_unavailable">Root er ikke tilgjengelig på denne enheten</string>
+    <string name="root_denied">Root-tilgang ble avslått</string>
+    <string name="root_timed_out">Forespørselen om root fikk ikke svar i tide</string>
+    <string name="a11y_edit_home">Rediger startskjermen</string>
+    <string name="a11y_move_item">Flytt elementet</string>
+    <string name="a11y_cancel_move">Avbryt flyttingen</string>
+    <string name="a11y_move_cancelled">Flyttingen er avbrutt</string>
+    <string name="a11y_moving">Flytter %1$s. Velg hvor det skal, eller gå tilbake for å avbryte.</string>
+    <string name="a11y_spot_cell">Rad %1$d, kolonne %2$d</string>
+    <string name="a11y_moved_to_cell">Flyttet til rad %1$d, kolonne %2$d</string>
+    <string name="a11y_spot_dock">Plass %1$d i dokken</string>
+    <string name="a11y_moved_to_dock">Flyttet til plass %1$d i dokken</string>
+    <string name="a11y_spot_new_folder">Lag en mappe med %1$s</string>
+    <string name="a11y_folder_created">Laget en mappe med %1$s</string>
+    <string name="a11y_spot_into_folder">Legg i mappen %1$s</string>
+    <string name="a11y_added_to_folder">Lagt i mappen %1$s</string>
+    <string name="a11y_spot_position">Plass %1$d av %2$d</string>
+    <string name="a11y_moved_to_position">Flyttet til plass %1$d av %2$d</string>
+    <plurals name="icon_notifications_desc">
+        <item quantity="one">%1$s, %2$d varsel</item>
+        <item quantity="other">%1$s, %2$d varsler</item>
+    </plurals>
+    <plurals name="folder_notifications_desc">
+        <item quantity="one">%1$s, mappe, %2$d varsel</item>
+        <item quantity="other">%1$s, mappe, %2$d varsler</item>
+    </plurals>
 </resources>
