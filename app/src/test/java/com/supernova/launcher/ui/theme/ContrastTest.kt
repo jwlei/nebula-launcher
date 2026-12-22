@@ -56,6 +56,16 @@ class ContrastTest {
         assertTrue(Contrast.tone(adjusted) - Contrast.tone(surface) >= 40.0)
     }
 
+    // The bar's end: it stopped at 12 tones for a while, about 1.4 to 1.
+    @Test
+    fun atTheBarsEndTextReadsOnAnyGrey() {
+        for (level in 0..0xFF) {
+            val grey = 0xFF000000.toInt() or (level * 0x010101)
+            val ratio = ContrastRatio.of(Contrast.ensure(grey, grey, Contrast.MAX_TONES), grey)
+            assertTrue("grey $level: $ratio", ratio >= 4.4)
+        }
+    }
+
     @Test
     fun withNoRoomOnEitherSideTheRoomierExtremeWins() {
         // Tone ~40: 60 tones of room above, 40 below; 70 fits on neither.

@@ -18,6 +18,7 @@ import com.supernova.launcher.ui.settings.color.ColorPickerPanel
 import com.supernova.launcher.ui.settings.preview.ShownFolder
 import com.supernova.launcher.ui.settings.preview.ShownWidget
 import com.supernova.launcher.ui.theme.ColorSpec
+import com.supernova.launcher.ui.theme.Contrast
 import com.supernova.launcher.ui.theme.generalOn
 import com.supernova.launcher.ui.theme.gradientPick
 import com.supernova.launcher.ui.theme.MaterialOverrides
@@ -397,7 +398,7 @@ object StylePickerSheet {
             if (binding.slotGroup.checkedButtonId != id) binding.slotGroup.check(id)
         }
 
-        // Minimum contrast: 0 to 60 tones in steps of 5, 0 being off.
+        // Minimum contrast: 0 to 60 tones, a tone at a time, 0 being off.
         fun renderContrast() {
             val contrast = slot == Slot.TEXT && own?.slots != OwnStyle.Slots.SURFACE_TEXT
             binding.contrastRow.visibility = if (contrast) android.view.View.VISIBLE else android.view.View.GONE
@@ -412,6 +413,9 @@ object StylePickerSheet {
             androidx.core.view.ViewCompat.setStateDescription(binding.contrastSeek, binding.contrastValue.text)
             StepperSpeech.state(binding.contrastDown, binding.contrastUp, binding.contrastValue.text)
         }
+        // Nebula: from the constant, not the layout: a bar's length written there
+        // stayed at 12 when the step went from 5 tones to 1.
+        binding.contrastSeek.max = Contrast.MAX_TONES / CONTRAST_STEP
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
@@ -429,7 +433,7 @@ object StylePickerSheet {
         // the write waits for the press to end.
         fun stepContrast(delta: Int): Boolean {
             val current = style.minContrast ?: 0
-            val target = (current + delta).coerceIn(0, binding.contrastSeek.max * CONTRAST_STEP)
+            val target = (current + delta).coerceIn(0, Contrast.MAX_TONES)
             if (target == current) return false
             style = style.copy(minContrast = target.takeIf { it > 0 })
             renderContrast()

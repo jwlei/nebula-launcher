@@ -10,6 +10,10 @@ import kotlin.math.pow
 // hue and saturation and only changes shade, lighter or darker.
 object Contrast {
 
+    // Nebula: the most tones the setting asks for, the top of its bar
+    // (StylePickerSheet): text that far off reads on any surface.
+    const val MAX_TONES = 60
+
     // Whichever of `dark` and `light` stands further from the surface's tone.
     fun readableOn(surface: Int, dark: Int, light: Int): Int {
         val base = tone(surface)
