@@ -69,13 +69,21 @@ class ListScreen(
     private var letter: String? = null
     private var openFolder: Int? = null
 
+    // The letter a swipe has the list on its way to (turnLetter), until it is
+    // there or a finger takes the list elsewhere.
+    private var turning: String? = null
+
     private val speech = PlaceSpeech(list.recycler, R.string.list_favorites)
 
     // How far down the list the finger was on the letters.
     private var finger = 0f
 
+    // Whether the list is on the page in view. A view is shown on the pages
+    // beside it too, which the pager keeps ready.
+    private val inView: Boolean get() = list.isShown && viewModel.state.value.pageHas(HomePiece.LIST)
+
     // Whether one letter's apps show.
-    val onLetter: Boolean get() = letter != null && list.isShown
+    val onLetter: Boolean get() = letter != null && inView
 
     // What a press on the list does.
     val touches: ListTouches =
@@ -92,22 +100,33 @@ class ListScreen(
         list.backgrounds.spreadBehind(listOf(letters, search))
         val speed = { Animations.factor(viewModel.state.value.prefs) }
         list.recycler.addOnItemTouchListener(RowSwiper(list.recycler, touches::swipeAction, speed))
-        list.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-                // 0 for a jump to a letter, which is marked already.
-                if (dy == 0 || letter == null || !smooth) return
-                val label = stand.letter()
-                if (label == null || label == letter) return
+        val reach = { label: String ->
+            if (label != letter) {
                 letter = label
                 letters.letters.marked = label
                 touches.tick()
             }
+        }
+        list.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
+                // 0 for a jump to a letter, which is marked already.
+                if (dy == 0 || letter == null || !smooth) return
+                stand.letter()?.let(reach)
+            }
 
             // Scrolled to another letter: said where it stops, not on the way.
+            // After a swipe that is the letter it asked for, whichever the
+            // rows came to rest on: the next swipe goes on from there.
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) speak()
+                val asked = turning.takeIf { letter != null }
+                if (newState != RecyclerView.SCROLL_STATE_SETTLING) turning = null
+                if (newState != RecyclerView.SCROLL_STATE_IDLE) return
+                asked?.let(reach)
+                speak()
             }
         })
+        // The room over the letters and under them was the old height's.
+        list.onResized = { letter?.let(::show) }
         list.onEmptyTap = { if (letter != null) showHome() }
         letters.letters.animationMs = { Animations.duration(viewModel.state.value.prefs, it) }
         letters.letters.onLetter = { label, y ->
@@ -128,6 +147,7 @@ class ListScreen(
         order.follow(viewModel.visibleApps(), HomeScreens.list(state.prefs))
         val restyled = last == null || last.prefs != state.prefs || last.iconGeneration != state.iconGeneration ||
             last.pausedApps != state.pausedApps
+        val before = look?.list
         val now = look?.takeUnless { restyled } ?: ListLook(list.context, state.prefs).also { look = it }
         frame.arrange(now.list)
         list.wear(now)
@@ -140,6 +160,7 @@ class ListScreen(
             speak(aloud = false)
         }
         redraw(restyled)
+        if (restyled && !now.list.standsAs(before)) letter?.let(::show)
     }
 
     // A badge moved: only the icons change.
@@ -164,12 +185,13 @@ class ListScreen(
     private fun show(label: String): Boolean {
         letter = label
         openFolder = null
+        turning = null
         redraw()
         list.recycler.stopScroll()
         if (smooth) {
             stand.goTo(label, smooth = false)
         } else {
-            list.rest(list.lowered(adapter.itemCount, settings, finger))
+            list.rest(list.lowered(adapter.itemCount, finger))
             list.recycler.scrollToPosition(0)
         }
         return speak()
@@ -181,6 +203,7 @@ class ListScreen(
         val to = letter.takeIf { onLetter }?.let { rows.beside(it, next) } ?: return onLetter
         if (smooth && animates) {
             // Marked as it gets there.
+            turning = to
             stand.goTo(to, smooth = true)
         } else {
             show(to)
@@ -210,7 +233,7 @@ class ListScreen(
 
     // Whether a letter's apps or a folder show, which Back closes. The side
     // edges then go to Back rather than to flipping pages (HomeEdgeSwipes).
-    val opened: Boolean get() = (letter != null || openFolder != null) && list.isShown
+    val opened: Boolean get() = (letter != null || openFolder != null) && inView
 
     // A letter's apps, an open folder and a scrolled list each go first.
     // False when there was nothing to go back from.
@@ -223,7 +246,7 @@ class ListScreen(
 
     // Whether every app is in the list, which then stands in for the drawer.
     // Not while it is locked: there is no scrolling down to them.
-    val hasAllApps: Boolean get() = settings.allApps && !settings.scrollLock && list.isShown
+    val hasAllApps: Boolean get() = settings.allApps && !settings.scrollLock && inView
 
     fun showAllApps() {
         if (letter != null) showHome(aloud = false)

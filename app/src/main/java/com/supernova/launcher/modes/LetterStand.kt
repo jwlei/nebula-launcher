@@ -13,7 +13,7 @@ internal class LetterStand(
 ) {
     private val room: Int get() = list.roomBottom - list.roomTop
 
-    private fun heightOf(label: String): Int = list.heightOf(rows().letter(label).size, settings())
+    private fun heightOf(label: String): Int = list.heightOf(rows().letter(label).size)
 
     // How far under the top of the list's room that letter starts.
     private fun lead(label: String): Int = settings().letterPlace.lead(room, heightOf(label))
@@ -33,3 +33,8 @@ internal class LetterStand(
         return ListRows.letterAt(rows().allLetters, list.recycler.itemAtLine(line))
     }
 }
+
+// Whether an open letter stays where it is as the list's settings change: any
+// of them but the favorites can make its rows another height, or have it stand
+// elsewhere.
+internal fun HomeList.standsAs(before: HomeList?): Boolean = copy(favorites = null) == before?.copy(favorites = null)

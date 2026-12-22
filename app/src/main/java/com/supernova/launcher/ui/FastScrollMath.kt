@@ -49,6 +49,15 @@ internal object FastScrollMath {
     fun label(position: Int, sections: List<Section>): String? =
         (sections.lastOrNull { it.position <= position } ?: sections.firstOrNull())?.label
 
+    // Nebula: where a section's items end: at the next one's first, and the
+    // last one's with the list, or at the private space after it, which is a
+    // section itself only while it has an icon in the letter column.
+    // privateSpace: where that starts, -1 for nowhere.
+    fun end(section: Section, sections: List<Section>, privateSpace: Int, itemCount: Int): Int =
+        sections.getOrNull(sections.indexOf(section) + 1)?.position
+            ?: privateSpace.takeIf { it > section.position }
+            ?: itemCount
+
     // Where a thumb dragged `progress` (0 to 1) down the track takes the
     // list when every letter gets the same length of track: the letter's
     // index, and the offset between the letter's start and the next one's,

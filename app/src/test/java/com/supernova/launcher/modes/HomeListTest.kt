@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerSort
+import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LetterGroups
 import com.supernova.launcher.ui.LetterPlace
 import kotlin.test.Test
@@ -148,6 +149,29 @@ class HomeListTest {
     fun aLettersTilesShareLinesUnderIt() {
         assertEquals(listOf(0, 1, 2, 2, 3), listOf(0, 1, 2, 5, 6).map { ListRows.lines(it, columns = 4) })
         assertEquals(3, ListRows.lines(3, columns = 1))
+    }
+
+    // An open letter is set in its place again when its rows can have moved,
+    // and not as a swipe makes an app a favorite.
+    @Test
+    fun onlyTheListsOwnLookMovesAnOpenLetter() {
+        val list = HomeList(letterPlace = LetterPlace.BOTTOM)
+        assertTrue(list.copy(favorites = listOf(Favorite(app = key("Maps")))).standsAs(list))
+        assertFalse(list.copy(letterPlace = LetterPlace.CENTER).standsAs(list))
+        assertFalse(list.copy(headingSp = list.headingSp + 1).standsAs(list))
+        assertFalse(list.copy(appRows = AppRowLook(iconSize = 60)).standsAs(list))
+        assertFalse(list.copy(letterScroll = LetterScroll.SMOOTH).standsAs(list))
+    }
+
+    // The pages beside it are attached too: the list took their swipes.
+    @Test
+    fun aPieceIsInViewOnItsOwnPageAlone() {
+        val piece = LauncherItem(
+            "list", ItemType.WIDGET, ContainerType.WORKSPACE, page = 1, widgetProvider = HomePiece.LIST.provider
+        )
+        val state = LauncherUiState(LauncherModel(items = listOf(piece), pageCount = 3))
+        assertEquals(listOf(false, true, false), (0..2).map { state.copy(currentPage = it).pageHas(HomePiece.LIST) })
+        assertFalse(state.copy(currentPage = 1).pageHas(HomePiece.INDEX))
     }
 
     // The letters in name order, the apps under each as they are sorted, and

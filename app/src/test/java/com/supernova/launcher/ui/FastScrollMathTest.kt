@@ -102,6 +102,20 @@ class FastScrollMathTest {
         assertEquals(0, FastScrollMath.sectionTarget(0f, intArrayOf(300, 900), 1200)[1])
     }
 
+    // The private space's own apps are not the last letter's, whether or not
+    // it has an icon in the letter column.
+    @Test
+    fun theLastLetterEndsWhereThePrivateSpaceBegins() {
+        val c = FastScrollMath.Section("C", 3)
+        val m = FastScrollMath.Section("M", 7)
+        val private = FastScrollMath.Section(SectionMark.PRIVATE, 10)
+        fun ends(sections: List<FastScrollMath.Section>, privateSpace: Int) =
+            sections.map { FastScrollMath.end(it, sections, privateSpace, itemCount = 40) }
+        assertEquals(listOf(7, 10), ends(listOf(c, m), privateSpace = 10))
+        assertEquals(listOf(7, 10, 40), ends(listOf(c, m, private), privateSpace = 10))
+        assertEquals(listOf(7, 40), ends(listOf(c, m), privateSpace = -1))
+    }
+
     @Test
     fun aListWithoutLettersFollowsTheThumb() {
         val result = FastScrollMath.sectionTarget(0.25f, IntArray(0), 1000)

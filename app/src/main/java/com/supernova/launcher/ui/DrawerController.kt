@@ -1873,6 +1873,7 @@ class DrawerController(
     // pager of their own, which kept the page it was left on (#395).
     private fun scrollToStart() {
         binding.drawerRecycler.scrollToPosition(0)
+        binding.drawerAlphabetScroller.forget()
         if (currentStyle != DrawerStyle.PAGED_GRID) return
         val first = pagerAdapter.firstPosition()
         if (binding.drawerPager.currentItem != first) binding.drawerPager.setCurrentItem(first, false)
@@ -2264,6 +2265,7 @@ class DrawerController(
         binding.drawerSearch.text?.clear()
         // From the top, as the drawer opened: the results' scroll carried over.
         binding.drawerRecycler.scrollToPosition(0)
+        binding.drawerAlphabetScroller.forget()
         return true
     }
 

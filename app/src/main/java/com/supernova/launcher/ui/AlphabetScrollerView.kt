@@ -191,8 +191,17 @@ class AlphabetScrollerView @JvmOverloads constructor(
         get() = letters.getOrNull(current)
         set(value) {
             current = letters.indexOf(value)
+            // The owner knows where its list is: a step made before is over.
+            stepped = -1
             invalidate()
         }
+
+    // The list was sent to its top, which is no scroll it would tell of: the
+    // letter asked for before is not what it shows now.
+    fun forget() {
+        stepped = -1
+        followList()
+    }
 
     // The letter asked for stands out for as long as it is in sight, then the
     // one the list is at: its top row's, or that of the row where a picked
@@ -286,9 +295,12 @@ class AlphabetScrollerView @JvmOverloads constructor(
         else -> false
     }
 
+    // Whether a touch there is the letters'.
+    internal fun takes(x: Float): Boolean = x in strip && letters.isNotEmpty() && sectionList.isNotEmpty()
+
     // A touch off the column's strip goes through to the list.
     private fun startTouch(event: MotionEvent): Boolean {
-        if (event.x !in strip || letters.isEmpty() || sectionList.isEmpty()) return false
+        if (!takes(event.x)) return false
         touching = true
         // Neither the drawer sheet nor the tab swipe gets this drag.
         parent?.requestDisallowInterceptTouchEvent(true)
@@ -324,8 +336,9 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val section = sectionAt(index) ?: return false
         saidByOwner = section.mark == null && onLetter?.invoke(section.label, y) == true
         list?.let { list ->
-            val next = sectionList.getOrNull(sectionList.indexOf(section) + 1)
-            list.jumpToRowsOf(section.position, next?.position ?: list.adapter?.itemCount ?: 0, look.place)
+            val privateSpace = (list.adapter as? AppDrawerAdapter)?.privateSectionPosition() ?: -1
+            val until = FastScrollMath.end(section, sectionList, privateSpace, list.adapter?.itemCount ?: 0)
+            list.jumpToRowsOf(section.position, until, look.place)
         }
         return true
     }

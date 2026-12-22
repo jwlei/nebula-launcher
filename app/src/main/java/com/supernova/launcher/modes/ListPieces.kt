@@ -46,8 +46,14 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private var lower = 0
     private var under = 0
 
-    // A letter over its apps, as tall as this look draws one.
+    // The list's height changed, and is laid out: the screen was turned or
+    // unfolded, or the piece resized.
+    var onResized: () -> Unit = {}
+
+    // A letter over its apps, and one line of them, as tall as this look
+    // draws them.
     private var letterHeight = 0
+    private var appHeight = 0
 
     // One column, or a letter's tiles in several with the rest across them.
     private val lines = LockableLines(context).apply {
@@ -71,7 +77,12 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         recycler.addOnItemTouchListener(EmptyTaps(recycler, { x, y -> recycler.itemAt(x, y) }) { onEmptyTap() })
         addView(recycler, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         recycler.addOnLayoutChangeListener { _, _, top, _, bottom, _, oldTop, _, oldBottom ->
-            if (bottom - top != oldBottom - oldTop) post { (recycler.adapter as? HomeListAdapter)?.resized() }
+            if (bottom - top != oldBottom - oldTop) {
+                post {
+                    (recycler.adapter as? HomeListAdapter)?.resized()
+                    onResized()
+                }
+            }
         }
     }
 
@@ -87,7 +98,10 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null
 
     fun wear(look: ListLook) {
-        if (look !== this.look) letterHeight = LetterRow.heightOf(context, look)
+        if (look !== this.look) {
+            letterHeight = LetterRow.heightOf(context, look)
+            appHeight = AppRow.heightOf(context, look)
+        }
         this.look = look
         restLine.color = look.color(look.list.appsLook.color)
         lines.spanCount = if (look.list.grid) look.list.columns.coerceAtLeast(1) else 1
@@ -114,25 +128,14 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
 
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
-    fun lowered(count: Int, list: HomeList, y: Float): Int {
-        val rowsHeight = ListRows.height(count, lines.spanCount, lineHeight(list), letterHeight)
+    fun lowered(count: Int, y: Float): Int {
+        val rowsHeight = ListRows.height(count, lines.spanCount, appHeight, letterHeight)
         val lowest = roomBottom - rowsHeight
         return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
     }
 
     // How tall a letter of so many rows is, itself and its apps.
-    fun heightOf(count: Int, list: HomeList): Int =
-        letterHeight + lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
-
-    private fun lineHeight(list: HomeList): Int {
-        val apps = list.appsLook
-        val name = if (list.grid && apps.showsNames) {
-            (apps.textSize * LINE_HEIGHT).toInt() + AppRow.TILE_NAME_GAP_DP
-        } else {
-            0
-        }
-        return dp(maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap)
-    }
+    fun heightOf(count: Int): Int = letterHeight + appHeight * (ListRows.lines(count, lines.spanCount) - 1)
 
     // offset: how far under the rows' own top (rest) that row goes.
     fun scrollTo(position: Int, smooth: Boolean, offset: Int = 0) {
@@ -159,7 +162,6 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         const val FADE_DP = 32
         const val NEAR_ROWS = 12
         const val LAST_ROW_DP = 40
-        const val LINE_HEIGHT = 1.35f
         const val CONTAINER_TOP_DP = 8
     }
 }
@@ -202,8 +204,11 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
     private val plate = View(context)
     private var look: LettersLook? = null
 
-    // Longer than elsewhere: a finger resting on a letter reads its apps.
+    // Longer than elsewhere: beside the letters, a finger may be meant for them.
     override val holdMs: Long = HOLD_MS
+
+    // A finger resting on a letter reads its apps, however long it stays.
+    override fun holdsAt(x: Float, y: Float): Boolean = !letters.takes(x - letters.left)
 
     init {
         addView(plate, LayoutParams(dp(PLATE_WIDTH_DP), LayoutParams.MATCH_PARENT, Gravity.CENTER_HORIZONTAL))

@@ -97,11 +97,21 @@ class AppRow(context: Context) : LinearLayout(context) {
     }
 
     companion object {
-        const val MIN_HEIGHT_DP = 44
-        const val TILE_NAME_GAP_DP = 6
+        private const val MIN_HEIGHT_DP = 44
+        private const val TILE_NAME_GAP_DP = 6
         private const val TILE_SIDE_DP = 4
         private const val INDENT_DP = 24
         private const val NAME_GAP_DP = 16
+
+        // How tall an app of the list is, in a row or as a tile. Measured as a
+        // letter is (LetterRow.heightOf): added up anywhere else it came out a
+        // pixel off the row itself, and a letter's apps are many.
+        fun heightOf(context: Context, look: ListLook): Int = AppRow(context).run {
+            val apps = look.list.appsLook
+            if (look.list.grid) wearTile(look, apps, "A") else wear(look, apps, "A")
+            measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            measuredHeight
+        }
     }
 }
 
