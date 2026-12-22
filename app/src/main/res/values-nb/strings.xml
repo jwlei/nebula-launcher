@@ -391,7 +391,6 @@
     <string name="blur_panel_margin_x">Sidemarger</string>
     <string name="blur_panel_margin_y">Topp- og bunnmarger</string>
     <string name="blur_panel_dp">%1$d</string>
-    <string name="folder_desc">Mappe: %1$s</string>
     <string name="page_desc">Side %1$d av %2$d</string>
     <string name="auto_backups">Automatiske sikkerhetskopier</string>
     <string name="no_auto_backups">Ingen automatiske sikkerhetskopier ennå</string>

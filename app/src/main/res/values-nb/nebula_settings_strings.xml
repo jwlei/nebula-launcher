@@ -748,7 +748,6 @@
     <!-- The buttons in Home screen previews that switch between its two views. -->
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
-    <string name="a11y_item_menu">Valg</string>
     <string name="a11y_paused_app">%1$s, satt på pause</string>
     <string name="a11y_letter_apps">Apper under %1$s</string>
     <string name="settings_search_showing">Viser treff for «%1$s»</string>

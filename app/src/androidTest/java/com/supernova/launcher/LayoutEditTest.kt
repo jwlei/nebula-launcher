@@ -357,17 +357,17 @@ class LayoutEditTest {
         assertNotNull("no page offers \"$spoken\"", page)
     }
 
-    // The long-press menu is a pane of its own, called Options, so a screen
-    // reader says it opened.
+    // The long-press menu is a pane of its own, named after its icon ("Chrome
+    // options"), so a screen reader says it opened.
     @Test
     fun theLongPressMenuIsNamed() {
         assumeFalse("the desktop is locked", prefsBefore.desktopLocked)
         val icon = iconsOnPage(modelBefore.defaultPage).firstOrNull()
         assumeNotNull("no icon on the main page", icon)
-        val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon!!.label }
+        val node = findNode(instrumentation.uiAutomation.rootInActiveWindow) { it.contentDescription == icon?.label }
         assertNotNull("the icon has no accessibility node", node)
         assertTrue("no long press", node!!.performAction(AccessibilityNodeInfo.ACTION_LONG_CLICK))
-        val title = context.getString(R.string.a11y_item_menu)
+        val title = context.getString(R.string.popup_menu_title, icon!!.label)
         val menu = awaitNode { it.paneTitle?.toString() == title }
         device.pressBack()
         assertNotNull("no pane called \"$title\"", menu)
@@ -479,9 +479,9 @@ class LayoutEditTest {
         val list = device.findObject(By.res(appId, "drawerRecycler"))
         // An app, not a drawer folder: only an app goes to a tab (the checks'
         // emulator lists a folder first, and a folder held there went home).
-        val folder = context.getString(R.string.folder_desc, "")
+        val folder = context.getString(R.string.folder_named_desc, "")
         val app = list.children.firstOrNull { row ->
-            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.startsWith(folder) != true
+            row.visibleBounds.height() > 0 && row.childCount > 0 && row.contentDescription?.contains(folder) != true
         }
         assumeNotNull("no app in the drawer to hold", app)
         val held = "${app!!.contentDescription ?: app.text} (${app.className}) of ${list.childCount}"

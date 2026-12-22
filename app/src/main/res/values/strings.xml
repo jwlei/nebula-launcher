@@ -433,7 +433,6 @@
     <string name="blur_panel_margin_x">Side margins</string>
     <string name="blur_panel_margin_y">Top and bottom margins</string>
     <string name="blur_panel_dp">%1$d</string>
-    <string name="folder_desc">Folder: %1$s</string>
     <!-- What a screen reader says for a folder icon: its name, then the word folder. -->
     <string name="folder_named_desc">%1$s, folder</string>
     <!-- What a screen reader says for an app icon showing a notification badge: its name, then how many notifications it has. -->
