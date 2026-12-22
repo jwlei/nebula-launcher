@@ -1009,13 +1009,8 @@ class LauncherActivity :
         }.onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
     }
 
-    // A wallpaper image from any folder: the system file picker reaches
-    // every storage provider and file manager, where the photo picker shows
-    // only the media library.
-    private val pickWallpaperFileLauncher =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-            if (uri != null) openWallpaperCrop(uri)
-        }
+    // Nebula: edit mode's Wallpapers, which Settings opens too.
+    private val wallpapers = com.supernova.launcher.ui.WallpaperSources(this) { viewModel }
 
     private val saveApkLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")
@@ -7263,47 +7258,6 @@ class LauncherActivity :
         if (label.maxLines != wanted) label.maxLines = wanted
     }
 
-    // Whether the home search bar opens the search window rather than the
-    // drawer: in Window style, or where the drawer has no field to type in
-    // (#520).
-    private fun homeBarOpensSearchWindow(prefs: LauncherPrefs): Boolean =
-        prefs.searchWindowMode.floats ||
-            !com.supernova.launcher.ui.DrawerSearchRow.hasField(prefs)
-
-    // Wallpapers: the installed wallpaper apps, or an image from any folder.
-    private fun showWallpaperSources() {
-        val sources = listOf(getString(R.string.wallpaper_apps), getString(R.string.wallpaper_from_files))
-        val look = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs)
-        com.supernova.launcher.ui.PickSheet(look, getString(R.string.home_action_wallpaper), sources)
-            .one { which ->
-                if (which == 0) {
-                    runLogged("open wallpaper picker") { startActivity(Intent(Intent.ACTION_SET_WALLPAPER)) }
-                } else {
-                    runLogged("open wallpaper file picker") { pickWallpaperFileLauncher.launch(arrayOf("image/*")) }
-                        .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
-                }
-            }
-    }
-
-    // The picked image opens in Super Launcher's own crop screen, which asks
-    // whether it goes on the home screen, the lock screen or both. With the
-    // wallpaper scrolling it is told where the home page sits across it, so
-    // the home page shows what is framed.
-    private fun openWallpaperCrop(uri: android.net.Uri) {
-        val state = viewModel.state.value
-        val mode = WallpaperScrollMode.fromPrefs(state.prefs)
-        val pages = workspaceAdapter.realPageCount
-        val homePage = state.model.defaultPage.coerceIn(0, (pages - 1).coerceAtLeast(0))
-        val intent = Intent(this, WallpaperCropActivity::class.java)
-            .setData(uri)
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        if (mode != WallpaperScrollMode.OFF) {
-            intent.putExtra(WallpaperCropActivity.EXTRA_HOME_OFFSET, mode.offset(homePage.toFloat(), pages))
-        }
-        runLogged("open wallpaper crop") { startActivity(intent) }
-            .onFailure { Toast.makeText(this, R.string.launch_failed, Toast.LENGTH_SHORT).show() }
-    }
-
     // Per-icon swipe: a short vertical flick on the icon runs its bound app
     // (up and down independently), while taps and long-presses keep working
     // through the normal listeners. `inFolder` is set for an app in an open
@@ -7615,7 +7569,7 @@ class LauncherActivity :
                     workspaceAdapter.realPage(binding.workspacePager.currentItem)
                 override fun defaultPage(): Int = viewModel.state.value.model.defaultPage
                 override fun setDefaultPage(page: Int) = viewModel.setDefaultPage(page)
-                override fun openWallpapers() = showWallpaperSources()
+                override fun openWallpapers() = wallpapers.show()
                 override fun openSettings() {
                     startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java))
                 }

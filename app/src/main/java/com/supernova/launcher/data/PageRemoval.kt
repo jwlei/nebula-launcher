@@ -18,7 +18,7 @@ class RemovedPage(
 object PageRemoval {
 
     // The pager shows a page for every item, whatever pageCount says.
-    private fun shownPages(model: LauncherModel): Int = maxOf(
+    fun shownPages(model: LauncherModel): Int = maxOf(
         model.pageCount,
         (model.items.filter { it.container == ContainerType.WORKSPACE }.maxOfOrNull { it.page } ?: -1) + 1
     )
