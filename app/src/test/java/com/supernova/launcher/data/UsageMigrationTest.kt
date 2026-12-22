@@ -32,6 +32,7 @@ class UsageMigrationTest {
 
     private fun store(name: String, migration: UsageMigration? = null): DataStore<Preferences> =
         PreferenceDataStoreFactory.create(
+            corruptionHandler = usageCorruptionHandler,
             migrations = listOfNotNull(migration),
             scope = scope,
             produceFile = { folder.root.resolve("$name.preferences_pb") }
@@ -70,5 +71,32 @@ class UsageMigrationTest {
 
         assertNull(usage.data.first()[UsageKeys.launchCounts])
         assertEquals("{}", main.data.first()[StoreKeys.model])
+    }
+
+    // Nebula: it threw on every read, and so crashed every start.
+    @Test
+    fun `a damaged usage file is replaced and written again`() = runBlocking {
+        val main = store("main")
+        main.edit { it[StoreKeys.model] = "{}" }
+        folder.root.resolve("usage.preferences_pb").writeText("not a store")
+        val usage = store("usage", UsageMigration { main })
+
+        assertNull(usage.data.first()[UsageKeys.launchCounts])
+        usage.edit { it[UsageKeys.dockPageState] = 1 }
+        assertEquals(1, usage.data.first()[UsageKeys.dockPageState])
+        assertEquals("{}", main.data.first()[StoreKeys.model])
+    }
+
+    // Nebula: damaged before the move was done, what is still in the main
+    // store moves into the empty one.
+    @Test
+    fun `usage keys still in the main store survive a damaged usage file`() = runBlocking {
+        val main = store("main")
+        main.edit { it[UsageKeys.launchCounts] = setOf("0/com.a/com.a.Main=3") }
+        folder.root.resolve("usage.preferences_pb").writeText("not a store")
+        val usage = store("usage", UsageMigration { main })
+
+        assertEquals(setOf("0/com.a/com.a.Main=3"), usage.data.first()[UsageKeys.launchCounts])
+        assertFalse(UsageKeys.launchCounts in main.data.first())
     }
 }
