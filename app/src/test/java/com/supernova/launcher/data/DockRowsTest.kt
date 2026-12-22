@@ -28,6 +28,17 @@ class DockRowsTest {
     }
 
     @Test
+    fun `items past the last slot are counted as left out`() {
+        val home = LauncherItem(id = "home", itemType = ItemType.APP, rank = 40)
+        val model = dock(0, 4, 5, 9).let { it.copy(items = it.items + home) }
+        assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockPages = 2)))
+        // One page of five: ranks 5 and 9 wait for the second.
+        assertEquals(2, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockPages = 1)))
+        // A second row makes room for them on the one page.
+        assertEquals(0, DockRows.leftOut(model, LauncherPrefs(dockCount = 5, dockRows = 2, dockPages = 1)))
+    }
+
+    @Test
     fun `a row added keeps every icon on its page and column`() {
         // Page 0 slot 2, page 1 slot 4, with five columns.
         val moved = DockRows.regrid(dock(2, 9), count = 5, from = 1, to = 2, pages = 2)
