@@ -27,6 +27,8 @@ import java.io.Reader
 class ThemeTransfer(
     private val activity: ComponentActivity,
     private val viewModel: () -> LauncherViewModel,
+    // Nebula: the Backup page's own export, for a theme about to be replaced.
+    private val backup: BackupTransfer,
     // Nebula: puts a theme on with an Undo bar after (Settings' own).
     private val looks: () -> LookUndo? = { null }
 ) : ThemesSheet.Host {
@@ -84,6 +86,8 @@ class ThemeTransfer(
         exporting = theme
         exportLauncher.launch(ExportNames.theme(theme.name))
     }
+
+    override fun makeBackup(onEnd: () -> Unit) = backup.exportThen(onEnd)
 
     // Any file: a theme sent through a chat app often arrives with no type.
     override fun pickImport() = importLauncher.launch(arrayOf("*/*"))

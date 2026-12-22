@@ -41,6 +41,10 @@ class ThemesSheet(
         fun share(theme: ThemeFile)
         fun export(theme: ThemeFile)
         fun pickImport()
+
+        // A whole backup, the saved themes in it; onEnd once it is over,
+        // made or not.
+        fun makeBackup(onEnd: () -> Unit)
     }
 
     fun show() {
@@ -95,7 +99,7 @@ class ThemesSheet(
 
     private fun menu(look: PickerLook, theme: ThemeFile) {
         val rows = listOf<Pair<Int, () -> Unit>>(
-            R.string.theme_update to { update(theme) },
+            R.string.theme_update to { confirmUpdate(theme) },
             R.string.theme_share to { host.share(theme) },
             R.string.theme_export to { host.export(theme) },
             R.string.theme_rename to { rename(theme) },
@@ -103,6 +107,31 @@ class ThemesSheet(
         )
         PickSheet(look, theme.name, rows.map { activity.getString(it.first) })
             .one(onCancel = ::show) { index -> rows[index].second() }
+    }
+
+    // The look the theme holds is gone for good, so it is asked first. Make a
+    // backup leaves the question open to come back to, and Replace waits for
+    // it: the backup has to be written with the theme's old look in it.
+    private fun confirmUpdate(theme: ThemeFile) {
+        val dialog = MaterialAlertDialogBuilder(activity)
+            .setTitle(activity.getString(R.string.theme_update_q, theme.name))
+            .setMessage(R.string.theme_update_message)
+            .setPositiveButton(R.string.theme_update_yes) { _, _ -> update(theme) }
+            .setNegativeButton(R.string.cancel) { _, _ -> show() }
+            .setNeutralButton(R.string.theme_update_backup, null)
+            .show()
+            .destructive()
+        val replace = dialog.getButton(DialogInterface.BUTTON_POSITIVE)
+        val backup = dialog.getButton(DialogInterface.BUTTON_NEUTRAL)
+        fun allow(on: Boolean) = listOf(replace, backup).forEach {
+            it.isEnabled = on
+            it.alpha = if (on) 1f else WAITING_ALPHA
+        }
+        // Set here, not in the builder, whose buttons close the dialog.
+        backup.setOnClickListener {
+            allow(false)
+            host.makeBackup { allow(true) }
+        }
     }
 
     // Nebula: the look in use kept under the theme's name, in place of the
@@ -185,6 +214,7 @@ class ThemesSheet(
     }
 
     private companion object {
+        const val WAITING_ALPHA = 0.38f
         const val GLYPH_SP = 56f
         const val GLYPH_RADIUS_DP = 10
         const val SAVE_GLYPH = "+"

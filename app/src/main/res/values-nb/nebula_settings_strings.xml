@@ -622,7 +622,11 @@
     <string name="theme_imported">%1$s er lagt til i Mine temaer</string>
     <string name="theme_not_a_theme">Den filen er ikke et Nebula-tema</string>
     <string name="theme_name_replaces">Et tema har dette navnet. Lagre igjen for å erstatte det.</string>
-    <string name="theme_update">Oppdater til dette utseendet</string>
+    <string name="theme_update">Erstatt med utseendet du bruker nå</string>
+    <string name="theme_update_q">Erstatte %1$s?</string>
+    <string name="theme_update_message">Utseendet som er lagret i temaet, erstattes av det du bruker nå, og kan ikke hentes tilbake. Vil du beholde det, kan du ta en sikkerhetskopi først.</string>
+    <string name="theme_update_yes">Erstatt</string>
+    <string name="theme_update_backup">Ta sikkerhetskopi</string>
     <string name="app_language_partial">%1$s (delvis)</string>
     <string name="changed_settings">Endrede innstillinger</string>
     <string name="changed_settings_summary">Alle innstillinger som avviker fra standarden</string>

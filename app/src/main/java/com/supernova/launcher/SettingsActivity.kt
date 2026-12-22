@@ -239,7 +239,7 @@ class SettingsActivity : AppCompatActivity() {
     private val backup = com.supernova.launcher.ui.BackupTransfer(this, { viewModel })
     private val backupFolder =
         com.supernova.launcher.ui.BackupFolderPicker(this, { viewModel }, onChanged = { render() })
-    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, { looks })
+    private val themes = com.supernova.launcher.ui.ThemeTransfer(this, { viewModel }, backup, { looks })
 
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {

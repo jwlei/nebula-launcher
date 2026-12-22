@@ -34,9 +34,14 @@ class BackupTransfer(
     // After a backup has been restored, with the activity still alive.
     private val onImported: () -> Unit = {}
 ) {
+    // Nebula: what exportThen waits to run, for the one export it opened.
+    private var onExportEnd: () -> Unit = {}
+
     private val exportLauncher =
         activity.registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-            if (uri != null) export(uri)
+            val onEnd = onExportEnd
+            onExportEnd = {}
+            if (uri != null) export(uri, onEnd) else onEnd()
         }
 
     private val importLauncher =
@@ -46,11 +51,19 @@ class BackupTransfer(
 
     fun pickExportFile() = exportLauncher.launch(ExportNames.backup(activity))
 
+    // Nebula: the same export, then onEnd once it is over: written, failed or
+    // the picker closed with no file. The backup reads what it holds while it
+    // is written, so nothing it should keep may change before then.
+    fun exportThen(onEnd: () -> Unit) {
+        onExportEnd = onEnd
+        pickExportFile()
+    }
+
     // Any file: another launcher's backup has an extension of its own, which
     // the picker knows no type for.
     fun pickImportFile() = importLauncher.launch(arrayOf("*/*"))
 
-    private fun export(uri: Uri) {
+    private fun export(uri: Uri, onEnd: () -> Unit) {
         val app = activity.applicationContext
         activity.lifecycleScope.launch {
             // Nebula: the message inside the NonCancellable part too: past
@@ -68,6 +81,7 @@ class BackupTransfer(
                         app, app.getString(R.string.backup_export_failed, it.reason(app)), Toast.LENGTH_LONG
                     ).show()
                 }
+                onEnd()
             }
         }
     }

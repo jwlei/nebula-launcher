@@ -770,7 +770,11 @@
          again goes ahead. -->
     <string name="theme_name_replaces">A theme has this name. Save again to replace it.</string>
     <!-- A saved theme's menu: keeps the look in use under its name. -->
-    <string name="theme_update">Update to this look</string>
+    <string name="theme_update">Replace with current look</string>
+    <string name="theme_update_q">Replace %1$s?</string>
+    <string name="theme_update_message">The look saved in this theme is replaced by the look you use now, and can\'t be brought back. If you want to keep it, make a backup first.</string>
+    <string name="theme_update_yes">Replace</string>
+    <string name="theme_update_backup">Make a backup</string>
 
     <!-- The language picker (Android 12 and older): a language with much of
          its text still in English. %1$s is the language's own name. -->
