@@ -544,7 +544,9 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
 
     // The chevron that opens or closes the rows nested under a row whose own
     // tap does something else, in place of the row's own chevron.
-    private class FoldEnd(private val chevron: View, private val fold: View) {
+    // divider: the hairline before it, which says the fold is a button of
+    // its own beside the row's.
+    private class FoldEnd(private val chevron: View, private val fold: View, private val divider: View) {
         fun bind(item: SettingItem, nest: Nest?, row: CharSequence, toggle: () -> Unit) {
             val shown = when {
                 nest == null -> View.GONE
@@ -552,6 +554,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 else -> View.INVISIBLE
             }
             fold.visibility = shown
+            divider.visibility = shown
             // The fold's room, seen or not, stands in for the row's own end.
             if (nest != null) chevron.visibility = View.GONE
             if (nest?.opens != true) {
@@ -869,7 +872,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
                 binding.root.setOnLongClickListener(null)
                 binding.root.isLongClickable = false
             }
-            FoldEnd(binding.groupRowChevron, binding.groupRowFold)
+            FoldEnd(binding.groupRowChevron, binding.groupRowFold, binding.groupRowFoldDivider)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             bindSpoken(item, nest, waitsFor)
         }
@@ -999,7 +1002,7 @@ class SettingsAdapter(private val previews: PreviewController) : RecyclerView.Ad
         fun bind(item: SettingItem.StyleTarget, prefs: LauncherPrefs, nest: Nest?) {
             binding.styleTargetChevron.visibility = View.VISIBLE
             binding.settingTitle.setText(item.title)
-            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold)
+            FoldEnd(binding.styleTargetChevron, binding.styleTargetFold, binding.styleTargetFoldDivider)
                 .bind(item, nest, binding.settingTitle.text) { onToggleNest(item) }
             val subtitle = item.subtitle?.invoke(prefs)
             binding.settingSubtitle.text = subtitle
