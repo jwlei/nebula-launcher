@@ -425,6 +425,9 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
+    <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
+    <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>
+    <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
     <string name="popup_arrow">Vis pil</string>
     <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
     <plurals name="folder_own_styles">

@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -52,6 +53,8 @@ class DrawerStyleKeyTest {
         assertNewStyle("letters hidden") { it.copy(drawerAlphabetAutoHide = !it.drawerAlphabetAutoHide) }
         assertNewStyle("letters' haptic") { it.copy(drawerAlphabetHaptic = !it.drawerAlphabetHaptic) }
         assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }
+        val follows = DrawerExtras(drawerScreenCorners = true).encode()
+        assertNewStyle("corners") { it.copy(drawerExtras = follows) }
         assertNewStyle("home effect") { it.copy(scrollEffect = other(it.scrollEffect)) }
     }
 

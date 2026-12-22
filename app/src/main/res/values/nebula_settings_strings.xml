@@ -512,6 +512,9 @@
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
+    <string name="drawer_screen_corners">Corners follow the screen</string>
+    <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
+    <string name="drawer_screen_corners_keywords">rounded corners, corner radius, square corners, display corners</string>
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>

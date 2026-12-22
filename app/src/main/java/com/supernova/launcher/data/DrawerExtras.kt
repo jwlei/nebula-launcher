@@ -34,6 +34,9 @@ data class DrawerExtras(
     // Under it, For every tab: each tab keeps its own place when another is
     // picked. Off, a picked tab starts at the top, as it always did.
     val drawerRememberEveryTab: Boolean = false,
+    // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
+    // Off, the drawer keeps corners of its own, as it always did.
+    val drawerScreenCorners: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,

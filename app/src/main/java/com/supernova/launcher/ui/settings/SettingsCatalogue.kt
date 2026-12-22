@@ -1295,7 +1295,8 @@ object SettingsCatalogue {
                     R.string.drawer_auto_close,
                     get = { it.drawerAutoClose },
                     set = { viewModel.set(Pref.drawerAutoClose, it) }
-                )
+                ),
+                DrawerCornersRow.row(viewModel)
             )
         ),
         SettingsSection(

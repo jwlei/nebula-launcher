@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.LauncherPrefs
 
 // Every pref the drawer's style pass (DrawerController.applyStyle) reads: a
@@ -40,6 +41,7 @@ object DrawerStyleKey {
         // Which the drawer's effect follows until it has its own.
         prefs.scrollEffect,
         // Turns the effect between tabs off with the rest (Animations.pageEffects).
-        prefs.disableAnimations
+        prefs.disableAnimations,
+        DrawerExtras.of(prefs).drawerScreenCorners
     )
 }

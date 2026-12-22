@@ -30,6 +30,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayout
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.LaunchableApp
@@ -164,7 +165,7 @@ class DrawerController(
     private val sheetShadowed: Boolean get() = fieldShadowed || dockRow.casts
 
     private val drawerBackground = binding.drawerSheet.background.mutate() as GradientDrawable
-    private var drawerRadii = ScreenCorners.NONE.drawerRadii(context.dp(FALLBACK_CORNER_DP))
+    private val sheetCorners = DrawerCorners(drawerBackground, context)
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
         BottomSheetBehavior.from(binding.drawerSheet).apply {
@@ -259,10 +260,7 @@ class DrawerController(
     // DrawerOpenCurve.
     private var progress = 0f
         set(value) {
-            // Only the display clips the corners when fully open.
-            if ((value >= 1f) != (field >= 1f)) {
-                drawerBackground.cornerRadii = if (value >= 1f) null else drawerRadii
-            }
+            sheetCorners.open = value >= 1f
             field = value
         }
     private var progressAnimator: android.animation.ValueAnimator? = null
@@ -1084,8 +1082,7 @@ class DrawerController(
     // children, so the sheet cannot rely on being told: in landscape that
     // left the last column of icons running under a side navigation bar.
     fun setSystemInsets(insets: androidx.core.graphics.Insets, corners: ScreenCorners) {
-        drawerRadii = corners.drawerRadii(context.dp(FALLBACK_CORNER_DP))
-        if (progress < 1f) drawerBackground.cornerRadii = drawerRadii
+        sheetCorners.screen = corners
         if (insets == barInsets) return
         barInsets = insets
         applyInsetPadding()
@@ -1406,7 +1403,6 @@ class DrawerController(
     }
 
     init {
-        drawerBackground.cornerRadii = drawerRadii
         binding.drawerSearchField.background = searchPill
         binding.drawerRecycler.clipToPadding = false
         // Park once laid out: the first layout measures the sheet (column
@@ -3753,6 +3749,7 @@ class DrawerController(
         appliedStyle = key
 
         applyTransition(prefs)
+        sheetCorners.follow = DrawerExtras.of(prefs).drawerScreenCorners
 
         val sheet = binding.drawerSheet
         val tabs = binding.drawerTabs
@@ -3966,7 +3963,7 @@ class DrawerController(
     // (surface) as well as with the prefs.
     private fun paintSheet(prefs: LauncherPrefs) {
         // Mutate the shape's color rather than replacing the background, so
-        // the drawer's current corners (drawerRadii) survive.
+        // the drawer's current corners (DrawerCorners) survive.
         val resolved = Styles.resolve(context, prefs).of(surface)
         // Nebula: or the wallpaper gradient picked for it, and its border.
         com.supernova.launcher.ui.theme.SheetPaint.paint(binding.drawerSheet, resolved, surface)
@@ -4670,7 +4667,6 @@ class DrawerController(
         const val SPARE_PAGES = 3
         const val TRANSITION_MS = DrawerOpenCurve.IN_PLACE_MS
         const val SLIDE_MS = DrawerOpenCurve.SLIDE_MS
-        const val FALLBACK_CORNER_DP = 32f
         // The search window's plate opens in 160 ms; the desktop goes with it.
         const val SEARCH_HOLD_MS = 160L
         const val ZOOM_FROM = DrawerOpenCurve.ZOOM_FROM
