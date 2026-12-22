@@ -1108,6 +1108,7 @@ class LauncherActivity :
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        com.supernova.launcher.ui.OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         // Nebula: the Blur panels' looks, so Backdrop.wanted knows whether one blurs.
         com.supernova.launcher.widget.BlurPanels.load(this)
@@ -3970,6 +3971,7 @@ class LauncherActivity :
     }
 
     override fun onNewIntent(intent: Intent) {
+        com.supernova.launcher.ui.OutsideIntent.unpack(intent)
         super.onNewIntent(intent)
         // Nebula: an icon's tap still waiting on its double tap is off: the
         // press (Home, an action) came after it.

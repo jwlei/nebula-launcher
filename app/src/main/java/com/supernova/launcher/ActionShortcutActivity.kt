@@ -17,6 +17,7 @@ import com.supernova.launcher.ui.ActionIcons
 import com.supernova.launcher.ui.ActionPick
 import com.supernova.launcher.ui.ActionPickerSheet
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.OutsideIntent
 import com.supernova.launcher.ui.theme.AccentTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -32,6 +33,7 @@ class ActionShortcutActivity : AppCompatActivity() {
     private var sheet: Dialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         if (intent.action != Intent.ACTION_CREATE_SHORTCUT) {
             finish()

@@ -15,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.ui.OutsideIntent
 import com.supernova.launcher.widget.WidgetSizing
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -52,10 +53,13 @@ class PinRequestActivity : AppCompatActivity() {
         }
     }
 
+    // Nebula: none when another app started this with something else under
+    // the request's key, which throws as Android reads it (OutsideIntent).
     private fun pinRequest(): PinItemRequest? =
-        getSystemService(LauncherApps::class.java)?.getPinItemRequest(intent)
+        runCatching { getSystemService(LauncherApps::class.java)?.getPinItemRequest(intent) }.getOrNull()
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder

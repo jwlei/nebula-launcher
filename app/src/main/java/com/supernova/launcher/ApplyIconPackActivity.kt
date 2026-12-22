@@ -8,6 +8,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.supernova.launcher.data.Pref
+import com.supernova.launcher.ui.OutsideIntent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -33,6 +34,7 @@ class ApplyIconPackActivity : AppCompatActivity() {
     private val iconPacks get() = appGraph.iconPacks
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        OutsideIntent.unpack(intent)
         super.onCreate(savedInstanceState)
         // The accent overlay is what sets colorAccent, which the dialog's
         // colours resolve through: without it MaterialAlertDialogBuilder
@@ -98,7 +100,10 @@ class ApplyIconPackActivity : AppCompatActivity() {
         callingActivity?.packageName?.let { return it }
         // referrer is set for a startActivity from a normal app even when the
         // caller didn't ask for a result, which callingActivity requires.
-        referrer?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it.isNotBlank() }
+        // Nebula: the caller can put an object of any class under its key,
+        // which Android 13 and older take for a Uri (OutsideIntent).
+        runCatching { referrer }.getOrNull()
+            ?.takeIf { it.scheme == "android-app" }?.host?.takeIf { it.isNotBlank() }
             ?.let { return it }
         return null
     }
