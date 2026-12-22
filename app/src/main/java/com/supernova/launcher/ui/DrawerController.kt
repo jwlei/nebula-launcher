@@ -3041,11 +3041,12 @@ class DrawerController(
         }
     }
 
-    // Add to > Tab and a drag held over a tab both move an app this way.
-    val tabMove = TabMove(context, viewModel, binding.root, context.dp(OVER_DRAWER_ELEVATION_DP).toFloat())
+    val undo = DrawerUndo(binding.root)
 
-    private val dockDrop =
-        DrawerDockDrop(context, viewModel, binding.root, context.dp(OVER_DRAWER_ELEVATION_DP).toFloat())
+    // Add to > Tab and a drag held over a tab both move an app this way.
+    val tabMove = TabMove(context, viewModel, undo)
+
+    private val dockDrop = DrawerDockDrop(context, viewModel, undo)
 
     private fun onDockDrop(drop: DrawerDockDrag.Drop) = dockDrop.made(drop, dockTab, dockColumns())
 
@@ -3123,19 +3124,14 @@ class DrawerController(
     }
 
     // The drag made a custom order: said so, with Undo back to the sort
-    // and the order there were before it. Raised over the drawer, which it
-    // drew under at its own elevation, as the Hide app bar is.
+    // and the order there were before it.
     private fun offerUndoCustom(tab: String?, sort: DrawerSort, before: List<String>?) {
-        com.google.android.material.snackbar.Snackbar
-            .make(binding.root, R.string.custom_order_set, UNDO_MS)
-            .setAction(R.string.undo) {
-                draggedOrder = null
-                val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
-                viewModel.set(Prefs.drawerSort, sort)
-            }
-            .apply { view.elevation = context.dp(OVER_DRAWER_ELEVATION_DP) }
-            .show()
+        undo.offer(context.getString(R.string.custom_order_set)) {
+            draggedOrder = null
+            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+            viewModel.set(Prefs.drawerExtras, now.withOrder(tab, before).encode())
+            viewModel.set(Prefs.drawerSort, sort)
+        }
     }
 
     private fun dropOnDock(
@@ -4654,11 +4650,6 @@ class DrawerController(
         // settles in this long (before the animation speed pref).
         const val TAB_SLIDE_FRACTION = 0.25f
         const val TAB_SLIDE_MS = 160L
-        // As long as the other Undo bars stay.
-        const val UNDO_MS = UndoBar.DURATION_MS
-        // As LauncherActivity's: over the drawer and the search window,
-        // under the drop targets.
-        const val OVER_DRAWER_ELEVATION_DP = 18f
         // How long a press waits for a tab swipe's settle, at most.
         const val TAB_HURRY_MS = 80L
         const val SHEET_ELEVATION_DP = 12f

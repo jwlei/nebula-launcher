@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.view.View
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.DrawerExtras
@@ -20,9 +19,7 @@ import com.supernova.launcher.data.withPlaced
 class DrawerDockDrop(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    // Where the Undo bar shows, and how far it is raised over the drawer.
-    private val root: View,
-    private val elevation: Float
+    private val undo: DrawerUndo
 ) {
 
     // tab: the one whose dock it is (DrawerDock.entriesFor).
@@ -51,10 +48,10 @@ class DrawerDockDrop(
         if (group == null || pick == null) return sayRemoved(before)
         val held = viewModel.drawerGroups().firstOrNull { it.id == group.id }?.let { viewModel.isPicked(pick, it) }
         viewModel.setGroupMembership(group.id, mapOf(pick to true))
-        UndoBar.make(root, context.getString(R.string.moved_to_tab, group.name), elevationPx = elevation) {
+        undo.offer(context.getString(R.string.moved_to_tab, group.name)) {
             putBack(before)
             if (held != true) viewModel.setGroupMembership(group.id, mapOf(pick to false))
-        }.show()
+        }
     }
 
     private fun appOf(appKey: String): LaunchableApp? =
@@ -62,9 +59,7 @@ class DrawerDockDrop(
 
     private fun sayRemoved(before: DrawerDock) {
         if (!UndoBar.afterRemove(viewModel.state.value.prefs)) return
-        UndoBar.make(root, context.getString(R.string.item_removed), elevationPx = elevation) {
-            putBack(before)
-        }.show()
+        undo.offer(context.getString(R.string.item_removed)) { putBack(before) }
     }
 
     private fun putBack(before: DrawerDock) {

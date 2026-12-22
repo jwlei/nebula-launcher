@@ -6771,25 +6771,14 @@ class LauncherActivity :
     // shortcut or a widget), with the Undo bar a home item has
     // (removeItemWithUndo): Undo puts the dock back as it was, before. A
     // widget's id goes back to the system only once the bar is gone without
-    // it, or at once with Undo turned off. Raised over the drawer it was
-    // removed from.
+    // it, or at once with Undo turned off.
     private fun offerDrawerDockUndo(before: com.supernova.launcher.data.DrawerDock, appWidgetId: Int? = null) {
-        if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
-            appWidgetId?.let { widgets.removeDrawerDockWidget(it) }
-            return
+        val forget = { appWidgetId?.let { widgets.removeDrawerDockWidget(it) } ?: Unit }
+        if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) return forget()
+        drawer.undo.offer(getString(R.string.item_removed), onGone = forget) {
+            val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
+            viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, now.copy(dock = before).encode())
         }
-        Snackbar.make(binding.root, R.string.item_removed, UNDO_DURATION_MS)
-            .setAction(R.string.undo) {
-                val now = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-                viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, now.copy(dock = before).encode())
-            }
-            .addCallback(object : Snackbar.Callback() {
-                override fun onDismissed(transientBottomBar: Snackbar?, event: Int) {
-                    if (event != DISMISS_EVENT_ACTION) appWidgetId?.let { widgets.removeDrawerDockWidget(it) }
-                }
-            })
-            .apply { view.elevation = dp(OVER_OVERLAYS_ELEVATION_DP) }
-            .show()
     }
 
     // Nebula: what can go on the drawer dock besides an app or folder from
