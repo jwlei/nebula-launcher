@@ -433,7 +433,7 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
      Supernova version.
      The GitHub release's text is the What's new file, under a link to this
      file.
-   - `README.md`: "Features" for everything the release added, and "What's different from Supernova" for a major feature people should know of.
+   - `README.md`: "Features" for everything the release added, and "What's different from Super Launcher" for a major feature people should know of.
    - This file's "What differs from Supernova" for any new file or hook.
    - `PRIVACY.md` when the release reads, stores or asks for anything new.
 2. `./gradlew --no-daemon :app:assembleRelease -x :app:lintVitalRelease`, with
