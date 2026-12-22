@@ -1,11 +1,11 @@
 <resources>
-    <string name="app_name" translatable="false">Super Launcher</string>
+    <string name="app_name" translatable="false">Nebula</string>
     <!-- The name the system shows (drawers, the default-home chooser, the
          accessibility and notification-access lists); debug builds rename it. -->
-    <string name="app_label" translatable="false">Super Launcher</string>
+    <string name="app_label" translatable="false">Nebula</string>
     <!-- The shortcut screen other apps list (KWGT, Tasker, other launchers'
          shortcut pickers) for placing a launcher action; debug builds rename it. -->
-    <string name="action_shortcut_label">Super Launcher action</string>
+    <string name="action_shortcut_label">Nebula action</string>
     <string name="settings">Settings</string>
     <string name="default_launcher">Default launcher</string>
     <string name="add_page">Add page</string>
@@ -70,7 +70,7 @@
     <string name="widget_finish_setup">%1$s\nTap to finish setup</string>
     <string name="export_backup">Export backup</string>
     <string name="import_backup">Import backup</string>
-    <string name="import_backup_subtitle">A Super Launcher backup, or a backup file from another launcher</string>
+    <string name="import_backup_subtitle">A Nebula backup, or a backup file from another launcher</string>
     <string name="backup_exported">Backup exported</string>
     <!-- These four follow each other in one message, so each is a sentence of its own. -->
     <plurals name="backup_imported_count">
@@ -91,8 +91,8 @@
         <item quantity="other">%1$d widgets may need setting up again.</item>
     </plurals>
     <plurals name="backup_left_out">
-        <item quantity="one">Left out %1$d item Super Launcher has no place for.</item>
-        <item quantity="other">Left out %1$d items Super Launcher has no place for.</item>
+        <item quantity="one">Left out %1$d item Nebula has no place for.</item>
+        <item quantity="other">Left out %1$d items Nebula has no place for.</item>
     </plurals>
     <string name="backup_export_failed">Couldn\'t export the backup: %1$s</string>
     <string name="backup_import_failed">Couldn\'t import the backup: %1$s</string>
@@ -123,16 +123,16 @@
     <string name="badges_need_access_summary">Tap to grant it, so badges can show</string>
     <string name="popup_needs_access_summary">Tap to grant it, so the menu can list notifications</string>
     <string name="notification_access_title">Allow notification access</string>
-    <string name="notification_access_badges">Badges are counted from your notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
-    <string name="notification_access_popup">The long-press menu lists an app\'s notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
-    <string name="notification_access_media">The media card shows what is playing from your notifications, so Super Launcher needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_badges">Badges are counted from your notifications, so Nebula needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_popup">The long-press menu lists an app\'s notifications, so Nebula needs notification access. They are read on this phone only.</string>
+    <string name="notification_access_media">The media card shows what is playing from your notifications, so Nebula needs notification access. They are read on this phone only.</string>
     <string name="permission_in_app_info">Android won\'t ask again. Allow it here, under Permissions.</string>
     <string name="notification_access_restricted">If the notification access switch is grayed out, Android is blocking it because Nebula was not installed from the Play Store. Open App info, tap the \u22ee menu at the top right, choose Allow restricted settings, then open the notification access screen again.</string>
     <string name="open_settings">Open settings</string>
     <string name="not_now">Not now</string>
     <string name="continue_label">Continue</string>
     <string name="accessibility_needed_title">Use the Accessibility API?</string>
-    <string name="accessibility_needed_message">Super Launcher uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Super Launcher has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Super Launcher on the next screen. You can turn it off there at any time.</string>
+    <string name="accessibility_needed_message">Nebula uses Android\'s Accessibility API only to lock the screen, open Recent apps and open Quick settings when you use a gesture set to one of them.\n\nIt does not read what is on the screen or what you type, and it collects no data. Nebula has no internet access, so nothing leaves this phone.\n\nIf you agree, turn on Nebula on the next screen. You can turn it off there at any time.</string>
     <string name="accessibility_agree">Agree</string>
     <string name="accessibility_decline">Decline</string>
     <string name="gestures_need_accessibility">Needs the accessibility service</string>
@@ -169,7 +169,7 @@
         <item quantity="other">%d shortcuts</item>
     </plurals>
     <string name="gestures">Gestures</string>
-    <string name="accessibility_description">Lets Super Launcher lock the screen, open Recent apps and open Quick settings from your gestures. It does not read the screen or collect any data. Optional.</string>
+    <string name="accessibility_description">Lets Nebula lock the screen, open Recent apps and open Quick settings from your gestures. It does not read the screen or collect any data. Optional.</string>
     <string name="hidden_apps">Hidden apps</string>
     <string name="drawer_groups">Drawer groups</string>
     <string name="drawer_style">Drawer style</string>
@@ -352,8 +352,8 @@
     <string name="badge_test_summary">Post a notification to badge the Settings icon</string>
     <string name="badge_test_channel">Test notifications</string>
     <string name="badge_test_title">Test notification</string>
-    <string name="badge_test_text">Super Settings has a badge now. Tap to clear it.</string>
-    <string name="badge_test_blocked">Super Launcher isn\'t allowed to post notifications</string>
+    <string name="badge_test_text">Nebula Settings has a badge now. Tap to clear it.</string>
+    <string name="badge_test_blocked">Nebula isn\'t allowed to post notifications</string>
     <string name="shortcut_unusable">That shortcut couldn\'t be used</string>
     <string name="pos_top_right">Top right</string>
     <string name="pos_top_left">Top left</string>
@@ -690,7 +690,7 @@
     <string name="about_whats_new_none">No release notes in this build</string>
     <string name="about_report_issue">Report an issue</string>
     <string name="about_report_issue_summary">Opens a new issue on GitHub</string>
-    <string name="about_device_details">Super Launcher %1$s, Android %2$s (API %3$d), %4$s</string>
+    <string name="about_device_details">Nebula %1$s, Android %2$s (API %3$d), %4$s</string>
     <string name="about_no_browser">No app here opens links</string>
     <string name="about_source">Source code</string>
     <string name="about_source_url" translatable="false">https://github.com/jwlei/nebula-launcher</string>
@@ -713,9 +713,9 @@
     <string name="crash_log_share_button">Share</string>
     <!-- Button: deletes the crash log. Keep it short. -->
     <string name="crash_log_clear">Clear</string>
-    <string name="crash_log_subject">Super Launcher crash log</string>
+    <string name="crash_log_subject">Nebula crash log</string>
     <string name="crash_log_share_failed">Couldn\'t share the crash log: %1$s</string>
-    <string name="about_license_text">Super Launcher is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>
+    <string name="about_license_text">Nebula is free software, released under the GNU Affero General Public License v3.0. You may redistribute and modify it under the terms of that license; it comes with no warranty. The full text ships in the LICENSE file of the source repository.</string>
     <string name="section_home_subtitle">Grid, pages, wallpaper and editing</string>
     <string name="section_dock_subtitle">Icons, background and pages</string>
     <string name="section_drawer_subtitle">Layout, style and groups</string>
@@ -887,7 +887,7 @@
     <string name="dock_remember_position">Remember position</string>
     <!-- Group labels on the grouped settings pages (the root list and Styles). -->
     <string name="settings_group_customize">Customize</string>
-    <string name="settings_group_app" translatable="false">Super Launcher</string>
+    <string name="settings_group_app" translatable="false">Nebula</string>
     <string name="style_group_theme">Launcher colors</string>
     <!-- Nebula: the general styles on the Theme page, one per kind of surface, which
          each surface follows until it has a style of its own. -->
@@ -933,7 +933,7 @@
     <string name="export_png">Export PNG</string>
     <string name="export_png_saved">PNG saved</string>
     <string name="export_png_failed">Couldn\'t save the PNG: %1$s</string>
-    <string name="export_png_lost">Couldn\'t save the PNG: Super Launcher restarted while the file picker was open</string>
+    <string name="export_png_lost">Couldn\'t save the PNG: Nebula restarted while the file picker was open</string>
     <string name="labs_export_icons">Export icons</string>
     <string name="labs_export_icons_summary">Save all app icons and an appfilter.xml to a zip</string>
     <string name="labs_export_icons_failed">Couldn\'t export icons: %1$s</string>
@@ -1111,11 +1111,11 @@
     <string name="action_flashlight_unavailable">This phone has no flashlight</string>
     <string name="action_flashlight_busy">The flashlight can\'t turn on while the camera is in use</string>
     <string name="action_app_unavailable">No app on this phone can open that</string>
-    <string name="settings_launcher_label">Super Settings</string>
+    <string name="settings_launcher_label">Nebula Settings</string>
     <string name="lock_method">Screen lock method</string>
     <string name="lock_method_accessibility">Accessibility service</string>
     <string name="lock_method_device_admin">Device admin</string>
-    <string name="lock_admin_explanation">Allows Super Launcher to lock the screen. It never wipes data or manages passwords.</string>
+    <string name="lock_admin_explanation">Allows Nebula to lock the screen. It never wipes data or manages passwords.</string>
     <string name="lock_admin_note">Device admin locks instantly, but biometric unlock is turned off right after; turn admin off before uninstalling.</string>
     <string name="lock_method_root">Root</string>
     <string name="root_asking">Asking for root access…</string>
@@ -1263,7 +1263,7 @@
     <string name="onboarding_import_lead">Coming from another launcher?</string>
     <!-- Keep the u tags: they underline it as a link. -->
     <string name="onboarding_import_action"><u>Import your settings</u></string>
-    <string name="onboarding_privacy_line">Super Launcher collects no data. Nothing leaves your phone.</string>
+    <string name="onboarding_privacy_line">Nebula collects no data. Nothing leaves your phone.</string>
     <string name="onboarding_privacy_link"><u>Privacy policy</u></string>
     <string name="onboarding_previous">Previous</string>
     <string name="onboarding_skip">Skip</string>
@@ -1328,14 +1328,14 @@
     <string name="reset_failed">Couldn\'t reset Nebula: %1$s</string>
     <string name="quick_start">Quick start</string>
     <string name="quick_start_subtitle">Run the first-run setup again</string>
-    <string name="restart_launcher">Restart Super Launcher</string>
-    <!-- The root list sits under the Super Launcher header (#360); Backup keeps the long form. -->
+    <string name="restart_launcher">Restart Nebula</string>
+    <!-- The root list sits under the Nebula header (#360); Backup keeps the long form. -->
     <string name="restart_link">Restart</string>
     <string name="restart_launcher_subtitle">Close and reopen Nebula</string>
-    <!-- Settings > Language (#462): Super Launcher's own language, or the phone's. -->
+    <!-- Settings > Language (#462): Nebula's own language, or the phone's. -->
     <string name="app_language">Language</string>
     <string name="app_language_system">System default</string>
-    <string name="restart_launcher_q">Restart Super Launcher?</string>
+    <string name="restart_launcher_q">Restart Nebula?</string>
     <string name="restart_launcher_message">Settings and the home screen close and open again. Nothing is lost.</string>
     <string name="restart">Restart</string>
     <!-- Popup row jumping straight to one app's widgets. -->
