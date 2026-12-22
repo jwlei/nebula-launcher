@@ -30,7 +30,9 @@ class FolderWindow(private val content: View, private val onBack: (() -> Unit)?)
     override fun dismiss() = if (backIsPressed()) goBack() else super.dismiss()
 
     // A new touch ends a Back press that was called off (slid off the
-    // button), which the popup leaves tracked: the tap is not Back.
+    // button), which the popup leaves tracked: the tap is not Back. Every
+    // touch goes on to the listener given, which keeps its own clicks.
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
     override fun setTouchInterceptor(l: View.OnTouchListener?) = super.setTouchInterceptor(
         l?.let {
             View.OnTouchListener { view, event ->

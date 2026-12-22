@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.DocumentsContract
 import androidx.core.content.edit
+import androidx.core.net.toUri
 import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.ExportNames
 import com.supernova.launcher.ui.openForExport
@@ -52,7 +53,7 @@ object BackupFolder {
         store(context).edit { remove(KEY) }
         // Fails when the user took it back first, in the system's settings.
         runCatching {
-            context.contentResolver.releasePersistableUriPermission(Uri.parse(folder.folder), ACCESS)
+            context.contentResolver.releasePersistableUriPermission(folder.folder.toUri(), ACCESS)
         }
     }
 
@@ -77,13 +78,13 @@ object BackupFolder {
         // Half a backup would only look like one. Where it can't be deleted
         // it stays on record, for the next round or until a new copy.
         folder.pending?.let { half ->
-            val gone = runCatching { DocumentsContract.deleteDocument(resolver, Uri.parse(half)) }.getOrDefault(false)
+            val gone = runCatching { DocumentsContract.deleteDocument(resolver, half.toUri()) }.getOrDefault(false)
             if (gone) change(context, folder) { it.copy(pending = null) }
         }
         val names = backups.map { it.name }
         val missing = folder.missing(names)
         backups.filter { it.name in missing }.forEach { file ->
-            val copy = write(resolver, Uri.parse(folder.folder), file) { begun ->
+            val copy = write(resolver, folder.folder.toUri(), file) { begun ->
                 change(context, folder) { it.writing(begun.toString()) }
             }
             change(context, folder) { it.wrote(file.name, copy.toString()) }
@@ -91,7 +92,7 @@ object BackupFolder {
         // Only once the new ones are in. One that can't be deleted is
         // mostly one the user deleted already, so it is not tried again.
         folder.outdated(names).forEach { name ->
-            runCatching { DocumentsContract.deleteDocument(resolver, Uri.parse(folder.made.getValue(name))) }
+            runCatching { DocumentsContract.deleteDocument(resolver, folder.made.getValue(name).toUri()) }
             change(context, folder) { it.copy(made = it.made - name) }
         }
     }
