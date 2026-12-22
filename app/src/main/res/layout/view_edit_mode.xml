@@ -233,10 +233,10 @@
             app:drawableTopCompat="@drawable/ic_wallpaper" />
 
         <TextView
-            android:id="@+id/editChipPages"
+            android:id="@+id/editChipSettings"
             style="@style/EditAction"
-            android:text="@string/edit_all_pages"
-            app:drawableTopCompat="@drawable/ic_edit_pages" />
+            android:text="@string/home_action_settings"
+            app:drawableTopCompat="@drawable/ic_tab_settings" />
 
         <!-- Its words and padlock follow the lock (EditLockChip). -->
         <TextView
@@ -246,9 +246,9 @@
             app:drawableTopCompat="@drawable/ic_lock_open" />
 
         <TextView
-            android:id="@+id/editChipSettings"
+            android:id="@+id/editChipPages"
             style="@style/EditAction"
-            android:text="@string/home_action_settings"
-            app:drawableTopCompat="@drawable/ic_tab_settings" />
+            android:text="@string/edit_all_pages"
+            app:drawableTopCompat="@drawable/ic_edit_pages" />
     </LinearLayout>
 </FrameLayout>

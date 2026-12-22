@@ -66,8 +66,8 @@ class EditControls private constructor(private val overlay: ViewEditModeBinding,
 
     private val actions
         get() = listOf(
-            overlay.editChipWidgets, overlay.editChipWallpapers, overlay.editChipPages,
-            overlay.editChipLock, overlay.editChipSettings
+            overlay.editChipWidgets, overlay.editChipWallpapers, overlay.editChipSettings,
+            overlay.editChipLock, overlay.editChipPages
         )
 
     // Still there to tap as they fade out with edit mode closed, and do
