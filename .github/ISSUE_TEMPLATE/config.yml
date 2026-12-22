@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Feature requests and enhancements
-    url: https://github.com/tanujnotes/Supernova/discussions
-    about: Please post ideas and suggestions in Discussions, not as issues.
+  - name: Questions and everything else
+    url: https://github.com/jwlei/nebula-launcher/discussions
+    about: Ask how something works, show your setup or talk about Nebula.
