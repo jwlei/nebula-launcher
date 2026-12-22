@@ -61,6 +61,36 @@ class DockShapeTest {
         assertArrayEquals(floatArrayOf(10f, 10f, 10f, 10f), DockShape.radii(pill, behind, corners, 10f), 0f)
     }
 
+    // The pill's radii are past any dock's: half its height is left of them,
+    // over one row of icons or three.
+    @Test
+    fun thePillIsHalfRoundWhateverItsRows() {
+        val pill = FloatArray(4) { 2600f }
+        for (height in listOf(150f, 450f)) {
+            assertArrayEquals(FloatArray(4) { height / 2f }, DockShape.fitted(pill, 1000f, height), 0.01f)
+        }
+    }
+
+    // A round top over a square bottom, and over the screen's own corners.
+    @Test
+    fun radiiThatFitStayAsSet() {
+        assertArrayEquals(
+            floatArrayOf(100f, 100f, 0f, 0f), DockShape.fitted(floatArrayOf(100f, 100f, 0f, 0f), 1000f, 150f), 0f
+        )
+        assertArrayEquals(
+            floatArrayOf(90f, 90f, 44f, 40f), DockShape.fitted(floatArrayOf(90f, 90f, 44f, 40f), 1000f, 150f), 0f
+        )
+    }
+
+    // Too much for the height on one side: all four shrink by as much.
+    @Test
+    fun radiiThatDoNotFitShrinkAlike() {
+        assertArrayEquals(
+            floatArrayOf(90f, 90f, 30f, 60f), DockShape.fitted(floatArrayOf(180f, 180f, 60f, 120f), 1000f, 150f), 0.01f
+        )
+        assertArrayEquals(FloatArray(4), DockShape.fitted(FloatArray(4), 0f, 0f), 0f)
+    }
+
     // A round top corner pushes the end icons down; none at radius 0, and
     // none for icons well inside the corner's reach.
     @Test

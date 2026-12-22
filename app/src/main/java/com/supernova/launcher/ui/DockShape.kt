@@ -60,6 +60,21 @@ internal object DockShape {
             floatArrayOf(radiusPx, radiusPx, bottom, bottom)
         }
 
+    // Those radii as the background is drawn with in a dock so wide and high:
+    // where two of them don't fit on a side, all four shrink alike, as
+    // Android draws a round rect. The pill (DockPill) comes out half the
+    // height all round, one row or three; a round top over a square bottom
+    // keeps a radius past half the height.
+    fun fitted(radii: FloatArray, width: Float, height: Float): FloatArray {
+        // Each side's two are neighbors, clockwise from the top side.
+        val scale = radii.indices.minOf { i ->
+            val both = radii[i] + radii[(i + 1) % radii.size]
+            val side = if (i % 2 == 0) width else height
+            if (both > side) side / both else 1f
+        }
+        return FloatArray(radii.size) { radii[it] * scale }
+    }
+
     // A dock's row of icons, in px: its width, its padding at each side,
     // how many slots it splits into, an icon's box and its top's distance
     // from the dock's top.

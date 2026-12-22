@@ -46,8 +46,10 @@ open class DockBar @JvmOverloads constructor(
     private fun buildShape(): Path {
         val w = width.toFloat()
         val h = height.toFloat()
-        val most = minOf(w, h) / 2f
-        val r = corners.map { it.coerceIn(0f, most) }
+        // Nebula: as the background is drawn (DockShape.fitted). Each held to
+        // half the height, a round top over a square bottom was cut squarer
+        // than it is drawn, and an icon slid out past its corner.
+        val r = DockShape.fitted(corners, w, h)
         val tl = r.first()
         val tr = r[1]
         val br = r[2]
