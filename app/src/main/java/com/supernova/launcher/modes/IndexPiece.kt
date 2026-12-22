@@ -52,7 +52,8 @@ class IndexPiece(
     fun redrawIcons() = apps.redraw()
 
     // From a letter to the tiles, then the hidden and private apps away.
-    fun back(): Boolean = panel.back() || panel.menu.putAway()
+    // aloud: for a screen reader, not as the launcher is left for an app.
+    fun back(aloud: Boolean = true): Boolean = panel.back(aloud) || panel.menu.putAway()
 
     // Whether back() has something to do.
     val canGoBack: Boolean get() = panel.isShowing && !panel.isOnTiles || panel.menu.reveal.any

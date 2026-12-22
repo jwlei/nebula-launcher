@@ -8,6 +8,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import androidx.core.view.children
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearSmoothScroller
@@ -70,6 +71,10 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
     private fun favoritesRoom(): Int = ((recycler.measuredHeight - recycler.paddingTop) * favoritesShare).toInt()
 
     fun itemAt(x: Float, y: Float): View? = recycler.itemAt(x - recycler.left, y - recycler.top)
+
+    // FavoritesSection.folderRead, while the favorites show.
+    fun folderRead(): View? =
+        recycler.children.filterIsInstance<FavoritesSection>().firstOrNull()?.folderRead()
 
     // The apps and widgets have a hold of their own.
     override fun holdsAt(x: Float, y: Float): Boolean = itemAt(x, y) == null

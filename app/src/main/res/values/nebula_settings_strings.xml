@@ -924,6 +924,8 @@
     <string name="previews_as_row">Show the pages in a row</string>
     <string name="a11y_item_menu">Options</string>
     <string name="a11y_paused_app">%1$s, paused</string>
+    <!-- Said by a screen reader as a letter's apps open on the List or Index home screen; %1$s is the letter. -->
+    <string name="a11y_letter_apps">Apps under %1$s</string>
     <string name="settings_search_showing">Showing results for “%1$s”</string>
     <string name="settings_search_mentions">Mentioned in descriptions</string>
     <plurals name="settings_search_more">
