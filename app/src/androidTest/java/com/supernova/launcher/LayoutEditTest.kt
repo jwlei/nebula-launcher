@@ -258,6 +258,9 @@ class LayoutEditTest {
             graph.preferences.set(Pref.drawerStyle, DrawerStyle.PAGED_GRID)
             graph.preferences.set(Pref.drawerInfiniteScroll, false)
             graph.preferences.set(Pref.drawerAutoKeyboard, false)
+            // A new emulator's few apps fit on one page of the usual grid.
+            graph.preferences.set(Pref.drawerColumns, 4)
+            graph.preferences.set(Pref.drawerRows, 3)
             if (modelBefore.pageCount == 1) graph.repository.addPage()
         }
         device.waitForIdle()

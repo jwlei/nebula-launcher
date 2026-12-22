@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -73,7 +74,10 @@ class LauncherAccessibilityTest {
             assertFalse(icon.isImportantForAccessibility)
             val count = context.resources.getQuantityString(R.plurals.widget_count, 2, 2)
             val collapsed = context.getString(R.string.a11y_collapsed)
-            assertEquals("Clock, $count, $collapsed", holder.itemView.contentDescription)
+            // Nebula: open or closed is the row's state (SpokenRole.folds), which
+            // a screen reader says with its name.
+            assertEquals("Clock, $count", holder.itemView.contentDescription)
+            assertEquals(collapsed, ViewCompat.getStateDescription(holder.itemView))
             var reset = false
             adapter.registerAdapterDataObserver(object : RecyclerView.AdapterDataObserver() {
                 override fun onChanged() { reset = true }
@@ -82,7 +86,8 @@ class LauncherAccessibilityTest {
             assertFalse("expansion reset the whole list", reset)
             adapter.onBindViewHolder(holder, 0)
             val expanded = context.getString(R.string.a11y_expanded)
-            assertEquals("Clock, $count, $expanded", holder.itemView.contentDescription)
+            assertEquals("Clock, $count", holder.itemView.contentDescription)
+            assertEquals(expanded, ViewCompat.getStateDescription(holder.itemView))
         }
     }
 
