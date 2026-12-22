@@ -486,6 +486,10 @@
     <string name="scroller_color">Farge på rullefeltet</string>
     <string name="scroller_style">Stil på rullefeltet</string>
     <string name="scroller_height">Høyde på rullefeltet</string>
+    <!-- The drawer's letter column: how wide a strip at the edge reacts to a finger. -->
+    <string name="scroller_width">Bredde på rullefeltet</string>
+    <string name="scroller_width_note">Stripen fingeren glir på. Appene gir plass til den mens bokstavene vises.</string>
+    <string name="scroller_width_keywords">rullefelt bokstaver alfabet berøringsområde størrelse</string>
     <string name="badge_corner">Hjørneradius på merket</string>
     <string name="list_text_color">Tekstfarge</string>
     <string name="folder_columns_named">Mappekolonner</string>

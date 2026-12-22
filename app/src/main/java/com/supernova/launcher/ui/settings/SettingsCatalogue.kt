@@ -1157,6 +1157,15 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
                 ).hiddenWhen(alphabetHidden).searchableBy(R.string.drawer_scrollbar).nested(2),
+                SettingItem.Slider(
+                    R.string.scroller_width,
+                    min = Pref.ALPHABET_WIDTH_MIN, max = Pref.ALPHABET_WIDTH_MAX,
+                    get = { it.drawerAlphabetWidth },
+                    set = { viewModel.set(Pref.drawerAlphabetWidth, it) },
+                    display = { context.getString(R.string.padding_dp_value, it) },
+                    preview = { p, v -> p.copy(drawerAlphabetWidth = v) },
+                    note = { context.getString(R.string.scroller_width_note) }
+                ).hiddenWhen(alphabetHidden).searchableBy(R.string.scroller_width_keywords).nested(2),
                 letterRows.marks().hiddenWhen(alphabetHidden).nested(2),
                 // J1: the same order as the A-Z list's letters: the letter by
                 // the finger, vibrate, then the side. Hiding is the plain

@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -27,6 +28,31 @@ class AlphabetLookTest {
             assertFalse(AlphabetLook.lettered(letters(sort)))
             assertEquals(0, AlphabetLook.roomDp(letters(sort)))
         }
+    }
+
+    @Test
+    fun `at its default width the column is where it was before it had one`() {
+        val prefs = letters(DrawerSort.ALPHA)
+        assertEquals(32f, AlphabetLook.of(prefs).stripDp)
+        assertEquals(14f, AlphabetLook.of(prefs).edgeDp)
+        assertEquals(26, AlphabetLook.roomDp(prefs))
+    }
+
+    @Test
+    fun `a wider column takes more touches and more room, its letters inside it`() {
+        val widths = listOf(Pref.ALPHABET_WIDTH_MIN, 32, Pref.ALPHABET_WIDTH_MAX)
+        val prefs = widths.map { letters(DrawerSort.ALPHA).copy(drawerAlphabetWidth = it) }
+        val looks = prefs.map(AlphabetLook::of)
+        assertEquals(widths.map { it.toFloat() }, looks.map { it.stripDp })
+        assertTrue(looks.all { it.edgeDp > 0f && it.edgeDp < it.stripDp / 2 })
+        assertEquals(prefs.map(AlphabetLook::roomDp).sorted().distinct(), prefs.map(AlphabetLook::roomDp))
+    }
+
+    @Test
+    fun `hidden until touched, a wide column takes no room`() {
+        val hidden = letters(DrawerSort.ALPHA).copy(drawerAlphabetWidth = 48, drawerAlphabetAutoHide = true)
+        assertEquals(0, AlphabetLook.roomDp(hidden))
+        assertEquals(48f, AlphabetLook.of(hidden).stripDp)
     }
 
     @Test

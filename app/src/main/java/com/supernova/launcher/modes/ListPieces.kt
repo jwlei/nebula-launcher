@@ -230,10 +230,11 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         val metrics = resources.displayMetrics
         val within = (parent as? ViewGroup)?.width ?: 0
         letters.onLeft = within > 0 && left + right < within
-        letters.edgeDp = width / 2f / metrics.density
+        val middle = width / 2f / metrics.density
         letters.look = AlphabetLook(
             (height - dp(END_DP) * 2).coerceAtLeast(1) / metrics.heightPixels.toFloat(),
-            column.autoHide, column.haptic, column.bubble
+            column.autoHide, column.haptic, column.bubble,
+            stripDp = middle + STRIP_PAST_LETTERS_DP, edgeDp = middle
         )
     }
 
@@ -246,6 +247,8 @@ class LettersPiece(context: Context) : HomePieceFrame(context) {
         const val HOLD_MS = 900L
         const val OPAQUE = 0xFF000000.toInt()
         const val PLATE_WIDTH_DP = 28
+        // How far past the letters' centre line a touch still counts.
+        const val STRIP_PAST_LETTERS_DP = 18f
         const val END_DP = 8
     }
 }

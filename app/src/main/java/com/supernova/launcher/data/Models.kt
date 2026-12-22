@@ -422,6 +422,8 @@ data class LauncherPrefs(
     val drawerAlphabetAutoHide: Boolean = false,
     val drawerAlphabetHaptic: Boolean = true,
     val drawerAlphabetBubble: Boolean = false,
+    // How wide a strip takes the finger, in dp; the list makes room for it.
+    val drawerAlphabetWidth: Int = 32,
     // The buttons inside the drawer search field (comma-joined
     // SearchBarChip names, see SearchBarButtons); "" = none. Play Store
     // until changed.

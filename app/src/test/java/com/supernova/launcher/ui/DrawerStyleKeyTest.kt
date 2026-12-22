@@ -50,6 +50,7 @@ class DrawerStyleKeyTest {
         assertNewStyle("letters' side") { it.copy(drawerScrollSide = other(it.drawerScrollSide)) }
         assertNewStyle("letters' color") { it.copy(drawerAlphabetColor = "#FF123456") }
         assertNewStyle("letters' height") { it.copy(drawerAlphabetHeight = it.drawerAlphabetHeight / 2) }
+        assertNewStyle("letters' width") { it.copy(drawerAlphabetWidth = it.drawerAlphabetWidth + 8) }
         assertNewStyle("letters hidden") { it.copy(drawerAlphabetAutoHide = !it.drawerAlphabetAutoHide) }
         assertNewStyle("letters' haptic") { it.copy(drawerAlphabetHaptic = !it.drawerAlphabetHaptic) }
         assertNewStyle("letters' bubble") { it.copy(drawerAlphabetBubble = !it.drawerAlphabetBubble) }

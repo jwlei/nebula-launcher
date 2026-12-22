@@ -94,21 +94,13 @@ class AlphabetScrollerView @JvmOverloads constructor(
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
     }
 
-    // How far in from the edge the letters' centre line runs.
-    var edgeDp = EDGE_DP
-        set(value) {
-            if (field == value) return
-            field = value
-            invalidate()
-        }
-
     private val density = resources.displayMetrics.density
     // The strip along the edge that takes a touch, and the letters' centre
     // line in from the edge.
-    private val stripWidth: Float get() = (edgeDp + STRIP_DP - EDGE_DP) * density
+    private val stripWidth: Float get() = look.stripDp * density
     internal val strip: ClosedFloatingPointRange<Float>
         get() = if (onLeft) 0f..stripWidth else (width - stripWidth)..width.toFloat()
-    private val edgeInset: Float get() = edgeDp * density
+    private val edgeInset: Float get() = look.edgeDp * density
     // How far out over the list the letter under the finger rides.
     private val waveShift = WAVE_SHIFT_DP * density
     private val maxTextSize = TEXT_SP * resources.displayMetrics.scaledDensity
@@ -230,7 +222,8 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val alpha = ((if (look.hideAtRest) swell else 1f) * OPAQUE).toInt()
         if (alpha == 0) return
         val step = (bottom - top) / count
-        val size = minOf(maxTextSize, step * TEXT_OF_STEP)
+        // No wider than a narrow strip has room for, at a large font size.
+        val size = minOf(maxTextSize, step * TEXT_OF_STEP, edgeInset * 2)
         val toward = if (onLeft) 1f else -1f
         val lit = if (touching) touched else litAtRest
         for (index in 0 until count) {
@@ -419,8 +412,6 @@ class AlphabetScrollerView @JvmOverloads constructor(
     }
 
     private companion object {
-        const val STRIP_DP = 32f
-        const val EDGE_DP = 14f
         const val WAVE_SHIFT_DP = 40f
         const val TEXT_SP = 14f
         // The circle's centre out from the letters, its size and its letter.
@@ -462,11 +453,20 @@ data class AlphabetLook(
     // A tick as the finger reaches each letter.
     val haptics: Boolean = true,
     // The letter in a circle out beside the finger.
-    val bubble: Boolean = false
+    val bubble: Boolean = false,
+    // The strip along the edge that takes a touch, and how far in from the
+    // edge the letters' centre line runs, in dp.
+    val stripDp: Float = DEFAULT_STRIP_DP,
+    val edgeDp: Float = stripDp * EDGE_OF_STRIP
 ) {
     companion object {
         private const val DEFAULT_HEIGHT = 0.6f
-        private const val ROOM_DP = 26
+        private const val DEFAULT_STRIP_DP = 32f
+        // A little nearer the edge than the middle of the strip.
+        private const val EDGE_OF_STRIP = 0.4375f
+        // How far the strip reaches over the last column, whose own padding
+        // keeps its icon and label clear of it.
+        private const val OVER_LIST_DP = 6
         private const val PERCENT = 100f
 
         // Nebula: the drawer's letter column as its settings have it, for
@@ -475,7 +475,8 @@ data class AlphabetLook(
             heightFraction = prefs.drawerAlphabetHeight / PERCENT,
             hideAtRest = prefs.drawerAlphabetAutoHide,
             haptics = prefs.drawerAlphabetHaptic,
-            bubble = prefs.drawerAlphabetBubble
+            bubble = prefs.drawerAlphabetBubble,
+            stripDp = prefs.drawerAlphabetWidth.toFloat()
         )
 
         // The room the list leaves beside the letters, in dp: none while they
@@ -483,7 +484,7 @@ data class AlphabetLook(
         fun roomDp(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
             val shown = prefs.drawerFastScroller && lettered(prefs) &&
                 !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
-            return if (shown) ROOM_DP else 0
+            return if (shown) prefs.drawerAlphabetWidth - OVER_LIST_DP else 0
         }
 
         // The letter column picked, over a list in name order (or dragged

@@ -139,6 +139,9 @@ object Pref {
     // The drawer's letter column, as a share of the screen's height.
     const val ALPHABET_HEIGHT_MIN = 30
     const val ALPHABET_HEIGHT_MAX = 100
+    // Its width in dp: from a strip a letter just fits, to a full touch target.
+    const val ALPHABET_WIDTH_MIN = 20
+    const val ALPHABET_WIDTH_MAX = 48
     // Up to the room a dock of a few icons needs to be no wider than them.
     private const val DOCK_MARGIN_MAX = 96
     private const val WIDGET_PADDING_MAX = 24
@@ -278,6 +281,7 @@ object Pref {
     val drawerScrollSide = choice("drawer_scroll_side", DrawerScrollSide.entries)
     val drawerAlphabetColor = text("drawer_alphabet_color")
     val drawerAlphabetHeight = int("drawer_alphabet_height", ALPHABET_HEIGHT_MIN..ALPHABET_HEIGHT_MAX)
+    val drawerAlphabetWidth = int("drawer_alphabet_width", ALPHABET_WIDTH_MIN..ALPHABET_WIDTH_MAX)
     val drawerAlphabetAutoHide = bool("drawer_alphabet_auto_hide")
     val drawerAlphabetHaptic = bool("drawer_alphabet_haptic")
     val drawerAlphabetBubble = bool("drawer_alphabet_bubble")

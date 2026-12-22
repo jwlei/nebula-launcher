@@ -37,7 +37,7 @@ object DrawerStyleKey {
         prefs.drawerIndexButton, prefs.drawerSearchShow,
         prefs.drawerScrollStyle, prefs.drawerScrollSide, prefs.drawerAlphabetColor,
         prefs.drawerAlphabetHeight, prefs.drawerAlphabetAutoHide, prefs.drawerAlphabetHaptic,
-        prefs.drawerAlphabetBubble,
+        prefs.drawerAlphabetBubble, prefs.drawerAlphabetWidth,
         // The list's headings, whose size its rows' heights are kept for, and
         // the line under each letter's first rows.
         DrawerLetters.of(prefs),

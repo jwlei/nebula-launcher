@@ -594,6 +594,10 @@
     <string name="scroller_color">Scrollbar color</string>
     <string name="scroller_style">Scrollbar style</string>
     <string name="scroller_height">Scrollbar height</string>
+    <!-- The drawer's letter column: how wide a strip at the edge reacts to a finger. -->
+    <string name="scroller_width">Scrollbar width</string>
+    <string name="scroller_width_note">The strip your finger slides on. Apps make room for it while the letters show.</string>
+    <string name="scroller_width_keywords">fast scroller letters alphabet touch area trigger size</string>
     <string name="badge_corner">Badge corner radius</string>
     <string name="list_text_color">Text color</string>
     <string name="folder_columns_named">Folder columns</string>
