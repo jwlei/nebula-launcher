@@ -85,7 +85,8 @@ class ShortcutSearchProvider(
             for (shortcut in shortcuts) {
                 if (results.size >= MAX_RESULTS) break
                 val label = labelOf(shortcut)
-                if (label.isEmpty() || !label.contains(trimmed, ignoreCase = true)) continue
+                // Nebula: accents aside, as apps are found; in nameRank too.
+                if (label.isEmpty() || !AccentFold.contains(label, trimmed)) continue
                 if (seen.add(keyOf(app.userSerial, shortcut))) {
                     results.add(result(app.userSerial, shortcut, label, app.label))
                 }
@@ -208,8 +209,8 @@ class ShortcutSearchProvider(
             val words = label.split(' ', '-', '_', '.', ',', '(', '/')
             return when {
                 label.isEmpty() || query.isEmpty() -> null
-                label.startsWith(query, ignoreCase = true) -> 0
-                words.any { it.startsWith(query, ignoreCase = true) } -> 1
+                AccentFold.startsWith(label, query) -> 0
+                words.any { AccentFold.startsWith(it, query) } -> 1
                 else -> null
             }
         }

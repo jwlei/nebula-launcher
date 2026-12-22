@@ -1,7 +1,9 @@
 package com.supernova.launcher.search
 
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
 import kotlin.math.abs
-import kotlin.math.pow
 
 // On-device evaluator behind the search microresults: arithmetic expressions
 // ("5*8+2") and unit conversions ("12 km to mi", "100 f in c"). Anything that
@@ -11,7 +13,12 @@ object Calculator {
 
     data class Result(val display: String)
 
+    // Nebula: longer than this is something pasted, not a sum; it is read
+    // again on every keystroke.
+    private const val MAX_LENGTH = 200
+
     fun evaluate(raw: String): Result? {
+        if (raw.length > MAX_LENGTH) return null
         val text = normalizeNumbers(raw.trim().lowercase()) ?: return null
         if (text.isEmpty()) return null
         convertUnits(text)?.let { return it }
@@ -45,8 +52,9 @@ object Calculator {
     // A comma groups digits in "1,000" and "12,345,678", and in India's
     // "1,00,000" (pairs after the first thousand); with a point as well it
     // groups in "1,234.5". It is the decimal point in "1,5" or "3,14" - one
-    // comma not followed by exactly three digits - and in "1.234,5", where
-    // it comes after the points.
+    // comma not followed by exactly three digits - in "0,125", as no
+    // thousand starts with 0, and in "1.234,5", where it comes after the
+    // points.
     private fun normalizeRun(run: String): String? {
         if (',' !in run) return run
         val lastComma = run.lastIndexOf(',')
@@ -55,7 +63,7 @@ object Calculator {
             return if (lastPoint > lastComma) run.replace(",", "") else run.replace(".", "").replace(',', '.')
         }
         val groups = run.split(',')
-        if (groups.size == 2 && groups[1].length != 3) {
+        if (groups.size == 2 && (groups[1].length != 3 || groups[0] == "0")) {
             return if (groups[1].isEmpty()) null else "${groups[0]}.${groups[1]}"
         }
         val tail = groups.drop(1)
@@ -67,9 +75,8 @@ object Calculator {
 
     private class Unit(val symbol: String, val toBase: Double, val category: Int)
 
-    // Below SMALL an answer is shown by its first DIGITS digits that count.
-    // The minus before a number raised to a power, as an operator of its own.
-    private const val NEGATE = '~'
+    // An answer has DIGITS decimals; below SMALL, its first DIGITS digits
+    // that count.
     private const val SMALL = 1e-3
     private const val DIGITS = 6
     private const val LENGTH = 0
@@ -144,156 +151,20 @@ object Calculator {
 
     // ----------------------------------------------------------- expression
 
-    private sealed class Token {
-        class Num(val value: Double) : Token()
-        class Op(val symbol: Char) : Token()
-        object Open : Token()
-        object Close : Token()
-    }
+    private fun evaluateExpression(text: String): Result? =
+        Arithmetic.of(text)?.let { Result("= ${formatNumber(it)}") }
 
-    private fun evaluateExpression(text: String): Result? {
-        val tokens = tokenize(text) ?: return null
-        // A bare number is a query, not a calculation.
-        if (tokens.none { it is Token.Op }) return null
-        val value = evalRpn(toRpn(tokens) ?: return null) ?: return null
-        if (!value.isFinite()) return null
-        return Result("= ${formatNumber(value)}")
-    }
+    private fun formatNumber(value: Double): String = formatNumber(BigDecimal.valueOf(value))
 
-    private fun tokenize(text: String): List<Token>? {
-        val tokens = mutableListOf<Token>()
-        var i = 0
-        while (i < text.length) {
-            val c = text[i]
-            when {
-                c == ' ' -> i++
-                c.isDigit() || c == '.' -> {
-                    val start = i
-                    while (i < text.length && (text[i].isDigit() || text[i] == '.')) i++
-                    val value = text.substring(start, i).toDoubleOrNull() ?: return null
-                    tokens.add(Token.Num(value))
-                }
-                c == '(' -> { tokens.add(Token.Open); i++ }
-                c == ')' -> { tokens.add(Token.Close); i++ }
-                c in "+*/%^" || c == '×' || c == '÷' -> {
-                    tokens.add(Token.Op(when (c) { '×' -> '*'; '÷' -> '/'; else -> c }))
-                    i++
-                }
-                c == '-' -> {
-                    // Unary minus folds into the following number, unless a
-                    // power follows: -2^2 is -(2^2), as it is written by hand.
-                    val prev = tokens.lastOrNull()
-                    val unary = prev == null || prev is Token.Op || prev is Token.Open
-                    if (unary) {
-                        i++
-                        val start = i
-                        while (i < text.length && (text[i].isDigit() || text[i] == '.')) i++
-                        if (start == i) return null
-                        val value = text.substring(start, i).toDoubleOrNull() ?: return null
-                        if (text.substring(i).trimStart().startsWith('^')) {
-                            tokens.add(Token.Op(NEGATE))
-                            tokens.add(Token.Num(value))
-                        } else {
-                            tokens.add(Token.Num(-value))
-                        }
-                    } else {
-                        tokens.add(Token.Op('-'))
-                        i++
-                    }
-                }
-                else -> return null
-            }
+    // Up to 6 decimals, trailing zeros trimmed. A small one keeps six digits
+    // that count instead: six decimals left 1/4000000 as "0".
+    private fun formatNumber(value: BigDecimal): String {
+        val size = abs(value.toDouble())
+        return when {
+            size == 0.0 -> "0"
+            size >= 1e15 || size < 1e-9 -> value.toDouble().toString()
+            size < SMALL -> value.round(MathContext(DIGITS)).stripTrailingZeros().toPlainString()
+            else -> value.setScale(DIGITS, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
         }
-        return tokens.takeIf { it.isNotEmpty() }
-    }
-
-    private fun precedence(op: Char): Int = when (op) {
-        '^' -> 3
-        NEGATE -> 2
-        '*', '/', '%' -> 1
-        else -> 0
-    }
-
-    private fun toRpn(tokens: List<Token>): List<Token>? {
-        val output = mutableListOf<Token>()
-        val stack = ArrayDeque<Token>()
-        for (token in tokens) {
-            when (token) {
-                is Token.Num -> output.add(token)
-                is Token.Op -> {
-                    // A prefix operator has nothing before it to outrank.
-                    while (token.symbol != NEGATE && stack.isNotEmpty()) {
-                        val top = stack.last() as? Token.Op ?: break
-                        val leftAssoc = token.symbol != '^'
-                        val outranked = precedence(top.symbol) > precedence(token.symbol) ||
-                            (leftAssoc && precedence(top.symbol) == precedence(token.symbol))
-                        if (!outranked) break
-                        output.add(stack.removeLast())
-                    }
-                    stack.addLast(token)
-                }
-                is Token.Open -> stack.addLast(token)
-                is Token.Close -> {
-                    while (stack.isNotEmpty() && stack.last() !is Token.Open) {
-                        output.add(stack.removeLast())
-                    }
-                    if (stack.isEmpty()) return null
-                    stack.removeLast()
-                }
-            }
-        }
-        while (stack.isNotEmpty()) {
-            val top = stack.removeLast()
-            if (top is Token.Open) return null
-            output.add(top)
-        }
-        return output
-    }
-
-    private fun evalRpn(rpn: List<Token>): Double? {
-        val stack = ArrayDeque<Double>()
-        for (token in rpn) {
-            when (token) {
-                is Token.Num -> stack.addLast(token.value)
-                is Token.Op -> if (!apply(stack, token.symbol)) return null
-                else -> return null
-            }
-        }
-        return stack.singleOrNull()
-    }
-
-    // One operator on the numbers at the stack's top; false where there are
-    // too few of them for it.
-    private fun apply(stack: ArrayDeque<Double>, symbol: Char): Boolean {
-        val prefix = symbol == NEGATE
-        if (stack.size < (if (prefix) 1 else 2)) return false
-        val b = stack.removeLast()
-        val a = if (prefix) 0.0 else stack.removeLast()
-        return applied(symbol, a, b)?.also(stack::addLast) != null
-    }
-
-    private fun applied(symbol: Char, a: Double, b: Double): Double? = when (symbol) {
-        '+' -> a + b
-        '-', NEGATE -> a - b
-        '*' -> a * b
-        '/' -> a / b
-        '%' -> a % b
-        '^' -> a.pow(b)
-        else -> null
-    }
-
-    private fun formatNumber(value: Double): String {
-        if (value == 0.0) return "0"
-        if (abs(value) >= 1e15 || abs(value) < 1e-9) return value.toString()
-        val whole = value.toLong()
-        if (whole.toDouble() == value) return whole.toString()
-        // A small one keeps six digits that count: six decimals left
-        // 1/4000000 as "0".
-        if (abs(value) < SMALL) {
-            return java.math.BigDecimal(value).round(java.math.MathContext(DIGITS))
-                .stripTrailingZeros().toPlainString()
-        }
-        // Up to 6 decimals, trailing zeros trimmed.
-        return String.format(java.util.Locale.ROOT, "%.6f", value).trimEnd('0').trimEnd('.')
     }
 }

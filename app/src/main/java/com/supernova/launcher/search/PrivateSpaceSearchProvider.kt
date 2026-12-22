@@ -26,7 +26,7 @@ class PrivateSpaceSearchProvider(
         fun matches(name: String, query: String): Boolean {
             val q = query.trim()
             return q.length >= MIN_QUERY &&
-                (name.startsWith(q, ignoreCase = true) || name.split(' ').any { it.startsWith(q, ignoreCase = true) })
+                (AccentFold.startsWith(name, q) || name.split(' ').any { AccentFold.startsWith(it, q) })
         }
     }
 }

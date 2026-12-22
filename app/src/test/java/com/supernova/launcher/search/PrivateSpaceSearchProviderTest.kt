@@ -13,6 +13,7 @@ class PrivateSpaceSearchProviderTest {
         assertTrue(PrivateSpaceSearchProvider.matches("Private space", "Private space"))
         assertTrue(PrivateSpaceSearchProvider.matches("Private space", "SPACE"))
         assertFalse(PrivateSpaceSearchProvider.matches("Private space", "pr"))
+        assertTrue(PrivateSpaceSearchProvider.matches("Espaço privado", "espaco"))
         assertFalse(PrivateSpaceSearchProvider.matches("Private space", "vate"))
         assertFalse(PrivateSpaceSearchProvider.matches("Private space", "private spaces"))
     }

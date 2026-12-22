@@ -17,7 +17,10 @@ internal object AccentFold {
     // rest of the name is label.substring(query.length), in its own letters.
     fun startsWith(label: String, query: String): Boolean = fold(label).startsWith(fold(query), ignoreCase = true)
 
-    // The same with more of the name to come: what a completion shows.
+    fun contains(label: String, query: String): Boolean = fold(label).contains(fold(query), ignoreCase = true)
+
+    // The same as startsWith with more of the name to come: what a
+    // completion shows.
     fun goesOn(label: String, query: String): Boolean = label.length > query.length && startsWith(label, query)
 
     private fun plain(c: Char): Char =
