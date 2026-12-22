@@ -695,7 +695,6 @@
     <string name="surface_own_style_on">Hier festgelegt, überschreibt das Design</string>
     <string name="surface_own_style_off">Folgt Design, %1$s</string>
     <string name="style_tab">Design</string>
-    <string name="color_palette">Farbpalette</string>
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Hintergrundbild</string>
     <string name="palette_seed_title">Farbe der eigenen Palette</string>
@@ -1051,8 +1050,6 @@
     <string name="a11y_move_down">Nach unten verschieben</string>
     <string name="a11y_move_previous_page">Auf die vorherige Seite verschieben</string>
     <string name="a11y_move_next_page">Auf die nächste Seite verschieben</string>
-    <string name="a11y_move_to_dock">Ins Dock verschieben</string>
-    <string name="a11y_move_to_home">Auf den Startbildschirm verschieben</string>
     <string name="a11y_moved">Verschoben</string>
     <string name="a11y_swatch_tone">%1$s, Tonwert %2$d</string>
     <string name="a11y_expanded">Ausgeklappt</string>

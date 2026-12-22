@@ -398,6 +398,7 @@
     <string name="auto_backups_latest">Ostatnia: %1$s</string>
     <string name="restore_backup_q">Przywrócić tę kopię zapasową?</string>
     <string name="import_confirm_own">Ekran główny i wszystkie ustawienia zostaną zastąpione tymi z kopii zapasowej. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
+    <string name="import_confirm_other">Ekran główny zostanie zastąpiony układem z kopii zapasowej innego launchera. Pozostałe ustawienia się nie zmienią. Najpierw obecna konfiguracja zostanie zapisana w automatycznych kopiach zapasowych.</string>
     <string name="restore">Przywróć</string>
     <string name="settings_section_backup">Kopia zapasowa</string>
     <string name="back">Wstecz</string>
@@ -726,9 +727,7 @@
     <string name="general_follows">Według: %1$s</string>
     <string name="surface_own_style_on">Ustawiony tutaj, zastępuje motyw</string>
     <string name="surface_own_style_off">Według motywu: %1$s</string>
-    <string name="style_group_surfaces">Powierzchnie</string>
     <string name="style_tab">Motyw</string>
-    <string name="color_palette">Paleta kolorów</string>
     <string name="palette_system">Systemowa</string>
     <string name="palette_wallpaper">Tapeta</string>
     <string name="palette_seed_title">Kolor niestandardowej palety</string>
@@ -1092,6 +1091,8 @@
     <string name="a11y_move_right">Przenieś w prawo</string>
     <string name="a11y_move_up">Przenieś w górę</string>
     <string name="a11y_move_down">Przenieś w dół</string>
+    <string name="a11y_move_previous_page">Przenieś na poprzednią stronę</string>
+    <string name="a11y_move_next_page">Przenieś na następną stronę</string>
     <string name="a11y_moved">Przeniesiono</string>
     <string name="a11y_swatch_tone">%1$s, ton %2$d</string>
     <string name="a11y_expanded">Rozwinięto</string>

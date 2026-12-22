@@ -872,7 +872,7 @@
     <string name="search_bar_wireframe">Bare omriss</string>
     <string name="search_bar_wireframe_summary">Bare en kantlinje, uten fyll</string>
     <string name="search_recent_searches">Nylige søk</string>
-    <string name="search_recent_apps">Nylige apper</string>
+    <string name="search_suggested_apps">Foreslåtte apper</string>
     <string name="search_bar_chips">Knapper</string>
     <string name="search_bar_chip_voice">Talesøk</string>
     <string name="search_bar_chip_assistant">Assistent</string>
@@ -1138,9 +1138,9 @@
     <string name="reset_failed">Tilbakestillingen mislyktes: %1$s</string>
     <string name="quick_start">Hurtigstart</string>
     <string name="quick_start_subtitle">Kjør oppsettet for første oppstart på nytt</string>
-    <string name="restart_supernova">Start Nebula på nytt</string>
+    <string name="restart_launcher">Start Nebula på nytt</string>
     <string name="restart_link">Start på nytt</string>
-    <string name="restart_supernova_subtitle">Lukk og åpne Nebula igjen</string>
+    <string name="restart_launcher_subtitle">Lukk og åpne Nebula igjen</string>
     <string name="app_language">Språk</string>
     <string name="app_language_system">Systemstandard</string>
     <string name="restart_launcher_q">Vil du starte Nebula på nytt?</string>
@@ -1189,8 +1189,6 @@
     <string name="a11y_move_down">Flytt ned</string>
     <string name="a11y_move_previous_page">Flytt til forrige side</string>
     <string name="a11y_move_next_page">Flytt til neste side</string>
-    <string name="a11y_move_to_dock">Flytt til dokken</string>
-    <string name="a11y_move_to_home">Flytt til startskjermen</string>
     <string name="a11y_moved">Flyttet</string>
     <string name="a11y_swatch_tone">%1$s, tone %2$d</string>
     <string name="a11y_expanded">Utvidet</string>

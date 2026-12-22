@@ -9,8 +9,6 @@
     <string name="remove_page">Bu sayfayı kaldır</string>
     <string name="page_removed">Sayfa kaldırıldı</string>
     <string name="set_default_page">Bunu ana sayfa yap</string>
-    <string name="move_page_left">Sayfayı sola taşı</string>
-    <string name="move_page_right">Sayfayı sağa taşı</string>
     <string name="settings_title">Başlatıcı ayarları</string>
     <string name="search_apps">Uygulama ara</string>
     <string name="drawer_search_hint">Ara</string>
@@ -140,7 +138,6 @@
     <string name="device_admin_inactive">Cihaz yöneticisi kapalı</string>
     <string name="device_admin_inactive_summary">Bu açılana kadar Ekranı kilitle hiçbir şey yapmaz. Açmak için dokunun</string>
     <string name="icon_pack">Simge paketi</string>
-    <string name="scroll_effect">Sayfa kaydırma efekti</string>
     <string name="icon_shape">Simge şekli</string>
     <string name="reset_custom_icons">Özel simgeleri sıfırla</string>
     <!-- Under Reset custom icons: no custom icons are set. -->
@@ -187,7 +184,6 @@
     <string name="drawer_auto_keyboard">Açılınca klavyeyi göster</string>
     <string name="drawer_swipe_indicator">Kaydırma göstergesi</string>
     <string name="drawer_swipe_indicator_summary">Dock\'un üstüne küçük bir ok yerleştir</string>
-    <string name="drawer_swipe_haptic">Dokunsal geri bildirim</string>
     <string name="drawer_swipe_haptic_summary">Yukarı kaydırma çekmeceyi açmaya başlayınca titreşim ver</string>
     <string name="drawer_tab_bar">Sekme çubuğu konumu</string>
     <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
@@ -216,7 +212,6 @@
     <string name="category_productivity">Verimlilik</string>
     <string name="category_finance">Finans</string>
     <string name="drawer_icon_scale">Simge boyutu</string>
-    <string name="drawer_bg_opacity">Arka plan opaklığı</string>
     <string name="drawer_bg_blur">Arka plan bulanıklığı</string>
     <string name="drawer_fast_scroller">Hızlı kaydırıcı</string>
     <string name="drawer_labels">Simge etiketleri</string>
@@ -234,7 +229,6 @@
     <string name="hide_label">Etiketi gizle</string>
     <string name="change_icon">Simgeyi değiştir</string>
     <string name="select_apps">Uygulamaları seç</string>
-    <string name="checklist_hide_placed">Diğer gruplardaki uygulamaları gizle</string>
     <string name="drawer_tab_empty">Bu sekmede henüz uygulama yok</string>
     <string name="sort">Sırala</string>
     <string name="move_to_drawer">Çekmeceye taşı</string>
@@ -324,7 +318,6 @@
     <string name="label_size">Etiket boyutu</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Etiket rengi</string>
-    <string name="style_home_label_color">Ana ekran etiket rengi</string>
     <string name="label_shadow">Etiket gölgesi</string>
     <string name="icon_shadow">Simge gölgesi</string>
     <string name="icon_glass">Cam arka plan</string>
@@ -334,8 +327,6 @@
     <string name="icon_glass_smoked">Füme</string>
     <string name="glass_frost">Buzlanma</string>
     <string name="glass_tint">Renk tonu</string>
-    <string name="folder_glass_blur">Arka plan bulanıklığı</string>
-    <string name="folder_glass_blur_note">Pencerenin arkasındaki duvar kağıdını ve simgeleri bulanıklaştırır</string>
     <string name="icon_swipe_indicator">Kaydırma işlemli simgeleri işaretle</string>
     <string name="badge_style">Rozet stili</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
@@ -348,7 +339,6 @@
     <string name="badge_color">Rozet rengi</string>
     <string name="badge_color_icon">Uygulama simgesine uyar</string>
     <string name="badge_text_color">Sayı rengi</string>
-    <string name="badge_corner_radius">Köşe yarıçapı</string>
     <string name="badge_outline">Çerçeve</string>
     <string name="badge_position">Rozet konumu</string>
     <string name="badge_on_corner">Rozet köşede</string>
@@ -386,7 +376,6 @@
     <string name="folder_icon_outline">Vurgu renginde çerçeve</string>
     <string name="folder_match_window_color">Klasör penceresi rengiyle eşleştir</string>
     <string name="folder_plate_color">Renk</string>
-    <string name="folder_columns">Sütunlar</string>
     <string name="folder_columns_auto">Otomatik</string>
     <string name="folder_labels">Simge etiketleri</string>
     <string name="folder_close_on_launch">Başlattıktan sonra kapat</string>
@@ -452,7 +441,6 @@
     <string name="auto_backups_latest">En son: %1$s</string>
     <string name="restore_backup_q">Bu yedek geri yüklensin mi?</string>
     <string name="import_confirm_own">Bu işlem ana ekranınızı ve tüm ayarları yedektekilerle değiştirir. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
-    <string name="import_confirm_other_look">Bu işlem ana ekranınızı başka bir başlatıcının yedeğindeki düzenle; ızgaraları, klasör görünümü, simge boyutları, etiketleri ve simge paketiyle birlikte değiştirir. Diğer ayarlarınız korunur. Mevcut düzeniniz önce Otomatik yedekler altına kaydedilir.</string>
     <string name="restore">Geri yükle</string>
     <string name="settings_section_backup">Yedekleme</string>
     <string name="back">Geri</string>
@@ -508,10 +496,7 @@
     <string name="corner_squircle">Süperelips</string>
     <string name="corner_cut">Kesik</string>
     <string name="dock_bg_behind_nav">Gezinme çubuğunun arkasına çiz</string>
-    <string name="dock_bg_padding">Arka planı kenarlardan içeri al</string>
     <string name="folder_shadow">Pencere gölgesi</string>
-    <string name="drawer_infinite_scroll">Sonsuz kaydırma</string>
-    <string name="drawer_page_effect">Sayfa geçiş efekti</string>
     <string name="drawer_transition">Geçiş animasyonu</string>
     <!-- How the app drawer opens. -->
     <string name="transition_slide_up">Yukarı kayma</string>
@@ -532,7 +517,6 @@
     <string name="folder_window_radius">Pencere köşe yarıçapı</string>
     <string name="drawer_bar_filled">Dolgulu arka plan</string>
     <string name="drawer_search_bar">Çekmece arama çubuğu</string>
-    <string name="drawer_scrubber_color">Hızlı kaydırıcı rengi</string>
     <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">Sekmeleri ayır</string>
     <string name="drawer_isolate_tabs_summary">Yana kaydırınca sekme değişmesini engelle</string>
@@ -605,7 +589,6 @@
     <string name="group_folders_header">Klasörler</string>
     <string name="group_empty">Boş</string>
     <string name="picker_tab_apps">Uygulamalar</string>
-    <string name="swipe_down_haptic">Aşağı kaydırmada dokunsal geri bildirim</string>
     <string name="swipe_down_haptic_summary">Aşağı kaydırma bildirimleri açarken hafif bir titreşim</string>
     <string name="picker_tab_shortcuts">Kısayollar</string>
     <string name="search_folders">Klasörlerde ara</string>
@@ -686,15 +669,10 @@
     <string name="group_folder_window">Pencere</string>
     <string name="group_one_finger">Tek parmak</string>
     <string name="group_two_fingers">İki parmak</string>
-    <!-- A letter sample in a lettering, as fonts are shown. -->
-    <string name="style_strip_sample">Aa</string>
 
     <string name="dock_enabled">Dock\'u göster</string>
     <string name="dock_pages">Dock sayfaları</string>
     <string name="dock_bg_style">Dock arka planı</string>
-    <string name="dock_bg_opacity">Arka plan opaklığı</string>
-    <string name="dock_bg_blur">Arka plan bulanıklığı</string>
-    <string name="dock_bg_radius">Arka plan yarıçapı</string>
     <string name="dock_labels">Simge etiketleri</string>
     <string name="dock_icon_scale">Simge boyutu</string>
     <!-- The dock's background. -->
@@ -705,12 +683,9 @@
     <string name="color_with_opacity">%1$s, %%%2$d</string>
     <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
     <string name="color_hue">Renk</string>
-    <string name="color_shade">Ton</string>
     <string name="color_hex">Hex</string>
     <string name="color_recent">Son kullanılanlar</string>
-    <string name="custom_color_title">Özel renk</string>
     <string name="dock_padding_h">Yatay dolgu</string>
-    <string name="dock_padding_v">Dikey dolgu</string>
     <string name="drawer_padding_h">Yatay dolgu</string>
     <string name="drawer_padding_v">Dikey dolgu</string>
     <string name="desktop_padding_h">Yatay sayfa dolgusu</string>
@@ -728,12 +703,10 @@
     <string name="desktop_unlock_hint">Ana ekranda değişiklik yapmak için asma kilide uzun basın</string>
     <string name="desktop_auto_relock">Otomatik olarak yeniden kilitle</string>
     <string name="desktop_auto_relock_on">Bir uygulama açtığınızda veya ekran kapandığında düzen yeniden kilitlenir</string>
-    <string name="desktop_auto_relock_off">Düzen kilitsiz kalır (yeniden kilitlemek için: Ayarlar &gt; Ana ekran &gt; Gelişmiş &gt; Düzeni kilitle)</string>
     <string name="page_indicator">Sayfa göstergesi</string>
     <string name="page_indicator_auto_hide">Sayfa göstergesini otomatik gizle</string>
     <string name="page_indicator_auto_hide_summary">Yalnızca sayfa değiştirirken göster</string>
     <string name="page_indicator_color">Gösterge rengi</string>
-    <string name="infinite_scroll">Sonsuz kaydırma</string>
     <string name="remove_empty_pages">Boş sayfaları kaldır</string>
     <string name="remove_empty_pages_one_summary">Bir boş sayfa kalabilir; fazlası, ayrıldığınızda kaldırılır</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
@@ -756,16 +729,10 @@
     <string name="mode_off">Kapalı</string>
     <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
     <string name="wallpaper_scroll_reverse">Ters</string>
-    <string name="reshape_legacy">Eski simgeleri yeniden şekillendir</string>
-    <string name="reshape_legacy_auto">Yalnızca yeniden ölçekle</string>
-    <string name="reshape_legacy_on">Yeniden ölçekle ve arka plan ekle</string>
-    <string name="normalize_icon_size">Simge boyutunu normalleştir</string>
-    <string name="normalize_icon_size_summary">Büyük simgeleri Material yönergelerine uyacak şekilde küçült</string>
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Çekerek ara</string>
     <string name="folder_prioritize_first">İlk simgeyi öne çıkar</string>
     <string name="folder_prioritize_first_summary">Klasör simgesinde ilk uygulama büyük, diğerleri küçük</string>
-    <string name="label_customize">Etiketleri özelleştir</string>
     <string name="folder_icon_scale">Simge boyutu</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -792,7 +759,6 @@
     <string name="desktop_grid">Masaüstü ızgarası</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Widget köşe yarıçapı</string>
-    <string name="show_scrims">Gölgeyi göster</string>
     <string name="show_scrims_summary">Durum çubuğunun ve dock\'un arkasında yumuşak bir gölge</string>
     <string name="wallpaper_zoom">Duvar kağıdı yakınlaştırma efekti</string>
     <string name="auto_add_apps">Yeni uygulamaları Ana ekrana ekle</string>
@@ -817,30 +783,21 @@
     <string name="font_condensed">Sıkıştırılmış</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Eş aralıklı</string>
-    <string name="dock_infinite_scroll">Sonsuz kaydırma</string>
-    <string name="dock_match_desktop">Masaüstü simge boyutuyla eşleştir</string>
     <!-- The dock drawn on top of the home screen. -->
     <string name="dock_overlay">Yer paylaşımı olarak göster</string>
     <string name="dock_overlay_summary">Dock, ana ekranın altında değil üzerinde durur</string>
     <string name="dock_auto_close">Otomatik kapat</string>
     <string name="dock_remember_position">Konumu hatırla</string>
     <!-- Group labels on the grouped settings pages (the root list and Styles). -->
-    <string name="settings_group_screens">Ekranlar</string>
     <string name="settings_group_customize">Özelleştir</string>
     <string name="style_group_theme">Tema</string>
-    <string name="style_group_surfaces">Yüzeyler</string>
     <string name="style_tab">Stiller</string>
-    <string name="color_palette">Renk paleti</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">Sistem</string>
     <string name="palette_wallpaper">Duvar kağıdı</string>
-    <string name="palette_custom">Özel</string>
     <string name="palette_seed_title">Özel palet rengi</string>
-    <string name="palette_seed_hint">Hex renk, ör. 3366FF</string>
-    <string name="palette_seed_invalid">Geçerli bir hex renk değil</string>
     <string name="style_popup">Uzun basma menüsü</string>
     <string name="style_cards">Kartlar</string>
-    <string name="style_bar_glass_note">Cam, yüzey renginin yerini alır. Çubuğun kendi sayfasından ayarlanır.</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Arka plan</string>
     <string name="style_slot_text">Metin</string>
@@ -920,13 +877,9 @@
     <string name="search_calculator">Hesap makinesi</string>
     <string name="search_hidden_apps">Gizli uygulamalarda ara</string>
     <string name="search_hidden_apps_summary">Gizli uygulamalar arama sonuçlarında görünür</string>
-    <string name="search_private_keyboard">Gizli klavye modu</string>
-    <string name="search_private_keyboard_summary">Klavyeden aramalarınızdan öğrenmemesini ister</string>
     <string name="home_button_action">Ana ekran düğmesi işlemi</string>
     <string name="settings_search_hint">Ayarlarda ara</string>
     <string name="desktop_search_bar">Masaüstü arama çubuğu</string>
-    <string name="search_bar_placement">Yerleşim</string>
-    <string name="search_bar_none">Yok</string>
     <string name="search_bar_above_dock">Dock\'un üstünde</string>
     <string name="search_bar_below_dock">Dock\'un altında</string>
     <string name="search_bar_persistent">Her zaman altta göster</string>
@@ -934,13 +887,8 @@
     <string name="search_bar_widget">Çalışma alanı widget\'ı</string>
     <string name="search_bar_wireframe">Tel kafes stili</string>
     <string name="search_bar_wireframe_summary">Dolgusuz, yalnızca bir çerçeve</string>
-    <string name="search_bar_shadow">Gölge</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
-    <string name="search_bar_hint_text">“Ara” metnini göster</string>
-    <string name="drawer_bar_hint_text">“Ara” metnini göster</string>
-    <string name="search_window_hint_text">“Ara” metnini göster</string>
     <string name="search_recent_searches">Son aramalar</string>
-    <string name="search_recent_searches_summary">Yalnızca Gizli klavye kapalıyken saklanır</string>
     <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
     <string name="search_suggested_apps">Önerilen uygulamalar</string>
     <!-- "Window" is the Search window style option (search_window_window). -->
@@ -954,9 +902,6 @@
     <string name="search_bar_chip_voice">Sesli arama</string>
     <string name="search_bar_chip_assistant">Asistan</string>
     <string name="search_bar_chip_date">Tarih</string>
-    <string name="drawer_search_global">Çekmece araması genel aramayı açar</string>
-    <string name="drawer_keyboard_turns_off_global">Bu, “Çekmece araması genel aramayı açar” ayarını da kapatır; böylece çekmecenin kendi arama çubuğuna yazabilirsiniz. O ayarı yeniden açmak, klavyenin çekmeceyle birlikte açılmasını durdurur.</string>
-    <string name="turn_on">Aç</string>
     <!-- %1$s is the search engine, %2$s what to search for. -->
     <string name="search_web_for">%1$s ile “%2$s” ara</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
@@ -983,8 +928,6 @@
     <string name="needs_swipe_up_drawer">Hareketler bölümünde Yukarı kaydırma, uygulama çekmecesini açacak şekilde ayarlanmalı</string>
     <string name="needs_dock">Dock bölümünde dock açık olmalı</string>
     <string name="needs_badges">Simgeler ve etiketler bölümünde bildirim rozetleri gerekir</string>
-    <string name="needs_two_line_labels">Ana ekran bölümünde Tek satırlık etiketler açık</string>
-    <string name="needs_animations">Ana ekran bölümünde Animasyonlar kapalı</string>
     <string name="needs_phone_animations">Telefonunuzun ayarlarında animasyonlar kapalı</string>
     <string name="infinite_scroll_summary">İlk sayfaya ulaşmak için son sayfanın ötesine kaydırın; sola/sağa kaydırma hareketlerini kapatır</string>
     <string name="settings_search_no_matches">“%1$s” ile eşleşen ayar yok</string>
@@ -1094,9 +1037,6 @@
     <string name="feed_enabled_subtitle">Akışı ilk sayfadan önce ek bir ana ekran sayfası olarak göster</string>
     <string name="feed_card_colors">Kart renkleri</string>
     <string name="feed_edge_swipe">Sol kenardan kaydırarak aç</string>
-    <string name="feed_show_search">Arama çubuğu</string>
-    <string name="feed_bg_blur">Arka plan bulanıklığı</string>
-    <string name="feed_shade_color">Gölgelendirme rengi</string>
     <string name="feed_show_media">Medya oynatılırken göster</string>
     <string name="cards_media_title">Medya kontrolleri</string>
     <string name="feed_show_calendar">Yaklaşan etkinlikleri göster</string>
@@ -1176,8 +1116,6 @@
     <string name="onboarding_privacy_link"><u>Gizlilik politikası</u></string>
     <string name="onboarding_previous">Önceki</string>
     <string name="onboarding_skip">Atla</string>
-    <string name="onboarding_look_title">Bir başlangıç noktası seçin</string>
-    <string name="onboarding_look_summary">Tek dokunuş tüm ekranın stilini değiştirir. Sonraki adımlarda ince ayar yapın.</string>
     <!-- Ready-made looks for the home screen. -->
     <string name="onboarding_look_classic">Klasik</string>
     <string name="onboarding_look_glass">Cam</string>
@@ -1223,8 +1161,6 @@
     <!-- Phase 8: backup extras -->
     <string name="share_backup">Yedeği paylaş</string>
     <string name="reset_to_default">Varsayılana sıfırla</string>
-    <string name="reset_to_default_subtitle">Düzeni ve tüm tercihleri temizle</string>
-    <string name="reset_to_default_message">Bu işlem ana ekran düzenini temizler ve tüm tercihleri sıfırlar. Önce Otomatik yedeklere bir anlık görüntü kaydedilir, böylece geri yüklenebilir.</string>
     <string name="reset_done">Başlatıcı varsayılanlara sıfırlandı</string>
     <string name="reset_failed">Sıfırlama başarısız: %1$s</string>
     <string name="quick_start">Hızlı başlangıç</string>
@@ -1255,10 +1191,6 @@
     <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
     <string name="edit_preview">Önizleme</string>
     <string name="edit_name">Ad</string>
-    <string name="edit_no_changes">Değişiklik yok</string>
-    <string name="edit_change_renamed">Yeniden adlandırıldı</string>
-    <string name="edit_change_hidden">Ad gizlendi</string>
-    <string name="edit_change_icon">Simge: %1$s</string>
     <string name="edit_shape_default">Varsayılan (başlatıcının şekli)</string>
     <plurals name="save_changes">
         <item quantity="one">%d değişikliği kaydet</item>
@@ -1268,7 +1200,6 @@
     <string name="edit_widgets_title">Widget\'lar</string>
     <string name="search_widgets_hint">Widget ara</string>
     <string name="edit_home_page">Ana sayfa</string>
-    <string name="edit_make_home_page">Bunu ana sayfa yap</string>
     <string name="edit_home_page_set">Ana sayfa olarak ayarlı</string>
     <string name="shortcut_row_subtitle">Kısayol</string>
     <string name="launcher_action_row_subtitle">Başlatıcı eylemi</string>
@@ -1288,6 +1219,10 @@
         <item quantity="other">%d etkinlik</item>
     </plurals>
     <string name="launch_failed">Açılamadı</string>
+    <string name="a11y_move_left">Sola taşı</string>
+    <string name="a11y_move_right">Sağa taşı</string>
+    <string name="a11y_move_up">Yukarı taşı</string>
+    <string name="a11y_move_down">Aşağı taşı</string>
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double
          tap drops the icon and says where it landed. -->

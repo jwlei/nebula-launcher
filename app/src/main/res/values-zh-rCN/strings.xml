@@ -362,6 +362,7 @@
     <string name="auto_backups_latest">最近一次：%1$s</string>
     <string name="restore_backup_q">要恢复此备份吗？</string>
     <string name="import_confirm_own">你的主屏幕和所有设置都将替换为备份中的内容。你当前的配置会先保存到“自动备份”中。</string>
+    <string name="import_confirm_other">你的主屏幕将替换为其他启动器备份中的布局。你的其他设置保持不变。你当前的配置会先保存到“自动备份”中。</string>
     <string name="restore">恢复</string>
     <string name="settings_section_backup">备份</string>
     <string name="back">返回</string>
@@ -675,9 +676,7 @@
     <string name="general_follows">跟随%1$s</string>
     <string name="surface_own_style_on">在此设置，覆盖主题</string>
     <string name="surface_own_style_off">跟随主题：%1$s</string>
-    <string name="style_group_surfaces">界面元素</string>
     <string name="style_tab">主题</string>
-    <string name="color_palette">调色板</string>
     <string name="palette_system">系统</string>
     <string name="palette_wallpaper">壁纸</string>
     <string name="palette_seed_title">自定义调色板颜色</string>
@@ -1026,6 +1025,8 @@
     <string name="a11y_move_right">右移</string>
     <string name="a11y_move_up">上移</string>
     <string name="a11y_move_down">下移</string>
+    <string name="a11y_move_previous_page">移到上一页</string>
+    <string name="a11y_move_next_page">移到下一页</string>
     <string name="a11y_moved">已移动</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>

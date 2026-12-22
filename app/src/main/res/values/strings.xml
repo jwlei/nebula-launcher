@@ -467,7 +467,6 @@
     <string name="restore_backup_q">Restore this backup?</string>
     <string name="import_confirm_own">This replaces your home screen and all settings with the ones in the backup. Your current setup is saved under Automatic backups first.</string>
     <string name="import_confirm_other">This replaces your home screen with the layout from another launcher\'s backup. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
-    <string name="import_confirm_other_look">This replaces your home screen with the layout from another launcher\'s backup, with its grids, folder look, icon sizes, labels and icon pack. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
     <string name="restore">Restore</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Back</string>
@@ -745,7 +744,6 @@
     <string name="group_folder_window">Window</string>
     <string name="group_one_finger">One finger</string>
     <string name="group_two_fingers">Two fingers</string>
-    <!-- A letter sample in a lettering, as fonts are shown. -->
 
     <string name="dock_enabled">Show dock</string>
     <string name="dock_pages">Dock pages</string>
@@ -903,7 +901,6 @@
     <!-- %1$s: the kind of surface, as Panels. -->
     <string name="surface_own_style_off">Follows %1$s</string>
     <string name="style_tab">Theme</string>
-    <string name="color_palette">Color palette</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">System</string>
     <string name="palette_wallpaper">Wallpaper</string>
@@ -1390,8 +1387,6 @@
     <string name="a11y_move_down">Move down</string>
     <string name="a11y_move_previous_page">Move to previous page</string>
     <string name="a11y_move_next_page">Move to next page</string>
-    <string name="a11y_move_to_dock">Move to dock</string>
-    <string name="a11y_move_to_home">Move to Home</string>
     <string name="a11y_moved">Moved</string>
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double

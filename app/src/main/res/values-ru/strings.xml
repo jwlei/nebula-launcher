@@ -398,6 +398,7 @@
     <string name="auto_backups_latest">Последняя: %1$s</string>
     <string name="restore_backup_q">Восстановить эту резервную копию?</string>
     <string name="import_confirm_own">Главный экран и все настройки будут заменены теми, что есть в резервной копии. Сначала текущая конфигурация сохранится в разделе «Автоматические копии».</string>
+    <string name="import_confirm_other">Главный экран будет заменён макетом из резервной копии другого лаунчера. Остальные настройки не изменятся. Сначала текущая конфигурация сохранится в разделе «Автоматические копии».</string>
     <string name="restore">Восстановить</string>
     <string name="settings_section_backup">Резервные копии</string>
     <string name="back">Назад</string>
@@ -726,9 +727,7 @@
     <string name="general_follows">Как в «%1$s»</string>
     <string name="surface_own_style_on">Задан здесь, вместо темы</string>
     <string name="surface_own_style_off">Как в теме: %1$s</string>
-    <string name="style_group_surfaces">Поверхности</string>
     <string name="style_tab">Тема</string>
-    <string name="color_palette">Цветовая палитра</string>
     <string name="palette_system">Системная</string>
     <string name="palette_wallpaper">По обоям</string>
     <string name="palette_seed_title">Цвет своей палитры</string>
@@ -1092,6 +1091,8 @@
     <string name="a11y_move_right">Переместить вправо</string>
     <string name="a11y_move_up">Переместить вверх</string>
     <string name="a11y_move_down">Переместить вниз</string>
+    <string name="a11y_move_previous_page">Переместить на предыдущую страницу</string>
+    <string name="a11y_move_next_page">Переместить на следующую страницу</string>
     <string name="a11y_moved">Перемещено</string>
     <string name="a11y_swatch_tone">%1$s, тон %2$d</string>
     <string name="a11y_expanded">Развёрнуто</string>

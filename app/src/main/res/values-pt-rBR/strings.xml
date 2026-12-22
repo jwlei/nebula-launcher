@@ -386,6 +386,7 @@
     <string name="auto_backups_latest">Mais recente: %1$s</string>
     <string name="restore_backup_q">Restaurar este backup?</string>
     <string name="import_confirm_own">Sua tela inicial e todas as configurações serão substituídas pelas do backup. Antes disso, a configuração atual será salva em Backups automáticos.</string>
+    <string name="import_confirm_other">Sua tela inicial será substituída pelo layout do backup de outro launcher. As outras configurações serão mantidas. Antes disso, a configuração atual será salva em Backups automáticos.</string>
     <string name="restore">Restaurar</string>
     <string name="settings_section_backup">Backup</string>
     <string name="back">Voltar</string>
@@ -709,9 +710,7 @@
     <string name="general_follows">Segue %1$s</string>
     <string name="surface_own_style_on">Definido aqui, substitui o tema</string>
     <string name="surface_own_style_off">Segue Tema, %1$s</string>
-    <string name="style_group_surfaces">Superfícies</string>
     <string name="style_tab">Tema</string>
-    <string name="color_palette">Paleta de cores</string>
     <string name="palette_system">Sistema</string>
     <string name="palette_wallpaper">Papel de parede</string>
     <string name="palette_seed_title">Cor da paleta personalizada</string>
@@ -1070,6 +1069,8 @@
     <string name="a11y_move_right">Mover para a direita</string>
     <string name="a11y_move_up">Mover para cima</string>
     <string name="a11y_move_down">Mover para baixo</string>
+    <string name="a11y_move_previous_page">Mover para a página anterior</string>
+    <string name="a11y_move_next_page">Mover para a próxima página</string>
     <string name="a11y_moved">Item movido</string>
     <string name="a11y_swatch_tone">%1$s, tom %2$d</string>
     <string name="a11y_expanded">Expandido</string>

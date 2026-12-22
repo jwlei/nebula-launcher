@@ -712,7 +712,6 @@
     <string name="surface_own_style_on">Défini ici, remplace le thème</string>
     <string name="surface_own_style_off">Suit Thème, %1$s</string>
     <string name="style_tab">Thème</string>
-    <string name="color_palette">Palette de couleurs</string>
     <string name="palette_system">Système</string>
     <string name="palette_wallpaper">Fond d’écran</string>
     <string name="palette_seed_title">Couleur de palette personnalisée</string>
@@ -1073,8 +1072,6 @@
     <string name="a11y_move_down">Déplacer vers le bas</string>
     <string name="a11y_move_previous_page">Déplacer vers la page précédente</string>
     <string name="a11y_move_next_page">Déplacer vers la page suivante</string>
-    <string name="a11y_move_to_dock">Déplacer vers le dock</string>
-    <string name="a11y_move_to_home">Déplacer vers l’écran d’accueil</string>
     <string name="a11y_moved">Déplacé</string>
     <string name="a11y_swatch_tone">%1$s, nuance %2$d</string>
     <string name="a11y_expanded">Développé</string>

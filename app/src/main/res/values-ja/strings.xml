@@ -9,8 +9,6 @@
     <string name="remove_page">このページを削除</string>
     <string name="page_removed">ページを削除しました</string>
     <string name="set_default_page">このページをメインページにする</string>
-    <string name="move_page_left">ページを左に移動</string>
-    <string name="move_page_right">ページを右に移動</string>
     <string name="settings_title">ランチャーの設定</string>
     <string name="search_apps">アプリを検索</string>
     <string name="drawer_search_hint">検索</string>
@@ -134,7 +132,6 @@
     <string name="device_admin_inactive">デバイス管理アプリがオフです</string>
     <string name="device_admin_inactive_summary">オンにするまで「画面をロック」は動作しません。タップしてオンにしてください</string>
     <string name="icon_pack">アイコンパック</string>
-    <string name="scroll_effect">ページのスクロール効果</string>
     <string name="icon_shape">アイコンの形状</string>
     <string name="reset_custom_icons">カスタムアイコンをリセット</string>
     <!-- Under Reset custom icons: no custom icons are set. -->
@@ -178,7 +175,6 @@
     <string name="drawer_auto_keyboard">開いたときにキーボードを表示</string>
     <string name="drawer_swipe_indicator">スワイプインジケーター</string>
     <string name="drawer_swipe_indicator_summary">ドックの上に小さな矢印を表示します</string>
-    <string name="drawer_swipe_haptic">触覚フィードバック</string>
     <string name="drawer_swipe_haptic_summary">上にスワイプしてドロワーが開き始めたときに振動します</string>
     <string name="drawer_tab_bar">タブバーの位置</string>
     <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
@@ -207,7 +203,6 @@
     <string name="category_productivity">仕事効率化</string>
     <string name="category_finance">ファイナンス</string>
     <string name="drawer_icon_scale">アイコンサイズ</string>
-    <string name="drawer_bg_opacity">背景の不透明度</string>
     <string name="drawer_bg_blur">背景のぼかし</string>
     <string name="drawer_fast_scroller">高速スクロールバー</string>
     <string name="drawer_labels">アイコンのラベル</string>
@@ -225,7 +220,6 @@
     <string name="hide_label">ラベルを非表示</string>
     <string name="change_icon">アイコンを変更</string>
     <string name="select_apps">アプリを選択</string>
-    <string name="checklist_hide_placed">他のグループにあるアプリを非表示</string>
     <string name="drawer_tab_empty">このタブにはまだアプリがありません</string>
     <string name="sort">並べ替え</string>
     <string name="move_to_drawer">ドロワーに移動</string>
@@ -312,7 +306,6 @@
     <string name="label_size">ラベルのサイズ</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">ラベルの色</string>
-    <string name="style_home_label_color">ホーム画面のラベルの色</string>
     <string name="label_shadow">ラベルの影</string>
     <string name="icon_shadow">アイコンの影</string>
     <string name="icon_glass">ガラスの背景</string>
@@ -322,8 +315,6 @@
     <string name="icon_glass_smoked">スモーク</string>
     <string name="glass_frost">すりガラスの強さ</string>
     <string name="glass_tint">色合い</string>
-    <string name="folder_glass_blur">背景のぼかし</string>
-    <string name="folder_glass_blur_note">ウィンドウの背後にある壁紙とアイコンをぼかします</string>
     <string name="icon_swipe_indicator">スワイプ操作のあるアイコンに印を付ける</string>
     <string name="badge_style">バッジのスタイル</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
@@ -336,7 +327,6 @@
     <string name="badge_color">バッジの色</string>
     <string name="badge_color_icon">アプリのアイコンに合わせる</string>
     <string name="badge_text_color">数字の色</string>
-    <string name="badge_corner_radius">角の丸み</string>
     <string name="badge_outline">縁取り</string>
     <string name="badge_position">バッジの位置</string>
     <string name="badge_on_corner">バッジを角に重ねる</string>
@@ -374,7 +364,6 @@
     <string name="folder_icon_outline">アクセントカラーの縁取り</string>
     <string name="folder_match_window_color">フォルダウィンドウの色に合わせる</string>
     <string name="folder_plate_color">色</string>
-    <string name="folder_columns">列数</string>
     <string name="folder_columns_auto">自動</string>
     <string name="folder_labels">アイコンのラベル</string>
     <string name="folder_close_on_launch">アプリの起動後に閉じる</string>
@@ -438,7 +427,6 @@
     <string name="auto_backups_latest">最新: %1$s</string>
     <string name="restore_backup_q">このバックアップを復元しますか？</string>
     <string name="import_confirm_own">ホーム画面とすべての設定が、バックアップの内容に置き換わります。現在の状態は事前に「自動バックアップ」に保存されます。</string>
-    <string name="import_confirm_other_look">ホーム画面が、他のランチャーのバックアップのレイアウトに置き換わります。グリッド、フォルダの外観、アイコンサイズ、ラベル、アイコンパックも引き継がれます。その他の設定は変わりません。現在の状態は事前に「自動バックアップ」に保存されます。</string>
     <string name="restore">復元</string>
     <string name="settings_section_backup">バックアップ</string>
     <string name="back">戻る</string>
@@ -494,10 +482,7 @@
     <string name="corner_squircle">スクワークル</string>
     <string name="corner_cut">カット</string>
     <string name="dock_bg_behind_nav">ナビゲーションバーの背後まで表示</string>
-    <string name="dock_bg_padding">背景と画面端の間に余白を入れる</string>
     <string name="folder_shadow">ウィンドウの影</string>
-    <string name="drawer_infinite_scroll">無限スクロール</string>
-    <string name="drawer_page_effect">ページの切り替え効果</string>
     <string name="drawer_transition">切り替えアニメーション</string>
     <!-- How the app drawer opens. -->
     <string name="transition_slide_up">スライドアップ</string>
@@ -518,7 +503,6 @@
     <string name="folder_window_radius">ウィンドウの角の丸み</string>
     <string name="drawer_bar_filled">背景を塗りつぶす</string>
     <string name="drawer_search_bar">ドロワーの検索バー</string>
-    <string name="drawer_scrubber_color">高速スクロールバーの色</string>
     <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">タブを固定</string>
     <string name="drawer_isolate_tabs_summary">横にスワイプしてもタブが切り替わらないようにします</string>
@@ -588,7 +572,6 @@
     <string name="group_folders_header">フォルダ</string>
     <string name="group_empty">空</string>
     <string name="picker_tab_apps">アプリ</string>
-    <string name="swipe_down_haptic">下スワイプ時の触覚フィードバック</string>
     <string name="swipe_down_haptic_summary">下にスワイプして通知パネルが開くときに軽く振動します</string>
     <string name="picker_tab_shortcuts">ショートカット</string>
     <string name="search_folders">フォルダを検索</string>
@@ -667,15 +650,10 @@
     <string name="group_folder_window">ウィンドウ</string>
     <string name="group_one_finger">1本指</string>
     <string name="group_two_fingers">2本指</string>
-    <!-- A letter sample in a lettering, as fonts are shown. -->
-    <string name="style_strip_sample">Aa</string>
 
     <string name="dock_enabled">ドックを表示</string>
     <string name="dock_pages">ドックのページ数</string>
     <string name="dock_bg_style">ドックの背景</string>
-    <string name="dock_bg_opacity">背景の不透明度</string>
-    <string name="dock_bg_blur">背景のぼかし</string>
-    <string name="dock_bg_radius">背景の角の丸み</string>
     <string name="dock_labels">アイコンのラベル</string>
     <string name="dock_icon_scale">アイコンサイズ</string>
     <!-- The dock's background. -->
@@ -686,12 +664,9 @@
     <string name="color_with_opacity">%1$s、%2$d%%</string>
     <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
     <string name="color_hue">色</string>
-    <string name="color_shade">明暗</string>
     <string name="color_hex">Hex</string>
     <string name="color_recent">最近使った色</string>
-    <string name="custom_color_title">カスタムカラー</string>
     <string name="dock_padding_h">左右の余白</string>
-    <string name="dock_padding_v">上下の余白</string>
     <string name="drawer_padding_h">左右の余白</string>
     <string name="drawer_padding_v">上下の余白</string>
     <string name="desktop_padding_h">ページの左右の余白</string>
@@ -709,12 +684,10 @@
     <string name="desktop_unlock_hint">ホーム画面を変更できるようにするには、南京錠を長押しします</string>
     <string name="desktop_auto_relock">自動的に再ロック</string>
     <string name="desktop_auto_relock_on">アプリを開くか画面がオフになると、レイアウトが再びロックされます</string>
-    <string name="desktop_auto_relock_off">レイアウトはロック解除のままになります（再びロックするには、[設定] &gt; [ホーム画面] &gt; [詳細設定] &gt; [レイアウトをロック]）</string>
     <string name="page_indicator">ページインジケーター</string>
     <string name="page_indicator_auto_hide">ページインジケーターを自動で隠す</string>
     <string name="page_indicator_auto_hide_summary">ページの切り替え中のみ表示します</string>
     <string name="page_indicator_color">インジケーターの色</string>
-    <string name="infinite_scroll">無限スクロール</string>
     <string name="remove_empty_pages">空のページを削除</string>
     <string name="remove_empty_pages_one_summary">空のページは1つまで残り、それ以上はページを離れると削除されます</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
@@ -737,16 +710,10 @@
     <string name="mode_off">オフ</string>
     <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
     <string name="wallpaper_scroll_reverse">逆方向</string>
-    <string name="reshape_legacy">旧式アイコンの形状を整える</string>
-    <string name="reshape_legacy_auto">サイズ調整のみ</string>
-    <string name="reshape_legacy_on">サイズ調整と背景の追加</string>
-    <string name="normalize_icon_size">アイコンサイズを統一</string>
-    <string name="normalize_icon_size_summary">大きいアイコンをMaterialガイドラインに合わせて縮小します</string>
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">引っ張って検索</string>
     <string name="folder_prioritize_first">最初のアイコンを優先</string>
     <string name="folder_prioritize_first_summary">フォルダアイコンの中で、最初のアプリを大きく、残りを小さく表示します</string>
-    <string name="label_customize">ラベルをカスタマイズ</string>
     <string name="folder_icon_scale">アイコンサイズ</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -773,7 +740,6 @@
     <string name="desktop_grid">ホーム画面のグリッド</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">ウィジェットの角の丸み</string>
-    <string name="show_scrims">影を表示</string>
     <string name="show_scrims_summary">ステータスバーとドックの背後に淡い影を付けます</string>
     <string name="wallpaper_zoom">壁紙のズーム効果</string>
     <string name="auto_add_apps">新しいアプリをホーム画面に追加</string>
@@ -798,30 +764,21 @@
     <string name="font_condensed">コンデンス</string>
     <string name="font_serif">セリフ</string>
     <string name="font_monospace">等幅</string>
-    <string name="dock_infinite_scroll">無限スクロール</string>
-    <string name="dock_match_desktop">ホーム画面のアイコンサイズに合わせる</string>
     <!-- The dock drawn on top of the home screen. -->
     <string name="dock_overlay">オーバーレイ表示</string>
     <string name="dock_overlay_summary">ドックをホーム画面の下ではなく、上に重ねて表示します</string>
     <string name="dock_auto_close">自動的に閉じる</string>
     <string name="dock_remember_position">位置を記憶</string>
     <!-- Group labels on the grouped settings pages (the root list and Styles). -->
-    <string name="settings_group_screens">画面</string>
     <string name="settings_group_customize">カスタマイズ</string>
     <string name="style_group_theme">テーマ</string>
-    <string name="style_group_surfaces">各部の外観</string>
     <string name="style_tab">スタイル</string>
-    <string name="color_palette">カラーパレット</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">システム</string>
     <string name="palette_wallpaper">壁紙</string>
-    <string name="palette_custom">カスタム</string>
     <string name="palette_seed_title">カスタムパレットの色</string>
-    <string name="palette_seed_hint">Hexカラー（例: 3366FF）</string>
-    <string name="palette_seed_invalid">有効なHexカラーではありません</string>
     <string name="style_popup">長押しメニュー</string>
     <string name="style_cards">カード</string>
-    <string name="style_bar_glass_note">背景色の代わりにガラスが使用されます。ガラスは検索バーのページで設定できます。</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">背景</string>
     <string name="style_slot_text">テキスト</string>
@@ -900,13 +857,9 @@
     <string name="search_calculator">電卓</string>
     <string name="search_hidden_apps">非表示のアプリを検索</string>
     <string name="search_hidden_apps_summary">非表示のアプリも検索結果に表示します</string>
-    <string name="search_private_keyboard">プライベートキーボードモード</string>
-    <string name="search_private_keyboard_summary">検索内容を学習しないようキーボードに要求します</string>
     <string name="home_button_action">ホームボタンの操作</string>
     <string name="settings_search_hint">設定を検索</string>
     <string name="desktop_search_bar">ホーム画面の検索バー</string>
-    <string name="search_bar_placement">配置</string>
-    <string name="search_bar_none">なし</string>
     <string name="search_bar_above_dock">ドックの上</string>
     <string name="search_bar_below_dock">ドックの下</string>
     <string name="search_bar_persistent">常に下部に表示</string>
@@ -914,13 +867,8 @@
     <string name="search_bar_widget">ページ上のウィジェット</string>
     <string name="search_bar_wireframe">ワイヤーフレーム</string>
     <string name="search_bar_wireframe_summary">塗りつぶさず、輪郭だけを表示します</string>
-    <string name="search_bar_shadow">影</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
-    <string name="search_bar_hint_text">「検索」の文字を表示</string>
-    <string name="drawer_bar_hint_text">「検索」の文字を表示</string>
-    <string name="search_window_hint_text">「検索」の文字を表示</string>
     <string name="search_recent_searches">最近の検索</string>
-    <string name="search_recent_searches_summary">プライベートキーボードモードがオフのときのみ保存されます</string>
     <!-- The switch for the apps the empty search window suggests: the recent apps row, or with the Window style the three tabs below. -->
     <string name="search_suggested_apps">おすすめのアプリ</string>
     <!-- "Window" is the Search window style option (search_window_window). -->
@@ -934,9 +882,6 @@
     <string name="search_bar_chip_voice">音声検索</string>
     <string name="search_bar_chip_assistant">アシスタント</string>
     <string name="search_bar_chip_date">日付</string>
-    <string name="drawer_search_global">ドロワーの検索で全体検索を開く</string>
-    <string name="drawer_keyboard_turns_off_global">ドロワーの検索バーに直接入力できるように、「ドロワーの検索で全体検索を開く」もオフになります。そちらを再びオンにすると、ドロワーを開いてもキーボードは表示されなくなります。</string>
-    <string name="turn_on">オンにする</string>
     <!-- %1$s is the search engine, %2$s what to search for. -->
     <string name="search_web_for">%1$sで「%2$s」を検索</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
@@ -963,8 +908,6 @@
     <string name="needs_swipe_up_drawer">「ジェスチャー」で「上にスワイプ」を「アプリドロワーを開く」に設定する必要があります</string>
     <string name="needs_dock">「ドック」で「ドックを表示」をオンにする必要があります</string>
     <string name="needs_badges">「アイコンとラベル」で「通知バッジ」をオンにする必要があります</string>
-    <string name="needs_two_line_labels">「ホーム画面」で「ラベルを1行で表示」がオンになっています</string>
-    <string name="needs_animations">「ホーム画面」でアニメーションがオフになっています</string>
     <string name="needs_phone_animations">端末の設定でアニメーションがオフになっています</string>
     <string name="infinite_scroll_summary">最後のページからスワイプで最初のページに移動します。左右のスワイプジェスチャーは無効になります</string>
     <string name="settings_search_no_matches">「%1$s」に一致する設定はありません</string>
@@ -1074,9 +1017,6 @@
     <string name="feed_enabled_subtitle">ホーム画面の最初のページの前に、フィードを追加のページとして表示します</string>
     <string name="feed_card_colors">カードの色</string>
     <string name="feed_edge_swipe">左端からスワイプして開く</string>
-    <string name="feed_show_search">検索バー</string>
-    <string name="feed_bg_blur">背景のぼかし</string>
-    <string name="feed_shade_color">背景を覆う色</string>
     <string name="feed_show_media">メディアの再生中に表示</string>
     <string name="cards_media_title">メディアコントロール</string>
     <string name="feed_show_calendar">今後の予定を表示</string>
@@ -1155,8 +1095,6 @@
     <string name="onboarding_privacy_link"><u>プライバシーポリシー</u></string>
     <string name="onboarding_previous">前へ</string>
     <string name="onboarding_skip">スキップ</string>
-    <string name="onboarding_look_title">ベースのデザインを選ぶ</string>
-    <string name="onboarding_look_summary">ワンタップで画面全体の見た目が変わります。細かい調整は次のステップで行えます。</string>
     <!-- Ready-made looks for the home screen. -->
     <string name="onboarding_look_classic">クラシック</string>
     <string name="onboarding_look_glass">ガラス</string>
@@ -1202,8 +1140,6 @@
     <!-- Phase 8: backup extras -->
     <string name="share_backup">バックアップを共有</string>
     <string name="reset_to_default">デフォルトに戻す</string>
-    <string name="reset_to_default_subtitle">レイアウトとすべての設定を消去します</string>
-    <string name="reset_to_default_message">ホーム画面のレイアウトを消去し、すべての設定をリセットします。現在の状態は事前に「自動バックアップ」に保存されるため、あとで復元できます。</string>
     <string name="reset_done">ランチャーをデフォルトに戻しました</string>
     <string name="reset_failed">リセットに失敗しました: %1$s</string>
     <string name="quick_start">クイックスタート</string>
@@ -1234,10 +1170,6 @@
     <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
     <string name="edit_preview">プレビュー</string>
     <string name="edit_name">名前</string>
-    <string name="edit_no_changes">変更なし</string>
-    <string name="edit_change_renamed">名前を変更</string>
-    <string name="edit_change_hidden">名前を非表示</string>
-    <string name="edit_change_icon">アイコン: %1$s</string>
     <string name="edit_shape_default">デフォルト（ランチャーの形状）</string>
     <plurals name="save_changes">
         <item quantity="other">%d件の変更を保存</item>
@@ -1246,7 +1178,6 @@
     <string name="edit_widgets_title">ウィジェット</string>
     <string name="search_widgets_hint">ウィジェットを検索</string>
     <string name="edit_home_page">メインページ</string>
-    <string name="edit_make_home_page">このページをメインページにする</string>
     <string name="edit_home_page_set">メインページに設定しました</string>
     <string name="shortcut_row_subtitle">ショートカット</string>
     <string name="launcher_action_row_subtitle">ランチャーの操作</string>
@@ -1264,6 +1195,10 @@
         <item quantity="other">%d個のアクティビティ</item>
     </plurals>
     <string name="launch_failed">起動できませんでした</string>
+    <string name="a11y_move_left">左に移動</string>
+    <string name="a11y_move_right">右に移動</string>
+    <string name="a11y_move_up">上に移動</string>
+    <string name="a11y_move_down">下に移動</string>
     <!-- Move item (#607): a screen reader's way to pick where a home, dock or
          folder icon goes. The spots it explores say where they are; a double
          tap drops the icon and says where it landed. -->

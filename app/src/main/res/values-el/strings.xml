@@ -8,8 +8,6 @@
     <string name="remove_page">Αφαίρεση αυτής της σελίδας</string>
     <string name="page_removed">Η σελίδα αφαιρέθηκε</string>
     <string name="set_default_page">Ορισμός ως αρχική σελίδα</string>
-    <string name="move_page_left">Μετακίνηση σελίδας αριστερά</string>
-    <string name="move_page_right">Μετακίνηση σελίδας δεξιά</string>
     <string name="settings_title">Ρυθμίσεις εφαρμογής εκκίνησης</string>
     <string name="search_apps">Αναζήτηση εφαρμογών</string>
     <string name="drawer_search_hint">Αναζήτηση</string>
@@ -139,7 +137,6 @@
     <string name="device_admin_inactive">Ο διαχειριστής συσκευής είναι ανενεργός</string>
     <string name="device_admin_inactive_summary">Το κλείδωμα οθόνης δεν λειτουργεί μέχρι να ενεργοποιηθεί. Πατήστε για ενεργοποίηση</string>
     <string name="icon_pack">Πακέτο εικονιδίων</string>
-    <string name="scroll_effect">Εφέ κύλισης σελίδας</string>
     <string name="icon_shape">Σχήμα εικονιδίων</string>
     <string name="reset_custom_icons">Επαναφορά προσαρμοσμένων εικονιδίων</string>
     <!-- Under Reset custom icons: no custom icons are set. -->
@@ -186,7 +183,6 @@
     <string name="drawer_auto_keyboard">Εμφάνιση πληκτρολογίου κατά το άνοιγμα</string>
     <string name="drawer_swipe_indicator">Ένδειξη σύρσης</string>
     <string name="drawer_swipe_indicator_summary">Τοποθέτηση ενός μικρού βέλους πάνω από το Dock</string>
-    <string name="drawer_swipe_haptic">Απτική ανάδραση</string>
     <string name="drawer_swipe_haptic_summary">Δόνηση όταν η σύρση προς τα πάνω αρχίζει να ανοίγει το συρτάρι</string>
     <string name="drawer_tab_bar">Θέση γραμμής καρτελών</string>
     <!-- Where the drawer's tab bar or search bar goes; Hidden shows none. -->
@@ -215,7 +211,6 @@
     <string name="category_productivity">Παραγωγικότητα</string>
     <string name="category_finance">Οικονομικά</string>
     <string name="drawer_icon_scale">Μέγεθος εικονιδίων</string>
-    <string name="drawer_bg_opacity">Αδιαφάνεια φόντου</string>
     <string name="drawer_bg_blur">Θόλωμα φόντου</string>
     <string name="drawer_fast_scroller">Γρήγορη κύλιση</string>
     <string name="drawer_labels">Ετικέτες εικονιδίων</string>
@@ -233,7 +228,6 @@
     <string name="hide_label">Απόκρυψη ετικέτας</string>
     <string name="change_icon">Αλλαγή εικονιδίου</string>
     <string name="select_apps">Επιλογή εφαρμογών</string>
-    <string name="checklist_hide_placed">Απόκρυψη εφαρμογών σε άλλες ομάδες</string>
     <string name="drawer_tab_empty">Δεν υπάρχουν ακόμα εφαρμογές σε αυτή την καρτέλα</string>
     <string name="sort">Ταξινόμηση</string>
     <string name="move_to_drawer">Μετακίνηση στο συρτάρι</string>
@@ -321,7 +315,6 @@
     <string name="label_size">Μέγεθος ετικέτας</string>
     <string name="label_size_value">%1$d sp</string>
     <string name="label_color">Χρώμα ετικέτας</string>
-    <string name="style_home_label_color">Χρώμα ετικετών αρχικής οθόνης</string>
     <string name="label_shadow">Σκιά ετικέτας</string>
     <string name="icon_shadow">Σκιά εικονιδίου</string>
     <string name="icon_glass">Γυάλινο φόντο</string>
@@ -331,8 +324,6 @@
     <string name="icon_glass_smoked">Φιμέ</string>
     <string name="glass_frost">Θάμπωμα</string>
     <string name="glass_tint">Χρώμα απόχρωσης</string>
-    <string name="folder_glass_blur">Θόλωμα φόντου</string>
-    <string name="folder_glass_blur_note">Θολώνει την ταπετσαρία και τα εικονίδια πίσω από το παράθυρο</string>
     <string name="icon_swipe_indicator">Σήμανση εικονιδίων με ενέργειες σύρσης</string>
     <string name="badge_style">Στυλ ένδειξης</string>
     <!-- A badge is the mark on an icon whose app has notifications. Dots has no number,
@@ -345,7 +336,6 @@
     <string name="badge_color">Χρώμα ένδειξης</string>
     <string name="badge_color_icon">Ίδιο με το εικονίδιο εφαρμογής</string>
     <string name="badge_text_color">Χρώμα αριθμού</string>
-    <string name="badge_corner_radius">Ακτίνα γωνίας</string>
     <string name="badge_outline">Περίγραμμα</string>
     <string name="badge_position">Θέση ένδειξης</string>
     <string name="badge_on_corner">Ένδειξη στη γωνία</string>
@@ -383,7 +373,6 @@
     <string name="folder_icon_outline">Περίγραμμα έμφασης</string>
     <string name="folder_match_window_color">Ταίριασμα με το χρώμα παραθύρου φακέλου</string>
     <string name="folder_plate_color">Χρώμα</string>
-    <string name="folder_columns">Στήλες</string>
     <string name="folder_columns_auto">Αυτόματο</string>
     <string name="folder_labels">Ετικέτες εικονιδίων</string>
     <string name="folder_close_on_launch">Κλείσιμο μετά την εκκίνηση</string>
@@ -423,6 +412,7 @@
     <string name="auto_backups_latest">Τελευταίο %1$s</string>
     <string name="restore_backup_q">Επαναφορά αυτού του αντιγράφου ασφαλείας;</string>
     <string name="import_confirm_own">Αυτό αντικαθιστά την αρχική οθόνη και όλες τις ρυθμίσεις σας με εκείνες του αντιγράφου ασφαλείας. Η τρέχουσα διάταξή σας αποθηκεύεται πρώτα στα Αυτόματα αντίγραφα ασφαλείας.</string>
+    <string name="import_confirm_other">Αυτό αντικαθιστά την αρχική σας οθόνη με τη διάταξη από αντίγραφο ασφαλείας άλλης εφαρμογής εκκίνησης. Οι υπόλοιπες ρυθμίσεις σας παραμένουν. Η τρέχουσα διάταξή σας αποθηκεύεται πρώτα στα Αυτόματα αντίγραφα ασφαλείας.</string>
     <string name="restore">Επαναφορά</string>
     <string name="settings_section_backup">Αντίγραφα ασφαλείας</string>
     <string name="back">Πίσω</string>
@@ -478,10 +468,7 @@
     <string name="corner_squircle">Υπερέλλειψη</string>
     <string name="corner_cut">Κομμένη</string>
     <string name="dock_bg_behind_nav">Σχεδίαση πίσω από τη γραμμή πλοήγησης</string>
-    <string name="dock_bg_padding">Εσοχή φόντου από τις άκρες</string>
     <string name="folder_shadow">Σκιά παραθύρου</string>
-    <string name="drawer_infinite_scroll">Ατέρμονη κύλιση</string>
-    <string name="drawer_page_effect">Εφέ μετάβασης σελίδας</string>
     <string name="drawer_transition">Κίνηση μετάβασης</string>
     <!-- How the app drawer opens. -->
     <string name="transition_slide_up">Ολίσθηση προς τα πάνω</string>
@@ -502,7 +489,6 @@
     <string name="folder_window_radius">Ακτίνα γωνίας παραθύρου</string>
     <string name="drawer_bar_filled">Γεμάτο φόντο</string>
     <string name="drawer_search_bar">Γραμμή αναζήτησης συρταριού</string>
-    <string name="drawer_scrubber_color">Χρώμα γρήγορης κύλισης</string>
     <!-- Keeps a sideways swipe from changing the tab. -->
     <string name="drawer_isolate_tabs">Απομόνωση καρτελών</string>
     <string name="drawer_isolate_tabs_summary">Αποτροπή αλλαγής καρτελών κατά την πλάγια σύρση</string>
@@ -575,7 +561,6 @@
     <string name="group_folders_header">Φάκελοι</string>
     <string name="group_empty">Κενό</string>
     <string name="picker_tab_apps">Εφαρμογές</string>
-    <string name="swipe_down_haptic">Απτική ανάδραση στη σύρση προς τα κάτω</string>
     <string name="swipe_down_haptic_summary">Ένα ελαφρύ χτύπημα καθώς η σύρση προς τα κάτω ανοίγει τις ειδοποιήσεις</string>
     <string name="picker_tab_shortcuts">Συντομεύσεις</string>
     <string name="search_folders">Αναζήτηση φακέλων</string>
@@ -656,15 +641,10 @@
     <string name="group_folder_window">Παράθυρο</string>
     <string name="group_one_finger">Ένα δάχτυλο</string>
     <string name="group_two_fingers">Δύο δάχτυλα</string>
-    <!-- A letter sample in a lettering, as fonts are shown. -->
-    <string name="style_strip_sample">Αα</string>
 
     <string name="dock_enabled">Εμφάνιση Dock</string>
     <string name="dock_pages">Σελίδες Dock</string>
     <string name="dock_bg_style">Φόντο Dock</string>
-    <string name="dock_bg_opacity">Αδιαφάνεια φόντου</string>
-    <string name="dock_bg_blur">Θόλωμα φόντου</string>
-    <string name="dock_bg_radius">Ακτίνα φόντου</string>
     <string name="dock_labels">Ετικέτες εικονιδίων</string>
     <string name="dock_icon_scale">Μέγεθος εικονιδίων</string>
     <!-- The dock's background. -->
@@ -675,12 +655,9 @@
     <string name="color_with_opacity">%1$s, %2$d%%</string>
     <!-- Sliders that pick a color: its hue, and how light or dark it is. -->
     <string name="color_hue">Χρώμα</string>
-    <string name="color_shade">Απόχρωση</string>
     <string name="color_hex">Hex</string>
     <string name="color_recent">Πρόσφατα</string>
-    <string name="custom_color_title">Προσαρμοσμένο χρώμα</string>
     <string name="dock_padding_h">Οριζόντιο περιθώριο</string>
-    <string name="dock_padding_v">Κατακόρυφο περιθώριο</string>
     <string name="drawer_padding_h">Οριζόντιο περιθώριο</string>
     <string name="drawer_padding_v">Κατακόρυφο περιθώριο</string>
     <string name="desktop_padding_h">Οριζόντιο περιθώριο σελίδας</string>
@@ -698,12 +675,10 @@
     <string name="desktop_unlock_hint">Πατήστε παρατεταμένα το λουκέτο για να επιτρέψετε αλλαγές στην αρχική οθόνη</string>
     <string name="desktop_auto_relock">Αυτόματο επανακλείδωμα</string>
     <string name="desktop_auto_relock_on">Η διάταξη κλειδώνει ξανά αφού ανοίξετε μια εφαρμογή ή σβήσει η οθόνη</string>
-    <string name="desktop_auto_relock_off">Η διάταξη παραμένει ξεκλείδωτη (κλειδώστε την ξανά από Ρυθμίσεις &gt; Αρχική οθόνη &gt; Σύνθετα &gt; Κλείδωμα διάταξης)</string>
     <string name="page_indicator">Ένδειξη σελίδας</string>
     <string name="page_indicator_auto_hide">Αυτόματη απόκρυψη ένδειξης σελίδας</string>
     <string name="page_indicator_auto_hide_summary">Εμφάνιση μόνο κατά την αλλαγή σελίδων</string>
     <string name="page_indicator_color">Χρώμα ένδειξης</string>
-    <string name="infinite_scroll">Ατέρμονη κύλιση</string>
     <string name="remove_empty_pages">Αφαίρεση κενών σελίδων</string>
     <string name="remove_empty_pages_one_summary">Μία κενή σελίδα μπορεί να παραμείνει· όσες είναι παραπάνω αφαιρούνται όταν τις αφήνετε</string>
     <!-- Looks of the page indicator, under the home screen's pages. -->
@@ -726,16 +701,10 @@
     <string name="mode_off">Ανενεργό</string>
     <!-- A choice of "Scroll wallpaper with pages": the other way round. -->
     <string name="wallpaper_scroll_reverse">Αντίστροφη</string>
-    <string name="reshape_legacy">Αναδιαμόρφωση παλαιών εικονιδίων</string>
-    <string name="reshape_legacy_auto">Μόνο αλλαγή κλίμακας</string>
-    <string name="reshape_legacy_on">Αλλαγή κλίμακας και προσθήκη φόντου</string>
-    <string name="normalize_icon_size">Κανονικοποίηση μεγέθους εικονιδίων</string>
-    <string name="normalize_icon_size_summary">Σμίκρυνση μεγάλων εικονιδίων ώστε να ταιριάζουν με τις οδηγίες Material</string>
     <!-- Dragging on (upwards) past the end of the app list opens search. -->
     <string name="drawer_pull_to_search">Τράβηγμα για αναζήτηση</string>
     <string name="folder_prioritize_first">Προτεραιότητα στο πρώτο εικονίδιο</string>
     <string name="folder_prioritize_first_summary">Η πρώτη εφαρμογή μεγάλη στο εικονίδιο του φακέλου, οι υπόλοιπες μικρές</string>
-    <string name="label_customize">Προσαρμογή ετικετών</string>
     <string name="folder_icon_scale">Μέγεθος εικονιδίων</string>
 
     <!-- Animations for moving between pages, named for what they look like. -->
@@ -762,7 +731,6 @@
     <string name="desktop_grid">Πλέγμα επιφάνειας</string>
     <string name="grid_value">%1$d × %2$d</string>
     <string name="widget_corner_radius">Ακτίνα γωνίας γραφικών στοιχείων</string>
-    <string name="show_scrims">Εμφάνιση σκίασης</string>
     <string name="show_scrims_summary">Μια απαλή σκιά πίσω από τη γραμμή κατάστασης και το Dock</string>
     <string name="wallpaper_zoom">Εφέ ζουμ ταπετσαρίας</string>
     <string name="auto_add_apps">Προσθήκη νέων εφαρμογών στην Αρχική οθόνη</string>
@@ -787,30 +755,21 @@
     <string name="font_condensed">Συμπυκνωμένη</string>
     <string name="font_serif">Serif</string>
     <string name="font_monospace">Σταθερού πλάτους</string>
-    <string name="dock_infinite_scroll">Ατέρμονη κύλιση</string>
-    <string name="dock_match_desktop">Ταίριασμα μεγέθους εικονιδίων επιφάνειας</string>
     <!-- The dock drawn on top of the home screen. -->
     <string name="dock_overlay">Εμφάνιση ως επικάλυψη</string>
     <string name="dock_overlay_summary">Το Dock κάθεται πάνω από την αρχική οθόνη αντί για κάτω από αυτήν</string>
     <string name="dock_auto_close">Αυτόματο κλείσιμο</string>
     <string name="dock_remember_position">Απομνημόνευση θέσης</string>
     <!-- Group labels on the grouped settings pages (the root list and Styles). -->
-    <string name="settings_group_screens">Οθόνες</string>
     <string name="settings_group_customize">Προσαρμογή</string>
     <string name="style_group_theme">Θέμα</string>
-    <string name="style_group_surfaces">Επιφάνειες</string>
     <string name="style_tab">Στυλ</string>
-    <string name="color_palette">Χρωματική παλέτα</string>
     <!-- Where the app's colors come from. -->
     <string name="palette_system">Σύστημα</string>
     <string name="palette_wallpaper">Ταπετσαρία</string>
-    <string name="palette_custom">Προσαρμοσμένη</string>
     <string name="palette_seed_title">Προσαρμοσμένο χρώμα παλέτας</string>
-    <string name="palette_seed_hint">Χρώμα Hex, π.χ. 3366FF</string>
-    <string name="palette_seed_invalid">Μη έγκυρο χρώμα hex</string>
     <string name="style_popup">Αναδυόμενο μενού</string>
     <string name="style_cards">Κάρτες</string>
-    <string name="style_bar_glass_note">Το γυαλί αντικαθιστά το χρώμα επιφάνειας. Ρυθμίζεται στη σελίδα της ίδιας της γραμμής.</string>
     <!-- The parts of a surface (dock, drawer, ...) whose color can be set. -->
     <string name="style_slot_surface">Φόντο</string>
     <string name="style_slot_text">Κείμενο</string>
@@ -890,13 +849,9 @@
     <string name="search_calculator">Αριθμομηχανή</string>
     <string name="search_hidden_apps">Αναζήτηση κρυφών εφαρμογών</string>
     <string name="search_hidden_apps_summary">Οι κρυφές εφαρμογές θα εμφανίζονται στα αποτελέσματα αναζήτησης</string>
-    <string name="search_private_keyboard">Ιδιωτική λειτουργία πληκτρολογίου</string>
-    <string name="search_private_keyboard_summary">Ζητά από το πληκτρολόγιο να μην μαθαίνει από τις αναζητήσεις σας</string>
     <string name="home_button_action">Ενέργεια κουμπιού αρχικής</string>
     <string name="settings_search_hint">Αναζήτηση ρυθμίσεων</string>
     <string name="desktop_search_bar">Γραμμή αναζήτησης επιφάνειας</string>
-    <string name="search_bar_placement">Τοποθέτηση</string>
-    <string name="search_bar_none">Καμία</string>
     <string name="search_bar_above_dock">Πάνω από το Dock</string>
     <string name="search_bar_below_dock">Κάτω από το Dock</string>
     <string name="search_bar_persistent">Πάντα εμφάνιση κάτω</string>
@@ -904,20 +859,12 @@
     <string name="search_bar_widget">Γραφικό στοιχείο χώρου εργασίας</string>
     <string name="search_bar_wireframe">Στυλ περιγράμματος (Wireframe)</string>
     <string name="search_bar_wireframe_summary">Μόνο περίγραμμα, χωρίς γέμισμα</string>
-    <string name="search_bar_shadow">Σκιά</string>
     <!-- These three name the hint in a search bar: use the same word as search_hint. -->
-    <string name="search_bar_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
-    <string name="drawer_bar_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
-    <string name="search_window_hint_text">Εμφάνιση κειμένου «Αναζήτηση»</string>
     <string name="search_recent_searches">Πρόσφατες αναζητήσεις</string>
-    <string name="search_recent_searches_summary">Διατηρούνται μόνο όσο το Ιδιωτικό πληκτρολόγιο είναι ανενεργό</string>
     <string name="search_bar_chips">Κουμπιά</string>
     <string name="search_bar_chip_voice">Φωνητική αναζήτηση</string>
     <string name="search_bar_chip_assistant">Βοηθός</string>
     <string name="search_bar_chip_date">Ημερομηνία</string>
-    <string name="drawer_search_global">Η αναζήτηση συρταριού ανοίγει την καθολική αναζήτηση</string>
-    <string name="drawer_keyboard_turns_off_global">Αυτό απενεργοποιεί επίσης το «Η αναζήτηση συρταριού ανοίγει την καθολική αναζήτηση», ώστε να μπορείτε να πληκτρολογείτε στη γραμμή αναζήτησης του ίδιου του συρταριού. Η εκ νέου ενεργοποίησή του σταματά το άνοιγμα του πληκτρολογίου μαζί με το συρτάρι.</string>
-    <string name="turn_on">Ενεργοποίηση</string>
     <!-- %1$s is the search engine, %2$s what to search for. -->
     <string name="search_web_for">Αναζήτηση στο %1$s για «%2$s»</string>
     <string name="search_demo_calc">12 × 8 = 96</string>
@@ -944,8 +891,6 @@
     <string name="needs_swipe_up_drawer">Απαιτείται η Σύρση προς τα πάνω να οριστεί στο άνοιγμα συρταριού, στις Χειρονομίες</string>
     <string name="needs_dock">Απαιτείται το Dock, στο Dock</string>
     <string name="needs_badges">Απαιτούνται οι ενδείξεις ειδοποιήσεων, στα Εικονίδια &amp; ετικέτες</string>
-    <string name="needs_two_line_labels">Οι ετικέτες μίας γραμμής είναι ενεργές, στην Αρχική οθόνη</string>
-    <string name="needs_animations">Οι κινήσεις είναι ανενεργές, στην Αρχική οθόνη</string>
     <string name="needs_phone_animations">Οι κινήσεις είναι ανενεργές στις ρυθμίσεις του τηλεφώνου σας</string>
     <string name="infinite_scroll_summary">Σύρετε μετά την τελευταία σελίδα για να φτάσετε στην πρώτη· απενεργοποιεί τις χειρονομίες σύρσης αριστερά/δεξιά</string>
     <string name="settings_search_no_matches">Καμία ρύθμιση δεν ταιριάζει με «%1$s»</string>
@@ -1049,9 +994,6 @@
     <string name="feed_enabled_subtitle">Εμφάνιση της ροής ως επιπλέον σελίδας αρχικής οθόνης πριν την πρώτη</string>
     <string name="feed_card_colors">Χρώματα καρτών</string>
     <string name="feed_edge_swipe">Άνοιγμα με σύρση από την αριστερή άκρη</string>
-    <string name="feed_show_search">Γραμμή αναζήτησης</string>
-    <string name="feed_bg_blur">Θόλωμα φόντου</string>
-    <string name="feed_shade_color">Χρώμα σκίασης</string>
     <string name="feed_show_media">Εμφάνιση κατά την αναπαραγωγή πολυμέσων</string>
     <string name="cards_media_title">Χειριστήρια πολυμέσων</string>
     <string name="feed_show_calendar">Εμφάνιση επερχόμενων συμβάντων</string>
@@ -1131,8 +1073,6 @@
     <string name="onboarding_privacy_link"><u>Πολιτική απορρήτου</u></string>
     <string name="onboarding_previous">Προηγούμενο</string>
     <string name="onboarding_skip">Παράλειψη</string>
-    <string name="onboarding_look_title">Επιλέξτε ένα σημείο εκκίνησης</string>
-    <string name="onboarding_look_summary">Ένα πάτημα αλλάζει το στυλ ολόκληρης της οθόνης. Τελειοποιήστε το στα επόμενα βήματα.</string>
     <!-- Ready-made looks for the home screen. -->
     <string name="onboarding_look_classic">Κλασικό</string>
     <string name="onboarding_look_glass">Γυάλινο</string>
@@ -1178,8 +1118,6 @@
     <!-- Phase 8: backup extras -->
     <string name="share_backup">Κοινοποίηση αντιγράφου ασφαλείας</string>
     <string name="reset_to_default">Επαναφορά στις προεπιλογές</string>
-    <string name="reset_to_default_subtitle">Εκκαθάριση της διάταξης και όλων των προτιμήσεων</string>
-    <string name="reset_to_default_message">Αυτό εκκαθαρίζει τη διάταξη της αρχικής οθόνης και επαναφέρει κάθε προτίμηση. Αποθηκεύεται πρώτα ένα στιγμιότυπο στα Αυτόματα αντίγραφα ασφαλείας, ώστε να μπορεί να επαναφερθεί.</string>
     <string name="reset_done">Η εφαρμογή εκκίνησης επαναφέρθηκε στις προεπιλογές</string>
     <string name="reset_failed">Η επαναφορά απέτυχε: %1$s</string>
     <string name="quick_start">Γρήγορη εκκίνηση</string>
@@ -1210,10 +1148,6 @@
     <!-- Edit sheet preview: the icon as it will look, and what differs from the default. -->
     <string name="edit_preview">Προεπισκόπηση</string>
     <string name="edit_name">Όνομα</string>
-    <string name="edit_no_changes">Καμία αλλαγή</string>
-    <string name="edit_change_renamed">Μετονομάστηκε</string>
-    <string name="edit_change_hidden">Το όνομα αποκρύφθηκε</string>
-    <string name="edit_change_icon">Εικονίδιο: %1$s</string>
     <string name="edit_shape_default">Προεπιλογή (σχήμα εφαρμογής εκκίνησης)</string>
     <plurals name="save_changes">
         <item quantity="one">Αποθήκευση %d αλλαγής</item>
@@ -1223,7 +1157,6 @@
     <string name="edit_widgets_title">Γραφικά στοιχεία</string>
     <string name="search_widgets_hint">Αναζήτηση γραφικών στοιχείων</string>
     <string name="edit_home_page">Αρχική σελίδα</string>
-    <string name="edit_make_home_page">Ορισμός ως αρχική σελίδα</string>
     <string name="edit_home_page_set">Ορίστηκε ως αρχική σελίδα</string>
     <string name="shortcut_row_subtitle">Συντόμευση</string>
     <string name="launcher_action_row_subtitle">Ενέργεια εφαρμογής εκκίνησης</string>
@@ -1243,6 +1176,13 @@
         <item quantity="other">%d δραστηριότητες</item>
     </plurals>
     <string name="launch_failed">Δεν ήταν δυνατή η εκκίνηση</string>
+    <string name="a11y_move_left">Μετακίνηση αριστερά</string>
+    <string name="a11y_move_right">Μετακίνηση δεξιά</string>
+    <string name="a11y_move_up">Μετακίνηση πάνω</string>
+    <string name="a11y_move_down">Μετακίνηση κάτω</string>
+    <string name="a11y_move_previous_page">Μετακίνηση στην προηγούμενη σελίδα</string>
+    <string name="a11y_move_next_page">Μετακίνηση στην επόμενη σελίδα</string>
+    <string name="a11y_moved">Μετακινήθηκε</string>
     <string name="a11y_swatch_tone">%1$s, τόνος %2$d</string>
     <string name="a11y_expanded">Ανεπτυγμένο</string>
     <string name="a11y_collapsed">Συμπτυγμένο</string>
