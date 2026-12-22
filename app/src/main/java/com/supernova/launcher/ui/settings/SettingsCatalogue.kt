@@ -603,7 +603,7 @@ object SettingsCatalogue {
                     R.string.desktop_grid,
                     subtitle = { context.getString(R.string.grid_value, it.gridCols, it.gridRows) },
                     onClick = actions.pickDesktopGrid
-                ).withSearchTitles(R.string.grid_rows, R.string.grid_cols, R.string.subgrid).resettable(
+                ).findsInside(R.string.grid_rows, R.string.grid_cols, R.string.subgrid).resettable(
                     RowReset({ a, b ->
                         a.gridCols != b.gridCols || a.gridRows != b.gridRows || a.subgrid != b.subgrid
                     }) {
@@ -964,7 +964,7 @@ object SettingsCatalogue {
                         }
                     },
                     onClick = actions.pickDrawerGrid
-                ).withSearchTitles(
+                ).findsInside(
                     R.string.grid_rows, R.string.grid_cols, R.string.grid_portrait, R.string.grid_landscape
                 ).resettable(
                     RowReset({ a, b ->
@@ -1896,11 +1896,10 @@ object SettingsCatalogue {
                     setShadow = { viewModel.set(Pref.labelShadow, it) },
                     singleLine = { it.labelSingleLine },
                     setSingleLine = { viewModel.set(Pref.labelSingleLine, it) },
-                    previewSize = { p, v -> p.copy(labelSize = v) },
-                    searchTitles = listOf(
-                        R.string.show_labels, R.string.label_size, R.string.label_font,
-                        R.string.label_shadow, R.string.label_single_line
-                    )
+                    previewSize = { p, v -> p.copy(labelSize = v) }
+                ).findsInside(
+                    R.string.show_labels, R.string.label_size, R.string.label_font,
+                    R.string.label_shadow, R.string.label_single_line
                 ).resettable(
                     RowReset({ a, b ->
                         a.showLabels != b.showLabels || a.labelSize != b.labelSize || a.labelFont != b.labelFont ||
