@@ -31,7 +31,10 @@ internal object WidgetFit {
         )
     }
 
-    // The cell round a widget's view in these margins.
+    // The box of the stack a widget's view is in, with this padding round it.
+    fun stack(view: Box, inset: Int) = Box(view.width + 2 * inset, view.height + 2 * inset)
+
+    // The cell round a widget's view, or its stack's, in these margins.
     fun cell(view: Box, room: Room) = Box(view.width + 2 * room.side, view.height + room.top + room.bottom)
 
     // The widget's view in its cell, in these margins: never below a pixel.

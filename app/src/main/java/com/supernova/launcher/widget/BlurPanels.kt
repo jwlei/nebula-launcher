@@ -37,7 +37,7 @@ data class BlurPanelConfig(
     val gradientAngle: Int = com.supernova.launcher.ui.theme.GradientDirection.DEFAULT,
     // A Clock's text as a wallpaper gradient, over contentColor; a Clock
     // takes contentColor as its text's colour (solid: its opacity is the
-    // Clock style's), where other widgets wear it as a tint (ClockDecor).
+    // Clock style's, ClockDecor). What it goes on elsewhere: LookText.
     val contentGradient: com.supernova.launcher.ui.theme.GradientPick? = null,
     // Nebula: a shadow under the content (a Clock's text, else the whole
     // content from Android 12) and one under the background.
@@ -82,8 +82,14 @@ data class BlurPanelConfig(
     )
 
     // Whether there is a background for its shadow to fall from.
-    fun castsShadow(): Boolean = backShadow.shown &&
-        (source != LookSource.OWN || blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0)
+    fun castsShadow(): Boolean = backShadow.shown && hasBackground
+
+    val hasBackground: Boolean get() = source != LookSource.OWN || showsBackground
+
+    // Nebula: whether these colours and blur draw anything at all; a look
+    // that takes its colours from elsewhere is asked as worn.
+    val showsBackground: Boolean
+        get() = blur > 0 || ((HexColor.parse(color) ?: 0) ushr ALPHA_SHIFT) > 0
 
     // Its background's gradient, if it is one.
     fun gradientPick(): com.supernova.launcher.ui.theme.GradientPick? =
@@ -144,6 +150,8 @@ object BlurPanels {
     private const val FILE = "nebula_blur_panels"
     private val json = Json { ignoreUnknownKeys = true }
 
+    // Read from the thread Nebula's own widgets draw on too (LookInk).
+    @Volatile
     private var cache: MutableMap<Int, BlurPanelConfig>? = null
     private val drawn: MutableMap<View, Int> = Collections.synchronizedMap(WeakHashMap())
 
@@ -174,9 +182,10 @@ object BlurPanels {
             config?.let { id to it }
         }.toMap()
 
+    @Synchronized
     fun load(context: Context) {
         if (cache != null) return
-        cache = stored(context).toMutableMap()
+        cache = java.util.concurrent.ConcurrentHashMap(stored(context))
     }
 
     fun of(context: Context, id: Int): BlurPanelConfig {

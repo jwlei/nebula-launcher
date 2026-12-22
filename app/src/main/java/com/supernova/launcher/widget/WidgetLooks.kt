@@ -122,8 +122,9 @@ object WidgetLooks {
         }
 
     // The background takes the source's surface, a Clock's text its text;
-    // another widget's content tint stays its own (WidgetLooks.apply reads
-    // it from the look as stored). Without the source known yet, its own.
+    // another widget's content colour stays its own (WidgetLooks.apply and
+    // LookInk read it from the look as stored). Without the source known
+    // yet, its own.
     internal fun worn(look: BlurPanelConfig, theme: Followed?): BlurPanelConfig =
         if (look.source == LookSource.OWN || theme == null) {
             look
@@ -143,7 +144,8 @@ object WidgetLooks {
         val panel = content == Content.NONE
         val card = FolderCards.of(id).takeIf { content == Content.FOLDER }
         BlurPanels.track(host, id)
-        val look = lookOf(context, id, host.appWidgetInfo?.provider?.flattenToString())
+        val provider = host.appWidgetInfo?.provider?.flattenToString()
+        val look = lookOf(context, id, provider)
         val worn = look?.let { worn(context, id, it) }
         val density = context.resources.displayMetrics.density
         val glass = worn?.let { card?.pane(it, density) }
@@ -156,6 +158,7 @@ object WidgetLooks {
         // taken off gives them back).
         if (content == Content.CLOCK) ClockWidgetProvider.update(context, id)
         if (content == Content.FOLDER) wearText(host, worn, card)
+        if (content == Content.WORDS) LookInk.follow(context, id, provider, look)
         onContent(host, look, content, density)
         // A faded border leaves no edge to cast one from, as on a surface;
         // glass has no border.
@@ -177,6 +180,10 @@ private enum class Content(val tinted: Boolean, val shadowed: Boolean) {
     // icons keep theirs.
     FOLDER(false, true),
 
+    // One of Nebula's others with words, which take the colour as it is
+    // drawn (LookInk), so its pictures and its panel keep theirs.
+    WORDS(false, true),
+
     // A Blur panel has none.
     NONE(false, false)
 }
@@ -187,6 +194,7 @@ private fun contentOf(host: SupernovaWidgetHostView): Content {
         BlurPanels.isPanel(info) -> Content.NONE
         FolderWidgetProvider.isFolder(info) -> Content.FOLDER
         ClockDecor.isClock(host.context, info) -> Content.CLOCK
+        LookText.of(info?.provider?.flattenToString(), host.context.packageName) == LookText.OWN -> Content.WORDS
         else -> Content.WHOLE
     }
 }

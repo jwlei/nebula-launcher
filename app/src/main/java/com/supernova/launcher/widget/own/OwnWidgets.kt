@@ -19,6 +19,7 @@ import com.supernova.launcher.LauncherActivity
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetTheme
 import java.time.LocalDate
 import java.util.concurrent.Executors
@@ -209,9 +210,14 @@ internal object OwnViews {
 
     // On the widgets' panel, or straight on the wallpaper: the background,
     // and the text colours that read on it. Nebula: the system's palette in
-    // another launcher, as SystemLook decides.
+    // another launcher, as SystemLook decides; the text colour picked for
+    // the widget over either (LookInk).
     fun ground(context: Context, views: RemoteViews, rootId: Int, panel: Boolean, widgetId: Int): WidgetTheme.Text {
-        SystemLook.ground(context, views, rootId, panel, widgetId)?.let { return it }
+        val text = SystemLook.ground(context, views, rootId, panel, widgetId) ?: plain(context, views, rootId, panel)
+        return LookInk.on(context, widgetId, text)
+    }
+
+    private fun plain(context: Context, views: RemoteViews, rootId: Int, panel: Boolean): WidgetTheme.Text {
         views.setInt(rootId, "setBackgroundResource", if (panel) R.drawable.bg_widget_panel else 0)
         if (panel) WidgetTheme.applyPanel(context, views, rootId)
         return if (panel) WidgetTheme.onPanel(context) else WidgetTheme.onWallpaper(context)

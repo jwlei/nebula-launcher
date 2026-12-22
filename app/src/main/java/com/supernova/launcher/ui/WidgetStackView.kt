@@ -350,8 +350,8 @@ class WidgetStackView(context: Context, private val onShown: (Int) -> Unit) : Fr
 }
 
 // Which one it is, over the stack's foot: light with a dark edge, to show on
-// any widget.
-private class StackDots(private val view: View) {
+// any widget. Also in the preview of a widget's page (StackFrame).
+internal class StackDots(private val view: View) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
 
     fun draw(canvas: Canvas, count: Int, shown: Int, top: Boolean) {

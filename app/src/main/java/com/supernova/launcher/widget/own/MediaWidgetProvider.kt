@@ -20,6 +20,7 @@ import androidx.core.graphics.get
 import androidx.core.graphics.scale
 import com.supernova.launcher.R
 import com.supernova.launcher.notification.SupernovaNotificationListener
+import com.supernova.launcher.widget.LookInk
 import com.supernova.launcher.widget.WidgetIntents
 import com.supernova.launcher.widget.WidgetTheme
 
@@ -52,10 +53,13 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
 
             val art = now?.art?.takeIf { settings.art != MediaSettings.Art.HIDDEN }
             val backdrop = art?.takeIf { settings.art == MediaSettings.Art.BACKGROUND }
-            // Over its own picture the text is white whatever the theme.
+            // Over its own picture the text is white whatever the theme, but
+            // for a colour picked for it.
             val text = if (backdrop != null) {
                 views.setInt(R.id.widgetMediaRoot, "setBackgroundResource", 0)
-                WidgetTheme.Text(context.getColor(R.color.widgetText), context.getColor(R.color.widgetTextSecondary))
+                val white = context.getColor(R.color.widgetText)
+                val faint = context.getColor(R.color.widgetTextSecondary)
+                LookInk.on(context, widgetId, WidgetTheme.Text(white, faint))
             } else {
                 OwnViews.ground(context, views, R.id.widgetMediaRoot, settings.panel, widgetId)
             }

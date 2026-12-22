@@ -33,6 +33,16 @@ class WidgetFitTest {
         assertEquals(Box(400, 200), WidgetFit.inside(cell, Room(10, 4, 6)))
     }
 
+    // In a stack the view has the stack's padding round it, inside the margins.
+    @Test
+    fun aStacksPaddingIsPartOfTheCell() {
+        val stack = WidgetFit.stack(Box(400, 200), inset = 8)
+        assertEquals(Box(416, 216), stack)
+        assertEquals(Box(400, 200), WidgetFit.stack(Box(400, 200), inset = 0))
+        val cell = WidgetFit.cell(stack, Room(side = 10, top = 4, bottom = 6))
+        assertEquals(stack, WidgetFit.inside(cell, Room(10, 4, 6)))
+    }
+
     @Test
     fun marginsLeaveTheViewAPixelAtLeast() {
         assertEquals(Box(1, 1), WidgetFit.inside(Box(40, 40), Room(30, 30, 30)))

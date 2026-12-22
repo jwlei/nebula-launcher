@@ -359,7 +359,7 @@ object WidgetPickerGroups {
             }
             val activities = WidgetPickerEntry.Shortcut(
                 packageName = context.packageName,
-                label = context.getString(R.string.add_category_activities),
+                label = context.getString(R.string.app_screens),
                 icon = context.getDrawable(R.drawable.ic_action_drawer)?.let(renderTile),
                 target = ShortcutTarget.Activities
             )

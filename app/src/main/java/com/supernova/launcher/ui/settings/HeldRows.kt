@@ -55,9 +55,11 @@ internal class HeldRows(
     // live: the value is in the widget's look (HeldWidget.edit), which each
     // step of a drag shows on the widget and in the preview before the
     // drag's end writes it.
+    // note: a line under the bar, null for none.
     class Shown(
         val display: (Int) -> String,
         val live: Boolean = false,
+        val note: (() -> CharSequence?)? = null,
         val preview: ((LauncherPrefs, Int) -> LauncherPrefs)? = null
     )
 
@@ -96,7 +98,8 @@ internal class HeldRows(
             // still to be written.
             set = { bar -> value(bar).takeIf { it != get() || live?.unsaved == true }?.let(set) },
             display = { shown.display(value(it)) },
-            preview = shown.preview?.let { preview -> { prefs, bar -> preview(prefs, value(bar)) } }
+            preview = shown.preview?.let { preview -> { prefs, bar -> preview(prefs, value(bar)) } },
+            note = shown.note?.let { note -> { _: LauncherPrefs -> note() } }
         ).apply { tick = live?.let { widget -> { bar -> widget.live { set(value(bar)) } } } }
     }
 

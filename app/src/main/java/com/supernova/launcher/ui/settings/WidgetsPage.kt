@@ -9,10 +9,11 @@ import com.supernova.launcher.ui.WidgetPrecisionText
 import com.supernova.launcher.ui.theme.Spacing
 import com.supernova.launcher.ui.theme.SurfaceId
 
-// Nebula: the home screen's widgets, a page under Home screen (B2): what
-// every widget takes unless it is given its own in its Style sheet. Their
-// look is a surface's (WIDGETS), on the rows every surface page has
-// (SurfaceTemplate); what is only a widget's follows.
+// Nebula: the home screen's widgets, a page under Home screen (B2): first
+// what every widget takes unless it is given its own on its own page (its
+// corner, its room and its steps), then the Widgets look, which only the
+// widgets set to it wear. That is a surface's (WIDGETS), on the rows every
+// surface page has (SurfaceTemplate).
 internal class WidgetsPage(
     private val context: Context,
     private val viewModel: LauncherViewModel,
@@ -23,46 +24,48 @@ internal class WidgetsPage(
     fun section(borderColor: BorderSettings.ColorRow): SettingsSection = SettingsSection(
         R.string.widgets_page,
         listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-            rooms(borderColor) +
-            SettingItem.Header(R.string.widgets_page) +
-        listOf(
-            // The steps widgets move and resize in (WidgetUnits), each named
-            // by the step it snaps to.
-            rows.choiceText(
-                R.string.widget_precision, WidgetPrecisionText.LEVELS, { it.widgetPrecision },
-                label = { level -> WidgetPrecisionText.name(context, viewModel.state.value.prefs, level) },
-                subtitle = { summary(it) }
-            ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords),
-            SettingItem.Toggle(
-                R.string.widget_overlap,
-                get = { it.widgetOverlap },
-                set = { viewModel.set(Pref.widgetOverlap, it) }
-            )
-        )
+            SettingItem.Header(R.string.widgets_every) + corner() + room() + precision() +
+            SettingItem.Header(R.string.widget_look_theme) + wearers() +
+            template.whose(SurfaceId.WIDGETS) + template.look(SurfaceId.WIDGETS, borderColor, own())
     )
 
-    // The template's rows, their fold found by "Widget padding" too, the
-    // setting its margins were.
-    private fun rooms(borderColor: BorderSettings.ColorRow): List<SettingItem> =
-        template.rows(SurfaceId.WIDGETS, borderColor, own()).onEach {
-            if (it.title == R.string.padding_margins) it.searchableBy(R.string.widget_padding)
-        }
+    // The steps widgets move and resize in (WidgetUnits), each named by the
+    // step it snaps to.
+    private fun precision(): SettingItem = rows.choiceText(
+        R.string.widget_precision, WidgetPrecisionText.LEVELS, { it.widgetPrecision },
+        label = { level -> WidgetPrecisionText.name(context, viewModel.state.value.prefs, level) }
+    ) { viewModel.set(Pref.widgetPrecision, it) }.searchableBy(R.string.widget_precision_keywords)
 
-    // What is the widgets' own on the template: the corner every widget is
-    // cut to, whoever's style its look wears, each margin from the Widget
-    // padding setting until it is set, and no padding below zero (a view
-    // has none).
+    // Named and bounded as one widget's own corner on its page; its old
+    // name still finds it (K2).
+    private fun corner(): SettingItem = SettingItem.Slider(
+        R.string.style_corner_radius,
+        min = 0, max = Pref.WIDGET_RADIUS_MAX,
+        get = { it.widgetCornerRadius },
+        set = { viewModel.set(Pref.widgetCornerRadius, it) },
+        display = { context.getString(R.string.padding_dp_value, it) },
+        preview = { p, v -> p.copy(widgetCornerRadius = v) }
+    ).searchableBy(R.string.widget_corner_radius)
+
+    // The template's fold, found by "Widget padding" too, the setting its
+    // margins were.
+    private fun room(): List<SettingItem> = template.room(SurfaceId.WIDGETS, own()).onEach {
+        if (it.title == R.string.padding_margins) it.searchableBy(R.string.widget_padding)
+    }
+
+    // Which widgets the look below reaches.
+    private fun wearers(): SettingItem = SettingItem.Row(
+        0,
+        onClick = {},
+        titleText = context.getString(R.string.widgets_look_note),
+        look = SettingItem.RowLook(role = SettingItem.RowRole.NOTICE, end = 0)
+    )
+
+    // What is the widgets' own on the template: no corner among the look's
+    // rows (every widget's is above), each margin from the Widget padding
+    // setting until it is set, and no padding below zero (a view has none).
     private fun own() = SurfaceTemplate.Own(
-        // Nebula: named and bounded as one widget's own corner on its page;
-        // its old name still finds it (K2).
-        corner = SettingItem.Slider(
-            R.string.style_corner_radius,
-            min = 0, max = Pref.WIDGET_RADIUS_MAX,
-            get = { it.widgetCornerRadius },
-            set = { viewModel.set(Pref.widgetCornerRadius, it) },
-            display = { context.getString(R.string.padding_dp_value, it) },
-            preview = { p, v -> p.copy(widgetCornerRadius = v) }
-        ).searchableBy(R.string.widget_corner_radius),
+        parts = SurfaceTemplate.Part.ALL - SurfaceTemplate.Part.CORNER,
         room = { prefs ->
             val all = prefs.widgetPadding
             Spacing(marginTop = all, marginBottom = all, marginSide = all)
@@ -70,7 +73,6 @@ internal class WidgetsPage(
         paddingMin = 0
     )
 
-    // What the precision does: the row's value, and its link's state on
-    // Home screen.
+    // What the precision does: the page's link's state on Home screen.
     fun summary(prefs: LauncherPrefs): CharSequence = WidgetPrecisionText.summary(context, prefs)
 }

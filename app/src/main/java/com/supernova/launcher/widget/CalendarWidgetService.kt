@@ -1,5 +1,6 @@
 package com.supernova.launcher.widget
 
+import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
@@ -11,9 +12,12 @@ import com.supernova.launcher.R
 // calendar app.
 class CalendarWidgetService : RemoteViewsService() {
 
-    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(applicationContext)
+    override fun onGetViewFactory(intent: Intent): RemoteViewsFactory = Factory(
+        applicationContext,
+        intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, AppWidgetManager.INVALID_APPWIDGET_ID)
+    )
 
-    private class Factory(private val context: Context) : RemoteViewsFactory {
+    private class Factory(private val context: Context, private val widgetId: Int) : RemoteViewsFactory {
 
         private var events: List<CalendarEvents.Event> = emptyList()
 
@@ -35,7 +39,7 @@ class CalendarWidgetService : RemoteViewsService() {
                 val title = event.title.ifBlank { context.getString(R.string.widget_event_untitled) }
                 setTextViewText(R.id.widgetEventTitle, title)
                 setTextViewText(R.id.widgetEventWhen, CalendarEvents.describe(context, event))
-                val text = WidgetTheme.onPanel(context)
+                val text = LookInk.on(context, widgetId, WidgetTheme.onPanel(context))
                 setTextColor(R.id.widgetEventTitle, text.main)
                 setTextColor(R.id.widgetEventWhen, text.secondary)
                 setInt(R.id.widgetEventColor, "setColorFilter", event.color or OPAQUE)

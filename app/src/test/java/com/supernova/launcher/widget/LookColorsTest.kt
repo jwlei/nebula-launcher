@@ -3,7 +3,9 @@ package com.supernova.launcher.widget
 import com.supernova.launcher.ui.theme.ColorSpec
 import com.supernova.launcher.ui.theme.GradientPick
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 // A widget look's colours on the Style sheet every surface uses (LookColors):
@@ -83,6 +85,49 @@ class LookColorsTest {
         val blurred = LookColors.picked(look, worn, opened, opened.copy(blur = 0), drawn)
         assertEquals(look.copy(blur = 0, blurFollows = false), blurred)
         assertEquals(LookSource.FOLDER, blurred.source)
+    }
+
+    // A background picked while the colours come from elsewhere: the words of
+    // a Clock keep the text they wore, any other widget's content the colour
+    // picked for it, here none, and not the source's text.
+    @Test
+    fun aPickedBackgroundColoursNoContentThatWoreNone() {
+        val look = BlurPanelConfig(color = "#00000000").from(LookSource.THEME)
+        val worn = look.copy(color = "#CC445566", contentColor = "#FFEEEEEE")
+        fun picked(words: LookText): BlurPanelConfig {
+            val edited = LookColors.edited(look, worn, words)
+            val opened = LookColors.style(edited)
+            return LookColors.picked(look, edited, opened, opened.copy(surface = ColorSpec(fixed = "#FF102030")), drawn)
+        }
+        assertEquals("#FFEEEEEE", picked(LookText.WORN).contentColor)
+        assertNull(picked(LookText.OWN).contentColor)
+        assertNull(picked(LookText.TINT).contentColor)
+        assertEquals("#CC102030", picked(LookText.TINT).color)
+    }
+
+    @Test
+    fun aContentColourPickedBeforeStaysThroughABackgroundPicked() {
+        val look = BlurPanelConfig(contentColor = "#40FF0000").from(LookSource.THEME)
+        val edited = LookColors.edited(look, look.copy(contentColor = "#FFEEEEEE"), LookText.TINT)
+        val opened = LookColors.style(edited, LookColors.FIRST_TINT)
+        val next = LookColors.picked(look, edited, opened, opened.copy(alpha = 0.5f), drawn)
+        assertEquals("#40FF0000", next.contentColor)
+    }
+
+    // A tint's first colour is faint, or it would cover the widget; put back
+    // (Revert, Default), there is none again.
+    @Test
+    fun aTintStartsFaintAndGoesAwayAgain() {
+        val look = BlurPanelConfig()
+        val opened = LookColors.style(look, LookColors.FIRST_TINT)
+        assertTrue(LookColors.textUnset(opened))
+        assertTrue(LookColors.textUnset(opened.copy(textAlpha = null)))
+        assertFalse(LookColors.textUnset(opened.copy(textAlpha = 0.6f)))
+        val picked = opened.copy(text = ColorSpec(fixed = "#FFF0E0D0"))
+        assertFalse(LookColors.textUnset(picked))
+        val tinted = LookColors.picked(look, look, opened, picked, drawn)
+        assertEquals("#4DF0E0D0", tinted.contentColor)
+        assertNull(LookColors.picked(tinted, tinted, picked, opened, drawn.copy(text = null)).contentColor)
     }
 
     private companion object {

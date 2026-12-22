@@ -7,9 +7,11 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WidgetScale
+import com.supernova.launcher.data.WidgetStacks
 import com.supernova.launcher.data.ownMargins
 import com.supernova.launcher.ui.FolderWidgetView
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.settings.preview.ShownStack
 import com.supernova.launcher.ui.settings.preview.ShownWidget
 import com.supernova.launcher.ui.theme.SurfaceBorder
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -21,7 +23,11 @@ import com.supernova.launcher.widget.ClockStyle
 import com.supernova.launcher.widget.ClockWidgetProvider
 import com.supernova.launcher.widget.FolderCards
 import com.supernova.launcher.widget.FolderWidgetProvider
+import com.supernova.launcher.widget.LookText
 import com.supernova.launcher.widget.WidgetLooks
+import com.supernova.launcher.widget.WidgetTheme
+import com.supernova.launcher.widget.own.BuiltInPanel
+import com.supernova.launcher.widget.own.OwnWidget
 
 // Nebula: the one widget a widget's page edits, as its rows read and write
 // it. Its look is kept by widget id outside the prefs (BlurPanels), so the
@@ -44,6 +50,12 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
 
     // An open folder, whose look is its folder's card's until it is changed.
     val folder: Boolean = FolderWidgetProvider.isFolder(provider)
+
+    // Which of Nebula's own widgets with settings it is, null for any other.
+    val own: OwnWidget? = OwnWidget.of(host.context, provider)
+
+    // What its text colour goes on.
+    val words: LookText = LookText.of(provider, host.context.packageName)
 
     // A Clock or the Clock line: the style its Reset goes back to.
     val clockDefault: ClockStyle? = ClockWidgetProvider.defaultStyle(host.context, provider)
@@ -88,6 +100,7 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
 
     fun write(next: BlurPanelConfig) {
         val same = hasLook() && next == look()
+        if (!same) uncover(next)
         when {
             showing -> if (!same) {
                 BlurPanels.save(context, id, next, persist = false)
@@ -108,6 +121,13 @@ internal class HeldWidget(private val host: ItemPage.Host, val target: WidgetTar
     // Why a layout row can't change it now: the home screen is locked, as
     // its menu keeps its margin and scale then.
     val locked: (LauncherPrefs) -> Int? = { if (it.desktopLocked) R.string.desktop_locked_toast else null }
+}
+
+// Nebula: its built-in panel off as next brings a background, which it
+// would cover: the pick is seen at once, and the panel's row says so.
+private fun HeldWidget.uncover(next: BlurPanelConfig) {
+    val picked = BuiltInPanel.givesWay(worn(), WidgetLooks.worn(context, id, next))
+    if (picked) BuiltInPanel.show(context, own, id, on = false)
 }
 
 // Nebula: the border its look follows, for WidgetBorder.
@@ -137,5 +157,25 @@ internal fun HeldWidget.shownWidget(): ShownWidget = ShownWidget(
     id,
     { WidgetRoom.margin(prefs(), item()?.ownMargins) },
     { (item()?.let(WidgetScale::percent) ?: WidgetScale.NONE) / WidgetScale.NONE.toFloat() },
-    folder = FolderWidgetView.still(context, viewModel)
+    folder = FolderWidgetView.still(context, viewModel),
+    stack = this::shownStack
 )
+
+// Nebula: whether it shares its place with others, and so its margins, its
+// scale and its steps, which are kept on the item.
+internal fun HeldWidget.stacked(): Boolean = item()?.let(WidgetStacks::isStack) == true
+
+// Nebula: said on the rows of those, in a stack.
+internal fun HeldWidget.wholeStack(): String? = context.getString(R.string.stack_whole).takeIf { stacked() }
+
+// Nebula: the stack it is in, as the home screen draws it
+// (WidgetController.styleStack); null for a widget alone.
+private fun HeldWidget.shownStack(): ShownStack? = item()?.takeIf(WidgetStacks::isStack)?.let { item ->
+    ShownStack(
+        WidgetStacks.style(item),
+        count = WidgetStacks.of(item).size,
+        index = WidgetStacks.of(item).indexOfFirst { it.appWidgetId == id },
+        panelColor = WidgetTheme.panelColor(context),
+        cornerDp = prefs().widgetCornerRadius
+    )
+}

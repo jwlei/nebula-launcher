@@ -6,13 +6,14 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.BlurPanels
 
-// Nebula: one widget's page, opened from its long-press menu's Style: the
+// Nebula: one widget's page, opened from its long-press menu's Style: first
+// what its kind has, which is what it is about (a Folder widget's folder, a
+// Clock's date and font, the settings of Nebula's other widgets), then the
 // rows every surface page has, in their order, for this widget alone (where
 // its colours come from, its colours through the Style sheet, its corners
 // and border, its margins and padding), then what only a widget has (its
-// scale and precision, its content's blur, its shadows) and what its kind
-// has (a Clock's, a stack's, one of Nebula's own widgets'). A Folder
-// widget's come before them all: the folder is what it is about. Each change
+// scale and precision, its content's blur, its shadows), and last what is
+// not its alone, the stack it is in. Each change
 // is the widget's at once; Reset to default takes them all back but that
 // folder, with Undo.
 // Its preview is this widget as the home screen draws it (WidgetPagePreview).
@@ -29,10 +30,10 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-                folderRows.rows() + look() +
+                folderRows.rows() + clock.rows() + own.rows() + look() +
                 WidgetRoomRows(held, rows).rows() +
                 WidgetEffectRows(held, rows, host.actions).rows() +
-                clock.rows() + stack.rows() + own.rows() +
+                stack.rows() +
                 // Nebula: it runs on the tap, so no chevron (RowLook.end).
                 SettingItem.Row(
                     R.string.reset_to_default, onClick = ::reset, look = SettingItem.RowLook(end = 0)
@@ -40,7 +41,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         )
     }
 
-    // Its first row has no label over it, so after a Folder widget's rows it
+    // Its first row has no label over it, so after the kind's rows it
     // starts a card of its own.
     private fun look(): List<SettingItem> =
         WidgetLookRows(held, rows, host.actions).rows().also { it.first().leadingCard() }
@@ -67,6 +68,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     // is locked; Undo puts back what it had.
     private fun reset() {
         val before = WidgetSnapshot.take(held)
+        val whole = held.stacked() && !held.prefs().desktopLocked
         // A panel goes back to the panel's default, any other widget to no look.
         if (held.panel) {
             BlurPanels.save(held.context, held.id, BlurPanelConfig())
@@ -83,7 +85,8 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
             held.viewModel.setWidgetPrecision(held.target.itemId, null)
         }
         held.refresh()
-        host.resets.offerUndoOf(host.context.getString(R.string.widget_style_reset_done)) { before.restore(held) }
+        val done = if (whole) R.string.widget_style_reset_stack else R.string.widget_style_reset_done
+        host.resets.offerUndoOf(host.context.getString(done)) { before.restore(held) }
     }
 
     companion object {
