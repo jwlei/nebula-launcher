@@ -8,16 +8,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.databinding.ViewSearchOverlayBinding
 import com.supernova.launcher.ui.BoundedRecyclerView
 import com.supernova.launcher.ui.DrawerColumns
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchAppTab
 import com.supernova.launcher.ui.SearchResultsAdapter
 import com.supernova.launcher.ui.SearchWindowLook
 import com.supernova.launcher.ui.dp
 import com.supernova.launcher.ui.theme.Styles
+import kotlinx.coroutines.launch
 
 // Nebula: the Search page's preview: the search window itself
 // (view_search_overlay), painted as the window paints it (SearchWindowLook)
@@ -27,10 +30,12 @@ import com.supernova.launcher.ui.theme.Styles
 internal class SearchPreview(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    private val prefs: LauncherPrefs
+    private val prefs: LauncherPrefs,
+    private val page: SearchPreviewPage
 ) {
     private val ui = ViewSearchOverlayBinding.inflate(LayoutInflater.from(context))
     private val windowMode = prefs.searchWindowMode.floats
+    private var shownTab: SearchAppTab? = null
 
     // The window on the keyboard, its field under its list.
     private val up = SearchWindowLook.growsUp(prefs)
@@ -96,8 +101,21 @@ internal class SearchPreview(
         }
         ui.searchInput.text = null
         ui.searchGhost.text = null
-        val empty = SearchPreviewSamples.empty(viewModel, prefs, columns, immersive = !windowMode)
-        adapter.submitZeroState(prefs, empty.shortcuts, empty.frequent, empty.allApps, recents = empty.recents)
+        // As SearchController has it: the floating window's apps are in tabs.
+        shownTab = page.tab
+        val tab = page.tab.takeIf { windowMode && prefs.searchRecentApps }
+        val empty = SearchPreviewSamples.empty(viewModel, prefs, columns, immersive = !windowMode, tab = tab)
+        adapter.submitZeroState(
+            prefs, empty.shortcuts, empty.frequent, empty.allApps, recents = empty.recents, appTab = tab
+        )
+    }
+
+    // The tab last picked in the window, which is read from disk.
+    fun readTab() {
+        viewModel.viewModelScope.launch {
+            page.tab = viewModel.searchAppTab()
+            if (!page.typing && shownTab != page.tab) show(typing = false)
+        }
     }
 
     // Takes every touch before the window's views do, and leaves it to the

@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
 // fixed colours (NEBULA, offered as Default), those on black in dark mode
 // (BLACK), or the phone's Material You tones (SYSTEM). AccentTheme lays them
 // over the settings colour resources when Settings opens, so the page, cards,
-// tab bar, sheets and text all take them.
+// sheets and text all take them.
 @kotlinx.serialization.Serializable(with = SettingsColors.Names::class)
 enum class SettingsColors {
     THEME,
@@ -182,7 +182,6 @@ enum class SettingsColors {
         fun resources(scheme: Scheme): Map<Int, Int> = mapOf(
             R.color.settingsPage to scheme.page,
             R.color.settingsCard to scheme.card,
-            R.color.settingsNav to scheme.card,
             R.color.settingsInk to scheme.ink,
             R.color.settingsInkSecondary to scheme.inkSecondary,
             R.color.settingsDivider to scheme.divider,

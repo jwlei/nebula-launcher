@@ -219,10 +219,10 @@
                  preview here, over the list, on a card of its own 8dp under the toolbar, in the cards'
                  gutter. The frame's padding, not margins, holds it there
                  (margins of a hidden child count toward the bar's scroll
-                 range). -->
+                 range). It stays there while the rows scroll under it. -->
             <FrameLayout
                 android:id="@+id/previewFrame"
-                app:layout_scrollFlags="scroll"
+                app:layout_scrollFlags="noScroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="@dimen/settings_gutter"

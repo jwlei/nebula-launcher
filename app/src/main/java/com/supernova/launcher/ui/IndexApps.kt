@@ -2,6 +2,7 @@ package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.GridLimits
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.theme.SurfaceId
 import com.supernova.launcher.ui.theme.SurfaceSpacing
 import kotlinx.serialization.Serializable
@@ -48,7 +49,8 @@ data class IndexApps(
     }
 
     companion object {
-        const val ICON_MIN = 70
+        // The drawer's: a cell is never narrower than it is at 100%.
+        const val ICON_MIN = Pref.ICON_PERCENT_MIN
         const val ICON_MAX = 200
         const val PADDING_MAX = 48
         private const val PERCENT = 100f

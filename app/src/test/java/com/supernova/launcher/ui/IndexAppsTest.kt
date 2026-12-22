@@ -43,6 +43,15 @@ class IndexAppsTest {
         assertEquals(15, LabelConfig.decode(changed.labelConfig).of(LabelContext.DRAWER).size)
     }
 
+    // As small as the drawer's own bar goes.
+    @Test
+    fun theyFollowTheDrawersSmallestIcons() {
+        val smallest = drawer.copy(drawerIconScale = 0.5f)
+
+        assertEquals(0.5f, IndexApps.look(smallest).drawerIconScale)
+        assertEquals(50, IndexApps.stored(IndexApps.withOwn(smallest, true)).iconSize)
+    }
+
     @Test
     fun aPagedDrawerStartsThemAsAGrid() {
         fun started(style: DrawerStyle) =

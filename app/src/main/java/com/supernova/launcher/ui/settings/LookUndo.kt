@@ -26,9 +26,8 @@ class LookUndo(
     private val activity: AppCompatActivity,
     private val viewModel: LauncherViewModel,
     private val hold: (Boolean) -> Unit,
-    // Where the bar shows, and what it sits above (the tabs, when shown).
-    private val host: () -> View,
-    private val anchor: () -> View?
+    // Where the bar shows.
+    private val host: () -> View
 ) {
 
     // writes: what the look writes, worked out from the prefs as they are
@@ -49,7 +48,6 @@ class LookUndo(
 
     private fun offer(done: CharSequence, back: List<PrefWrite<*>>) {
         Snackbar.make(host(), done, UndoBar.DURATION_MS)
-            .apply { anchorView = anchor() }
             .setAction(R.string.undo) {
                 activity.lifecycleScope.launch {
                     val now = prefs()

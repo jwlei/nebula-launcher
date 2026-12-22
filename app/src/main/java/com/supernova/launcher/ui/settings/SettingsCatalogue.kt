@@ -2468,7 +2468,7 @@ object SettingsCatalogue {
     ) + listPage.sections()
     }
 
-    // The Theme bottom tab: what colours the whole launcher (light or
+    // The Theme tab: what colours the whole launcher (light or
     // dark, palette, accent), then a row per surface leading to its
     // page, where its colours sit with the rest of its appearance.
     fun styleSection(

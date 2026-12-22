@@ -11,6 +11,7 @@ import com.supernova.launcher.search.WebEngine
 import com.supernova.launcher.ui.CardViewBinder
 import com.supernova.launcher.ui.CustomCardEditorSheet
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.SearchAppTab
 import com.supernova.launcher.ui.SearchResultsAdapter
 import com.supernova.launcher.ui.SearchTopHit
 import com.supernova.launcher.ui.SuggestedShortcuts
@@ -82,11 +83,18 @@ internal object SearchPreviewSamples {
         val allApps: List<LaunchableApp>
     )
 
-    fun empty(viewModel: LauncherViewModel, prefs: LauncherPrefs, columns: Int, immersive: Boolean): Empty {
+    // tab: the floating window's, null for the row of recent apps.
+    fun empty(
+        viewModel: LauncherViewModel,
+        prefs: LauncherPrefs,
+        columns: Int,
+        immersive: Boolean,
+        tab: SearchAppTab?
+    ): Empty {
         val apps = viewModel.visibleApps()
         return Empty(
             shortcuts = if (prefs.searchShortcuts) SuggestedShortcuts.pills(viewModel) else emptyList(),
-            frequent = if (prefs.searchRecentApps) viewModel.recentApps(columns) else emptyList(),
+            frequent = if (prefs.searchRecentApps) viewModel.suggestedApps(tab, columns) else emptyList(),
             recents = if (com.supernova.launcher.ui.RecentSearches.kept(prefs)) {
                 apps.take(RECENT_QUERIES).map { it.label.lowercase() }
             } else {

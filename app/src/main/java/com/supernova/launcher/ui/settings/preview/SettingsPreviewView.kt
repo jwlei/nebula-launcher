@@ -1637,7 +1637,7 @@ class SettingsPreviewView @JvmOverloads constructor(
     // opens. Full screen, the preview wears its plate so it fills the card.
     private fun buildSearch(prefs: LauncherPrefs, viewModel: LauncherViewModel) {
         searchPage.follow(prefs)
-        val preview = SearchPreview(context, viewModel, prefs)
+        val preview = SearchPreview(context, viewModel, prefs, searchPage)
         searchFillsScreen = preview.plate != null
         preview.plate?.let { plate ->
             background = plate
@@ -1657,6 +1657,7 @@ class SettingsPreviewView @JvmOverloads constructor(
         searchChips = chips
         chips.show(searchPage.typing)
         preview.show(searchPage.typing)
+        preview.readTab()
         val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         column.addView(chips)
         val screen = resources.displayMetrics

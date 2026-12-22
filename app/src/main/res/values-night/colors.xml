@@ -19,7 +19,6 @@
     <color name="accentTealText">#66B8B0</color>
     <color name="accentCyanText">#66CDDA</color>
     <color name="rippleHighlight">#1AFFFFFF</color>
-    <color name="settingsNav">@color/settingsCard</color>
     <color name="settingsPillBg">#1AFFFFFF</color>
     <!-- Hairlines on the settings cards: row dividers, tile outlines. -->
     <color name="settingsBox">#8CFFFFFF</color>

@@ -241,7 +241,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: a preset, theme or Reset all colors, with Undo after.
     private val looks by lazy {
-        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold, { binding.root }, { null })
+        com.supernova.launcher.ui.settings.LookUndo(this, viewModel, resets.hold) { binding.root }
     }
     private val ownFont =
         com.supernova.launcher.ui.settings.OwnFontPicker(this, { viewModel }, onChanged = { render() })
@@ -437,7 +437,7 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: where each page was scrolled to, for Back.
     private val places by lazy {
-        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler, binding.settingsAppBar)
+        com.supernova.launcher.ui.settings.PagePlaces(binding.settingsRecycler)
     }
     // Whether the list shows search results, not the page they cover.
     private var listsResults = false
@@ -813,8 +813,12 @@ class SettingsActivity : AppCompatActivity() {
         binding.settingsRecycler.addItemDecoration(groupCards)
         stickyLabels = com.supernova.launcher.ui.settings.StickyGroupLabels(this, adapter)
         binding.settingsRecycler.addItemDecoration(stickyLabels)
-        tabSwipe = SettingsTabSwipe(binding, previews, groupCards) {
-            if (currentTab == Tab.SETTINGS) styleRows() else rootItems()
+        tabSwipe = SettingsTabSwipe(binding, previews, groupCards, adapter) {
+            if (currentTab == Tab.SETTINGS) {
+                SettingsTabSwipe.Page(styleRows(), styleSection.title)
+            } else {
+                SettingsTabSwipe.Page(rootItems())
+            }
         }
         // Watched rather than consumed: the row's own click listener still
         // runs, this only remembers where the press landed so the menu it
@@ -1515,24 +1519,9 @@ class SettingsActivity : AppCompatActivity() {
             shownPage = page
             // Nebula: a pin holds for this visit to the page only.
             previewFold.reset(pinned = false)
-            binding.settingsAppBar.setExpanded(true, false)
             binding.settingsRecycler.scrollToPosition(0)
             showPageWhole()
         }
-    }
-
-    // Nebula: a shown preview stays at the top while the rows scroll under
-    // it (folding is PreviewFold's); with none, the bar scrolls as before.
-    private fun holdPreviewFrame(shown: Boolean) {
-        val params = binding.previewFrame.layoutParams as com.google.android.material.appbar.AppBarLayout.LayoutParams
-        val flags = if (shown) {
-            com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_NO_SCROLL
-        } else {
-            com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
-        }
-        if (params.scrollFlags == flags) return
-        params.scrollFlags = flags
-        binding.previewFrame.layoutParams = params
     }
 
     // A new page lands in one frame with its header and preview. The rows
@@ -1595,14 +1584,12 @@ class SettingsActivity : AppCompatActivity() {
         val preview = visiblePreview(section)
         if (preview == null || searchActive || currentTab != Tab.SETTINGS) {
             binding.previewFrame.visibility = View.GONE
-            holdPreviewFrame(false)
             binding.previewPane.showsWallpaper = false
             previewNeedsBlur = false
             updatePreviewBlur()
             return false
         }
         binding.previewFrame.visibility = View.VISIBLE
-        holdPreviewFrame(true)
         // Clipped to its rounded card, the wallpaper's hole included.
         binding.previewPane.clipToOutline = true
         // Theme's samples stand in a box with a wallpaper of its own.
@@ -1935,7 +1922,6 @@ class SettingsActivity : AppCompatActivity() {
         setSearchActive(false)
         trail.clear()
         showPage(PageTrail.ROOT, RowSpot(0), flash = false)
-        binding.settingsAppBar.setExpanded(true, false)
         binding.settingsRecycler.scrollToPosition(0)
     }
 

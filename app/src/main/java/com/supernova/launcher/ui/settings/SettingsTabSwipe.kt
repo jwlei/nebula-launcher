@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui.settings
 
 import android.view.View
+import androidx.annotation.StringRes
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -15,8 +16,13 @@ internal class SettingsTabSwipe(
     binding: ActivitySettingsBinding,
     private val previews: PreviewController,
     private val cards: SettingsGroupDecoration,
-    private val otherRows: () -> List<SettingItem>
+    // Nebula: the live list's rows, whose open groups the other tab's open too.
+    private val live: SettingsAdapter,
+    private val other: () -> Page
 ) : TabSwipeDrag.Host {
+    // Nebula: a tab's rows, with the page they are of (SettingsAdapter.submit).
+    class Page(val items: List<SettingItem>, @StringRes val title: Int = 0)
+
     private val tabs = binding.settingsTabs
     private val list = binding.settingsRecycler
     private val incoming = binding.tabPreview
@@ -37,7 +43,7 @@ internal class SettingsTabSwipe(
 
     // Finish before the next press is hit-tested, even if the live list
     // is still off to one side.
-    fun finishSettle() = drag.settle?.end()
+    fun finishSettle() = drag.settle.end()
 
     override fun swipeable() = enabled && list.scrollState != RecyclerView.SCROLL_STATE_DRAGGING
 
@@ -55,7 +61,12 @@ internal class SettingsTabSwipe(
         side = if ((from == 0) != rtl) 1 else -1
         background.cardColor = cards.cardColor
         background.dividerColor = cards.dividerColor
-        rows.submit(otherRows(), previews.latestPrefs, tiled = true)
+        // Nebula: open groups look on the way in as they do once landed.
+        background.tintFallbackColor = cards.tintFallbackColor
+        background.accentColor = cards.accentColor
+        rows.openFolds = live.openFolds
+        val page = other()
+        rows.submit(page.items, previews.latestPrefs, page = page.title, tiled = true)
         incoming.translationX = side * list.width.toFloat()
         incoming.isVisible = true
     }

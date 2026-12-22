@@ -2,6 +2,7 @@ package com.supernova.launcher.ui.settings.preview
 
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.RecentSearches
+import com.supernova.launcher.ui.SearchAppTab
 
 // Nebula: which state the Search page's preview shows: the window as it
 // opens, before anything is typed (its hint, recent apps and recent
@@ -15,6 +16,10 @@ class SearchPreviewPage {
         private set
     var typing = true
         private set
+
+    // The floating window's tab over its apps (SearchAppTabs), the one last
+    // picked there once it is read (SearchPreview.readTab).
+    var tab = SearchAppTab.RECENT
 
     fun pick(typing: Boolean) {
         this.typing = typing
