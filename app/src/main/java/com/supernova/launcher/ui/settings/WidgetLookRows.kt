@@ -14,7 +14,6 @@ import com.supernova.launcher.ui.theme.SurfaceStyle
 import com.supernova.launcher.widget.LookColors
 import com.supernova.launcher.widget.LookSource
 import com.supernova.launcher.widget.WidgetBorder
-import com.supernova.launcher.widget.WidgetLooks
 
 // Nebula: one widget's own look on its page, in a surface page's order:
 // where its colours come from (Colors from, in place of Custom style), then
@@ -27,16 +26,22 @@ internal class WidgetLookRows(
 ) {
     private val context: Context get() = held.context
 
+    // Its folder's card first, for a Folder widget: what it wears until it
+    // is changed.
+    private val sources = if (held.folder) listOf(FOLDER) + SOURCES else SOURCES
+
     fun rows(): List<SettingItem> = listOf(
-        rows.choice(R.string.widget_look_colors_from, SOURCES, { held.look().source }) { source ->
-            held.edit { it.from(source) }
+        // Away from the folder's card, it starts from the look it wore: what
+        // is stored of it may be nothing at all, which would leave it clear.
+        rows.choice(R.string.widget_look_colors_from, sources, { held.look().source }) { source ->
+            held.edit { (if (it.source == LookSource.FOLDER) held.worn() else it).from(source) }
         },
         SettingItem.Header(R.string.group_appearance),
         colors(),
         rows.slider(
-            R.string.style_corner_radius, 0..SurfaceTemplate.CORNER_MAX, { held.look().cornerDp },
+            R.string.style_corner_radius, 0..SurfaceTemplate.CORNER_MAX, { held.worn().cornerDp },
             HeldRows.Shown(rows::dp, live = true) { prefs, dp -> prefs.copy(widgetCornerRadius = dp) }
-        ) { dp -> held.edit { it.copy(cornerDp = dp) } }
+        ) { dp -> held.edit { it.copy(cornerDp = dp, cornerFollows = false) } }
     ) + border()
 
     // The colours as drawn: its own, or where they come from, which a pick
@@ -97,17 +102,17 @@ internal class WidgetLookRows(
     }
 
     // On or off, its type (a line, or Faded blur), its thickness and its
-    // colour, as a surface's; while it wears the Widgets look and has none
-    // of its own, it says so.
+    // colour, as a surface's; while it wears the Widgets look or its
+    // folder's card and has none of its own, it says so.
     private fun border(): List<SettingItem> = listOf(
         SettingItem.Toggle(
             R.string.surface_border,
             get = { outline().widthDp > 0 },
-            set = { on -> held.edit { WidgetBorder.switched(it, WidgetLooks.shared.outline, on) } },
+            set = { on -> held.edit { WidgetBorder.switched(it, held.followedOutline(), on) } },
             subtitleText = {
                 val look = held.look()
-                context.getString(R.string.widget_look_from, name(LookSource.THEME))
-                    .takeIf { look.source == LookSource.THEME && look.borderWidth == null }
+                context.getString(R.string.widget_look_from, name(look.source))
+                    .takeIf { look.source.bordered && look.borderWidth == null }
             }
         ),
         rows.choice(R.string.border_type, TYPES, { outline().type }) { type ->
@@ -133,17 +138,17 @@ internal class WidgetLookRows(
         }.nested()
     )
 
-    private fun outline(): SurfaceBorder.Outline = WidgetBorder.outline(held.worn(), WidgetLooks.shared.outline)
+    private fun outline(): SurfaceBorder.Outline = WidgetBorder.outline(held.worn(), held.followedOutline())
 
     // The colour Default gives it: the followed border's, or its text's, faint.
     private fun followedColor(): Int =
-        WidgetBorder.outline(held.worn().copy(borderColor = null), WidgetLooks.shared.outline).color
+        WidgetBorder.outline(held.worn().copy(borderColor = null), held.followedOutline()).color
 
     private fun needsBorder(): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(R.string.surface_border, SettingItem.HiddenBy.Needs.ON).takeIf { outline().widthDp == 0 }
 
     private fun name(source: LookSource): String =
-        context.getString(SOURCES.first { it.first == source }.second)
+        context.getString((SOURCES + FOLDER).first { it.first == source }.second)
 
     companion object {
         val TYPES = listOf(
@@ -159,6 +164,9 @@ internal class WidgetLookRows(
             LookSource.SYSTEM to R.string.palette_system,
             LookSource.WALLPAPER to R.string.palette_wallpaper
         )
+
+        // And a Folder widget's own.
+        val FOLDER = LookSource.FOLDER to R.string.widget_look_folder
     }
 }
 

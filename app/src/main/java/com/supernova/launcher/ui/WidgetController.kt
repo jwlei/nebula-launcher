@@ -79,12 +79,19 @@ class WidgetController(
         fun onWidgetLongPress(view: View, item: LauncherItem)
         fun onSearchBarWidgetLongPress(anchor: View)
 
+        // Nebula: what a Folder widget's view holds, and the question which
+        // folder it is to show.
+        fun folderContent(widget: SupernovaWidgetHostView): com.supernova.launcher.widget.HostedContent
+        fun chooseFolder(widgetId: Int)
+
         // The picker's shortcut rows (create, action, activities).
         fun pickShortcutTarget(target: ShortcutTarget)
     }
 
     private val appWidgetManager: AppWidgetManager = AppWidgetManager.getInstance(activity)
-    private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID)
+    private val appWidgetHost = SupernovaWidgetHost(activity, SupernovaWidgetHost.HOST_ID).also {
+        it.folderContent = host::folderContent
+    }
 
     fun startListening() {
         // The system hands back every widget's pending update in one reply,
@@ -1326,6 +1333,14 @@ class WidgetController(
         }
         reboundIds += pending.widgetId
         pendingWidget = null
+        askForFolder(pending, info)
+    }
+
+    // Nebula: a Folder widget just placed has no folder yet; one a restore
+    // brought back has the one it had.
+    private fun askForFolder(placed: PendingWidget, info: AppWidgetProviderInfo) {
+        if (placed.target is Target.Restored) return
+        if (com.supernova.launcher.widget.FolderWidgetProvider.isFolder(info)) host.chooseFolder(placed.widgetId)
     }
 
     private fun abortPendingWidget() {

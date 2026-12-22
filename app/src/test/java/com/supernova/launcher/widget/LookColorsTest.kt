@@ -67,6 +67,24 @@ class LookColorsTest {
         assertEquals(0, blurred.blur)
     }
 
+    // While it wears its folder's card, a colour picked makes the look its
+    // own as it was worn, corners and blur too; a blur alone is only the
+    // blur's, and the rest is still the card's.
+    @Test
+    fun aPickWhileWearingTheFoldersCardStartsFromIt() {
+        val look = FolderCard.DEFAULT_LOOK
+        val worn = look.copy(color = "#CC445566", contentColor = "#FFEEEEEE", cornerDp = 20, blur = 50)
+        val opened = LookColors.style(worn)
+        val text = LookColors.picked(look, worn, opened, opened.copy(text = ColorSpec(fixed = "#FFF0E0D0")), drawn)
+        assertEquals(LookSource.OWN, text.source)
+        assertEquals("#CC445566", text.color)
+        assertEquals(listOf(20, 50), listOf(text.cornerDp, text.blur))
+        assertEquals(listOf(false, false), listOf(text.cornerFollows, text.blurFollows))
+        val blurred = LookColors.picked(look, worn, opened, opened.copy(blur = 0), drawn)
+        assertEquals(look.copy(blur = 0, blurFollows = false), blurred)
+        assertEquals(LookSource.FOLDER, blurred.source)
+    }
+
     private companion object {
         const val DELTA = 0.001f
     }

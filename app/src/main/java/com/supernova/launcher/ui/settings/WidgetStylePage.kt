@@ -11,8 +11,10 @@ import com.supernova.launcher.widget.BlurPanels
 // its colours come from, its colours through the Style sheet, its corners
 // and border, its margins and padding), then what only a widget has (its
 // scale and precision, its content's blur, its shadows) and what its kind
-// has (a Clock's, a stack's, one of Nebula's own widgets'). Each change is
-// the widget's at once; Reset to default takes them all back, with Undo.
+// has (a Clock's, a stack's, one of Nebula's own widgets'). A Folder
+// widget's come before them all: the folder is what it is about. Each change
+// is the widget's at once; Reset to default takes them all back but that
+// folder, with Undo.
 // Its preview is this widget as the home screen draws it (WidgetPagePreview).
 internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTarget) : ItemPage {
 
@@ -21,12 +23,13 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
     private val clock = ClockRows(held, rows)
     private val stack = StackRows(held, rows)
     private val own = OwnWidgetRows(held, rows)
+    private val folderRows = FolderWidgetRows(held, rows)
 
     override val section: SettingsSection by lazy {
         SettingsSection(
             TITLE,
             listOf(SettingItem.Preview(PreviewKind.WIDGETS)) +
-                WidgetLookRows(held, rows, host.actions).rows() +
+                folderRows.rows() + look() +
                 WidgetRoomRows(held, rows).rows() +
                 WidgetEffectRows(held, rows, host.actions).rows() +
                 clock.rows() + stack.rows() + own.rows() +
@@ -36,6 +39,11 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
                 ).leadingCard()
         )
     }
+
+    // Its first row has no label over it, so after a Folder widget's rows it
+    // starts a card of its own.
+    private fun look(): List<SettingItem> =
+        WidgetLookRows(held, rows, host.actions).rows().also { it.first().leadingCard() }
 
     // "Widgets · Clock"; the widget gone, the page's own name.
     override fun title(): String {
@@ -65,6 +73,7 @@ internal class WidgetStylePage(private val host: ItemPage.Host, target: WidgetTa
         }
         clock.reset()
         own.reset()
+        folderRows.reset()
         if (!held.prefs().desktopLocked) {
             stack.reset()
             held.viewModel.setWidgetMargins(held.target.itemId, null)

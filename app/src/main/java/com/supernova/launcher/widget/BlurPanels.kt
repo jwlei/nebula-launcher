@@ -58,7 +58,11 @@ data class BlurPanelConfig(
     // colour "#AARRGGBB", and a line or a fade (BorderType, by name).
     val borderWidth: Int? = null,
     val borderColor: String? = null,
-    val borderType: String? = null
+    val borderType: String? = null,
+    // Nebula: a Folder widget's corners and blur are its folder card's
+    // (LookSource.FOLDER), not cornerDp and blur, until each is set here.
+    val cornerFollows: Boolean = false,
+    val blurFollows: Boolean = false
 ) {
     // Its padding of its own: the sides set, else the one amount from before.
     fun ownPadding(): OwnRoom? = padding ?: paddingDp.takeIf { it > 0 }?.let(OwnRoom::all)
@@ -70,9 +74,12 @@ data class BlurPanelConfig(
         get() = LookSource.of(colorsFrom) ?: if (followStyle) LookSource.THEME else LookSource.OWN
 
     // followStyle goes along, for a build from before the choice reading
-    // this look (a backup restored there).
-    fun from(source: LookSource): BlurPanelConfig =
-        copy(colorsFrom = source.name, followStyle = source == LookSource.THEME)
+    // this look (a backup restored there). The folder card's look comes
+    // whole, its corners and blur too; from any other, they stay its own.
+    fun from(source: LookSource): BlurPanelConfig = copy(
+        colorsFrom = source.name, followStyle = source == LookSource.THEME,
+        cornerFollows = source == LookSource.FOLDER, blurFollows = source == LookSource.FOLDER
+    )
 
     // Whether there is a background for its shadow to fall from.
     fun castsShadow(): Boolean = backShadow.shown &&
@@ -151,9 +158,12 @@ object BlurPanels {
     var live: Set<Int>? = null
 
     // Whether any panel blurs, so the wallpaper's picture is wanted
-    // (Backdrop.wanted). False until load.
+    // (Backdrop.wanted). False until load. A blur that is a folder card's is
+    // counted with the cards (FolderCards.anyBlur).
     val anyBlur: Boolean
-        get() = cache?.any { (id, config) -> config.blur > 0 && live?.contains(id) != false } == true
+        get() = cache?.any { (id, config) ->
+            config.blur > 0 && !config.blurFollows && live?.contains(id) != false
+        } == true
 
     // The looks as stored, read without the ones on screen being touched:
     // for a backup, which reads them off the main thread (KeptLooks).

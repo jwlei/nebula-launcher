@@ -37,7 +37,8 @@ object LookColors {
 
     // What changed from opened onto the look. A colour picked while the
     // look takes its colours from elsewhere makes them its own, starting
-    // from the ones it wore; a blur alone leaves that as it is.
+    // from the ones it wore; a blur alone leaves that as it is, and is only
+    // the blur no longer the folder card's.
     fun picked(
         look: BlurPanelConfig,
         worn: BlurPanelConfig,
@@ -52,7 +53,9 @@ object LookColors {
         if (content) {
             next = next.copy(contentColor = HexColor.format(argb(picked.textAlpha, drawn.text)), contentGradient = null)
         }
-        if (picked.blur != opened.blur) next = next.copy(blur = percentOf(picked.blur ?: 0))
+        if (picked.blur != opened.blur) {
+            next = next.copy(blur = percentOf(picked.blur ?: 0), blurFollows = false)
+        }
         return next
     }
 

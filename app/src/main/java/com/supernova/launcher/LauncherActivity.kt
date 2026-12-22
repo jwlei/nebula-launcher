@@ -142,6 +142,8 @@ import com.supernova.launcher.ui.SwipeArrowDrawable
 import com.supernova.launcher.ui.FolderIconDrawable
 import com.supernova.launcher.ui.FolderMemberAdapter
 import com.supernova.launcher.ui.FolderTileSwipeHold
+import com.supernova.launcher.ui.drawFolderTiles
+import com.supernova.launcher.ui.drawerFolderTiles
 import com.supernova.launcher.ui.IconDoubleTap
 import com.supernova.launcher.ui.FolderBack
 import com.supernova.launcher.ui.OuterFolder
@@ -449,6 +451,22 @@ class LauncherActivity :
         override fun openDrawer() = this@LauncherActivity.openDrawer()
         override fun indexList(width: () -> Int) = drawer.IndexAppList(width)
     }
+
+    // Nebula: the Folder widgets, each an open folder on the home screen.
+    private val folderWidgets by lazy {
+        com.supernova.launcher.ui.FolderWidgets(this, viewModel, itemIcons, folderWidgetsHost)
+    }
+
+    private val folderWidgetsHost = object : com.supernova.launcher.ui.FolderWidgets.Host {
+        override fun launch(item: LauncherItem, from: View, labeled: Boolean) = launchTappedItem(item, from, labeled)
+        override fun openDrawerFolder(folder: DrawerGroup, from: View) =
+            showDrawerFolderPopup(from, folder, viewModel.drawerFolderApps(folder))
+    }
+
+    override fun folderContent(widget: com.supernova.launcher.widget.SupernovaWidgetHostView) =
+        folderWidgets.view(widget)
+
+    override fun chooseFolder(widgetId: Int) = folderWidgets.choose(widgetId)
 
     private fun showFavorites() =
         com.supernova.launcher.modes.FavoritesSheet(this, viewModel) { widgets.addFavorite(null) }.show()
@@ -1329,6 +1347,7 @@ class LauncherActivity :
     // looks a count up.
     private fun applyBadgeChanges(changed: Set<String>) {
         homePieces.refreshIcons()
+        folderWidgets.refreshIcons()
         val prefs = viewModel.state.value.prefs
 
         fun carries(item: LauncherItem): Boolean {
@@ -1477,6 +1496,7 @@ class LauncherActivity :
                 // their colour stays.
                 applySystemChrome(viewModel.state.value.prefs)
                 com.supernova.launcher.widget.WidgetTheme.sync(this, viewModel.state.value.prefs)
+                folderWidgets.onWallpaperColours()
                 appliedDockChrome = null
                 // Palette-derived colors moved under everything the dock
                 // draws, and none of that is in its signature.
@@ -2897,6 +2917,7 @@ class LauncherActivity :
                     }
                     drawer.onState(state)
                     homePieces.onState(state)
+                    folderWidgets.onState()
                     syncBarPiece(state)
                     // Search lists what the apps, the hidden and private sets,
                     // app edits and the drawer's groups made; a change to any
@@ -5196,6 +5217,7 @@ class LauncherActivity :
                     }
                 }
                 if (!locked) {
+                    folderWidgets.addRows(menu, shown.widgetProvider, shown.appWidgetId)
                     menu.addRow(getString(R.string.widget_resize), R.drawable.ic_menu_resize) {
                         widgets.showResizeFrame(item, anchor)
                     }
@@ -6107,27 +6129,6 @@ class LauncherActivity :
         }
     }
 
-    // A home folder card's icons: apps with their badges, shortcuts with
-    // their own pictures, and a folder inside (#369) as its preview, as it
-    // would show on home, with its apps' summed badge.
-    private fun drawFolderTiles(adapter: FolderMemberAdapter) {
-        adapter.decorateIcon = { icon, member ->
-            if (member.itemType == ItemType.FOLDER) {
-                val count = if (icon != null) itemIcons.folderBadgeCount(member) else 0
-                if (icon != null && count > 0) itemIcons.badgeDrawable(icon, count) else icon
-            } else {
-                itemIcons.withBadge(icon, member)
-            }
-        }
-        adapter.shortcutIcon = { member ->
-            when (member.itemType) {
-                ItemType.SHORTCUT -> itemIcons.intentItemIcon(member)
-                ItemType.FOLDER -> itemIcons.folderPreviewDrawable(member)
-                else -> null
-            }
-        }
-    }
-
     // A swipe-to-open folder inside a folder: its tap launches the first
     // app, so a screen reader gets the open as an action of its own, as on
     // home. Tiles are recycled, so another member's tile drops it (no label
@@ -6202,7 +6203,7 @@ class LauncherActivity :
                 reorder?.let(drag::armWindowDrag)
             }
         )
-        drawFolderTiles(adapter)
+        itemIcons.drawFolderTiles(adapter)
         adapter.onFolderTouched = ::onFolderTouched
         // Swipes work in the open folder too, as on the home screen: an
         // app's, and a folder inside's from its Edit sheet. A swipe-to-open
@@ -6456,37 +6457,6 @@ class LauncherActivity :
         return page.coerceIn(0, lastPage)
     }
 
-    // A drawer folder card's tiles: its apps as transient APP items, and the
-    // folders inside it as FOLDER items, each put in held by its item id.
-    private fun drawerFolderItems(
-        group: DrawerGroup,
-        members: List<LaunchableApp>,
-        held: MutableMap<String, DrawerGroup>
-    ): List<LauncherItem> = viewModel.drawerFolderContents(group, members).map { pick ->
-        when (pick) {
-            is com.supernova.launcher.data.GroupPick.App -> pick.app.let { app ->
-                LauncherItem(
-                    id = viewModel.memberKey(pick),
-                    itemType = ItemType.APP,
-                    label = app.label,
-                    packageName = app.packageName,
-                    className = app.className,
-                    userSerial = app.userSerial,
-                    // The drawer entry's Hide label, which its tile in the
-                    // drawer honours, as the member's own (#493).
-                    appEdit = com.supernova.launcher.data.AppOverride(hideLabel = true).takeIf { app.hideLabel }
-                )
-            }
-            is com.supernova.launcher.data.GroupPick.Folder -> {
-                val id = viewModel.memberKey(pick)
-                held[id] = pick.group
-                LauncherItem(
-                    id = id, itemType = ItemType.FOLDER, label = pick.group.name, hideLabel = pick.group.hideLabel
-                )
-            }
-        }
-    }
-
     // Drawer folders (FOLDER-type groups): the same popup chrome fed from
     // LaunchableApps via transient items - nothing here touches the model.
     // outer: the folders it was opened through, for Back (FolderBack).
@@ -6500,7 +6470,7 @@ class LauncherActivity :
         )
         // Its apps, and the drawer folders inside it (#229) as folder tiles.
         val held = HashMap<String, DrawerGroup>()
-        val items = drawerFolderItems(group, members, held)
+        val items = viewModel.drawerFolderTiles(group, members, held)
         var reorder: FolderReorderDrag? = null
         var popup: android.widget.PopupWindow? = null
         // An app's menu open over the card, if any: it closes with the card.
@@ -6652,7 +6622,7 @@ class LauncherActivity :
                 viewModel.drawerGroups()
                     .firstOrNull { it.id == groupId }
                     ?.takeIf { it.type == com.supernova.launcher.data.DrawerGroupType.FOLDER }
-                    ?.let { now -> drawerFolderItems(now, viewModel.drawerFolderApps(now), held) }
+                    ?.let { now -> viewModel.drawerFolderTiles(now, viewModel.drawerFolderApps(now), held) }
             }
     }
 

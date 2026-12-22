@@ -24,7 +24,9 @@ class FolderMemberAdapter(
     // caller like the drawer's scale. FolderPopup widens its cells with it.
     val iconScale: Float = 1f,
     private val onClick: (LauncherItem) -> Unit,
-    private val onLongPress: (View, LauncherItem) -> Unit
+    // Nebula: null where a hold is not the tile's own (a Folder widget's,
+    // whose hold anywhere is the widget's).
+    private val onLongPress: ((View, LauncherItem) -> Unit)?
 ) : RecyclerView.Adapter<FolderMemberAdapter.MemberViewHolder>() {
 
     private val items = mutableListOf<LauncherItem>()
@@ -45,6 +47,35 @@ class FolderMemberAdapter(
     // Nebula's folder padding, per side of each tile (FolderPopup.cellPadPx),
     // horizontal to vertical, on top of item_icon's own padding.
     var cellPaddingPx: Pair<Int, Int> = 0 to 0
+
+    // Nebula: a cell with a height of its own (a Folder widget's grid): the
+    // tile fills it, with topPx over its icon, so icons stay level and what
+    // the tile holds is in the middle; the icon no larger than maxIconPx.
+    // Null: as high as what it holds, as in an open folder.
+    data class Cell(val heightPx: Int, val topPx: Int, val maxIconPx: Int)
+
+    var cell: Cell? = null
+
+    // Nebula: the labels' colour in place of the folder surface's (a Folder
+    // widget's look).
+    var labelColor: Int? = null
+
+    // Nebula: how high this member's tile is in a cell this wide, and its icon.
+    data class Measured(val heightPx: Int, val iconPx: Int)
+
+    fun measure(item: LauncherItem, widthPx: Int, parent: ViewGroup): Measured {
+        val kept = cellWidthPx to cell
+        cellWidthPx = widthPx
+        cell = null
+        val tile = onCreateViewHolder(parent, 0).also { it.bind(item) }
+        cellWidthPx = kept.first
+        cell = kept.second
+        tile.itemView.measure(
+            View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
+        return Measured(tile.itemView.measuredHeight.coerceAtLeast(1), tile.iconPx)
+    }
 
     // A home or dock folder's member swipes (#224): the host attaches its
     // icon-swipe listener to each tile it binds. Unset elsewhere (drawer
@@ -97,6 +128,7 @@ class FolderMemberAdapter(
         // layout wraps its content for the workspace and dock.
         binding.root.layoutParams = binding.root.layoutParams.apply {
             width = if (cellWidthPx > 0) cellWidthPx else ViewGroup.LayoutParams.MATCH_PARENT
+            cell?.let { height = it.heightPx }
         }
         // The grid stretches every tile in a row to the tallest one, and
         // item_icon centres its content: a one-line label's icon sat lower
@@ -108,7 +140,7 @@ class FolderMemberAdapter(
         val base = parent.resources.getDimensionPixelSize(com.supernova.launcher.R.dimen.space_xs)
         val h = FolderPopup.tilePadPx(base, cellPaddingPx.first)
         val v = FolderPopup.tilePadPx(base, cellPaddingPx.second)
-        binding.root.setPadding(h, v, h, v)
+        binding.root.setPadding(h, v + (cell?.topPx ?: 0), h, v)
         return MemberViewHolder(binding)
     }
 
@@ -122,6 +154,9 @@ class FolderMemberAdapter(
         // The box item_icon declares, before a bind has sized it.
         private val baseIconPx = binding.icon.layoutParams.width
 
+        // Nebula: the box a bind gave it.
+        val iconPx: Int get() = binding.icon.layoutParams.width
+
         // Only clears a recycled tile's touch listener; the swipe listener
         // attachSwipe sets leaves clicks to the click listener.
         @SuppressLint("ClickableViewAccessibility")
@@ -129,18 +164,11 @@ class FolderMemberAdapter(
             binding.root.alpha = if (item.id == hiddenItemId) 0f else 1f
             bindName(item)
             labelPrefs?.let { LabelStyler.apply(binding.label, it, onWallpaper = false, context = LabelContext.FOLDER) }
+            labelColor?.let(binding.label::setTextColor)
             binding.label.visibility =
                 if (showLabels && item.ownEdit?.hideLabel != true) View.VISIBLE else View.GONE
             binding.icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
-            // icon out past its box, where the tile's padding cut it square
-            // and the label, drawn after it, covered its bottom. The tile now
-            // measures what it draws, so the label sits below the icon. The
-            // box stays inside the tile, so more columns than the icons fit
-            // shrink them instead of clipping them.
-            var box = (baseIconPx * iconScale).toInt()
-            val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
-            if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
+            val box = iconBox()
             binding.icon.updateLayoutParams { width = box; height = box }
             val app = item.packageName?.let { pkg ->
                 item.className?.let { cls -> LaunchableApp(pkg, cls, item.label, item.userSerial) }
@@ -159,14 +187,30 @@ class FolderMemberAdapter(
                 null
             }
             binding.root.setOnClickListener { onClick(item) }
-            binding.root.setOnLongClickListener {
-                onLongPress(it, item)
-                true
+            onLongPress?.let { hold ->
+                binding.root.setOnLongClickListener {
+                    hold(it, item)
+                    true
+                }
             }
             // A recycled tile drops the last member's swipe first.
             binding.root.setOnTouchListener(null)
             attachSwipe?.invoke(binding.root, item)
             IconActions.attach(binding.root) { actions(binding.root, item) }
+        }
+
+        // Sized, not scaled, as on the desktop: scaleX/scaleY drew a big
+        // icon out past its box, where the tile's padding cut it square
+        // and the label, drawn after it, covered its bottom. The tile now
+        // measures what it draws, so the label sits below the icon. The
+        // box stays inside the tile, so more columns than the icons fit
+        // shrink them instead of clipping them.
+        private fun iconBox(): Int {
+            var box = (baseIconPx * iconScale).toInt()
+            val room = cellWidthPx - binding.root.paddingLeft - binding.root.paddingRight
+            if (cellWidthPx > 0 && room > 0) box = box.coerceAtMost(room)
+            cell?.let { box = box.coerceAtMost(it.maxIconPx) }
+            return box
         }
 
         // The label, and what a screen reader says even when it is hidden or

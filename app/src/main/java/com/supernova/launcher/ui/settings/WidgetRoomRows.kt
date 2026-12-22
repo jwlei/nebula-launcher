@@ -17,9 +17,10 @@ import com.supernova.launcher.widget.BlurPanelConfig
 // Nebula: one widget's Layout on its page: the Padding and margins fold of
 // every surface page (its margin out from it in its cells, kept on its item,
 // and its padding in to what it shows, kept in its look), each side the
-// Widgets surface's until it is set; a Blur panel's own margins in place of
-// the padding, which it has no content for; then its scale and precision.
-// The rows kept on the item wait while the home screen is locked.
+// Widgets surface's until it is set (a Folder widget's padding: its folder's
+// card's); a Blur panel's own margins in place of the padding, which it has
+// no content for; then its scale and precision. The rows kept on the item
+// wait while the home screen is locked.
 internal class WidgetRoomRows(private val held: HeldWidget, private val rows: HeldRows) {
 
     private val context: Context get() = held.context
@@ -115,7 +116,7 @@ internal class WidgetRoomRows(private val held: HeldWidget, private val rows: He
     fun margins(prefs: LauncherPrefs): WidgetRoom = WidgetRoom.margin(prefs, held.item()?.ownMargins)
 
     private fun paddings(prefs: LauncherPrefs): WidgetRoom =
-        if (held.panel) WidgetRoom.NONE else WidgetRoom.padding(prefs).over(held.look().ownPadding())
+        if (held.panel) WidgetRoom.NONE else held.basePadding(prefs).over(held.look().ownPadding())
 
     private fun summary(prefs: LauncherPrefs): String {
         val margin = margins(prefs)

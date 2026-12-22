@@ -850,13 +850,16 @@ class FolderPopup(private val context: Context) {
         // A tile's padding: its base plus the folder padding, never below 0.
         fun tilePadPx(base: Int, cellPadPx: Int): Int = (base + cellPadPx).coerceAtLeast(0)
 
+        // The narrowest a member's cell gets on Auto; a Folder widget's too.
+        fun narrowestCellPx(context: Context, iconScale: Float): Int =
+            (context.dp(MIN_CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
+
         // How many columns a folder of `count` apps opens with. The preview
         // asks too, to show the window's top-left corner.
         fun columnsFor(context: Context, count: Int, columnsOverride: Int, immersive: Boolean, iconScale: Float): Int {
             if (columnsOverride > 0) return columnsOverride
             val metrics = context.resources.displayMetrics
-            val narrowest = (context.dp(MIN_CELL_WIDTH_DP) * iconScale.coerceAtLeast(1f)).toInt()
-            val fits = (metrics.widthPixels - context.dp(48)) / narrowest
+            val fits = (metrics.widthPixels - context.dp(48)) / narrowestCellPx(context, iconScale)
             val portraitColumns = if (immersive) 4 else autoColumns(count, fits)
             // Landscape has width to spare and very little height: the same
             // column count there makes a tall card that has to scroll before

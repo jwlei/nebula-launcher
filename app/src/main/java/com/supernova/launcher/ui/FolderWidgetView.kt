@@ -1,0 +1,179 @@
+package com.supernova.launcher.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.core.view.isVisible
+import com.supernova.launcher.R
+import com.supernova.launcher.data.LauncherItem
+import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.ui.FolderWidgetContent.State
+import com.supernova.launcher.ui.theme.Styles
+import com.supernova.launcher.widget.FolderCard
+import com.supernova.launcher.widget.FolderCards
+import com.supernova.launcher.widget.FolderWidgetSettings
+import com.supernova.launcher.widget.HostedContent
+import com.supernova.launcher.widget.SupernovaWidgetHostView
+import java.util.Collections
+import java.util.WeakHashMap
+
+// Nebula: a Folder widget: its folder's icons (FolderWidgetTiles), scrolled
+// up and down where they don't all fit, with the folder's name over or under
+// them (FolderWidgetHeader). Its background, corners, border and padding are
+// the widget's look (WidgetLooks), drawn by the view it is in; the icons and
+// labels are the folder's own, as on its card (FolderLooks).
+//
+// A hold anywhere is the widget's (its menu and its drag), as on any other
+// widget: SupernovaWidgetHostView times it. taps: null where the widget is
+// only shown, on its page in Settings.
+@SuppressLint("ViewConstructor")
+class FolderWidgetView(
+    context: Context,
+    private val host: SupernovaWidgetHostView,
+    private val viewModel: LauncherViewModel,
+    icons: ItemIcons,
+    private val taps: Taps?
+) : LinearLayout(context), HostedContent {
+
+    interface Taps {
+        // labeled: whether the tile shows its name.
+        fun open(content: FolderWidgetContent, item: LauncherItem, from: View, labeled: Boolean)
+        fun choose(widgetId: Int)
+    }
+
+    // Everything the widget is drawn from: with the same again there is
+    // nothing to draw.
+    private data class Shown(
+        val settings: FolderWidgetSettings,
+        val content: FolderWidgetContent,
+        val prefs: LauncherPrefs,
+        val iconGeneration: Int,
+        val paused: Any,
+        // False only until the first scan of the apps is in: no word of a
+        // folder without apps before that.
+        val scanned: Boolean
+    )
+
+    private val contents = FolderWidgetContents(context, viewModel)
+    private val header = FolderWidgetHeader(context)
+    private val tiles = FolderWidgetTiles(context, viewModel, icons) { host.performLongClick() }
+    private val notice = TextView(context).apply {
+        gravity = Gravity.CENTER
+        setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.text_secondary))
+    }
+    private var shown: Shown? = null
+
+    val widgetId: Int get() = host.appWidgetId
+    override val view: View get() = this
+
+    init {
+        orientation = VERTICAL
+        val body = FrameLayout(context)
+        body.addView(tiles, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        body.addView(notice, FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT)
+        addView(header, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+        addView(body, LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))
+        if (taps != null) notice.setOnClickListener { taps.choose(widgetId) }
+        FolderWidgetViews.add(this)
+        refresh()
+    }
+
+    // Its settings, its folder or the launcher's may have changed.
+    fun refresh() {
+        val settings = FolderWidgetSettings.store.of(context, widgetId)
+        val content = contents.of(settings)
+        val state = viewModel.state.value
+        val prefs = FolderLooks.prefs(state.prefs, content.look)
+        val next = Shown(settings, content, prefs, state.iconGeneration, state.pausedApps, state.apps.isNotEmpty())
+        if (next == shown) return
+        shown = next
+        dress(next)
+        show(next)
+    }
+
+    // The badges on its icons moved.
+    fun refreshIcons() = tiles.refreshIcons()
+
+    // The wallpaper's colours moved, which nothing it is drawn from says.
+    fun recolour() {
+        shown?.let(::dress)
+    }
+
+    override fun wear(text: Int) {
+        header.wear(text)
+        notice.setTextColor(text)
+        tiles.wear(text)
+    }
+
+    // Its folder's card, for its look (WidgetLooks). A folder with a style
+    // of its own is resolved with that; the launcher's is put back after it,
+    // as the last one resolved is the one drawables read (SurfaceGradients).
+    private fun dress(next: Shown) {
+        val look = next.content.look
+        FolderCards.keep(widgetId, FolderCard.of(context, next.prefs, look))
+        if (look?.style != null) Styles.resolve(context, viewModel.state.value.prefs)
+    }
+
+    private fun show(next: Shown) {
+        val content = next.content
+        val said = noticeOf(next)
+        notice.isVisible = said != null
+        said?.let(notice::setText)
+        tiles.isVisible = said == null
+        val count = content.items.size.takeIf { next.prefs.folderShowCount }
+        header.isVisible = next.settings.header && content.state == State.SHOWN &&
+            (content.title.isNotBlank() || count != null)
+        header.show(content.title, count, next.settings.headerAt)
+        placeHeader(next.settings.headerAt.top)
+        tiles.show(content, next.prefs, next.settings) { item, from ->
+            taps?.open(content, item, from, next.prefs.folderLabels)
+        }
+    }
+
+    private fun noticeOf(next: Shown): Int? = when {
+        next.content.state == State.UNSET -> R.string.widget_folder_unset
+        next.content.state == State.GONE -> R.string.widget_folder_gone
+        next.content.items.isEmpty() && next.scanned -> R.string.widget_folder_empty
+        else -> null
+    }
+
+    private fun placeHeader(top: Boolean) {
+        val at = if (top) 0 else childCount - 1
+        if (indexOfChild(header) == at) return
+        removeView(header)
+        addView(header, if (top) 0 else childCount)
+    }
+
+    companion object {
+        // The widget as its page in Settings shows it: no taps.
+        fun still(context: Context, viewModel: LauncherViewModel): (SupernovaWidgetHostView) -> HostedContent {
+            val icons = ItemIcons(context, viewModel)
+            return { host -> FolderWidgetView(context, host, viewModel, icons, taps = null) }
+        }
+    }
+}
+
+// Nebula: every Folder widget's view there is, on the home screen and on its
+// page in Settings, for whatever changes what they show. Weak: a view let go
+// of drops out by itself.
+object FolderWidgetViews {
+
+    private val views: MutableSet<FolderWidgetView> = Collections.newSetFromMap(WeakHashMap())
+
+    internal fun add(view: FolderWidgetView) {
+        views += view
+    }
+
+    // One widget's, or all of them; one with nothing new to show stays as it is.
+    fun redraw(id: Int? = null) =
+        views.toList().filter { id == null || it.widgetId == id }.forEach(FolderWidgetView::refresh)
+
+    fun refreshIcons() = views.toList().forEach(FolderWidgetView::refreshIcons)
+
+    fun recolour() = views.toList().forEach(FolderWidgetView::recolour)
+}

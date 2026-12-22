@@ -313,6 +313,20 @@
                 android:resource="@xml/widget_stack_info" />
         </receiver>
 
+        <!-- Nebula: the Open folder widget: one folder's apps, open on the home
+             screen, drawn by Nebula itself. -->
+        <receiver
+            android:name="com.supernova.launcher.widget.FolderWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_folder_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_folder_info" />
+        </receiver>
+
         <!-- Nebula: the List launcher in the widget picker. Never bound: picked,
              Nebula places the List style's piece instead. -->
         <receiver

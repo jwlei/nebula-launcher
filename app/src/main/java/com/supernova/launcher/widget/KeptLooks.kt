@@ -150,5 +150,6 @@ object KeptLooks {
         ClockStyles.remove(context, ids)
         WidgetSettings.remove(context, ids)
         PhotoStore.remove(context, ids)
+        FolderCards.forget(ids)
     }
 }

@@ -7,7 +7,6 @@ import com.supernova.launcher.R
 import com.supernova.launcher.ui.theme.ShadowDirection
 import com.supernova.launcher.widget.BlurPanelConfig
 import com.supernova.launcher.widget.WidgetBorder
-import com.supernova.launcher.widget.WidgetLooks
 import com.supernova.launcher.widget.WidgetShadow
 
 // Nebula: what a widget's look does besides its colours, on its page: a blur
@@ -64,7 +63,7 @@ internal class WidgetEffectRows(
 
     private fun faded(): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(R.string.border_type, SettingItem.HiddenBy.Needs.OTHER)
-            .takeIf { WidgetBorder.outline(held.worn(), WidgetLooks.shared.outline).fades }
+            .takeIf { WidgetBorder.outline(held.worn(), held.followedOutline()).fades }
 
     private fun off(@StringRes title: Int, get: (BlurPanelConfig) -> WidgetShadow): SettingItem.HiddenBy? =
         SettingItem.HiddenBy(title, SettingItem.HiddenBy.Needs.ON).takeIf { !get(held.look()).shown }

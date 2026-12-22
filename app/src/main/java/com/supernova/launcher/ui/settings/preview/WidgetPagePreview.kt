@@ -21,9 +21,10 @@ import kotlin.math.roundToInt
 // Nebula: a widget's page's preview: that widget as the home screen draws
 // it, on the wallpaper, with no grid. Its content is the system's latest
 // for it, in a view of its own made by a host under the launcher's id that
-// never listens (so the launcher's host keeps every update); its look is
-// put on by WidgetLooks, as on the home screen, and drawn by this window,
-// effects and all. Its cell is the home screen view's size and margins
+// never listens (so the launcher's host keeps every update); a Folder
+// widget's is a view that host is given to make (ShownWidget.folder). Its
+// look is put on by WidgetLooks, as on the home screen, and drawn by this
+// window, effects and all. Its cell is the home screen view's size and margins
 // (LiveWidgets), else the size last told to the widget, else its smallest,
 // in its margins as kept. Shrunk to fit, never enlarged; touches are the
 // page's.
@@ -38,6 +39,7 @@ internal class WidgetPagePreview private constructor(
 ) : FrameLayout(context) {
 
     private val host = SupernovaWidgetHost(context.applicationContext, SupernovaWidgetHost.HOST_ID, live = false)
+        .also { it.folderContent = shown.folder }
     private val stage = Stage(context)
     private var copy: SupernovaWidgetHostView? = null
     private var prefs: LauncherPrefs? = null

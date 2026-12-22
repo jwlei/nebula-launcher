@@ -126,6 +126,28 @@ class WidgetLookTest {
         assertEquals("#FF112233", WidgetLooks.worn(BlurPanelConfig().from(LookSource.SYSTEM), tones).color)
     }
 
+    // The folder card's look comes whole: its corners and blur are followed
+    // with its colours, and from any other source they are the look's own.
+    @Test
+    fun aLookFromTheFolderFollowsItsCornersAndBlurToo() {
+        val folder = BlurPanelConfig(followStyle = true).from(LookSource.FOLDER)
+        assertEquals(LookSource.FOLDER, folder.source)
+        assertTrue(folder.cornerFollows && folder.blurFollows)
+        assertFalse(folder.followStyle)
+        LookSource.entries.filter { it != LookSource.FOLDER }.forEach { source ->
+            val left = folder.from(source)
+            assertFalse(source.name, left.cornerFollows || left.blurFollows)
+        }
+        val back = json.decodeFromString<BlurPanelConfig>(json.encodeToString(BlurPanelConfig.serializer(), folder))
+        assertEquals(folder, back)
+    }
+
+    @Test
+    fun aLookStoredBeforeFolderCardsFollowsNoCornersOrBlur() {
+        val old = json.decodeFromString<BlurPanelConfig>("""{"color":"#33FFFFFF","blur":40,"cornerDp":12}""")
+        assertFalse(old.cornerFollows || old.blurFollows)
+    }
+
     // A Clock's text has one opacity, its style's: the look's colour is taken
     // solid, so the two never multiply, and no look leaves its own colour.
     @Test

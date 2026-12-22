@@ -56,7 +56,8 @@ object ClockDecor {
 
     // The look as drawn: the theme's colours while it follows the style.
     private fun lookOf(context: Context, widgetId: Int): BlurPanelConfig? =
-        BlurPanels.takeIf { it.has(context, widgetId) }?.of(context, widgetId)?.let { WidgetLooks.worn(context, it) }
+        BlurPanels.takeIf { it.has(context, widgetId) }?.of(context, widgetId)
+            ?.let { WidgetLooks.worn(context, widgetId, it) }
 
     // The look's text colour, solid (its opacity is the Clock style's); null
     // for none, which leaves the widget's own.

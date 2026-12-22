@@ -273,6 +273,29 @@
     <string name="stack_next">Neste modul</string>
     <string name="stack_previous">Forrige modul</string>
 
+    <string name="widget_folder_title">Åpen mappe</string>
+    <string name="widget_folder_description">En mappe som alltid står åpen på startskjermen</string>
+    <string name="widget_folder_elsewhere">Åpne mapper virker i Nebula</string>
+    <string name="widget_folder_choose">Velg mappe</string>
+    <string name="widget_folder_unset">Trykk for å velge en mappe</string>
+    <string name="widget_folder_gone">Denne mappen er borte. Trykk for å velge en annen</string>
+    <string name="widget_folder_empty">Ingen apper i denne mappen</string>
+    <string name="widget_folder_none">Ingen valgt</string>
+    <string name="widget_folder_on_home">%1$s (startskjermen)</string>
+    <string name="widget_folder_in_drawer">%1$s (appskuffen)</string>
+    <string name="widget_folder_new">Ny mappe for denne modulen</string>
+    <string name="widget_folder_columns">Kolonner</string>
+    <string name="widget_folder_rows">Rader</string>
+    <string name="widget_folder_header">Overskrift</string>
+    <string name="widget_folder_header_at">Plassering av overskriften</string>
+    <string name="widget_folder_top_start">Øverst til venstre</string>
+    <string name="widget_folder_top_center">Øverst i midten</string>
+    <string name="widget_folder_top_end">Øverst til høyre</string>
+    <string name="widget_folder_bottom_start">Nederst til venstre</string>
+    <string name="widget_folder_bottom_center">Nederst i midten</string>
+    <string name="widget_folder_bottom_end">Nederst til høyre</string>
+    <string name="widget_look_folder">Mappestil</string>
+
     <string name="widget_style">Stil</string>
     <string name="widget_look_back_shadow">Bakgrunnsskygge</string>
     <string name="widget_look_content_shadow">Innholdsskygge</string>

@@ -332,6 +332,32 @@
     <string name="stack_next">Next widget</string>
     <string name="stack_previous">Previous widget</string>
 
+    <!-- The Open folder widget (widget/FolderWidgetProvider): what it says in
+         place of a folder, its folder picker, its rows on the widget's page and
+         the look it has until that is changed. -->
+    <string name="widget_folder_title">Open folder</string>
+    <string name="widget_folder_description">A folder that stays open on the home screen</string>
+    <string name="widget_folder_elsewhere">Open folders work in Nebula</string>
+    <string name="widget_folder_choose">Choose folder</string>
+    <string name="widget_folder_unset">Tap to choose a folder</string>
+    <string name="widget_folder_gone">This folder is gone. Tap to choose another</string>
+    <string name="widget_folder_empty">No apps in this folder</string>
+    <string name="widget_folder_none">None chosen</string>
+    <string name="widget_folder_on_home">%1$s (home screen)</string>
+    <string name="widget_folder_in_drawer">%1$s (app drawer)</string>
+    <string name="widget_folder_new">New folder for this widget</string>
+    <string name="widget_folder_columns">Columns</string>
+    <string name="widget_folder_rows">Rows</string>
+    <string name="widget_folder_header">Header</string>
+    <string name="widget_folder_header_at">Header position</string>
+    <string name="widget_folder_top_start">Top left</string>
+    <string name="widget_folder_top_center">Top center</string>
+    <string name="widget_folder_top_end">Top right</string>
+    <string name="widget_folder_bottom_start">Bottom left</string>
+    <string name="widget_folder_bottom_center">Bottom center</string>
+    <string name="widget_folder_bottom_end">Bottom right</string>
+    <string name="widget_look_folder">Folder style</string>
+
     <!-- Any widget's Style screen (ui/WidgetStyleScreen): its own section,
          its look (WidgetLooks) and its layout. -->
     <string name="widget_style">Style</string>

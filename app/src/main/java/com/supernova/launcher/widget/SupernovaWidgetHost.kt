@@ -48,6 +48,10 @@ class SupernovaWidgetHost(
     // where the id was another widget's (KeptLooks).
     private val app = context.applicationContext
 
+    // Nebula: what a Folder widget's view holds (FolderWidgetView), from
+    // whoever this host shows its widgets for.
+    var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+
     override fun allocateAppWidgetId(): Int =
         super.allocateAppWidgetId().also { KeptLooks.forget(app, listOf(it)) }
 
@@ -59,6 +63,7 @@ class SupernovaWidgetHost(
         val clicks = WidgetClickContext(context)
         return SupernovaWidgetHostView(clicks).also {
             clicks.widget = WeakReference(it)
+            it.folderContent = folderContent
             if (live) LiveWidgets.add(it)
         }
     }
@@ -371,9 +376,27 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     //    or an update applied to the views it has, which may finish after
     //    this call returns; ClockDecor's settings outlast an update either way.
     override fun updateAppWidget(remoteViews: android.widget.RemoteViews?) {
+        if (holdsOwnContent()) return
         super.updateAppWidget(remoteViews)
         post { decorateClock() }
         LiveWidgets.updated(this, remoteViews)
+    }
+
+    // 9. Nebula: a widget Nebula draws itself (HostedContent), a Folder
+    //    widget's open folder: made once, and nothing its provider sends for
+    //    other launchers replaces it.
+    internal var folderContent: ((SupernovaWidgetHostView) -> HostedContent)? = null
+    var hosted: HostedContent? = null
+        private set
+
+    private fun holdsOwnContent(): Boolean {
+        if (!FolderWidgetProvider.isFolder(appWidgetInfo)) return false
+        if (hosted == null) {
+            hosted = folderContent?.invoke(this)?.also {
+                addView(it.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+            }
+        }
+        return hosted != null
     }
 
     private fun decorateClock() {
@@ -385,6 +408,8 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
         super.setAppWidget(appWidgetId, info)
         // setAppWidget is where the framework applies its default padding.
         setPadding(0, 0, 0, 0)
+        // Before its look, which colours its words.
+        holdsOwnContent()
         // 5. Nebula: a Blur panel has no content of its own; the host draws
         //    it, blurred wallpaper and all (BlurPanelDrawable). Any widget
         //    can have such a background, padding, and a tint and blur on its
