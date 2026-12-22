@@ -343,6 +343,7 @@
     <string name="tray_save">%1$s (%2$d)</string>
 
     <string name="popup_row_shortcuts">Appsnarveier</string>
+    <string name="popup_close_asked">Ba Android om å lukke «%s» i bakgrunnen</string>
 
     <string name="import_pick_title">Hva vil du importere?</string>
     <string name="import_pick_home">Startskjerm og dokk</string>

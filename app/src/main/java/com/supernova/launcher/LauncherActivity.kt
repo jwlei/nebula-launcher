@@ -4666,12 +4666,14 @@ class LauncherActivity :
                 if (!lock.guard(this, viewModel, app.userSerial, app.packageName, open)) open()
             }
         }
-        if (PopupExtraRow.CLOSE_APP in extras) {
+        // Nebula: these two only where Android lets them work (PopupRows.offered).
+        val offered = PopupRows.offered(extras)
+        if (PopupExtraRow.CLOSE_APP in offered) {
             menu.addRow(getString(R.string.popup_row_close_app), R.drawable.ic_menu_close_app) {
                 closeApp(app.packageName, app.label)
             }
         }
-        if (PopupExtraRow.RELAUNCH in extras) {
+        if (PopupExtraRow.RELAUNCH in offered) {
             menu.addRow(getString(R.string.popup_row_relaunch), R.drawable.ic_menu_relaunch) {
                 relaunchApp(app)
             }
@@ -5771,14 +5773,15 @@ class LauncherActivity :
     }
 
     // Android only lets a launcher end an app's background processes, and
-    // from Android 14 on not even those of another app, so the toast says
-    // what was asked rather than claiming the app closed (#169).
+    // never says whether it did, so the toast says what was asked rather
+    // than claiming the app closed (#169). From Android 14 on not even those
+    // of another app: neither row is offered there (PopupRows.offered).
     private fun closeApp(packageName: String, label: CharSequence, toast: Boolean = true) {
         runLogged("close app") {
             getSystemService(android.app.ActivityManager::class.java)
                 ?.killBackgroundProcesses(packageName)
         }
-        if (toast) Toast.makeText(this, getString(R.string.app_closed, label), Toast.LENGTH_SHORT).show()
+        if (toast) Toast.makeText(this, getString(R.string.popup_close_asked, label), Toast.LENGTH_SHORT).show()
     }
 
     private fun relaunchApp(app: LaunchableApp) {

@@ -3,6 +3,11 @@
      docs/MAINTAINING.md, and ic_menu_open was only the Search preview's sample
      shortcut, which is the window's own row now): kept, and kept out of lint's
      unused-resource errors, rather than deleted, so upstream changes to them
-     still merge without conflict. -->
+     still merge without conflict. So is its toast that claimed an app was
+     closed (popup_close_asked says what was asked), and its summary of
+     Infinite scroll, which left out the feed (home_infinite_scroll_summary).
+     And its names for rows and pages that Nebula calls something else, with
+     the texts that say those names: the settings search still finds a row by
+     the old one (OldNames). -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@string/accessibility_needed_message,@string/accessibility_description,@mipmap/ic_launcher,@drawable/ic_launcher_spark,@drawable/ic_launcher_spark_mono,@mipmap/ic_launcher_settings,@drawable/ic_launcher_gear,@drawable/ic_onboarding_logo,@drawable/ic_menu_open" />
+    tools:keep="@string/accessibility_needed_message,@string/accessibility_description,@string/app_closed,@string/infinite_scroll_summary,@string/drawer_groups,@string/drawer_tab_bar_no_tabs,@string/group_tabs,@string/gesture_left_right_conflict_summary,@string/drawer_transition,@string/drawer_auto_close,@string/dock_auto_close,@mipmap/ic_launcher,@drawable/ic_launcher_spark,@drawable/ic_launcher_spark_mono,@mipmap/ic_launcher_settings,@drawable/ic_launcher_gear,@drawable/ic_onboarding_logo,@drawable/ic_menu_open" />

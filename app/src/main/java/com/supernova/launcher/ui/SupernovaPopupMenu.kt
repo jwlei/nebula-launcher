@@ -85,6 +85,16 @@ object PopupRows {
     val drawerChoices = listOf(PopupExtraRow.HIDE, PopupExtraRow.LOCK) +
         homeChoices + PopupExtraRow.DRAWER_GROUPS
 
+    // Nebula: the rows that can do what they say on this Android. From 14 on
+    // it ends no other app's processes, so Close app would do nothing and
+    // Relaunch be a plain tap: neither is shown, though a list that names
+    // them keeps them (a backup may go to an older phone). App info leads to
+    // Force stop there.
+    fun offered(rows: Collection<PopupExtraRow>, sdk: Int = Build.VERSION.SDK_INT): List<PopupExtraRow> =
+        if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rows.filterNot { it in endOtherApps } else rows.toList()
+
+    private val endOtherApps = setOf(PopupExtraRow.CLOSE_APP, PopupExtraRow.RELAUNCH)
+
     // Defaults reproduce the pre-phase-6 menus: the drawer had a Hide row,
     // the workspace menu had no extras but the app's shortcuts.
     val homeDefaults: Set<PopupExtraRow> = setOf(PopupExtraRow.SHORTCUTS)

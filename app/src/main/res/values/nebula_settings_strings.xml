@@ -412,6 +412,8 @@
 
     <!-- Popup menu items: an app's own shortcuts in its long-press menu. -->
     <string name="popup_row_shortcuts">App shortcuts</string>
+    <!-- After Close app in an app's long-press menu, below Android 14: Android doesn't say whether it did. -->
+    <string name="popup_close_asked">Asked Android to close “%s” in the background</string>
 
     <!-- Importing another launcher's backup: what to bring over, and what came. -->
     <string name="import_pick_title">What to import</string>
