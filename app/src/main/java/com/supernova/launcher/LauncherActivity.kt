@@ -3,7 +3,7 @@ package com.supernova.launcher
 import com.supernova.launcher.data.DrawerDock
 import com.supernova.launcher.data.gestureItem
 import com.supernova.launcher.data.gestureOf
-import com.supernova.launcher.data.withGesture
+import com.supernova.launcher.data.withGestures
 import com.supernova.launcher.data.fits
 import com.supernova.launcher.data.withShortcut
 import android.annotation.SuppressLint
@@ -89,6 +89,7 @@ import com.supernova.launcher.ui.withPaused
 import com.supernova.launcher.ui.WorkspaceCanvas
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.ContainerType
+import com.supernova.launcher.data.GesturePick
 import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.data.boundGestures
 import com.supernova.launcher.data.gestureKey
@@ -888,17 +889,12 @@ class LauncherActivity :
     private val shortcutPlacer = com.supernova.launcher.ui.ShortcutPlacer(this) { viewModel }
 
     // An icon swipe waiting on an app's shortcut screen (the action picker's
-    // Shortcuts tab), and where its answer goes.
-    private class PendingSwipeShortcut(
-        val itemId: String,
-        val gesture: IconGesture,
-        val onPicked: (String?, String?) -> Unit
-    )
-    private var pendingSwipeShortcut: PendingSwipeShortcut? = null
+    // Shortcuts tab): where its answer goes, its label and its target.
+    private var pendingSwipeShortcut: ((String?, String?) -> Unit)? = null
 
     private val createSwipeShortcutLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val pending = pendingSwipeShortcut ?: return@registerForActivityResult
+            val onPicked = pendingSwipeShortcut ?: return@registerForActivityResult
             pendingSwipeShortcut = null
             if (result.resultCode != RESULT_OK) return@registerForActivityResult
             val created = result.data?.let { com.supernova.launcher.ui.CreatedShortcuts.read(this, it) }
@@ -910,8 +906,7 @@ class LauncherActivity :
                 is com.supernova.launcher.ui.CreatedShortcut.Pinned -> created.target
                 is com.supernova.launcher.ui.CreatedShortcut.Legacy -> created.intentUri
             }
-            saveIconGesture(pending.itemId, pending.gesture, target, created.label)
-            pending.onPicked(created.label, target)
+            onPicked(created.label, target)
         }
 
     // A search bar's mic: what was said goes into the search window, over
@@ -4947,11 +4942,14 @@ class LauncherActivity :
         val key = DrawerDock.appKey(app.userSerial, app.packageName, app.className)
         AppEditSheet.place =
             com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(key, drawer.dockTab, drawer.dockColumns())
+        AppEditSheet.saveGestures = { picks -> saveIconGestures(dockGestureItem(key, app.userSerial).id, picks) }
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, fromDrawer = true,
             swipeLabels = { dockGesture(key, it)?.label },
             swipeTargets = { dockGesture(key, it)?.target },
-            onEditSwipe = { gesture, onPicked -> editDockGesture(key, app.userSerial, gesture, onPicked) }
+            onEditSwipe = { gesture, onPicked ->
+                showSwipeActionPicker(dockGestureItem(key, app.userSerial), gesture, onPicked)
+            }
         )
     }
 
@@ -5081,7 +5079,7 @@ class LauncherActivity :
             com.supernova.launcher.ui.EditPreviewLook.Place.drawerDock(key, drawer.dockTab, drawer.dockColumns()),
             label = { dockGesture(key, it)?.label },
             target = { dockGesture(key, it)?.target },
-            onEdit = { gesture, onPicked -> editDockGesture(key, 0L, gesture, onPicked) }
+            onEdit = { gesture, onPicked -> editGestureNow(dockGestureItem(key, 0L), gesture, onPicked) }
         ).takeIf { drawer.inDock(anchor) }
         menu.addRow(getString(R.string.edit), R.drawable.ic_menu_edit) {
             FolderEditSheet.showDrawerFolder(this, lifecycleScope, viewModel, group, ::pickPhoto, docked)
@@ -5390,7 +5388,7 @@ class LauncherActivity :
         if (com.supernova.launcher.gesture.ActionShortcut.decode(item.intentUri) != null) {
             com.supernova.launcher.ui.FolderEditSheet.show(
                 this, lifecycleScope, viewModel, item, ::pickPhoto,
-                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(item, gesture, onPicked) }
+                onEditSwipe = { gesture, onPicked -> editGestureNow(item, gesture, onPicked) }
             )
         } else {
             showAppEditSheet(item, allowSwipe)
@@ -5422,6 +5420,7 @@ class LauncherActivity :
             AppEditSheet.show(this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed)
             return
         }
+        AppEditSheet.saveGestures = { picks -> saveIconGestures(item.id, picks) }
         AppEditSheet.show(
             this, lifecycleScope, viewModel, app, ::pickPhoto, shortcut = shortcut, placed = placed,
             // Read live so a re-open (or a just-committed pick) shows the
@@ -5798,8 +5797,9 @@ class LauncherActivity :
             .onFailure { pendingApk = null }
     }
 
-    // onPicked reports the committed label (null = cleared) so the Edit sheet
-    // can refresh its row without reading the async model write back.
+    // onPicked reports what was picked, its label and its target (null =
+    // cleared), and what to do with it is the caller's: an app's Edit sheet
+    // holds it until Save, a folder's stores it at once (editGestureNow).
     // The action picker for an icon swipe: the launcher's actions (Jump to
     // page included), any app or one of its shortcuts, or an app's shortcut
     // screen. Targets are stored as LaunchTarget strings, action uris
@@ -5814,14 +5814,15 @@ class LauncherActivity :
 
     // Nebula: on the item, or for a drawer dock entry (DrawerDock.gestureItem)
     // with the dock's own settings.
-    private fun saveIconGesture(itemId: String, gesture: IconGesture, target: String?, label: String?) {
+    private fun saveIconGestures(itemId: String, picks: Map<IconGesture, GesturePick>) {
+        if (picks.isEmpty()) return
         val key = com.supernova.launcher.data.DockGesture.keyOf(itemId)
         if (key == null) {
-            viewModel.setSwipeAction(itemId, gesture, target, label)
+            picks.forEach { (gesture, pick) -> viewModel.setSwipeAction(itemId, gesture, pick.target, pick.label) }
             return
         }
         val extras = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs)
-        val dock = extras.dock.withGesture(key, gesture, target, label)
+        val dock = extras.dock.withGestures(key, picks)
         viewModel.set(com.supernova.launcher.data.Pref.drawerExtras, extras.copy(dock = dock).encode())
     }
 
@@ -5830,16 +5831,17 @@ class LauncherActivity :
     private fun dockGesture(key: String, gesture: IconGesture) =
         com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.gestureOf(key, gesture)
 
-    private fun editDockGesture(key: String, serial: Long, gesture: IconGesture, onPicked: (String?, String?) -> Unit) {
-        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-        showSwipeActionPicker(dock.gestureItem(key, serial), gesture, onPicked)
-    }
+    private fun dockGestureItem(key: String, serial: Long): LauncherItem =
+        com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock.gestureItem(key, serial)
 
-    private fun showSwipeActionPicker(
-        item: LauncherItem,
-        gesture: IconGesture,
-        onPicked: (String?, String?) -> Unit = { _, _ -> }
-    ) {
+    // Nebula: a folder's or a launcher action's gesture, stored as it is picked.
+    private fun editGestureNow(item: LauncherItem, gesture: IconGesture, onPicked: (String?, String?) -> Unit) =
+        showSwipeActionPicker(item, gesture) { label, target ->
+            saveIconGestures(item.id, mapOf(gesture to GesturePick(target, label)))
+            onPicked(label, target)
+        }
+
+    private fun showSwipeActionPicker(item: LauncherItem, gesture: IconGesture, onPicked: (String?, String?) -> Unit) {
         val actions = buildList {
             // A folder's own swipes can open one of its apps by position,
             // listed first, right under Nothing, as the reference does.
@@ -5852,10 +5854,7 @@ class LauncherActivity :
             getString(pickerTitle(gesture)),
             actions
         ) { pick ->
-            fun save(target: String?, label: String?) {
-                saveIconGesture(item.id, gesture, target, label)
-                onPicked(label, target)
-            }
+            fun save(target: String?, label: String?) = onPicked(label, target)
             when (pick) {
                 com.supernova.launcher.ui.ActionPick.None -> save(null, null)
                 is com.supernova.launcher.ui.ActionPick.Action ->
@@ -5883,7 +5882,7 @@ class LauncherActivity :
                 // Launched as a shortcut screen's intent is (launchSwipeAction).
                 is com.supernova.launcher.ui.ActionPick.Activity -> save(pick.intentUri, pick.label)
                 is com.supernova.launcher.ui.ActionPick.Legacy -> {
-                    pendingSwipeShortcut = PendingSwipeShortcut(item.id, gesture, onPicked)
+                    pendingSwipeShortcut = onPicked
                     val create = Intent(Intent.ACTION_CREATE_SHORTCUT).setComponent(pick.component)
                     runLogged("open shortcut creator") { createSwipeShortcutLauncher.launch(create) }.onFailure {
                         pendingSwipeShortcut = null
@@ -6109,7 +6108,7 @@ class LauncherActivity :
         if (member.itemType == ItemType.FOLDER) {
             FolderEditSheet.show(
                 this, lifecycleScope, viewModel, member, ::pickPhoto,
-                onEditSwipe = { gesture, onPicked -> showSwipeActionPicker(member, gesture, onPicked) }
+                onEditSwipe = { gesture, onPicked -> editGestureNow(member, gesture, onPicked) }
             )
         } else {
             showItemEditSheet(member, allowSwipe)

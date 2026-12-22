@@ -56,7 +56,7 @@ internal interface EditableFolder {
     class Style(val target: FolderTarget, val look: () -> FolderLook)
 
     // The gesture rows: what each is called and runs, read live, and the
-    // host's picker for one. Committed at once, as an app's are.
+    // host's picker for one, which commits it at once.
     class Swipes(
         val label: (IconGesture) -> String?,
         val target: (IconGesture) -> String?,

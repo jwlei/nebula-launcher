@@ -4,14 +4,16 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.widget.TextView
 import com.supernova.launcher.R
+import com.supernova.launcher.data.GesturePick
 import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.databinding.SheetAppEditBinding
 
 // Nebula: an Edit sheet's gesture rows (swipe up, down, left, right and
 // double tap), each showing what the gesture does and opening the host's
-// action picker on a tap. The labels are kept here once picked: the picker
-// writes the model asynchronously, so reading it back right after a pick
-// would still show the old one.
+// action picker on a tap. The picks are kept here (GestureDraft): an app's
+// sheet writes changes() with its Save, and a folder's, whose host stores
+// each pick at once, can't read it back right after, as the model is written
+// asynchronously.
 class GestureRows(
     private val binding: SheetAppEditBinding,
     labelOf: (IconGesture) -> String?,
@@ -20,8 +22,10 @@ class GestureRows(
     // The icon of an app a gesture opens, shown before its name.
     private val iconOf: (String?) -> Drawable? = { null }
 ) {
-    private val labels = IconGesture.entries.associateWithTo(mutableMapOf(), labelOf)
-    private val targets = IconGesture.entries.associateWithTo(mutableMapOf(), targetOf)
+    private val draft = GestureDraft { GesturePick(targetOf(it), labelOf(it)) }
+
+    // Run after a pick, once its row shows it.
+    var onPicked: () -> Unit = {}
 
     // What a row shows in place of its label (a swipe-to-open folder's swipe
     // up), and whether it can be picked then; checked on every render.
@@ -36,12 +40,20 @@ class GestureRows(
             row.visibility = shown
             row.setOnClickListener {
                 onEdit(gesture) { picked, target ->
-                    labels[gesture] = picked
-                    targets[gesture] = target
+                    draft[gesture] = GesturePick(target, picked)
                     render()
+                    onPicked()
                 }
             }
         }
+        render()
+    }
+
+    fun changes(): Map<IconGesture, GesturePick> = draft.changes()
+
+    // The sheet's Reset: every gesture back to nothing.
+    fun clear() {
+        draft.clear()
         render()
     }
 
@@ -50,8 +62,8 @@ class GestureRows(
         IconGesture.entries.forEach { gesture ->
             val (row, value) = rowOf(gesture)
             val shown = override(gesture)
-            value.text = shown ?: labels[gesture] ?: none
-            val icon = iconOf(targets[gesture].takeIf { shown == null })
+            value.text = shown ?: draft[gesture].label ?: none
+            val icon = iconOf(draft[gesture].target.takeIf { shown == null })
             val size = TargetIcon.sizeFor(value.textSize)
             icon?.setBounds(0, 0, size, size)
             val end = value.compoundDrawablesRelative[2]

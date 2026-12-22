@@ -308,6 +308,25 @@ class DrawerDockTest {
     }
 
     @Test
+    fun `an edit sheet's gestures land together, the ones it left alone kept`() {
+        val dock = DrawerDock().withAdded(null, app)
+            .withGesture(app, IconGesture.UP, "t", "T")
+            .withGesture(app, IconGesture.DOWN, "d", "D")
+        val saved = dock.withGestures(
+            app,
+            mapOf(
+                IconGesture.UP to GesturePick.NONE,
+                IconGesture.LEFT to GesturePick("l", "L"),
+                IconGesture.DOUBLE_TAP to GesturePick("x", "X")
+            )
+        )
+        assertNull(saved.gestureOf(app, IconGesture.UP))
+        assertEquals(DockGesture("d", "D"), saved.gestureOf(app, IconGesture.DOWN))
+        assertEquals(DockGesture("l", "L"), saved.gestureOf(app, IconGesture.LEFT))
+        assertEquals(DockGesture("x", "X"), saved.gestureOf(app, IconGesture.DOUBLE_TAP))
+    }
+
+    @Test
     fun `swipe to open folder is kept per folder, and its swipe up is the folder's own`() {
         val folder = DrawerDock.folderKey("games")
         val dock = DrawerDock().withAdded(null, folder).withSwipeOpen(folder, true)

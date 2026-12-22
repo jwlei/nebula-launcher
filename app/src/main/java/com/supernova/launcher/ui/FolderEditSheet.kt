@@ -25,8 +25,8 @@ import kotlinx.coroutines.withContext
 // the app-only rows (style, shape) hidden, and its preview: the icon as it
 // will look on the wallpaper, redrawn with every change (FolderEditPreview).
 // Name, label, icon and Reshape commit with Save, like the app sheet's
-// fields; the swipe switch and actions commit at once, as the app sheet's
-// swipe rows do.
+// fields; the swipe switch and actions commit at once, where the app
+// sheet's wait for Save.
 object FolderEditSheet {
 
     // Nebula (F1): the Style row: the Folder settings' or its own, and a tap

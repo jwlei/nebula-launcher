@@ -272,6 +272,11 @@ fun DrawerDock.withGesture(key: String, gesture: IconGesture, target: String?, l
     return copy(gestures = if (next.isEmpty()) gestures - key else gestures + (key to next))
 }
 
+// Several at once, as an Edit sheet's Save has them: the dock is stored whole,
+// so one write per gesture would each start from the dock before the others.
+fun DrawerDock.withGestures(key: String, picks: Map<IconGesture, GesturePick>): DrawerDock =
+    picks.entries.fold(this) { dock, (gesture, pick) -> dock.withGesture(key, gesture, pick.target, pick.label) }
+
 // The entry as the home screen's gesture code reads an icon: an item that
 // holds nothing but the entry's gestures and its app's profile. opens: as a
 // swipe-to-open folder, whose swipe up is its own (opensOnSwipe), for the

@@ -9,6 +9,8 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.AppIconSource
 import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.GalleryIconCodec
+import com.supernova.launcher.data.GesturePick
+import com.supernova.launcher.data.IconGesture
 import com.supernova.launcher.data.IconSearch
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.databinding.SheetAppEditBinding
@@ -51,6 +53,17 @@ object AppEditSheet {
         return shown
     }
 
+    // Nebula: writes the gestures changed in the next sheet, handed over by
+    // its Save; set with onEditSwipe, which then only picks. One-shot, as
+    // place is.
+    var saveGestures: ((Map<IconGesture, GesturePick>) -> Unit)? = null
+
+    private fun takeSaveGestures(): (Map<IconGesture, GesturePick>) -> Unit {
+        val save: (Map<IconGesture, GesturePick>) -> Unit = saveGestures ?: {}
+        saveGestures = null
+        return save
+    }
+
     fun show(
         context: Context,
         scope: CoroutineScope,
@@ -77,6 +90,7 @@ object AppEditSheet {
         placed: com.supernova.launcher.data.LauncherItem? = null
     ) {
         val place = takePlace(placed)
+        val saveGestures = takeSaveGestures()
         if (app == null && shortcut == null) return
         val colors = SettingsContext.of(context, viewModel.state.value.prefs)
         val binding = SheetAppEditBinding.inflate(LayoutInflater.from(colors))
@@ -113,7 +127,10 @@ object AppEditSheet {
         bindIconRow(scope, viewModel, draft, pickPhoto, app)
 
         if (swipeLabels != null && onEditSwipe != null) {
-            GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }.show(true)
+            val rows = GestureRows(binding, swipeLabels, onEditSwipe, swipeTargets) { TargetIcon.of(viewModel, it) }
+            rows.onPicked = draft::refresh
+            rows.show(true)
+            draft.gestures = rows
         }
 
         if (shortcut != null) {
@@ -121,6 +138,7 @@ object AppEditSheet {
             binding.saveButton.setOnClickListener {
                 // A shortcut's name is saved on the item, not in the edit.
                 shortcut.onSave(draft.typedLabel.ifEmpty { defaultLabel }, draft.edit().copy(customLabel = null))
+                saveGestures(draft.gestures?.changes().orEmpty())
                 dialog.dismiss()
             }
             dialog.show()
@@ -131,7 +149,7 @@ object AppEditSheet {
 
         val groups = DrawerGroupsPick.forSheet(context, viewModel, app, fromDrawer, binding)
 
-        // Reset clears the icon and name edits in the sheet, not the groups:
+        // Reset clears the icon, name and gesture edits in the sheet, not the groups:
         // those are where the app lives, as Select apps sets them. Like
         // every other change it lands with Save, so a stray tap costs nothing.
         // A placed copy with no edit of its own draws the drawer's icon.
@@ -141,6 +159,7 @@ object AppEditSheet {
 
         binding.saveButton.setOnClickListener {
             save(viewModel, app, placed, draft.edit().takeUnless { it.isEmpty() })
+            saveGestures(draft.gestures?.changes().orEmpty())
             groups?.save()
             dialog.dismiss()
         }

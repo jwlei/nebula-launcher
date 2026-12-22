@@ -33,6 +33,10 @@ internal class AppEditDraft(
     // The icon drawn with an edit; null when the item has none to preview.
     var preview: ((AppOverride) -> Drawable?)? = null
 
+    // Nebula: the swipe and double tap rows, where the sheet has them; their
+    // picks wait for Save, count and reset with the rest.
+    var gestures: GestureRows? = null
+
     var shape: String? = saved.iconShape
     var pack: String? = saved.iconPackPackage
     var icon: String? = saved.iconDrawableName
@@ -63,7 +67,8 @@ internal class AppEditDraft(
 
     // Reset only clears the draft: the name goes back to the default, the
     // label shows, and the icon fields take `icon`'s (a placed copy's are
-    // the drawer's, which it follows with no edit of its own). Save stores it.
+    // the drawer's, which it follows with no edit of its own). Nebula: the
+    // gestures, where shown, go back to nothing. Save stores it.
     fun reset(icon: AppOverride) {
         shape = icon.iconShape
         pack = icon.iconPackPackage
@@ -73,6 +78,7 @@ internal class AppEditDraft(
         binding.editLabel.setText(defaultLabel)
         binding.hideLabelSwitch.isChecked = false
         binding.variantGroup.check(VARIANT_IDS[variant] ?: R.id.variantDefault)
+        gestures?.clear()
         refresh()
     }
 
@@ -127,11 +133,12 @@ internal class AppEditDraft(
     }
 
     // Save counts what changed since the sheet opened: name, hidden name,
-    // icon, style, shape.
+    // icon, style, shape, and each gesture.
     private fun renderSave() {
         val before = savedEdit ?: return
         val now = edit()
-        val count = listOf(
+        val gesturesChanged = gestures?.changes()?.size ?: 0
+        val count = gesturesChanged + listOf(
             now.customLabel != before.customLabel,
             now.hideLabel != before.hideLabel,
             now.iconPackPackage != before.iconPackPackage || now.iconDrawableName != before.iconDrawableName ||
