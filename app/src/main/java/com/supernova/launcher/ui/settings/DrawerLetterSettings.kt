@@ -8,10 +8,12 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.ui.DrawerFolderPlace
 import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterPlace
 
 // Nebula: the App drawer page's rows about its list by letter
 // (DrawerLetters), where its folders go (DrawerFolderPlace), and what its
@@ -86,24 +88,50 @@ internal class DrawerLetterSettings(
         }
     ).resettable(RowReset.of({ DrawerFolderPlace.of(it) }, ::putFolders))
 
-    // Under Scrollbar, whichever its style.
-    fun hideUntilUsed(): SettingItem = SettingItem.Toggle(
-        R.string.scroller_hide,
-        get = { it.drawerAlphabetAutoHide },
-        set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
-        subtitle = R.string.scroller_hide_summary
-        // What it was called before its last name.
-    ).searchableBy(R.string.was_letters_hide).hiddenWhen {
-        paged(it) ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-    }.nested()
+    // Under Scrollbar, whichever its style; keeping their room is for the
+    // letters, the only one the list leaves any.
+    fun hiding(): List<SettingItem> = listOf(
+        SettingItem.Toggle(
+            R.string.scroller_hide,
+            get = { it.drawerAlphabetAutoHide },
+            set = { write(listOf(PrefWrite(Pref.drawerAlphabetAutoHide, it))) },
+            subtitle = R.string.scroller_hide_summary
+            // What it was called before its last name.
+        ).searchableBy(R.string.was_letters_hide).hiddenWhen {
+            paged(it) ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
+        }.nested(),
+        SettingItem.Toggle(
+            R.string.letters_room,
+            get = { DrawerLetters.of(it).keepRoom },
+            set = { on -> edit { copy(keepRoom = on) } },
+            subtitle = R.string.letters_room_summary
+        ).hiddenWhen {
+            noLetterColumn(it) ?: needsOn(R.string.scroller_hide, !it.drawerAlphabetAutoHide)
+        }.nested(2)
+    )
 
     // Among the letter column's own rows, which hide together.
-    fun marks(): SettingItem = SettingItem.Toggle(
-        R.string.letters_marks,
-        get = { DrawerLetters.of(it).marks },
-        set = { on -> edit { copy(marks = on) } },
-        subtitle = R.string.letters_marks_summary
-    )
+    fun column(): List<SettingItem> = listOf(
+        SettingItem.Toggle(
+            R.string.letters_marks,
+            get = { DrawerLetters.of(it).marks },
+            set = { on -> edit { copy(marks = on) } },
+            subtitle = R.string.letters_marks_summary
+        ),
+        SettingItem.Row(
+            R.string.letter_place,
+            subtitle = { text(EnumLabels.of(DrawerLetters.of(it).place)) },
+            onClick = {
+                pickChoice(
+                    Choice(
+                        R.string.letter_place, LetterPlace.entries.map { text(EnumLabels.of(it)) },
+                        DrawerLetters.of(prefs()).place.ordinal,
+                        onPick = { at -> edit { copy(place = LetterPlace.entries[at]) } }
+                    )
+                )
+            }
+        ).resettable(RowReset.of({ DrawerLetters.of(it).place }) { place -> edit { copy(place = place) } })
+    ).map { it.hiddenWhen(::noLetterColumn).nested(2) }
 
     private fun edit(change: DrawerLetters.() -> DrawerLetters) =
         write(listOf(PrefWrite(Pref.drawerExtras, DrawerLetters.with(prefs(), change).drawerExtras)))
@@ -145,6 +173,11 @@ internal class DrawerLetterSettings(
 }
 
 private fun paged(prefs: LauncherPrefs) = dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
+
+// What keeps the letter column's own rows away.
+internal fun noLetterColumn(prefs: LauncherPrefs) = paged(prefs)
+    ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
+    ?: dependsOn(R.string.scroller_style, prefs.drawerScrollStyle != DrawerScrollStyle.ALPHABET)
 
 // What keeps the rows about the headings away: what DrawerLetters.headed asks.
 private fun noHeadings(prefs: LauncherPrefs) = paged(prefs)

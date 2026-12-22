@@ -65,6 +65,14 @@ class DrawerLayoutManager(
         return rows.top(rows.rowOf(position))
     }
 
+    // Nebula: how tall the rows holding the items from `from` up to `until`
+    // are together (LetterPlace).
+    fun heightOf(from: Int, until: Int): Int {
+        syncRows()
+        if (rows.rowCount == 0 || until <= from) return 0
+        return rows.top(rows.rowOf(until - 1) + 1) - rows.top(rows.rowOf(from))
+    }
+
     // Brings the rows up to date with the items and measures the ones laid
     // out; returns the topmost child, null when there is none.
     private fun syncRows(): View? {

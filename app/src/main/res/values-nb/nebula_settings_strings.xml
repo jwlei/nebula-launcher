@@ -867,6 +867,8 @@
     <!-- The scrollbar, or the letters in its place, is out of sight until the list is scrolled or a finger is on it. -->
     <string name="scroller_hide">Skjul til det brukes</string>
     <string name="scroller_hide_summary">Feltet vises når listen ruller, bokstavene når du tar på dem</string>
+    <string name="letters_room">Behold plassen til bokstavene</string>
+    <string name="letters_room_summary">En tom stripe ved siden av listen, der du tar på bokstavene</string>
     <string name="drawer_group_letters">Grupper etter bokstav</string>
     <string name="drawer_group_letters_summary">En bokstav over hver gruppe med apper, med sorteringsrekkefølgen i hver</string>
     <string name="letter_heading_size">Størrelse på bokstaven over hver gruppe</string>
@@ -884,6 +886,7 @@
     <string name="folder_place_letter_sorted">Ved bokstaven sin, sortert blant appene der</string>
     <string name="letters_marks">Ikoner for mapper og privat område</string>
     <string name="letters_marks_summary">Blant bokstavene, for mappene øverst og det private området nederst</string>
+    <string name="letter_place">Plassering av valgt bokstav</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">Etter appene</string>
     <!-- Why Group by letter is greyed. -->

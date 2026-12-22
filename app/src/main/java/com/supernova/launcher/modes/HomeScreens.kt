@@ -5,6 +5,7 @@ import com.supernova.launcher.runLogged
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterPlace
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -135,6 +136,8 @@ data class HomeList(
     val letterLine: Boolean = true,
     // How one letter's apps lead on to the next one's.
     val letterScroll: LetterScroll = LetterScroll.SNAP,
+    // Where a picked letter comes to stand, in one long scroll (LetterStand).
+    val letterPlace: LetterPlace = LetterPlace.TOP,
     // The shelf stays put: no finger scrolls it, and the letters are the
     // only way to the apps past what fits.
     val scrollLock: Boolean = false,

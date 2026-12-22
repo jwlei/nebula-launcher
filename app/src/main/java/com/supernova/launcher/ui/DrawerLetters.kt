@@ -19,7 +19,12 @@ data class DrawerLetters(
     // Folders at their letter come before its apps (DrawerFolderPlace).
     val foldersLead: Boolean = false,
     // Folders at the top and the private space have an icon in the letter column.
-    val marks: Boolean = true
+    val marks: Boolean = true,
+    // Where a letter picked in the column comes to stand in the list.
+    val place: LetterPlace = LetterPlace.TOP,
+    // The list leaves the letters their room though they hide until touched
+    // (AlphabetLook.roomDp).
+    val keepRoom: Boolean = false
 ) {
     companion object {
         const val HEADING_SP = 14

@@ -1156,7 +1156,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.drawerAlphabetHeight, it) },
                     display = { context.getString(R.string.opacity_percent, it) },
                     preview = { p, v -> p.copy(drawerAlphabetHeight = v) }
-                ).hiddenWhen(alphabetHidden).searchableBy(R.string.drawer_scrollbar).nested(2),
+                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.drawer_scrollbar).nested(2),
                 SettingItem.Slider(
                     R.string.scroller_width,
                     min = Pref.ALPHABET_WIDTH_MIN, max = Pref.ALPHABET_WIDTH_MAX,
@@ -1165,8 +1165,8 @@ object SettingsCatalogue {
                     display = { context.getString(R.string.padding_dp_value, it) },
                     preview = { p, v -> p.copy(drawerAlphabetWidth = v) },
                     note = { context.getString(R.string.scroller_width_note) }
-                ).hiddenWhen(alphabetHidden).searchableBy(R.string.scroller_width_keywords).nested(2),
-                letterRows.marks().hiddenWhen(alphabetHidden).nested(2),
+                ).hiddenWhen(::noLetterColumn).searchableBy(R.string.scroller_width_keywords).nested(2)
+            ) + letterRows.column() + listOf(
                 // J1: the same order as the A-Z list's letters: the letter by
                 // the finger, vibrate, then the side. Hiding is the plain
                 // scrollbar's too, so it is out of the letters' own rows.
@@ -1174,7 +1174,7 @@ object SettingsCatalogue {
                     R.string.letters_bubble,
                     get = { it.drawerAlphabetBubble },
                     set = { viewModel.set(Pref.drawerAlphabetBubble, it) }
-                ).hiddenWhen(alphabetHidden).nested(2),
+                ).hiddenWhen(::noLetterColumn).nested(2),
                 SettingItem.Toggle(
                     R.string.letters_vibrate,
                     get = { it.drawerAlphabetHaptic },
@@ -1184,8 +1184,8 @@ object SettingsCatalogue {
                 ).hiddenWhen {
                     dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.PAGED_GRID)
                         ?: needsOn(R.string.drawer_scrollbar, !it.drawerFastScroller)
-                }.nested(2),
-                letterRows.hideUntilUsed(),
+                }.nested(2)
+            ) + letterRows.hiding() + listOf(
                 rows.choice(
                     R.string.letters_side, com.supernova.launcher.ui.DrawerScrollSide.entries,
                     { it.drawerScrollSide }, { EnumLabels.of(it) }
@@ -2685,15 +2685,6 @@ private val PULL_LABELS: Map<com.supernova.launcher.ui.DrawerPullSearch, Int> = 
 // Nebula: the Search by index button's sides of the tab bar.
 
 // Nebula: the letter column's own rows, there only with that style.
-private val alphabetHidden: (LauncherPrefs) -> SettingItem.HiddenBy? = { prefs ->
-    dependsOn(R.string.drawer_style, prefs.drawerStyle == DrawerStyle.PAGED_GRID)
-        ?: needsOn(R.string.drawer_scrollbar, !prefs.drawerFastScroller)
-        ?: dependsOn(
-            R.string.scroller_style,
-            prefs.drawerScrollStyle != com.supernova.launcher.ui.DrawerScrollStyle.ALPHABET
-        )
-}
-
 // A bar's own rows grey out while it is off, and a tap on one leads to its
 // switch (#323).
 private val drawerFieldOff: (LauncherPrefs) -> Boolean = { !DrawerSearchRow.hasField(it) }

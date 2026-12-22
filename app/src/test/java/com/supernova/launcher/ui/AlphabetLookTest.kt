@@ -56,6 +56,17 @@ class AlphabetLookTest {
     }
 
     @Test
+    fun `hidden until touched, the column can keep its room`() {
+        val kept = DrawerLetters.with(letters(DrawerSort.ALPHA).copy(drawerAlphabetAutoHide = true)) {
+            copy(keepRoom = true)
+        }
+        assertEquals(AlphabetLook.roomDp(letters(DrawerSort.ALPHA)), AlphabetLook.roomDp(kept))
+        // The scrollbar never had any to keep.
+        assertEquals(0, AlphabetLook.roomDp(kept.copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR)))
+        assertEquals(0, AlphabetLook.roomDp(kept.copy(drawerFastScroller = false)))
+    }
+
+    @Test
     fun `the scrollbar style has no letters`() {
         assertFalse(AlphabetLook.lettered(LauncherPrefs(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR)))
     }

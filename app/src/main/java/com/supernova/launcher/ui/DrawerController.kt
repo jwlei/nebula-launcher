@@ -4144,8 +4144,7 @@ class DrawerController(
 
     private fun sidePaddingPx(): Int = context.dp(viewModel.state.value.prefs.drawerPaddingH)
 
-    // Nebula: the letter column's room beside the list, while it shows at
-    // rest; none when it hides until touched, or isn't there.
+    // Nebula: the letter column's room beside the list (AlphabetLook.roomDp).
     private fun alphabetRoomPx(prefs: LauncherPrefs): Int {
         return context.dp(AlphabetLook.roomDp(prefs))
     }

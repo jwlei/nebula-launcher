@@ -16,6 +16,7 @@ import com.supernova.launcher.modes.SearchLook
 import com.supernova.launcher.ui.DrawerLetters
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.OwnFont
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.theme.SurfaceId
@@ -203,6 +204,13 @@ class HomeListPage(
             items.choice(
                 R.string.list_letter_scroll, LetterScroll.entries, { of(it).letterScroll }, ::label
             ) { items.edit { copy(letterScroll = it) } }.waitsOn(R.string.list_scrolls) { of(it).scrollLock },
+            // One letter's apps alone stand beside the finger.
+            items.choice(R.string.letter_place, LetterPlace.entries, { of(it).letterPlace }, { EnumLabels.of(it) }) {
+                items.edit { copy(letterPlace = it) }
+            }.hiddenWhen {
+                needsOn(R.string.list_scrolls, of(it).scrollLock)
+                    ?: dependsOn(R.string.list_letter_scroll, of(it).letterScroll != LetterScroll.SMOOTH)
+            }.nested(),
             items.toggle(R.string.letters_hide, { it.letters.autoHide }) { on -> with { copy(autoHide = on) } },
             items.toggle(R.string.letters_bubble, { it.letters.bubble }) { on -> with { copy(bubble = on) } },
             items.toggle(R.string.letters_vibrate, { it.letters.haptic }) { on -> with { copy(haptic = on) } }

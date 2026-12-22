@@ -97,29 +97,32 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         rest(lower, under)
     }
 
-    // The rows' room. lower: how far down a letter's few apps start, near
-    // the finger. under: what the last letter needs under it to reach the top.
+    // Where the rows' room starts, and where it ends clear of the fade.
+    val roomTop: Int get() = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
+    val roomBottom: Int get() = recycler.height - dp(LAST_ROW_DP)
+
+    // The rows' room. lower: how far down it they start: a letter's few apps
+    // near the finger, all the letters where the first is to stand
+    // (LetterStand). under: what the last letter needs under it to reach its
+    // place.
     fun rest(lower: Int, under: Int = 0) {
         this.lower = lower
         this.under = under
         val side = dp(look?.list?.marginSide ?: return)
-        val top = if (look?.list?.container == true) dp(CONTAINER_TOP_DP) else 0
-        recycler.setPadding(side, top + lower, side, maxOf(dp(LAST_ROW_DP), under))
+        recycler.setPadding(side, roomTop + lower, side, maxOf(dp(LAST_ROW_DP), under))
     }
 
     // How far down a letter's rows start for their middle to be at y, with
     // all of them in the piece where they fit.
     fun lowered(count: Int, list: HomeList, y: Float): Int {
         val rowsHeight = ListRows.height(count, lines.spanCount, lineHeight(list), letterHeight)
-        val lowest = recycler.height - dp(LAST_ROW_DP) - rowsHeight
+        val lowest = roomBottom - rowsHeight
         return (y.toInt() - rowsHeight / 2).coerceIn(0, lowest.coerceAtLeast(0))
     }
 
-    // What is left of the piece under a letter of so many rows at its top.
-    fun under(count: Int, list: HomeList): Int {
-        val apps = lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
-        return recycler.height - recycler.paddingTop - letterHeight - apps
-    }
+    // How tall a letter of so many rows is, itself and its apps.
+    fun heightOf(count: Int, list: HomeList): Int =
+        letterHeight + lineHeight(list) * (ListRows.lines(count, lines.spanCount) - 1)
 
     private fun lineHeight(list: HomeList): Int {
         val apps = list.appsLook
@@ -131,23 +134,23 @@ class ListPiece(context: Context) : HomePieceFrame(context) {
         return dp(maxOf((if (apps.icons) apps.iconSize else 0) + name, AppRow.MIN_HEIGHT_DP) + apps.gap)
     }
 
-    val firstShown: Int get() = lines.findFirstVisibleItemPosition()
-
-    fun scrollTo(position: Int, smooth: Boolean) {
+    // offset: how far under the rows' own top (rest) that row goes.
+    fun scrollTo(position: Int, smooth: Boolean, offset: Int = 0) {
         // A locked list only jumps: a smooth scroll is a scroll all the same.
         if (!smooth || lines.locked) {
-            lines.scrollToPositionWithOffset(position, 0)
+            lines.scrollToPositionWithOffset(position, offset)
             return
         }
         val scroller = object : LinearSmoothScroller(context) {
-            override fun getVerticalSnapPreference(): Int = SNAP_TO_START
+            override fun calculateDtToFit(start: Int, end: Int, boxStart: Int, boxEnd: Int, snap: Int): Int =
+                boxStart + offset - start
         }
         scroller.targetPosition = position
         // From far off it starts close by: at its steady pace, every app
         // from Z back to the favorites took seconds.
         val first = lines.findFirstVisibleItemPosition()
         if (abs(first - position) > NEAR_ROWS) {
-            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, 0)
+            lines.scrollToPositionWithOffset(position + if (first > position) NEAR_ROWS else -NEAR_ROWS, offset)
         }
         recycler.post { lines.startSmoothScroll(scroller) }
     }

@@ -84,10 +84,10 @@ class AlphabetScrollerView @JvmOverloads constructor(
                 if (value) IMPORTANT_FOR_ACCESSIBILITY_NO else IMPORTANT_FOR_ACCESSIBILITY_YES
         }
 
-    // The letter a screen reader last stepped to (-1: none since the list
-    // was last scrolled): the list's end can stop short of a late letter,
-    // and the next step goes on from the letter asked for, not from the row
-    // the list came to rest on.
+    // The letter last asked for, by a finger or a screen reader's step (-1:
+    // none since the list was last scrolled): the list's ends can stop short
+    // of a letter's place, and it is the letter asked for that stands out and
+    // that the next step goes on from, not the row the list came to rest on.
     private var stepped = -1
 
     init {
@@ -174,6 +174,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         val now = sections()
         if (now == sectionList && letters.isNotEmpty()) return
         sectionList = now
+        stepped = -1
         letters = AlphabetMath.places(LabelSections.alphabet(), now)
         targets = AlphabetMath.targets(letters, now.map { it.label })
         marks = letters.map { label -> now.firstOrNull { it.label == label }?.mark }
@@ -193,11 +194,20 @@ class AlphabetScrollerView @JvmOverloads constructor(
             invalidate()
         }
 
-    // The letter of the list's top row stands out.
+    // The letter asked for stands out for as long as it is in sight, then the
+    // one the list is at: its top row's, or that of the row where a picked
+    // letter comes to stand (LetterPlace).
     private fun followList() {
-        val manager = list?.layoutManager as? LinearLayoutManager ?: return
-        val label = FastScrollMath.label(manager.findFirstVisibleItemPosition().coerceAtLeast(0), sectionList)
-        val index = letters.indexOf(label)
+        val list = list ?: return
+        val manager = list.layoutManager as? LinearLayoutManager ?: return
+        val asked = sectionAt(stepped)?.position
+        val inSight = manager.findFirstVisibleItemPosition()..manager.findLastVisibleItemPosition()
+        val index = if (asked != null && asked in inSight) {
+            stepped
+        } else {
+            val room = list.height - list.paddingTop - list.paddingBottom
+            letters.indexOf(FastScrollMath.label(list.itemAtLine(list.paddingTop + look.place.line(room)), sectionList))
+        }
         if (index != current) {
             current = index
             invalidate()
@@ -311,11 +321,18 @@ class AlphabetScrollerView @JvmOverloads constructor(
 
     // The list at that letter's apps; y: how far down the view the letter is.
     private fun goTo(index: Int, y: Float): Boolean {
-        val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return false
+        val section = sectionAt(index) ?: return false
         saidByOwner = section.mark == null && onLetter?.invoke(section.label, y) == true
-        list?.jumpToRowOf(section.position)
+        list?.let { list ->
+            val next = sectionList.getOrNull(sectionList.indexOf(section) + 1)
+            list.jumpToRowsOf(section.position, next?.position ?: list.adapter?.itemCount ?: 0, look.place)
+        }
         return true
     }
+
+    // The part of the list a place in the column takes it to.
+    private fun sectionAt(index: Int): FastScrollMath.Section? =
+        sectionList.getOrNull(targets.getOrElse(index) { -1 })
 
     // For a screen reader the column is one control, "Letters: M", that its
     // scroll actions move a letter at a time (TalkBack: a swipe up or down,
@@ -417,15 +434,16 @@ class AlphabetScrollerView @JvmOverloads constructor(
     }
 }
 
-// The list's row with the item at `position` at the top, or as near as the
-// list's end lets it come.
-private fun RecyclerView.jumpToRowOf(position: Int) {
+// The list's rows with the items from `from` up to `until` at their place, or
+// as near as the list's ends let them come.
+private fun RecyclerView.jumpToRowsOf(from: Int, until: Int, place: LetterPlace) {
     val layout = layoutManager
     if (layout is DrawerLayoutManager) {
         val scrollable = (computeVerticalScrollRange() - computeVerticalScrollExtent()).coerceAtLeast(0)
-        layout.scrollToOffset(layout.offsetOf(position).coerceAtMost(scrollable))
+        val lead = place.lead(height - paddingTop - paddingBottom, layout.heightOf(from, until))
+        layout.scrollToOffset((layout.offsetOf(from) - lead).coerceIn(0, scrollable))
     } else {
-        (layout as? LinearLayoutManager)?.scrollToPositionWithOffset(position, 0)
+        (layout as? LinearLayoutManager)?.scrollToPositionWithOffset(from, 0)
     }
 }
 
@@ -442,7 +460,9 @@ data class AlphabetLook(
     // The strip along the edge that takes a touch, and how far in from the
     // edge the letters' centre line runs, in dp.
     val stripDp: Float = DEFAULT_STRIP_DP,
-    val edgeDp: Float = stripDp * EDGE_OF_STRIP
+    val edgeDp: Float = stripDp * EDGE_OF_STRIP,
+    // Nebula: where in the list a picked letter comes to stand.
+    val place: LetterPlace = LetterPlace.TOP
 ) {
     companion object {
         private const val DEFAULT_HEIGHT = 0.6f
@@ -461,15 +481,17 @@ data class AlphabetLook(
             hideAtRest = prefs.drawerAlphabetAutoHide,
             haptics = prefs.drawerAlphabetHaptic,
             bubble = prefs.drawerAlphabetBubble,
-            stripDp = prefs.drawerAlphabetWidth.toFloat()
+            stripDp = prefs.drawerAlphabetWidth.toFloat(),
+            place = DrawerLetters.of(prefs).place
         )
 
-        // The room the list leaves beside the letters, in dp: none while they
-        // hide until touched, or aren't there.
+        // The room the list leaves beside the letters, in dp: none where they
+        // aren't there, nor while they hide until touched, unless it is kept
+        // for them (DrawerLetters.keepRoom).
         fun roomDp(prefs: com.supernova.launcher.data.LauncherPrefs): Int {
-            val shown = prefs.drawerFastScroller && lettered(prefs) &&
-                !prefs.drawerAlphabetAutoHide && prefs.drawerStyle != DrawerStyle.PAGED_GRID
-            return if (shown) prefs.drawerAlphabetWidth - OVER_LIST_DP else 0
+            val there = prefs.drawerFastScroller && lettered(prefs) && prefs.drawerStyle != DrawerStyle.PAGED_GRID
+            val roomy = !prefs.drawerAlphabetAutoHide || DrawerLetters.of(prefs).keepRoom
+            return if (there && roomy) prefs.drawerAlphabetWidth - OVER_LIST_DP else 0
         }
 
         // The letter column picked, over a list in name order (or dragged

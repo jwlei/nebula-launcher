@@ -8,6 +8,7 @@ import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.LetterGroups
+import com.supernova.launcher.ui.LetterPlace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -208,10 +209,16 @@ class HomeListTest {
     @Test
     fun theLettersOrderAndSizeAreStoredWithTheList() {
         val set = HomeScreens.withList(LauncherPrefs()) {
-            copy(headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false)
+            copy(
+                headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false,
+                letterPlace = LetterPlace.CENTER
+            )
         }
         assertEquals(
-            HomeList(headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false),
+            HomeList(
+                headingSp = 30, letterSort = DrawerSort.MOST_USED, letterFirst = 3, letterLine = false,
+                letterPlace = LetterPlace.CENTER
+            ),
             HomeScreens.list(set)
         )
         assertEquals("", HomeScreens.withList(set) { HomeList() }.homeScreens)

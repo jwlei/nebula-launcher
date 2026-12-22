@@ -7,8 +7,10 @@ import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.DrawerFolderPlace
 import com.supernova.launcher.ui.DrawerLetters
+import com.supernova.launcher.ui.DrawerScrollStyle
 import com.supernova.launcher.ui.DrawerSort
 import com.supernova.launcher.ui.DrawerStyle
+import com.supernova.launcher.ui.LetterPlace
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -37,7 +39,7 @@ class DrawerLetterSettingsTest {
         text = { "$it" },
         sp = { "$it sp" }
     )
-    private val all = rows.layout() + rows.hideUntilUsed() + rows.marks()
+    private val all = rows.layout() + rows.hiding() + rows.column()
 
     private fun row(title: Int) = all.single { it.title == title }
     private fun toggle(title: Int) = row(title) as SettingItem.Toggle
@@ -119,6 +121,25 @@ class DrawerLetterSettingsTest {
     }
 
     @Test
+    fun theLettersRoomIsAskedAboutOnlyWhileTheyHide() {
+        val keep = toggle(R.string.letters_room)
+        val hidden = prefs().copy(drawerScrollStyle = DrawerScrollStyle.ALPHABET, drawerAlphabetAutoHide = true)
+
+        assertTrue(keep.shownIn(hidden))
+        assertFalse(keep.shownIn(hidden.copy(drawerAlphabetAutoHide = false)))
+        assertFalse(keep.shownIn(hidden.copy(drawerScrollStyle = DrawerScrollStyle.SCROLLBAR)))
+    }
+
+    @Test
+    fun aPickedPlaceIsTheLetters() {
+        store.value = prefs()
+        (row(R.string.letter_place) as SettingItem.Row).onClick()
+        val choice = assertNotNull(asked)
+        choice.onPick(choice.labels.indexOf("${R.string.tab_align_center}"))
+        assertEquals(prefs(DrawerLetters(place = LetterPlace.CENTER)), store.value)
+    }
+
+    @Test
     fun aFolderPlaceWritesBothPrefsAndNothingElse() {
         val letters = DrawerLetters(grouped = true, first = 3, headingSp = 22, marks = false)
         store.value = prefs(letters)
@@ -193,7 +214,8 @@ class DrawerLetterSettingsTest {
     }
 
     private val changed = DrawerLetters(
-        grouped = true, first = 3, line = false, headingSp = 22, foldersLead = true, marks = false
+        grouped = true, first = 3, line = false, headingSp = 22, foldersLead = true, marks = false,
+        place = LetterPlace.CENTER, keepRoom = true
     )
 
     @Test
@@ -206,6 +228,8 @@ class DrawerLetterSettingsTest {
             R.string.letter_first to prefs(changed.copy(first = DrawerLetters().first), foldersFirst = false),
             R.string.letter_line to prefs(changed.copy(line = true), foldersFirst = false),
             R.string.letters_marks to prefs(changed.copy(marks = true), foldersFirst = false),
+            R.string.letter_place to prefs(changed.copy(place = LetterPlace.TOP), foldersFirst = false),
+            R.string.letters_room to prefs(changed.copy(keepRoom = false), foldersFirst = false),
             R.string.folder_place to prefs(changed.copy(foldersLead = false))
         )
         for ((title, expected) in after) {
@@ -234,6 +258,6 @@ class DrawerLetterSettingsTest {
     @Test
     fun eachRowIsNestedUnderTheSwitchItNeeds() {
         assertEquals(emptyList(), orphanNests(rows.layout()))
-        assertEquals(1, row(R.string.scroller_hide).nestLevel)
+        assertEquals(listOf(1, 2), rows.hiding().map { it.nestLevel })
     }
 }

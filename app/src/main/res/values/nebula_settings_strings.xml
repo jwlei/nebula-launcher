@@ -1079,6 +1079,8 @@
     <!-- The scrollbar, or the letters in its place, is out of sight until the list is scrolled or a finger is on it. -->
     <string name="scroller_hide">Hide until used</string>
     <string name="scroller_hide_summary">The bar shows as the list moves, the letters as you touch them</string>
+    <string name="letters_room">Keep the letters\' space</string>
+    <string name="letters_room_summary">An empty strip beside the list, where you touch for the letters</string>
     <string name="drawer_group_letters">Group by letter</string>
     <string name="drawer_group_letters_summary">A letter above each group of apps, with the sort order inside each</string>
     <string name="letter_heading_size">Letter heading size</string>
@@ -1096,6 +1098,8 @@
     <string name="folder_place_letter_sorted">At their letter, sorted with its apps</string>
     <string name="letters_marks">Folder and private space icons</string>
     <string name="letters_marks_summary">Among the letters, for the folders at the top and the private space at the end</string>
+    <!-- Where in the list a letter picked beside it lands: Top, Center or Bottom. -->
+    <string name="letter_place">Position of the picked letter</string>
     <!-- The value of Folder placement where the list has no letters: both places at a letter are this one. -->
     <string name="folder_place_after">After the apps</string>
     <!-- Why Group by letter is greyed. -->

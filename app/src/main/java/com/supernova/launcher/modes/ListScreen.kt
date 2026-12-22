@@ -61,6 +61,7 @@ class ListScreen(
 
     private val order = ListOrder(LabelSections::of, viewModel::sortedApps)
     private val rows: ListRows get() = order.rows
+    private val stand = LetterStand(list, { rows }, { settings })
     private var drawn: LauncherUiState? = null
     private var look: ListLook? = null
 
@@ -95,7 +96,7 @@ class ListScreen(
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 // 0 for a jump to a letter, which is marked already.
                 if (dy == 0 || letter == null || !smooth) return
-                val label = ListRows.letterAt(adapter.rows, list.firstShown)
+                val label = stand.letter()
                 if (label == null || label == letter) return
                 letter = label
                 letters.letters.marked = label
@@ -157,16 +158,16 @@ class ListScreen(
         return speech.at(PlaceSpeech.Place(letter, folder), aloud)
     }
 
-    // Its apps come up beside where the finger is, or was, on the letters.
-    // True when a screen reader is told.
+    // Its apps come up beside where the finger is, or was, on the letters, or
+    // in one long scroll where a letter is set to stand. True when a screen
+    // reader is told.
     private fun show(label: String): Boolean {
         letter = label
         openFolder = null
         redraw()
         list.recycler.stopScroll()
         if (smooth) {
-            list.rest(0, under = list.under(rows.letter(rows.letters.last()).size, settings))
-            list.scrollTo(adapter.rows.indexOf(ListRow.Letter(label)), smooth = false)
+            stand.goTo(label, smooth = false)
         } else {
             list.rest(list.lowered(adapter.itemCount, settings, finger))
             list.recycler.scrollToPosition(0)
@@ -180,7 +181,7 @@ class ListScreen(
         val to = letter.takeIf { onLetter }?.let { rows.beside(it, next) } ?: return onLetter
         if (smooth && animates) {
             // Marked as it gets there.
-            list.scrollTo(adapter.rows.indexOf(ListRow.Letter(to)), smooth = true)
+            stand.goTo(to, smooth = true)
         } else {
             show(to)
             touches.tick()

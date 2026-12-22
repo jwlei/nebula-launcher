@@ -20,6 +20,7 @@ import com.supernova.launcher.ui.DrawerStyle
 import com.supernova.launcher.ui.HomeOrientation
 import com.supernova.launcher.ui.IndicatorStyle
 import com.supernova.launcher.ui.LabelFont
+import com.supernova.launcher.ui.LetterPlace
 import com.supernova.launcher.ui.AnimationSpeed
 import com.supernova.launcher.ui.LaunchAnimation
 import com.supernova.launcher.ui.PopupExtraRow
@@ -504,5 +505,12 @@ object EnumLabels {
         LabelFont.SERIF -> R.string.font_serif
         LabelFont.MONOSPACE -> R.string.font_monospace
         LabelFont.OWN -> R.string.font_custom
+    }
+
+    @StringRes
+    fun of(place: LetterPlace): Int = when (place) {
+        LetterPlace.TOP -> R.string.tab_bar_top
+        LetterPlace.CENTER -> R.string.tab_align_center
+        LetterPlace.BOTTOM -> R.string.tab_bar_bottom
     }
 }
