@@ -11,7 +11,7 @@ conflict on the next merge.
 |---|---|
 | App id `com.jwlei.nebula` (debug: `com.jwlei.nebula.debug`), its own version | `app/build.gradle.kts` |
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
-| External actions `com.jwlei.nebula.action.*` | `gesture/ExternalActions.kt`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
+| External actions `com.jwlei.nebula.action.*`, the only ones another app can run; upstream's `RUN_ACTION` runs those and Jump to page, not every home icon's action | `gesture/ExternalActions.kt`, `ActionShortcut.external`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | Drawn by `nebula/icons/make_icons.py` from `mark.json`, which `trace_reference.py` traces out of `reference.webp` (make_icons also writes the SVGs beside it; rerun after changing the reference, a shape or a colour, never edit the drawables by hand) into `res/drawable`; `res/mipmap-anydpi`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
 | Nebula's colours on the launcher action tiles and the placeholder app icon | `drawable/ic_action_*.xml`, `drawable/ic_supernova.xml`, written by `nebula/recolor-icons.ps1` |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |

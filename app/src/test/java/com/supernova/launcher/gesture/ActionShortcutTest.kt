@@ -89,15 +89,37 @@ class ActionShortcutTest {
         }
     }
 
-    // #591: other apps (KWGT, Tasker, other launchers) are offered the home
-    // icons' own actions, Jump to page included, as the reference offers.
+    // #591: other apps (KWGT, Tasker, other launchers) run what any app may
+    // start, and Jump to page, which has a case of its own.
     @Test
-    fun otherAppsAreOfferedTheHomeActions() {
-        assertEquals(ActionShortcut.homeChoices, ActionShortcut.external)
-        ActionShortcut.choices.forEach { action ->
+    fun otherAppsRunOnlyTheOfferedActions() {
+        assertEquals(ExternalActions.offered + GestureAction.JUMP_TO_PAGE, ActionShortcut.external)
+        ExternalActions.offered.forEach { action ->
             val decoded = ActionShortcut.decodeExternal(ActionShortcut.encode(action))
             assertEquals(action, decoded?.action)
             assertNull(decoded?.payload)
+        }
+    }
+
+    // Nebula: a home icon runs these, another app does not, though the uri it
+    // sends is the icon's own.
+    @Test
+    fun otherAppsCannotRunADeviceAction() {
+        val devices = DeviceActions.actions + GestureAction.LOCK_SCREEN + GestureAction.PRIVATE_SPACE
+        devices.forEach { action ->
+            val uri = ActionShortcut.encode(action)
+            assertEquals(action, ActionShortcut.decode(uri)?.action)
+            assertNull(uri, ActionShortcut.decodeExternal(uri))
+        }
+    }
+
+    // The rest of the home icons' list is refused the same way, so an action
+    // added to it later stays out until it is offered.
+    @Test
+    fun otherAppsCannotRunTheOtherHomeActions() {
+        (ActionShortcut.homeChoices - ActionShortcut.external.toSet()).forEach { action ->
+            val uri = ActionShortcut.encode(action)
+            assertNull(uri, ActionShortcut.decodeExternal(uri))
         }
     }
 

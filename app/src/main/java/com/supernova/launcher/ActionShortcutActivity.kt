@@ -9,6 +9,7 @@ import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
+import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.ExternalActions
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
@@ -30,12 +31,6 @@ class ActionShortcutActivity : AppCompatActivity() {
     private val viewModel: LauncherViewModel by viewModels { LauncherViewModel.Factory(appGraph) }
     private var sheet: Dialog? = null
 
-    // Nebula: only what any app may start (gesture/ExternalActions), where
-    // upstream offers every home icon's action: nothing that locks the
-    // screen, changes a setting or works the phone's own controls. Jump to
-    // page, which only turns the home screen, comes with its page.
-    private val offered = ExternalActions.offered + GestureAction.JUMP_TO_PAGE
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (intent.action != Intent.ACTION_CREATE_SHORTCUT) {
@@ -46,7 +41,7 @@ class ActionShortcutActivity : AppCompatActivity() {
         // PinRequestActivity).
         AccentTheme.apply(this, runBlocking { appGraph.preferences.flow.first() })
         val title = getString(R.string.action_shortcuts_label)
-        sheet = ActionPickerSheet.showActions(this, viewModel, title, offered) {
+        sheet = ActionPickerSheet.showActions(this, viewModel, title, ActionShortcut.external) {
             val result = when (it) {
                 is ActionPick.Action -> actionResult(it.action, it.label)
                 is ActionPick.Page -> pageResult(it.index, it.label)
