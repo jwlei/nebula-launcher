@@ -8,7 +8,6 @@ import com.supernova.launcher.data.spanOf
 import com.supernova.launcher.data.Pref as Prefs
 import android.content.Context
 import android.graphics.Color
-import android.graphics.Rect
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
@@ -164,8 +163,7 @@ class DrawerController(
     // a tab peeks in.
     private val sheetShadowed: Boolean get() = fieldShadowed || dockRow.casts
 
-    private val drawerBackground = binding.drawerSheet.background.mutate() as GradientDrawable
-    private val sheetCorners = DrawerCorners(drawerBackground, context)
+    private val sheetCorners = DrawerCorners(binding.drawerSheet.background.mutate() as GradientDrawable, context)
 
     private val behavior: BottomSheetBehavior<LinearLayout> =
         BottomSheetBehavior.from(binding.drawerSheet).apply {
@@ -299,8 +297,7 @@ class DrawerController(
     var externalSearch: SearchController.DrawerSearch? = null
     private var searchingExternally = false
     private var tabsHiddenForSearch = false
-    // Search bar placement, field visibility and the global-on-tap reroute.
-    private var homePlacement = SearchBarPlacement.NONE
+    // searchBarConfig.drawer: field visibility and the global-on-tap reroute.
     private var searchFieldVisible = true
 
     // Nebula: the Search by index buttons, one at each end of the search row
@@ -1139,34 +1136,7 @@ class DrawerController(
 
     private fun positionSearchRow() {
         val row = binding.drawerSearchRow
-        val lift = if (searchRowLifted) (barInsets.top - row.top).toFloat() else 0f
-        val home = morphSource
-        // A bottom field stays near the foot of the screen as the sheet
-        // rises behind it. Recompute when the keyboard lays the row out.
-        row.translationY = if (home != null && searchAtBottom) {
-            val closed = home.top - sheetHeight() - row.top - binding.drawerSearchField.top
-            closed + (lift - closed) * progress
-        } else lift
-        clipAboveSearchRow(home != null && searchAtBottom && !searchRowLifted)
-    }
-
-    private var clippingForBar = false
-    private val barClip = Rect()
-
-    // The list is still laid out to the row's final position. Keep the
-    // moving bar clear of icons and tabs until the sheet catches up.
-    private fun clipAboveSearchRow(floating: Boolean) {
-        if (!floating && !clippingForBar) return
-        clippingForBar = floating
-        val sheet = binding.drawerSheet
-        val row = binding.drawerSearchRow
-        for (i in 0 until sheet.childCount) {
-            val child = sheet.getChildAt(i)
-            if (child === row) continue
-            val bottom = (row.y - child.top).roundToInt()
-            barClip.set(0, 0, child.width, bottom.coerceAtLeast(0))
-            child.clipBounds = if (floating && bottom < child.height) barClip else null
-        }
+        row.translationY = if (searchRowLifted) (barInsets.top - row.top).toFloat() else 0f
     }
 
     // Whether the list is the sheet's top child, nothing shown above it.
@@ -1653,8 +1623,7 @@ class DrawerController(
                 // position, which can be above the bottom navigation inset.
                 // Use the sheet's actual travel, as the opening pull does.
                 val open = if (transition == DrawerTransition.SLIDE_UP) {
-                    val travel = slideTravel(dockSearchBar())
-                    (1f - bottomSheet.top / travel).coerceIn(0f, 1f)
+                    (1f - bottomSheet.top / sheetHeight()).coerceIn(0f, 1f)
                 } else {
                     slideOffset.coerceIn(0f, 1f)
                 }
@@ -2010,7 +1979,7 @@ class DrawerController(
     // distance = how far the finger has travelled upward since the pull began.
     fun pullTo(distance: Float) {
         if (!isPulling) return
-        setProgress((pullBase + distance / slideTravel(dockSearchBar())).coerceIn(0f, 1f))
+        setProgress((pullBase + distance / sheetHeight()).coerceIn(0f, 1f))
     }
 
     // A swipe down on the open sheet, as a pull run backwards: the sheet
@@ -2039,7 +2008,7 @@ class DrawerController(
         isPulling = false
         val prefs = viewModel.state.value.prefs
         val sheet = binding.drawerSheet
-        val height = slideTravel(dockSearchBar())
+        val height = sheetHeight()
         val minFling = android.view.ViewConfiguration.get(context).scaledMinimumFlingVelocity * 4f
         val open = when {
             cancelled -> false
@@ -2096,41 +2065,6 @@ class DrawerController(
         )
     }
 
-    private var morphSource: View? = null
-
-    private fun dockSearchBar(): View? {
-        if (transition != DrawerTransition.SLIDE_UP || !searchFieldVisible) return null
-        val dock = binding.dockBar
-        val bar = if (binding.desktopSearchBar.visibility == View.VISIBLE) {
-            binding.desktopSearchBar
-        } else binding.desktopSearchWidget
-        return bar.takeIf {
-            dock.visibility == View.VISIBLE && bar.visibility == View.VISIBLE && bar.width > 0 && bar.height > 0 &&
-                DrawerOpenCurve.isDockBar(homePlacement, bar.top, bar.bottom, dock.top, dock.bottom)
-        }
-    }
-
-    // With the field at the top, the sheet starts just behind the home bar.
-    // Its background fades in there, while the bar itself stays opaque.
-    private fun slideTravel(home: View?): Float =
-        if (home == null || searchAtBottom) sheetHeight()
-        else (home.top - barInsets.top - binding.drawerSearchRow.paddingTop).coerceAtLeast(1).toFloat()
-
-    private fun morphSearchBar(home: View?, p: Float) {
-        if (home == null && morphSource == null) return
-        morphSource = home
-        binding.drawerSearchField.morphFrom(home, p)
-        drawerBackground.alpha = if (home != null && !searchAtBottom) {
-            (OPAQUE * DrawerOpenCurve.sheetAlpha(p)).roundToInt()
-        } else OPAQUE
-        binding.drawerSearchRow.alpha = if (home != null && p == 0f) 0f else 1f
-        // Nebula: Search by index beside the field comes in with its buttons.
-        val beside = if (home != null) DrawerOpenCurve.searchBarBlend(p) else 1f
-        binding.drawerIndexButtonStart.alpha = beside
-        binding.drawerIndexButtonEnd.alpha = beside
-        positionSearchRow()
-    }
-
     // translate: the sheet rides on progress (the slide and the pull); off
     // when the sheet moves on its own. content: the children below the
     // search row fade in late; off for the in-place modes, which fade the
@@ -2138,9 +2072,7 @@ class DrawerController(
     private fun setProgress(p: Float, translate: Boolean = true, content: Boolean = true) {
         progress = p
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) swipeKeyboard?.move(p)
-        val home = dockSearchBar()
-        if (translate) binding.drawerSheet.translationY = (1f - p) * slideTravel(home)
-        morphSearchBar(if (p < 1f) home else null, p)
+        if (translate) binding.drawerSheet.translationY = (1f - p) * sheetHeight()
         if (content) applyContentAlpha(DrawerOpenCurve.contentAlpha(p))
         applyHome(p)
     }
@@ -2161,16 +2093,13 @@ class DrawerController(
             end?.invoke()
             return
         }
-        // A bottom row counteracts the sheet translation each frame. Keep
-        // both on the same clock so they cannot move a frame apart.
-        val followBottom = translate && searchAtBottom && dockSearchBar() != null
-        if (translate && !followBottom) {
+        if (translate) {
             // The sheet itself rides a RenderThread animator, as it always
             // did: the keyboard coming up with the drawer stalls the main
             // thread for a few frames, and a main-thread animator held the
             // sheet short of the top and then dropped it there in one jump.
             // The desktop, scrim and content are cheap to catch up.
-            sheet.animate().translationY((1f - to) * slideTravel(dockSearchBar()))
+            sheet.animate().translationY((1f - to) * sheetHeight())
                 .setDuration(duration)
                 .setInterpolator(interpolator)
                 .start()
@@ -2178,7 +2107,7 @@ class DrawerController(
         progressAnimator = android.animation.ValueAnimator.ofFloat(progress, to).apply {
             this.duration = duration
             this.interpolator = interpolator
-            addUpdateListener { setProgress(it.animatedValue as Float, translate = followBottom, content) }
+            addUpdateListener { setProgress(it.animatedValue as Float, translate = false, content) }
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 private var cancelled = false
 
@@ -2237,7 +2166,7 @@ class DrawerController(
         val alpha = DrawerOpenCurve.homeAlpha(p)
         val shift = -DrawerOpenCurve.homeShift(p) * sheetHeight()
         for (view in homeViews) {
-            view.alpha = if (view === morphSource && drawerHomeProgress > 0f) 0f else alpha
+            view.alpha = alpha
             view.translationY = shift
         }
         // Keep intercepting taps through the sheet even at zero opacity.
@@ -2358,7 +2287,6 @@ class DrawerController(
         // Whatever path closed it: the desktop is back, the scrim is gone,
         // and the content is opaque again for a mode that shows it at once.
         progress = 0f
-        morphSearchBar(null, 0f)
         applyContentAlpha(1f)
         applyHome(0f)
     }
@@ -3757,8 +3685,6 @@ class DrawerController(
         val tabBar = binding.drawerTabsRow
         val wantBottom = DrawerSearchRow.tabsAtBottom(prefs)
 
-        val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        homePlacement = SearchBarPlacement.fromName(bars.desktop.placement)
         val barPlacement = DrawerSearchRow.fieldPlacement(prefs)
         searchFieldVisible = barPlacement != DrawerBarPlacement.HIDDEN
         searchAtBottom = barPlacement == DrawerBarPlacement.BOTTOM
@@ -4605,7 +4531,6 @@ class DrawerController(
     private val context: Context get() = binding.root.context
 
     private companion object {
-        const val OPAQUE = 255
         // showKeyboard's retries: up to ten, 50ms apart (half a second in
         // all), and how long after the ask a window that gets focus (back)
         // asks again.
