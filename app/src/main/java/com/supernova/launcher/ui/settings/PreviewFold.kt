@@ -9,17 +9,19 @@ import androidx.core.content.edit
 import com.supernova.launcher.R
 import com.supernova.launcher.ui.Motion
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.settings.preview.PreviewPane
 
 // Nebula: the preview over a page's rows. It opens with the page, and its
-// chevron (bottom right) folds it up to a strip with the top of the preview
-// still in it, and opens it again. With Fold previews on scroll on, a
+// chevron (bottom right), or a swipe up on it, folds it up to a strip with the
+// top of the preview still in it, and the chevron or a swipe down opens it.
+// With Fold previews on scroll on, a
 // scroll down the rows folds it too, unless its pin holds it open, and a
 // scroll that comes to rest back at the top opens it again (FoldOnScroll);
 // opening it by its chevron after a scroll folded it pins it, as that is
 // asking to keep it. The first fold by a scroll says where that is set.
 // The pin shows only while the setting is on and the preview is open.
 class PreviewFold(
-    private val pane: View,
+    private val pane: PreviewPane,
     private val chevron: ImageButton,
     private val pin: ImageButton,
     // A base duration through the launcher's animation settings
@@ -48,7 +50,9 @@ class PreviewFold(
     private val scroll = FoldOnScroll()
 
     init {
-        chevron.setOnClickListener { if (open) fold(byScroll = false) else unfold(byUser = true) }
+        val turn = { if (open) fold(byScroll = false) else unfold(byUser = true) }
+        chevron.setOnClickListener { turn() }
+        pane.onSwipe = { way -> if (open == (way == PreviewSwipe.Way.UP)) turn() }
         pin.setOnClickListener { pinned = !pinned }
     }
 
