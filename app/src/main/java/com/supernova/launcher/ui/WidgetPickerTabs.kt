@@ -12,15 +12,8 @@ import com.supernova.launcher.R
 class WidgetPickerTabs(
     private val tabs: TabLayout,
     private val search: EditText,
-    private val adapter: WidgetPickerAdapter,
-    // Whether the sheet shows its list now: edit mode's holds a padlock in
-    // its place while the layout is locked, and the tabs go with the list.
-    private val listShown: () -> Boolean = { true }
+    private val adapter: WidgetPickerAdapter
 ) {
-    // Whether more than one tab has anything, so the row is worth showing.
-    var wanted = false
-        private set
-
     init {
         tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
@@ -32,8 +25,7 @@ class WidgetPickerTabs(
             override fun onTabReselected(tab: TabLayout.Tab) = Unit
         })
         adapter.onTabsOffered = { offered ->
-            wanted = offered.size > 1
-            tabs.isVisible = wanted && listShown()
+            tabs.isVisible = offered.size > 1
             tabs.getTabAt(adapter.tab.ordinal)?.takeIf { !it.isSelected }?.select()
             hint()
         }

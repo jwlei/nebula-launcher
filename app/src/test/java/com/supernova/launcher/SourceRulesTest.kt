@@ -49,6 +49,15 @@ class SourceRulesTest {
     }
 
     @Test
+    fun `the home pager is turned through turnTo`() {
+        // ViewPager2 throws from setCurrentItem during a fake drag, which edit
+        // mode's swipe beside the page is: turnTo ends it first.
+        val homePager = listOf("LauncherActivity.kt", "ui/LiveDragController.kt", "ui/WorkspacePagerAdapter.kt")
+        val direct = filesMatching(Regex("""\.setCurrentItem\(""")).filter { it in homePager }
+        assertEquals("turn the home pager with turnTo (ui/AroundPageTaps.kt)", emptyList<String>(), direct)
+    }
+
+    @Test
     fun `every view tree listener added is removed`() {
         // The tree observer belongs to the window, which can outlive the
         // activity that added the listener. Pair adds with removes, or use

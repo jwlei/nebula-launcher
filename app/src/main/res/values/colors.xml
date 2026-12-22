@@ -49,9 +49,11 @@
     <color name="accentGreenText">@color/accentGreen</color>
     <color name="accentTealText">@color/accentTeal</color>
     <color name="accentCyanText">@color/accentCyan</color>
-    <!-- A glyph on edit mode's white discs (bg_add_page_button), in either
+    <!-- The glyph on the add-page slot's white disc (bg_add_page_button), in either
          theme: the light theme's textPrimary. -->
     <color name="onWhiteDisc">#FF11161D</color>
+    <!-- The quieter lines on edit mode's dark plate (bg_edit_chips). -->
+    <color name="editQuietText">#FFD5CFE0</color>
     <!-- The press ripple: black at 10% here, white at 10% at night. -->
     <color name="rippleHighlight">#1A000000</color>
     <!-- The settings tab bar: a shade of its own, apart from both the page

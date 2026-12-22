@@ -73,8 +73,10 @@ object DesktopLock {
 
     private fun Snackbar.overOverlays(host: View): Snackbar = apply {
         view.elevation = host.resources.displayMetrics.density * OVER_OVERLAYS_ELEVATION_DP
-        // In Desktop previews, above their bar rather than on it.
-        host.findViewById<View>(R.id.desktop_previews_bar)?.takeIf { it.isShown }?.let { anchorView = it }
+        // In Desktop previews and in edit mode, above their bars rather than on them.
+        listOf(R.id.desktop_previews_bar, R.id.editPageRow)
+            .firstNotNullOfOrNull { id -> host.findViewById<View>(id)?.takeIf { it.isShown } }
+            ?.let { anchorView = it }
     }
 
     // Above the dock, the drawer and the folder windows, as the undo bar.

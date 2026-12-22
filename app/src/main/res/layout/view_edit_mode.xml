@@ -1,168 +1,252 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Edit-mode overlay: the home-page marker above the zoomed page (with
-     Remove page beside it on an empty page) and the Wallpapers, Lock layout
-     and Settings chips, on a plate (a test build's version over them),
-     above the peeking add sheet. The root is not clickable so page
+<!-- Nebula: edit mode's controls round the small home pages: the title (a
+     test build's version under it) and Done, the row under the page (home
+     page, dots, "+", remove), the padlock's panel while the layout is locked,
+     and the bar of actions. EditControls puts each in its place (EditLayout),
+     in px from the left, so this frame reads left to right in every language
+     and its children as the language does. The root is not clickable so page
      swipes still reach the workspace underneath. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/editModeRoot"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:layoutDirection="ltr">
 
-    <!-- The marker and Remove page centred as a pair, a clear gap between
-         them; the marker alone is centred where Remove page is gone (#253). -->
     <LinearLayout
-        android:id="@+id/editPageButtons"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:layout_width="wrap_content"
+        android:id="@+id/editTopBar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="@dimen/space_sm"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:layoutDirection="locale"
+        android:minHeight="48dp"
+        android:orientation="horizontal"
+        android:paddingStart="@dimen/space_ml"
+        android:paddingEnd="@dimen/space_md">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/editTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:ellipsize="end"
+                android:fontFamily="sans-serif-medium"
+                android:maxLines="2"
+                android:text="@string/edit_home_title"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_title" />
+
+            <!-- A test build's version, so a screenshot says which build it
+                 is. Gone in a release. -->
+            <TextView
+                android:id="@+id/editVersion"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:alpha="0.7"
+                android:maxLines="1"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_caption"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Its fill is the accent (EditControls). -->
+        <TextView
+            android:id="@+id/editDone"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="@dimen/space_ms"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center"
+            android:maxLines="1"
+            android:minWidth="76dp"
+            android:paddingHorizontal="@dimen/space_ml"
+            android:text="@string/picker_done"
+            android:textColor="@android:color/white"
+            android:textSize="@dimen/text_body" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/editPageRow"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:layoutDirection="locale"
         android:orientation="horizontal">
 
         <ImageView
             android:id="@+id/editHomeMarker"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:background="@drawable/bg_add_page_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/edit_home_page"
-            android:elevation="6dp"
             android:padding="@dimen/space_ms"
             android:src="@drawable/ic_edit_home"
-            app:tint="@color/onWhiteDisc" />
+            app:tint="@android:color/white" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:baselineAligned="false"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <com.supernova.launcher.ui.EditPageDots
+                android:id="@+id/editPageDots"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_xs" />
+
+            <ImageView
+                android:id="@+id/editAddPage"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@string/add_page"
+                android:padding="14dp"
+                android:src="@drawable/ic_menu_add"
+                app:tint="@android:color/white" />
+        </LinearLayout>
 
         <ImageView
             android:id="@+id/editRemovePage"
-            android:layout_width="52dp"
-            android:layout_height="52dp"
-            android:layout_marginStart="32dp"
-            android:background="@drawable/bg_add_page_button"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/remove_page"
-            android:elevation="6dp"
-            android:padding="@dimen/space_ms"
-            android:src="@drawable/ic_menu_remove"
-            android:visibility="gone"
-            app:tint="@color/onWhiteDisc" />
+            android:padding="13dp"
+            android:src="@drawable/ic_menu_uninstall"
+            app:tint="@android:color/white" />
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/editChips"
+    <!-- With the layout locked: a long-press on the padlock unlocks it, and
+         the switch says whether it locks again by itself (#539). It scrolls
+         where a low window leaves it less than its height. -->
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/editLockedPanel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginHorizontal="@dimen/space_md"
         android:background="@drawable/bg_edit_chips"
-        android:baselineAligned="false"
-        android:elevation="6dp"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/space_sm"
-        android:paddingVertical="@dimen/space_ms">
+        android:layoutDirection="locale"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark"
+        android:visibility="gone">
 
-        <!-- Nebula: a test build's version, small over the chips, so a
-             screenshot says which build it is. Gone in a release. -->
-        <TextView
-            android:id="@+id/editVersion"
+        <LinearLayout
+            android:id="@+id/editLockedContent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:alpha="0.6"
-            android:gravity="center"
-            android:textColor="@android:color/white"
-            android:textSize="@dimen/text_caption"
-            android:visibility="gone" />
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/space_md"
+            android:paddingVertical="@dimen/space_ms">
 
-        <!-- Nebula: each chip asks for 104dp and, by its weight, gives up an
-             equal share where three don't fit (a 320dp screen, a large font);
-             a label then wraps instead of being cut. -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <LinearLayout
+                <ImageView
+                    android:id="@+id/editLockedPadlock"
+                    android:layout_width="60dp"
+                    android:layout_height="60dp"
+                    android:contentDescription="@string/desktop_unlock"
+                    android:padding="18dp"
+                    android:src="@drawable/ic_padlock"
+                    app:tint="@android:color/white" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_md"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/editLockedTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/desktop_locked_toast"
+                        android:textColor="@android:color/white"
+                        android:textSize="@dimen/text_body" />
+
+                    <TextView
+                        android:id="@+id/editLockedHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/desktop_unlock_hint"
+                        android:textColor="@color/editQuietText"
+                        android:textSize="@dimen/text_secondary" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <androidx.appcompat.widget.SwitchCompat
+                android:id="@+id/editLockedRelock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_xs"
+                android:minHeight="48dp"
+                android:text="@string/desktop_auto_relock"
+                android:textColor="@android:color/white"
+                android:textSize="@dimen/text_body" />
+
+            <TextView
+                android:id="@+id/editLockedRelockSummary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minLines="2"
+                android:textColor="@color/editQuietText"
+                android:textSize="@dimen/text_secondary" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Five alike, each an equal share; a label too long for its share wraps
+         (EditAction in styles). -->
+    <LinearLayout
+        android:id="@+id/editBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_edit_chips"
+        android:baselineAligned="false"
+        android:layoutDirection="locale"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/space_xs">
+
+        <TextView
+            android:id="@+id/editChipWidgets"
+            style="@style/EditAction"
+            android:text="@string/edit_widgets_title"
+            app:drawableTopCompat="@drawable/ic_menu_widgets" />
+
+        <TextView
             android:id="@+id/editChipWallpapers"
-            android:layout_width="104dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/space_sm">
+            style="@style/EditAction"
+            android:text="@string/home_action_wallpaper"
+            app:drawableTopCompat="@drawable/ic_wallpaper" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_wallpaper"
-                app:tint="@android:color/white" />
+        <TextView
+            android:id="@+id/editChipPages"
+            style="@style/EditAction"
+            android:text="@string/edit_all_pages"
+            app:drawableTopCompat="@drawable/ic_edit_pages" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/home_action_wallpaper"
-                android:gravity="center"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/text_body" />
-        </LinearLayout>
-
-        <!-- Nebula: Lock layout (EditLockChip), while the layout is unlocked. -->
-        <LinearLayout
+        <!-- Its words and padlock follow the lock (EditLockChip). -->
+        <TextView
             android:id="@+id/editChipLock"
-            android:layout_width="104dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/space_sm">
+            style="@style/EditAction"
+            android:text="@string/desktop_locked"
+            app:drawableTopCompat="@drawable/ic_lock_open" />
 
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="@null"
-                android:padding="4dp"
-                android:src="@drawable/ic_padlock"
-                app:tint="@android:color/white" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/desktop_locked"
-                android:gravity="center"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/text_body" />
-        </LinearLayout>
-
-        <LinearLayout
+        <TextView
             android:id="@+id/editChipSettings"
-            android:layout_width="104dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/space_sm">
-
-            <ImageView
-                android:layout_width="40dp"
-                android:layout_height="40dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_tab_settings"
-                app:tint="@android:color/white" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_sm"
-                android:text="@string/home_action_settings"
-                android:gravity="center"
-                android:textColor="@android:color/white"
-                android:textSize="@dimen/text_body" />
-        </LinearLayout>
-        </LinearLayout>
+            style="@style/EditAction"
+            android:text="@string/home_action_settings"
+            app:drawableTopCompat="@drawable/ic_tab_settings" />
     </LinearLayout>
 </FrameLayout>

@@ -628,6 +628,23 @@
         <item name="android:fontFamily">sans-serif-medium</item>
     </style>
 
+    <!-- Nebula: one of the actions in edit mode's bar (view_edit_mode.xml): an
+         icon over its label, an equal share of the bar. -->
+    <style name="EditAction">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:drawablePadding">6dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingHorizontal">@dimen/space_xxs</item>
+        <item name="android:textColor">@android:color/white</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+        <item name="drawableTint">@android:color/white</item>
+    </style>
+
     <!-- Nebula: the search field under a sheet's title (SheetTitle): a pill
          with the magnifier, and the keyboard never goes full screen over the
          sheet in landscape. The hint is each sheet's own. -->

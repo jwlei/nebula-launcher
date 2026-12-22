@@ -237,9 +237,9 @@ class LiveDragController(
                 val adapter = host.workspaceAdapter
                 val pager = binding.workspacePager
                 if (adapter.realPage(pager.currentItem) != page) {
-                    pager.setCurrentItem(adapter.centerPosition(page - 1), false)
+                    pager.turnTo(adapter.centerPosition(page - 1), false)
                 }
-                pager.setCurrentItem(adapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+                pager.turnTo(adapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
             }
         }
     }
@@ -253,8 +253,8 @@ class LiveDragController(
         pendingFrontPageCount = -1
         if (!dragLayer.isDragging) return
         val pager = binding.workspacePager
-        pager.setCurrentItem(adapter.centerPosition(1), false)
-        pager.setCurrentItem(adapter.centerPosition(0), Animations.scrollPages(viewModel.state.value.prefs))
+        pager.turnTo(adapter.centerPosition(1), false)
+        pager.turnTo(adapter.centerPosition(0), Animations.scrollPages(viewModel.state.value.prefs))
         pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
     }
 
@@ -1301,7 +1301,7 @@ class LiveDragController(
         if (!wraps && next in 0 until adapter.itemCount && !adapter.isAddPage(next)) {
             drops.cancelReorderPreview(animate = false)
             dragGrid.hide(animate = true)
-            pager.setCurrentItem(next, Animations.scrollPages(viewModel.state.value.prefs))
+            pager.turnTo(next, Animations.scrollPages(viewModel.state.value.prefs))
             pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
             return true
         }

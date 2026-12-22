@@ -165,7 +165,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         if (!looping) return
         val position = pager.currentItem
         if (position < span || position >= span * 2) {
-            pager.setCurrentItem(centerPosition(realPage(position)), false)
+            pager.turnTo(centerPosition(realPage(position)), false)
         }
     }
 
@@ -191,11 +191,11 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             if (!addSlot || slotRemovalPending) return
             if (isAddPage(pager.currentItem) && Animations.scrollPages(host.state().prefs)) {
                 slotRemovalPending = true
-                pager.setCurrentItem(pager.currentItem - 1, true)
+                pager.turnTo(pager.currentItem - 1, true)
             } else {
                 // With animations off the pager lands on the last page at
                 // once and never settles, so the slot goes now.
-                if (isAddPage(pager.currentItem)) pager.setCurrentItem(pager.currentItem - 1, false)
+                if (isAddPage(pager.currentItem)) pager.turnTo(pager.currentItem - 1, false)
                 removeSlot(pager)
             }
         }
@@ -208,7 +208,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
             rebuildAround(pager, current)
         } else {
             notifyItemRemoved(pageCount)
-            if (pager.currentItem >= pageCount) pager.setCurrentItem(current, false)
+            if (pager.currentItem >= pageCount) pager.turnTo(current, false)
         }
     }
 
@@ -217,7 +217,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
     private fun rebuildAround(pager: ViewPager2, realPage: Int) {
         renderedPages.clear()
         notifyDataSetChanged()
-        pager.setCurrentItem(centerPosition(realPage), false)
+        pager.turnTo(centerPosition(realPage), false)
     }
 
     // refresh() with the pager kept on the page it shows. With infinite
@@ -233,7 +233,7 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         val changed = count != pageCount || wasLooping != looping
         val loops = wasLooping || looping
         if (changed && loops && realPage(pager.currentItem) != shown) {
-            pager.setCurrentItem(centerPosition(shown), false)
+            pager.turnTo(centerPosition(shown), false)
         }
     }
 

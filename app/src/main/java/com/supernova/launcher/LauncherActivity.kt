@@ -83,6 +83,7 @@ import com.supernova.launcher.ui.folderDescription
 import com.supernova.launcher.ui.screenRect
 import com.supernova.launcher.ui.shownFolderName
 import com.supernova.launcher.ui.toLaunchableApp
+import com.supernova.launcher.ui.turnTo
 import com.supernova.launcher.ui.withBadgeCount
 import com.supernova.launcher.ui.withPaused
 import com.supernova.launcher.ui.WorkspaceCanvas
@@ -276,7 +277,7 @@ class LauncherActivity :
                 override val root: View get() = binding.root
                 override fun openDrawer() = this@LauncherActivity.openDrawer()
                 override fun expandNotificationShade() = this@LauncherActivity.expandNotificationShade()
-                override fun showPage(page: Int) = binding.workspacePager.setCurrentItem(
+                override fun showPage(page: Int) = binding.workspacePager.turnTo(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
                 )
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
@@ -633,9 +634,9 @@ class LauncherActivity :
     private var menuTouchX = 0f
     // Edit mode's "+" page asked for a real page, maybe with a pick from the
     // sheet to land on it. Once the model carries the page, edit mode closes
-    // there; the pick waits one emission more, for the current page to be
-    // the new one (observeState).
-    private class PendingEditAddPage(val page: Int, val then: (() -> Unit)?) {
+    // there (or stays, for the "+" of its row); the pick waits one emission
+    // more, for the current page to be the new one (observeState).
+    private class PendingEditAddPage(val page: Int, val then: (() -> Unit)?, val stay: Boolean) {
         var landed = false
     }
     private var pendingEditAddPage: PendingEditAddPage? = null
@@ -938,7 +939,7 @@ class LauncherActivity :
                     HomeScreens.withPreviewsInRow(viewModel.state.value.prefs, inRow).homeScreens
                 )
             override fun jumpToPage(page: Int) {
-                binding.workspacePager.setCurrentItem(
+                binding.workspacePager.turnTo(
                     workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs)
                 )
             }
@@ -1052,7 +1053,7 @@ class LauncherActivity :
                 // A widget's resize frame next: it sits on the page, under
                 // whatever else is open.
                 widgets.activeResizeFrame != null -> widgets.dismissResizeFrame()
-                ::editMode.isInitialized && editMode.isOpen -> editMode.exit()
+                ::editMode.isInitialized && editMode.isOpen -> editMode.back()
                 desktopPreviews.isShowing -> desktopPreviews.dismiss()
                 // Nebula: a query typed in the window goes first, as in the
                 // drawer (SearchBack).
@@ -1805,7 +1806,7 @@ class LauncherActivity :
             abs(pages.computeHorizontalScrollOffset() - pager.currentItem * pages.width) <= dp(SETTLE_TAP_THROUGH_DP)
         if (!nearRest) return
         pages?.stopScroll()
-        pager.setCurrentItem(pager.currentItem, false)
+        pager.turnTo(pager.currentItem, false)
     }
 
     // A quick horizontal flick across the dock switches dock pages. Observed,
@@ -2725,8 +2726,8 @@ class LauncherActivity :
                     com.supernova.launcher.widget.WidgetTheme.sync(this@LauncherActivity, state.prefs)
                     com.supernova.launcher.widget.own.OwnWidgets.followPrivate(this@LauncherActivity, state.prefs)
                     // Unlocked from the "locked" message, or relocked, with
-                    // edit mode open: its sheet follows (#539).
-                    if (::editMode.isInitialized) editMode.lockedPanel.onLockChanged(state.prefs.desktopLocked)
+                    // edit mode open: it follows (#539).
+                    if (::editMode.isInitialized) editMode.onLockChanged(state.prefs.desktopLocked)
                     // Everything above needs no icons, so it runs as soon as
                     // the persisted state decodes. Everything below binds
                     // icons: doing that before the catalog is configured and
@@ -2796,13 +2797,8 @@ class LauncherActivity :
                         if (!pending.landed && pending.page < workspaceAdapter.realPageCount) {
                             pending.landed = true
                             if (pending.then == null) pendingEditAddPage = null
-                            editMode.exit()
-                            binding.workspacePager.setCurrentItem(
-                                workspaceAdapter.centerPosition(pending.page), false
-                            )
-                            viewModel.setCurrentPage(pending.page)
-                            binding.pageIndicator.onPageScrolled(pending.page, 0f)
-                            updateWallpaperOffset(pending.page.toFloat())
+                            if (!pending.stay) editMode.exit()
+                            landOnPage(pending.page)
                         }
                     }
                     renderDock(state)
@@ -3712,7 +3708,7 @@ class LauncherActivity :
             search.hide()
             closed = true
         }
-        if (!keepPage) binding.workspacePager.setCurrentItem(defaultPagePosition(), animate)
+        if (!keepPage) binding.workspacePager.turnTo(defaultPagePosition(), animate)
         return closed
     }
 
@@ -5270,9 +5266,10 @@ class LauncherActivity :
                 }
             // Over the Desktop previews scrim, so Undo isn't a tap on the scrim.
             if (desktopPreviews.isShowing) snackbar.view.elevation = dp(OVER_PREVIEWS_ELEVATION_DP)
-            // In edit mode, over the peeking Widgets sheet rather than under it.
+            // In edit mode, over its row of controls rather than on them; in the previews, over their bar.
             when {
-                ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = binding.editWidgetSheet
+                desktopPreviews.isShowing -> snackbar.anchorView = findViewById(R.id.desktop_previews_bar)
+                ::editMode.isInitialized && editMode.isOpen -> snackbar.anchorView = editMode.undoAnchor
                 binding.dockBar.isVisible -> snackbar.anchorView = binding.dockBar
             }
             snackbar.addCallback(object : Snackbar.Callback() {
@@ -5382,12 +5379,12 @@ class LauncherActivity :
         val pager = binding.workspacePager
         if (workspaceAdapter.realPage(pager.currentItem) == page) return
         pager.performHapticFeedback(android.view.HapticFeedbackConstants.CLOCK_TICK)
-        pager.setCurrentItem(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
+        pager.turnTo(workspaceAdapter.centerPosition(page), Animations.scrollPages(viewModel.state.value.prefs))
     }
 
     // Puts the pager on a page at once, with the indicator and the wallpaper.
     private fun landOnPage(page: Int) {
-        binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(page), false)
+        binding.workspacePager.turnTo(workspaceAdapter.centerPosition(page), false)
         viewModel.setCurrentPage(page)
         binding.pageIndicator.onPageScrolled(page, 0f)
         updateWallpaperOffset(page.toFloat())
@@ -6996,7 +6993,7 @@ class LauncherActivity :
     // management (add/remove/reorder/default) is the pinch/overview
     // (DESKTOP_PREVIEWS); backup lives in Settings.
     // Empty-space long-press: edit mode (zoomed page, home marker,
-    // Wallpapers/Settings chips, peeking add sheet).
+    // the bar of actions, the widgets sheet).
     override fun onCanvasLongPress() {
         if (editMode.isOpen) {
             startPageDrag()
@@ -7052,14 +7049,14 @@ class LauncherActivity :
     // The add-page slot's "+" (and a pick from the sheet made on the slot):
     // one page is asked for; the model emission carrying it closes edit mode
     // on the new page and then runs the pick (observeState).
-    private fun requestEditAddPage(then: (() -> Unit)?) {
+    private fun requestEditAddPage(then: (() -> Unit)?, stay: Boolean = false) {
         val page = workspaceAdapter.realPageCount
         if (pendingEditAddPage != null || page >= LauncherRepository.MAX_PAGES ||
             com.supernova.launcher.ui.DesktopLock.refused(this, viewModel)
         ) {
             return
         }
-        pendingEditAddPage = PendingEditAddPage(page, then)
+        pendingEditAddPage = PendingEditAddPage(page, then, stay)
         viewModel.addPage()
     }
 
@@ -7077,6 +7074,7 @@ class LauncherActivity :
                 override fun pageCount(): Int = workspaceAdapter.realPageCount
                 override fun currentPage(): Int = workspaceAdapter.realPage(binding.workspacePager.currentItem)
                 override fun pageView(page: Int): View? = attachedPageView(page)
+                override fun stage() = editMode.stage
                 override fun animationMs(baseMs: Long): Long =
                     Animations.duration(viewModel.state.value.prefs, baseMs)
                 override fun commit(from: Int, to: Int, done: () -> Unit) {
@@ -7084,7 +7082,7 @@ class LauncherActivity :
                     viewModel.movePage(from, to)
                     lifecycleScope.launch {
                         withTimeoutOrNull(FOLDER_SAVE_WAIT_MS) { viewModel.state.first { it.model !== before } }
-                        binding.workspacePager.setCurrentItem(workspaceAdapter.centerPosition(to), false)
+                        binding.workspacePager.turnTo(workspaceAdapter.centerPosition(to), false)
                         editMode.onPageChanged()
                         // The moved pages rebind on the next layout pass.
                         binding.root.postDelayed(done, PAGE_REBIND_WAIT_MS)
@@ -7105,6 +7103,7 @@ class LauncherActivity :
                 override fun openSettings() {
                     startActivity(Intent(this@LauncherActivity, SettingsActivity::class.java))
                 }
+                override fun openAllPages() = desktopPreviews.show(editing = true)
                 override fun pickWidget(info: AppWidgetProviderInfo) = widgets.onWidgetPicked(info)
                 override fun dragWidget(info: AppWidgetProviderInfo, preview: View): Boolean =
                     drag.armWidget(info, preview)
@@ -7116,12 +7115,16 @@ class LauncherActivity :
                 override fun grid(): Pair<Int, Int> =
                     viewModel.state.value.prefs.let { it.gridCols to it.gridRows }
                 override fun cancelPageDrag() = pageDrag.cancel()
+                override fun restoreScrollEffect() = binding.workspacePager.setPageTransformer(
+                    PageTransformers.forEffect(appliedScrollEffect ?: ScrollEffect.NONE)
+                )
                 override fun setAddPageSlot(show: Boolean) =
                     workspaceAdapter.setAddPageSlot(show, binding.workspacePager)
                 override fun onAddPage(): Boolean =
                     workspaceAdapter.isAddPage(binding.workspacePager.currentItem)
                 override fun addPageFromSlot(then: (() -> Unit)?) = requestEditAddPage(then)
-                override fun canRemoveCurrentPage(): Boolean = workspaceAdapter.realPageCount > 1
+                override fun addPage() = requestEditAddPage(then = null, stay = true)
+                override fun pageCount(): Int = workspaceAdapter.realPageCount
                 // The page before it takes its place in view, the first page
                 // the page after. A page with something on it goes with an
                 // Undo bar (#215).
@@ -7139,7 +7142,7 @@ class LauncherActivity :
             }
         )
         // Nebula: as a tap on the page's empty space (onCanvasTap).
-        com.supernova.launcher.ui.AroundPageTaps(binding.root, editMode) {
+        com.supernova.launcher.ui.AroundPageTaps(binding.root, binding.workspacePager, editMode) {
             if (!widgets.dismissResizeFrame()) editMode.exit()
         }.attach()
     }

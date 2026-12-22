@@ -688,6 +688,9 @@
     <string name="widget_screen_time_allow">Trykk for å gi brukstilgang, som teller tiden din i apper</string>
     <string name="widget_screen_time_apps">Apper på listen</string>
     <string name="pane_edit_home">Redigerer startskjermen</string>
+    <string name="edit_home_title">Rediger startskjermen</string>
+    <string name="edit_all_pages">Alle sider</string>
+    <string name="edit_layout_locked">Låst</string>
     <plurals name="a11y_badge_count">
         <item quantity="one">%1$s, %2$d varsel</item>
         <item quantity="other">%1$s, %2$d varsler</item>
