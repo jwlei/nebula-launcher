@@ -86,7 +86,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:text="@string/onboarding_import_lead"
+                    android:text="@string/onboarding_restore_lead"
                     android:textColor="@color/onboardingText"
                     android:textSize="15sp" />
 
@@ -96,7 +96,7 @@
                     android:layout_marginTop="@dimen/space_xs"
                     android:fontFamily="sans-serif-medium"
                     android:gravity="center"
-                    android:text="@string/onboarding_import_action"
+                    android:text="@string/onboarding_restore_action"
                     android:textColor="@android:color/white"
                     android:textSize="15sp" />
             </LinearLayout>

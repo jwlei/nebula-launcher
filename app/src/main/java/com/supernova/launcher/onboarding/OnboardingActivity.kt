@@ -770,7 +770,7 @@ class OnboardingActivity : AppCompatActivity() {
         liveText = binding.onboardingSubtitle to { prefs -> summary(prefs) }
         val column = tiles.vertical()
         column.addView(TextView(this).apply {
-            if (!isRerun) setText(R.string.onboarding_done_later)
+            if (!isRerun) setText(R.string.onboarding_done_quick_start)
             setTextColor(getColor(R.color.onboardingSummary))
             textSize = SMALL_TEXT_SP
         }, tiles.matchWrap())
