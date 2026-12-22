@@ -965,6 +965,9 @@ class LauncherRepository(private val context: Context) {
         mutate { FolderSort.sorted(it, folderId) }
     }
 
+    suspend fun undoFolderSort(folderId: String, orderedIds: List<String>, home: UndoHome) =
+        mutate { home.reordered(it, folderId, orderedIds) }
+
     // An app moved inside the open folder: the members in the order it shows.
     suspend fun reorderFolder(folderId: String, orderedIds: List<String>) {
         mutate { FolderSort.reordered(it, folderId, orderedIds) }

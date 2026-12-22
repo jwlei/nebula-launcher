@@ -40,7 +40,7 @@ class SiteAppProvider(private val context: Context) : SearchProvider {
                 icon = R.drawable.ic_search_site, intent = view(url).setPackage(pkg),
                 detail = url.substringAfter("://"),
                 // Next to the site's own row; Enter still opens the site.
-                quick = true, onEnter = false
+                quick = true, onEnter = false, app = it.toString()
             )
         }
     }

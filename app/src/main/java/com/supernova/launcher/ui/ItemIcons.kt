@@ -185,17 +185,11 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         onLate: (() -> Unit)? = null,
         pendingAsNull: Boolean = false
     ): Drawable? {
-        val own = {
-            customFolderIcon(
-                folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
-            )
-        }
         // A Large folder's own icon at the Large icons' resolution. Only one
         // that has an icon of its own: this waits for the render lock, on
         // the main thread, and a folder drawn from its members needs none.
         val picked = !folder.iconBase64.isNullOrEmpty() || folder.customIconName != null
-        val large = picked && folder.isLargeIcon
-        (if (large) viewModel.appCatalog().atLargeResolution(own) else own())?.let { return it }
+        ownFolderIcon(folder, large = picked && folder.isLargeIcon)?.let { return it }
         val late = onLate?.let { LateIcons() }
         val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
@@ -215,13 +209,29 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         return if (pending && pendingAsNull) null else icon
     }
 
+    // Nebula: the picture or pack icon picked for a home or dock folder, null
+    // for none. A picture is kept with the shortcuts' icons: each bind of its
+    // page decoded and drew it again on the main thread. Handed out as a
+    // copy, since a caller may size it.
+    private fun ownFolderIcon(folder: LauncherItem, large: Boolean): Drawable? {
+        val draw = {
+            customFolderIcon(
+                folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            )
+        }
+        val render = { if (large) viewModel.appCatalog().atLargeResolution(draw) else draw() }
+        if (folder.iconBase64.isNullOrEmpty()) return render()
+        val key = "${folder.id}|${viewModel.state.value.iconGeneration}|$large|" +
+            FolderIconDrawable.customIconKey(folder)
+        val icon = shortcutLooks.get(key)?.icon ?: render()?.also { shortcutLooks.put(key, ShortcutLook(it)) }
+        return icon?.let { it.constantState?.newDrawable(context.resources)?.mutate() ?: it }
+    }
+
     // A folder inside the previewed one (#369) takes its place as its own
     // icon, drawn from its apps alone: its own folders leave empty places,
     // so a preview never goes more than a level deeper.
     private fun innerFolderIcon(folder: LauncherItem, onLate: (() -> Unit)?, late: LateIcons?): Drawable =
-        customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
-        ) ?: composedFolderIcon(
+        ownFolderIcon(folder, large = false) ?: composedFolderIcon(
             previewMembers(viewModel.folderMembers(folder.id), folder.folderLook).mapNotNull { member ->
                 if (member.itemType == ItemType.FOLDER) {
                     emptySlot()
@@ -477,7 +487,7 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // Drawer folder icons kept, across tabs.
         private const val DRAWER_FOLDER_ICONS = 32
 
-        // Shortcut icons kept: a few home screens' worth.
+        // Shortcut icons and folders' own pictures kept: a few home screens' worth.
         private const val SHORTCUT_LOOKS = 128
     }
 }

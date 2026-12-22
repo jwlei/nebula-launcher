@@ -1056,6 +1056,10 @@ class LauncherViewModel(
 
     fun sortFolder(folderId: String) = persist { repository.sortFolder(folderId) }
 
+    // Nebula: the order it had, on the home screen it was sorted on.
+    fun undoFolderSort(folderId: String, orderedIds: List<String>, home: HomePlace) =
+        persist { repository.undoFolderSort(folderId, orderedIds, undoHome(home)) }
+
     fun reorderFolder(folderId: String, orderedIds: List<String>) =
         persist { repository.reorderFolder(folderId, orderedIds) }
 

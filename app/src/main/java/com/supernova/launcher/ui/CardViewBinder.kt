@@ -11,7 +11,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.supernova.launcher.R
 import com.supernova.launcher.databinding.ItemFeedCustomBinding
 import com.supernova.launcher.widget.SupernovaWidgetHostView
@@ -189,15 +188,17 @@ class CardViewBinder(
     // A long-press opens the menu where this surface wants it to. A hosted
     // widget performs the long-click itself, not the card, so it gets the
     // card's too; one widget view serves the feed and search in turn, so it
-    // is set (or cleared) on every bind.
+    // is set (or cleared) on every bind. Nebula: its stand-in takes a tap
+    // (CardStandIn), and so the long-press with it.
     private fun bindLongPress(binding: ItemFeedCustomBinding, card: FeedCard) {
         val longPress = if (longPressMenu && callbacks.onMenu != null) {
             View.OnLongClickListener { openMenu(binding, card) }
         } else {
             null
         }
-        val hosted = binding.customFeatured.getChildAt(0) as? android.appwidget.AppWidgetHostView
-        for (view in listOfNotNull(binding.root, hosted)) {
+        val widget = binding.customFeatured.getChildAt(0)
+            ?.takeIf { com.supernova.launcher.feed.CardItems.isWidget(card) }
+        for (view in listOfNotNull(binding.root, widget)) {
             view.setOnLongClickListener(longPress)
             if (longPress == null) view.isLongClickable = false
             trackPress(view)
@@ -284,17 +285,14 @@ class CardViewBinder(
             FeaturedType.WIDGET -> {
                 val hosted = card.appWidgetId?.let(callbacks.widgetView)
                 if (hosted == null) {
-                    // The stand-in where the widget can't be hosted: the
-                    // settings rendering, or an id left unbound by a restore.
+                    // Nebula: a tap opens the card's menu, which sets the
+                    // widget up again or removes the card.
+                    val onTap = View.OnClickListener { openMenu(binding, card) }
+                        .takeIf { callbacks.onMenu != null }
                     container.addView(
-                        TextView(context).apply {
-                            setText(R.string.card_widget_unavailable)
-                            setTextColor((0xB3 shl 24) or (textColor and 0xFFFFFF))
-                            textSizeOf(R.dimen.text_body)
-                            setPadding(0, context.dp(14), 0, context.dp(14))
-                        },
+                        CardStandIn.of(context, textColor, onTap),
                         FrameLayout.LayoutParams(
-                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                         )
                     )
                     true

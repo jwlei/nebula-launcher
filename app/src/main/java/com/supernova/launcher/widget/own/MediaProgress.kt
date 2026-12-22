@@ -2,8 +2,8 @@ package com.supernova.launcher.widget.own
 
 // Nebula: how far into its track a player is, as its session last said
 // (MediaWatch). Between reports the position moves at the session's speed,
-// so each drawing of the Media player widget works out where it is now: the
-// bar is as fresh as the widget's last redraw, with no ticker of its own.
+// so each drawing of the Media player widget works out where it is now, and
+// so does each step the bar takes between drawings (MediaTicker).
 class MediaProgress(
     val durationMs: Long,
     val positionMs: Long,
@@ -18,6 +18,10 @@ class MediaProgress(
         val position = (positionMs + moved).coerceIn(0, durationMs)
         return (position * MAX / durationMs).toInt()
     }
+
+    // Whether the bar of a player that plays has further to go after nowMs:
+    // not at the track's end, nor at a speed of none (it is buffering).
+    fun moves(nowMs: Long): Boolean = speed != 0f && at(nowMs, playing = true) < MAX
 
     // What changes with a seek or a new track but not with each report while
     // it plays: when the track would have started, to the second (paused,

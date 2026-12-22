@@ -8,6 +8,7 @@ import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.children
 import com.supernova.launcher.R
 import com.supernova.launcher.data.ContainerType
 import com.supernova.launcher.data.FinePlacement
@@ -62,12 +63,16 @@ class WorkspaceDrops(
     private var reorderCellW = 1
     private var reorderCellH = 1
 
+    // Nebula: the icon or folder a drop would join, marked as the dock's is.
+    private val mergeHover = MergeHover()
+
+    // joins: the item a drop would make a folder with, or null.
     private data class ReorderHoverKey(
         val canvas: ViewGroup,
         val page: Int,
         val targetLeft: Float,
         val targetTop: Float,
-        val folder: Boolean
+        val joins: String?
     )
 
     // Commits a drop; false means nothing was written (the picture flies
@@ -90,6 +95,7 @@ class WorkspaceDrops(
         // or shortcut, whose flow may still be cancelled.
         val keepPreview = pendingReorder == null &&
             payload !is DragPayload.NewWidget && payload !is DragPayload.NewShortcut
+        mergeHover.show(null, viewModel.state.value.prefs)
         if (keepPreview) reorderHoverKey = null else cancelReorderPreview(animate = false)
         if (viewModel.state.value.prefs.desktopLocked) return false
         val model = viewModel.state.value.model
@@ -285,11 +291,31 @@ class WorkspaceDrops(
     }
 
     // Nebula: the item a drop here joins, as folderHover and folderTargetId
-    // pick it for onDropToWorkspace, by its centre.
+    // pick it for onDropToWorkspace; null when it lands on its own.
+    private fun joinedId(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): String? =
+        if (folderHover(payload, page, rawCellX, rawCellY)) {
+            folderTargetId(page, rawCellX, rawCellY, (payload as? DragPayload.ExistingItem)?.itemId)
+        } else {
+            null
+        }
+
+    // Nebula: the icon in the tile and not the tile, whose own animations are
+    // the preview's slide and the drop's pulse. Not for an app over the
+    // folder it came from: dropped there it only goes back.
+    private fun markJoined(canvas: ViewGroup, payload: DragPayload, joins: String?) {
+        val state = viewModel.state.value
+        val dragged = (payload as? DragPayload.ExistingItem)?.itemId
+        val from = state.model.items.firstOrNull { it.id == dragged }?.folderId
+        val tile = joins?.takeIf { it != from }?.let { id ->
+            canvas.children.firstOrNull { it.getTag(R.id.tag_item_id) == id }
+        }
+        mergeHover.show(tile?.findViewById<View>(R.id.icon), state.prefs)
+    }
+
+    // Nebula: that item's centre.
     override fun mergeCentre(payload: DragPayload, page: Int, rawCellX: Float, rawCellY: Float): PointF? {
-        if (!folderHover(payload, page, rawCellX, rawCellY)) return null
+        val targetId = joinedId(payload, page, rawCellX, rawCellY) ?: return null
         val prefs = viewModel.state.value.prefs
-        val targetId = folderTargetId(page, rawCellX, rawCellY, (payload as? DragPayload.ExistingItem)?.itemId)
         return viewModel.state.value.model.items.firstOrNull { it.id == targetId }?.let { item ->
             val r = WorkspaceGeometry.itemRect(item, prefs.gridCols, prefs.gridRows)
             PointF((r.left + r.right) / 2f / prefs.gridCols, (r.top + r.bottom) / 2f / prefs.gridRows)
@@ -431,9 +457,10 @@ class WorkspaceDrops(
     ) {
         if (viewModel.state.value.prefs.desktopLocked) return
         val (target, exclude) = hoverTargetRect(payload, cellX, cellY, rawCellX, rawCellY) ?: return
-        val folder = folderHover(payload, page, rawCellX, rawCellY)
-        val key = ReorderHoverKey(canvas, page, target.left, target.top, folder)
+        val joins = joinedId(payload, page, rawCellX, rawCellY)
+        val key = ReorderHoverKey(canvas, page, target.left, target.top, joins)
         if (key == reorderHoverKey) return
+        markJoined(canvas, payload, joins)
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
         if (reorderCanvas !== canvas) previewReorder(emptyMap())
@@ -441,7 +468,7 @@ class WorkspaceDrops(
         reorderCanvas = canvas
         reorderCellW = cellWidth
         reorderCellH = cellHeight
-        if (folder) {
+        if (joins != null) {
             previewReorder(emptyMap())
             return
         }
@@ -467,6 +494,7 @@ class WorkspaceDrops(
         pendingReorder?.let(reorderHandler::removeCallbacks)
         pendingReorder = null
         reorderHoverKey = null
+        mergeHover.show(null, viewModel.state.value.prefs.takeIf { animate })
         previewReorder(emptyMap(), animate)
         reorderCanvas = null
     }

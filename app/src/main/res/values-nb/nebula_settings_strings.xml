@@ -88,6 +88,8 @@
     <string name="list_favorites_pick">Velg apper</string>
     <string name="list_favorite_add">Legg til i favoritter</string>
     <string name="list_favorite_drop">Fjern fra favoritter</string>
+    <string name="list_favorite_added">%1$s er lagt til i favorittene</string>
+    <string name="list_favorite_dropped">%1$s er fjernet fra favorittene</string>
     <string name="list_favorite_remove">Fjern %1$s</string>
     <string name="list_favorite_move">Dra for å flytte</string>
     <string name="list_favorite_gone">Ikke installert eller skjult</string>
@@ -235,8 +237,10 @@
     <string name="quick_alarm">Still en alarm til %1$s</string>
     <string name="quick_event">Opprett avtale: %1$s</string>
     <string name="quick_site">Åpne %1$s</string>
+    <string name="quick_call">Ring %1$s</string>
+    <string name="quick_message">Send melding til %1$s</string>
     <string name="search_quick_actions">Hurtighandlinger</string>
-    <string name="search_quick_actions_summary">Skriv «timer 5 min», «alarm 7:30», «avtale Tannlege» eller en nettadresse</string>
+    <string name="search_quick_actions_summary">Skriv «timer 5 min», «alarm 7:30», «avtale Tannlege», et telefonnummer eller en nettadresse</string>
     <string name="search_phone_settings">Telefoninnstillinger</string>
     <string name="search_phone_settings_summary">Finn sider i Androids innstillinger, som Bluetooth</string>
 
@@ -457,6 +461,7 @@
     <string name="search_bar_show">Vis søkefeltet</string>
     <string name="feed_search_show">Vis søkefeltet</string>
     <string name="feed_ready_made_quiet">%1$s: ingenting å vise ennå</string>
+    <string name="card_widget_again">Sett opp modulen på nytt</string>
     <string name="drawer_dock_show">Vis skuffedokken</string>
     <string name="own_style_switch">Egendefinert stil</string>
     <string name="list_panel_own_style">Egendefinert stil for hele listen</string>
@@ -764,6 +769,8 @@
     <string name="private_copies_title">%1$s er fortsatt på startskjermen</string>
     <string name="private_copies_message">Appen er privat nå, men den har fortsatt ikoner på startskjermen, i dokken eller i mapper. Et trykk på et av dem ber om skjermlåsen din. Vil du fjerne dem?</string>
     <string name="private_copies_keep">Behold</string>
+    <!-- On the screen lock's prompt, under "Private apps"; %1$s is the app that was tapped -->
+    <string name="locked_app_prompt">Lås opp for å åpne %1$s</string>
     <string name="app_shown_again">%1$s er tilbake i skuffen</string>
     <string name="hidden_app_spoken">%1$s, skjult</string>
     <!-- Decisions of 18 December: home screen and looks -->

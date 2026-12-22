@@ -114,6 +114,8 @@
     <string name="list_favorites_pick">Select apps</string>
     <string name="list_favorite_add">Add to favorites</string>
     <string name="list_favorite_drop">Remove from favorites</string>
+    <string name="list_favorite_added">%1$s added to favorites</string>
+    <string name="list_favorite_dropped">%1$s removed from favorites</string>
     <string name="list_favorite_remove">Remove %1$s</string>
     <string name="list_favorite_move">Drag to move</string>
     <string name="list_favorite_gone">Not installed or hidden</string>
@@ -289,9 +291,11 @@
     <string name="quick_alarm">Set an alarm for %1$s</string>
     <string name="quick_event">Create event: %1$s</string>
     <string name="quick_site">Open %1$s</string>
+    <string name="quick_call">Call %1$s</string>
+    <string name="quick_message">Message %1$s</string>
     <string name="search_open_in_app">Open in %1$s</string>
     <string name="search_quick_actions">Quick actions</string>
-    <string name="search_quick_actions_summary">Type “timer 5 min”, “alarm 7:30”, “event Dentist” or a web address</string>
+    <string name="search_quick_actions_summary">Type “timer 5 min”, “alarm 7:30”, “event Dentist”, a phone number or a web address</string>
     <string name="search_phone_settings">Phone settings</string>
     <string name="search_phone_settings_summary">Find pages of Android\'s settings, such as Bluetooth</string>
 
@@ -563,6 +567,8 @@
     <!-- The empty feed: a ready-made card that is on, but has nothing to show
          (nothing playing, no events, no starred contacts). %1$s is its name. -->
     <string name="feed_ready_made_quiet">%1$s: nothing to show yet</string>
+    <!-- In the menu of a feed card whose widget is not available. -->
+    <string name="card_widget_again">Set up widget again</string>
     <string name="drawer_dock_show">Show drawer dock</string>
     <string name="own_style_switch">Custom style</string>
     <string name="list_panel_own_style">Custom style for the whole list</string>
@@ -960,6 +966,8 @@
     <string name="private_copies_title">%1$s is still on the home screen</string>
     <string name="private_copies_message">The app is private now, but it still has icons on the home screen, in the dock or in folders. A tap on one asks for your screen lock. Remove them?</string>
     <string name="private_copies_keep">Keep</string>
+    <!-- On the screen lock's prompt, under "Private apps"; %1$s is the app that was tapped -->
+    <string name="locked_app_prompt">Unlock to open %1$s</string>
     <string name="app_shown_again">%1$s is back in the drawer</string>
     <string name="hidden_app_spoken">%1$s, hidden</string>
     <!-- Decisions of 18 December: home screen and looks -->

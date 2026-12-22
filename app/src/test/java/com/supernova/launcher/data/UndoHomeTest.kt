@@ -137,6 +137,17 @@ class UndoHomeTest {
     }
 
     @Test
+    fun aSortedFolderGetsItsOrderBackWhereItWasSorted() {
+        val sorted = FolderSort.reordered(main, "f", listOf("m2", "m1"))
+        val order = listOf("m1", "m2")
+        assertEquals(main, undoOn(main).reordered(sorted, "f", order))
+        val now = turned(sorted, ScreenKind.LANDSCAPE)
+        assertBackOnMain(now, undoOn(main).reordered(now, "f", order))
+        val listed = LauncherModes.switched(sorted, LauncherMode.LIST, room)
+        assertBackOnMain(listed, undoOn(main).reordered(listed, "f", order))
+    }
+
+    @Test
     fun aFolderMovedToTheDrawerComesBackWhereItWas() {
         val moved = FolderToDrawer.moved(main, "f", DrawerTarget.MainList, "Folder") { "g" }!!
         val now = turned(moved.home, ScreenKind.LANDSCAPE)

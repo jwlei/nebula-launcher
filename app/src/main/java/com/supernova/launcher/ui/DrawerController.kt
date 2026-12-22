@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import com.supernova.launcher.data.fitting
+import com.supernova.launcher.data.landingColumn
 import com.supernova.launcher.data.opensOnSwipe
 import com.supernova.launcher.data.overflow
 import com.supernova.launcher.data.spanOf
@@ -2749,11 +2750,12 @@ class DrawerController(
         // Under a locked desktop the drawer still rearranges, but nothing
         // goes on to the home screen: no way there is shown or taken.
         val home = HomeDropMark(root, list, motion, open = !viewModel.state.value.prefs.desktopLocked)
+        val dock = DrawerReorderDrag.Dock({ dockRow.view }, ::dockCellFor)
         return when {
             !canReorder() -> null
             anchor.isDescendantOf(list) ->
                 DrawerReorderDrag(
-                    list, adapter, root, DrawerReorderDrag.Ways({ dockRow.view }, home, reorderTabs), ::onReorderDrop
+                    list, adapter, root, DrawerReorderDrag.Ways(dock, home, reorderTabs), ::onReorderDrop
                 )
             anchor.isDescendantOf(dockRow.cellsRow) -> DrawerDockDrag(
                 DrawerDockDrag.Parts(dockRow.cellsRow, root, dockColumns(), ::tabAt, home),
@@ -2902,15 +2904,24 @@ class DrawerController(
         drop: DrawerReorderDrag.Drop.ToDock
     ) {
         val dock = extras.dock
-        val key = drop.app
-            ?.let { com.supernova.launcher.data.DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
+        val key = dockKeyOf(drop)
+        // Nebula: a full dock says so while the item is held over it, and
+        // takes no drop (DrawerReorderDrag.overDock).
+        if (key == null || dock.holds(tab, key) || dock.isFull(tab, dockColumns())) return
+        viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock.withAdded(tab, key)).encode())
+    }
+
+    private fun dockKeyOf(drop: DrawerReorderDrag.Drop.ToDock): String? =
+        drop.app?.let { com.supernova.launcher.data.DrawerDock.appKey(it.userSerial, it.packageName, it.className) }
             ?: drop.folder?.let { com.supernova.launcher.data.DrawerDock.folderKey(it.id) }
-        when {
-            key == null || dock.holds(tab, key) -> Unit
-            dock.isFull(tab, dockColumns()) -> android.widget.Toast
-                .makeText(context, R.string.drawer_dock_full, android.widget.Toast.LENGTH_SHORT).show()
-            else -> viewModel.set(Prefs.drawerExtras, extras.copy(dock = dock.withAdded(tab, key)).encode())
-        }
+
+    // The cell of the dock dropOnDock puts it in, on the screen, for the
+    // drag to outline; null with no room.
+    private fun dockCellFor(drop: DrawerReorderDrag.Drop.ToDock): android.graphics.Rect? {
+        val columns = dockColumns()
+        val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
+        return dockKeyOf(drop)?.let { dock.landingColumn(dockTab, it, columns) }
+            ?.let { DropOutline.columnRect(dockRow.cellsRow, columns, it) }
     }
 
     private fun listOrder(prefs: LauncherPrefs): AppDrawerAdapter.Order =

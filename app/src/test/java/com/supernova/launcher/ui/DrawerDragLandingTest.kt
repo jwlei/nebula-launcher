@@ -31,6 +31,12 @@ class DrawerDragLandingTest {
     }
 
     @Test
+    fun onADockWithNoRoomItGoesBack() {
+        assertEquals(DrawerDragLanding.BACK, landing(Over.FULL_DOCK, moved = true))
+        assertEquals(DrawerDragLanding.BACK, landing(Over.FULL_DOCK, changedTab = true, moved = true))
+    }
+
+    @Test
     fun inTheListItMergesReordersOrStays() {
         assertEquals(DrawerDragLanding.MERGE, landing(Over.LIST, merging = true, moved = true))
         assertEquals(DrawerDragLanding.ORDER, landing(Over.LIST, moved = true))

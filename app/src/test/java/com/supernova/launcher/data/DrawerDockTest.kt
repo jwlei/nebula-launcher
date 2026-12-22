@@ -210,6 +210,29 @@ class DrawerDockTest {
         assertTrue(dock.withRemoved(null, c).withRemoved(null, app).entries.isEmpty())
     }
 
+    // What a drag from the list outlines is where the drop then puts it.
+    @Test
+    fun `an app from the list lands in the first empty cell, else after the last`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b)
+        assertEquals(2, dock.landingColumn(null, folder, 4))
+        assertEquals(1, dock.withAdded(null, c).withRemoved(null, b).landingColumn(null, folder, 3))
+        // A widget takes its width.
+        val wide = DrawerDock().withWidget(null, DrawerDock.widgetKey(7), 2)
+        assertEquals(2, wide.landingColumn(null, app, 3))
+        assertNull(wide.landingColumn(null, app, 2))
+    }
+
+    @Test
+    fun `a full dock has no cell for another app, and one there already keeps its own`() {
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, b)
+        assertNull(dock.landingColumn(null, folder, 2))
+        assertEquals(1, dock.landingColumn(null, b, 2))
+        // An empty cell while others wait past the columns: full, as isFull has it.
+        val narrow = dock.withAdded(null, c).withAdded(null, folder).withRemoved(null, b)
+        assertTrue(narrow.isFull(null, 3))
+        assertNull(narrow.landingColumn(null, b, 3))
+    }
+
     @Test
     fun `a drag in a narrower drawer keeps the entries it can't show`() {
         // Filled with four in a wide drawer, now three columns wide.

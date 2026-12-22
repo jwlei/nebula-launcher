@@ -86,6 +86,21 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
             }
             views.setOnClickPendingIntent(R.id.widgetMediaOpen, opens(context, widgetId, allowed, now, last?.second))
             manager.updateAppWidget(widgetId, views)
+            MediaTicker.follow()
+        }
+
+        // Nebula: the bar alone, moved to where the track is now, on every
+        // Media widget: one number put into what they show (a partial
+        // update). Whether there is more to come (MediaTicker).
+        fun step(context: Context): Boolean {
+            val progress = MediaWatch.now?.takeIf { it.playing }?.progress
+            val ids = if (progress != null) OwnWidget.MEDIA.ids(context) else IntArray(0)
+            if (progress == null || ids.isEmpty()) return false
+            val at = android.os.SystemClock.elapsedRealtime()
+            val views = RemoteViews(context.packageName, R.layout.widget_media)
+            views.setProgressBar(R.id.widgetMediaProgress, MediaProgress.MAX, progress.at(at, playing = true), false)
+            AppWidgetManager.getInstance(context).partiallyUpdateAppWidget(ids, views)
+            return progress.moves(at)
         }
 
         // What a tap on the widget opens: notification access while it has
@@ -140,7 +155,8 @@ class MediaWidgetProvider : OwnWidgetProvider(OwnWidget.MEDIA) {
         }
 
         // Nebula: how far into the track, where the player says how long it
-        // is. Worked out at each drawing (MediaProgress), with no ticker.
+        // is. Worked out at each drawing (MediaProgress), and moved on
+        // between them while the home screen is in front (step).
         private fun progress(views: RemoteViews, now: MediaWatch.Now?, text: WidgetTheme.Text) {
             val progress = now?.progress
             OwnViews.show(views, R.id.widgetMediaProgress, progress != null)

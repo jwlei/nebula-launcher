@@ -118,6 +118,7 @@ object OwnWidgets {
             // Nebula: a new day is drawn at once, however soon after the last.
             private var drawnOn: LocalDate? = null
             override fun onActivityResumed(activity: Activity) {
+                if (activity is LauncherActivity) MediaTicker.homeShown(app)
                 val now = SystemClock.elapsedRealtime()
                 val today = LocalDate.now()
                 val recent = now - drawnAt < HOME_REDRAW_MS && today == drawnOn
@@ -130,7 +131,9 @@ object OwnWidgets {
 
             override fun onActivityCreated(activity: Activity, state: Bundle?) = Unit
             override fun onActivityStarted(activity: Activity) = Unit
-            override fun onActivityPaused(activity: Activity) = Unit
+            override fun onActivityPaused(activity: Activity) {
+                if (activity is LauncherActivity) MediaTicker.homeLeft()
+            }
             override fun onActivityStopped(activity: Activity) = Unit
             override fun onActivitySaveInstanceState(activity: Activity, state: Bundle) = Unit
             override fun onActivityDestroyed(activity: Activity) = Unit

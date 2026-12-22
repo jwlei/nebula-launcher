@@ -31,9 +31,18 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
     }
 
     override fun search(query: String): List<SearchResult> =
-        listOfNotNull(actions.parse(query)?.let(::row)?.takeIf { OpenPages.opens(context, it.intent) })
+        actions.parse(query)?.let(::rows).orEmpty().filter { OpenPages.opens(context, it.intent) }
 
     private fun words(res: Int): List<String> = context.getString(res).split(',').map(String::trim)
+
+    // One each, but a phone number can be called and written to.
+    private fun rows(action: QuickAction): List<SearchResult.Action> =
+        listOfNotNull(row(action), (action as? QuickAction.Phone)?.let(::messageRow))
+
+    private fun messageRow(phone: QuickAction.Phone): SearchResult.Action = row(
+        phone, R.drawable.ic_search_message, context.getString(R.string.quick_message, phone.typed),
+        PhoneIntents.message(phone.number)
+    ).copy(id = "$ID/message")
 
     private fun row(action: QuickAction): SearchResult.Action = when (action) {
         is QuickAction.Timer -> row(
@@ -55,6 +64,10 @@ class QuickActionProvider(private val context: Context) : SearchProvider {
             action, R.drawable.ic_search_site,
             context.getString(R.string.quick_site, action.url.substringAfter("://")),
             Intent(Intent.ACTION_VIEW, action.url.toUri())
+        )
+        is QuickAction.Phone -> row(
+            action, R.drawable.ic_search_call, context.getString(R.string.quick_call, action.typed),
+            PhoneIntents.dial(action.number)
         )
     }
 

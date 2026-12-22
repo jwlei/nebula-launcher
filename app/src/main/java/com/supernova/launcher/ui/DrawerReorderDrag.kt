@@ -8,8 +8,10 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.view.drawToBitmap
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import com.supernova.launcher.appGraph
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LaunchableApp
@@ -34,11 +36,15 @@ class DrawerReorderDrag(
     private val onDrop: (Drop) -> Unit
 ) : LiveDragController.WindowDrag {
 
-    // Where a held item goes besides along the list. dock: the drawer dock
-    // while it shows, to be dropped on. home: the way on to the home screen,
-    // at the list's top. tabs: the tab bar, to take an app to another tab;
-    // null where it can't.
-    class Ways(val dock: () -> View?, val home: HomeDropMark, val tabs: Tabs?)
+    // Where a held item goes besides along the list. dock: the drawer dock,
+    // to be dropped on. home: the way on to the home screen, at the list's
+    // top. tabs: the tab bar, to take an app to another tab; null where it
+    // can't.
+    class Ways(val dock: Dock, val home: HomeDropMark, val tabs: Tabs?)
+
+    // view: the dock while it shows. cellFor: the cell a drop on it takes,
+    // on the screen; null with no room for it.
+    class Dock(val view: () -> View?, val cellFor: (Drop.ToDock) -> Rect?)
 
     private val dock = ways.dock
     private val home = ways.home
@@ -85,6 +91,9 @@ class DrawerReorderDrag(
     private var mergeAim: String? = null
     private var ownMove = false
     private var over = DrawerDragLanding.Over.LIST
+    // What a let-go on the dock drops, and round the cell it would take.
+    private var toDock: Drop.ToDock? = null
+    private val outline = DropOutline(host)
     private var scrollBy = 0
     private var lastX = 0f
     private var lastY = 0f
@@ -154,6 +163,7 @@ class DrawerReorderDrag(
         start = list.getChildAdapterPosition(row)
         key = held
         heldApp = adapter.appAt(start)
+        toDock = Drop.ToDock(heldApp, adapter.folderAt(start))
         origin = tabs?.shown()?.takeIf { heldApp != null }
         adapter.registerAdapterDataObserver(resubmitted)
         val onScreen = IntArray(2).also(row::getLocationOnScreen)
@@ -177,11 +187,7 @@ class DrawerReorderDrag(
         // At the drawer's top: on its way out to the home screen, once held
         // there (the controller's exit delay).
         val atTop = !overTab && home.holds(rawY)
-        over = when {
-            overTab -> DrawerDragLanding.Over.TAB
-            !atTop && dockHit(rawX, rawY) -> DrawerDragLanding.Over.DOCK
-            else -> DrawerDragLanding.Over.LIST
-        }
+        over = overNow(overTab, onDock = !atTop && dockHit(rawX, rawY))
         home.armed(atTop)
         if (atTop || over != DrawerDragLanding.Over.LIST) {
             stopScroll()
@@ -203,6 +209,27 @@ class DrawerReorderDrag(
         }
         follow(lastX, lastY)
         return true
+    }
+
+    private fun overNow(overTab: Boolean, onDock: Boolean): DrawerDragLanding.Over {
+        if (onDock && !overTab) return overDock()
+        outline.hide()
+        return if (overTab) DrawerDragLanding.Over.TAB else DrawerDragLanding.Over.LIST
+    }
+
+    // Over the dock: the cell the item would take is outlined. With none for
+    // it that is said, once each time the finger comes over the dock.
+    private fun overDock(): DrawerDragLanding.Over {
+        val cell = toDock?.let(dock.cellFor)
+        if (cell != null) {
+            outline.show(cell, picture)
+            return DrawerDragLanding.Over.DOCK
+        }
+        outline.hide()
+        if (over != DrawerDragLanding.Over.FULL_DOCK) {
+            Toast.makeText(context, R.string.drawer_dock_full, Toast.LENGTH_SHORT).show()
+        }
+        return DrawerDragLanding.Over.FULL_DOCK
     }
 
     // The row under the finger: its middle holds for a merge, its edges
@@ -302,8 +329,8 @@ class DrawerReorderDrag(
         // move lists it there. Let go on a tab too soon, the row goes back.
         if (drop !is Drop.Reordered && drop !is Drop.ToTab) moveBack()
         // Let go where it started, it still landed: only a drop off the
-        // list's rows rejects, or one on a tab that didn't take it.
-        val inRows = at != RecyclerView.NO_POSITION && over != DrawerDragLanding.Over.TAB
+        // list's rows rejects, or one on a tab or dock that didn't take it.
+        val inRows = at != RecyclerView.NO_POSITION && over == DrawerDragLanding.Over.LIST
         Haptics.drop(list, landed = drop != null || inRows)
         end(keepRow = drop is Drop.ToTab)
         drop?.let(onDrop)
@@ -312,7 +339,7 @@ class DrawerReorderDrag(
     private fun dropAt(at: Int): Drop? =
         when (DrawerDragLanding.of(over, changedTab(), merging = merge != null, moved = at != start)) {
             DrawerDragLanding.BACK -> null
-            DrawerDragLanding.DOCK -> Drop.ToDock(adapter.appAt(at), adapter.folderAt(at))
+            DrawerDragLanding.DOCK -> toDock
             DrawerDragLanding.TAB ->
                 heldApp?.let { Drop.ToTab(it, origin?.group, tabs?.shown()?.group, adapter.shownKeys()) }
             DrawerDragLanding.MERGE -> mergeDrop(at)
@@ -363,6 +390,7 @@ class DrawerReorderDrag(
         origin = null
         picture?.let(host.overlay::remove)
         picture = null
+        outline.hide()
         home.hide()
         list.removeOnChildAttachStateChangeListener(hideHeld)
         adapter.unregisterAdapterDataObserver(resubmitted)
@@ -395,7 +423,7 @@ class DrawerReorderDrag(
     }
 
     private fun dockHit(rawX: Float, rawY: Float): Boolean {
-        val view = dock()?.takeIf { it.isShown && it.width > 0 } ?: return false
+        val view = dock.view()?.takeIf { it.isShown && it.width > 0 } ?: return false
         val at = IntArray(2).also(view::getLocationOnScreen)
         return rawX >= at[0] && rawX <= at[0] + view.width && rawY >= at[1] && rawY <= at[1] + view.height
     }

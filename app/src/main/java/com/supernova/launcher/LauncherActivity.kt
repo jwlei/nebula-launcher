@@ -352,7 +352,8 @@ class LauncherActivity :
                     activeFolderPopup = null
                 }
 
-                override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
+                override fun launchApp(app: LaunchableApp) =
+                    launchTapped(app, labeled = viewModel.state.value.prefs.folderLabels)
 
                 override fun holdApp(view: View, app: LaunchableApp, card: android.widget.PopupWindow?) {
                     drag.arm(view, DragPayload.DrawerApp(app), window = card, draggable = false) {
@@ -413,7 +414,7 @@ class LauncherActivity :
     }
 
     private val homePiecesHost = object : com.supernova.launcher.modes.HomePieces.Host {
-        override fun launch(app: LaunchableApp, from: View) = launchApp(app, from)
+        override fun launch(app: LaunchableApp, from: View) = launchTapped(app, from)
         override fun holdApp(view: View, app: LaunchableApp) = longPressNewApp(view, app)
         override fun openMenu(view: View, app: LaunchableApp) {
             drag.activeItemPopup = showDrawerItemMenu(view, app).also { it.makeModal() }
@@ -2144,7 +2145,7 @@ class LauncherActivity :
             viewModel = viewModel,
             wallpaperBlur = windowBlur.source(),
             decorateIcon = { icon, app -> itemIcons.withBadge(icon, app.packageName, app.className, app.userSerial) },
-            onAppClick = { view, app -> launchApp(app, view) },
+            onAppClick = { view, app -> launchTapped(app, view) },
             onAppLongPress = ::longPressNewApp,
             onWebSearch = { query ->
                 val engine = com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs)
@@ -2222,7 +2223,7 @@ class LauncherActivity :
             binding = binding,
             viewModel = viewModel,
             scope = lifecycleScope,
-            onLaunchApp = { view, app -> launchApp(app, view) },
+            onLaunchApp = { view, app -> launchTapped(app, view) },
             onLaunchShortcut = { view, shortcut ->
                 launchShortcut(shortcut.packageName, shortcut.shortcutId, shortcut.userSerial, view)
             },
@@ -3868,10 +3869,19 @@ class LauncherActivity :
         return prefs.drawerRememberPosition
     }
 
-    private fun launchApp(app: LaunchableApp, anchor: View? = null) {
+    // Nebula: the app of a row or icon just tapped, which the lock's prompt
+    // may name as the screen did (LockPrompt); a gesture's goes to launchApp.
+    // labeled: for a card, whose tap comes without its view.
+    private fun launchTapped(app: LaunchableApp, from: View? = null, labeled: Boolean = false) {
+        val name = com.supernova.launcher.ui.LockPrompt.nameOf(app.label, viewModel.overrideFor(app))
+        launchApp(app, from, name?.takeIf { labeled || com.supernova.launcher.ui.LockPrompt.reads(from, it) })
+    }
+
+    private fun launchApp(app: LaunchableApp, anchor: View? = null, shownAs: String? = null) {
         // Nebula: a locked app asks for the phone's lock first (AppLock).
         val key = viewModel.hiddenKey(app)
-        if (com.supernova.launcher.ui.AppLock.guard(this, viewModel, key) { launchApp(app, anchor) }) return
+        val asked = com.supernova.launcher.ui.LockPrompt { shownAs }
+        if (com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, asked) { launchApp(app, anchor) }) return
         launchWithAnimation(anchor) { bounds, options ->
             runLogged("launch app") {
                 viewModel.appCatalog().launchFollowing(app, bounds, options)
@@ -4023,11 +4033,18 @@ class LauncherActivity :
             .makeCustomAnimation(this, R.anim.launch_slide_left_enter, R.anim.launch_slide_left_exit)
     }.toBundle()
 
-    private fun launchItem(item: LauncherItem, anchor: View? = null) {
+    // Nebula: launchItem for the icon just tapped itself, which the lock's
+    // prompt may name; not a folder's app opened from the folder's own icon.
+    private fun launchTappedItem(item: LauncherItem, anchor: View? = null, labeled: Boolean = false) {
+        val name = com.supernova.launcher.ui.LockPrompt.nameOn(item, viewModel.overrideFor(item))
+        launchItem(item, anchor, name?.takeIf { labeled || com.supernova.launcher.ui.LockPrompt.reads(anchor, it) })
+    }
+
+    private fun launchItem(item: LauncherItem, anchor: View? = null, shownAs: String? = null) {
         when (item.itemType) {
             ItemType.FOLDER -> showFolderPopup(anchor ?: binding.root, item)
             ItemType.WIDGET -> Unit
-            ItemType.APP -> item.toLaunchableApp()?.let { launchApp(it, anchor) }
+            ItemType.APP -> item.toLaunchableApp()?.let { launchApp(it, anchor, shownAs) }
             ItemType.SHORTCUT -> {
                 val uri = item.intentUri
                 when {
@@ -4475,7 +4492,7 @@ class LauncherActivity :
                 Unit
             }
             menu.addRow(getString(R.string.locked_apps_remove), R.drawable.ic_menu_show) {
-                if (!com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, takeOut)) takeOut()
+                if (!com.supernova.launcher.ui.AppLock.guard(this, viewModel, key, open = takeOut)) takeOut()
             }
             return
         }
@@ -4534,7 +4551,7 @@ class LauncherActivity :
         menu.addRow(
             getString(if (favorite) R.string.list_favorite_drop else R.string.list_favorite_add),
             if (favorite) R.drawable.ic_menu_remove_item else R.drawable.ic_menu_add
-        ) { com.supernova.launcher.modes.FavoriteStore.toggle(viewModel, app) }
+        ) { com.supernova.launcher.modes.FavoriteToggle.run(binding.root, viewModel, app, sayAdded = false) }
     }
 
     // A drawer app's Edit. Nebula: from its icon in the drawer's dock, with
@@ -5121,7 +5138,7 @@ class LauncherActivity :
             .make(host, R.string.folder_sorted, UNDO_DURATION_MS)
             .setAction(R.string.undo) {
                 val sorted = viewModel.state.value.model
-                viewModel.reorderFolder(folderId, manual)
+                viewModel.undoFolderSort(folderId, manual, HomePlace.of(model))
                 refresh?.invoke(sorted)
             }
         if (host === binding.root && binding.dockBar.isVisible) bar.anchorView = binding.dockBar
@@ -5602,8 +5619,8 @@ class LauncherActivity :
 
     // A tap in a home folder's card. A folder inside opens in the card's
     // place (#369); Back then closes it, as a drawer folder's does.
-    // closes: the folder's Close after launching (FolderLooks).
-    private fun openFolderMember(anchor: View, member: LauncherItem, closes: Boolean, closeCard: () -> Unit) {
+    // look: the settings its card is drawn with (FolderLooks.prefs).
+    private fun openFolderMember(anchor: View, member: LauncherItem, look: LauncherPrefs, closeCard: () -> Unit) {
         // A swipe-to-open folder inside works as on home: a tap opens its
         // first app, and only a folder with nothing to launch opens (#438).
         val target = if (member.itemType == ItemType.FOLDER && member.swipeToOpen) {
@@ -5615,8 +5632,8 @@ class LauncherActivity :
             closeCard()
             showFolderPopup(anchor, target)
         } else {
-            if (closes) closeCard()
-            launchItem(target)
+            if (look.folderCloseOnLaunch) closeCard()
+            if (target === member) launchTappedItem(target, labeled = look.folderLabels) else launchItem(target)
         }
     }
 
@@ -5689,7 +5706,7 @@ class LauncherActivity :
             showLabels = folderPrefs.folderLabels,
             labelPrefs = folderPrefs,
             iconScale = if (folderPrefs.folderMatchDesktop) folderPrefs.iconScale else folderPrefs.folderIconScale,
-            onClick = { openFolderMember(anchor, it, folderPrefs.folderCloseOnLaunch) { popup?.dismiss() } },
+            onClick = { openFolderMember(anchor, it, folderPrefs) { popup?.dismiss() } },
             // An app in a home folder is a home icon like any other: its
             // menu while the finger is held, and a drag once it moves - to
             // another place in the folder, or out past the card's edge onto
@@ -6626,7 +6643,7 @@ class LauncherActivity :
 
         val swipeToOpen = item.itemType == ItemType.FOLDER && item.swipeToOpen
         iconBinding.root.setOnClickListener {
-            if (swipeToOpen) launchFolderFirstItem(item, it) else launchItem(item, it)
+            if (swipeToOpen) launchFolderFirstItem(item, it) else launchTappedItem(item, it)
         }
         iconBinding.root.setOnLongClickListener { v ->
             if (liftPageFromItem(v, item)) return@setOnLongClickListener true
@@ -7070,6 +7087,10 @@ class LauncherActivity :
                 }
             }
         )
+        // Nebula: as a tap on the page's empty space (onCanvasTap).
+        com.supernova.launcher.ui.AroundPageTaps(binding.root, editMode) {
+            if (!widgets.dismissResizeFrame()) editMode.exit()
+        }.attach()
     }
 
     override fun pickShortcutTarget(target: com.supernova.launcher.ui.ShortcutTarget) = shortcutPlacer.pick(target)

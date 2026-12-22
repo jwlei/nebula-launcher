@@ -23,6 +23,7 @@ import com.supernova.launcher.search.AppSearchProvider
 import com.supernova.launcher.search.ContactSearchProvider
 import com.supernova.launcher.search.MathSearchProvider
 import com.supernova.launcher.search.PhoneSettingsProvider
+import com.supernova.launcher.search.PhoneIntents
 import com.supernova.launcher.search.QuickActionProvider
 import com.supernova.launcher.search.SearchOrchestrator
 import com.supernova.launcher.search.SearchResult
@@ -126,7 +127,7 @@ class SearchController(
         fun open(action: SearchResult.Action) {
             val context = binding.root.context
             // Nebula: the app it lands in may be private ("Open in" one).
-            if (PackageLock.guardStart(context, action.intent) { open(action) }) return
+            if (PackageLock.guardStart(context, action.intent, LockPrompt { action.app }) { open(action) }) return
             if (runLogged("open ${action.id}") { context.startActivity(action.intent) }.isSuccess) {
                 dismiss()
             } else {
@@ -660,11 +661,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            start("dial contact", Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)))
+            start("dial contact", PhoneIntents.dial(number))
             surface.dismiss()
         },
         onContactMessage = { number ->
-            start("message contact", Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)))
+            start("message contact", PhoneIntents.message(number))
             surface.dismiss()
         },
         onChip = { chip, query ->

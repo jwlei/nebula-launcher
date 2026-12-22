@@ -542,9 +542,9 @@ class OnboardingActivity : AppCompatActivity() {
     private fun refreshChoices(prefs: LauncherPrefs) {
         for (choice in tiles.choices) {
             val chosen = choice.isChosen(prefs)
+            // TalkBack says "selected" for this by itself: the name leaves it out.
             choice.view.isSelected = chosen
-            choice.view.contentDescription =
-                if (chosen) getString(R.string.onboarding_selected, choice.label) else choice.label
+            choice.view.contentDescription = choice.label
             choice.onChosen(chosen)
         }
         liveText?.let { (view, text) -> view.text = text(prefs) }

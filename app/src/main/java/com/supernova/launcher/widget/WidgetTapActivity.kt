@@ -11,6 +11,7 @@ import android.provider.CalendarContract
 import android.widget.Toast
 import androidx.core.net.toUri
 import com.supernova.launcher.R
+import com.supernova.launcher.ui.LockPrompt
 import com.supernova.launcher.ui.PackageLock
 import com.supernova.launcher.ui.PendingStarts
 
@@ -46,7 +47,8 @@ class WidgetTapActivity : Activity() {
             if (sender != null) send(sender) else if (open != null) start(open)
             finish()
         }
-        if (!PackageLock.guardPackage(this, target, go, ::finish, sender?.creatorUserHandle)) go()
+        val asked = LockPrompt(refused = ::finish)
+        if (!PackageLock.guardPackage(this, target, go, asked, sender?.creatorUserHandle)) go()
     }
 
     private fun start(open: Intent) {

@@ -1839,12 +1839,19 @@ class SettingsActivity : AppCompatActivity() {
 
     // Nebula: the Changed settings list (the main list's row, or a search
     // with nothing typed): each row off its default, as a search hit, under
-    // a line that says what the list is.
+    // its page's name, and over them a line that says what the list is. All
+    // of a page's rows show: the list is there to be gone through.
     private fun changedItems(): List<SettingItem> {
         val hits = changedHits()
         listedChanged = hits.map { it.entry.row }
         val about = if (hits.isEmpty()) R.string.changed_settings_none else R.string.changed_settings_about
-        return listOf(searchNotice(getString(about))) + hits.map(::hitRow)
+        return buildList {
+            add(searchNotice(getString(about)))
+            for (page in SearchGroups.of(hits).pages) {
+                add(SettingItem.Header(page.titleRes))
+                page.hits.forEach { add(hitRow(it, underPage = true)) }
+            }
+        }
     }
 
     private fun changedHits() = searchIndex.changed(viewModel.state.value.prefs, resets.defaults)

@@ -143,10 +143,16 @@ class FeedCardRoutes(
         at: android.graphics.PointF,
         onResize: ((FeedCard, View) -> Unit)?
     ) {
-        val widget = com.supernova.launcher.feed.CardItems.isWidget(card)
+        val widgetCard = com.supernova.launcher.feed.CardItems.isWidget(card)
+        val widget = widgetCard && widgets().hosts(card)
         val rows = ArrayList<Triple<Int, Int, () -> Unit>>()
         fun add(label: Int, icon: Int, run: () -> Unit) {
             rows.add(Triple(label, icon, run))
+        }
+        // Nebula: what the menu was opened for, by a tap on "Widget not
+        // available" (CardStandIn).
+        if (widgetCard && !widget) {
+            add(R.string.card_widget_again, R.drawable.ic_menu_widgets) { widgets().bindCardAgain(card) }
         }
         // Adding another card is the feed's own doing rather than this
         // card's, but the long-press is where a hand already is - and it
@@ -183,3 +189,7 @@ class FeedCardRoutes(
         }.show()
     }
 }
+
+// Nebula: whether a card's widget is there to resize or fill the screen with.
+private fun WidgetController.hosts(card: FeedCard): Boolean =
+    card.appWidgetId?.let { cardWidgetView(it) } != null

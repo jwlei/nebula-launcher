@@ -1064,19 +1064,10 @@ class LiveDragController(
 
     // The icon a dock drop would merge with grows a little until the hover
     // leaves it.
-    private var dockMergeSlot: View? = null
+    private val dockMergeHover = MergeHover()
 
-    private fun showDockMerge(slot: View?) {
-        if (slot === dockMergeSlot) return
-        dockMergeSlot?.let { markDockMerge(it, on = false) }
-        dockMergeSlot = slot
-        slot?.let { markDockMerge(it, on = true) }
-    }
-
-    private fun markDockMerge(slot: View, on: Boolean) {
-        val icon = (slot as? ViewGroup)?.getChildAt(0) ?: return
-        MergeMark.show(icon, on, viewModel.state.value.prefs)
-    }
+    private fun showDockMerge(slot: View?) =
+        dockMergeHover.show((slot as? ViewGroup)?.getChildAt(0), viewModel.state.value.prefs)
 
     private fun findDragTarget(rawX: Float, rawY: Float): DragTarget {
         val x = rawX.toInt()

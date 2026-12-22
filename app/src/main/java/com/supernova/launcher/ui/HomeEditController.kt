@@ -72,6 +72,12 @@ class HomeEditController(
     // The dock, the search bar and the page dots, out of the way meanwhile.
     val homeChrome = EditHomeChrome(binding) { isOpen }
 
+    // Nebula: what is no empty area around the shrunk page (AroundPageTaps):
+    // the buttons, the chips and the sheet, and the places of the home
+    // screen's own chrome, though nothing shows there meanwhile.
+    val takenPlaces: List<View>
+        get() = listOfNotNull(overlay?.editPageButtons, overlay?.editChips, binding.editWidgetSheet) + homeChrome.all
+
     private val behavior: BottomSheetBehavior<*> =
         BottomSheetBehavior.from(binding.editWidgetSheet).apply {
             isHideable = true

@@ -383,7 +383,11 @@ class FolderPopup(private val context: Context) {
         (binding.folderGridFrame.layoutParams as android.widget.LinearLayout.LayoutParams).weight = if (fill) 0f else 1f
         placeName(binding, bigTitle)
         // The card swallows taps; only true outside taps reach the scrim.
+        // Nebula: neither is a stop for a screen reader, which read both as
+        // buttons with no name.
         binding.folderCard.isClickable = true
+        binding.folderCard.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        SpokenRole.outside(binding.folderScrim)
 
         // Where the card rests once positioned: over its icon in WINDOW mode,
         // centred in IMMERSIVE.

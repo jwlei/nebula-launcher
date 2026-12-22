@@ -338,4 +338,24 @@ class SettingsSearchIndexTest {
         assertEquals(listOf("Labels"), index.changed(now, LauncherPrefs()).map { it.entry.itemLabel })
         assertEquals(emptyList(), index.changed(LauncherPrefs(), LauncherPrefs()))
     }
+
+    // The list shows the pages alone: a row with a description, or one that
+    // a search would lead with, has to be under its page too.
+    @Test
+    fun everyChangedRowIsUnderItsPageInTheSettingsOrder() {
+        fun changedOn(page: Int, label: String) = SettingsSearchIndex.Entry(
+            sectionTitleRes = page, row = SettingItem.Toggle(9, get = { it.showLabels }, set = {}),
+            sectionLabel = "Page $page", itemLabel = label, haystack = label.lowercase(), description = "Says more"
+        )
+        val index = SettingsSearchIndex(
+            listOf(changedOn(2, "Zoom"), changedOn(2, "Labels"), changedOn(1, "Page 1"), changedOn(3, "Names"))
+        )
+        val now = LauncherPrefs().copy(showLabels = !LauncherPrefs().showLabels)
+        val layout = SearchGroups.of(index.changed(now, LauncherPrefs()))
+
+        assertEquals(
+            listOf(2 to listOf("Zoom", "Labels"), 1 to listOf("Page 1"), 3 to listOf("Names")),
+            layout.pages.map { page -> page.titleRes to page.hits.map { it.entry.itemLabel } }
+        )
+    }
 }

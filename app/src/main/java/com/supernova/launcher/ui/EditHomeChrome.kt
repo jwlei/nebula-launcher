@@ -14,7 +14,7 @@ class EditHomeChrome(binding: ActivityLauncherBinding, private val editing: () -
     // The slot holds a Replace widget in the search bar's place.
     private val tappable: List<View> =
         listOf(binding.dockBar, binding.desktopSearchBar, binding.desktopSearchWidget)
-    private val all: List<View> = tappable + binding.dockSwipeIndicator + binding.pageIndicator
+    val all: List<View> = tappable + binding.dockSwipeIndicator + binding.pageIndicator
 
     fun hide(durationMs: Long) = all.forEach { it.fade(0f, durationMs, ::keepHidden) }
 

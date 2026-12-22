@@ -10,7 +10,8 @@ import kotlin.test.assertNull
 
 class GlanceTest {
 
-    private val hour = 60L * 60 * 1000
+    private val minute = 60L * 1000
+    private val hour = 60 * minute
     private val now = 100 * hour
 
     private fun event(begin: Long, end: Long = begin + hour, allDay: Boolean = false) =
@@ -62,6 +63,30 @@ class GlanceTest {
         assertEquals(holiday, pick(listOf(holiday))?.event)
         // Tomorrow's all-day event is not today's news.
         assertNull(pick(listOf(event(now + 6 * hour, now + 30 * hour, allDay = true))))
+    }
+
+    // A day's "Office" shows until an hour before the meeting, is drawn
+    // again then, and shows once more when the meeting is over.
+    @Test
+    fun aLongEventGivesWayToTheNextMeeting() {
+        val office = event(now - 4 * hour, now + 4 * hour)
+        val later = event(now + 2 * hour)
+        assertEquals(Glance.Line(Glance.Kind.EVENT, office, now + hour), pick(listOf(office, later)))
+        val soon = event(now + hour)
+        assertEquals(Glance.Line(Glance.Kind.EVENT, soon, soon.endMs), pick(listOf(office, soon)))
+        val begun = event(now - minute, now + hour)
+        assertEquals(begun, pick(listOf(office, begun))?.event)
+    }
+
+    // Back to back: the one just begun, until the next one's start is nearer.
+    @Test
+    fun aMeetingJustBegunKeepsTheLine() {
+        val begun = event(now - 10 * minute, now + 50 * minute)
+        val next = event(now + 50 * minute)
+        assertEquals(Glance.Line(Glance.Kind.EVENT, begun, now + 20 * minute), pick(listOf(begun, next)))
+        val older = event(now - 40 * minute, now + 20 * minute)
+        val nearer = event(now + 20 * minute)
+        assertEquals(nearer, pick(listOf(older, nearer))?.event)
     }
 
     @Test

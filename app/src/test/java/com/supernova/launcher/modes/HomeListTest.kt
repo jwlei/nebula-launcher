@@ -196,6 +196,16 @@ class HomeListTest {
         assertEquals(listOf(key("Mail"), key("Gone"), key("Maps")), AppKeys.current(held, apps))
     }
 
+    // Undo, after Remove from favorites.
+    @Test
+    fun aFavoriteIsPutBackWhereItWas() {
+        val three = listOf("a", "b", "c").map { Favorite(app = it) }
+        val left = Favorites.toggled(three, "b")
+        assertEquals(three, FavoriteToggle.putBack(left, "b", 1))
+        assertEquals(listOf("a", "b"), FavoriteToggle.putBack(left.take(1), "b", 2).map { it.app })
+        assertEquals(three, FavoriteToggle.putBack(three, "b", 0))
+    }
+
     @Test
     fun favoritesAreEditedInPlace() {
         val two = Favorites.toggled(Favorites.toggled(emptyList(), "a"), "b")

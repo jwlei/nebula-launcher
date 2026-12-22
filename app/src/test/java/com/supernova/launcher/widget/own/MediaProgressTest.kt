@@ -1,12 +1,15 @@
 package com.supernova.launcher.widget.own
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// The Media player widget's bar: worked out at each drawing from the
-// session's last report, and redrawn only on a seek or a new track.
+// The Media player widget's bar: worked out at each drawing and each step
+// from the session's last report; the widget is redrawn only on a seek or a
+// new track.
 class MediaProgressTest {
 
     private val track = MediaProgress(durationMs = 200_000, positionMs = 50_000, updatedAtMs = 10_000, speed = 1f)
@@ -21,6 +24,14 @@ class MediaProgressTest {
     @Test
     fun neverPastTheEnd() {
         assertEquals(MediaProgress.MAX, track.at(nowMs = 10_000_000, playing = true))
+    }
+
+    // The bar takes no more steps once there is nowhere to go.
+    @Test
+    fun stopsMovingAtTheEndAndWithoutSpeed() {
+        assertTrue(track.moves(nowMs = 20_000))
+        assertFalse(track.moves(nowMs = 160_000))
+        assertFalse(MediaProgress(200_000, 50_000, 10_000, speed = 0f).moves(nowMs = 20_000))
     }
 
     @Test

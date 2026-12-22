@@ -1004,6 +1004,13 @@ class WidgetController(
         bind(info, Target.Card(cardId))
     }
 
+    // Nebula: a card whose widget is gone gets it back where its app is
+    // installed, else one picked.
+    fun bindCardAgain(card: com.supernova.launcher.feed.FeedCard) {
+        val info = installedProvider(card.widgetProvider)
+        if (info != null) bindToCard(info, card.id) else showPickerForCard { bindToCard(it, card.id) }
+    }
+
     fun bind(info: AppWidgetProviderInfo, target: Target) {
         if (placedAsOwn(info, target)) return
         val prefs = viewModel.state.value.prefs

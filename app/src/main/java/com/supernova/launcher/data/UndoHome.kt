@@ -25,6 +25,11 @@ class UndoHome(
     fun undone(model: LauncherModel, change: ItemChange): LauncherModel =
         edited(model) { change.undone(it, cols, rows, dockSlots) }
 
+    // A sorted folder's own order. It moves nothing on the page, so no spot
+    // is fitted.
+    fun reordered(model: LauncherModel, folderId: String, orderedIds: List<String>): LauncherModel =
+        place.edited(model) { FolderSort.reordered(it, folderId, orderedIds) }
+
     // It starts from the home screen as it is shown on its grid, and saves
     // the fitted spots only once something changes.
     private fun edited(model: LauncherModel, undo: (LauncherModel) -> LauncherModel): LauncherModel =

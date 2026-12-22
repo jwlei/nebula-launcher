@@ -2,6 +2,7 @@ package com.supernova.launcher.widget.own
 
 import com.supernova.launcher.widget.CalendarEvents
 import java.time.ZoneId
+import kotlin.math.abs
 
 // Nebula: which one thing the At a glance widget says under the date: the
 // most pressing of what is switched on in its settings, or nothing.
@@ -9,8 +10,9 @@ object Glance {
 
     enum class Kind { BATTERY_LOW, MEDIA, EVENT, ALARM, CHARGING }
 
-    // untilMs: when the line stops being true by itself (the event is over,
-    // the alarm has rung), for the widget to be drawn again then.
+    // untilMs: when the line stops being true by itself (the event is over or
+    // the next one takes its place, the alarm has rung), for the widget to be
+    // drawn again then.
     data class Line(val kind: Kind, val event: CalendarEvents.Event? = null, val untilMs: Long? = null)
 
     class Inputs(
@@ -39,20 +41,36 @@ object Glance {
         else -> null
     }
 
-    // The event or the alarm, whichever comes first. An event: the next
-    // timed one within the hours ahead, else an all-day one already begun.
+    // The event or the alarm, whichever comes first. An event: a timed one
+    // (nearest), else an all-day one already begun.
     private fun timed(inputs: Inputs, settings: GlanceSettings): Line? {
         val soon = inputs.nowMs + AHEAD_MS
         val events = if (settings.events) inputs.events else emptyList()
-        val event = events.firstOrNull { !it.allDay && it.beginMs <= soon }
+        val timed = events.filter { !it.allDay && it.beginMs <= soon }
+        val event = nearest(timed, inputs.nowMs)
             ?: events.firstOrNull { it.allDay && it.beginMs <= inputs.nowMs }
         val alarm = inputs.alarmAtMs?.takeIf { settings.alarm && it in inputs.nowMs..soon }
         return when {
-            event != null && (alarm == null || event.beginMs <= alarm) -> Line(Kind.EVENT, event, event.endMs)
+            event != null && (alarm == null || event.beginMs <= alarm) ->
+                Line(Kind.EVENT, event, minOf(event.endMs, givesWayAt(event, timed) ?: event.endMs))
             alarm != null -> Line(Kind.ALARM, untilMs = alarm)
             else -> null
         }
     }
+
+    // Of the events under way and those that start within the hour, the one
+    // whose start is nearest to now: a day's "Office" gives way to a meeting
+    // an hour before it, and a meeting just begun keeps the line until the
+    // next is nearer. With none of those, the next one.
+    private fun nearest(timed: List<CalendarEvents.Event>, nowMs: Long): CalendarEvents.Event? =
+        timed.filter { it.beginMs <= nowMs + NEAR_MS }.minByOrNull { abs(it.beginMs - nowMs) }
+            ?: timed.firstOrNull()
+
+    // When the event after it takes the line, by the same rule: halfway
+    // between their starts, but no more than an hour ahead. Null with none.
+    private fun givesWayAt(shown: CalendarEvents.Event, timed: List<CalendarEvents.Event>): Long? =
+        timed.filter { !shown.allDay && it.beginMs > shown.beginMs }.minOfOrNull { it.beginMs }
+            ?.let { next -> maxOf(next - NEAR_MS, (shown.beginMs + next) / 2) }
 
     // Nebula: when the line is to be drawn again: a while after it stops
     // being true, or at midnight for an event on a later day, whose
@@ -67,6 +85,8 @@ object Glance {
     const val LOW_LEVEL = 15
     const val FULL_LEVEL = 100
     private const val AHEAD_MS = 12L * 60 * 60 * 1000
+    // How long before it starts an event can take over from one under way.
+    private const val NEAR_MS = 60L * 60 * 1000
     // Past the moment itself: an alarm rings, an event ends, and then the
     // line is drawn again.
     const val DUE_AFTER_MS = 30_000L

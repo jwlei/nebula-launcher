@@ -67,7 +67,9 @@ sealed class SearchResult {
         val quick: Boolean = false,
         val onEnter: Boolean = true,
         // Nebula: Enter does it even over an app found (QuickAction.overApps).
-        val overApps: Boolean = true
+        val overApps: Boolean = true,
+        // Nebula: the app the label names, for a private one's prompt (LockPrompt).
+        val app: String? = null
     ) : SearchResult()
 
     // A custom card matched by name; rendered as the full card.

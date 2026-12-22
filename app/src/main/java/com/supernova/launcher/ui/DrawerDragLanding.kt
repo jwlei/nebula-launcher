@@ -6,8 +6,8 @@ package com.supernova.launcher.ui
 enum class DrawerDragLanding {
     BACK, DOCK, TAB, MERGE, ORDER;
 
-    // What the finger is over.
-    enum class Over { LIST, DOCK, TAB }
+    // What the finger is over. FULL_DOCK: the dock, with no room for the item.
+    enum class Over { LIST, DOCK, FULL_DOCK, TAB }
 
     companion object {
 
@@ -17,6 +17,7 @@ enum class DrawerDragLanding {
         // the rows it passed on its way there were not an order asked for.
         fun of(over: Over, changedTab: Boolean, merging: Boolean, moved: Boolean): DrawerDragLanding = when {
             over == Over.DOCK -> DOCK
+            over == Over.FULL_DOCK -> BACK
             changedTab -> TAB
             over == Over.TAB -> BACK
             merging -> MERGE

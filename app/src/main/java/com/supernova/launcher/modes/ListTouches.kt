@@ -70,7 +70,7 @@ class ListTouches(
         when (action) {
             RowSwipe.NONE -> Unit
             RowSwipe.MENU -> host.openMenu(row, app)
-            RowSwipe.FAVORITE -> FavoriteStore.toggle(viewModel, app)
+            RowSwipe.FAVORITE -> FavoriteToggle.run(view, viewModel, app, sayAdded = true)
             RowSwipe.APP_INFO -> appInfo(app)
             RowSwipe.HIDE -> HideApp.run(view, viewModel, app)
         }
