@@ -43,6 +43,8 @@
     <string name="preview_pin">Hold forhåndsvisningen synlig</string>
     <string name="preview_unpin">La forhåndsvisningen foldes bort ved rulling</string>
     <string name="palette_one_color">Én farge</string>
+    <!-- Under Default in the Launcher palette menu, in small text. -->
+    <string name="palette_default_note">Nullstiller aksentfargen når du bytter tilbake</string>
     <string name="material_surfaces">Material You</string>
     <string name="material_colors_row">Farger fra fargepaletten, til du velger en her</string>
     <string name="material_colors_yours">Dine farger, over fargepaletten</string>
@@ -377,7 +379,7 @@
     <string name="drawer_dock">Skuffedokk</string>
     <string name="drawer_dock_icon_scale">Ikonstørrelse</string>
     <string name="drawer_dock_per_tab">Én dokk per fane</string>
-    <string name="drawer_dock_per_tab_summary">Hver fane har sin egen dokk, som glir med fanen. Av: én fast dokk for alle faner</string>
+    <string name="drawer_dock_per_tab_summary">Hver fane får sin egen dokk, som er tom til du legger til apper. Den felles dokken skjules, og kommer tilbake når du slår dette av.</string>
     <string name="drawer_dock_add">Legg til i skuffedokken</string>
     <string name="drawer_dock_remove">Fjern fra skuffedokken</string>
     <string name="drawer_dock_move">Flytt til skuffedokken</string>
@@ -393,6 +395,9 @@
     <string name="permission_asks_reset_done">Forklaringene vises igjen</string>
     <string name="state_on_with">På · %1$s</string>
     <string name="drawer_dock_per_tab_state">én per fane</string>
+    <string name="drawer_hide_all_tab_summary">Apper og mapper som ikke er i en annen fane, vises da ikke i appskuffen. Det gjelder også nye apper du installerer.</string>
+    <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
+    <string name="drawer_first_tab">Første fane</string>
     <string name="drawer_dock_shared_state">lik i alle faner</string>
     <string name="feed_search_bar">Søkefelt i feeden</string>
     <string name="group_size_labels">Størrelse og etiketter</string>
@@ -499,6 +504,7 @@
     <string name="letters_at">Bokstaver: %1$s</string>
     <string name="search_bar_show">Vis søkefeltet</string>
     <string name="feed_search_show">Vis søkefeltet</string>
+    <string name="feed_edge_swipe_summary">Virker på alle sidene på startskjermen. Når dette er av, åpner et sveip på den første siden fortsatt feeden, med mindre startskjermsidene går i ring.</string>
     <string name="feed_ready_made_quiet">%1$s: ingenting å vise ennå</string>
     <string name="card_widget_again">Sett opp modulen på nytt</string>
     <string name="drawer_dock_show">Vis skuffedokken</string>

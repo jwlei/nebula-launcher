@@ -2054,12 +2054,13 @@ class SettingsActivity : AppCompatActivity() {
     private fun showPaletteSourcePicker() {
         // Nebula: with Nebula's own colours, and the others on every surface.
         val modes = PaletteRow.OPTIONS
-        val labels = modes.map { getString(PaletteRow.label(it)) }.toTypedArray()
+        val muted = com.supernova.launcher.ui.PickerLook.of(this, viewModel.state.value.prefs).muted
+        val labels = modes.map { PaletteRow.menuLabel(this, it, muted) }
         val current = modes.indexOf(PaletteRow.current(viewModel.state.value.prefs))
 
         showChoice(R.string.launcher_palette, labels, current) { which ->
             val mode = modes[which]
-            viewModel.setAll(PaletteRow.writes(viewModel.state.value.prefs, mode))
+            viewModel.setAll(PaletteRow.picked(viewModel.state.value.prefs, mode))
             if (mode == PaletteSourceMode.CUSTOM) promptPaletteSeed()
         }
     }

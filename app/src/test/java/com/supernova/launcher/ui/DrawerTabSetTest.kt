@@ -1,5 +1,6 @@
 package com.supernova.launcher.ui
 
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -53,5 +54,15 @@ class DrawerTabSetTest {
         val hiding = prefs.copy(drawerHideAllTab = true)
         assertFalse(tabs(DrawerTabSet.Has(groups = true, work = false, private = false), prefs = hiding)!!.all)
         assertTrue(tabs(DrawerTabSet.Has(groups = false, work = true, private = false), prefs = hiding)!!.all)
+    }
+
+    // Default tab with no group picked: All, or the first tab while All is
+    // hidden. With the bar off, All is what the drawer shows either way.
+    @Test
+    fun theDefaultTabIsNotCalledAllWhileAllIsHidden() {
+        val hiding = prefs.copy(drawerHideAllTab = true)
+        assertEquals(R.string.drawer_all, DrawerTabSet.startLabel(prefs))
+        assertEquals(R.string.drawer_first_tab, DrawerTabSet.startLabel(hiding))
+        assertEquals(R.string.drawer_all, DrawerTabSet.startLabel(hiding.copy(drawerTabBar = DrawerTabBar.NONE)))
     }
 }

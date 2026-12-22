@@ -60,6 +60,8 @@
     <!-- The toolbar button that brings a folded preview back. -->
     <!-- A Color palette on the Theme page: the phone's own; and the switch for Settings, on its look page. -->
     <string name="palette_one_color">One color</string>
+    <!-- Under Default in the Launcher palette menu, in small text. -->
+    <string name="palette_default_note">Switching back resets the accent color</string>
     <string name="material_surfaces">Material You</string>
     <!-- Under a surface's Colors row, in its color sheet and under a border's color while a Color palette is on. -->
     <string name="material_colors_row">Colors from the color palette, until you pick one here</string>
@@ -450,7 +452,7 @@
     <string name="drawer_dock">Drawer dock</string>
     <string name="drawer_dock_icon_scale">Icon size</string>
     <string name="drawer_dock_per_tab">One dock per tab</string>
-    <string name="drawer_dock_per_tab_summary">Each tab keeps its own dock, which slides with the tab. When off, one static dock serves all tabs.</string>
+    <string name="drawer_dock_per_tab_summary">Each tab gets its own dock, empty until you add apps. The shared dock is hidden, and comes back when you turn this off.</string>
     <string name="drawer_dock_add">Add to drawer dock</string>
     <string name="drawer_dock_remove">Remove from drawer dock</string>
     <string name="drawer_dock_move">Move to drawer dock</string>
@@ -481,6 +483,9 @@
     <string name="permission_asks_reset_done">Explanations will show again</string>
     <string name="state_on_with">On · %1$s</string>
     <string name="drawer_dock_per_tab_state">one per tab</string>
+    <string name="drawer_hide_all_tab_summary">Apps and folders that are in no other tab are then not listed in the drawer, newly installed apps included</string>
+    <!-- Default tab's value while the All tab is hidden: the first tab on the bar. -->
+    <string name="drawer_first_tab">First tab</string>
     <string name="drawer_dock_shared_state">same in every tab</string>
     <string name="feed_search_bar">Feed search bar</string>
     <string name="group_size_labels">Size and labels</string>
@@ -608,6 +613,7 @@
     <string name="letters_at">Letters: %1$s</string>
     <string name="search_bar_show">Show search bar</string>
     <string name="feed_search_show">Show search bar</string>
+    <string name="feed_edge_swipe_summary">Works on every home screen page. With this off, a swipe on the first page still opens the feed, unless Loop home pages is on.</string>
     <!-- The empty feed: a ready-made card that is on, but has nothing to show
          (nothing playing, no events, no starred contacts). %1$s is its name. -->
     <string name="feed_ready_made_quiet">%1$s: nothing to show yet</string>

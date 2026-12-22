@@ -46,6 +46,19 @@ object PaletteRow {
         PaletteSourceMode.CUSTOM -> R.string.palette_one_color
     }
 
+    // The option in the menu: Default says under its name, in the muted
+    // colour, that going back to it takes the accent along (writes).
+    fun menuLabel(context: Context, choice: PaletteSourceMode?, muted: Int): CharSequence {
+        val name = context.getString(label(choice))
+        if (choice != null) return name
+        return NotedOption.of(name, context.getString(R.string.palette_default_note), muted)
+    }
+
+    // What a tap in the menu writes: nothing for the option already on, as
+    // Default there would reset an accent picked since.
+    fun picked(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> =
+        if (choice == current(prefs)) emptyList() else writes(prefs, choice)
+
     fun writes(prefs: LauncherPrefs, choice: PaletteSourceMode?): List<PrefWrite<*>> {
         val styles = StyleConfig.decode(prefs.styleConfig).copy(material = choice != null)
         // Default is Nebula's own, as its preset gives it (its file's accent).

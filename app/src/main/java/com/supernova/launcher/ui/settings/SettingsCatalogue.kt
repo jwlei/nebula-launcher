@@ -34,6 +34,7 @@ import com.supernova.launcher.ui.DrawerOpenCurve
 import com.supernova.launcher.ui.DrawerTabAlign
 import com.supernova.launcher.ui.DrawerTabBar
 import com.supernova.launcher.ui.DrawerTabContent
+import com.supernova.launcher.ui.DrawerTabSet
 import com.supernova.launcher.ui.DrawerTabStyle
 import com.supernova.launcher.ui.FolderMode
 import com.supernova.launcher.ui.FolderScroll
@@ -1240,7 +1241,7 @@ object SettingsCatalogue {
                     // Stored by the tab's group id; shown by its name.
                     subtitle = { prefs ->
                         viewModel.drawerTabGroups().firstOrNull { it.id == prefs.drawerDefaultTab }?.name
-                            ?: context.getString(R.string.drawer_all)
+                            ?: context.getString(DrawerTabSet.startLabel(prefs))
                     },
                     onClick = {
                         // FOLDER-type groups have no tab to default to.
@@ -1250,7 +1251,7 @@ object SettingsCatalogue {
                         rows.pick(
                             R.string.drawer_default_tab, ids,
                             ids.indexOf(viewModel.state.value.prefs.drawerDefaultTab).coerceAtLeast(0),
-                            { names[it] ?: context.getString(R.string.drawer_all) }
+                            { names[it] ?: context.getString(DrawerTabSet.startLabel(viewModel.state.value.prefs)) }
                         ) { viewModel.set(Pref.drawerDefaultTab, it) }
                     },
                     visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
@@ -1259,7 +1260,8 @@ object SettingsCatalogue {
                     R.string.drawer_hide_all_tab,
                     get = { it.drawerHideAllTab },
                     set = { viewModel.set(Pref.drawerHideAllTab, it) },
-                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() }
+                    visibleIf = { viewModel.drawerTabGroups().isNotEmpty() },
+                    subtitle = R.string.drawer_hide_all_tab_summary
                 ).waitsOn(R.string.drawer_tab_bar_shown, tabsOff),
                 // Isolate tabs. Whether a group's apps also stay in
                 // All is the group's own choice now (Keep apps in main app
@@ -1635,7 +1637,8 @@ object SettingsCatalogue {
                     SettingItem.Toggle(
                         R.string.feed_edge_swipe,
                         get = { it.feedEdgeSwipe },
-                        set = { viewModel.set(Pref.feedEdgeSwipe, it) }
+                        set = { viewModel.set(Pref.feedEdgeSwipe, it) },
+                        subtitle = R.string.feed_edge_swipe_summary
                     ).waitsOn(R.string.feed_enabled, feedOff)
                 )
                 add(

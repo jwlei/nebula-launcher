@@ -2,6 +2,8 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.graphics.drawable.Drawable
+import androidx.annotation.StringRes
+import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PrivateSpace
@@ -38,9 +40,19 @@ object DrawerTabSet {
         val off = prefs.drawerTabBar == DrawerTabBar.NONE
         val nothingToTab = off || (!has.groups && !has.work)
         if (nothingToTab && !private) return null
-        val hideAll = prefs.drawerHideAllTab && has.groups && !off
-        return Tabs(all = !hideAll, work = has.work && !off, groups = !off, private = private)
+        return Tabs(all = !hidesAll(prefs, has.groups), work = has.work && !off, groups = !off, private = private)
     }
+
+    // Hide the All tab counts only while the bar has a group tab to show instead.
+    private fun hidesAll(prefs: LauncherPrefs, groups: Boolean): Boolean =
+        prefs.drawerHideAllTab && groups && prefs.drawerTabBar != DrawerTabBar.NONE
+
+    // Default tab's value with no group picked, where there are group tabs to
+    // pick from: the drawer opens on the bar's first tab, which is All unless
+    // that one is hidden.
+    @StringRes
+    fun startLabel(prefs: LauncherPrefs): Int =
+        if (hidesAll(prefs, groups = true)) R.string.drawer_first_tab else R.string.drawer_all
 
     // A group tab's icon: the picture picked for it (custom), drawn as it
     // is, else the glyph its name calls for.

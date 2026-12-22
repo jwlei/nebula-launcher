@@ -68,6 +68,8 @@ object ChoiceMenu {
     private const val ELEVATION_DP = 8
     private const val SHADOW_PAD_DP = 22
     private const val MIN_HEIGHT_DP = 96
+    private const val PLAIN_LINES = 2
+    private const val NOTED_LINES = 3
 
     fun show(
         anchor: View,
@@ -356,7 +358,7 @@ object ChoiceMenu {
                     if (checked) {
                         typeface = android.graphics.Typeface.create(MEDIUM_FAMILY, android.graphics.Typeface.NORMAL)
                     }
-                    maxLines = 2
+                    maxLines = option.lines
                     ellipsize = android.text.TextUtils.TruncateAt.END
                 },
                 LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -408,7 +410,10 @@ object ChoiceMenu {
     // One thing an actions menu does. Every one has an icon.
     class Action(val label: CharSequence, val icon: MenuIcon, val run: () -> Unit)
 
-    private class Option(val label: CharSequence, val checked: Boolean, val swatch: Swatch?, val icon: MenuIcon?)
+    private class Option(val label: CharSequence, val checked: Boolean, val swatch: Swatch?, val icon: MenuIcon?) {
+        // Nebula: an option with a note under its name has room for it to wrap.
+        val lines: Int get() = if ('\n' in label) NOTED_LINES else PLAIN_LINES
+    }
 
     // An option's colour; with none of its own (Default), a ring.
     private fun swatchDot(context: Context, surface: ResolvedSurface, swatch: Swatch, density: Float): View =
