@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
 import com.supernova.launcher.R
+import com.supernova.launcher.data.DrawerExtras
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.ui.LabelStyler
@@ -124,7 +125,9 @@ object Styles {
         // (BlurFallback).
         val blurFloors: Set<SurfaceId>,
         // Nebula: and the search window (BlurFallback.searchFloored).
-        val searchFloor: Boolean
+        val searchFloor: Boolean,
+        // Nebula: whether the drawer's dock has a panel to read on (PickedPlate).
+        val drawerDockPanel: Boolean
     ) {
         companion object {
             fun of(context: Context, prefs: LauncherPrefs, night: Boolean) =
@@ -135,7 +138,8 @@ object Styles {
                     prefs.dockBgOpacity, prefs.themedIcons, prefs.searchBarConfig, wallpaperGeneration,
                     SystemColors.sample(context),
                     BlurFallback.floored(prefs, BlurFallback.canBlur()),
-                    BlurFallback.searchFloored(prefs, BlurFallback.canBlur())
+                    BlurFallback.searchFloored(prefs, BlurFallback.canBlur()),
+                    DrawerExtras.of(prefs).dock.background
                 )
         }
     }
@@ -174,13 +178,13 @@ object Styles {
         styled: Int?,
         surfaceBase: Int,
         alpha: Float?,
-        auto: ((surfaceBase: Int, alpha: Float) -> Int)?,
+        auto: ((surfaceBase: Int, alpha: Float) -> Int?)?,
         minContrast: Int?
     ): Int? {
         if (styled != null || auto == null) return null
         val effective = alpha ?: (android.graphics.Color.alpha(surfaceBase) / MAX_ALPHA)
-        val text = auto(surfaceBase, effective)
-        return if (isSeeThrough(effective)) text else Contrast.ensure(text, surfaceBase, minContrast)
+        return auto(surfaceBase, effective)
+            ?.let { if (isSeeThrough(effective)) it else Contrast.ensure(it, surfaceBase, minContrast) }
     }
 
     private const val MAX_ALPHA = 255f
@@ -214,8 +218,9 @@ object Styles {
             defaultAccent: Int = accent,
             // The default text for the surface's color and effective alpha,
             // in place of defaultText; null keeps defaultText.
-            // Nebula: floored, drawn at BlurFallback.FLOOR at least.
-            textFor: ((surfaceBase: Int, alpha: Float) -> Int)? = null, floored: Boolean = id in key.blurFloors
+            // Nebula: floored, drawn at BlurFallback.FLOOR at least. under,
+            // what lies behind a default that only tints it (Contrast.ensureOver).
+            textFor: ((Int, Float) -> Int?)? = null, floored: Boolean = id in key.blurFloors, under: Int? = null
         ): ResolvedSurface {
             val style = styles.getValue(id)
             val surfaceBase = colorFor(style.surface, palette) ?: defaultSurface
@@ -227,8 +232,10 @@ object Styles {
                 surfaceBase
             }
             val styledText = colorFor(style.text, palette)
-            val readable = autoText(styledText, surfaceBase, alpha, textFor, style.minContrast)
-                ?: Contrast.ensure(styledText ?: defaultText, surfaceBase, style.minContrast)
+            val auto = textFor ?: PickedPlate.textFor(config, prefs, id, night, onWallpaper)
+            val tinted = under.takeIf { style.surface.isDefault }
+            val readable = autoText(styledText, surfaceBase, alpha, auto, style.minContrast)
+                ?: Contrast.ensureOver(styledText ?: defaultText, surface, tinted, style.minContrast)
             // Nebula: the text's own opacity goes on last, once its contrast
             // has been worked out on the solid colour.
             val text = SurfaceAlpha.apply(readable, style.textAlpha)
@@ -271,7 +278,7 @@ object Styles {
         // Unstyled, the drawer's field is a tint of the text around it.
         fun field(on: ResolvedSurface) = resolved(
             SurfaceId.DRAWER_SEARCH_BAR, (DRAWER_FIELD_ALPHA shl 24) or (on.text and 0x00FFFFFF),
-            on.text, null, on.accent
+            on.text, null, on.accent, under = on.surface
         )
 
         val popup = resolved(SurfaceId.POPUP, themeSurface, themeText, null)

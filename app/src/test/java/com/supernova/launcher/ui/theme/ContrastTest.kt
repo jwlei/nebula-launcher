@@ -63,6 +63,33 @@ class ContrastTest {
         assertEquals(white, Contrast.ensure(0xFF606060.toInt(), surface, 70))
     }
 
+    // The drawer's search field with no color of its own: a tint of the
+    // drawer's text over the drawer.
+    @Test
+    fun textOnATintOfItselfIsMeasuredAgainstWhatTheTintLiesOn() {
+        assertEquals(white, Contrast.ensureOver(white, 0x24FFFFFF, 0xFF1C1D22.toInt(), 40))
+        val ink = 0xFF11161D.toInt()
+        assertEquals(ink, Contrast.ensureOver(ink, 0x2411161D, 0xFFF2F4F7.toInt(), 40))
+        // Too close to the two together, it still moves.
+        val gray = 0xFFB0B0B0.toInt()
+        val adjusted = Contrast.ensureOver(gray, 0x24B0B0B0, 0xFFC0C0C0.toInt(), 40)
+        val shown = ContrastRatio.over(0x24B0B0B0, 0xFFC0C0C0.toInt())
+        assertTrue(abs(Contrast.tone(adjusted) - Contrast.tone(shown)) >= 40.0)
+    }
+
+    @Test
+    fun aTintOnASeeThroughDrawerLeavesItsTextAlone() {
+        assertEquals(white, Contrast.ensureOver(white, 0x24FFFFFF, 0x331C1D22, 40))
+        // Not one solid enough to be read on by itself.
+        assertTrue(Contrast.tone(Contrast.ensureOver(white, 0xE6FFFFFF.toInt(), 0x331C1D22, 40)) <= 60.0)
+    }
+
+    @Test
+    fun withNothingUnderItASurfaceIsMeasuredAsItIs() {
+        val surface = 0xFFE0E0E0.toInt()
+        assertEquals(Contrast.ensure(white, surface, 40), Contrast.ensureOver(white, surface, null, 40))
+    }
+
     @Test
     fun alphaIsKept() {
         val adjusted = Contrast.ensure(0x80FFFFFF.toInt(), white, 40)
