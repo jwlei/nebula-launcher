@@ -28,7 +28,7 @@ sealed class SettingItem {
     // row itself, which have no row of their own: the settings search finds
     // each by its own name, leading to the row.
     var searchTitles: List<Int> = emptyList()
-        private set
+        protected set
 
     fun findsInside(@StringRes vararg titles: Int): SettingItem = apply { searchTitles = titles.toList() }
 
@@ -208,7 +208,7 @@ sealed class SettingItem {
 
         fun withLook(look: RowLook): Row =
             Row(title, subtitle, onClick, visibleIf, titleText, look).also { row ->
-                row.findsInside(*searchTitles.toIntArray())
+                row.searchTitles = searchTitles
                 row.onLongClick = onLongClick
                 reset?.let { row.resettable(it) }
             }

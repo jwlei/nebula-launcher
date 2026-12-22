@@ -29,6 +29,10 @@ object FolderLooks {
     fun prefs(prefs: LauncherPrefs, own: FolderLook?): LauncherPrefs =
         own?.takeUnless { it.isDefault }?.let { spaced(applied(prefs, it), it) } ?: prefs
 
+    // How large a folder's icons are, by the prefs it is drawn with.
+    fun iconScale(prefs: LauncherPrefs): Float =
+        if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale
+
     private fun spaced(prefs: LauncherPrefs, look: FolderLook): LauncherPrefs {
         val spaced = prefs.copy(
             folderPaddingH = look.paddingH ?: prefs.folderPaddingH,

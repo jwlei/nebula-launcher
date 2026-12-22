@@ -27,6 +27,13 @@ internal object OpenFromIcon {
     // Whether an app opened now, and its return, are tied to its icon.
     fun plays(prefs: LauncherPrefs): Boolean = Animations.enabled(prefs) && applies(prefs) && isOn(prefs)
 
+    // A search result's press ripple would stay behind as a gray tile where
+    // the lifted icon was.
+    fun endPress(item: View) {
+        item.isPressed = false
+        item.jumpDrawablesToCurrentState()
+    }
+
     // Off: the app grows from where the lifted icon got to, in the root's
     // coordinates (LaunchPrelude.liftIcon's hand-off).
     fun fromLifted(root: View, lifted: Rect): Bundle =

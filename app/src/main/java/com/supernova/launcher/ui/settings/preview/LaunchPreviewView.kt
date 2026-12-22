@@ -86,9 +86,7 @@ internal class LaunchPreviewView(
 
     // Nebula: Open from icon as set (ui/OpenFromIcon): off, Adaptive icon
     // lifts its icon first and nothing settles on the way back.
-    fun openFromIcon(on: Boolean) {
-        stage.fromIcon = on
-    }
+    var openFromIcon: Boolean by stage::fromIcon
 
     fun show(style: LaunchAnimation) {
         this.style = style

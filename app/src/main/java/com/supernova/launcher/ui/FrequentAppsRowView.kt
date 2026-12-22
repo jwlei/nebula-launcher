@@ -39,10 +39,11 @@ class FrequentAppsRowView @JvmOverloads constructor(
         // icon and label, as many columns wide as span.
         val content: View? = null,
         val span: Int = 1,
-        // The app's menu rows a screen reader also gets as actions on it.
-        val actions: () -> List<IconAction> = { emptyList() },
         val onTap: (View) -> Unit
     ) {
+        // The app's menu rows a screen reader also gets as actions on it.
+        var actions: () -> List<IconAction> = { emptyList() }
+
         // Nebula: the app's own Hide label (its Edit), as its drawer tile has it.
         var hideLabel: Boolean = false
 

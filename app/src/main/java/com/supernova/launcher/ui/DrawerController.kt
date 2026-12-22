@@ -3474,11 +3474,13 @@ class DrawerController(
                 // The round after late icons draws any still missing now,
                 // so it can't ask again (#289).
                 decorateIcon(catalog.cachedIcon(app) ?: catalog.iconFor(app).takeIf { lateRound }, app),
-                onLongPress = { view -> onAppLongPress(view, app) },
-                actions = { appActions(app) }
+                onLongPress = { view -> onAppLongPress(view, app) }
             ) { view ->
                 onAppClick(view, app)
-            }.apply { hideLabel = app.hideLabel }
+            }.apply {
+                hideLabel = app.hideLabel
+                actions = { appActions(app) }
+            }
         }
         val look = FrequentAppsRowView.CellLook(iconSizePx) { label ->
             LabelStyler.apply(label, prefs, onWallpaper = false, context = LabelContext.DRAWER)

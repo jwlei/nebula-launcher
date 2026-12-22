@@ -158,7 +158,7 @@ object MotionChoiceSheet {
                 Animations.systemScale(activity), Animations.transitionScale(activity)
             )
             val view = LaunchPreviewView(activity, icons, columns, color, speeds)
-            view.openFromIcon(OpenFromIcon.isOn(viewModel.state.value.prefs))
+            view.openFromIcon = OpenFromIcon.isOn(viewModel.state.value.prefs)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.DrawerPage -> {

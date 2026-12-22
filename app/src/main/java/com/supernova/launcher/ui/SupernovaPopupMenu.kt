@@ -2,19 +2,14 @@ package com.supernova.launcher.ui
 
 import android.content.Context
 import android.content.res.ColorStateList
-import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.style.StyleSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
-import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
@@ -28,7 +23,6 @@ import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.children
 import androidx.core.view.isEmpty
 import androidx.core.view.isNotEmpty
-import androidx.core.view.isVisible
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.SettingEnumSerializer
@@ -323,40 +317,8 @@ class SupernovaPopupMenu(
         val anchor = anchorView ?: return
         anchorView = null
         if (rowChosen || !screenReader || !anchor.isAttachedToWindow) return
-        focusForReader(anchor)
+        MenuSpeech.focus(anchor)
     }
-
-    // A menu opening takes the screen reader into it, and one closed with
-    // back puts it back on the item, as any menu does: the reader would
-    // otherwise stay on the item behind the menu, and after back on
-    // nothing (#604).
-    @android.annotation.SuppressLint("AccessibilityFocus")
-    private fun focusForReader(view: View) {
-        view.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null)
-    }
-
-    // The menu's first row, where the screen reader starts.
-    private fun firstRow(view: View = content): View? = when {
-        !view.isShown -> null
-        view.isClickable && view !== content -> view
-        else -> (view as? ViewGroup)?.children?.firstNotNullOfOrNull { firstRow(it) }
-    }
-
-    // What a screen reader calls the menu as it opens: the item's own name
-    // with "options", as in "Chrome options".
-    private fun paneTitle(anchor: View): CharSequence {
-        val name = nameOf(anchor)?.toString()?.trim()
-        return if (name.isNullOrEmpty()) {
-            context.getString(R.string.group_popup)
-        } else {
-            context.getString(R.string.popup_menu_title, name)
-        }
-    }
-
-    private fun nameOf(view: View): CharSequence? =
-        view.contentDescription?.takeIf { it.isNotBlank() }
-            ?: (view as? TextView)?.text?.takeIf { it.isNotBlank() }
-            ?: (view as? ViewGroup)?.children?.firstNotNullOfOrNull { nameOf(it) }
 
     // Whether the menu has been handed back to the user - finger up, no drag -
     // and should now behave like any other menu. The host reads it to decide
@@ -425,15 +387,6 @@ class SupernovaPopupMenu(
     var nextNotification: (() -> NotificationLine?)? = null
 
     private val notificationRows = ArrayList<View>()
-
-    private fun notificationLabel(title: String, text: String): CharSequence = SpannableStringBuilder().apply {
-        if (title.isNotBlank()) {
-            append(title)
-            setSpan(StyleSpan(Typeface.BOLD), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        if (title.isNotBlank() && text.isNotBlank()) append("  —  ")
-        if (text.isNotBlank()) append(text)
-    }
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun swipeAway(row: LinearLayout, onSwipeAway: (() -> Unit)?) {
@@ -701,46 +654,20 @@ class SupernovaPopupMenu(
     private fun liftPill(pill: View) {
         pill.elevation = 0f
         pills += pill
-        if (content.background == null) content.background = PillShadows()
+        if (content.background == null) {
+            // None from a faded edge, nor from a pill with nothing in it to
+            // cast one, as a slab has it (BackdropDrawable.drawShadow).
+            content.background = PillShadows(content, pills, context.dp(PILL_CORNER_DP).toFloat()) { blurs ->
+                val bare = android.graphics.Color.alpha(surfaceColor) == 0 && !blurs
+                painted.takeUnless { outline.fades || bare }
+            }
+        }
     }
 
     // Nebula: the pills' shadows, painted in one pass under all of them and
     // round none: a pill painting its own laid it over the pill before it
     // and under the see-through one after it, 4dp away.
     private val pills = mutableListOf<View>()
-
-    private inner class PillShadows : android.graphics.drawable.Drawable() {
-        private val painter = com.supernova.launcher.ui.backdrop.ShadowPainter()
-        private val shapes = android.graphics.Path()
-
-        override fun draw(canvas: android.graphics.Canvas) {
-            val cast = painted ?: return
-            // None from a faded edge, nor from a pill with nothing in it to
-            // cast one, as a slab has it (BackdropDrawable.drawShadow).
-            val blurs = pills.any {
-                (it.background as? com.supernova.launcher.ui.backdrop.BackdropDrawable)?.showsBlur == true
-            }
-            val bare = android.graphics.Color.alpha(surfaceColor) == 0 && !blurs
-            if (outline.fades || bare) return
-            shapes.rewind()
-            val radius = context.dp(PILL_CORNER_DP).toFloat()
-            pills.filter { it.parent === content && it.isVisible }.forEach { pill ->
-                val round = minOf(radius, pill.height / 2f)
-                shapes.addRoundRect(
-                    pill.x, pill.y, pill.x + pill.width, pill.y + pill.height,
-                    round, round, android.graphics.Path.Direction.CW
-                )
-            }
-            if (!shapes.isEmpty) painter.draw(canvas, shapes, cast, OPAQUE)
-        }
-
-        override fun setAlpha(alpha: Int) = Unit
-
-        override fun setColorFilter(filter: android.graphics.ColorFilter?) = Unit
-
-        @Deprecated("Deprecated in Java")
-        override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
-    }
 
     // An action as an icon alone: its name is its tooltip (held) and what a
     // screen reader says.
@@ -907,9 +834,7 @@ class SupernovaPopupMenu(
         // anything there: a menu reaching into the navigation bar (one off
         // the drawer's bottom tab bar) had its last row under them. Nebula:
         // clear of a side navigation bar and a cutout at the side (landscape) too.
-        val bars = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
-            WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
-        ) ?: androidx.core.graphics.Insets.NONE
+        val bars = barsRound(anchor)
         val bounds = PopupMenuBounds(window.height, bars.top, bars.bottom, edge, pad)
         val root = popup.contentView
         val pointer = bubble?.takeIf { this.arrow }
@@ -967,7 +892,7 @@ class SupernovaPopupMenu(
         anchorView = anchor
         rowChosen = false
         if (reader) popup.isFocusable = true
-        ViewCompat.setAccessibilityPaneTitle(shadowRoom, paneTitle(anchor))
+        ViewCompat.setAccessibilityPaneTitle(shadowRoom, MenuSpeech.title(anchor))
         // Out of the arrow, or else the touch or the anchor's middle, along
         // the edge it faces.
         MenuMotion.show(
@@ -983,15 +908,14 @@ class SupernovaPopupMenu(
         val grow = MenuSide.growRoom(slot, cardTop, cardHeight, usable) + pad * 2
         placed = Placement(cardLeft, cardTop, cardHeight, above, grow)
         foldChevrons.forEach { it.rotation = if (above) HALF_TURN else 0f }
-        // Once the window has its first layout: the screen reader's focus
-        // goes to the first row, and leaves the item behind the menu.
-        if (reader) {
-            shadowRoom.post {
-                val row = firstRow().takeIf { popup.isShowing }
-                row?.let(::focusForReader)
-            }
-        }
+        if (reader) readFirstRow()
         return this
+    }
+
+    // Once the window has its first layout: the screen reader's focus goes
+    // to the first row, and leaves the item behind the menu.
+    private fun readFirstRow() {
+        shadowRoom.post { MenuSpeech.firstRow(content).takeIf { popup.isShowing }?.let(MenuSpeech::focus) }
     }
 
     // Nebula: what the menu draws its blur with: the one slab, or each pill.
@@ -1122,7 +1046,6 @@ class SupernovaPopupMenu(
         // Overshooting is free - the gutter is transparent and may hang off
         // the screen.
         private const val SHADOW_PAD_DP = 22
-        private const val OPAQUE = 255
         // A Pills row's corners.
         private const val PILL_CORNER_DP = 24
         // The action icons: a 48dp touch target round a 20dp glyph, five a row.
@@ -1141,3 +1064,8 @@ class SupernovaPopupMenu(
         private const val SEPARATOR = "popup-separator"
     }
 }
+
+// The system bars and cutouts round the window the menu opens in.
+private fun barsRound(anchor: View): androidx.core.graphics.Insets = ViewCompat.getRootWindowInsets(anchor)?.getInsets(
+    WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+) ?: androidx.core.graphics.Insets.NONE

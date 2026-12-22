@@ -1,13 +1,9 @@
 package com.supernova.launcher.ui
 
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
-import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -301,7 +297,7 @@ class SearchController(
     fun open() {
         val ui = ensureInflated()
         applyStyle(ui)
-        applyImeOptions(ui)
+        ui.searchInput.setSearchImeOptions(viewModel.state.value.prefs.searchPrivateKeyboard)
         if (isOpen) {
             ui.searchInput.requestFocus()
             return
@@ -397,19 +393,13 @@ class SearchController(
     private var ride: SearchWindowRide? = null
     private var laterCap: Int? = null
 
-    // Nebula: the floating window's gap above or below it. A short window (a
-    // phone on its side) keeps both small: the full gaps, and the keyboard,
-    // left its list less than a row.
-    private fun windowGapDp(full: Float): Float =
-        if (binding.root.resources.configuration.screenHeightDp < SHORT_WINDOW_DP) WINDOW_GAP_SHORT_DP else full
-
     // The window rotated or was resized. The tiles' columns follow the
     // drawer's, which follow the width, and a query's rows were cut to the
     // old count, so a surface showing results runs its query again.
     fun onWindowResized() {
         overlaySurface?.appliedStyle = null
         drawerSurface?.appliedStyle = null
-        // Nebula: the window's gaps follow the height (windowGapDp).
+        // Nebula: the window's gaps follow the height (SearchWindowCard).
         overlay?.let(::applyStyle)
         refresh()
     }
@@ -714,7 +704,7 @@ class SearchController(
         onWeb = { web ->
             if (onOpenUri(web.provider.searchUrl(web.query), null)) surface.dismiss()
         },
-        onCopyCalculation = ::copyToClipboard,
+        onCopyCalculation = binding.root.context::copyCalculation,
         onFrequentApp = { view, app -> surface.launch { onLaunchApp(view, app) } },
         onFolder = { folder ->
             onOpenFolder(folder)
@@ -810,13 +800,6 @@ class SearchController(
         runLogged(what) { context.startActivity(intent) }
     }
 
-    private fun copyToClipboard(value: String) {
-        val context = binding.root.context
-        context.getSystemService(ClipboardManager::class.java)
-            ?.setPrimaryClip(ClipData.newPlainText("calculation", value))
-        Toast.makeText(context, R.string.copied_to_clipboard, Toast.LENGTH_SHORT).show()
-    }
-
     private fun padPanel(ui: ViewSearchOverlayBinding, view: View, insets: WindowInsetsCompat) {
         val bars = insets.getInsets(
             WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
@@ -863,14 +846,14 @@ class SearchController(
     ) {
         val density = view.resources.displayMetrics.density
         val up = growsUp()
-        val panelTop = (windowGapDp(WINDOW_TOP_DP) * density).toInt()
+        val panelTop = SearchWindowCard.topPx(view)
         val gap = (WINDOW_IME_GAP_DP * density).toInt()
         view.setPadding(bars.left + gutter, 0, bars.right + gutter, 0)
         ui.searchResults.fadeEdges(null)
         val reserve = if (up) {
             maxOf(bars.bottom, imeHeight) + gap
         } else {
-            maxOf((windowGapDp(WINDOW_BOTTOM_DP) * density).toInt(), imeHeight + gap)
+            maxOf(SearchWindowCard.bottomPx(view), imeHeight + gap)
         }
         if (up) standOn(view, reserve)
         val head = if (up) maxOf(panelTop, bars.top + gap) else SearchWindowFit.placeTop(view, panelTop, bars.top)
@@ -911,7 +894,7 @@ class SearchController(
             prefs.searchBarConfig, prefs.themedIcons,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.accentColor, prefs.accentCustom,
             prefs.labelSize, prefs.labelColor, prefs.labelFont, prefs.searchWindowMode,
-            prefs.searchWindowHint, prefs.drawerBgOpacity, windowGapDp(WINDOW_TOP_DP)
+            prefs.searchWindowHint, prefs.drawerBgOpacity, SearchWindowCard.topPx(ui.root)
         )
         if (key == appliedStyle) return
         appliedStyle = key
@@ -921,31 +904,7 @@ class SearchController(
         val up = growsUp()
         SearchWindowLook.arrange(ui, up)
         (ui.searchResults.layoutManager as? androidx.recyclerview.widget.LinearLayoutManager)?.reverseLayout = up
-        val params = ui.root.layoutParams as? android.view.ViewGroup.MarginLayoutParams
-        (params as? androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams)?.gravity =
-            if (up) android.view.Gravity.BOTTOM else android.view.Gravity.TOP
-        if (params != null) {
-            val side = if (windowMode) binding.root.dp(SearchWindowLook.SIDE_DP).toInt() else 0
-            params.leftMargin = side
-            params.rightMargin = side
-            params.topMargin = if (windowMode) binding.root.dp(windowGapDp(WINDOW_TOP_DP)).toInt() else 0
-            params.bottomMargin = when {
-                up -> windowFootPx
-                windowMode -> binding.root.dp(windowGapDp(WINDOW_BOTTOM_DP)).toInt()
-                else -> 0
-            }
-            // The floating card wraps its list; the full-screen sheet fills
-            // the window.
-            params.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else ViewGroup.LayoutParams.MATCH_PARENT
-            ui.root.layoutParams = params
-            // The inset listener caps the card's list from these margins.
-            ViewCompat.requestApplyInsets(ui.root)
-        }
-        (ui.searchResults.layoutParams as? LinearLayout.LayoutParams)?.let { list ->
-            list.height = if (windowMode) ViewGroup.LayoutParams.WRAP_CONTENT else 0
-            list.weight = if (windowMode) 0f else 1f
-            ui.searchResults.layoutParams = list
-        }
+        SearchWindowCard.place(ui, windowMode, up, windowFootPx)
         SearchWindowLook.paint(ui, prefs, styles, windowMode)
         overlaySurface?.let { surface ->
             surface.adapter.growsUp = up
@@ -954,22 +913,8 @@ class SearchController(
         }
     }
 
-    // IME_FLAG_NO_PERSONALIZED_LEARNING is applied before focus, so the flag
-    // is present when the input connection starts. No full-screen keyboard
-    // (a phone in landscape): the live results stay in view while typing.
-    private fun applyImeOptions(ui: ViewSearchOverlayBinding) {
-        val privateKeyboard = viewModel.state.value.prefs.searchPrivateKeyboard
-        val target = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI or
-            EditorInfo.IME_FLAG_NO_FULLSCREEN or
-            (if (privateKeyboard) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
-        if (ui.searchInput.imeOptions != target) {
-            ui.searchInput.imeOptions = target
-        }
-    }
-
     private fun imm(): InputMethodManager? =
         binding.root.context.getSystemService(InputMethodManager::class.java)
-
 
     private companion object {
         // The window's fade and rise in, and out: a little quicker than a
@@ -978,11 +923,8 @@ class SearchController(
         const val OPEN_MS = 160L
         const val CLOSE_MS = 140L
 
-        // WINDOW mode's floating card: its distance from the window's top and
-        // bottom edges, the room the pill takes, and the gap it keeps above
-        // the keyboard.
-        const val WINDOW_TOP_DP = 48f
-        const val WINDOW_BOTTOM_DP = 160f
+        // WINDOW mode's floating card: the room the pill takes, and the gap
+        // it keeps above the keyboard.
         const val WINDOW_PILL_DP = 68f
 
         // The least of the full-screen window the list of every app keeps
@@ -990,9 +932,6 @@ class SearchController(
         const val PINNED_LEAVES_DP = 200f
         const val WINDOW_IME_GAP_DP = 8f
         const val WINDOW_FOOT_DP = 8f
-        // A window under this tall (dp) takes the small gap on both sides.
-        const val SHORT_WINDOW_DP = 480
-        const val WINDOW_GAP_SHORT_DP = 16f
         const val RESULTS_FOOT_DP = 24f
     }
 }

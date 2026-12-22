@@ -194,8 +194,6 @@ internal class LaunchStage(
         window.alpha = fraction(o - fillMs, speeds.bySystem(FADE_MS), accelerateCubic)
     }
 
-    private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f
-
     // The mini app: a bar in its colour over a screen of its tint with its icon
     // in the middle, as a splash screen shows it.
     private fun appWindow(appColor: Int): FrameLayout = FrameLayout(context).apply {
@@ -240,3 +238,5 @@ internal class LaunchStage(
         const val APP_TINT = 0.14f
     }
 }
+
+private fun lerp(a: Float, b: Float, f: Float): Float = a + (b - a) * f

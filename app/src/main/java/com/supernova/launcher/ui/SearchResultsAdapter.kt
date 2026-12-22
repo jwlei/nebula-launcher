@@ -1036,11 +1036,10 @@ class SearchResultsAdapter(
     // An app's cell in those rows: a tap opens it, a long-press is its menu.
     private fun appEntry(app: LaunchableApp) = FrequentAppsRowView.Entry(
         app.label, iconFor(app),
-        onLongPress = { anchor -> callbacks.onAppLongPress(anchor, app) },
-        actions = { callbacks.appActions(app) }
+        onLongPress = { anchor -> callbacks.onAppLongPress(anchor, app) }
     ) { anchor ->
         callbacks.onFrequentApp(anchor, app)
-    }
+    }.apply { actions = { callbacks.appActions(app) } }
 
     // The app grid's sides, and the frequent row's that lines up with it.
     private fun gridAlignment(view: View) =

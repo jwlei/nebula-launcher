@@ -257,8 +257,8 @@ internal object LayoutConverter {
         fun make(foreign: ForeignItem): LauncherItem? {
             val item = foreign.copy(
                 userSerial = phone.profileOf(foreign.userSerial),
-                swipeUp = foreign.swipeUp?.let(::here),
-                swipeDown = foreign.swipeDown?.let(::here)
+                swipeUp = foreign.swipeUp?.here(phone),
+                swipeDown = foreign.swipeDown?.here(phone)
             )
             val start = LauncherItem(
                 id = phone.newId(), itemType = ItemType.APP, label = item.title, userSerial = item.userSerial
@@ -283,8 +283,6 @@ internal object LayoutConverter {
                 swipeActionDown = down?.target, swipeLabelDown = down?.label
             )
         }
-
-        private fun here(swipe: ForeignSwipe) = swipe.copy(userSerial = phone.profileOf(swipe.userSerial))
 
         private class Swipe(val target: String, val label: String)
 
@@ -457,3 +455,6 @@ internal object LayoutConverter {
 // was where the backup says nothing.
 private fun count(stated: Int?, spec: PrefSpec<Int>, kept: Int): Int =
     stated?.let { spec.clamped(max(1, it)) } ?: kept
+
+// Nebula: a swipe with its app in the profile here that matches the backup's.
+private fun ForeignSwipe.here(phone: LayoutConverter.Phone) = copy(userSerial = phone.profileOf(userSerial))

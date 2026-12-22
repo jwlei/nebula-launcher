@@ -618,15 +618,7 @@ class OnboardingActivity : AppCompatActivity() {
             WallpaperManager.getInstance(this).getWallpaperColors(WallpaperManager.FLAG_SYSTEM)?.let { colors ->
                 colors.primaryColor.toArgb() to (colors.secondaryColor ?: colors.primaryColor).toArgb()
             }
-        }.getOrNull() ?: systemColors()
-    }
-
-    // Some wallpapers report no colours; the system palette, which Android
-    // draws from the wallpaper, stands in.
-    private fun systemColors(): Pair<Int, Int>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        getColor(android.R.color.system_accent1_300) to getColor(android.R.color.system_accent2_600)
-    } else {
-        null
+        }.getOrNull() ?: SystemColour.accents(this)
     }
 
     private fun buildColors(): View {

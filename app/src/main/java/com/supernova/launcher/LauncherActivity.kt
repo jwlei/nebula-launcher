@@ -4223,12 +4223,7 @@ class LauncherActivity :
                 if (!launch(bounds, launchOptions(style, anchor))) launchPrelude.clear()
             }
         } else {
-            // A search result's press ripple would stay behind as a gray
-            // tile where the lifted icon was.
-            item?.let {
-                it.isPressed = false
-                it.jumpDrawablesToCurrentState()
-            }
+            item?.let(com.supernova.launcher.ui.OpenFromIcon::endPress)
             // Nebula: Open from icon off, the icon lifts first and the app
             // starts from where it got to.
             if (!com.supernova.launcher.ui.OpenFromIcon.plays(prefs)) {
@@ -5938,12 +5933,7 @@ class LauncherActivity :
         } else {
             item
         }
-        // The app App info shows: an icon's, a widget's provider's.
-        val infoOf: Pair<String, String?>? = when (item.itemType) {
-            ItemType.APP, ItemType.SHORTCUT -> item.packageName?.let { it to item.className }
-            ItemType.WIDGET -> widgetAppOf(shown)?.let { it.packageName to it.className }
-            ItemType.FOLDER -> null
-        }
+        val infoOf = appInfoOf(shown)
         val kinds = com.supernova.launcher.ui.IconActionPlan.placed(
             item.itemType, locked,
             moves = item.container == ContainerType.WORKSPACE || item.container == ContainerType.DOCK,
@@ -5965,6 +5955,13 @@ class LauncherActivity :
                 ActionKind.ADD_TO_HOME -> null
             }
         } + IconAction(R.id.a11y_edit_home, R.string.a11y_edit_home) { editMode.enter() }
+    }
+
+    // The app App info shows: an icon's, a widget's provider's.
+    private fun appInfoOf(item: LauncherItem): Pair<String, String?>? = when (item.itemType) {
+        ItemType.APP, ItemType.SHORTCUT -> item.packageName?.let { it to item.className }
+        ItemType.WIDGET -> widgetAppOf(item)?.let { it.packageName to it.className }
+        ItemType.FOLDER -> null
     }
 
     // An app in a home folder: its home icon's rows, with Move to Home
@@ -6502,7 +6499,7 @@ class LauncherActivity :
             appCatalog = viewModel.appCatalog(),
             showLabels = prefs.folderLabels,
             labelPrefs = prefs,
-            iconScale = if (prefs.folderMatchDesktop) prefs.iconScale else prefs.folderIconScale,
+            iconScale = com.supernova.launcher.ui.FolderLooks.iconScale(prefs),
             onClick = { item ->
                 // A folder inside opens in this card's place; Back then
                 // returns to this one.
