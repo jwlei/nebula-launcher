@@ -22,6 +22,7 @@ import com.supernova.launcher.feed.FeedOrder
 import com.supernova.launcher.feed.MediaCardSource
 import com.supernova.launcher.ui.theme.Styles
 import com.supernova.launcher.ui.theme.SurfaceId
+import com.supernova.launcher.widget.CalendarEvents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
@@ -83,7 +84,7 @@ class FeedController(
         // The media card reads sessions through notification access.
         fun requestMediaAccess()
 
-        fun openCalendarEvent(eventId: Long)
+        fun openCalendarEvent(event: CalendarEvents.Event)
 
         fun openContact(contact: ContactsCardSource.Starred, anchor: View)
 
@@ -107,12 +108,14 @@ class FeedController(
         FeedAdapter.Callbacks(
             onGrantCalendar = { host.requestCalendarPermission() },
             onGrantContacts = { host.requestContactsPermission() },
-            onOpenEvent = { id -> host.openCalendarEvent(id) },
+            onOpenEvent = { event -> host.openCalendarEvent(event) },
             onOpenContact = { contact, view -> host.openContact(contact, view) },
             onFeedSettings = { host.openFeedSettings() },
-            onAddWidget = { host.addWidgetCard() },
-            onAddShortcuts = { host.addShortcutsCard() },
-            onShowBuiltIn = { key -> showBuiltIn(key) }
+            emptyPage = FeedAdapter.EmptyPage(
+                onAddWidget = { host.addWidgetCard() },
+                onAddShortcuts = { host.addShortcutsCard() },
+                onShowBuiltIn = { key -> showBuiltIn(key) }
+            )
         ),
         cardBinder
     )

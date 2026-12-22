@@ -3,6 +3,7 @@ package com.supernova.launcher.widget.own
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.BatteryManager
 import android.util.TypedValue
 import android.view.View
@@ -15,7 +16,8 @@ import com.supernova.launcher.widget.WidgetIntents
 // battery settings.
 class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
 
-    // The phone's battery now, asked of the system: no broadcast to wait for.
+    // The phone's battery now, asked of the system: no broadcast to wait for
+    // (the battery's last one is kept by Android, for anyone to read).
     class Level(val percent: Int, val charging: Boolean, val minutesLeft: Int?) {
         val low: Boolean get() = !charging && percent in 0..Glance.LOW_LEVEL
         val full: Boolean get() = charging && percent >= Glance.FULL_LEVEL
@@ -25,7 +27,25 @@ class BatteryWidgetProvider : OwnWidgetProvider(OwnWidget.BATTERY) {
                 val manager = context.getSystemService(BatteryManager::class.java)
                 val percent = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: UNKNOWN
                 val left = manager?.computeChargeTimeRemaining()?.takeIf { it > 0 }?.let { (it / MINUTE_MS).toInt() }
-                return Level(percent.coerceIn(UNKNOWN, Glance.FULL_LEVEL), manager?.isCharging == true, left)
+                val last = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+                return Level(percent.coerceIn(UNKNOWN, Glance.FULL_LEVEL), last != null && charging(last), left)
+            }
+
+            // Whether a battery broadcast (ACTION_BATTERY_CHANGED) says it
+            // charges. Not BatteryManager.isCharging: that waits for the level
+            // to be going up, which can be a while after the charger went in.
+            fun charging(battery: Intent): Boolean = charging(
+                status = battery.getIntExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_UNKNOWN),
+                plugged = battery.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0,
+                percent = battery.getIntExtra(BatteryManager.EXTRA_LEVEL, UNKNOWN)
+            )
+
+            // A full battery on the charger counts, whatever its status: some
+            // phones say "not charging" there.
+            fun charging(status: Int, plugged: Boolean, percent: Int): Boolean {
+                val said = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                    status == BatteryManager.BATTERY_STATUS_FULL
+                return plugged && (said || percent >= Glance.FULL_LEVEL)
             }
 
             private const val UNKNOWN = -1

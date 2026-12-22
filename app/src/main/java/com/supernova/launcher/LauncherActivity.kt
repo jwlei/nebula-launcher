@@ -2385,19 +2385,14 @@ class LauncherActivity :
                     )
                 }
 
-                override fun openCalendarEvent(eventId: Long) {
-                    val event = Intent(
-                        Intent.ACTION_VIEW,
-                        android.content.ContentUris.withAppendedId(
-                            android.provider.CalendarContract.Events.CONTENT_URI, eventId
-                        )
-                    )
+                override fun openCalendarEvent(event: com.supernova.launcher.widget.CalendarEvents.Event) {
+                    val open = com.supernova.launcher.widget.CalendarEvents.opens(event)
                     // Nebula: the calendar app may be private.
-                    if (com.supernova.launcher.ui.PackageLock.guardStart(this@LauncherActivity, event) {
-                            openCalendarEvent(eventId)
+                    if (com.supernova.launcher.ui.PackageLock.guardStart(this@LauncherActivity, open) {
+                            openCalendarEvent(event)
                         }
                     ) return
-                    runLogged("open calendar event") { startActivity(event) }
+                    runLogged("open calendar event") { startActivity(open) }
                 }
 
                 override fun openContact(

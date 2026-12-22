@@ -8,6 +8,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.CalendarContract
 import com.supernova.launcher.runLogged
+import com.supernova.launcher.widget.CalendarEvents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,15 +28,8 @@ class CalendarCardSource(
 
     sealed class CalendarState {
         object NeedsPermission : CalendarState()
-        data class Events(val events: List<Event>) : CalendarState()
+        data class Events(val events: List<CalendarEvents.Event>) : CalendarState()
     }
-
-    data class Event(
-        val eventId: Long,
-        val title: String,
-        val beginMs: Long,
-        val allDay: Boolean
-    )
 
     override val state = MutableStateFlow<CalendarState?>(null)
 
@@ -107,57 +101,11 @@ class CalendarCardSource(
         }
     }
 
-    private fun queryUpcoming(): List<Event> {
-        val now = System.currentTimeMillis()
-        val end = now + WINDOW_MS
-        return runLogged("read calendar events") {
-            val projection = arrayOf(
-                CalendarContract.Instances.EVENT_ID,
-                CalendarContract.Instances.TITLE,
-                CalendarContract.Instances.BEGIN,
-                CalendarContract.Instances.ALL_DAY,
-                CalendarContract.Instances.END
-            )
-            // A day wider than the window at the front: an all-day event is
-            // stored as its UTC day, which west of UTC ends while the local
-            // day still has hours to go. Each instance is then kept by when
-            // it ends here.
-            CalendarContract.Instances.query(context.contentResolver, projection, now - DAY_MS, end)
-                ?.use { cursor ->
-                    val events = ArrayList<Event>()
-                    while (cursor.moveToNext()) {
-                        val allDay = cursor.getInt(3) != 0
-                        val begin = cursor.getLong(2)
-                        val finish = cursor.getLong(4)
-                        val localBegin = if (allDay) utcDayToLocal(begin) else begin
-                        val localEnd = if (allDay) utcDayToLocal(finish) else finish
-                        if (localEnd <= now) continue
-                        events.add(
-                            Event(
-                                eventId = cursor.getLong(0),
-                                title = cursor.getString(1).orEmpty(),
-                                beginMs = localBegin,
-                                allDay = allDay
-                            )
-                        )
-                    }
-                    events.sortedBy { it.beginMs }.take(MAX_EVENTS)
-                }
-        }.getOrNull().orEmpty()
-    }
-
-    // An all-day event's times are midnight UTC of its dates; the same date's
-    // midnight here is what "Today" and the weekday are read from. Labelled
-    // from the UTC time, west of UTC today's all-day event read as
-    // yesterday's weekday and was gone by the evening, tomorrow's then
-    // showing as today.
-    private fun utcDayToLocal(utcMs: Long): Long =
-        java.time.Instant.ofEpochMilli(utcMs).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-            .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+    // Nebula: read as the Calendar widget's are, an event's end included,
+    // which opening the right one of a repeating event takes.
+    private fun queryUpcoming(): List<CalendarEvents.Event> = CalendarEvents.upcoming(context).take(MAX_EVENTS)
 
     private companion object {
-        const val WINDOW_MS = 7L * 24 * 60 * 60 * 1000
-        const val DAY_MS = 24L * 60 * 60 * 1000
         const val MAX_EVENTS = 5
     }
 }
