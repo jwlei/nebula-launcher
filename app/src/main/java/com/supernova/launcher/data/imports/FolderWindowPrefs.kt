@@ -78,16 +78,20 @@ internal fun ForeignFolderWindow.resolved(paletteColor: (palette: Int, tone: Int
         else -> this
     }
 
-// The settings with the backup's folder window in place.
+// The settings with the backup's folder window in place. Nebula: its colour
+// on the style the folder is drawn with (FolderImportStyle); its corners are
+// the folder's shape, read from its own style whichever colours it.
 internal fun ForeignFolderWindow.appliedTo(prefs: LauncherPrefs): LauncherPrefs {
-    val config = StyleConfig.decode(prefs.styleConfig)
+    val painted = (color ?: nightColor)?.takeIf(WindowPalette::has)?.let { picked ->
+        FolderImportStyle.painted(prefs) { WindowPalette.colored(it, picked) }
+    } ?: prefs
+    val config = StyleConfig.decode(painted.styleConfig)
     val style = config.styleFor(SurfaceId.FOLDER)
-    val colored = WindowPalette.colored(style, color ?: nightColor)
     val shaped = cornerDp?.let { dp ->
         val radius = dp.coerceIn(0, WindowPalette.MAX_RADIUS_DP).toFloat()
-        colored.copy(cornerRadii = List(WindowPalette.CORNERS) { radius })
-    } ?: colored
-    return prefs.copy(
+        style.copy(cornerRadii = List(WindowPalette.CORNERS) { radius })
+    } ?: style
+    return painted.copy(
         styleConfig = config.with(SurfaceId.FOLDER, shaped).encode(),
         folderMode = immersive?.let { if (it) FolderMode.IMMERSIVE else FolderMode.WINDOW } ?: prefs.folderMode,
         folderShowName = showName ?: prefs.folderShowName,
@@ -114,6 +118,10 @@ private object WindowPalette {
     private val ROLES = mapOf(0 to PaletteRole.PRIMARY, 1 to PaletteRole.NEUTRAL_VARIANT)
 
     fun role(color: ForeignColor.Palette): PaletteRole? = ROLES[color.palette]
+
+    // Whether it is a colour here: one of the third palette left unresolved
+    // (the phone has no such palette) is none.
+    fun has(color: ForeignColor): Boolean = color !is ForeignColor.Palette || role(color) != null
 
     fun colored(style: SurfaceStyle, color: ForeignColor?): SurfaceStyle = when (color) {
         is ForeignColor.Fixed -> style.copy(

@@ -134,15 +134,18 @@ internal fun ForeignFolderLook.appliedTo(
     prefs: com.supernova.launcher.data.LauncherPrefs
 ): com.supernova.launcher.data.LauncherPrefs {
     val plateArgb = ((plate ?: nightPlate) as? ForeignColor.Fixed)?.argb
-    return prefs.copy(
+    val look = prefs.copy(
         folderPreviewStyle = style?.let(com.supernova.launcher.ui.FolderPreviewStyle::fromName)
             ?: prefs.folderPreviewStyle,
         folderIconShape = shape ?: prefs.folderIconShape,
         folderIconOutline = outline ?: prefs.folderIconOutline,
         folderMatchWindowColor = matchWindow ?: prefs.folderMatchWindowColor,
-        folderPlateColor = plateArgb?.let { "#%08X".format(it) } ?: prefs.folderPlateColor,
         folderPrioritizeFirst = prioritizeFirst ?: prefs.folderPrioritizeFirst
     )
+    // Nebula: over Material You while that is on, as a colour picked for it.
+    return plateArgb?.let {
+        com.supernova.launcher.ui.theme.MaterialOverrides.withFolderIcon(look, "#%08X".format(it))
+    } ?: look
 }
 
 private object ColorAlpha {

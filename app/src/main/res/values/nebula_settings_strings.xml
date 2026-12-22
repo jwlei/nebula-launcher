@@ -393,13 +393,17 @@
     <string name="import_parts_q">Import these?</string>
     <string name="import_parts">Import</string>
     <string name="import_confirm_parts">Your home screen and other settings stay. Your current setup is saved under Automatic backups first.</string>
-    <!-- Before another launcher's home screen comes: %1$s lists the settings that change to fit it (import_change_*). -->
-    <string name="import_confirm_other_changes">This replaces your home screen with the layout from another launcher\'s backup. To fit it, this changes too: %1$s. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <!-- Before another launcher's home screen comes: %1$s lists the settings that change with it (import_change_*). -->
+    <string name="import_confirm_other_changes">This replaces your home screen with the layout from another launcher\'s backup. These settings change too: %1$s. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
     <string name="import_change_style">the launcher style (Grid)</string>
     <string name="import_change_home_grid">the home screen grid</string>
     <string name="import_change_dock">the dock</string>
     <string name="import_change_drawer_grid">the drawer grid</string>
     <string name="import_change_folders">the look of folders</string>
+    <string name="import_change_icon_sizes">icon sizes</string>
+    <string name="import_change_labels">icon labels</string>
+    <string name="import_change_icon_pack">the icon pack</string>
+    <string name="import_change_search_bar">the place of the search bar</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
