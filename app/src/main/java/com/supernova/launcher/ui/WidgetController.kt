@@ -278,6 +278,10 @@ class WidgetController(
     private var pressStartY = 0f
     private val touchSlop = android.view.ViewConfiguration.get(activity).scaledTouchSlop
     private var hostedSearchWidgetId: Int = 0
+    // Nebula: the search bar's widget is one Android restored, and its app is
+    // not installed yet (bindSearchBarWidget).
+    var searchBarWidgetWaits = false
+        private set
 
     // For the crash log when an add fails (WidgetAddTrail): this screen's
     // age, where its pending add came from, and when a setup screen opened.
@@ -515,6 +519,7 @@ class WidgetController(
     fun bindSearchBarWidget(prefs: LauncherPrefs): View? {
         val slot = binding.desktopSearchWidget
         val id = prefs.searchBarWidgetId
+        searchBarWidgetWaits = false
         if (id == 0) {
             if (slot.childCount > 0) slot.removeAllViews()
             hostedSearchWidgetId = 0
@@ -527,6 +532,11 @@ class WidgetController(
             // leaving an empty slot.
             slot.removeAllViews()
             hostedSearchWidgetId = 0
+            // Nebula: an uninstall takes the id from the host too. One the
+            // host still has, or whose new id is still to be taken over,
+            // waits for its app: the built-in bar stands in until then.
+            searchBarWidgetWaits = id in appWidgetHost.appWidgetIds || id in WidgetHostRestore.pending(activity)
+            if (searchBarWidgetWaits) return null
             viewModel.setSearchBarWidget(0, "", expectedId = id)
             Toast.makeText(activity, R.string.search_bar_widget_gone, Toast.LENGTH_SHORT).show()
             return null

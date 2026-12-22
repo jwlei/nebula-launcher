@@ -1120,7 +1120,14 @@ class LauncherViewModel(
     // with the settings their apps kept. False while the layout can't be
     // read - the map then waits for a later start instead of being dropped.
     suspend fun adoptRestoredWidgetIds(oldToNew: Map<Int, Int>): Boolean {
-        val bound = widgetBoundCheck()
+        // Nebula: a widget whose app is still to be installed is taken over too.
+        val manager = android.appwidget.AppWidgetManager.getInstance(getApplication())
+        val held = com.supernova.launcher.widget.SupernovaWidgetHost(
+            getApplication(), com.supernova.launcher.widget.SupernovaWidgetHost.HOST_ID
+        ).appWidgetIds.toSet()
+        val bound = com.supernova.launcher.data.RestoredWidgets.takenOver(held) {
+            manager.getAppWidgetInfo(it)?.provider?.flattenToString()
+        }
         if (!repository.adoptRestoredWidgetIds(oldToNew, bound)) return false
         val prefs = preferences.snapshot()
         val moved = oldToNew[prefs.searchBarWidgetId]
@@ -1130,11 +1137,10 @@ class LauncherViewModel(
         val favorites = com.supernova.launcher.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).homeScreens
         if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
         // Nebula: the drawer dock's widgets too, which it keeps by id alone:
-        // they follow the map where the new id is a widget.
-        val manager = android.appwidget.AppWidgetManager.getInstance(getApplication())
+        // they follow the map where the new id is a widget of the launcher's.
         val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
         val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
-            oldToNew[id]?.takeIf { runCatching { manager.getAppWidgetInfo(it) }.getOrNull() != null } ?: id
+            oldToNew[id]?.takeIf { it in held } ?: id
         }
         if (dock != extras.dock) preferences.set(Pref.drawerExtras, extras.copy(dock = dock).encode())
         return true

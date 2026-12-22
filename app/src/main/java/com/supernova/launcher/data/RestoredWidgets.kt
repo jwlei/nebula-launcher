@@ -41,6 +41,18 @@ internal object RestoredWidgets {
         )
     }
 
+    // Nebula: whether a new id from that map can be taken over. `held`: the
+    // ids Android's host has for the launcher. One of them with no provider to
+    // show yet is a widget whose app is still being installed on the new
+    // phone: Android keeps it, settings and all, until the app comes. It is
+    // taken over at once, since an id left out of the layout is swept away.
+    fun takenOver(
+        held: Set<Int>,
+        providerOf: (appWidgetId: Int) -> String?
+    ): (appWidgetId: Int, provider: String?) -> Boolean = { id, provider ->
+        id in held && provider != null && (providerOf(id) ?: provider) == provider
+    }
+
     fun withStaleCleared(
         model: LauncherModel,
         widgetBound: (appWidgetId: Int, provider: String?) -> Boolean

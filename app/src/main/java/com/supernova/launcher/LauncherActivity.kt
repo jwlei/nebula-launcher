@@ -3562,6 +3562,8 @@ class LauncherActivity :
             prefs.dockOverlay, prefs.showScrims,
             prefs.styleConfig, prefs.paletteSource, prefs.paletteSeed, prefs.themedIcons,
             prefs.searchBarConfig, prefs.searchBarWidgetId, HomeScreens.mode(prefs),
+            // Nebula: a restored bar widget waiting for its app is tried again as apps come.
+            viewModel.state.value.iconGeneration.takeIf { widgets.searchBarWidgetWaits } ?: 0,
             prefs.dockPaddingH, prefs.dockPaddingV,
             prefs.dockBgBehindNav,
             // What a landscape dock's width is worked out from.
