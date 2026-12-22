@@ -139,7 +139,8 @@ additions.
 - Actions for each: an app or shortcut, the drawer, search, notifications,
   quick settings, recent apps, lock screen, flashlight, screenshot, camera,
   media controls, volume and more.
-- The same actions for other apps such as Tasker, through intents
+- Search, the drawer, the feed, notifications, quick settings, recent apps,
+  settings and more for other apps such as Tasker, through intents
   (`com.jwlei.nebula.action.*`).
 
 **Setting it up**
