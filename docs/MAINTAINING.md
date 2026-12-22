@@ -457,8 +457,9 @@ then merge `dev` into `main` (`git merge --no-ff dev`) and push it, steps 2 and
    `cmdline-tools`).
 3. Tag `nebula-v<version>`, push the tag, and attach
    `app/build/outputs/apk/release/app-release.apk` to a GitHub release
-   "Nebula <version>" as `nebula-<version>.apk`, with the mapping beside it. A
-   dev release replaces the `nebula-dev` pre-release instead, with the APK as
+   "Nebula <version>" as `nebula-<version>.apk`, and nothing else: the
+   mapping stays in `local/mappings/`. A dev release replaces the `nebula-dev`
+   pre-release instead, with the APK as
    `nebula-<upstream's version>-dev.<n>.apk`; its own tag stays local (so never
    `git push --tags`). Upload the new one as a draft first, and take the old one
    down only once that is up, so the link is never left pointing at nothing.
