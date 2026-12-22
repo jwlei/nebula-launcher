@@ -1,6 +1,7 @@
 package com.supernova.launcher.ui
 
 import android.app.Activity
+import android.view.WindowManager
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LabelOrder
 import com.supernova.launcher.data.LaunchableApp
@@ -11,6 +12,9 @@ import com.supernova.launcher.data.PrivateKeys
 // way, as the list names them. A tick applies at once, with Undo in a bar
 // (AppChecklist.showLive), as Choose hidden apps does (HiddenAppsPicker).
 // Left with the list open, it closes: coming back asks for the lock again.
+// Android can take Settings' picture for Recents before that, with the list
+// still up, so its window is a secure one: the picture then shows nothing of
+// it (nor does a screenshot), on every Android version, while it is open.
 object LockedAppsPicker {
 
     // From Settings. The unlock was for this list alone: back on the home
@@ -48,7 +52,10 @@ object LockedAppsPicker {
         )
         AppChecklist(look, apps, checked, viewModel.appCatalog()::iconFor, LaunchableApp::label)
             .showLive(activity.getString(R.string.locked_apps), live)
-            ?.closeOnStop()
+            ?.apply {
+                window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                closeOnStop()
+            }
     }
 
     // The private apps after one tick: the app in, or every stored entry of

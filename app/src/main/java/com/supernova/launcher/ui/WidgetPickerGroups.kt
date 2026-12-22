@@ -10,6 +10,8 @@ import android.os.Build
 import android.os.Process
 import android.os.UserManager
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
+import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.WorkProfiles
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
@@ -195,8 +197,27 @@ object WidgetPickerGroups {
                 )
             }
         }
-        return (personal + workGroups(context, filterPackage, filter, grid, icons))
-            .sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
+        val all = personal + workGroups(context, filterPackage, filter, grid, icons)
+        // Nebula: one app's own picker was opened past its lock already.
+        val shown = if (filterPackage == null) {
+            withoutLocked(all, context.appGraph.preferences.latest, mySerial)
+        } else {
+            all
+        }
+        return shown.sortedWith(com.supernova.launcher.data.LabelOrder.by { it.label })
+    }
+
+    // Nebula: the rows without the private apps' while those are locked, as
+    // the activities picker leaves them out: a row names its app, and shows
+    // its widgets. By profile, as the row's key has it: an app private at
+    // work leaves the personal copy's row, and the other way round.
+    fun withoutLocked(
+        groups: List<WidgetPickerGroup>,
+        prefs: LauncherPrefs?,
+        ownSerial: Long
+    ): List<WidgetPickerGroup> = groups.filterNot { group ->
+        val serial = group.key.substringBefore('/', "").toLongOrNull() ?: ownSerial
+        prefs != null && PackageLock.hides(prefs, serial, group.key.substringAfter('/'))
     }
 
     private fun shortcutEntries(

@@ -5,6 +5,13 @@ package com.supernova.launcher.data
 // page after the last. Only when no page can be added is it left out.
 object AutoAdd {
 
+    // Nebula: whether the app may go on the home screen by itself. The
+    // private and the hidden set outlive an uninstall, and a restored backup
+    // brings them before the apps: installed again, such an app stays out.
+    // `key` is the sets' own ("userSerial/package/class").
+    fun mayShow(prefs: LauncherPrefs, key: String): Boolean =
+        key !in prefs.hiddenApps && !PrivateKeys.covers(prefs.lockedApps, key)
+
     fun place(current: LauncherModel, app: LaunchableApp, itemId: String, cols: Int, rows: Int): LauncherModel {
         val placed = current.items.any {
             it.itemType == ItemType.APP && it.packageName == app.packageName && it.userSerial == app.userSerial

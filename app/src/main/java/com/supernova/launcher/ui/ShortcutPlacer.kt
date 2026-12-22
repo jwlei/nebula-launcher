@@ -57,16 +57,10 @@ class ShortcutPlacer(
         if (DesktopLock.refused(activity, viewModel())) return
         when (target) {
             is ShortcutTarget.Create -> {
-                val intent = Intent(Intent.ACTION_CREATE_SHORTCUT)
-                    .setClassName(target.packageName, target.activityName)
-                // Kept in the view model: a recreate while the app's screen is
-                // up still places its answer where the row was dropped.
-                viewModel().pendingShortcutCell = cell
-                runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
-                    .onFailure {
-                        viewModel().pendingShortcutCell = null
-                        Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
-                    }
+                // Nebula: a private app's screen (a chat app's lists its
+                // chats) after its lock; refused, nothing opens.
+                val open = { openCreator(target, cell) }
+                if (!PackageLock.guardPackage(activity, target.packageName, open)) open()
             }
             is ShortcutTarget.Contact -> {
                 val contact = target.contact
@@ -78,6 +72,20 @@ class ShortcutPlacer(
             is ShortcutTarget.Action -> pickAction(target.action, cell)
             ShortcutTarget.Activities -> showActivitiesPicker(cell)
         }
+    }
+
+    // An app's own shortcut screen; its answer comes to createShortcutLauncher.
+    private fun openCreator(target: ShortcutTarget.Create, cell: DropCell?) {
+        val intent = Intent(Intent.ACTION_CREATE_SHORTCUT)
+            .setClassName(target.packageName, target.activityName)
+        // Kept in the view model: a recreate while the app's screen is
+        // up still places its answer where the row was dropped.
+        viewModel().pendingShortcutCell = cell
+        runLogged("open shortcut creator") { createShortcutLauncher.launch(intent) }
+            .onFailure {
+                viewModel().pendingShortcutCell = null
+                Toast.makeText(activity, R.string.launch_failed, Toast.LENGTH_SHORT).show()
+            }
     }
 
     // A launcher action as an icon. Jump to page asks for its page first and

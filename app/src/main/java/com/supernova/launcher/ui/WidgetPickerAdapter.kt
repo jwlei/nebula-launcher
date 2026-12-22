@@ -45,7 +45,8 @@ class WidgetPickerAdapter(
             notifyDataSetChanged()
         }
 
-    private var groups: List<WidgetPickerGroup> = emptyList()
+    var groups: List<WidgetPickerGroup> = emptyList()
+        private set
     private var query: String = ""
     // Packages currently expanded. A single-app picker (the popup "Widgets"
     // row) starts fully expanded; the general picker starts collapsed.

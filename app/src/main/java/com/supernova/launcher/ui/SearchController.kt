@@ -516,7 +516,9 @@ class SearchController(
             com.supernova.launcher.search.FolderSearchProvider(folderHits, folderIcon),
             com.supernova.launcher.search.PrivateSpaceSearchProvider(privateSpaceLabel, privateSpaceIcon),
             com.supernova.launcher.search.LockedAppsSearchProvider.of(context, viewModel),
-            com.supernova.launcher.search.CardSearchProvider { viewModel.feedCards() },
+            com.supernova.launcher.search.CardSearchProvider {
+                PrivateCards.shown(viewModel.state.value.prefs, viewModel.feedCards())
+            },
             WebSearchProvider(
                 provider = { com.supernova.launcher.search.WebEngine.of(viewModel.state.value.prefs) },
                 chips = { SearchChip.decode(viewModel.state.value.prefs.searchChips) }

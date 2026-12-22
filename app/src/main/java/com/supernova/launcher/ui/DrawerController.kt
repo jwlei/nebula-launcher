@@ -3167,7 +3167,8 @@ class DrawerController(
         val cells = dockCells(prefs, dock)
         val key = keys.joinToString() + "|${cells.columns}|$lastIconGeneration|${cells.look.iconSizePx}" +
             "|${styleKey(prefs)}|${dock.labels}|${viewModel.drawerFolderGroups().hashCode()}" +
-            "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}"
+            "|${dock.gestures.hashCode()}|${dock.swipeOpen.hashCode()}" +
+            "|${DrawerDockKey.of(viewModel.state.value, AppLock.unlocked())}"
         dockRow.show(prefs, dock, { dockEntries(keys, cells.columns) }, cells, key)
         clipSheet()
         // Nebula: those past the columns behind a "+n" (widgets have no menu row).
@@ -3276,7 +3277,11 @@ class DrawerController(
     private fun otherDockEntry(key: String): FrequentAppsRowView.Entry? {
         val items = dockItems ?: return null
         val dock = com.supernova.launcher.data.DrawerExtras.of(viewModel.state.value.prefs).dock
-        return com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.let { (serial, pkg, id) ->
+        // A private app's shortcut leaves its cell empty until the unlock, as
+        // the app itself does: its name can be a chat's.
+        return com.supernova.launcher.data.DrawerDock.shortcutOf(key)?.takeUnless { (serial, pkg) ->
+            PackageLock.hides(viewModel.state.value.prefs, serial, pkg)
+        }?.let { (serial, pkg, id) ->
             FrequentAppsRowView.Entry(
                 dock.names[key].orEmpty(),
                 items.shortcutIcon(serial, pkg, id),

@@ -87,7 +87,7 @@ class FeedCardRoutes(
                 menus = menus
             ),
             longPressMenu = !inFeed
-        )
+        ).apply { hidesTarget = { PrivateCards.hides(viewModel.state.value.prefs, it) } }
 
     private fun appForCardTarget(target: String): LaunchableApp? {
         val (body, serial) = LaunchTarget.split(target)

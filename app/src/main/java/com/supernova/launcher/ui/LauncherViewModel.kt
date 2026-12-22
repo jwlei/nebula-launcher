@@ -583,7 +583,9 @@ class LauncherViewModel(
                 preferences.flow.first(), repository.modelFlow.first().screen
             )
             if (!prefs.autoAddApps) return@launch
-            val app = catalog.mainActivityFor(packageName, userSerial) ?: return@launch
+            // Nebula: nor a private or hidden app installed again.
+            val app = catalog.mainActivityFor(packageName, userSerial)
+                ?.takeIf { com.supernova.launcher.data.AutoAdd.mayShow(prefs, hiddenKey(it)) } ?: return@launch
             repository.autoAddApp(app, prefs.gridCols, prefs.gridRows)
         }
     }

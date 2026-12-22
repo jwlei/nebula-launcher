@@ -479,8 +479,9 @@ class FeedController(
             launch {
                 // Card edits made while the pane is open (editor sheet on top),
                 // and moves. The first emission is where they stood as it
-                // opened, which the rebuild below shows.
-                viewModel.state.map { it.model.feedCards to it.model.feedOrder }
+                // opened, which the rebuild below shows. Nebula: and an app
+                // made private, which its cards leave out (PrivateCards).
+                viewModel.state.map { Triple(it.model.feedCards, it.model.feedOrder, it.prefs.lockedApps) }
                     .distinctUntilChanged().drop(1).collect { rebuild() }
             }
         }
@@ -525,6 +526,8 @@ class FeedController(
     // card on each return. (A runtime permission taken back ends the process.)
     fun refreshSources() {
         if (!shown) return
+        // Private apps drawn while unlocked: leaving the home screen locked them.
+        if (drawnUnlocked && !AppLock.unlocked()) rebuild()
         mediaSource.refresh()
         if (calendarSource.state.value == CalendarCardSource.CalendarState.NeedsPermission) calendarSource.refresh()
         if (contactsSource.state.value == ContactsCardSource.ContactsState.NeedsPermission) contactsSource.refresh()
@@ -539,6 +542,7 @@ class FeedController(
             return
         }
         rebuildPending = false
+        drawnUnlocked = AppLock.unlocked()
         val prefs = viewModel.state.value.prefs
         // The built-in cards with something to show, by their order key.
         val builtIns = HashMap<String, FeedAdapter.Row>()
@@ -565,7 +569,8 @@ class FeedController(
             }
         }
         val rows = ArrayList<FeedAdapter.Row>()
-        FeedOrder.layout(viewModel.feedOrder(), viewModel.feedCards(), builtIns.keys).forEach { entry ->
+        val cards = PrivateCards.shown(prefs, viewModel.feedCards())
+        FeedOrder.layout(viewModel.feedOrder(), cards, builtIns.keys).forEach { entry ->
             val card = entry.card
             rows.add(if (card != null) FeedAdapter.Row.Custom(card) else builtIns.getValue(entry.key))
         }
@@ -622,6 +627,9 @@ class FeedController(
     }
 
     private var rebuildPending = false
+
+    // Nebula: whether the rows were last built with the private apps unlocked.
+    private var drawnUnlocked = false
 
     // Moving cards: a long-press picks one up and a drag moves it.
     private val cardOrder = FeedCardOrder(adapter, viewModel)

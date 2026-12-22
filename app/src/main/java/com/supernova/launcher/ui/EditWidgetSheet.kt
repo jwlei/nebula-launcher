@@ -10,10 +10,13 @@ import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.supernova.launcher.R
+import com.supernova.launcher.appGraph
 import com.supernova.launcher.databinding.ActivityLauncherBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -109,6 +112,13 @@ class EditWidgetSheet(
                 scrim.alpha = (1f + slideOffset).coerceIn(0f, 1f)
             }
         })
+        // Nebula: left open through the screen going off, which locks the
+        // private apps again (AppLock.relock), it comes back without them.
+        activity.lifecycle.addObserver(
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_START) adapter.leaveOutLocked(activity)
+            }
+        )
     }
 
     private fun instant() = !Animations.enabled(viewModel.state.value.prefs)
@@ -150,6 +160,9 @@ class EditWidgetSheet(
         scrim.alpha = if (instant()) 1f else 0f
         scrim.visibility = View.VISIBLE
         onTurned()
+        // Nebula: the last list shows until the new one is ready (load), and
+        // may be from while the private apps were unlocked.
+        adapter.leaveOutLocked(activity)
         behavior.settle(sheet, BottomSheetBehavior.STATE_COLLAPSED, instant())
         load()
     }
@@ -246,6 +259,14 @@ class EditWidgetSheet(
         const val SEE_THROUGH = 0xF5
         const val EDGE = 0x24FFFFFF
     }
+}
+
+// Nebula: takes the private apps' rows out of the list as it stands, where
+// they are locked by now (WidgetPickerGroups.withoutLocked).
+private fun WidgetPickerAdapter.leaveOutLocked(context: Context) {
+    val graph = context.appGraph
+    val left = WidgetPickerGroups.withoutLocked(groups, graph.preferences.latest, graph.catalog.ownSerial)
+    if (left.size < groups.size) submit(left, expandAll = false)
 }
 
 // The sheet settles on a scroller, which the system's animation scale

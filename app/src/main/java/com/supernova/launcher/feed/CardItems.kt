@@ -34,6 +34,15 @@ object CardItems {
     fun of(card: FeedCard): List<CardAction> =
         listOfNotNull(tile(card).takeUnless { isWidget(card) }) + card.actions
 
+    // Nebula: whether the card has anything to draw while the targets
+    // `hidden` names are left off it (a private app's, ui/PrivateCards): its
+    // widget, or an app or shortcut still there. One with none to begin with
+    // shows as it always did.
+    fun shows(card: FeedCard, hidden: (String) -> Boolean): Boolean {
+        val items = of(card)
+        return isWidget(card) || items.isEmpty() || items.any { !hidden(it.target) }
+    }
+
     // The list written back. With the large tile on, the first item becomes
     // the featured one; a widget card keeps its widget and takes the list as
     // its actions. At most MAX actions either way.

@@ -57,6 +57,11 @@ class CardViewBinder(
     // once it has a size.
     var fillSpace: (() -> com.supernova.launcher.feed.CardFill.Box?)? = null
 
+    // Nebula: the targets left off a card, a private app's (PrivateCards).
+    // Only off what is drawn: the menu gets the card whole, as Edit and
+    // Fullscreen write it back.
+    var hidesTarget: (String) -> Boolean = { false }
+
     private var cardColor: Int = DEFAULT_CARD_COLOR
     private var textColor: Int = Color.WHITE
     private var accentColor: Int = Color.WHITE
@@ -240,7 +245,7 @@ class CardViewBinder(
         val type = FeaturedType.fromName(card.featuredType)
         val shown: Boolean = when (type) {
             FeaturedType.APP, FeaturedType.SHORTCUT -> {
-                val target = card.featuredTarget
+                val target = card.featuredTarget?.takeUnless(hidesTarget)
                 if (target == null) {
                     false
                 } else {
@@ -318,7 +323,7 @@ class CardViewBinder(
         flow.removeAllViews()
         val context = flow.context
         var count = 0
-        card.actions.take(FeedCard.MAX_ACTIONS).forEach { action ->
+        card.actions.take(FeedCard.MAX_ACTIONS).filterNot { hidesTarget(it.target) }.forEach { action ->
             val type = FeaturedType.fromName(action.type) ?: return@forEach
             if (type == FeaturedType.WIDGET) return@forEach
             val label = action.label.ifBlank {
