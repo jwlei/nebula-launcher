@@ -895,7 +895,14 @@
     <string name="about_full_changelog">Full changelog</string>
     <string name="a11y_move_earlier">Move earlier</string>
     <string name="a11y_move_later">Move later</string>
-    <!-- The button in Home screen previews that switches between its two views. -->
+    <!-- Home screen previews: the title, a page's menu and its button, and the setting. -->
+    <string name="previews_title">Home screens</string>
+    <string name="previews_more">More for page %1$d</string>
+    <string name="previews_make_home">Make home page</string>
+    <string name="previews_remove_page">Remove page</string>
+    <string name="previews_remember">Remember previews layout</string>
+    <string name="previews_remember_summary">Home screen previews open as you left them, as a grid or a row. When off, always as a grid.</string>
+    <!-- The buttons in Home screen previews that switch between its two views. -->
     <string name="previews_as_grid">Show the pages in a grid</string>
     <string name="previews_as_row">Show the pages in a row</string>
     <string name="a11y_item_menu">Options</string>

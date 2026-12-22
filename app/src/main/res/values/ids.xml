@@ -25,10 +25,15 @@
     <!-- Nebula: a home page already has its screen reader actions (HomePageActions). -->
     <item name="tag_home_page_actions" type="id" />
     <!-- Nebula: Desktop previews (PagePreviewGrid): what holds the pages in
-         each view, and the button that switches. -->
+         each view, the title, and the bar with its buttons. -->
     <item name="desktop_previews_grid" type="id" />
     <item name="desktop_previews_row" type="id" />
-    <item name="desktop_previews_view" type="id" />
+    <item name="desktop_previews_title" type="id" />
+    <item name="desktop_previews_bar" type="id" />
+    <item name="desktop_previews_as_row" type="id" />
+    <item name="desktop_previews_as_grid" type="id" />
+    <item name="desktop_previews_add" type="id" />
+    <item name="desktop_previews_done" type="id" />
     <!-- View tag: the dock rank a dock slot stands for. -->
     <item name="tag_dock_rank" type="id" />
     <!-- View tag: a desktop icon's WorkspaceCanvas.IconFit, how it shrinks

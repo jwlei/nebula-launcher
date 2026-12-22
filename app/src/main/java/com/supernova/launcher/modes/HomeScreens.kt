@@ -21,9 +21,13 @@ data class HomeScreens(
     // The screens with a home screen of their own, and their grids
     // (ScreenLayouts).
     val screens: ScreenSettings = ScreenSettings(),
-    // Desktop previews in a row rather than the grid, as its button left it.
-    val previewsInRow: Boolean = false
+    // Desktop previews in a row rather than the grid, as last left, and
+    // whether they open so again; if not, always as the grid.
+    val previewsInRow: Boolean = false,
+    val previewsRemembered: Boolean = true
 ) {
+    val previewsOpenInRow: Boolean get() = previewsRemembered && previewsInRow
+
     fun encode(): String = if (this == EMPTY) "" else json.encodeToString(serializer(), this)
 
     companion object {
@@ -67,6 +71,9 @@ data class HomeScreens(
 
         fun withPreviewsInRow(prefs: LauncherPrefs, inRow: Boolean): LauncherPrefs =
             prefs.copy(homeScreens = of(prefs).copy(previewsInRow = inRow).encode())
+
+        fun withPreviewsRemembered(prefs: LauncherPrefs, on: Boolean): LauncherPrefs =
+            prefs.copy(homeScreens = of(prefs).copy(previewsRemembered = on).encode())
 
         fun list(prefs: LauncherPrefs): HomeList = of(prefs).list
 

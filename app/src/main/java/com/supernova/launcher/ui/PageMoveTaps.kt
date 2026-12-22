@@ -2,11 +2,13 @@ package com.supernova.launcher.ui
 
 import android.os.SystemClock
 
-// Nebula: the move arrows of Desktop previews. A move puts another page under
+// Nebula: the moves in Desktop previews. An arrow here is a screen reader's
+// Move earlier or Move later on the picture in one place. A move puts another page under
 // the arrow that was tapped, so a second tap on it moved that page, and the
 // two were back where they started. The same arrow tapped again at once moves
 // the same page on instead; after a pause it is the arrow of the page above
-// it. A page dragged to its place is the one that was held, never the arrow's.
+// it. A page dragged to its place, or moved by its own menu, is that page,
+// never the arrow's.
 // Nothing moves while the last move is not on screen yet.
 class PageMoveTaps(private val clock: () -> Long = SystemClock::uptimeMillis) {
 

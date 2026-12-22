@@ -932,7 +932,7 @@ class LauncherActivity :
             override fun accentColor(): Int =
                 AccentTheme.color(this@LauncherActivity, viewModel.state.value.prefs)
             override var previewsInRow: Boolean
-                get() = HomeScreens.of(viewModel.state.value.prefs).previewsInRow
+                get() = HomeScreens.of(viewModel.state.value.prefs).previewsOpenInRow
                 set(inRow) = viewModel.set(
                     com.supernova.launcher.data.Pref.homeScreens,
                     HomeScreens.withPreviewsInRow(viewModel.state.value.prefs, inRow).homeScreens
@@ -966,6 +966,10 @@ class LauncherActivity :
             override val refusesDrag = {
                 com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)
             }
+            override val home = DesktopPreviewsOverlay.Home(
+                { listOf(binding.dockBar, binding.desktopSearchBar, binding.desktopSearchWidget) },
+                windowBlur.source(), ::popupSurface, privateSpaceCard.host::showMenu
+            )
             override fun movePage(from: Int, to: Int, dragged: Boolean) {
                 if (com.supernova.launcher.ui.DesktopLock.refused(this@LauncherActivity, viewModel)) return
                 val count = workspaceAdapter.realPageCount

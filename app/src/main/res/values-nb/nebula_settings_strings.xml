@@ -720,7 +720,14 @@
     <string name="about_full_changelog">Hele endringsloggen</string>
     <string name="a11y_move_earlier">Flytt tidligere</string>
     <string name="a11y_move_later">Flytt senere</string>
-    <!-- The button in Home screen previews that switches between its two views. -->
+    <!-- Home screen previews: the title, a page's menu and its button, and the setting. -->
+    <string name="previews_title">Startskjermer</string>
+    <string name="previews_more">Mer for side %1$d</string>
+    <string name="previews_make_home">Gjør til startside</string>
+    <string name="previews_remove_page">Fjern siden</string>
+    <string name="previews_remember">Husk visningen av sideoversikten</string>
+    <string name="previews_remember_summary">Oversikten over sidene åpner slik du forlot den, som rutenett eller rad. Når dette er av, alltid som rutenett.</string>
+    <!-- The buttons in Home screen previews that switch between its two views. -->
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
     <string name="a11y_item_menu">Valg</string>

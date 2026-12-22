@@ -1,21 +1,21 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.core.view.doOnLayout
 import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherRepository
-import com.supernova.launcher.runLogged
+import com.supernova.launcher.ui.theme.ResolvedSurface
 
 // Full-screen desktop-previews overlay (the DESKTOP_PREVIEWS action): page
-// thumbnails over a dim scrim, in a grid or (Nebula: a button switches,
-// PagePreviewGrid) in a horizontal row, with jump / set-default /
-// remove / reorder / add-page controls. Thumbnails are live renders of
-// the attached page views captured ONCE per (re)build, small. Pages the
+// thumbnails over the wallpaper, blurred and darkened (Nebula:
+// PreviewWallpaper), in a grid or (Nebula: PagePreviewGrid) in a horizontal
+// row, as the bar at the foot has it (PreviewBar), which also adds a page. A
+// page's own menu sets it as the home page, removes it and moves it
+// (PreviewPageAction). Thumbnails are live renders of the attached page
+// views captured ONCE per (re)build, small (PreviewPictures). Pages the
 // pager has recycled (beyond its offscreen window) draw as a numbered
 // placeholder at first; Nebula then has the pager bind every page for a
 // moment (bindAllPages) and draws them all - the pager, not this,
@@ -43,6 +43,19 @@ class DesktopPreviewsOverlay(
         val layout: () -> Any
     )
 
+    // Nebula: what the previews show of the home screen besides its pages,
+    // and what they take from it.
+    class Home(
+        // The dock, the search bar and the widget in its place.
+        val chrome: () -> List<View>,
+        // The window's blur of the wallpaper, while there is no picture of it.
+        val wallpaperBlur: WindowBlur.Source,
+        // The popup menu's look, which the bar wears.
+        val surface: () -> ResolvedSurface,
+        // Opens the launcher's own menu on a button, with those rows.
+        val showMenu: (anchor: View, rows: (SupernovaPopupMenu) -> Unit) -> Unit
+    )
+
     interface Host {
         fun pageCount(): Int
         fun currentPage(): Int
@@ -50,32 +63,32 @@ class DesktopPreviewsOverlay(
         // The live view rendering this page, when the pager still has one.
         fun pageViewFor(page: Int): View?
         fun accentColor(): Int
-        // Nebula: the row rather than the grid, as last left. Kept when set.
+        // Nebula: whether they open as the row rather than the grid. What
+        // it is set to is kept.
         var previewsInRow: Boolean
         fun jumpToPage(page: Int)
         fun addPage()
         fun removePage(page: Int)
-        // dragged (Nebula): let go there, not a tap on an arrow.
+        // dragged (Nebula): this very page, let go there or moved by its own
+        // menu; else a screen reader's action, which may be repeated in place.
         fun movePage(from: Int, to: Int, dragged: Boolean = false)
         fun setDefaultPage(page: Int)
         // Nebula: Lock layout is on, and the message has said so.
         val refusesDrag: () -> Boolean
+        val home: Home
     }
 
-    // The pages the last build drew as a number, with no view to draw from,
-    // or (Nebula) without their widgets.
-    private val unfinished = mutableSetOf<Int>()
+    // Nebula: one opening of them: what stands on the scrim from then on.
+    private class Shown(
+        val scrim: PreviewScrim, val wallpaper: PreviewWallpaper, val title: PreviewTitle, val bar: PreviewBar
+    )
 
-    private var overlay: FrameLayout? = null
-    // Nebula: the row or the grid on show, the button that switches between
-    // them, and a page held and moved over it.
+    private var overlay: Shown? = null
+    // Nebula: the row or the grid on show, and a page held and moved over it.
     private var board: PreviewBoard? = null
-    private var viewButton: PreviewViewButton? = null
     private var drag: PagePreviewDrag? = null
-    // By page.
-    private val bitmaps = mutableMapOf<Int, Bitmap>()
-    // Nebula: the layout they were taken of (Pager.layout).
-    private var drawn: Any? = null
+    private val pictures = PreviewPictures(container, pager, host)
+    private val behindThem = PreviewHome(container, host.home.wallpaperBlur)
 
     // Nebula: set when a page goes, comes or moves. The previews still show the old
     // ones, whose controls would act on other pages until it is built again (rebuild).
@@ -83,10 +96,14 @@ class DesktopPreviewsOverlay(
 
     val isShowing: Boolean get() = overlay != null
 
-    fun show() {
+    // editing (Nebula): opened from edit mode, whose bar has Done and names
+    // Add page.
+    fun show(editing: Boolean = false) {
         if (isShowing) return
-        val scrim = FrameLayout(context).apply {
-            setBackgroundColor(SCRIM_COLOR)
+        // One still fading away has the home screen half in sight.
+        behindThem.comeBack()
+        val wallpaper = PreviewWallpaper(container)
+        val scrim = PreviewScrim(context, wallpaper).apply {
             isClickable = true
             // A second finger is the picture's in the hand (PagePreviewDrag).
             isMotionEventSplittingEnabled = false
@@ -99,41 +116,61 @@ class DesktopPreviewsOverlay(
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         scrim.elevation = context.dp(ELEVATION_DP).toFloat()
-        overlay = scrim
-        viewButton = PreviewViewButton(context).also {
-            it.onTap(action = ::switchView)
-            scrim.addView(it)
+        val bar = PreviewBar(context, host.accentColor(), host.home.surface().surface, editing)
+        val shown = Shown(scrim, wallpaper, PreviewTitle(context), bar)
+        overlay = shown
+        scrim.addView(shown.title)
+        scrim.addView(bar)
+        bar.row.setOnClickListener { act { switchView(toRow = true) } }
+        bar.grid.setOnClickListener { act { switchView(toRow = false) } }
+        bar.add.setOnClickListener {
+            act(ofPage = false) {
+                addedAt = host.pageCount()
+                host.addPage()
+            }
         }
+        bar.done?.setOnClickListener { dismiss() }
         onShowing(true)
         layOut(inRow = host.previewsInRow, fillIn = true)
         val duration = animationMs(OPEN_MS)
-        if (duration <= 0L) return
-        scrim.alpha = 0f
-        scrim.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT).start()
+        if (duration > 0L) {
+            scrim.alpha = 0f
+            scrim.animate().alpha(1f).setDuration(duration).setInterpolator(Motion.OUT)
+                .setUpdateListener { if (overlay === shown) behindThem.follow(scrim.alpha) }.start()
+        }
+        wallpaper.load { found ->
+            if (overlay !== shown) return@load
+            if (!found) {
+                scrim.openToWallpaper()
+                behindThem.makeWay(under = scrim.elevation, progress = scrim.alpha)
+            }
+            scrim.invalidate()
+            board?.redraw(openings = !found)
+        }
     }
 
     // Nebula: in place, with the pictures there are, unless the pages have
     // changed since. Like a page's own controls, not with one in the hand or
-    // on its way (onTap): the build would show the old pages as up to date.
-    private fun switchView() {
-        val toRow = board?.grid ?: return
+    // on its way (act): the build would show the old pages as up to date.
+    private fun switchView(toRow: Boolean) {
+        if (board?.grid != toRow) return
         host.previewsInRow = toRow
-        layOut(toRow, fillIn = pager.layout() !== drawn)
+        layOut(toRow, fillIn = pictures.outdated)
     }
 
     private fun layOut(inRow: Boolean, fillIn: Boolean) {
-        val scrim = overlay ?: return
+        val shown = overlay ?: return
         drag?.cancel()
-        board?.let { scrim.removeView(it.room) }
+        board?.let { shown.scrim.removeView(it.room) }
         val next = PreviewBoard(context, grid = !inRow)
         next.onTapBeside { dismiss() }
-        // Under the button.
-        scrim.addView(
+        // Under the title and the bar.
+        shown.scrim.addView(
             next.room, 0,
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
         )
         board = next
-        viewButton?.offer(grid = inRow)
+        if (shown.wallpaper.missing) next.redraw(openings = true)
         drag = PagePreviewDrag(
             next.scroll, next.pages, animationMs,
             mayLift = { board != null && !behind && !host.refusesDrag() },
@@ -152,37 +189,45 @@ class DesktopPreviewsOverlay(
     }
 
     // Closed at once; only its picture fades. The scrim still takes the
-    // touches on it meanwhile, and its controls do nothing (onTap). instant:
+    // touches on it meanwhile, and its controls do nothing (act). instant:
     // for a reset nobody sees, where a fade might not run.
     fun dismiss(instant: Boolean = false) {
-        val scrim = overlay ?: return
+        val shown = overlay ?: return
+        val scrim = shown.scrim
         // Let go of too: it holds the row and its pictures.
         drag?.cancel()
         drag = null
         overlay = null
         board = null
-        viewButton = null
         onShowing(false)
         // Those on show now: opened again mid-fade, it has its own.
-        val shown = bitmaps.values.toList()
-        bitmaps.clear()
+        val drawn = pictures.letGo()
         scrim.animate().cancel()
         val remove = Runnable {
             container.removeView(scrim)
-            shown.forEach { it.recycle() }
+            shown.wallpaper.close()
+            drawn.forEach { it.recycle() }
+            if (overlay == null) behindThem.comeBack()
         }
         val duration = if (instant) 0L else animationMs(CLOSE_MS)
         if (duration <= 0L) {
             remove.run()
         } else {
-            scrim.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT).withEndAction(remove).start()
+            scrim.animate().alpha(0f).setDuration(duration).setInterpolator(Motion.OUT)
+                .setUpdateListener { if (overlay == null) behindThem.follow(scrim.alpha) }
+                .withEndAction(remove).start()
         }
     }
 
     // A control's tap, while it is on an overlay that is still open. ofPage:
     // a page's own control, which stands for that page only while the row is
     // up to date. None acts while a page is in the hand.
-    private fun View.onTap(ofPage: Boolean = true, action: () -> Unit) = setOnClickListener {
+    // How many pages there were when "+" was tapped: the build that has more
+    // shows the last one. Builds before the new page is stored have no more,
+    // and nor has any after an add that was refused.
+    private var addedAt = Int.MAX_VALUE
+
+    private fun act(ofPage: Boolean = true, action: () -> Unit) {
         val free = board != null && drag?.active != true
         if (free && !(ofPage && behind)) action()
     }
@@ -197,60 +242,42 @@ class DesktopPreviewsOverlay(
     // while a change is on its way, which builds the row again itself.
     fun rebuild(fillIn: Boolean = true) {
         behind = false
-        val board = board ?: return
+        val board = board
+        val shown = overlay
+        if (board == null || shown == null) return
         drag?.cancel()
         board.pages.removeAllViews()
-        if (fillIn) recycleBitmaps() else unfinished.forEach { bitmaps.remove(it)?.recycle() }
-        unfinished.clear()
+        pictures.start(again = fillIn)
 
         val pages = host.pageCount()
-        val sizes = PreviewSizes(container, tiles = if (pages < LauncherRepository.MAX_PAGES) pages + 1 else pages)
+        val sizes = PreviewSizes(container, pages, shown.title.lineHigh)
         board.place(sizes)
-        viewButton?.place(sizes.insets)
+        shown.title.place(sizes.insets)
+        shown.bar.place(sizes.screen.width, sizes.insets)
+        shown.bar.show(inGrid = board.grid, mayAdd = pages < LauncherRepository.MAX_PAGES)
         val tiles = PagePreviewTiles(
-            context, host, if (board.grid) sizes.grid else sizes.row, sizes.fit.cellWidth.takeIf { board.grid }
-        ) { view, ofPage, action -> view.onTap(ofPage, action) }
+            context, host, shown.wallpaper, if (board.grid) sizes.grid else sizes.row,
+            if (board.grid) PreviewCell(sizes.fit.cellWidth, sizes.gap) else null
+        ) { action -> act(action = action) }
         for (page in 0 until pages) {
-            val bitmap = bitmaps[page] ?: capturePage(page, sizes.captured.width, sizes.captured.height)
-            if (bitmap == null) unfinished += page else bitmaps[page] = bitmap
-            val column = tiles.page(page, bitmap) {
+            val column = tiles.page(page, pictures.of(page, sizes.captured)) {
                 host.jumpToPage(page)
                 dismiss()
             }
-            drag?.watch(column.getChildAt(0))
+            column.pagePicture?.let { drag?.watch(it) }
             board.pages.addView(column)
         }
-        board.pages.addView(tiles.add())
-        drawn = pager.layout()
-        if (!fillIn || unfinished.isEmpty()) return
-        pager.bindAllPages { if (this.board != null && !behind) rebuild(fillIn = pager.layout() !== drawn) }
-    }
-
-    // A small live render of the page view, on a picture of the whole screen
-    // (Nebula: where the page lies on it). Runs once per (re)build.
-    private fun capturePage(page: Int, thumbWidth: Int, thumbHeight: Int): Bitmap? {
-        val view = host.pageViewFor(page) ?: return null
-        if (view.width <= 0 || view.height <= 0) return null
-        if (!pager.hasWidgets(view)) unfinished += page
-        val list = view.parent as View
-        val at = Rect().also { container.offsetDescendantRectToMyCoords(list, it) }
-        val bitmap = Bitmap.createBitmap(thumbWidth, thumbHeight, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val scale = thumbWidth / container.width.toFloat()
-        canvas.scale(scale, scale)
-        canvas.translate(at.left.toFloat(), (at.top + view.top).toFloat())
-        runLogged("draw page preview") { view.draw(canvas) }
-        return bitmap
-    }
-
-    private fun recycleBitmaps() {
-        bitmaps.values.forEach { it.recycle() }
-        bitmaps.clear()
+        // A page "+" added may lie past what is in sight: scrolled to, once.
+        if (pages > addedAt) {
+            addedAt = Int.MAX_VALUE
+            board.pages.doOnLayout { board.show(pages - 1) }
+        }
+        pictures.end()
+        if (!fillIn || pictures.whole) return
+        pager.bindAllPages { if (this.board != null && !behind) rebuild(fillIn = pictures.outdated) }
     }
 
     private companion object {
-        // 70%-black dim, matching the immersive folder scrim.
-        const val SCRIM_COLOR = -0x4D000000
         const val ELEVATION_DP = 24
 
         const val FROM_SCALE = 0.95f

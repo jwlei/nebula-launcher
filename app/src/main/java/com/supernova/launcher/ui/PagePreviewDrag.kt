@@ -20,7 +20,7 @@ import kotlin.math.hypot
 class PagePreviewDrag(
     // A ScrollView for the grid, a HorizontalScrollView for the row.
     private val scroll: FrameLayout,
-    // A column for each page, then the "+".
+    // A column for each page, its picture first.
     private val row: ViewGroup,
     // A duration under the launcher's animation settings (Animations.duration).
     private val animationMs: (Long) -> Long,
@@ -44,6 +44,7 @@ class PagePreviewDrag(
     private var places = PreviewPlaces(emptyList(), 0, 0)
     private var from = 0
     private var target = 0
+    private val slot = PreviewSlot(row.context)
     private var startScrollX = 0
     private var startScrollY = 0
     private var lastX = 0f
@@ -69,6 +70,7 @@ class PagePreviewDrag(
 
     init {
         val room = scroll.parent as ViewGroup
+        row.background = slot
         listOf(room, scroll, row).forEach {
             // The page in the hand is drawn past the row's edges.
             it.clipChildren = false
@@ -82,7 +84,7 @@ class PagePreviewDrag(
     }
 
     // No long-click listener: a screen reader would offer a hold that does
-    // nothing for it. The arrows are its way.
+    // nothing for it. The moves in the page's menu are its way.
     @SuppressLint("ClickableViewAccessibility")
     fun watch(thumb: View) = thumb.setOnTouchListener { view, ev -> onTouch(view, ev) }
 
@@ -114,7 +116,7 @@ class PagePreviewDrag(
     }
 
     private fun lift(thumb: View) {
-        val pages = row.children.toList().dropLast(1)
+        val pages = row.children.toList()
         // A page alone has nowhere to go.
         if (pages.size < 2) return
         spent = true
@@ -136,6 +138,8 @@ class PagePreviewDrag(
         column.animate().cancel()
         column.animate().scaleX(LIFT).scaleY(LIFT).setDuration(animationMs(LIFT_MS)).setInterpolator(Motion.OUT).start()
         column.translationZ = row.dp(LIFT_DP).toFloat()
+        column.pagePicture?.held = true
+        slot.show(column, places.offset(from, target))
         column.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
     }
 
@@ -163,6 +167,7 @@ class PagePreviewDrag(
         val was = target
         target = places.nearest(column.left + column.translationX, column.top + column.translationY)
         if (target == was) return
+        slot.show(column, places.offset(from, target))
         columns.forEachIndexed { page, other ->
             val to = places.offset(page, target)
             if (page != from && to != places.offset(page, was)) {
@@ -188,8 +193,12 @@ class PagePreviewDrag(
 
     // Every page to its place with the held one at `to`.
     private fun settle(to: Int) {
+        slot.hide()
         columns.forEachIndexed { page, column ->
-            slide(column, places.offset(page, to), animationMs(SHIFT_MS)) { column.translationZ = 0f }
+            slide(column, places.offset(page, to), animationMs(SHIFT_MS)) {
+                column.translationZ = 0f
+                column.pagePicture?.held = false
+            }
         }
     }
 
@@ -197,7 +206,8 @@ class PagePreviewDrag(
     private fun edgeStep(): Int {
         val at = IntArray(2).also(scroll::getLocationOnScreen)
         val start = (if (grid) at[1] else at[0]).toFloat()
-        val end = start + if (grid) scroll.height else scroll.width
+        // A tall grid runs on under the bar, by its padding.
+        val end = start + if (grid) scroll.height - row.paddingBottom else scroll.width
         return FolderReorderMath.edgeScrollStep(
             if (grid) lastY else lastX, start, end, scroll.dp(EDGE_DP).toFloat(), scroll.dp(EDGE_STEP_DP).toFloat()
         ).toInt()
@@ -206,7 +216,7 @@ class PagePreviewDrag(
     private companion object {
         const val EDGE_DP = 48
         const val EDGE_STEP_DP = 8
-        const val LIFT = 1.05f
+        const val LIFT = 1.1f
         const val LIFT_DP = 6
         const val LIFT_MS = Motion.DRAG_LIFT_MS
         const val SHIFT_MS = Motion.REORDER_SHIFT_MS
@@ -220,10 +230,10 @@ internal data class PreviewOffset(val x: Int, val y: Int)
 // Where the pages stand, in page order, and how they lie with the page `from`
 // taken to another place: each page between goes one place back or on. Along a
 // line that is by the held page's width and the gap after it, as the row's
-// columns differ in width with the controls they have. To another line of
-// the grid, whose columns are all alike, it is to where that place's page
-// stood. The row is one line. Right to left needs nothing of its own: later
-// pages just lie further left.
+// columns may differ in width. To another line of the grid, whose columns
+// are all alike, it is to where that place's page stood. The row is one
+// line. Right to left needs nothing of its own: later pages just lie further
+// left.
 internal class PreviewPlaces(
     private val boxes: List<PreviewBox>,
     private val from: Int,

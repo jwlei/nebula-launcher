@@ -50,6 +50,18 @@ class HomeListTest {
         assertEquals("", HomeScreens.withPreviewsInRow(row, false).homeScreens)
     }
 
+    // What was stored before the setting came opens as it was left.
+    @Test
+    fun thePreviewsOpenAsLeftUnlessThatIsOff() {
+        assertEquals(false, HomeScreens().previewsOpenInRow)
+        assertEquals(true, HomeScreens.decode("""{"previewsInRow":true}""").previewsOpenInRow)
+        val row = HomeScreens.withPreviewsInRow(LauncherPrefs(), true)
+        val off = HomeScreens.withPreviewsRemembered(row, false)
+        assertEquals(false, HomeScreens.of(off).previewsOpenInRow)
+        assertEquals(false, HomeScreens.of(HomeScreens.withPreviewsInRow(off, true)).previewsOpenInRow)
+        assertEquals(true, HomeScreens.of(HomeScreens.withPreviewsRemembered(off, true)).previewsOpenInRow)
+    }
+
     @Test
     fun whatIsStoredReadsBack() {
         val screens = HomeScreens(

@@ -1,8 +1,11 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.Size
 import android.util.TypedValue
 import android.view.Gravity
@@ -12,172 +15,193 @@ import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.Space
 import android.widget.TextView
+import androidx.appcompat.content.res.AppCompatResources
+import androidx.appcompat.widget.AppCompatImageButton
 import androidx.core.view.ViewCompat
-import androidx.core.view.children
-import androidx.core.view.isVisible
+import androidx.core.widget.TextViewCompat
+import com.supernova.launcher.AppFormat
 import com.supernova.launcher.R
-import com.supernova.launcher.data.LauncherRepository
 
 // What stands in Desktop previews: each page's column, its picture over its
-// controls, and the "+".
+// number and, Nebula, the three dots that open its menu.
 internal class PagePreviewTiles(
     private val context: Context,
     private val host: DesktopPreviewsOverlay.Host,
+    private val wallpaper: PreviewWallpaper,
     private val shape: PagePreviewShape,
-    // The grid's column width; null in the row, where a column is as wide as
+    // The grid's columns; null in the row, where a column is as wide as
     // what is in it.
-    private val cell: Int?,
-    // Has a tap run the action while it may. ofPage: a page's own control.
-    private val onTap: (view: View, ofPage: Boolean, action: () -> Unit) -> Unit
+    private val cell: PreviewCell?,
+    // Runs a page's action while it may.
+    private val act: (action: () -> Unit) -> Unit
 ) {
-    // The picture is the column's first child. No bitmap: a page the pager
-    // had let go, numbered until it is bound (DesktopPreviewsOverlay.rebuild).
+    private val accent = host.accentColor()
+
+    // No bitmap: a page the pager had let go, numbered until it is bound
+    // (DesktopPreviewsOverlay.rebuild).
     fun page(page: Int, bitmap: Bitmap?, open: () -> Unit): ViewGroup {
         val pages = host.pageCount()
-        val accent = host.accentColor().takeIf { page == host.currentPage() }
-        val picture = picture(accent, bitmap?.let(::image) ?: number(page))
-        picture.contentDescription = context.getString(R.string.page_desc, page + 1, pages)
-        onTap(picture, true, open)
-        val controls = controls(page, pages)
-        return column(gapAfter = context.dp(GAP_DP)).apply {
-            addView(picture)
-            addView(controls)
-            // Nebula: the controls take a touch a little above them too, short of
-            // the page; side by side, they have no gap to share.
-            TouchRoom.attach(this, others = { listOf(picture) }) { controls.children.toList() }
+        val home = page == host.defaultPage()
+        val current = page == host.currentPage()
+        val actions = PreviewPageAction.of(page, pages, host.defaultPage())
+        val picture = PagePictureView(context, shape, accent, wallpaper).apply {
+            layoutParams = LinearLayout.LayoutParams(shape.width, shape.height)
+            addView(
+                bitmap?.let(::image) ?: number(page),
+                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            )
+            inView = current
+            contentDescription = context.getString(R.string.page_desc, page + 1, pages)
+            // The house on its number, in words.
+            if (home) ViewCompat.setStateDescription(this, context.getString(R.string.edit_home_page))
+            setOnClickListener { act(open) }
+            actions.forEach { action ->
+                ViewCompat.addAccessibilityAction(this, context.getString(action.label)) { _, _ ->
+                    act { action.run(page, host) }
+                    true
+                }
+            }
         }
-    }
-
-    fun add(): View {
-        val plus = text("+").apply { setTextSize(TypedValue.COMPLEX_UNIT_SP, PLUS_SP) }
-        val picture = picture(accent = null, plus)
-        picture.contentDescription = context.getString(R.string.add_page)
-        onTap(picture, false) { host.addPage() }
-        return column(gapAfter = 0).apply {
+        return column().apply {
             addView(picture)
-            isVisible = host.pageCount() < LauncherRepository.MAX_PAGES
+            addView(controls(page, home, current, actions))
         }
     }
 
     // The grid's columns touch, with the gap inside them.
-    private fun column(gapAfter: Int): LinearLayout = LinearLayout(context).apply {
+    private fun column(): LinearLayout = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         // A second finger is the picture's too (PagePreviewDrag).
         isMotionEventSplittingEnabled = false
-        gravity = Gravity.CENTER_HORIZONTAL
+        // The ring lies round the picture, past the column's left and top
+        // edges: a padding, set below, would cut it there.
+        clipChildren = false
+        clipToPadding = false
+        setPadding(0, 0, 0, context.dp(UNDER_DP))
         layoutParams = if (cell == null) {
             LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-            ).apply { marginEnd = gapAfter }
+            ).apply { marginEnd = context.dp(ROW_GAP_DP - PAST_DP) }
         } else {
-            setPadding(0, 0, 0, context.dp(GAP_DP))
             GridLayout.LayoutParams(
                 GridLayout.spec(GridLayout.UNDEFINED, GridLayout.TOP),
                 GridLayout.spec(GridLayout.UNDEFINED, GridLayout.START)
             ).apply {
-                width = cell
+                width = cell.width
                 // Left unset they are not zero, and a drag reads them.
                 setMargins(0, 0, 0, 0)
             }
         }
     }
 
-    private fun picture(accent: Int?, content: View): PagePictureView =
-        PagePictureView(context, shape, accent).apply {
-            layoutParams = LinearLayout.LayoutParams(shape.width, shape.height)
-            addView(
-                content,
-                FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            )
-        }
-
     private fun image(bitmap: Bitmap): View = ImageView(context).apply {
-        scaleType = ImageView.ScaleType.FIT_CENTER
+        scaleType = ImageView.ScaleType.FIT_XY
         setImageBitmap(bitmap)
     }
 
-    private fun number(page: Int): View =
-        text((page + 1).toString()).apply { textSizeOf(R.dimen.text_headline) }
-
-    private fun text(shown: String) = TextView(context).apply {
-        text = shown
+    private fun number(page: Int): View = TextView(context).apply {
+        text = AppFormat.number(context, page + 1)
         setTextColor(Color.WHITE)
         gravity = Gravity.CENTER
+        textSizeOf(R.dimen.text_headline)
     }
 
-    private fun controls(page: Int, pages: Int): ViewGroup = LinearLayout(context).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER
-        val across = cell?.coerceAtMost(CONTROLS * context.dp(WIDEST_DP)) ?: ViewGroup.LayoutParams.WRAP_CONTENT
-        layoutParams = LinearLayout.LayoutParams(across, ViewGroup.LayoutParams.WRAP_CONTENT)
-            .apply { topMargin = context.dp(CONTROLS_TOP_DP) }
-        // In the grid the page before can be a line up: no left or right.
-        val inRow = cell == null
-        if (page > 0) {
-            val name = if (inRow) R.string.move_page_left else R.string.a11y_move_earlier
-            addView(button("◀", name) { host.movePage(page, page - 1) })
+    private fun controls(page: Int, home: Boolean, current: Boolean, actions: List<PreviewPageAction>): View =
+        LinearLayout(context).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            minimumHeight = context.dp(MORE_DP)
+            // The dots' room to touch goes a little past the picture's edge.
+            val across = (cell?.let { it.width - it.gap } ?: shape.width) + context.dp(PAST_DP)
+            layoutParams = LinearLayout.LayoutParams(across, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(chip(context, page, home).apply { if (current) fill(accent) })
+            addView(Space(context), LinearLayout.LayoutParams(0, 0, 1f))
+            if (actions.isNotEmpty()) addView(more(page, actions))
         }
-        addView(star(page))
-        if (pages > 1) addView(button("✕", R.string.remove_page) { host.removePage(page) })
-        if (page < pages - 1) {
-            val name = if (inRow) R.string.move_page_right else R.string.a11y_move_later
-            addView(button("▶", name) { host.movePage(page, page + 1) })
-        }
+
+    private fun TextView.fill(color: Int) {
+        val ink = PressScale.contrast(color)
+        (background as GradientDrawable).setColor(color)
+        setTextColor(ink)
+        TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(ink))
     }
 
-    private fun star(page: Int): View {
-        val home = page == host.defaultPage()
-        return button(if (home) "★" else "☆", R.string.set_default_page) { host.setDefaultPage(page) }.apply {
-            if (home) {
-                setTextColor(host.accentColor())
-                // The filled star, in words: this one is the home page.
-                ViewCompat.setStateDescription(this, context.getString(R.string.edit_home_page))
+    private fun more(page: Int, actions: List<PreviewPageAction>): View = AppCompatImageButton(context).apply {
+        setImageResource(R.drawable.ic_more_vert)
+        imageTintList = ColorStateList.valueOf(Color.WHITE)
+        scaleType = ImageView.ScaleType.CENTER
+        setPadding(0, 0, 0, 0)
+        contentDescription = context.getString(R.string.previews_more, page + 1)
+        background = PressScale.ripple(Color.WHITE, context.dp(MORE_DP) / 2f)
+        PressScale.attach(this)
+        layoutParams = LinearLayout.LayoutParams(context.dp(MORE_DP), context.dp(MORE_DP))
+        setOnClickListener { button ->
+            act {
+                host.home.showMenu(button) { menu ->
+                    actions.forEach { action ->
+                        menu.addRow(context.getString(action.label), action.icon) {
+                            act { action.run(page, host, fromMenu = true) }
+                        }
+                    }
+                }
             }
         }
     }
 
-    private fun button(glyph: String, name: Int, action: () -> Unit): TextView = glyphText(context, glyph).apply {
-        contentDescription = context.getString(name)
-        background = PressScale.ripple(Color.WHITE, context.dp(RIPPLE_CORNER_DP).toFloat())
-        PressScale.attach(this)
-        if (cell != null) {
-            // The grid's share its column's width.
-            setPadding(0, paddingTop, 0, paddingBottom)
-            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        onTap(this, true, action)
-    }
-
     companion object {
-        // Between one page and the next.
-        const val GAP_DP = 12
-        private const val PLUS_SP = 32f
-        private const val GLYPH_SP = 16f
-        private const val GLYPH_SIDE_DP = 10
-        private const val GLYPH_TOP_DP = 6
-        private const val CONTROLS_TOP_DP = 6
-        private const val RIPPLE_CORNER_DP = 12
-        private const val CONTROLS = 4
-        private const val WIDEST_DP = 48
+        // Between one page and the next in the row.
+        private const val ROW_GAP_DP = 18
+        private const val UNDER_DP = 4
+        private const val MORE_DP = 48
+        private const val PAST_DP = 4
+        private const val CHIP_HEIGHT_DP = 26
+        private const val CHIP_WIDTH_DP = 28
+        private const val CHIP_SIDE_DP = 10
+        private const val CHIP_TOP_DP = 3
+        private const val CHIP_SP = 14f
+        private const val CHIP_FILL = 0x29FFFFFF
+        private const val HOUSE_DP = 15
 
-        // The least width the grid's controls need, and their height with
-        // the space over them, at the font size set on the phone.
-        fun controlsSize(context: Context): Size {
-            val all = glyphText(context, "◀★☆✕▶")
-            all.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
-            return Size(all.measuredWidth, all.measuredHeight + context.dp(CONTROLS_TOP_DP))
+        // The least width the controls need under a picture, and their
+        // height with the space under them, at the phone's font size.
+        fun controlsSize(context: Context, pages: Int): Size {
+            val widest = chip(context, pages - 1, home = true)
+            widest.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+            return Size(
+                widest.measuredWidth + context.dp(MORE_DP - PAST_DP),
+                maxOf(widest.measuredHeight, context.dp(MORE_DP)) + context.dp(UNDER_DP)
+            )
         }
 
-        private fun glyphText(context: Context, glyph: String) = TextView(context).apply {
-            text = glyph
-            maxLines = 1
-            gravity = Gravity.CENTER
+        // The page's number, which its picture says to a screen reader.
+        private fun chip(context: Context, page: Int, home: Boolean) = TextView(context).apply {
+            text = AppFormat.number(context, page + 1)
             setTextColor(Color.WHITE)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, GLYPH_SP)
-            val side = context.dp(GLYPH_SIDE_DP)
-            val top = context.dp(GLYPH_TOP_DP)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, CHIP_SP)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            maxLines = 1
+            includeFontPadding = false
+            minWidth = context.dp(CHIP_WIDTH_DP)
+            minHeight = context.dp(CHIP_HEIGHT_DP)
+            val side = context.dp(CHIP_SIDE_DP)
+            val top = context.dp(CHIP_TOP_DP)
             setPadding(side, top, side, top)
+            background = GradientDrawable().apply {
+                setColor(CHIP_FILL)
+                // A pill, however large the font makes it.
+                cornerRadius = context.dp(MORE_DP).toFloat()
+            }
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            if (!home) return@apply
+            val house = AppCompatResources.getDrawable(context, R.drawable.ic_home_house)?.mutate()
+            house?.setBounds(0, 0, context.dp(HOUSE_DP), context.dp(HOUSE_DP))
+            setCompoundDrawablesRelative(house, null, null, null)
+            compoundDrawablePadding = context.dp(UNDER_DP)
         }
     }
 }
+
+// A column of the grid: its width, and the part of it that is the gap after it.
+internal class PreviewCell(val width: Int, val gap: Int)

@@ -6,8 +6,6 @@
     <string name="remove_page">Fjern denne siden</string>
     <string name="page_removed">Siden er fjernet</string>
     <string name="set_default_page">Gjør dette til startsiden</string>
-    <string name="move_page_left">Flytt siden til venstre</string>
-    <string name="move_page_right">Flytt siden til høyre</string>
     <string name="settings_title">Startskjerminnstillinger</string>
     <string name="search_apps">Søk etter apper</string>
     <string name="drawer_search_hint">Søk</string>

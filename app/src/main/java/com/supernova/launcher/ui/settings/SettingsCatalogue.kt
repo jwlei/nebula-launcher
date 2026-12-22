@@ -706,6 +706,7 @@ object SettingsCatalogue {
                     set = { viewModel.set(Pref.removeEmptyPages, it) },
                     subtitle = R.string.remove_empty_pages_one_summary
                 ),
+                PreviewViewRow.row(viewModel),
                 // Nebula (I1): the page's room, folded; its summary as every
                 // surface page's ("Padding 8 × 4", across by down).
                 SettingsFold.head(R.string.padding_margins) {
