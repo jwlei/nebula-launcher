@@ -348,6 +348,18 @@
                 android:layout_height="match_parent"
                 android:visibility="gone" />
 
+            <!-- Nebula: its page indicator, the home screen's. DrawerPageDots
+                 raises it over the bars at the foot; like the home screen's
+                 it takes no touches and is no stop for a screen reader,
+                 which turns the pages by the pager's scroll actions. -->
+            <com.supernova.launcher.ui.PageIndicatorView
+                android:id="@+id/drawerPageIndicator"
+                android:layout_width="match_parent"
+                android:layout_height="24dp"
+                android:layout_gravity="bottom"
+                android:importantForAccessibility="no"
+                android:visibility="gone" />
+
             <!-- The Work tab while the work profile is paused: this card
                  stands in for its apps. -->
             <LinearLayout

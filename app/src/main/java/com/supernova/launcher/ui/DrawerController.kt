@@ -1025,6 +1025,7 @@ class DrawerController(
             if (searchingExternally || (paged && !pagedEmpty)) View.GONE else View.VISIBLE
         binding.drawerPager.visibility =
             if (!searchingExternally && paged && !pagedEmpty) View.VISIBLE else View.GONE
+        pageDots.show(viewModel.state.value.prefs)
     }
 
     private fun liftSearchRow() {
@@ -1110,7 +1111,7 @@ class DrawerController(
         // clipToPadding is false, so the list scrolls under the navigation bar
         // and comes to rest above it.
         // A dock over the list's foot adds its room there (DrawerDockRow.space).
-        val listEnd = context.dp(18) + listInset + bottomPad + dockRow.space
+        val listEnd = context.dp(DrawerPageDots.ROOM_DP) + listInset + bottomPad + dockRow.space
         binding.drawerRecycler.setPadding(sidePad + roomLeft, topPad + listTopInset, sidePad + roomRight, listEnd)
         // A page doesn't scroll, so the paged style keeps its pages where the
         // list comes to rest, and cuts them to fit there (syncPages). The
@@ -1256,6 +1257,9 @@ class DrawerController(
 
     // Nebula: the count an app's badge shows (ItemIcons), for its spoken name.
     var badgeCount: (LaunchableApp) -> Int = { 0 }
+
+    // Nebula: the paged style's page indicator, under its pages.
+    private val pageDots = DrawerPageDots(binding.drawerPageIndicator, binding.drawerPager)
 
     private val dockRow = DrawerDockRow(context).apply {
         // The list pads its end for a dock over it, and stops when none: at
@@ -4224,6 +4228,7 @@ class DrawerController(
         if (pagerAdapter.infinite && pages.size > 1 && (wasEmpty || pager.currentItem == 0)) {
             pager.setCurrentItem(pagerAdapter.firstPosition(), false)
         }
+        pageDots.show(prefs, pages.size)
         if (pages.size > 1) stockSparePages(perPage)
     }
 

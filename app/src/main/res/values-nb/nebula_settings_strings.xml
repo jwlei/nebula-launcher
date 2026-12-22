@@ -226,6 +226,7 @@
     <string name="theme_own_style">Egendefinert stil</string>
     <string name="drawer_tab_bar_shown">Fanelinje</string>
     <string name="page_indicator_look">Stil på sideindikatoren</string>
+    <string name="page_indicator_drawer_note">Gjelder også sidene i appskuffen</string>
 
     <string name="quick_words_timer">timer, still timer, sett timer, still inn timer, timer på, nedtelling</string>
     <string name="quick_words_alarm">alarm, still alarm, sett alarm, still inn alarm, alarm kl, alarm klokka, vekk meg kl, vekk meg klokka</string>

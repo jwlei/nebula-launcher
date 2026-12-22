@@ -674,7 +674,10 @@ object SettingsCatalogue {
                     }
                 }.searchableBy(R.string.home_orientation_keywords),
                 SettingItem.Header(R.string.group_pages),
-                OffSwitch.INDICATOR.row(context, viewModel, R.string.page_indicator),
+                OffSwitch.INDICATOR.row(context, viewModel, R.string.page_indicator) { prefs ->
+                    context.getString(R.string.page_indicator_drawer_note)
+                        .takeIf { prefs.drawerStyle == DrawerStyle.PAGED_GRID }
+                },
                 rows.choice(
                     R.string.page_indicator_look, IndicatorStyle.entries - IndicatorStyle.NONE,
                     { it.pageIndicatorStyle }, { EnumLabels.of(it) }

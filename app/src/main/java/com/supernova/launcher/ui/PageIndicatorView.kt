@@ -30,7 +30,8 @@ enum class IndicatorStyle {
     }
 }
 
-// The workspace's page indicator, after Launcher3's WorkspacePageIndicator:
+// The workspace's page indicator, after Launcher3's WorkspacePageIndicator.
+// Nebula: the paged app drawer's too (DrawerPageDots), without the taps.
 //
 // - DOTS: 8dp dots 12dp apart, shrunk to fit when there are many, the current
 //   page's half as big again and gliding with the scroll. A tap on one goes

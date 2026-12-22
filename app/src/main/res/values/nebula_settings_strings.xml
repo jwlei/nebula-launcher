@@ -278,6 +278,8 @@
     <!-- Switches for parts that were turned off with None or Hidden. -->
     <string name="drawer_tab_bar_shown">Tab bar</string>
     <string name="page_indicator_look">Page indicator style</string>
+    <!-- Under the Page indicator switch while the app drawer has pages of its own. -->
+    <string name="page_indicator_drawer_note">Also for the app drawer\'s pages</string>
 
     <!-- Search: what a query asks to have done (search/QuickActions). The words
          are separated by commas; translate them to what people would type. -->
