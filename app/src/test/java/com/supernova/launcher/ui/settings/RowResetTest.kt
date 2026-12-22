@@ -7,6 +7,9 @@ import com.supernova.launcher.gesture.GestureDefaults
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.modes.LauncherMode
 import com.supernova.launcher.modes.StyleGestures
+import com.supernova.launcher.ui.LabelConfig
+import com.supernova.launcher.ui.LabelContext
+import com.supernova.launcher.ui.LabelOverride
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -140,6 +143,47 @@ class RowResetTest {
         store.value = LauncherPrefs().copy(dockCount = 8)
         assertEquals(1, RowReset.toDefaults(listOf(row), LauncherPrefs(), { store.value }, store))
         assertEquals(6, store.value.dockCount)
+    }
+
+    // A page's Custom labels and the size under it, as the folders' are.
+    private fun folderLabels(): List<SettingItem> {
+        fun stored(prefs: LauncherPrefs) = LabelConfig.decode(prefs.labelConfig).stored(LabelContext.FOLDER)
+        fun own(prefs: LauncherPrefs) = stored(prefs).active()
+        fun edit(change: (LabelOverride) -> LabelOverride) {
+            val config = LabelConfig.decode(store.value.labelConfig)
+            val edited = config.with(LabelContext.FOLDER, change(stored(store.value)))
+            store.value = store.value.copy(labelConfig = edited.encode())
+        }
+        val switch = SettingItem.Toggle(1, get = ::own, set = { on -> edit { it.copy(off = !on) } })
+        val size = SettingItem.Slider(
+            2, min = 9, max = 18,
+            get = { stored(it).size ?: it.labelSize },
+            set = { v -> edit { it.copy(size = v) } },
+            display = { it.toString() }
+        )
+        size.resettable(requireNotNull(size.reset).whileOwn(::own))
+        return listOf(switch, size)
+    }
+
+    @Test
+    fun aSizeThePageOnlyInheritsIsNoChangeToIt() {
+        val now = LauncherPrefs().copy(labelSize = 15)
+        assertEquals(emptyList(), RowReset.changed(folderLabels(), now, LauncherPrefs()))
+    }
+
+    @Test
+    fun aPagesOwnLabelsAreBackAsTheyWereAfterAnUndo() = runTest {
+        val own = LabelConfig(folder = LabelOverride(size = 14)).encode()
+        val before = LauncherPrefs().copy(labelSize = 15, labelConfig = own)
+        store.value = before
+        val rows = RowReset.changed(folderLabels(), before, LauncherPrefs())
+        assertEquals(2, rows.size)
+
+        RowReset.toDefaults(rows, LauncherPrefs(), { store.value }, store)
+        assertEquals(LabelOverride(), LabelConfig.decode(store.value.labelConfig).of(LabelContext.FOLDER))
+
+        RowReset.run(rows, before, { store.value }, store)
+        assertEquals(before, store.value)
     }
 
     @Test

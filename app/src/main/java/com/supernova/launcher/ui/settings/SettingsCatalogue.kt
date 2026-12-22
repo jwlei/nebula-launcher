@@ -2553,6 +2553,10 @@ object SettingsCatalogue {
         fun customized(prefs: LauncherPrefs): Boolean = override(prefs).active()
         val rows = Rows(context, viewModel, actions)
 
+        // Under the switch: nothing to reset while the page has none of its own.
+        fun SettingItem.ofOwnLabels(): SettingItem = apply { reset?.let { resettable(it.whileOwn(::customized)) } }
+            .hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2)
+
         return listOf(
             SettingItem.Toggle(
                 R.string.labels_own,
@@ -2579,7 +2583,7 @@ object SettingsCatalogue {
                     val config = LabelConfig.decode(p.labelConfig)
                     p.copy(labelConfig = config.with(labelContext, config.stored(labelContext).copy(size = v)).encode())
                 }
-            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
+            ).ofOwnLabels(),
             SettingItem.Row(
                 R.string.label_font,
                 subtitle = {
@@ -2596,17 +2600,17 @@ object SettingsCatalogue {
                 RowReset({ a, b -> override(a).font != override(b).font }) { then ->
                     viewModel.updateLabelOverride(labelContext) { it.copy(font = override(then).font) }
                 }
-            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
+            ).ofOwnLabels(),
             SettingItem.Toggle(
                 R.string.label_shadow,
                 get = { override(it).shadow ?: it.labelShadow },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(shadow = v) } }
-            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2),
+            ).ofOwnLabels(),
             SettingItem.Toggle(
                 R.string.label_single_line,
                 get = { LabelStyler.singleLineFor(labelContext, it) },
                 set = { v -> viewModel.updateLabelOverride(labelContext) { it.copy(singleLine = v) } }
-            ).hiddenWhen(sectionHidden).waitsOn(R.string.labels_own) { !customized(it) }.nested(2)
+            ).ofOwnLabels()
         )
     }
 
