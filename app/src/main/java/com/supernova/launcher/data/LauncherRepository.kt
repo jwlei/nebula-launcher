@@ -1198,7 +1198,8 @@ class LauncherRepository(private val context: Context) {
 
     data class ImportResult(
         val restored: Int,
-        val droppedMissingApps: Int,
+        // Nebula: the apps not on this phone (SkippedApps).
+        val droppedApps: List<SkippedApp>,
         val widgetsNeedingRebind: Int,
         // Another launcher's items Supernova has no place for.
         val leftOut: Int = 0,
@@ -1212,9 +1213,13 @@ class LauncherRepository(private val context: Context) {
         // fit, named before it is confirmed (ImportChanges).
         val changes: Set<com.supernova.launcher.data.imports.ImportChange> = emptySet()
     ) {
+        val droppedMissingApps: Int get() = droppedApps.size
+
         // What an import tells the user, a sentence for each count:
         // "Restored 12 items. Skipped 1 missing app." Before it is
-        // confirmed, the first says what it will restore.
+        // confirmed, the first says what it will restore. Nebula: and the
+        // missing apps are named on a line under their sentence; not after
+        // it, in a toast, which Android 12 and later cut at two lines.
         fun summary(res: Resources, preview: Boolean = false): String {
             val total = if (preview) R.plurals.backup_preview_count else R.plurals.backup_imported_count
             val counts = listOf(
@@ -1223,13 +1228,21 @@ class LauncherRepository(private val context: Context) {
                 R.plurals.backup_widgets_rebind to widgetsNeedingRebind,
                 R.plurals.backup_left_out to leftOut
             ).filter { (text, count) -> if (text == total) home else count > 0 }
-                .map { (text, count) -> res.getQuantityString(text, count, count) }
+                .map { (text, count) ->
+                    val sentence = res.getQuantityString(text, count, count)
+                    val names = if (preview && text == R.plurals.backup_dropped_apps) {
+                        SkippedApps.line(droppedApps)
+                    } else {
+                        ""
+                    }
+                    if (names.isEmpty()) sentence else "$sentence\n$names\n"
+                }
             val parts = listOf(
                 R.string.import_count_tabs to tabs,
                 R.string.import_count_folders to folders,
                 R.string.import_count_names to names
             ).filter { (_, count) -> count > 0 }.map { (text, count) -> res.getString(text, count) }
-            return (counts + parts).joinToString(" ")
+            return (counts + parts).joinToString(" ").replace("\n ", "\n").trim()
         }
     }
 
@@ -1308,7 +1321,7 @@ class LauncherRepository(private val context: Context) {
             appOverrides = com.supernova.launcher.data.imports.ImportedAppNames.applied(current.appOverrides, names)
         )
         val brought = ImportResult(
-            0, 0, 0,
+            0, emptyList(), 0,
             home = pick.home,
             tabs = if (pick.tabs) layout.groups.orEmpty().count { !it.folder } else 0,
             folders = pick.folders.size,
@@ -1343,7 +1356,9 @@ class LauncherRepository(private val context: Context) {
         return brought.copy(
             changes = com.supernova.launcher.data.imports.ImportChanges.of(currentPrefs, payload.prefs, current.screen),
             restored = restored.restored,
-            droppedMissingApps = restored.droppedMissingApps + converted.missing,
+            droppedApps = SkippedApps.told(
+                restored.droppedApps + converted.missing, SkippedApps.unnamed(payload.prefs)
+            ),
             widgetsNeedingRebind = restored.widgetsNeedingRebind,
             leftOut = converted.skipped
         )
@@ -1359,10 +1374,12 @@ class LauncherRepository(private val context: Context) {
         val migrated = ModelMigrations.migrate(payload.model)
 
         // Apps that vanished since the backup would render as dead icons.
-        val missing = LauncherModes.itemsOf(migrated).filter { item ->
-            (item.itemType == ItemType.APP || item.itemType == ItemType.SHORTCUT) &&
-                item.packageName?.let { !isInstalled(it, item.userSerial) } ?: false
-        }.map { it.id }.toSet()
+        val skipped = SkippedApps.itemsOf(LauncherModes.itemsOf(migrated), isInstalled)
+        val missing = skipped.map { it.id }.toSet()
+        // Nebula: private here counts too, in a backup from before it was.
+        // Read before the restore below replaces it.
+        val unnamed = SkippedApps.unnamed(payload.prefs) +
+            SkippedApps.unnamed(LauncherPreferences.decode(context.supernovaStore.data.first()))
 
         // A folder left empty goes, and one that held only that folder too.
         // Another launcher's folder of only folders or widgets arrives empty.
@@ -1395,7 +1412,7 @@ class LauncherRepository(private val context: Context) {
 
         return ImportResult(
             restored = validated.items.size,
-            droppedMissingApps = missing.size,
+            droppedApps = SkippedApps.told(SkippedApps.appsOf(skipped), unnamed),
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )

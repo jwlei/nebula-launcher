@@ -20,6 +20,7 @@ class AppChanges(
     private var callback: LauncherApps.Callback? = null
     private val listeners = java.util.concurrent.CopyOnWriteArraySet<(AppChange) -> Unit>()
     private val broadcasts = PackageBroadcasts(context, { serialFor(Process.myUserHandle()) }, ::dispatch)
+    private val stoppedInstalls = StoppedInstalls(context, launcherApps) { dispatch(InstallStopped) }
 
     fun register(onChange: (AppChange) -> Unit) {
         listeners += onChange
@@ -58,6 +59,7 @@ class AppChanges(
         }
         callback = created
         launcherApps.registerCallback(created, Handler(Looper.getMainLooper()))
+        stoppedInstalls.register()
         if (launcherApps.isPrivateProfile(Process.myUserHandle())) broadcasts.register()
     }
 
@@ -66,6 +68,7 @@ class AppChanges(
         if (listeners.isNotEmpty()) return
         callback?.let(launcherApps::unregisterCallback)
         callback = null
+        stoppedInstalls.unregister()
         broadcasts.unregister()
     }
 

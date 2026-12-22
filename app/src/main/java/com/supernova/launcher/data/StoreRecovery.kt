@@ -55,7 +55,7 @@ object StoreRecovery {
             restoreLatest(repository.autoBackups()) { raw ->
                 repository.importBackup(
                     raw,
-                    isInstalled = catalog::keepsPlace,
+                    isInstalled = catalog.placeKeeper(context),
                     widgetBound = { id, provider ->
                         id in bound && manager.getAppWidgetInfo(id)?.provider?.flattenToString() == provider
                     },

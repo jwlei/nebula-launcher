@@ -29,8 +29,18 @@ import com.supernova.launcher.ui.HomeDropMark
 import com.supernova.launcher.data.LauncherItem
 import com.supernova.launcher.data.LauncherModel
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.WorkspaceGeometry
+import com.supernova.launcher.data.imports.ForeignGrid
+import com.supernova.launcher.data.imports.ForeignItem
+import com.supernova.launcher.data.imports.ForeignKind
+import com.supernova.launcher.data.imports.ForeignLayout
+import com.supernova.launcher.data.imports.ForeignPlace
+import com.supernova.launcher.data.imports.ImportPick
+import com.supernova.launcher.data.imports.IntentText
+import com.supernova.launcher.data.imports.LayoutConverter
+import com.supernova.launcher.data.imports.PickedLayout
 import com.supernova.launcher.data.supernovaStore
 import com.supernova.launcher.widget.SupernovaWidgetHost
 import kotlinx.serialization.json.Json
@@ -41,6 +51,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
@@ -425,12 +436,71 @@ class LayoutEditTest {
         val preview = graph.repository.importBackup(raw, installed, { _, _ -> false }, preview = true)
         assertEquals(1, preview.restored)
         assertEquals(1, preview.droppedMissingApps)
+        assertEquals(listOf(missing.packageName), preview.droppedApps.map { it.packageName })
         assertEquals(modelBefore, graph.repository.modelFlow.first())
         assertEquals(files, graph.repository.autoBackups())
 
         val applied = graph.repository.importBackup(raw, installed, { _, _ -> false })
         assertEquals(preview, applied)
         assertEquals(listOf(kept.id), graph.repository.modelFlow.first().items.map { it.id })
+    }
+
+    // Nebula: the preview is shown before the lock is asked for. One private
+    // in the backup, and one private only on this phone, since the backup.
+    @Test
+    fun aMissingPrivateAppIsCountedAndNotNamed() = runBlocking {
+        val key = "0/fixture.missing.app/fixture.missing.app.Main"
+        val open = prefsBefore.copy(lockedApps = emptySet(), hiddenApps = emptySet())
+        val missing = LauncherItem(
+            id = "missing-fixture", itemType = ItemType.APP, packageName = "fixture.missing.app",
+            className = "fixture.missing.app.Main", label = "Fixture bank"
+        )
+        suspend fun preview(prefs: LauncherPrefs) = graph.repository.importBackup(
+            Json.encodeToString(BackupPayload(1, 0L, LauncherModel(items = listOf(missing)), prefs)),
+            { pkg, _ -> pkg != missing.packageName }, { _, _ -> false }, preview = true
+        )
+        fun told(result: LauncherRepository.ImportResult) = result.summary(context.resources, preview = true)
+
+        val named = preview(open)
+        assertEquals(missing.label, named.droppedApps.single().name)
+        assertTrue(told(named), missing.label in told(named))
+
+        val inBackup = preview(open.copy(lockedApps = setOf(key)))
+        assertEquals(null, inBackup.droppedApps.single().name)
+        assertFalse(told(inBackup), missing.label in told(inBackup))
+
+        graph.preferences.set(Pref.lockedApps, setOf(key))
+        val onPhone = preview(open)
+        assertEquals(null, onPhone.droppedApps.single().name)
+        assertFalse(told(onPhone), missing.label in told(onPhone))
+    }
+
+    // Nebula: another launcher's layout, whose widgets are found missing on
+    // their own (LayoutConverter): still one app, and as private.
+    @Test
+    fun anImportsMissingPrivateAppIsCountedOnceAndNotNamed() = runBlocking {
+        val icon = ForeignItem(
+            1, ForeignKind.APP, ForeignPlace.DESKTOP, title = "Fixture bank",
+            intent = IntentText.parse("#Intent;component=fixture.missing.app/.Main;end")
+        )
+        val widget = ForeignItem(
+            2, ForeignKind.WIDGET, ForeignPlace.DESKTOP, y = 1f, title = "Fixture balance",
+            widgetProvider = "fixture.missing.app/fixture.missing.app.Widget"
+        )
+        val result = graph.repository.importLayout(
+            PickedLayout(
+                ForeignLayout(listOf(icon, widget), ForeignGrid()),
+                ImportPick(home = true, tabs = false, names = false, folders = emptySet())
+            ),
+            prefsBefore.copy(lockedApps = setOf("0/fixture.missing.app/fixture.missing.app.Main")),
+            LayoutConverter.Phone(
+                widgetName = { _, _ -> null }, installed = { pkg, _ -> pkg != "fixture.missing.app" }
+            ),
+            { _, _ -> false },
+            preview = true
+        )
+        assertEquals(null, result.droppedApps.single().name)
+        assertFalse("Fixture" in result.summary(context.resources, preview = true))
     }
 
     @Test

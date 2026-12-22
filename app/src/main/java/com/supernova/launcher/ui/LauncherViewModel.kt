@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.supernova.launcher.AppGraph
 import com.supernova.launcher.R
+import com.supernova.launcher.data.placeKeeper
 import com.supernova.launcher.data.AutoBackupName
 import com.supernova.launcher.data.AppCatalog
 import com.supernova.launcher.data.AppItemEdits
@@ -425,10 +426,14 @@ class LauncherViewModel(
                     // It may be the icon pack set, or one an icon was picked
                     // from, which a restored backup names before it is there.
                     redrawIconsOf(listOf(change.packageName))
+                    // Nebula: a restored shortcut of it had nothing to pin yet.
+                    shortcutsRepinned = false
                 }
                 is AppChange.Updated -> redrawIconsOf(change.packageNames)
                 // Only how its icons look: the rescan above finds it.
                 AppChange.Suspension -> Unit
+                // Nebula: the rescan above gives up the place kept for it.
+                com.supernova.launcher.data.InstallStopped -> Unit
             }
         }
         catalog.registerAppChangeListener(appChangeListener)
@@ -538,17 +543,22 @@ class LauncherViewModel(
     // Catching up on uninstalls the launcher missed (its process was gone
     // when the app went): an item whose app is no longer installed goes, as
     // it does on onPackageRemoved. Only apps the scan didn't list are asked
-    // about, and isUninstalled keeps anything that may come back.
+    // about, and isUninstalled keeps anything that may come back. Nebula: so
+    // does an install under way, asked for before what is installed.
     private suspend fun pruneUninstalled(apps: List<LaunchableApp>) {
         val listed = apps.mapTo(HashSet()) { "${it.userSerial}/${it.packageName}" }
         // Nebula: every home screen's items, not only the shown one's: the
         // removal below reaches the waiting screens and styles too.
-        com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
+        val unlisted = com.supernova.launcher.modes.LauncherModes.itemsOf(repository.modelFlow.first()).asSequence()
             .filter { it.itemType == ItemType.APP || it.itemType == ItemType.SHORTCUT }
             .mapNotNull { item -> item.packageName?.let { it to item.userSerial } }
             .distinct()
-            .filter { (pkg, serial) -> "$serial/$pkg" !in listed && catalog.isUninstalled(pkg, serial) }
+            .filter { (pkg, serial) -> "$serial/$pkg" !in listed }
             .toList()
+        if (unlisted.isEmpty()) return
+        val pending = com.supernova.launcher.data.PendingInstalls.now(getApplication())
+        unlisted
+            .filterNot { (pkg, serial) -> pending.keeps(pkg, serial) { p, s -> !catalog.isUninstalled(p, s) } }
             .forEach { (pkg, serial) -> repository.removeItemsForPackage(pkg, serial) }
     }
 
@@ -2238,7 +2248,7 @@ class LauncherViewModel(
     ): LauncherRepository.ImportResult =
         when (picked) {
             is PickedBackup.Own -> repository.importBackup(
-                picked.json, catalog::keepsPlace, widgetBoundCheck(), preview = preview
+                picked.json, catalog.placeKeeper(getApplication()), widgetBoundCheck(), preview = preview
             )
             is PickedBackup.Other -> repository.importLayout(
                 com.supernova.launcher.data.imports.PickedLayout(
@@ -2259,7 +2269,7 @@ class LauncherViewModel(
                 ?.let(com.supernova.launcher.data.GalleryIconCodec::encode)
         },
         widgetName = ::widgetName,
-        installed = catalog::keepsPlace,
+        installed = catalog.placeKeeper(getApplication()),
         profileOf = com.supernova.launcher.data.ProfileKeys.here(getApplication())::serial,
         groupNames = importGroupNames()
     )

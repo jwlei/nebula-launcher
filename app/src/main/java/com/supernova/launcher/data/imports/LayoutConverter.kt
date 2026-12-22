@@ -7,6 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.LauncherRepository
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
+import com.supernova.launcher.data.SkippedApp
 import com.supernova.launcher.data.WidgetUnits
 import com.supernova.launcher.gesture.ActionShortcut
 import com.supernova.launcher.gesture.GestureAction
@@ -28,10 +29,11 @@ internal object LayoutConverter {
         val defaultPage: Int,
         val prefs: LauncherPrefs,
         // Things Supernova has no place for: a widget in the dock, a folder
-        // in a folder, an action it doesn't have.
+        // in a folder, an action it doesn't have. Nebula: also a widget not
+        // there yet, of an app that is still installing.
         val skipped: Int,
-        // Widgets whose app is not on this phone.
-        val missing: Int
+        // The app of each thing left out because it is not on this phone.
+        val missing: List<SkippedApp>
     )
 
     // What the conversion has to ask the phone, one question a parameter.
@@ -88,7 +90,7 @@ internal object LayoutConverter {
                 .map { it.id }
             skipped += members.filterKeys { it !in folders }.values.sumOf { it.size }
             // A widget whose app is gone was counted as it was passed over.
-            val leftOut = skipped + layout.unread - maker.missing
+            val leftOut = skipped + layout.unread - maker.missing.size
             val shown = shownPages()
             val items = out.map { item ->
                 if (item.container == ContainerType.WORKSPACE) item.copy(page = shown[item.page] ?: 0) else item
@@ -233,8 +235,7 @@ internal object LayoutConverter {
 
     // One of the other launcher's items as Supernova's own, not yet anywhere.
     private class ItemMaker(val phone: Phone) {
-        var missing = 0
-            private set
+        val missing = mutableListOf<SkippedApp>()
 
         // Null for what Supernova can't hold.
         fun make(foreign: ForeignItem): LauncherItem? {
@@ -256,10 +257,16 @@ internal object LayoutConverter {
         private fun widget(item: ForeignItem, start: LauncherItem): LauncherItem? {
             val provider = item.widgetProvider?.takeIf { IntentText.component(it) != null }
             val name = provider?.let { phone.widgetName(it, item.userSerial) }
-            if (provider != null && name == null) missing++
+            if (provider != null && name == null) noteMissing(item, provider.substringBefore('/'))
             return name?.let {
                 start.copy(itemType = ItemType.WIDGET, widgetProvider = provider, label = item.title.ifEmpty { it })
             }
+        }
+
+        // Nebula: only an app that isn't here, nor on its way.
+        private fun noteMissing(item: ForeignItem, pkg: String) {
+            if (phone.installed(pkg, item.userSerial)) return
+            missing += SkippedApp(pkg, item.userSerial, item.title.ifBlank { pkg })
         }
 
         private fun app(item: ForeignItem, start: LauncherItem): LauncherItem? {
@@ -300,7 +307,7 @@ internal object LayoutConverter {
                 // One that opens an app this phone hasn't got would be an
                 // icon that opens nothing: counted with the missing apps.
                 intent.targetPackage?.let { !phone.installed(it, item.userSerial) } == true -> {
-                    missing++
+                    noteMissing(item, intent.targetPackage.orEmpty())
                     null
                 }
                 else -> start.copy(
