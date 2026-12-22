@@ -1,5 +1,9 @@
 package com.supernova.launcher
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.util.TypedValue
 import android.view.LayoutInflater
 import android.view.View.MeasureSpec
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -26,6 +30,49 @@ class IconLabelTest {
             checkLabel(ItemIconBinding.inflate(inflater).label, LabelContext.DESKTOP)
             checkLabel(ItemDrawerAppBinding.inflate(inflater).appLabel, LabelContext.DRAWER)
         }
+    }
+
+    // Nebula: "Firefox Nightly" beside the drawer's letters lost its y to the
+    // fade for a few pixels. Its letters close up instead (LabelSqueeze).
+    @Test
+    fun aNameJustTooWideShowsItsLastLetterAndALongerOneStillFades() {
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            val name = "Firefox Nightly"
+            assertTrue("fits as it is", inkAtTheEnd(name, share = 1.1f) > SOLID)
+            assertTrue("a little too wide", inkAtTheEnd(name, share = 0.96f) > SOLID)
+            assertTrue("far too wide", inkAtTheEnd(name, share = 0.7f) < FAINT)
+        }
+    }
+
+    // How solid (0 to 255) the last letters of a one-line label come out, in
+    // the last pixels its text reaches or has room for; share: its room, of
+    // the width its name takes.
+    private fun inkAtTheEnd(name: String, share: Float): Int {
+        val label = FadingTextView(InstrumentationRegistry.getInstrumentation().targetContext)
+        label.text = name
+        label.maxLines = 1
+        label.setTextColor(Color.WHITE)
+        label.setTextSize(TypedValue.COMPLEX_UNIT_PX, TEXT_PX)
+        val natural = label.paint.measureText(name)
+        val width = (natural * share).toInt()
+        label.measure(
+            MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        )
+        label.layout(0, 0, label.measuredWidth, label.measuredHeight)
+        val drawn = Bitmap.createBitmap(label.width, label.height, Bitmap.Config.ARGB_8888)
+        label.draw(Canvas(drawn))
+        val end = minOf(width, ceil(natural).toInt())
+        return (end - END_PX until end).maxOf { x ->
+            (0 until drawn.height).maxOf { y -> Color.alpha(drawn.getPixel(x, y)) }
+        }
+    }
+
+    private companion object {
+        const val TEXT_PX = 40f
+        const val END_PX = 6
+        const val SOLID = 200
+        const val FAINT = 60
     }
 
     private fun checkLabel(label: FadingTextView, surface: LabelContext) {

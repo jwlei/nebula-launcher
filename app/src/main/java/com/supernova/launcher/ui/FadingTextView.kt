@@ -11,7 +11,9 @@ import android.graphics.PorterDuffXfermode
 import android.graphics.Shader
 import android.text.Layout
 import android.text.StaticLayout
+import android.text.TextDirectionHeuristic
 import android.text.TextDirectionHeuristics
+import android.text.TextPaint
 import android.text.TextUtils
 import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
@@ -37,6 +39,9 @@ import kotlin.math.min
 // match. Like the platform's fading edges it shortens when the text only
 // just overflows, so a name a pixel too wide is not dimmed for two letters.
 //
+// Nebula: before it fades, a name that only just overflows has the letters of
+// its last line set closer together, and shows whole (LabelSqueeze).
+//
 // Lines are capped with maxLines; singleLine would scroll the text sideways
 // instead. An ellipsize from XML, a style or code is ignored. Compound
 // drawables don't draw while the text fades; labels here have none.
@@ -52,6 +57,11 @@ class FadingTextView @JvmOverloads constructor(
     private var tail: Layout? = null
     private var tailSource: Layout? = null
     private var tailLine = -1
+    // Nebula: how much closer than the label's own the tail's letters are set
+    // to fit the room (LabelSqueeze), in ems, and the paint it draws in then:
+    // the label's own keeps its spacing, which the layout was measured with.
+    private var tailSqueeze = 0f
+    private val squeezedPaint = TextPaint()
 
     private val matrix = Matrix()
     private var gradient: LinearGradient? = null
@@ -85,11 +95,11 @@ class FadingTextView @JvmOverloads constructor(
             return
         }
         val last = maxLines - 1
-        val tail = tailOf(layout, last)
+        val tail = tailOf(layout, last, room)
         val overflow = tail.getLineWidth(0) - room
         // More lines but a short rest: a line break in the text, nothing to
         // fade.
-        if (overflow <= 0f) {
+        if (overflow <= 0f && tailSqueeze == 0f) {
             super.onDraw(canvas)
             return
         }
@@ -107,6 +117,7 @@ class FadingTextView @JvmOverloads constructor(
         // What TextView.onDraw sets before drawing its layout.
         paint.color = currentTextColor
         paint.drawableState = drawableState
+        if (tailSqueeze != 0f) squeezePaint(tailSqueeze)
         val clipTop = min(0f, shadowDy - shadowRadius)
         val clipBottom = height + max(0f, shadowDy + shadowRadius)
         // Where TextView puts the layout's top: past maxLines it centers the
@@ -126,6 +137,11 @@ class FadingTextView @JvmOverloads constructor(
             val rtl = layout.getParagraphDirection(last) == Layout.DIR_RIGHT_TO_LEFT
             val x = if (rtl) textRight - tail.getLineRight(0) else textLeft - tail.getLineLeft(0)
             val y = originY + layout.getLineBaseline(last) - tail.getLineBaseline(0)
+            // Nebula: squeezed, all of it fits.
+            if (overflow <= 0f) {
+                withTranslation(x, y) { tail.draw(this) }
+                return@withClip
+            }
             val length = min(overflow, min(textSize * FADE_EMS, (textRight - textLeft) * FADE_MAX_SHARE))
             val layer = saveLayer(
                 clipLeft, y + min(0f, shadowDy - shadowRadius),
@@ -169,18 +185,33 @@ class FadingTextView @JvmOverloads constructor(
         }
     }
 
-    private fun tailOf(layout: Layout, line: Int): Layout {
+    private fun tailOf(layout: Layout, line: Int, room: Int): Layout {
         tail?.let { if (tailSource === layout && tailLine == line) return it }
         val text = layout.text
         val start = layout.getLineStart(line)
-        // A letter of slack so the line breaker never wraps it; the leading
-        // edge is placed from the line's own bounds, not the layout's width.
-        val width = ceil(Layout.getDesiredWidth(text, start, text.length, paint) + textSize).toInt()
         val direction = if (layout.getParagraphDirection(line) == Layout.DIR_RIGHT_TO_LEFT) {
             TextDirectionHeuristics.RTL
         } else {
             TextDirectionHeuristics.LTR
         }
+        val natural = oneLine(text, start, direction, paint)
+        tailSqueeze = squeezeFor(text, start, natural.getLineWidth(0), room)
+        val fitted = if (tailSqueeze == 0f) {
+            natural
+        } else {
+            squeezePaint(tailSqueeze)
+            oneLine(text, start, direction, squeezedPaint)
+        }
+        tail = fitted
+        tailSource = layout
+        tailLine = line
+        return fitted
+    }
+
+    private fun oneLine(text: CharSequence, start: Int, direction: TextDirectionHeuristic, paint: TextPaint): Layout {
+        // A letter of slack so the line breaker never wraps it; the leading
+        // edge is placed from the line's own bounds, not the layout's width.
+        val width = ceil(Layout.getDesiredWidth(text, start, text.length, paint) + textSize).toInt()
         return StaticLayout.Builder.obtain(text, start, text.length, paint, max(1, width))
             .setTextDirection(direction)
             .setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
@@ -188,11 +219,21 @@ class FadingTextView @JvmOverloads constructor(
             .setUseLineSpacingFromFallbacks(isFallbackLineSpacing)
             .setMaxLines(1)
             .build()
-            .also {
-                tail = it
-                tailSource = layout
-                tailLine = line
-            }
+    }
+
+    // Nebula: how much closer the text's letters go for it to fit the room; 0
+    // when it fits as it is, or not even at the closest.
+    private fun squeezeFor(text: CharSequence, start: Int, natural: Float, room: Int): Float {
+        if (natural <= room) return 0f
+        squeezePaint(LabelSqueeze.CLOSEST)
+        val closest = Layout.getDesiredWidth(text, start, text.length, squeezedPaint)
+        return LabelSqueeze.spacing(natural, closest, room.toFloat()) ?: 0f
+    }
+
+    // The label's paint as it is now, its letters `squeeze` ems closer.
+    private fun squeezePaint(squeeze: Float) {
+        squeezedPaint.set(paint)
+        squeezedPaint.letterSpacing = paint.letterSpacing + squeeze
     }
 
     private companion object {
