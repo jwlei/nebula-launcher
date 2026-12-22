@@ -13,7 +13,8 @@ conflict on the next merge.
 | The name "Nebula" in all text, and links to this repo | `res/values*/strings.xml`, written by `nebula/rebrand-strings.ps1` |
 | External actions `com.jwlei.nebula.action.*`, the only ones another app can run; upstream's `RUN_ACTION` runs those and Jump to page, not every home icon's action | `gesture/ExternalActions.kt`, `ActionShortcut.external`, the manifest, `res/xml/shortcuts.xml` (main and debug) |
 | The app icons: `ic_nebula*` mipmaps and drawables, `nebulaIconBackground` | Drawn by `nebula/icons/make_icons.py` from `mark.json`, which `trace_reference.py` traces out of `reference.webp` (make_icons also writes the SVGs beside it; rerun after changing the reference, a shape or a colour, never edit the drawables by hand) into `res/drawable`; `res/mipmap-anydpi`, `res/values/nebula_colors.xml`; only the manifest's icon attributes and the welcome page's logo point at them |
-| Nebula's colours on the launcher action tiles and the placeholder app icon | `drawable/ic_action_*.xml`, `drawable/ic_supernova.xml`, written by `nebula/recolor-icons.ps1` |
+| Nebula's colours on the launcher action tiles | `drawable/ic_action_*.xml`, written by `nebula/recolor-icons.ps1` |
+| The settings tile and the placeholder app icon as they were before upstream drew them anew in 0.3.6: the gear split on a straight diagonal, the star with a small house | `drawable/ic_action_settings.xml`, `drawable/ic_supernova.xml`; a conflict there takes Nebula's side, and the recolour script leaves them alone |
 | Upstream's icons Nebula no longer shows, kept so their changes still merge | `res/raw/nebula_keep.xml` (`tools:keep`) |
 | Search by index: the `INDEX_SEARCH` action, its drawer panel and grouping | `ui/IndexSearchPanel.kt` (hooked into `DrawerController`; `refresh` redraws it wherever the drawer redraws itself, what is for `ui/IndexRefresh.kt` to say), `ui/IndexSearchViews.kt`, `data/AppIndex.kt`; one line in each action list (`GestureAction`, `ActionRunner`, `ActionIcons`, `EnumLabels`, `ActionShortcut`, `ExternalActions`), the manifest, `shortcuts.xml` and `LauncherActivity`; its look and grid in `data/IndexGrid.kt`, prefs `indexTileStyle`, `indexTileShape`, `indexTileShadow`, `indexTileSize`, `indexColumns`, `indexRows`, `indexTitle` (`IndexTileStyle`, `IndexTileShape` in `ui/DrawerConfig.kt`), set on its own page (`R.string.action_index_search` in `SettingsCatalogue`, links in `ui/settings/SearchRows.kt`) under `ui/settings/preview/IndexPreview.kt` (`PreviewKind.INDEX`); font is the drawer's, and colours, blur and border too until Override App drawer is on: `SurfaceId.INDEX`, which `follows` the drawer and keeps its blur in its style; `DrawerController.paintSheet`/`paintSearchRow` (out of `applyStyle`) repaint for it; its buttons are `SurfaceId.INDEX_TILE`, of the Windows and menus kind, told from the panel by `ui/theme/PlateContrast.kt` |
 | A search bar on and off by a switch, its placement kept | `ui/SearchBarSwitch.kt`, `lastPlacement` in both configs of `SearchBarConfig`; off is still placement None or Hidden. Upstream's None choice is gone from the placement rows |
@@ -281,8 +282,10 @@ git merge upstream/main
 
 If `strings.xml` conflicts, resolve each conflicted block, not the whole
 file: Nebula has strings of its own, which `git checkout --theirs` would drop.
-A block that only differs by the name takes upstream's side. Then re-apply the
-name:
+A block that only differs by the name takes upstream's side. An action tile
+(`ic_action_*.xml`) takes upstream's side too, but `ic_action_settings.xml` and
+`ic_supernova.xml` take Nebula's: their drawings are its own. Then re-apply the
+name and the colours:
 
 ```
 powershell -File nebula/rebrand-strings.ps1

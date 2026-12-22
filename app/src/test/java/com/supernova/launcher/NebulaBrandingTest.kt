@@ -92,14 +92,24 @@ class NebulaBrandingTest {
     }
 
     @Test
-    fun `action tiles and the placeholder icon wear Nebula's colours`() {
-        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIcon", "@drawable/ic_launcher_gear")
-        val drawables = File(src, "main/res/drawable")
-        val tiles = drawables.listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty().toList()
-        val left = (tiles + File(drawables, "ic_supernova.xml"))
-            .filter { file -> supernova.any { it in file.readText() } }
+    fun `action tiles wear Nebula's colours`() {
+        val supernova = listOf("#3F72AF", "#D4574B", "#F4F0E9", "@color/launcherIcon")
+        val left = File(src, "main/res/drawable").listFiles { f -> f.name.startsWith("ic_action_") }.orEmpty()
+            .filter { file -> file.name !in ownDrawings && supernova.any { it in file.readText() } }
             .map { it.name }
         assertTrue("Run nebula/recolor-icons.ps1: $left", left.isEmpty())
+    }
+
+    // Upstream drew these two anew in 0.3.6, out of its own icon's shapes.
+    private val ownDrawings = listOf("ic_action_settings.xml", "ic_supernova.xml")
+
+    @Test
+    fun `the settings tile and the placeholder icon keep Nebula's drawing`() {
+        val left = ownDrawings.filter { name ->
+            val drawing = File(src, "main/res/drawable/$name").readText()
+            "#9059FF" !in drawing || "launcher" in drawing
+        }
+        assertTrue("Take Nebula's side of these: $left", left.isEmpty())
     }
 
     private fun targetPackages(sourceSet: String): List<String> =
