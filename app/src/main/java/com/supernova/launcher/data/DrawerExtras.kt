@@ -13,8 +13,9 @@ data class DrawerExtras(
     val folderLooks: Map<String, FolderLook> = emptyMap(),
     // A tab's own order (DrawerOrders), by the tab's key; none sorts.
     val orders: Map<String, List<String>> = emptyMap(),
-    // Locked from Settings' top: nothing in the drawer or its dock is moved
-    // by a drag (DrawerController.canReorder).
+    // Locked from Settings' top: nothing in the drawer, its folders or its
+    // dock is moved by a drag (DrawerController.canReorder,
+    // LauncherActivity.drawerFolderDrag).
     val locked: Boolean = false,
     // Folder settings' Centered, under the Window style: every card opens
     // on the row above or below its icon, centred on the screen
@@ -33,6 +34,9 @@ data class DrawerExtras(
     // Under it, For every tab: each tab keeps its own place when another is
     // picked. Off, a picked tab starts at the top, as it always did.
     val drawerRememberEveryTab: Boolean = false,
+    // App drawer > Advanced's Corners follow the screen (ui/DrawerCorners).
+    // Off, the drawer keeps corners of its own, as it always did.
+    val drawerScreenCorners: Boolean = false,
     // Long-press menu settings' Show arrow: the menu's slab points at what
     // it was opened from (ui/MenuBubble). On as it always was.
     val menuArrow: Boolean = true,

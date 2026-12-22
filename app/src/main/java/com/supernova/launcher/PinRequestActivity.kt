@@ -21,7 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 // Handles "add to home screen" requests from other apps. The system routes
-// these here only while Supernova is the default launcher.
+// these here only while Super Launcher is the default launcher.
 class PinRequestActivity : AppCompatActivity() {
 
     private val repository get() = appGraph.repository

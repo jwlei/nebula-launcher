@@ -24,7 +24,10 @@ data class HomeScreens(
     // Desktop previews in a row rather than the grid, as last left, and
     // whether they open so again; if not, always as the grid.
     val previewsInRow: Boolean = false,
-    val previewsRemembered: Boolean = true
+    val previewsRemembered: Boolean = true,
+    // An app opens out of the icon tapped, which settles as it returns
+    // (ui/OpenFromIcon).
+    val openFromIcon: Boolean = true
 ) {
     val previewsOpenInRow: Boolean get() = previewsRemembered && previewsInRow
 

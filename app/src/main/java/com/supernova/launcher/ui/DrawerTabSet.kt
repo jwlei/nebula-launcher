@@ -7,7 +7,7 @@ import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.PrivateSpace
 
 // Nebula: which tabs the drawer's bar holds, in the order it shows them
-// (All, Work, the group tabs, Private), and a group tab's icon. Shared by
+// (All, the group tabs, Work, Private), and a group tab's icon. Shared by
 // the drawer (DrawerController.rebuildTabs) and the App drawer's settings
 // preview, so the preview's bar is the one the drawer will have.
 object DrawerTabSet {

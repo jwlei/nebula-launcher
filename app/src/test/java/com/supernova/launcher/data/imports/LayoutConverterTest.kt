@@ -14,7 +14,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Another launcher's home screen turned into Supernova's items and settings.
+// Another launcher's home screen turned into Super Launcher's items and settings.
 class LayoutConverterTest {
 
     private var nextId = 0
@@ -206,7 +206,7 @@ class LayoutConverterTest {
     }
 
     @Test
-    fun shortcutsAndActionsBecomeSupernovasOwn() {
+    fun shortcutsAndActionsBecomeLocalItems() {
         val shortcut = ForeignItem(
             1, ForeignKind.APP_SHORTCUT, ForeignPlace.DESKTOP, title = "Route",
             intent = IntentText.parse("#Intent;action=android.intent.action.MAIN;package=com.maps;end"),

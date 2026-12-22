@@ -108,6 +108,7 @@
     <string name="dock_count">Emplacements du dock</string>
     <string name="show_labels">Afficher les libellés des icônes</string>
     <string name="wallpaper_scroll">Faire défiler le fond d’écran avec les pages</string>
+    <string name="subgrid">Positionnement sur une sous-grille (demi-cellules)</string>
     <string name="badges">Pastilles de notification</string>
     <string name="badges_need_access_summary">Appuyez pour l’autoriser, afin d’afficher les pastilles</string>
     <string name="popup_needs_access_summary">Appuyez pour l’autoriser, afin que le menu liste les notifications</string>
@@ -379,7 +380,6 @@
     <string name="accent_green">Vert</string>
     <string name="accent_teal">Sarcelle</string>
     <string name="accent_cyan">Cyan</string>
-    <string name="folder_desc">Dossier : %1$s</string>
     <string name="page_desc">Page %1$d sur %2$d</string>
     <string name="auto_backups">Sauvegardes automatiques</string>
     <string name="no_auto_backups">Aucune sauvegarde automatique pour l’instant</string>
@@ -1017,9 +1017,9 @@
     <string name="reset_failed">Échec de la réinitialisation : %1$s</string>
     <string name="quick_start">Démarrage rapide</string>
     <string name="quick_start_subtitle">Relancer la configuration initiale</string>
-    <string name="restart_supernova">Redémarrer Nebula</string>
+    <string name="restart_launcher">Redémarrer Nebula</string>
     <string name="restart_link">Redémarrer</string>
-    <string name="restart_supernova_subtitle">Fermer et rouvrir le lanceur</string>
+    <string name="restart_launcher_subtitle">Fermer et rouvrir le lanceur</string>
     <string name="app_language">Langue</string>
     <string name="app_language_system">Langue du système</string>
     <string name="restart_launcher_q">Redémarrer Nebula ?</string>
@@ -1071,8 +1071,6 @@
     <string name="a11y_move_down">Déplacer vers le bas</string>
     <string name="a11y_move_previous_page">Déplacer vers la page précédente</string>
     <string name="a11y_move_next_page">Déplacer vers la page suivante</string>
-    <string name="a11y_move_to_dock">Déplacer vers le dock</string>
-    <string name="a11y_move_to_home">Déplacer vers l’écran d’accueil</string>
     <string name="a11y_moved">Déplacé</string>
     <string name="a11y_swatch_tone">%1$s, nuance %2$d</string>
     <string name="a11y_expanded">Développé</string>

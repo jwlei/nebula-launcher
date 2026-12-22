@@ -14,8 +14,8 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.restart_supernova` appears to be unused"
-        errorLine1="    &lt;string name=&quot;restart_supernova&quot;>Restart Nebula&lt;/string>"
+        message="The resource `R.string.restart_launcher` appears to be unused"
+        errorLine1="    &lt;string name=&quot;restart_launcher&quot;>Restart Nebula&lt;/string>"
         errorLine2="            ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"

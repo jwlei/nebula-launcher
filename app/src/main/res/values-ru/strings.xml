@@ -114,6 +114,7 @@
     <string name="dock_count">Места в док-панели</string>
     <string name="show_labels">Показывать подписи иконок</string>
     <string name="wallpaper_scroll">Прокрутка обоев со страницами</string>
+    <string name="subgrid">Размещение по половинам ячеек</string>
     <string name="badges">Бейджи уведомлений</string>
     <string name="badges_need_access_summary">Нажмите, чтобы разрешить доступ: он нужен для показа бейджей</string>
     <string name="popup_needs_access_summary">Нажмите, чтобы разрешить доступ: он нужен для списка уведомлений в меню</string>
@@ -391,7 +392,6 @@
     <string name="accent_green">Зелёный</string>
     <string name="accent_teal">Бирюзовый</string>
     <string name="accent_cyan">Голубой</string>
-    <string name="folder_desc">Папка: %1$s</string>
     <string name="page_desc">Страница %1$d из %2$d</string>
     <string name="auto_backups">Автоматические копии</string>
     <string name="no_auto_backups">Автоматических копий пока нет</string>
@@ -1036,9 +1036,9 @@
     <string name="reset_failed">Не удалось выполнить сброс: %1$s</string>
     <string name="quick_start">Быстрый старт</string>
     <string name="quick_start_subtitle">Ещё раз пройти начальную настройку</string>
-    <string name="restart_supernova">Перезапустить Nebula</string>
+    <string name="restart_launcher">Перезапустить Nebula</string>
     <string name="restart_link">Перезапустить</string>
-    <string name="restart_supernova_subtitle">Закрыть и снова открыть лаунчер</string>
+    <string name="restart_launcher_subtitle">Закрыть и снова открыть лаунчер</string>
     <string name="app_language">Язык</string>
     <string name="app_language_system">Как в системе</string>
     <string name="restart_launcher_q">Перезапустить Nebula?</string>
@@ -1093,8 +1093,6 @@
     <string name="a11y_move_down">Переместить вниз</string>
     <string name="a11y_move_previous_page">Переместить на предыдущую страницу</string>
     <string name="a11y_move_next_page">Переместить на следующую страницу</string>
-    <string name="a11y_move_to_dock">Переместить в док-панель</string>
-    <string name="a11y_move_to_home">Переместить на главный экран</string>
     <string name="a11y_moved">Перемещено</string>
     <string name="a11y_swatch_tone">%1$s, тон %2$d</string>
     <string name="a11y_expanded">Развёрнуто</string>

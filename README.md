@@ -8,9 +8,9 @@
 Nebula is a private, open-source home screen for Android that can work and
 look exactly the way you want, so you find and launch your apps quickly, with
 a workflow that fits you best. It is a fork of
-[Supernova](https://github.com/tanujnotes/Supernova) by
-[tanujnotes](https://github.com/tanujnotes): it follows Supernova's updates
-and adds its own work on top. Free, for Android 9 and newer.
+[Super Launcher](https://github.com/tanujnotes/Supernova) (formerly Supernova)
+by [tanujnotes](https://github.com/tanujnotes): it follows Super Launcher's
+updates and adds its own work on top. Free, for Android 9 and newer.
 
 ## Why Nebula
 
@@ -34,11 +34,11 @@ look the way you want, one surface at a time.
 - **Effortless to change.** Every settings page previews the change on your
   own wallpaper, Undo is one tap away, and any page can be reset. The first
   run builds a finished look before Nebula becomes your home screen, and
-  imports your setup from Supernova, Nova Launcher, Lawnchair or Smart
+  imports your setup from Super Launcher, Nova Launcher, Lawnchair or Smart
   Launcher.
 
-Nebula is its own app (`com.jwlei.nebula`), so it installs beside Supernova
-and both keep working.
+Nebula is its own app (`com.jwlei.nebula`), so it installs beside Super
+Launcher and both keep working.
 
 ## Gallery
 
@@ -62,8 +62,9 @@ every preset, layout and icon pack.
 
 ## Features
 
-Everything in Nebula today: what it shares with Supernova and what it adds.
-The [next section](#whats-different-from-supernova) lists the additions.
+Everything in Nebula today: what it shares with Super Launcher and what it
+adds. The [next section](#whats-different-from-super-launcher) lists the
+additions.
 
 **Home screen and dock**
 - Pages with a grid you size, widgets, folders and a search bar on top,
@@ -138,7 +139,8 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Actions for each: an app or shortcut, the drawer, search, notifications,
   quick settings, recent apps, lock screen, flashlight, screenshot, camera,
   media controls, volume and more.
-- The same actions for other apps such as Tasker, through intents
+- Search, the drawer, the feed, notifications, quick settings, recent apps,
+  settings and more for other apps such as Tasker, through intents
   (`com.jwlei.nebula.action.*`).
 
 **Setting it up**
@@ -149,7 +151,7 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Support for screen readers: every drag and gesture also has an action, and
   what is only drawn is read out.
 - Backups to a file, automatic backups before big changes, and import from
-  Supernova, Nova Launcher, Lawnchair and Smart Launcher.
+  Super Launcher, Nova Launcher, Lawnchair and Smart Launcher.
 
 **Privacy**
 - No internet permission, no ads, no tracking, no account, no Google services
@@ -157,7 +159,7 @@ The [next section](#whats-different-from-supernova) lists the additions.
 - Contacts, calendar, notifications and accessibility are asked for only when
   you turn on the feature that uses them.
 
-## What's different from Supernova
+## What's different from Super Launcher
 
 ### Highlights
 
@@ -240,7 +242,7 @@ The [next section](#whats-different-from-supernova) lists the additions.
 See [CHANGELOG.md](CHANGELOG.md) for what each public release brings.
 
 Everything else in the [feature list](#features) comes from
-[Supernova](https://github.com/tanujnotes/Supernova).
+[Super Launcher](https://github.com/tanujnotes/Supernova).
 
 ## Install
 
@@ -254,18 +256,18 @@ To bring your setup across, export a backup from your launcher and import it
 in Nebula: on the welcome page (Import your settings), or later in Settings >
 Backup > Import backup.
 
-- **Supernova:** the whole backup (Settings > Backup in Supernova)
+- **Super Launcher:** the whole backup (Settings > Backup in Super Launcher)
 - **Nova Launcher, Lawnchair and Smart Launcher:** pick what to bring: the home
   screen and dock, the drawer's tabs and folders, and app names
 
 Other launchers' backups can't be read.
 
-## Supernova
+## Super Launcher
 
-If you want the original app, get Supernova from
+If you want the original app, get Super Launcher from
 [F-Droid](https://f-droid.org/packages/com.supernova.launcher) or
 [its releases](https://github.com/tanujnotes/Supernova/releases). Please
-report bugs in Nebula here, not to Supernova.
+report bugs in Nebula here, not to Super Launcher.
 
 ## Translate
 
@@ -273,5 +275,5 @@ To translate, see [TRANSLATING.md](TRANSLATING.md).
 
 ## License
 
-AGPL-3.0, as Supernova: see [LICENSE](LICENSE). The code is Supernova's,
-copyright its authors, with Nebula's changes on top.
+AGPL-3.0, as Super Launcher: see [LICENSE](LICENSE). The code is Super
+Launcher's, copyright its authors, with Nebula's changes on top.

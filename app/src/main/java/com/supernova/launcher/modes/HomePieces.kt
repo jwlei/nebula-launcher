@@ -98,7 +98,7 @@ class HomePieces(
     // Back, and a press of Home: whatever is open or scrolled goes first.
     // False when nothing was.
     fun back(animate: Boolean = true): Boolean =
-        mode == LauncherMode.INDEX && index.value.back() || listShows && listScreen.value.back(animate)
+        mode == LauncherMode.INDEX && index.value.back(aloud = animate) || listShows && listScreen.value.back(animate)
 
     // Whether something is open that Back closes: a letter, a folder, or the
     // Index's hidden apps. Not a scrolled list, so the side edges still flip

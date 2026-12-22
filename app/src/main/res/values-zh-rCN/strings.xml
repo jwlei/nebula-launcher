@@ -96,6 +96,7 @@
     <string name="dock_count">Dock 栏图标数</string>
     <string name="show_labels">显示图标名称</string>
     <string name="wallpaper_scroll">壁纸随页面滚动</string>
+    <string name="subgrid">子网格定位（半格）</string>
     <string name="badges">通知角标</string>
     <string name="badges_need_access_summary">点按以授予权限，角标才能显示</string>
     <string name="popup_needs_access_summary">点按以授予权限，菜单才能列出通知</string>
@@ -355,7 +356,6 @@
     <string name="accent_green">绿色</string>
     <string name="accent_teal">蓝绿色</string>
     <string name="accent_cyan">青色</string>
-    <string name="folder_desc">文件夹：%1$s</string>
     <string name="page_desc">第 %1$d 页，共 %2$d 页</string>
     <string name="auto_backups">自动备份</string>
     <string name="no_auto_backups">还没有自动备份</string>
@@ -979,9 +979,9 @@
     <string name="reset_failed">恢复默认设置失败：%1$s</string>
     <string name="quick_start">快速上手</string>
     <string name="quick_start_subtitle">重新运行首次使用时的设置流程</string>
-    <string name="restart_supernova">重启 Nebula</string>
+    <string name="restart_launcher">重启 Nebula</string>
     <string name="restart_link">重启</string>
-    <string name="restart_supernova_subtitle">关闭并重新打开启动器</string>
+    <string name="restart_launcher_subtitle">关闭并重新打开启动器</string>
     <string name="app_language">语言</string>
     <string name="app_language_system">系统默认</string>
     <string name="restart_launcher_q">要重启 Nebula 吗？</string>
@@ -1027,8 +1027,6 @@
     <string name="a11y_move_down">下移</string>
     <string name="a11y_move_previous_page">移到上一页</string>
     <string name="a11y_move_next_page">移到下一页</string>
-    <string name="a11y_move_to_dock">移到 Dock 栏</string>
-    <string name="a11y_move_to_home">移到主屏幕</string>
     <string name="a11y_moved">已移动</string>
     <string name="a11y_swatch_tone">%1$s，色调 %2$d</string>
     <string name="a11y_expanded">已展开</string>

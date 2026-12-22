@@ -2,7 +2,6 @@ package com.supernova.launcher.ui.settings
 
 import android.os.Bundle
 import androidx.core.os.bundleOf
-import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.AppBarLayout
@@ -24,7 +23,7 @@ class PagePlaces(
     // page is about to be replaced. A list not laid out since its last change
     // has no place of page's to tell, so one kept before stands.
     fun leave(page: String) {
-        if (list.isLayoutRequested || !list.isVisible) return
+        if (list.isLayoutRequested || !list.isShown) return
         val manager = list.layoutManager as? LinearLayoutManager
         val row = manager?.findFirstVisibleItemPosition() ?: RecyclerView.NO_POSITION
         manager?.findViewByPosition(row)?.let {

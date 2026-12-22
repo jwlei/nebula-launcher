@@ -44,8 +44,8 @@ android {
         applicationId = "com.jwlei.nebula"
         minSdk = 28
         targetSdk = 36
-        versionCode = 35
-        versionName = "v0.3.5"
+        versionCode = 36
+        versionName = "v0.3.6"
         // Nebula: upstream's version, with its code x 100. That leaves room for
         // a fix of Nebula's own between two upstream versions (docs/MAINTAINING.md).
         val nebulaCode = nebulaRelease.getProperty("versionCode").toInt()

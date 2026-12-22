@@ -1,7 +1,6 @@
 package com.supernova.launcher.ui
 
 import android.content.Context
-import android.view.View
 import com.supernova.launcher.R
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GroupPick
@@ -14,9 +13,7 @@ import com.supernova.launcher.data.LaunchableApp
 class TabMove(
     private val context: Context,
     private val viewModel: LauncherViewModel,
-    // Where the Undo bar shows, and how far it is raised over the drawer.
-    private val root: View,
-    private val elevation: Float
+    private val undo: DrawerUndo
 ) {
 
     // from, to: a group tab, or null for All.
@@ -28,9 +25,9 @@ class TabMove(
         val before = changes.keys.associateWith { id -> groups[id]?.let { viewModel.isPicked(pick, it) } ?: false }
         changes.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
         val name = to?.name ?: context.getString(R.string.drawer_all)
-        UndoBar.make(root, context.getString(R.string.moved_to_tab, name), elevationPx = elevation) {
+        undo.offer(context.getString(R.string.moved_to_tab, name)) {
             before.forEach { (id, member) -> viewModel.setGroupMembership(id, mapOf(pick to member)) }
-        }.show()
+        }
     }
 
     // The menu's Tab row: All and the group tabs, the one the menu was

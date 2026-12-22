@@ -326,12 +326,16 @@
     <string name="import_parts_q">Vil du importere disse?</string>
     <string name="import_parts">Importer</string>
     <string name="import_confirm_parts">Startskjermen og de andre innstillingene dine beholdes. Det nåværende oppsettet ditt lagres først under Automatiske sikkerhetskopier.</string>
-    <string name="import_confirm_other_changes">Dette erstatter startskjermen med oppsettet fra en annen startskjermapps sikkerhetskopi. For at det skal passe, endres også dette: %1$s. De andre innstillingene dine beholdes. Det nåværende oppsettet ditt lagres først under Automatiske sikkerhetskopier.</string>
+    <string name="import_confirm_other_changes">Dette erstatter startskjermen med oppsettet fra en annen startskjermapps sikkerhetskopi. Disse innstillingene endres også: %1$s. De andre innstillingene dine beholdes. Det nåværende oppsettet ditt lagres først under Automatiske sikkerhetskopier.</string>
     <string name="import_change_style">startskjermstilen (Rutenett)</string>
     <string name="import_change_home_grid">rutenettet på startskjermen</string>
     <string name="import_change_dock">dokken</string>
     <string name="import_change_drawer_grid">rutenettet i skuffen</string>
     <string name="import_change_folders">utseendet på mapper</string>
+    <string name="import_change_icon_sizes">ikonstørrelsene</string>
+    <string name="import_change_labels">ikonetikettene</string>
+    <string name="import_change_icon_pack">ikonpakken</string>
+    <string name="import_change_search_bar">plasseringen av søkefeltet</string>
     <string name="import_count_tabs">Faner i skuffen: %1$d.</string>
     <string name="import_count_folders">Mapper i skuffen: %1$d.</string>
     <string name="import_count_names">Appnavn: %1$d.</string>
@@ -421,6 +425,9 @@
     <string name="drawer_remember_scroll_summary">Åpner igjen der du forlot listen</string>
     <string name="drawer_remember_every_tab">For hver fane</string>
     <string name="drawer_remember_every_tab_summary">Hver fane beholder plassen sin når du bytter fane, i stedet for å starte øverst</string>
+    <string name="drawer_screen_corners">Hjørnene følger skjermen</string>
+    <string name="drawer_screen_corners_summary">Like runde som hjørnene på skjermen mens skuffen åpnes, og rette når den er åpen</string>
+    <string name="drawer_screen_corners_keywords">runde hjørner, hjørneradius, rette hjørner, rounded corners, corner radius, square corners</string>
     <string name="popup_arrow">Vis pil</string>
     <string name="popup_arrow_summary">En liten pil fra menyen til det du trykket lenge på</string>
     <plurals name="folder_own_styles">
@@ -454,6 +461,10 @@
     <string name="fit_large_icons_summary">Ikoner fra ikonpakker, og gammeldagse ikoner vist som de er, blir ikke bredere enn de andre ikonene</string>
     <string name="drawer_swipe_vibrate">Vibrer når skuffen åpnes</string>
     <string name="swipe_down_vibrate">Vibrer ved sveip ned</string>
+    <!-- Under Advanced on the Gestures page, below Screen lock method. -->
+    <string name="lock_with_root">Lås med root</string>
+    <string name="lock_with_root_summary">For rootede telefoner: slår av skjermen med su i stedet for metoden for skjermlås over</string>
+    <string name="lock_with_root_keywords">root su superbruker magisk lås skjerm av</string>
     <string name="letters_vibrate">Vibrer ved hver bokstav</string>
     <string name="letters_hide">Skjul bokstavene til de brukes</string>
     <string name="letters_bubble">Vis bokstaven ved siden av fingeren</string>
@@ -495,6 +506,10 @@
     <string name="drawer_page_transition">Sveipeovergang i skuffen</string>
     <string name="drawer_effect_same_as_home">Som på startskjermen</string>
     <string name="drawer_swipe_keywords">side fane sideovergang i skuffen</string>
+    <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
+    <string name="open_from_icon">Åpne fra ikonet</string>
+    <string name="open_from_icon_summary">Med Adaptivt ikon åpner apper ut fra ikonet du trykker på, og legger seg tilbake på det</string>
+    <string name="open_from_icon_keywords">app start åpning lukking tilbake vokse animasjon ikon</string>
     <string name="status_dock_shade">Toning bak statusfeltet og dokken</string>
     <string name="old_style_as_is">Som de er</string>
     <string name="index_button_shadow">Knappeskygge</string>
@@ -733,8 +748,8 @@
     <!-- The buttons in Home screen previews that switch between its two views. -->
     <string name="previews_as_grid">Vis sidene i et rutenett</string>
     <string name="previews_as_row">Vis sidene på rad</string>
-    <string name="a11y_item_menu">Valg</string>
     <string name="a11y_paused_app">%1$s, satt på pause</string>
+    <string name="a11y_letter_apps">Apper under %1$s</string>
     <string name="settings_search_showing">Viser treff for «%1$s»</string>
     <string name="settings_search_mentions">Nevnt i beskrivelser</string>
     <plurals name="settings_search_more">

@@ -3,7 +3,9 @@ package com.supernova.launcher.modes
 import android.content.Context
 import android.graphics.drawable.Drawable
 import android.view.View
+import androidx.core.view.doOnNextLayout
 import androidx.recyclerview.widget.RecyclerView
+import com.supernova.launcher.R
 import com.supernova.launcher.data.LaunchableApp
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.Animations
@@ -12,8 +14,12 @@ import com.supernova.launcher.ui.LabelSections
 import com.supernova.launcher.ui.LauncherUiState
 import com.supernova.launcher.ui.LauncherViewModel
 import com.supernova.launcher.ui.Motion
+import com.supernova.launcher.ui.PlaceSpeech
+import com.supernova.launcher.ui.SpokenRole
 import com.supernova.launcher.ui.dp
+import com.supernova.launcher.ui.iconDescription
 import com.supernova.launcher.ui.screenRect
+import com.supernova.launcher.ui.withPaused
 
 // Nebula: the List launcher on a home screen: what its shelf shows, and the
 // letters and the search button in its frame with it (ListFrame).
@@ -44,8 +50,12 @@ class ListScreen(
             }
         }
         override fun onMissing(widget: FavoriteWidget) = host.addWidget(widget)
-        override fun badgeCount(app: LaunchableApp): Int =
-            icons.badgeCount(app.packageName, app.className, app.userSerial)
+        // As the grid says an app: paused, and its badge's count.
+        override fun spokenName(app: LaunchableApp): String {
+            val paused = viewModel.state.value.pausedApps.isPaused(app.userSerial, app.packageName)
+            val count = icons.badgeCount(app.packageName, app.className, app.userSerial)
+            return context.iconDescription(context.resources.withPaused(app.label, paused), folder = false, count)
+        }
         override fun bound(view: AppRow, row: ListRow) = touches.speak(view)
     })
 
@@ -57,6 +67,8 @@ class ListScreen(
     // What shows: one letter's apps, or the home rows with a folder open.
     private var letter: String? = null
     private var openFolder: Int? = null
+
+    private val speech = PlaceSpeech(list.recycler, R.string.list_favorites)
 
     // How far down the list the finger was on the letters.
     private var finger = 0f
@@ -87,6 +99,11 @@ class ListScreen(
                 letter = label
                 letters.letters.marked = label
                 touches.tick()
+            }
+
+            // Scrolled to another letter: said where it stops, not on the way.
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) speak()
             }
         })
         list.onEmptyTap = { if (letter != null) showHome() }
@@ -122,6 +139,7 @@ class ListScreen(
         if (letter != null && letter !in rows.letters) {
             letter = null
             list.rest(0)
+            speak(aloud = false)
         }
         redraw(restyled)
     }
@@ -136,8 +154,15 @@ class ListScreen(
         letters.letters.marked = letter
     }
 
+    // What is open, for a screen reader; true when that is said.
+    private fun speak(aloud: Boolean = true): Boolean {
+        val folder = openFolder?.let { settings.favorites?.getOrNull(it)?.folder }
+        return speech.at(PlaceSpeech.Place(letter, folder), aloud)
+    }
+
     // Its apps come up beside where the finger is, or was, on the letters.
-    private fun show(label: String) {
+    // True when a screen reader is told.
+    private fun show(label: String): Boolean {
         letter = label
         openFolder = null
         redraw()
@@ -149,6 +174,7 @@ class ListScreen(
             list.rest(list.lowered(adapter.itemCount, settings, finger))
             list.recycler.scrollToPosition(0)
         }
+        return speak()
     }
 
     // A swipe up or down with one letter's apps there: the next letter's, or
@@ -161,24 +187,21 @@ class ListScreen(
         } else {
             show(to)
             touches.tick()
-            if (animates) comeIn(if (next) 1 else -1)
+            if (animates) {
+                list.comeIn(if (next) 1 else -1, Animations.duration(viewModel.state.value.prefs, FADE_MS))
+            }
         }
         return true
     }
 
-    // from: 1 up from below, -1 down from above.
-    private fun comeIn(from: Int) {
-        list.recycler.alpha = 0f
-        list.recycler.translationY = from * list.dp(TURN_DP).toFloat()
-        list.recycler.animate().alpha(1f).translationY(0f).setInterpolator(Motion.OUT)
-            .setDuration(Animations.duration(viewModel.state.value.prefs, FADE_MS)).start()
-    }
-
-    private fun showHome() {
+    private fun showHome(aloud: Boolean = true) {
         val fade = letter != null && animates
+        val folder = list.folderRead().takeIf { aloud }
         letter = null
         openFolder = null
         redraw()
+        speak(aloud)
+        folder?.let { row -> list.recycler.doOnNextLayout { SpokenRole.readFrom(row) } }
         list.rest(0)
         list.recycler.scrollToPosition(0)
         if (!fade) return
@@ -196,7 +219,7 @@ class ListScreen(
     fun back(animate: Boolean = true): Boolean {
         val opened = letter != null || openFolder != null
         val scrolled = list.recycler.canScrollVertically(-1)
-        if (opened) showHome() else if (scrolled) list.scrollTo(0, smooth = animate && animates)
+        if (opened) showHome(aloud = animate) else if (scrolled) list.scrollTo(0, smooth = animate && animates)
         return opened || scrolled
     }
 
@@ -205,7 +228,7 @@ class ListScreen(
     val hasAllApps: Boolean get() = settings.allApps && !settings.scrollLock && list.isShown
 
     fun showAllApps() {
-        if (letter != null) showHome()
+        if (letter != null) showHome(aloud = false)
         val first = adapter.rows.indexOfFirst { it is ListRow.Letter || it is ListRow.App }
         if (first >= 0) list.scrollTo(first, smooth = animates)
     }
@@ -213,13 +236,22 @@ class ListScreen(
     private fun toggleFolder(folder: ListRow.Folder) {
         openFolder = folder.index.takeUnless { folder.open }
         redraw()
+        speak()
     }
 
     private companion object {
         const val FADE_MS = 160L
-        const val TURN_DP = 32
     }
 }
+
+// Another letter's apps. from: 1 up from below, -1 down from above.
+private fun ListPiece.comeIn(from: Int, ms: Long) {
+    recycler.alpha = 0f
+    recycler.translationY = from * dp(TURN_DP).toFloat()
+    recycler.animate().alpha(1f).translationY(0f).setInterpolator(Motion.OUT).setDuration(ms).start()
+}
+
+private const val TURN_DP = 32
 
 // Writes the favorites, from wherever they are edited.
 object FavoriteStore {

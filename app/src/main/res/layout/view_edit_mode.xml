@@ -5,12 +5,14 @@
      and the bar of actions. EditControls puts each in its place (EditLayout),
      in px from the left, so this frame reads left to right in every language
      and its children as the language does. The root is not clickable so page
-     swipes still reach the workspace underneath. -->
+     swipes still reach the workspace underneath. Elevate the root above the
+     search bar (4dp with shadow), which takes taps while it shows. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/editModeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:elevation="6dp"
     android:layoutDirection="ltr">
 
     <LinearLayout

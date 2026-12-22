@@ -61,4 +61,29 @@ object ActionShortcut {
     // where there is a private space to open.
     fun offered(actions: List<GestureAction>, hasPrivateSpace: Boolean): List<GestureAction> =
         if (hasPrivateSpace) actions else actions - GestureAction.PRIVATE_SPACE
+
+    // What the shortcut screen offers other apps (KWGT, Tasker, other
+    // launchers' shortcut pickers, #591), and all they can have run.
+    // Nebula: the actions any app may start (ExternalActions.offered) and
+    // Jump to page with its page, where upstream lets them run every home
+    // icon's action: nothing that locks the screen, works the phone's own
+    // controls or opens the private apps.
+    val external: List<GestureAction> = ExternalActions.offered + GestureAction.JUMP_TO_PAGE
+
+    // An action another app asks the launcher to run: only one of those, and
+    // only Jump to page with a target, a page number. The launcher is open to
+    // every app, so it runs nothing it did not offer: no app, intent or query,
+    // and no home icon's action beyond the list, however well it is encoded.
+    fun decodeExternal(uri: String?): GestureBinding? {
+        val bound = decode(uri)?.takeIf { it.action in external } ?: return null
+        val payload = bound.payload
+        val fits = if (bound.action == GestureAction.JUMP_TO_PAGE) {
+            payload != null && payload.length <= MAX_PAGE_DIGITS && payload.all { it in '0'..'9' }
+        } else {
+            payload == null
+        }
+        return bound.takeIf { fits }
+    }
+
+    private const val MAX_PAGE_DIGITS = 4
 }

@@ -70,6 +70,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     // The drawer's button held: the hidden and private apps.
     val menu = IndexMenu(context, host, { isShowing }, ::refresh)
 
+    // A letter's apps and the tiles, said as either takes the other's place.
+    private val speech by lazy { PlaceSpeech(scroll, R.string.action_index_search) }
+
     val isShowing: Boolean get() = root?.visibility == View.VISIBLE
     val isOnTiles: Boolean get() = shownKey == null
 
@@ -141,6 +144,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
 
     fun hide() {
         root?.visibility = View.GONE
+        if (root != null) speech.at(PlaceSpeech.Place(), aloud = false)
         shownKey = null
         menu.reset()
     }
@@ -169,9 +173,9 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
     }
 
     // A letter's apps go back to the tiles; false when the tiles show.
-    fun back(): Boolean {
+    fun back(aloud: Boolean = true): Boolean {
         if (!isShowing || shownKey == null) return false
-        showTiles()
+        showTiles(aloud)
         return true
     }
 
@@ -223,7 +227,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         }
     }
 
-    private fun showTiles() {
+    private fun showTiles(aloud: Boolean = true) {
         val left = shownKey
         shownKey = null
         val prefs = host.prefs()
@@ -245,6 +249,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         // the foot and the panel's top stays put.
         val spare = List(grid.rows - rows.size) { View(context).apply { minimumHeight = side } }
         fill(spare + rows)
+        speech.at(PlaceSpeech.Place(), aloud)
     }
 
     private fun showLetter(key: String) {
@@ -268,6 +273,7 @@ class IndexSearchPanel(private val container: ViewGroup, private val host: Host)
         // In the letters' own room, so the header stays where it was.
         scroll.hold(look.room.fill, lettersHeight)
         fill(listOf(list))
+        speech.at(PlaceSpeech.Place(letter = key))
         // The tile that was tapped is gone: a screen reader goes on from
         // the letter, over its apps.
         SpokenRole.readFrom(title)

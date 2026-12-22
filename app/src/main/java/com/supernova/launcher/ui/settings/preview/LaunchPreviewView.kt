@@ -84,6 +84,10 @@ internal class LaunchPreviewView(
         }
     }
 
+    // Nebula: Open from icon as set (ui/OpenFromIcon): off, Adaptive icon
+    // lifts its icon first and nothing settles on the way back.
+    var openFromIcon: Boolean by stage::fromIcon
+
     fun show(style: LaunchAnimation) {
         this.style = style
         val (enterRes, exitRes) = when (style) {
@@ -150,13 +154,14 @@ internal class LaunchPreviewView(
     }
 
     private fun onFrame(elapsed: Long) {
-        val icon = targetRect() ?: return
         // The open is given as long as its slower part takes.
         val openMs = LaunchPreviewTime.scaled(OPEN_MS.toFloat(), shown.slowest).coerceAtMost(OPEN_MOST_MS)
         val closeAt = OPEN_AT + openMs + HOLD_MS
-        val t = elapsed % (closeAt + CLOSE_MS + REST_MS)
+        val closeMs = stage.closeMs
+        val t = elapsed % (closeAt + closeMs + REST_MS)
         openElapsed = -1
         stage.reset()
+        val icon = targetRect() ?: return
         when {
             t < IDLE_MS -> Unit
             t < OPEN_AT -> {
@@ -164,10 +169,9 @@ internal class LaunchPreviewView(
                 stage.reset(1f - PRESS_DEPTH * sin(Math.PI * (t - IDLE_MS) / PRESS_MS).toFloat())
             }
             t < closeAt -> open(t - OPEN_AT, icon)
-            t < closeAt + CLOSE_MS -> {
-                // Back home: the app fades off a home page at rest.
+            t < closeAt + closeMs -> {
                 stage.open(style, DONE_MS, icon)
-                stage.closing(1f - (t - closeAt) / CLOSE_MS.toFloat())
+                stage.closing(style, t - closeAt)
             }
             else -> Unit
         }
@@ -191,8 +195,7 @@ internal class LaunchPreviewView(
         // Long enough for the slowest style, Blink (300ms out, then 240ms in).
         const val OPEN_MS = 600L
         const val HOLD_MS = 900L
-        const val CLOSE_MS = 240L
-        const val REST_MS = 300L
+        const val REST_MS = 90L
         // The longest an open is waited for, however slow the phone is set.
         const val OPEN_MOST_MS = 6000L
         // Past the end of any open: everything in its place.

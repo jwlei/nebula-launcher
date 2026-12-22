@@ -7,6 +7,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.data.LauncherPrefs
 import com.supernova.launcher.data.Pref
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.OpenFromIcon
 import com.supernova.launcher.ui.theme.MaterialSurfaces
 import com.supernova.launcher.ui.theme.SurfaceId
 
@@ -92,6 +93,7 @@ object LauncherSettingsPage {
                 { it.launchAnimation }, { EnumLabels.of(it) }
             ) { viewModel.set(Pref.launchAnimation, it) }.waitsOn(R.string.disable_animations, noAnimations)
                 .blockedWhen(phoneAnimationsOff),
+            openFromIcon(viewModel),
             motionRows.choice(
                 R.string.home_page_transition, ChoicePreview.PageEffect,
                 { it.scrollEffect }, { EnumLabels.of(it) }
@@ -111,6 +113,20 @@ object LauncherSettingsPage {
                 .blockedWhen(phoneAnimationsOff),
         )
     }
+
+    // Nebula: whether the app opens out of the icon tapped and settles back
+    // on it (ui/OpenFromIcon), which only Adaptive icon can.
+    private fun openFromIcon(viewModel: LauncherViewModel): SettingItem = SettingItem.Toggle(
+        R.string.open_from_icon,
+        get = OpenFromIcon::isOn,
+        set = { on ->
+            viewModel.set(Pref.homeScreens, OpenFromIcon.with(viewModel.state.value.prefs, on).homeScreens)
+        },
+        subtitle = R.string.open_from_icon_summary
+    ).searchableBy(R.string.open_from_icon_keywords)
+        .waitsOn(R.string.launch_animation) { !OpenFromIcon.applies(it) }
+        .waitsOn(R.string.disable_animations, noAnimations)
+        .blockedWhen(phoneAnimationsOff)
 
     // The app as a whole, in a card of its own.
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =
@@ -132,7 +148,7 @@ object LauncherSettingsPage {
             ),
             SettingItem.Row(
                 R.string.restart_link,
-                subtitle = { context.getString(R.string.restart_supernova_subtitle) },
+                subtitle = { context.getString(R.string.restart_launcher_subtitle) },
                 onClick = actions.restartLauncher,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_restart, end = 0)
             ),

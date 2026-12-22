@@ -43,8 +43,10 @@ class AlphabetScrollerView @JvmOverloads constructor(
     internal var onDragStart: () -> Unit = {}
 
     // The A-Z list's letters (LettersPiece), which have no list to
-    // move: the letter a finger reaches, and how far down it is.
-    internal var onLetter: ((String, Float) -> Unit)? = null
+    // move: the letter a finger reaches, and how far down it is. True when
+    // the owner tells a screen reader of it, for the column not to as well.
+    internal var onLetter: ((String, Float) -> Boolean)? = null
+    private var saidByOwner = false
 
     // A duration under the launcher's animation settings; 0 and nothing
     // animates.
@@ -284,7 +286,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
     // The list at that letter's apps; y: how far down the view the letter is.
     private fun goTo(index: Int, y: Float): Boolean {
         val section = sectionList.getOrNull(targets.getOrElse(index) { -1 }) ?: return false
-        onLetter?.invoke(section.label, y)
+        saidByOwner = onLetter?.invoke(section.label, y) == true
         list?.jumpToRowOf(section.position)
         return true
     }
@@ -327,7 +329,7 @@ class AlphabetScrollerView @JvmOverloads constructor(
         stepped = next
         current = next
         invalidate()
-        announceForAccessibility(letters[next])
+        if (!saidByOwner) announceForAccessibility(letters[next])
         return true
     }
 

@@ -9,6 +9,7 @@ import android.widget.PopupWindow
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
 import androidx.annotation.RequiresApi
+import com.supernova.launcher.R
 
 // Nebula: a folder card's window, which knows when it is Back that closes it
 // (onBack, run once it has closed). A PopupWindow handles Back itself and
@@ -19,15 +20,35 @@ import androidx.annotation.RequiresApi
 // told by the popup's own tracking of it, still on as it calls dismiss(), and
 // the callback is one registered over the popup's. Code that closes the card
 // goes through dismiss(animate), which is never taken for Back.
-class FolderWindow(private val content: View, private val onBack: (() -> Unit)?) : PopupWindow(
-    content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, true
-) {
+//
+// announceClose: a screen reader is told "Folder closed" as it goes (#650),
+// unless something else takes its place (dismissSilently, goBack).
+class FolderWindow(
+    private val content: View,
+    private val onBack: (() -> Unit)?,
+    private var announceClose: Boolean = false
+) : PopupWindow(content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, true) {
 
     init {
         if (onBack != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) listenForBack()
     }
 
-    override fun dismiss() = if (backIsPressed()) goBack() else super.dismiss()
+    override fun dismiss() = if (backIsPressed()) goBack() else close()
+
+    // Speak while its content still has focus, before dismiss hands the
+    // window back to the launcher (#650).
+    private fun close() {
+        if (announceClose && isShowing) {
+            content.announceForAccessibility(content.context.getString(R.string.folder_closed))
+        }
+        super.dismiss()
+    }
+
+    // Launches, replacements and cleanup are not a manual return to the launcher.
+    fun dismissSilently(animate: Boolean) {
+        announceClose = false
+        dismiss(animate)
+    }
 
     // A new touch ends a Back press that was called off (slid off the
     // button), which the popup leaves tracked: the tap is not Back. Every
@@ -44,7 +65,9 @@ class FolderWindow(private val content: View, private val onBack: (() -> Unit)?)
 
     private fun goBack() {
         val open = isShowing
-        super.dismiss()
+        // Back to the folder it was opened from is no return to the launcher.
+        if (onBack != null) announceClose = false
+        close()
         if (open) onBack?.invoke()
     }
 

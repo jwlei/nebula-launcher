@@ -29,6 +29,13 @@ internal object SystemColour {
         PrefWrite(Pref.accentColor, AccentColor.SYSTEM)
     ) + material(prefs, on = true)
 
+    // The system palette's first two accents, null before Android 12.
+    fun accents(context: Context): Pair<Int, Int>? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        context.getColor(android.R.color.system_accent1_300) to context.getColor(android.R.color.system_accent2_600)
+    } else {
+        null
+    }
+
     // The system palette's three accents, a third of the circle each.
     @RequiresApi(Build.VERSION_CODES.S)
     fun swatch(context: Context) = GradientDrawable().apply {

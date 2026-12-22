@@ -51,10 +51,7 @@ object CustomCardEditorSheet {
         activity: AppCompatActivity,
         viewModel: LauncherViewModel,
         existing: FeedCard?,
-        widgetFlow: WidgetFlow? = null,
-        // What the Undo bar after Remove sits above (Settings' tab bar);
-        // null puts it at the screen's bottom.
-        undoAnchor: View? = null
+        widgetFlow: WidgetFlow? = null
     ) {
         val colors = SettingsContext.of(activity, viewModel.state.value.prefs)
         val binding = SheetCardEditorBinding.inflate(LayoutInflater.from(colors))
@@ -156,8 +153,10 @@ object CustomCardEditorSheet {
             viewModel.removeFeedCard(removed.id)
             dialog.dismiss()
             if (UndoBar.afterRemove(viewModel.state.value.prefs)) {
+                // Nebula: over Settings' tab bar, where it shows.
                 UndoBar.make(
-                    activity.findViewById(android.R.id.content), activity.getString(R.string.card_removed), undoAnchor
+                    activity.findViewById(android.R.id.content), activity.getString(R.string.card_removed),
+                    anchor = activity.findViewById(R.id.settingsTabs)
                 ) { viewModel.restoreFeedCard(removed, index.coerceAtLeast(0)) }.show()
             }
         }

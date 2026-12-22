@@ -55,6 +55,22 @@ class ExternalActionsTest {
         assertNull(ExternalActions.binding(null, null))
     }
 
+    // The whole list by name: it is what every app on the phone can start
+    // (and Jump to page, ActionShortcut.external), so one more is a choice
+    // made here, not something that comes along.
+    @Test
+    fun `other apps can start these and nothing more`() {
+        assertEquals(
+            listOf(
+                GestureAction.OPEN_SEARCH, GestureAction.INDEX_SEARCH, GestureAction.OPEN_DRAWER,
+                GestureAction.OPEN_FEED, GestureAction.EXPAND_NOTIFICATIONS, GestureAction.QUICK_SETTINGS,
+                GestureAction.RECENTS, GestureAction.DEFAULT_PAGE, GestureAction.DESKTOP_PREVIEWS,
+                GestureAction.OPEN_SETTINGS
+            ),
+            ExternalActions.offered
+        )
+    }
+
     @Test
     fun `actions outside the offered set are refused`() {
         // Any app can send these: locking the screen or launching an app by

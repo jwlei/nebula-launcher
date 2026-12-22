@@ -29,6 +29,13 @@
         <item name="elevationOverlayEnabled">false</item>
     </style>
 
+    <!-- The "Super Launcher action" shortcut screen other apps open (#591): only
+         its sheet shows, over the app that opened it. -->
+    <style name="Theme.Supernova.Overlay">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+
     <!-- The wallpaper crop screen: black behind the image while it loads,
          and no wallpaper drawn under a screen the image covers. -->
     <style name="Theme.Supernova.WallpaperCrop">
@@ -511,8 +518,8 @@
         <item name="android:textColorHint">@color/textSecondary</item>
     </style>
 
-    <!-- A settings tab: its icon and label side by side, on an accent pill
-         while it is the current one. -->
+    <!-- Nebula: a settings tab (SettingsTabBar): its icon and label side by
+         side, on an accent pill while it is the current one. -->
     <style name="Widget.Supernova.SettingsTab" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">40dp</item>
@@ -528,8 +535,6 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
     </style>
-
-
 
     <!-- Sheet rows: a title with its current value beneath, the way the
          settings rows read, so "Icon shape" and "Default" are two things

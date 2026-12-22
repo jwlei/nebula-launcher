@@ -55,6 +55,26 @@
     </shortcut>
     <shortcut
         android:enabled="true"
+        android:icon="@drawable/ic_action_quick_settings"
+        android:shortcutId="quick_settings"
+        android:shortcutShortLabel="@string/action_quick_settings">
+        <intent
+            android:action="com.jwlei.nebula.action.QUICK_SETTINGS"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetPackage="com.jwlei.nebula.debug" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_action_recents"
+        android:shortcutId="recents"
+        android:shortcutShortLabel="@string/action_recents">
+        <intent
+            android:action="com.jwlei.nebula.action.RECENTS"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetPackage="com.jwlei.nebula.debug" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
         android:icon="@drawable/ic_action_home"
         android:shortcutId="home"
         android:shortcutShortLabel="@string/action_default_page">
@@ -70,6 +90,16 @@
         android:shortcutShortLabel="@string/action_desktop_previews">
         <intent
             android:action="com.jwlei.nebula.action.DESKTOP_PREVIEWS"
+            android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
+            android:targetPackage="com.jwlei.nebula.debug" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_action_settings"
+        android:shortcutId="settings"
+        android:shortcutShortLabel="@string/action_open_settings">
+        <intent
+            android:action="com.jwlei.nebula.action.OPEN_SETTINGS"
             android:targetClass="com.supernova.launcher.ActionTrampolineActivity"
             android:targetPackage="com.jwlei.nebula.debug" />
     </shortcut>

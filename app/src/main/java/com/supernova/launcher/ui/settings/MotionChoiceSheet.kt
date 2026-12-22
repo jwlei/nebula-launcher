@@ -17,6 +17,7 @@ import com.supernova.launcher.R
 import com.supernova.launcher.databinding.SheetMotionChoiceBinding
 import com.supernova.launcher.ui.Animations
 import com.supernova.launcher.ui.LauncherViewModel
+import com.supernova.launcher.ui.OpenFromIcon
 import com.supernova.launcher.ui.PickerLook
 import com.supernova.launcher.ui.SettingsContext
 import com.supernova.launcher.ui.Sheets
@@ -157,6 +158,7 @@ object MotionChoiceSheet {
                 Animations.systemScale(activity), Animations.transitionScale(activity)
             )
             val view = LaunchPreviewView(activity, icons, columns, color, speeds)
+            view.openFromIcon = OpenFromIcon.isOn(viewModel.state.value.prefs)
             Triple(view, { i: Int -> ChoicePreview.Launch.values.getOrNull(i)?.let(view::show) }, view::replay)
         }
         is ChoicePreview.DrawerPage -> {

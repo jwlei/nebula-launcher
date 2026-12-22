@@ -393,13 +393,17 @@
     <string name="import_parts_q">Import these?</string>
     <string name="import_parts">Import</string>
     <string name="import_confirm_parts">Your home screen and other settings stay. Your current setup is saved under Automatic backups first.</string>
-    <!-- Before another launcher's home screen comes: %1$s lists the settings that change to fit it (import_change_*). -->
-    <string name="import_confirm_other_changes">This replaces your home screen with the layout from another launcher\'s backup. To fit it, this changes too: %1$s. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
+    <!-- Before another launcher's home screen comes: %1$s lists the settings that change with it (import_change_*). -->
+    <string name="import_confirm_other_changes">This replaces your home screen with the layout from another launcher\'s backup. These settings change too: %1$s. Your other settings stay. Your current setup is saved under Automatic backups first.</string>
     <string name="import_change_style">the launcher style (Grid)</string>
     <string name="import_change_home_grid">the home screen grid</string>
     <string name="import_change_dock">the dock</string>
     <string name="import_change_drawer_grid">the drawer grid</string>
     <string name="import_change_folders">the look of folders</string>
+    <string name="import_change_icon_sizes">icon sizes</string>
+    <string name="import_change_labels">icon labels</string>
+    <string name="import_change_icon_pack">the icon pack</string>
+    <string name="import_change_search_bar">the place of the search bar</string>
     <string name="import_count_tabs">Drawer tabs: %1$d.</string>
     <string name="import_count_folders">Drawer folders: %1$d.</string>
     <string name="import_count_names">App names: %1$d.</string>
@@ -508,6 +512,9 @@
     <string name="drawer_remember_scroll_summary">Reopens where you left the list</string>
     <string name="drawer_remember_every_tab">For every tab</string>
     <string name="drawer_remember_every_tab_summary">Each tab keeps its place when you switch tabs, instead of starting at the top</string>
+    <string name="drawer_screen_corners">Corners follow the screen</string>
+    <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
+    <string name="drawer_screen_corners_keywords">rounded corners, corner radius, square corners, display corners</string>
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>
@@ -558,6 +565,10 @@
     <string name="fit_large_icons_summary">Icon pack art, and old-style icons shown as they are, no wider than the other icons</string>
     <string name="drawer_swipe_vibrate">Vibrate as the drawer opens</string>
     <string name="swipe_down_vibrate">Vibrate on swipe down</string>
+    <!-- Under Advanced on the Gestures page, below Screen lock method. -->
+    <string name="lock_with_root">Lock with root</string>
+    <string name="lock_with_root_summary">For rooted phones: turns the screen off with su instead of the screen lock method above</string>
+    <string name="lock_with_root_keywords">root su superuser magisk lock screen off</string>
     <string name="letters_vibrate">Vibrate at each letter</string>
     <string name="letters_hide">Hide letters until used</string>
     <string name="letters_bubble">Show the letter beside your finger</string>
@@ -608,6 +619,10 @@
     <string name="drawer_page_transition">Drawer swipe transition</string>
     <string name="drawer_effect_same_as_home">Same as Home</string>
     <string name="drawer_swipe_keywords">page tab drawer page transition</string>
+    <!-- Under App animation, for its Adaptive icon style (anim_adaptive_icon). -->
+    <string name="open_from_icon">Open from icon</string>
+    <string name="open_from_icon_summary">With Adaptive icon, apps open out of the icon you tap and settle back on it</string>
+    <string name="open_from_icon_keywords">app launch opening closing return back settle grow animation</string>
     <string name="status_dock_shade">Status bar and dock shade</string>
     <string name="old_style_as_is">As they are</string>
     <string name="index_button_shadow">Button shadow</string>
@@ -649,6 +664,7 @@
     <string name="was_home_page_transition" translatable="false">Page scroll effect</string>
     <string name="was_drawer_page_transition" translatable="false">Page transition effect</string>
     <string name="was_status_dock_shade" translatable="false">Show shadow</string>
+    <string name="was_search_suggested_apps" translatable="false">Recent apps</string>
     <string name="old_style_icons_all_themed">Not used while every icon is themed</string>
     <!-- K1: the locks as rows. -->
     <string name="lock_home_layout">Lock home screen layout</string>
@@ -909,8 +925,9 @@
     <!-- The buttons in Home screen previews that switch between its two views. -->
     <string name="previews_as_grid">Show the pages in a grid</string>
     <string name="previews_as_row">Show the pages in a row</string>
-    <string name="a11y_item_menu">Options</string>
     <string name="a11y_paused_app">%1$s, paused</string>
+    <!-- Said by a screen reader as a letter's apps open on the List or Index home screen; %1$s is the letter. -->
+    <string name="a11y_letter_apps">Apps under %1$s</string>
     <string name="settings_search_showing">Showing results for “%1$s”</string>
     <string name="settings_search_mentions">Mentioned in descriptions</string>
     <plurals name="settings_search_more">

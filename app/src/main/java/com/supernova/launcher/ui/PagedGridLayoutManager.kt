@@ -21,7 +21,7 @@ class PagedGridLayoutManager(private val columns: Int, private val rows: Int) : 
     // one if there are fewer now. A page, not px: its width may have changed.
     var startPage: Int? = null
 
-    private val perPage: Int get() = columns * rows
+    val perPage: Int get() = columns * rows
     private val pageWidth: Int get() = width - paddingLeft - paddingRight
     private val cellWidth: Int get() = pageWidth / columns
     private val cellHeight: Int get() = (height - paddingTop - paddingBottom) / rows
