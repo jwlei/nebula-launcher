@@ -220,6 +220,23 @@ class WorkspacePagerAdapter(private val host: Host) : RecyclerView.Adapter<Recyc
         pager.setCurrentItem(centerPosition(realPage), false)
     }
 
+    // refresh() with the pager kept on the page it shows. With infinite
+    // scroll a page added or taken away changes the length of every copy,
+    // and the position the pager held then stood for another page: an app
+    // installed onto a new last page moved the home screen a page along.
+    // Whoever wants another page (a drag, a removal) sets it after this.
+    fun refresh(pager: ViewPager2) {
+        val wasLooping = looping
+        val count = pageCount
+        val shown = realPage(pager.currentItem)
+        refresh()
+        val changed = count != pageCount || wasLooping != looping
+        val loops = wasLooping || looping
+        if (changed && loops && realPage(pager.currentItem) != shown) {
+            pager.setCurrentItem(centerPosition(shown), false)
+        }
+    }
+
     fun refresh() {
         val state = host.state()
         val model = state.model

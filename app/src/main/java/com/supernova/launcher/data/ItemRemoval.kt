@@ -21,6 +21,15 @@ object ItemRemoval {
         }
     }
 
+    // What the Undo of removed() puts back through replaced(): every item
+    // the removal took away or changed, as it was before. That is the item
+    // and what it held, and where a folder gave way, the folder, the app
+    // left in its place, and each folder above that went with it.
+    fun taken(before: LauncherModel, itemId: String): List<LauncherItem> {
+        val after = removed(before, itemId).items.associateBy { it.id }
+        return before.items.filter { after[it.id] != it }
+    }
+
     // The captured items replace whatever now has their ids, then go back
     // as LauncherRepository.restored() puts them.
     fun replaced(

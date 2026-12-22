@@ -115,7 +115,13 @@ class BackupTransfer(
             .setTitle(if (pick?.home == false) R.string.import_parts_q else R.string.restore_backup_q)
             .setMessage(message)
             .setPositiveButton(if (pick?.home == false) R.string.import_parts else R.string.restore) { _, _ ->
-                restore(picked, pick)
+                // Nebula: its own backup replaces every setting, the
+                // private apps list too.
+                if (pick == null) {
+                    PrivateApps.beforeClearing(activity, viewModel().state.value.prefs) { restore(picked, null) }
+                } else {
+                    restore(picked, pick)
+                }
             }
             .setNegativeButton(R.string.cancel, null)
             .show()

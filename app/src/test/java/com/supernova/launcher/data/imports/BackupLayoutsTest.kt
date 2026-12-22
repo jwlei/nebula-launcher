@@ -42,9 +42,21 @@ class BackupLayoutsTest {
     @Test
     fun intentTextRejectsWhatIsNoIntent() {
         assertNull(IntentText.parse(null))
-        assertNull(IntentText.parse("https://example.com"))
+        assertNull(IntentText.parse("Just a title"))
+        assertNull(IntentText.parse("https:"))
         assertNull(IntentText.component("no-slash"))
         assertEquals("a.b" to "c.D", IntentText.component("a.b/c.D"))
+    }
+
+    // Upstream #696: a link with nothing but the default action is written
+    // as the link alone, and reads back as one Intent.parseUri opens.
+    @Test
+    fun intentTextReadsABareLink() {
+        val link = IntentText.parse("https://example.com/news?id=1")!!
+        assertNull(link.action)
+        assertNull(link.targetPackage)
+        assertEquals("intent://example.com/news?id=1#Intent;scheme=https;end", link.uri)
+        assertEquals("intent:123#Intent;scheme=tel;end", IntentText.parse("tel:123")!!.uri)
     }
 
     // --- Preferences file

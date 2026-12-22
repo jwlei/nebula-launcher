@@ -446,6 +446,10 @@ class WorkspaceDrops(
             return
         }
         val run = Runnable {
+            // It has run: nothing is waiting any more. Left set, the drop
+            // took the preview for one still to come and put the neighbours
+            // back before moving them (keepPreview).
+            pendingReorder = null
             val prefs = viewModel.state.value.prefs
             // Nebula: a widget hanging over the grid's edge makes room on
             // its part on the grid (FinePlacement).

@@ -161,8 +161,7 @@ class AppDrawerAdapter(
     // height: a tile whose icon the column's width shrank is shorter than
     // that minimum, and a row only has to hold what the tile draws.
     fun measureTile(parent: ViewGroup): IntArray? {
-        val longest = allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length }
-            ?: allEntries.firstOrNull()
+        val longest = longestLabelled()
         val width = tileWidthPx
         if (longest == null || width <= 0) return null
         val binding = ItemDrawerAppBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -185,6 +184,13 @@ class AppDrawerAdapter(
         LabelStyler.capLines(binding.appLabel, 1)
         return intArrayOf(content, measured())
     }
+
+    private fun longestLabelled(): Entry? =
+        allEntries.filterNot { it.app.hideLabel }.maxByOrNull { it.app.label.length } ?: allEntries.firstOrNull()
+
+    // What measureTile's answer hangs on besides the sizes: another tab's
+    // longest label may wrap where this one's does not.
+    val measuredFrom: String? get() = longestLabelled()?.app?.label
 
     // How a grid tile with an `iconPx` icon box sits in its row now.
     private fun tileFit(density: Float, iconPx: Int): DrawerTileFit = DrawerTileFit.of(

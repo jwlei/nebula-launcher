@@ -87,12 +87,13 @@ class AppCatalog(
     // shared and mutated during render, and pre-warm runs off the main thread.
     private val renderLock = Any()
     private val waiters = IconWaiters()
+    private val scanGuard = AppScanGuard()
     private val appChanges = AppChanges(context, launcherApps, ::serialFor)
     private val profiles = ProfileState(launcherApps, userManager, ::serialFor)
     private val diskIcons = IconDiskCache(context)
 
     fun listLaunchableApps(): List<LaunchableApp> {
-        val infoCache = mutableMapOf<String, LauncherActivityInfo>()
+        val infoCache = scanGuard.begin<LauncherActivityInfo>()
         val privateUser = privateSpaceUser()
         val self = android.os.Process.myUserHandle()
         val apps = launcherApps.profiles.flatMap { user ->
@@ -115,7 +116,8 @@ class AppCatalog(
                 )
             }
         }.let { apps -> LabelOrder.sorted(OwnSettings.addedTo(apps, OwnSettings.app(context, ownSerial))) { it.label } }
-        activityInfoByKey = infoCache
+        // Without what an app updated meanwhile was read as (AppScanGuard).
+        activityInfoByKey = synchronized(renderLock) { scanGuard.end(infoCache, iconCache) }
         return apps
     }
 
@@ -223,16 +225,15 @@ class AppCatalog(
             // A pre-warm may have rendered it while we waited for the lock.
             iconCache.get(cacheKey)?.let { return it }
             val job = RenderJob(app, own, user, cacheKey, dated, info)
-            if (!large) return renderLocked(job)
-            val normal = iconRenderer.resolutionScale
-            iconRenderer.resolutionScale = largeResolution
-            try {
-                return renderLocked(job)
-            } finally {
-                iconRenderer.resolutionScale = normal
-            }
+            return if (large) atLargeResolution { renderLocked(job) } else renderLocked(job)
         }
     }
+
+    // What `draw` renders, at the Large icons' resolution: an app's Large
+    // copy, and a Large folder's own icon, which was rendered at the normal
+    // size and stretched over its four cells (upstream #694).
+    fun <T> atLargeResolution(draw: () -> T): T =
+        waiters.ahead { synchronized(renderLock) { iconRenderer.atResolution(largeResolution, draw) } }
 
     // One icon to render: the app, a placed copy's own edit, its profile,
     // and the cache entry it goes into.
@@ -288,9 +289,11 @@ class AppCatalog(
         val sourceDir = job.info?.applicationInfo?.sourceDir ?: return null
         val themed = themedIcons || override?.iconVariant == "THEMED"
         val tint = with(themedTint) { "$plate/$glyph/$bare" }
+        // A picked pack icon's own pack too: updated, its icon stayed.
+        val picked = override?.iconPackPackage?.let { "|${pm.updateStamp(it)}" }.orEmpty()
         return "$sourceDir|${java.io.File(sourceDir).lastModified()}|${override?.hashCode()}|" +
             "${iconRenderer.resolutionScale}|" + (if (themed) tint else "") +
-            iconPacks.systemColorsFor(override?.iconPackPackage)
+            iconPacks.systemColorsFor(override?.iconPackPackage) + picked
     }
 
     // Every setting the icons share; a change starts a new disk folder.
@@ -298,7 +301,7 @@ class AppCatalog(
         "$DISK_FORMAT|${context.resources.displayMetrics.densityDpi}|$iconShape|${customShapeSpec?.encode()}|" +
             "${iconRenderer.reshapeLegacy}|${iconRenderer.normalizeSize}|${iconRenderer.shadow}|" +
             "${iconRenderer.glass}|$themedIcons|" +
-            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}"
+            "$themedIconsAutogen|${iconPacks.loadedPack()}|$packStamp|${iconPacks.themeKey()}|${SystemIconMask.key()}"
 
     // The loaded pack's own install time: an updated pack draws afresh.
     private var packStamp = 0L
@@ -449,7 +452,7 @@ class AppCatalog(
         if (iconPacks.isLoaded(packageName)) return
         iconPacks.load(packageName)
         iconRenderer.appliedPack = packageName?.takeIf { it.isNotBlank() }
-        packStamp = packageName?.let { runCatching { pm.getPackageInfo(it, 0).lastUpdateTime }.getOrNull() } ?: 0L
+        packStamp = pm.updateStamp(packageName)
         iconCache.evictAll()
         dominantColors.clear()
     }
@@ -712,9 +715,11 @@ class AppCatalog(
         return if (AppIconSource.isAppIcon(packPackage)) {
             renderPickedAppIcon(source)
         } else {
-            runLogged("render pack drawable") {
+            // Under the render lock, as every other render is: one outside
+            // it could draw at a Large icon's resolution, swapped in meanwhile.
+            rendered("render pack drawable") {
                 iconRenderer.renderPackArt(source, iconShape, customShapeSpec, packPackage)
-            }.getOrNull()
+            }
         }
     }
 
@@ -934,6 +939,7 @@ class AppCatalog(
     // so a render already under way can't put the old icon back; so off the
     // main thread, as the lock can be held through an icon pack read.
     fun invalidatePackages(packageNames: List<String>) = synchronized(renderLock) {
+        scanGuard.updated(packageNames)
         packageNames.forEach { packageName ->
             val marker = "/$packageName/"
             activityInfoByKey = activityInfoByKey.filterKeys { !it.contains(marker) }
@@ -960,10 +966,14 @@ class AppCatalog(
     fun onPackagesUpdated(packageNames: List<String>): Boolean = synchronized(renderLock) {
         if (packageNames.none(iconPacks::isLoaded)) return false
         iconPacks.reload()
+        // The icons on disk are the old pack's: without a new stamp they
+        // were read straight back, and the new art waited for a restart.
+        packStamp = pm.updateStamp(iconRenderer.appliedPack)
         iconCache.evictAll()
         dominantColors.clear()
         true
     }
+
 
     companion object {
         // Bumped when a render changes how an icon looks for the same

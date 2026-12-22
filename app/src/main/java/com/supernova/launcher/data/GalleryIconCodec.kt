@@ -21,6 +21,7 @@ object GalleryIconCodec {
     // Encoded-string budget; oversized images are rescaled until they fit.
     private const val MAX_ENCODED_CHARS = 200 * 1024
     private const val MIN_SIZE = 48
+    private const val MAX_DECODED = 1024
 
     fun encode(context: Context, uri: Uri): String? {
         val source = decodeSampled(context, uri) ?: return null
@@ -82,7 +83,13 @@ object GalleryIconCodec {
 
     fun decode(base64: String): Bitmap? = runLogged("decode stored picture") {
         val bytes = Base64.decode(base64, Base64.DEFAULT)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+        // Never larger than an icon needs: a picture from a backup file is
+        // whatever the file says, and a huge one could not be drawn.
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > MAX_DECODED) sample *= 2
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, BitmapFactory.Options().apply { inSampleSize = sample })
     }.getOrNull()
 
     private fun encodeAt(source: Bitmap, size: Int): String {

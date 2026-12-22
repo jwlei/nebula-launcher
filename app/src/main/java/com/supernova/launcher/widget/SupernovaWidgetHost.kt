@@ -80,9 +80,17 @@ private class WidgetClickContext(base: Context) : ContextWrapper(base) {
         flagsValues: Int,
         extraFlags: Int,
         options: Bundle?
-    ) = super.startIntentSender(
-        intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
-    )
+    ) {
+        val start = {
+            super.startIntentSender(
+                intent, fillInIntent, flagsMask, flagsValues, extraFlags, PendingStarts.widgetOptions(options)
+            )
+        }
+        // Nebula: a private app's widget opens the app after the phone's
+        // lock, as its icon does. What the widget shows stays as it is, and
+        // a tap the app answers with a broadcast never comes this way.
+        if (!com.supernova.launcher.ui.PackageLock.guardPackage(this, intent.creatorPackage, start)) start()
+    }
 }
 
 // Jobs the stock AppWidgetHostView can't do:

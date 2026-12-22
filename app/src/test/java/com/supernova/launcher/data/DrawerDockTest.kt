@@ -91,6 +91,23 @@ class DrawerDockTest {
         assertEquals(DrawerExtras(), DrawerExtras.decode("not json"))
     }
 
+    // After a restore: a widget follows its new id with its width, and one
+    // that is no widget here goes, its cell left empty.
+    @Test
+    fun `a restored widget follows its new id or leaves`() {
+        val old = DrawerDock.widgetKey(7)
+        val dock = DrawerDock().withAdded(null, old).withAdded(null, app)
+            .copy(spans = mapOf(old to 2), providers = mapOf(old to "p/W"))
+        val moved = DockWidgetRestore.applied(dock) { id, provider -> if (provider == "p/W") id + 1 else null }
+        assertEquals(listOf(DrawerDock.widgetKey(8), app), moved.entriesFor(null))
+        assertEquals(mapOf(DrawerDock.widgetKey(8) to 2), moved.spans)
+        val gone = DockWidgetRestore.applied(dock) { _, _ -> null }
+        assertEquals(emptySet<Int>(), gone.widgetIds())
+        assertEquals(app, gone.entriesFor(null).last())
+        assertEquals(emptyMap<String, Int>(), gone.spans)
+        assertEquals(dock, DockWidgetRestore.applied(dock) { id, _ -> id })
+    }
+
     @Test
     fun `a widget takes its width in cells`() {
         val widget = DrawerDock.widgetKey(7)

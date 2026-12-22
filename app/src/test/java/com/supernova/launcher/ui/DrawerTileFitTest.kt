@@ -37,14 +37,24 @@ class DrawerTileFitTest {
 
     @Test
     fun roomyRowKeepsPadding() {
-        assertEquals(DrawerTileFit(pad, false, 1f), DrawerTileFit.of(400, pad, content, compact))
+        assertEquals(DrawerTileFit(pad, false, 1f, topPx = 75), DrawerTileFit.of(400, pad, content, compact))
     }
 
     @Test
     fun shorterRowGivesUpPaddingFirst() {
         // 20px spare: 10 each side, the rest of the padding goes.
-        assertEquals(DrawerTileFit(10, false, 1f), DrawerTileFit.of(270, pad, content, compact))
-        assertEquals(DrawerTileFit(0, false, 1f), DrawerTileFit.of(content, pad, content, compact))
+        assertEquals(DrawerTileFit(10, false, 1f, topPx = 10), DrawerTileFit.of(270, pad, content, compact))
+        assertEquals(DrawerTileFit(0, false, 1f, topPx = 0), DrawerTileFit.of(content, pad, content, compact))
+    }
+
+    // Upstream #710: the icon starts where a two-line tile's does, whatever
+    // this tile's own label takes, so a row's icons line up. A row too short
+    // for two lines has one-line tiles alone and centres them.
+    @Test
+    fun roomyRowStartsEveryIconAtTheSameHeight() {
+        assertEquals((400 - content) / 2, DrawerTileFit.of(400, pad, content, compact).topPx)
+        assertEquals(null, DrawerTileFit.of(220, pad, content, compact).topPx)
+        assertEquals(null, DrawerTileFit.of(0, pad, content, compact).topPx)
     }
 
     @Test

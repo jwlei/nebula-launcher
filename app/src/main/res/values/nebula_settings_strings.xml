@@ -517,6 +517,8 @@
     <string name="style_background_glass">Glass</string>
     <string name="style_glass_value">%1$s · %2$s</string>
     <string name="glass_keywords" translatable="false">glass background, frost, tint, glass blur</string>
+    <!-- Mark icons with swipe actions: the words people look for it by (upstream discussions 692, 704, 711). -->
+    <string name="icon_swipe_indicator_keywords" translatable="false">indicator, swipe indicator, gesture indicator, icon gesture, swipe line, swipe mark</string>
     <!-- G4: the Feed's background, as a surface's. -->
     <string name="drawer_bg_dim">Background dim</string>
     <string name="drawer_bg_dim_keywords" translatable="false">dim, darken, scrim, tint, wallpaper dim, transparent drawer</string>

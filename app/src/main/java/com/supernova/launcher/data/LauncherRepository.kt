@@ -1115,13 +1115,28 @@ class LauncherRepository(private val context: Context) {
         encodeBackup(context.supernovaStore.data.first())
     }
 
+    // Nebula: the drawer dock keeps a widget by its id alone, so the backup
+    // says whose each is: a restore can then tell the widget from a dead id,
+    // or from another widget that has the id on that phone.
+    private fun withDockProviders(prefs: LauncherPrefs): LauncherPrefs {
+        val extras = DrawerExtras.of(prefs)
+        val ids = extras.dock.widgetIds()
+        if (ids.isEmpty()) return prefs
+        val manager = android.appwidget.AppWidgetManager.getInstance(context)
+        val providers = ids.mapNotNull { id ->
+            runCatching { manager.getAppWidgetInfo(id) }.getOrNull()?.provider?.flattenToString()
+                ?.let { DrawerDock.widgetKey(id) to it }
+        }.toMap()
+        return prefs.copy(drawerExtras = extras.copy(dock = extras.dock.copy(providers = providers)).encode())
+    }
+
     private fun encodeBackup(values: Preferences): String {
         val model = checkNotNull(decode(values[StoreKeys.model])) { "the current layout is unreadable" }
         val payload = BackupPayload(
             version = BlurTenths.BACKUP_VERSION,
             exportedAtEpochMs = System.currentTimeMillis(),
             model = model,
-            prefs = LauncherPreferences.decode(values),
+            prefs = withDockProviders(LauncherPreferences.decode(values)),
             widgetLooks = com.supernova.launcher.widget.KeptLooks.collect(context, LauncherModes.itemsOf(model)),
             themes = com.supernova.launcher.ui.theme.SavedThemes(context).all()
         )
@@ -1333,6 +1348,7 @@ class LauncherRepository(private val context: Context) {
         } else {
             payload.prefs.copy(searchBarWidgetId = 0, searchBarWidgetProvider = "")
         }.let { com.supernova.launcher.modes.FavoriteWidgets.withStaleCleared(it, widgetBound) }
+            .let { withDockWidgetsChecked(it, widgetBound) }
 
         if (!preview) {
             applyRestore(validated, restoredPrefs, snapshotFirst)
@@ -1353,6 +1369,17 @@ class LauncherRepository(private val context: Context) {
             widgetsNeedingRebind = RestoredWidgets.needingRebind(validated) +
                 if (payload.prefs.searchBarWidgetId != 0 && restoredPrefs.searchBarWidgetId == 0) 1 else 0
         )
+    }
+
+    // The drawer dock's widgets that are not this install's go: a dead id
+    // shows nothing, and a live one is some other widget's.
+    private fun withDockWidgetsChecked(
+        prefs: LauncherPrefs,
+        widgetBound: (appWidgetId: Int, provider: String?) -> Boolean
+    ): LauncherPrefs {
+        val extras = DrawerExtras.of(prefs)
+        val dock = DockWidgetRestore.applied(extras.dock) { id, provider -> id.takeIf { widgetBound(id, provider) } }
+        return if (dock == extras.dock) prefs else prefs.copy(drawerExtras = extras.copy(dock = dock).encode())
     }
 
     private suspend fun applyRestore(model: LauncherModel, restoredPrefs: LauncherPrefs, snapshotFirst: Boolean) {
@@ -1452,7 +1479,12 @@ class LauncherRepository(private val context: Context) {
                     createNewFolderModel(current, item, target)
                 else -> {
                     val placed = resolvePlacement(current, item, cols, rows) ?: return@mutateFitted original
-                    current.copy(items = current.items + placed)
+                    // A page it made counts as one: shown but not counted, it
+                    // could not be made the home page or moved.
+                    current.copy(
+                        items = current.items + placed,
+                        pageCount = maxOf(current.pageCount, placed.page + 1)
+                    )
                 }
             }
         }
@@ -1885,8 +1917,11 @@ class LauncherRepository(private val context: Context) {
                                 page = moving.page,
                                 cellX = moving.cellX,
                                 cellY = moving.cellY,
-                                workspaceX = moving.workspaceX,
-                                workspaceY = moving.workspaceY,
+                                // A Large icon's own spot is the middle of its
+                                // four cells: the icon taking its place sits
+                                // on the first of them, not between them.
+                                workspaceX = moving.workspaceX.takeIf { moving.spanX <= 1 },
+                                workspaceY = moving.workspaceY.takeIf { moving.spanX <= 1 },
                                 rank = 0,
                                 folderId = null
                             )

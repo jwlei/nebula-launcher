@@ -20,7 +20,8 @@ internal class IntentText(
         get() {
             if (raw.startsWith(SCHEME)) return raw
             val data = raw.substringBefore(MARKER)
-            val fields = raw.substring(data.length + MARKER.length)
+            // A bare link has no fields at all.
+            val fields = raw.substring(data.length).removePrefix(MARKER).ifEmpty { END }
             val colon = data.indexOf(':')
             return if (colon <= 0) {
                 "$SCHEME$data$MARKER$fields"
@@ -39,11 +40,19 @@ internal class IntentText(
         private const val ESCAPE = 3
         private const val HEX = 16
         private val EXTRA = Regex("^[SBbcdfilsZ]\\.(.+)$")
+        // "https://..." or "tel:...": a scheme, then something after it.
+        private val LINK = Regex("^[A-Za-z][A-Za-z0-9+.-]*:.+")
 
         fun parse(raw: String?): IntentText? {
             val text = raw?.trim().orEmpty()
             val start = text.indexOf(MARKER)
-            if (start < 0) return null
+            // Intent.toUri leaves the fields out when there are none to
+            // write: a link that opens with the default action is then the
+            // link alone. It was read as no intent and the shortcut dropped
+            // from the import (upstream #696).
+            if (start < 0) {
+                return text.takeIf(LINK::matches)?.let { IntentText(it, null, emptyList(), null, null, emptyMap()) }
+            }
             var action: String? = null
             var packageName: String? = null
             var component: Pair<String, String>? = null

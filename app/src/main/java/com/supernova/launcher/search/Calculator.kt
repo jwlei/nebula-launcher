@@ -67,6 +67,11 @@ object Calculator {
 
     private class Unit(val symbol: String, val toBase: Double, val category: Int)
 
+    // Below SMALL an answer is shown by its first DIGITS digits that count.
+    // The minus before a number raised to a power, as an operator of its own.
+    private const val NEGATE = '~'
+    private const val SMALL = 1e-3
+    private const val DIGITS = 6
     private const val LENGTH = 0
     private const val MASS = 1
     private const val DATA = 2
@@ -175,7 +180,8 @@ object Calculator {
                     i++
                 }
                 c == '-' -> {
-                    // Unary minus folds into the following number.
+                    // Unary minus folds into the following number, unless a
+                    // power follows: -2^2 is -(2^2), as it is written by hand.
                     val prev = tokens.lastOrNull()
                     val unary = prev == null || prev is Token.Op || prev is Token.Open
                     if (unary) {
@@ -184,7 +190,12 @@ object Calculator {
                         while (i < text.length && (text[i].isDigit() || text[i] == '.')) i++
                         if (start == i) return null
                         val value = text.substring(start, i).toDoubleOrNull() ?: return null
-                        tokens.add(Token.Num(-value))
+                        if (text.substring(i).trimStart().startsWith('^')) {
+                            tokens.add(Token.Op(NEGATE))
+                            tokens.add(Token.Num(value))
+                        } else {
+                            tokens.add(Token.Num(-value))
+                        }
                     } else {
                         tokens.add(Token.Op('-'))
                         i++
@@ -198,8 +209,9 @@ object Calculator {
 
     private fun precedence(op: Char): Int = when (op) {
         '^' -> 3
-        '*', '/', '%' -> 2
-        else -> 1
+        NEGATE -> 2
+        '*', '/', '%' -> 1
+        else -> 0
     }
 
     private fun toRpn(tokens: List<Token>): List<Token>? {
@@ -209,7 +221,8 @@ object Calculator {
             when (token) {
                 is Token.Num -> output.add(token)
                 is Token.Op -> {
-                    while (stack.isNotEmpty()) {
+                    // A prefix operator has nothing before it to outrank.
+                    while (token.symbol != NEGATE && stack.isNotEmpty()) {
                         val top = stack.last() as? Token.Op ?: break
                         val leftAssoc = token.symbol != '^'
                         val outranked = precedence(top.symbol) > precedence(token.symbol) ||
@@ -242,26 +255,31 @@ object Calculator {
         for (token in rpn) {
             when (token) {
                 is Token.Num -> stack.addLast(token.value)
-                is Token.Op -> {
-                    if (stack.size < 2) return null
-                    val b = stack.removeLast()
-                    val a = stack.removeLast()
-                    stack.addLast(
-                        when (token.symbol) {
-                            '+' -> a + b
-                            '-' -> a - b
-                            '*' -> a * b
-                            '/' -> a / b
-                            '%' -> a % b
-                            '^' -> a.pow(b)
-                            else -> return null
-                        }
-                    )
-                }
+                is Token.Op -> if (!apply(stack, token.symbol)) return null
                 else -> return null
             }
         }
         return stack.singleOrNull()
+    }
+
+    // One operator on the numbers at the stack's top; false where there are
+    // too few of them for it.
+    private fun apply(stack: ArrayDeque<Double>, symbol: Char): Boolean {
+        val prefix = symbol == NEGATE
+        if (stack.size < (if (prefix) 1 else 2)) return false
+        val b = stack.removeLast()
+        val a = if (prefix) 0.0 else stack.removeLast()
+        return applied(symbol, a, b)?.also(stack::addLast) != null
+    }
+
+    private fun applied(symbol: Char, a: Double, b: Double): Double? = when (symbol) {
+        '+' -> a + b
+        '-', NEGATE -> a - b
+        '*' -> a * b
+        '/' -> a / b
+        '%' -> a % b
+        '^' -> a.pow(b)
+        else -> null
     }
 
     private fun formatNumber(value: Double): String {
@@ -269,6 +287,12 @@ object Calculator {
         if (abs(value) >= 1e15 || abs(value) < 1e-9) return value.toString()
         val whole = value.toLong()
         if (whole.toDouble() == value) return whole.toString()
+        // A small one keeps six digits that count: six decimals left
+        // 1/4000000 as "0".
+        if (abs(value) < SMALL) {
+            return java.math.BigDecimal(value).round(java.math.MathContext(DIGITS))
+                .stripTrailingZeros().toPlainString()
+        }
         // Up to 6 decimals, trailing zeros trimmed.
         return String.format(java.util.Locale.ROOT, "%.6f", value).trimEnd('0').trimEnd('.')
     }

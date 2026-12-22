@@ -311,7 +311,8 @@ class SearchController(
         overlaySurface?.enterQuery = null
         onHidden()
         val ui = overlay ?: return
-        overlaySurface?.orchestrator?.cancel()
+        // And the next search says its count again, the same one too.
+        overlaySurface?.let { it.orchestrator?.cancel(); it.speech.clear() }
         suppressQueryEvents = true
         ui.searchInput.text?.clear()
         suppressQueryEvents = false
@@ -669,11 +670,11 @@ class SearchController(
             surface.dismiss()
         },
         onContactCall = { number ->
-            start("dial contact", Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$number")))
+            start("dial contact", Intent(Intent.ACTION_DIAL, android.net.Uri.fromParts("tel", number, null)))
             surface.dismiss()
         },
         onContactMessage = { number ->
-            start("message contact", Intent(Intent.ACTION_SENDTO, android.net.Uri.parse("smsto:$number")))
+            start("message contact", Intent(Intent.ACTION_SENDTO, android.net.Uri.fromParts("smsto", number, null)))
             surface.dismiss()
         },
         onChip = { chip, query ->

@@ -607,7 +607,9 @@ class SearchResultsAdapter(
         val cell = grid?.let { (it.width - it.paddingLeft - it.paddingRight) / columns } ?: 0
         val room = cell - tile.root.paddingLeft - tile.root.paddingRight
         val icon = if (room > 0) minOf(look.iconPx, room) else look.iconPx
-        DrawerTileFit.apply(tile, look.rowPx, icon, look.fit)
+        // Centred, not from the drawer's shared top: that is measured from the
+        // drawer's tiles, which may have no labels, and these always do.
+        DrawerTileFit.apply(tile, look.rowPx, icon, look.fit.copy(topPx = null))
     }
 
     private inner class ShortcutsHolder(private val flow: FlowLayout) : RecyclerView.ViewHolder(flow) {

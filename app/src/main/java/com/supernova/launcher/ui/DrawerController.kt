@@ -116,7 +116,9 @@ class DrawerController(
                 }
             }
         },
-        decorateFolderIcon = { icon, folder -> decorateFolderIcon(icon, folder.members) },
+        decorateFolderIcon = { icon, folder ->
+            decorateFolderIcon(icon, viewModel.drawerFolderBadgeApps(folder.group, folder.members))
+        },
         onClick = { view, app -> onAppClick(view, app) },
         onLongPress = onAppLongPress,
         onWebSearch = { onWebSearch(binding.drawerSearch.text?.toString().orEmpty().trim()) },
@@ -368,6 +370,13 @@ class DrawerController(
 
     private fun showIndex(show: Boolean) {
         if (show == indexShowing) return
+        if (show) {
+            // The index wins over a typed query: the query goes, and the
+            // keyboard with it, which lay over the tiles. Left in, its
+            // results and the tiles were both there once a letter was picked.
+            binding.drawerSearch.text?.clear()
+            hideKeyboardIfShowing()
+        }
         indexShowing = show
         val prefs = viewModel.state.value.prefs
         if (StyleConfig.decode(prefs.styleConfig).isOwn(SurfaceId.INDEX)) {
@@ -1519,6 +1528,9 @@ class DrawerController(
                 cutPeekAtDock(binding.drawerRecycler, tab.position)
                 // Another tab's list replaces this one outright, from its top.
                 submit(replace = !sameTab)
+                // Nebula: and its rows are measured from its own longest
+                // label, as the paged style's are when the pages are cut.
+                if (!sameTab) refreshGridRows(viewModel.state.value.prefs)
                 // submit() has cut the pages; only a query filters again.
                 val query = binding.drawerSearch.text?.toString().orEmpty()
                 if (query.isNotEmpty()) {
@@ -1669,7 +1681,12 @@ class DrawerController(
     private fun keepTabPlace() {
         if (!DrawerMemory.of(viewModel.state.value.prefs).keepsEveryTab) return
         val page = if (currentStyle == DrawerStyle.PAGED_GRID) {
-            binding.drawerPager.currentItem - pagerAdapter.firstPosition()
+            // Wrapped: with infinite scroll the pager can sit a copy before
+            // the first, and the last page was kept as -1, then shown as 0.
+            Math.floorMod(
+                binding.drawerPager.currentItem - pagerAdapter.firstPosition(),
+                pagerAdapter.pages.size.coerceAtLeast(1)
+            )
         } else {
             0
         }
@@ -3014,7 +3031,7 @@ class DrawerController(
                 val icon = decorateFolderIcon(
                     first?.takeIf { !group.hasCustomIcon }?.let { catalog.cachedIcon(it) ?: catalog.iconFor(it) }
                         ?: buildFolderIcon(group, members, null),
-                    members
+                    viewModel.drawerFolderBadgeApps(group, members)
                 )
                 FrequentAppsRowView.Entry(
                     group.shownLabel,
@@ -4262,7 +4279,13 @@ class DrawerController(
         val laidOut = recycler.height - recycler.paddingTop - recycler.paddingBottom
         gridInnerHeightPx = laidOut
         val keyboardUp = imeVisible || keyboardHeight > 0 || searchRowLifted
-        if (!keyboardUp && laidOut > 0) keyboardFreeHeightPx = laidOut
+        // The height kept is one screen's: turned with the keyboard up, the
+        // rows took the other orientation's height.
+        if (recycler.width != keyboardFreeWidthPx) keyboardFreeHeightPx = 0
+        if (!keyboardUp && laidOut > 0) {
+            keyboardFreeHeightPx = laidOut
+            keyboardFreeWidthPx = recycler.width
+        }
         return if (keyboardUp && keyboardFreeHeightPx > 0) keyboardFreeHeightPx else laidOut
     }
 
@@ -4270,6 +4293,7 @@ class DrawerController(
     // and the last one taken with no keyboard up.
     private var gridInnerHeightPx = 0
     private var keyboardFreeHeightPx = 0
+    private var keyboardFreeWidthPx = 0
 
     // The rows share out the list's height, so they follow it: insets,
     // tab and private bars, the window. A refresh only ran on a setting
@@ -4306,7 +4330,9 @@ class DrawerController(
         val inner = pager.height - pager.paddingTop - pager.paddingBottom
         cutHeight = inner
         val width = gridWidthPx() / columns
-        val key = listOf(inner, rows, width, lastDisplay)
+        // The tab's longest label too: kept from a tab of short names, the
+        // measure left another tab's two-line labels cut.
+        val key = listOf(inner, rows, width, lastDisplay, adapter.measuredFrom)
         if (key == pageTileKey && pageTileContentPx > 0) return
         // The flat list's tiles take the page's column width to be measured;
         // in this style it only shows full-width rows.

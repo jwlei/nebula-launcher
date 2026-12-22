@@ -1373,6 +1373,7 @@ class LauncherActivity :
         // prefs, the model or the icon generation, so the dock's
         // signature is unmoved and it has to be told.
         renderDock(viewModel.state.value, force = true)
+        itemIcons.forgetDrawerFolderIcons()
         drawer.notifyContentChanged()
     }
 
@@ -2062,12 +2063,13 @@ class LauncherActivity :
 
     // Parallax for live and static wallpapers: report our scroll position as a
     // 0..1 offset so the wallpaper pans with the pages. Nebula: once more
-    // when the mode changes, so Off puts the wallpaper back in the middle.
+    // when the mode changes, so Off puts the wallpaper back in the middle,
+    // and once for a window not told yet (WallpaperScrollMode.sends).
     private fun updateWallpaperOffset(scrollPosition: Float, modeChanged: Boolean = false) {
         val mode = WallpaperScrollMode.fromPrefs(viewModel.state.value.prefs)
-        if (mode == WallpaperScrollMode.OFF && !modeChanged) return
-        val token = binding.root.windowToken ?: return
         val pages = workspaceAdapter.realPageCount
+        if (!mode.sends(modeChanged, pages, lastWallpaperPages)) return
+        val token = binding.root.windowToken ?: return
         val offset = mode.offset(scrollPosition, pages)
         // Steps depend only on the page count, so they go only when it moves.
         val step = if (pages != lastWallpaperPages) {
@@ -2154,7 +2156,7 @@ class LauncherActivity :
         val group = hit.groupId?.let { id -> viewModel.drawerFolderGroups().firstOrNull { it.id == id } }
         return group?.let {
             val apps = viewModel.drawerFolderApps(it)
-            itemIcons.withFolderBadge(itemIcons.drawerFolderIcon(it, apps), apps)
+            itemIcons.withFolderBadge(itemIcons.drawerFolderIcon(it, apps), viewModel.drawerFolderBadgeApps(it, apps))
         }
     }
 
@@ -2670,7 +2672,7 @@ class LauncherActivity :
                     }
                     // And in an open folder, which draws its icons only once.
                     if (last != null && last.pausedApps != state.pausedApps) activeFolderAdapter?.refreshIcons()
-                    workspaceAdapter.refresh()
+                    workspaceAdapter.refresh(binding.workspacePager)
                     workspaceAdapter.recenterIfNeeded(binding.workspacePager)
                     drag.carryOverToNewPage()
                     pendingPageAfterRemoval?.let { pending ->
@@ -2681,6 +2683,11 @@ class LauncherActivity :
                     if (last != null && last.prefs.wallpaperScrollMode != state.prefs.wallpaperScrollMode) {
                         val page = workspaceAdapter.realPage(binding.workspacePager.currentItem)
                         updateWallpaperOffset(page.toFloat(), modeChanged = true)
+                    }
+                    // And a window told nothing yet is placed once its pages are
+                    // in: with the scrolling off no swipe would do it.
+                    if (lastWallpaperPages < 0 && workspaceAdapter.itemCount > 0) {
+                        updateWallpaperOffset(workspaceAdapter.realPage(binding.workspacePager.currentItem).toFloat())
                     }
                     // Edit mode's Remove page follows the page emptying or filling.
                     if (::editMode.isInitialized) editMode.onPageChanged()
@@ -2839,6 +2846,24 @@ class LauncherActivity :
                 window.decorView.systemUiVisibility or View.SYSTEM_UI_FLAG_FULLSCREEN
             } else {
                 window.decorView.systemUiVisibility and View.SYSTEM_UI_FLAG_FULLSCREEN.inv()
+            }
+        }
+    }
+
+    // Nebula: the views get their window token as this attach finishes, so
+    // the wallpaper can be placed then (posted: the decor view attaches
+    // before its children). With the scrolling off no swipe ever sends an
+    // offset, and the ones sent while the pages were set up had no window
+    // to go to.
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (!::binding.isInitialized) return
+        binding.root.post {
+            // Not before the layout is in: the pages still count one then,
+            // which would centre a wallpaper that is about to scroll to its
+            // page. The first page scroll places it once they are in.
+            if (::workspaceAdapter.isInitialized && workspaceAdapter.itemCount > 0) {
+                updateWallpaperOffset(workspaceAdapter.realPage(binding.workspacePager.currentItem).toFloat())
             }
         }
     }
@@ -4975,12 +5000,11 @@ class LauncherActivity :
         }
         // An item out of a two-item folder leaves the other in the folder's
         // place (#345): Undo puts the whole folder back, name and icon too.
-        val dissolved = item.folderId?.takeIf { item.container == ContainerType.FOLDER }
-            ?.let { folderId ->
-                val folderMembers = viewModel.folderMembers(folderId)
-                val folder = viewModel.state.value.model.items.firstOrNull { it.id == folderId }
-                if (folder != null && folderMembers.size == 2) listOf(folder) + folderMembers + members else null
-            }
+        // Nebula: and its last item out takes the folder, and a folder that
+        // held only that one with it: whatever the removal changed beyond
+        // the item itself is put back as it was (ItemRemoval.taken).
+        val dissolved = com.supernova.launcher.data.ItemRemoval.taken(viewModel.state.value.model, item.id)
+            .takeIf { it.size > 1 + members.size }
         barPieceByHand(listOf(item), onPage = false)
         viewModel.removeItem(item.id)
         if (!com.supernova.launcher.ui.UndoBar.afterRemove(viewModel.state.value.prefs)) {
@@ -5772,11 +5796,18 @@ class LauncherActivity :
     // folder's page is left over from before it was docked and may be gone,
     // so its members land on the page in view instead.
     private fun pageForFolderMembers(folder: LauncherItem): Int {
-        val lastPage = (viewModel.state.value.model.pageCount - 1).coerceAtLeast(0)
-        val page = if (folder.container == ContainerType.DOCK) {
-            workspaceAdapter.realPage(binding.workspacePager.currentItem)
+        val model = viewModel.state.value.model
+        val lastPage = (model.pageCount - 1).coerceAtLeast(0)
+        // Nebula: a folder inside another (#369) kept the page it was on
+        // before it went in, so the outermost folder's is the one that counts.
+        val top = generateSequence(folder) { inner ->
+            inner.takeIf { it.container == ContainerType.FOLDER }
+                ?.let { model.items.firstOrNull { item -> item.id == it.folderId } }
+        }.take(FOLDER_CHAIN_MAX).last()
+        val page = if (top.container == ContainerType.WORKSPACE) {
+            top.page
         } else {
-            folder.page
+            workspaceAdapter.realPage(binding.workspacePager.currentItem)
         }
         return page.coerceIn(0, lastPage)
     }
@@ -6636,7 +6667,11 @@ class LauncherActivity :
                 // distance, and a short flick still inside the icon read
                 // as a tap, a slow one as a long-press.
                 // The lift too, for a flick whose last move fell just short.
-                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (!swiped) {
+                // Not with a second finger down on the home screen: that is
+                // a two-finger gesture, the home screen's.
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (
+                    !swiped && (hold != null || !gestureDetector.sawSecondFinger)
+                ) {
                     val min = gestureDetector.minSwipeDistance.toFloat()
                     val gesture = IconGesture.swipeOf(event.rawX - startX, event.rawY - startY, min, swipes)
                     if (gesture != null) {
@@ -7050,6 +7085,8 @@ class LauncherActivity :
 
     companion object {
         private const val LATE_ICON_RETRIES = 3
+        // Folders inside folders followed up to their outermost one.
+        private const val FOLDER_CHAIN_MAX = 8
         private const val LISTENER_REBIND_CHECK_MS = 5000L
         // Longest the first frame waits for a launch's drawer action.
         private const val LAUNCH_DRAWER_HOLD_MS = 1500L

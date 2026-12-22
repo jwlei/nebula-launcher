@@ -206,9 +206,14 @@ private class SplitLayout(contents: BackupContents) {
 
     fun read(): ForeignLayout {
         val layouts = placed.groupBy { it.long("configId") }
-        // The home pages are the layout holding the most; the dock is the
-        // biggest other one that fits the dock's grid on one screen.
-        val home = layouts.maxByOrNull { it.value.size }
+        // The home pages are the layout holding the most, of those that
+        // could not be a dock where there are any: a dock of more icons
+        // than the home screen was taken for it, and the two came in
+        // swapped. The dock is the biggest other one that fits the dock's
+        // grid on one screen.
+        val home = layouts.entries.maxWithOrNull(
+            compareBy<Map.Entry<Long?, List<Row>>>({ !fitsDock(it.value) }, { it.value.size })
+        )
         val dock = layouts.filter { it.key != home?.key }.values.filter(::fitsDock).maxByOrNull { it.size }.orEmpty()
         val dockBottom = dock.maxOfOrNull { it.float("cellY") ?: 0f } ?: 0f
         val spots = home?.value.orEmpty().map { it to desktopSpot(it) } + dock.map { it to dockSpot(it, dockBottom) }

@@ -32,11 +32,12 @@ internal object ShortcutPins {
     // pinShortcuts sets an app's whole pinned list, so it is the list already
     // pinned plus the missing ones; ids the app no longer has are skipped by
     // the system. Needs the home role, so it is a no-op until then.
-    fun repin(context: Context, items: List<LauncherItem>) {
-        val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return
+    // False when it could not: no home role yet.
+    fun repin(context: Context, items: List<LauncherItem>): Boolean {
+        val launcherApps = context.getSystemService(LauncherApps::class.java)
         val users = context.getSystemService(UserManager::class.java)
-        val isHome = runCatching { launcherApps.hasShortcutHostPermission() }.getOrDefault(false)
-        if (users == null || !isHome) return
+        val isHome = runCatching { launcherApps?.hasShortcutHostPermission() == true }.getOrDefault(false)
+        if (launcherApps == null || users == null || !isHome) return false
         wanted(items).forEach { (owner, ids) ->
             val user = users.getUserForSerialNumber(owner.userSerial) ?: return@forEach
             runLogged("re-pin shortcuts") {
@@ -48,5 +49,6 @@ internal object ShortcutPins {
                 if (missing.isNotEmpty()) launcherApps.pinShortcuts(owner.packageName, pinned + missing, user)
             }
         }
+        return true
     }
 }

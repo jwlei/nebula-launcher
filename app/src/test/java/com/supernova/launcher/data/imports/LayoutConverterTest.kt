@@ -249,6 +249,54 @@ class LayoutConverterTest {
         assertEquals(1, result.skipped)
     }
 
+    // Upstream #696: an internet shortcut stored as its link alone is kept.
+    @Test
+    fun aBareLinkBecomesAShortcut() {
+        val link = ForeignItem(
+            1, ForeignKind.INTENT, ForeignPlace.DESKTOP, title = "News", icon = ByteArray(2),
+            intent = IntentText.parse("https://example.com/news")
+        )
+        val result = convert(listOf(link))
+        val news = result.items.single()
+        assertEquals(ItemType.SHORTCUT, news.itemType)
+        assertEquals("intent://example.com/news#Intent;scheme=https;end", news.intentUri)
+        assertEquals(0, result.skipped)
+    }
+
+    // The home page held only the other launcher's own widgets: the page
+    // that takes its place is home, not the first.
+    @Test
+    fun anEmptiedHomePageHandsHomeToThePageInItsPlace() {
+        val ownWidget = ForeignItem(2, ForeignKind.WIDGET, ForeignPlace.DESKTOP, page = 1)
+        val layout = ForeignLayout(
+            listOf(app(1, "com.a/.A", page = 0), ownWidget, app(3, "com.c/.C", page = 2)),
+            ForeignGrid(),
+            literalPages = false,
+            homePage = 1
+        )
+        assertEquals(1, LayoutConverter.convert(layout, LauncherPrefs(), phone).defaultPage)
+    }
+
+    // A work profile's number is the other phone's, and an old shortcut to
+    // an app this phone hasn't got would open nothing.
+    @Test
+    fun profilesAreThisPhonesAndDeadShortcutsCountAsMissing() {
+        val here = LayoutConverter.Phone(
+            installed = { pkg, _ -> pkg != "com.gone" },
+            profileOf = { if (it == 10L) 12L else it },
+            newId = { "id${nextId++}" }
+        )
+        val work = app(1, "com.mail/.Main").copy(userSerial = 10L)
+        val dead = ForeignItem(
+            2, ForeignKind.INTENT, ForeignPlace.DESKTOP, x = 1f, title = "Old",
+            intent = IntentText.parse("#Intent;action=android.intent.action.VIEW;component=com.gone/.Doc;end")
+        )
+        val result = LayoutConverter.convert(ForeignLayout(listOf(work, dead), ForeignGrid()), LauncherPrefs(), here)
+        assertEquals(listOf(12L), result.items.map { it.userSerial })
+        assertEquals(1, result.missing)
+        assertEquals(0, result.skipped)
+    }
+
     @Test
     fun pageJumpKeepsItsPage() {
         // #454: the reference stores a page jump as GOTO_SCREEN with a

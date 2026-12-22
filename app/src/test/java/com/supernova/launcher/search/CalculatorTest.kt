@@ -25,6 +25,23 @@ class CalculatorTest {
         assertEquals("1000 m", Calculator.answer(display("1 km to m")!!))
     }
 
+    // Six decimals left a small answer as "= 0".
+    @Test
+    fun aSmallAnswerKeepsItsDigits() {
+        assertEquals("= 0.00000025", display("1/4000000"))
+        assertEquals("= 0.0001", display("1/10000"))
+    }
+
+    // A power binds tighter than the minus before it.
+    @Test
+    fun aMinusBeforeAPowerNegatesTheResult() {
+        assertEquals("= -4", display("-2^2"))
+        assertEquals("= 4", display("(-2)^2"))
+        assertEquals("= -2.5", display("10/-2^2"))
+        assertEquals("= 0.25", display("2^-2"))
+        assertEquals("= 5", display("9-2^2"))
+    }
+
     @Test
     fun powerIsRightAssociative() {
         // 2^(3^2) = 512, not (2^3)^2 = 64.

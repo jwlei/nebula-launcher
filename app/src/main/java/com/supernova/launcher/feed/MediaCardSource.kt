@@ -107,8 +107,11 @@ class MediaCardSource(private val context: Context) : CardSource<MediaCardSource
         state.value = null
     }
 
-    private fun adoptController(sessions: List<MediaController>) {
+    private fun adoptController(all: List<MediaController>) {
         if (!shown) return
+        // Nebula: a private app's player has no card.
+        val private = com.supernova.launcher.ui.PrivateApps.packages(context)
+        val sessions = all.filterNot { it.packageName in private }
         // Prefer the session that is actually playing; else the first one
         // with anything to show.
         val next = sessions.firstOrNull {

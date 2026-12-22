@@ -220,4 +220,13 @@ enum class WallpaperScrollMode {
         }
         return if (this == REVERSE) 1f - forward else forward
     }
+
+    // Whether an offset goes to the wallpaper now. Off holds it still, so it
+    // goes once: when the mode is picked, and when this window has been told
+    // nothing yet (`sentPages`, the page count last sent with, -1 for a new
+    // or resized window). It was skipped altogether there, so a start with
+    // the scrolling off left the wallpaper where the system puts one nobody
+    // placed, at its left edge instead of the middle (upstream #708).
+    fun sends(modeChanged: Boolean, pages: Int, sentPages: Int): Boolean =
+        this != OFF || modeChanged || pages != sentPages
 }

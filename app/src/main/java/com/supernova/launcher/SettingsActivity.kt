@@ -2875,36 +2875,43 @@ class SettingsActivity : AppCompatActivity() {
             .setTitle(R.string.reset_to_default)
             .setMessage(R.string.nebula_reset_to_default_message)
             .setPositiveButton(R.string.reset) { _, _ ->
-                lifecycleScope.launch {
-                    // Capture the doomed widget ids before the model goes away.
-                    val widgetIds = runLogged("read widget ids before reset") {
-                        viewModel.persistedWidgetIds()
-                    }.getOrNull().orEmpty()
-                    runLogged("reset to defaults") { viewModel.resetToDefaults() }
-                        .onSuccess {
-                            // Free the host ids now instead of waiting for the
-                            // next launcher create's orphan sweep; the host is
-                            // addressed purely by id, so a local instance works.
-                            runLogged("delete widget ids") {
-                                val host = android.appwidget.AppWidgetHost(
-                                    applicationContext, SupernovaWidgetHost.HOST_ID
-                                )
-                                widgetIds.forEach(host::deleteAppWidgetId)
-                            }
-                            Toast.makeText(this@SettingsActivity, R.string.reset_done, Toast.LENGTH_SHORT).show()
-                        }
-                        .onFailure {
-                            Toast.makeText(
-                                this@SettingsActivity,
-                                getString(R.string.reset_failed, it.reason(this@SettingsActivity)),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                }
+                // Nebula: it empties the private apps list too.
+                com.supernova.launcher.ui.PrivateApps.beforeClearing(
+                    this, viewModel.state.value.prefs, ::resetToDefaults
+                )
             }
             .setNegativeButton(R.string.cancel, null)
             .show()
             .destructive()
+    }
+
+    private fun resetToDefaults() {
+        lifecycleScope.launch {
+            // Capture the doomed widget ids before the model goes away.
+            val widgetIds = runLogged("read widget ids before reset") {
+                viewModel.persistedWidgetIds()
+            }.getOrNull().orEmpty()
+            runLogged("reset to defaults") { viewModel.resetToDefaults() }
+                .onSuccess {
+                    // Free the host ids now instead of waiting for the
+                    // next launcher create's orphan sweep; the host is
+                    // addressed purely by id, so a local instance works.
+                    runLogged("delete widget ids") {
+                        val host = android.appwidget.AppWidgetHost(
+                            applicationContext, SupernovaWidgetHost.HOST_ID
+                        )
+                        widgetIds.forEach(host::deleteAppWidgetId)
+                    }
+                    Toast.makeText(this@SettingsActivity, R.string.reset_done, Toast.LENGTH_SHORT).show()
+                }
+                .onFailure {
+                    Toast.makeText(
+                        this@SettingsActivity,
+                        getString(R.string.reset_failed, it.reason(this@SettingsActivity)),
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+        }
     }
 
     // ProcessPhoenix-style restart: schedule the launcher's MAIN/HOME intent

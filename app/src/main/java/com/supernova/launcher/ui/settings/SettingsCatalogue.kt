@@ -1919,7 +1919,7 @@ object SettingsCatalogue {
                     R.string.icon_swipe_indicator,
                     get = { it.iconSwipeIndicator },
                     set = { viewModel.set(Pref.iconSwipeIndicator, it) }
-                ),
+                ).searchableBy(R.string.icon_swipe_indicator_keywords),
                 SettingItem.Toggle(
                     R.string.themed_icons,
                     get = { it.themedIcons },

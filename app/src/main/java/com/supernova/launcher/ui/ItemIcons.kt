@@ -9,6 +9,7 @@ import com.supernova.launcher.data.AppOverride
 import com.supernova.launcher.data.IconThread
 import com.supernova.launcher.data.DrawerGroup
 import com.supernova.launcher.data.GalleryIconCodec
+import com.supernova.launcher.data.isLargeIcon
 import com.supernova.launcher.data.GroupPick
 import com.supernova.launcher.data.ItemType
 import com.supernova.launcher.data.LaunchableApp
@@ -184,10 +185,17 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         onLate: (() -> Unit)? = null,
         pendingAsNull: Boolean = false
     ): Drawable? {
-        customFolderIcon(
-            folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
-        )
-            ?.let { return it }
+        val own = {
+            customFolderIcon(
+                folder.iconBase64, folder.customIconPack, folder.customIconName, folder.iconRaw, isFolder = true
+            )
+        }
+        // A Large folder's own icon at the Large icons' resolution. Only one
+        // that has an icon of its own: this waits for the render lock, on
+        // the main thread, and a folder drawn from its members needs none.
+        val picked = !folder.iconBase64.isNullOrEmpty() || folder.customIconName != null
+        val large = picked && folder.isLargeIcon
+        (if (large) viewModel.appCatalog().atLargeResolution(own) else own())?.let { return it }
         val late = onLate?.let { LateIcons() }
         val first = if (folder.swipeToOpen) viewModel.folderFirstMember(folder.id) else null
         val icon = if (first != null) {
@@ -282,7 +290,10 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
         // the dark or light theme and the wallpaper's palette move too.
         val state = viewModel.state.value
         val folderLook = Styles.resolve(context, state.prefs).of(SurfaceId.FOLDER)
+        // And from the installed apps: a folder inside it that lost an app
+        // to an uninstall is drawn without it, which nothing else here says.
         val key = "${group.hashCode()}|${members.hashCode()}|$nested|${state.iconGeneration}|" +
+            "${System.identityHashCode(state.apps)}|" +
             "${state.prefs.hashCode()}|${state.pausedApps.hashCode()}|" +
             "${viewModel.drawerGroups().hashCode()}|${folderLook.surface}|${folderLook.accent}"
         drawerFolderIcons.get(key)?.let { return it }
@@ -295,6 +306,9 @@ class ItemIcons(private val context: Context, private val viewModel: LauncherVie
     }
 
     private val drawerFolderIcons = android.util.LruCache<String, Drawable>(DRAWER_FOLDER_ICONS)
+
+    // A new day: a preview holding a date icon was kept with yesterday's.
+    fun forgetDrawerFolderIcons() = drawerFolderIcons.evictAll()
 
     private fun drawerFolderIcon(
         group: DrawerGroup,

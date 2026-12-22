@@ -104,10 +104,13 @@ internal object BackupFiles {
             val names = db.rawQuery("SELECT name FROM sqlite_master WHERE type = 'table'", null).use { cursor ->
                 generateSequence { if (cursor.moveToNext()) cursor.getString(0) else null }.toList()
             }
-            names.filter { it.lowercase() in BackupLayouts.TABLES }.associate { name ->
+            // Each on its own: one that can't be read (a blob too large for
+            // a cursor window) lost every table, and the whole layout.
+            names.filter { it.lowercase() in BackupLayouts.TABLES }.mapNotNull { name ->
                 val quoted = name.replace("\"", "\"\"")
-                name.lowercase() to db.rawQuery("SELECT * FROM \"$quoted\" LIMIT $ROW_LIMIT", null).use(::rows)
-            }
+                runCatching { db.rawQuery("SELECT * FROM \"$quoted\" LIMIT $ROW_LIMIT", null).use(::rows) }
+                    .getOrNull()?.let { name.lowercase() to it }
+            }.toMap()
         }
     }.getOrDefault(emptyMap())
 

@@ -58,7 +58,9 @@ class ScreenTimeWidgetProvider : OwnWidgetProvider(OwnWidget.SCREEN_TIME) {
             val apps = if (granted) ScreenTime.today(context) else emptyList()
             views.setTextViewText(R.id.widgetScreenTimeTotal, duration(context, apps.sumOf { it.second }))
             val fit = ((size.heightDp - HEAD_DP) / ROW_DP).coerceAtLeast(0)
-            val listed = apps.take(minOf(settings.apps, fit))
+            // The total counts a private app's time; no row names it.
+            val private = com.supernova.launcher.ui.PrivateApps.packages(context)
+            val listed = apps.filterNot { it.first in private }.take(minOf(settings.apps, fit))
             ROWS.forEachIndexed { index, row ->
                 val app = listed.getOrNull(index)
                 OwnViews.show(views, row, app != null)

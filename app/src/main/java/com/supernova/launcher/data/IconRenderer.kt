@@ -51,6 +51,17 @@ class IconRenderer(context: Context) {
     // at its own size rather than a 48dp bitmap stretched soft.
     var resolutionScale: Float = 1f
 
+    // What `draw` renders at another resolution, and back to this one after.
+    fun <T> atResolution(scale: Float, draw: () -> T): T {
+        val normal = resolutionScale
+        resolutionScale = scale
+        try {
+            return draw()
+        } finally {
+            resolutionScale = normal
+        }
+    }
+
     // Read each time, from the density now: Display size changes it under a
     // view model that outlives the activity, and the icons stayed at the
     // old resolution.
@@ -758,7 +769,7 @@ class IconRenderer(context: Context) {
     private fun drawableToBitmap(drawable: Drawable): Bitmap {
         (drawable as? BitmapDrawable)?.bitmap?.let { return it }
         maskMemo?.let { (memoDrawable, memoBitmap) ->
-            if (memoDrawable === drawable) return memoBitmap
+            if (memoDrawable === drawable && memoBitmap.width == iconSizePx) return memoBitmap
         }
         val bitmap = Bitmap.createBitmap(iconSizePx, iconSizePx, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bitmap)

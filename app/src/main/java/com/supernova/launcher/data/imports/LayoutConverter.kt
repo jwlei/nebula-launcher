@@ -34,7 +34,8 @@ internal object LayoutConverter {
         val missing: Int
     )
 
-    // What the conversion has to ask the phone.
+    // What the conversion has to ask the phone, one question a parameter.
+    @Suppress("LongParameterList")
     class Phone(
         // The activity to launch for an app whose own is gone or unnamed.
         val activityFor: (packageName: String, className: String?, userSerial: Long) -> String? =
@@ -45,6 +46,9 @@ internal object LayoutConverter {
         val widgetName: (provider: String, userSerial: Long) -> String? = { provider, _ -> provider },
         // Whether the app is on this phone, for the drawer's tabs and folders.
         val installed: (packageName: String, userSerial: Long) -> Boolean = { _, _ -> true },
+        // The profile here for one the backup names: a work profile's
+        // number is the phone's it was made on.
+        val profileOf: (userSerial: Long) -> Long = { it },
         val groupNames: GroupNames = GroupNames(),
         val newId: () -> String = { UUID.randomUUID().toString() }
     )
@@ -91,7 +95,12 @@ internal object LayoutConverter {
             }
             val pageCount = max(shown.values.maxOfOrNull { it + 1 } ?: 1, layout.grid.pageCount ?: 1)
                 .coerceIn(1, LauncherRepository.MAX_PAGES)
-            val home = pages[layout.homePage]?.let(shown::get) ?: 0
+            // A home page that got nothing (it held only the other
+            // launcher's own widgets) is closed up: the page that took its
+            // place is home, not the first.
+            val home = pages[layout.homePage]?.let { at ->
+                shown[at] ?: shown.filterKeys { it > at }.minByOrNull { it.key }?.value ?: shown.values.maxOrNull()
+            } ?: 0
             return Result(items, pageCount, home, prefs(dockPages), leftOut, maker.missing)
         }
 
@@ -228,7 +237,8 @@ internal object LayoutConverter {
             private set
 
         // Null for what Supernova can't hold.
-        fun make(item: ForeignItem): LauncherItem? {
+        fun make(foreign: ForeignItem): LauncherItem? {
+            val item = foreign.copy(userSerial = phone.profileOf(foreign.userSerial))
             val start = LauncherItem(
                 id = phone.newId(), itemType = ItemType.APP, label = item.title, userSerial = item.userSerial
             )
@@ -287,6 +297,12 @@ internal object LayoutConverter {
                 // An app's own entry, kept as an intent.
                 intent.action == ACTION_MAIN && CATEGORY_LAUNCHER in intent.categories && intent.component != null ->
                     app(item, start)
+                // One that opens an app this phone hasn't got would be an
+                // icon that opens nothing: counted with the missing apps.
+                intent.targetPackage?.let { !phone.installed(it, item.userSerial) } == true -> {
+                    missing++
+                    null
+                }
                 else -> start.copy(
                     itemType = ItemType.SHORTCUT, intentUri = intent.uri, iconBase64 = item.icon?.let(phone.encodeIcon)
                 )

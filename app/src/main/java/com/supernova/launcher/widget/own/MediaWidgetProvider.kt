@@ -275,7 +275,10 @@ object MediaWatch {
         publish()
     }
 
-    private fun adopt(found: List<MediaController>) {
+    private fun adopt(all: List<MediaController>) {
+        // A private app's player is not shown, nor kept as the last one.
+        val private = app?.let { com.supernova.launcher.ui.PrivateApps.packages(it) }.orEmpty()
+        val found = all.filterNot { it.packageName in private }
         val next = found.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING } ?: found.firstOrNull()
         if (next?.sessionToken != controller?.sessionToken) {
             detach()

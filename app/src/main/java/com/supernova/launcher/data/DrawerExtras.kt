@@ -122,7 +122,11 @@ data class DrawerDock(
     // The folders, by key, with Swipe to open folder on, as a home folder
     // has it (LauncherItem.swipeToOpen): a tap opens the folder's first app
     // and a swipe up the folder, whose icon is that app's until it has its own.
-    val swipeOpen: Set<String> = emptySet()
+    val swipeOpen: Set<String> = emptySet(),
+    // A widget's provider, by its key: written into a backup only
+    // (LauncherRepository.encodeBackup). Its id alone means nothing to the
+    // install that restores the backup, or names another widget there.
+    val providers: Map<String, String> = emptyMap()
 ) {
 
 
@@ -159,7 +163,7 @@ data class DrawerDock(
             } else {
                 it.copy(
                     names = it.names - key, spans = it.spans - key, gestures = it.gestures - key,
-                    swipeOpen = it.swipeOpen - key
+                    swipeOpen = it.swipeOpen - key, providers = it.providers - key
                 )
             }
         }
@@ -171,7 +175,8 @@ data class DrawerDock(
         names = names - key,
         spans = spans - key,
         gestures = gestures - key,
-        swipeOpen = swipeOpen - key
+        swipeOpen = swipeOpen - key,
+        providers = providers - key
     )
 
     private fun emptied(keys: List<String>, key: String): List<String> =

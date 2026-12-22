@@ -563,7 +563,12 @@ class LauncherViewModel(
     private fun maybeAutoAddToHome(packageName: String, userSerial: Long) {
         if (userSerial != catalog.ownSerial) return
         viewModelScope.launch(Dispatchers.Default) {
-            val prefs = preferences.flow.first()
+            // Nebula: the grid of the screen whose layout shows (a foldable's
+            // inner screen with its own): the main grid refitted every icon
+            // on it, for good.
+            val prefs = com.supernova.launcher.modes.ScreenLayouts.onScreen(
+                preferences.flow.first(), repository.modelFlow.first().screen
+            )
             if (!prefs.autoAddApps) return@launch
             val app = catalog.mainActivityFor(packageName, userSerial) ?: return@launch
             repository.autoAddApp(app, prefs.gridCols, prefs.gridRows)
@@ -1075,6 +1080,14 @@ class LauncherViewModel(
         }
         val favorites = com.supernova.launcher.modes.FavoriteWidgets.remapped(prefs, oldToNew, bound).homeScreens
         if (favorites != prefs.homeScreens) preferences.set(Pref.homeScreens, favorites)
+        // Nebula: the drawer dock's widgets too, which it keeps by id alone:
+        // they follow the map where the new id is a widget.
+        val manager = android.appwidget.AppWidgetManager.getInstance(getApplication())
+        val extras = com.supernova.launcher.data.DrawerExtras.of(prefs)
+        val dock = com.supernova.launcher.data.DockWidgetRestore.applied(extras.dock) { id, _ ->
+            oldToNew[id]?.takeIf { runCatching { manager.getAppWidgetInfo(it) }.getOrNull() != null } ?: id
+        }
+        if (dock != extras.dock) preferences.set(Pref.drawerExtras, extras.copy(dock = dock).encode())
         return true
     }
 
@@ -1704,6 +1717,15 @@ class LauncherViewModel(
     }
 
     // The drawer folders a drawer folder holds that have something to show.
+    // Nebula: every app a drawer folder's badge counts: its own, and those
+    // of the folders inside it, which its icon shows too. A home folder's
+    // badge counts the same way (ItemIcons.folderBadgeCount).
+    fun drawerFolderBadgeApps(group: DrawerGroup, own: List<LaunchableApp>, depth: Int = 0): List<LaunchableApp> {
+        if (depth >= BADGE_FOLDER_DEPTH) return own
+        val inside = drawerFolderFolders(group).flatMap { drawerFolderBadgeApps(it, drawerFolderApps(it), depth + 1) }
+        return if (inside.isEmpty()) own else (own + inside).distinct()
+    }
+
     fun drawerFolderFolders(group: DrawerGroup): List<DrawerGroup> {
         val folders = drawerFolderGroups()
         return TabFolders.heldBy(group, folders).filter { hasFolderContent(it, folders) }
@@ -2165,7 +2187,8 @@ class LauncherViewModel(
         shortcutsRepinned = true
         val items = state.value.model.items
         viewModelScope.launch(Dispatchers.IO) {
-            com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items)
+            // Not the home app yet: nothing was pinned, so try again later.
+            if (!com.supernova.launcher.data.ShortcutPins.repin(getApplication(), items)) shortcutsRepinned = false
         }
     }
 
@@ -2223,8 +2246,19 @@ class LauncherViewModel(
         },
         widgetName = ::widgetName,
         installed = ::isInstalled,
+        profileOf = ::importProfile,
         groupNames = importGroupNames()
     )
+
+    // Nebula: a backup's work profile is the other phone's. Where its number
+    // is no profile here, it is the one other profile this phone has, so
+    // the work apps come over instead of all counting as missing.
+    private fun importProfile(serial: Long): Long {
+        val users = getApplication<Application>().getSystemService(android.os.UserManager::class.java)
+        if (serial == 0L || users == null || users.getUserForSerialNumber(serial) != null) return serial
+        return users.userProfiles.map(users::getSerialNumberForUser)
+            .filter { it != catalog.ownSerial }.singleOrNull() ?: serial
+    }
 
     private fun importGroupNames(): com.supernova.launcher.data.imports.GroupNames {
         val app = getApplication<Application>()
@@ -2303,6 +2337,8 @@ class LauncherViewModel(
     }
 
     private companion object {
+        // How deep a drawer folder's badge follows the folders inside it.
+        const val BADGE_FOLDER_DEPTH = 4
         // The session's automatic backup: the first write and one retry.
         const val AUTO_BACKUP_TRIES = 2
         // The icon size settings' top.
