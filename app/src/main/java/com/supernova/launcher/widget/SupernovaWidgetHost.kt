@@ -484,8 +484,12 @@ class SupernovaWidgetHostView(context: Context) : AppWidgetHostView(context) {
     }
 }
 
-private fun scrollsVertically(view: View): Boolean =
-    view.canScrollVertically(1) || view.canScrollVertically(-1) ||
+// Nebula: a text cut off at its last line says it can scroll too, but no
+// finger scrolls one without a movement method: counted, it kept the swipe up
+// for the drawer from working over any widget with a long text in it.
+internal fun scrollsVertically(view: View): Boolean =
+    (view.canScrollVertically(1) || view.canScrollVertically(-1)) &&
+        (view !is TextView || view.movementMethod != null) ||
         view is ViewGroup && (0 until view.childCount).any { i ->
             val child = view.getChildAt(i)
             child.visibility == View.VISIBLE && scrollsVertically(child)
