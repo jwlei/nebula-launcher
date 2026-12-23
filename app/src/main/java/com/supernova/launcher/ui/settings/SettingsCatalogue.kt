@@ -2277,7 +2277,7 @@ object SettingsCatalogue {
                     it.lockMethod == LockMethod.DEVICE_ADMIN &&
                         !com.supernova.launcher.SupernovaDeviceAdmin.isActive(context)
                 }
-            ) + RootLockRow.section(viewModel, actions.pickRootLock)
+            ) + RootLockRow.section(context, viewModel, actions.pickRootLock)
         ),
         SettingsSection(
             R.string.settings_section_backup,

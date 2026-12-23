@@ -2,6 +2,7 @@ package com.supernova.launcher
 
 import com.supernova.launcher.RootLock.Result
 import com.supernova.launcher.data.LockMethod
+import com.supernova.launcher.ui.settings.RootLockRow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -97,5 +98,12 @@ class RootLockTest {
     fun rootMethodParses() {
         assertEquals(LockMethod.ROOT, LockMethod.Names.parse("ROOT"))
         assertEquals(LockMethod.ACCESSIBILITY, LockMethod.Names.parse("SOMETHING_ELSE"))
+    }
+
+    // Tried and turned off again, whoever locked with device admin does still.
+    @Test
+    fun rootTurnedOffGoesBackToDeviceAdminWhereItIsGranted() {
+        assertEquals(LockMethod.DEVICE_ADMIN, RootLockRow.without(deviceAdmin = true))
+        assertEquals(LockMethod.ACCESSIBILITY, RootLockRow.without(deviceAdmin = false))
     }
 }
