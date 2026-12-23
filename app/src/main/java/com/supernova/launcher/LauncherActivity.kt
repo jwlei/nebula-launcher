@@ -307,7 +307,7 @@ class LauncherActivity :
                 override fun openSearch(query: String?) = if (query == null) search.open() else search.open(query)
                 // Nebula: in the drawer, in place of its list.
                 override fun showIndexSearch() {
-                    this@LauncherActivity.openDrawer()
+                    this@LauncherActivity.openDrawer(forIndex = true)
                     if (drawer.isVisible) drawer.showIndexSearch()
                 }
                 override fun launchApp(app: LaunchableApp) = this@LauncherActivity.launchApp(app)
@@ -3824,9 +3824,9 @@ class LauncherActivity :
         )
     }
 
-    private fun openDrawer(forSearch: Boolean = false) {
-        // Nebula: the A-Z list has every app itself.
-        if (!forSearch && homePieces.showAllApps()) return
+    private fun openDrawer(forSearch: Boolean = false, forIndex: Boolean = false) {
+        // Nebula: the A-Z list has every app itself, but not the index.
+        if (!forSearch && !forIndex && homePieces.showAllApps()) return
         animateWallpaperZoom(1f)
         // Nebula: asked for again, so a launch before this no longer closes it.
         drawerAfterLaunch.forget()
