@@ -19,6 +19,7 @@ import com.supernova.launcher.gesture.Gesture
 import com.supernova.launcher.gesture.GestureAction
 import com.supernova.launcher.gesture.GestureBinding
 import com.supernova.launcher.gesture.GestureDefaults
+import com.supernova.launcher.gesture.GestureTick
 import com.supernova.launcher.runLogged
 
 // What a bound action does. Home gestures, the home button pressed again,
@@ -54,10 +55,9 @@ class ActionRunner(
     fun runGesture(gesture: Gesture): Boolean {
         val prefs = viewModel.state.value.prefs
         val bound = GestureDefaults.decode(prefs.gestureBindings)[gesture] ?: GestureBinding(GestureAction.NONE)
-        // The Expand notifications haptic: a tick as the swipe pulls the
-        // shade down.
-        val pullsShade = gesture == Gesture.SWIPE_DOWN && bound.action == GestureAction.EXPAND_NOTIFICATIONS
-        if (pullsShade && prefs.swipeDownHaptic) {
+        // Nebula: every gesture that does something ticks, not only the one
+        // that pulls the shade down (#6).
+        if (GestureTick.ticks(gesture, bound, prefs)) {
             Haptics.gesture(host.root)
         }
         return run(bound)

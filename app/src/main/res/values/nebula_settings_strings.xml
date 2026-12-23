@@ -756,6 +756,8 @@
     <string name="redraw_icons_summary">If icons look wrong, or after the icon pack was updated</string>
     <string name="redraw_icons_done">Drawing all icons again</string>
     <string name="drawer_swipe_vibrate">Vibrate as the drawer opens</string>
+    <!-- Under Vibrate as the drawer opens: the same switch is the other home screen gestures'. -->
+    <string name="gestures_vibrate_too">Also when a home screen gesture opens an app or does something else</string>
     <string name="swipe_down_vibrate">Vibrate on swipe down</string>
     <!-- On the Gestures page: what turns the screen off for Lock screen; a note under each of its two choices, and what is said before device admin is turned on. -->
     <string name="lock_how">How Nebula locks the screen</string>

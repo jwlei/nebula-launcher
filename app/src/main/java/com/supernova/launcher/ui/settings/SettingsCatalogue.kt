@@ -1054,12 +1054,10 @@ object SettingsCatalogue {
                     R.string.drawer_swipe_vibrate,
                     get = { it.drawerSwipeHaptic },
                     set = { viewModel.set(Pref.drawerSwipeHaptic, it) },
-                    subtitle = R.string.drawer_swipe_haptic_summary
-                ).blockedWhen {
-                    R.string.needs_swipe_up_drawer.takeUnless { _ ->
-                        GestureDefaults.swipeUpOpensDrawer(HomeScreens.onHome(it).gestureBindings)
-                    }
-                },
+                    // Nebula: every home gesture's tick (GestureTick), so
+                    // never greyed for what a swipe up does.
+                    subtitle = R.string.gestures_vibrate_too
+                ),
                 // Off, or what the pull opens: search to type in, or Search by index.
                 rows.choiceText(
                     R.string.drawer_pull_to_search, com.supernova.launcher.ui.DrawerPullSearch.entries,
