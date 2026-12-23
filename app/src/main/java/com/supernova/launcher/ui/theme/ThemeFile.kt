@@ -13,6 +13,7 @@ import com.supernova.launcher.data.Pref
 import com.supernova.launcher.data.PrefSpec
 import com.supernova.launcher.data.PrefWrite
 import com.supernova.launcher.data.StoredPref
+import com.supernova.launcher.modes.HomeList
 import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.ui.DesktopSearchBarConfig
 import com.supernova.launcher.ui.DockPill
@@ -122,15 +123,42 @@ data class BarGlass(val style: String = IconGlass.OFF.name, val frost: Int = 0, 
     }
 }
 
-// The A-Z list's own colours (HomeList), "" for the labels'.
+// The A-Z list's own colours (HomeList): "" is the labels' colour for names
+// and letters, and the LETTERS surface's for the marked letter and the search
+// button. Every colour the list has is here and nowhere else, so a theme, a
+// colour reset and "is this look untouched" always agree on them.
 @Serializable
 data class ListColors(
     val favoriteTiles: String = "",
     val favoriteRows: String = "",
     val appRows: String = "",
     val tiles: String = "",
-    val letters: String = ""
-)
+    val letters: String = "",
+    val mark: String = "",
+    val search: String = "",
+    val searchIcon: String = ""
+) {
+
+    // That list in these colours, the rest of it as it is. A text too long
+    // to be a colour is none.
+    fun on(list: HomeList): HomeList = list.copy(
+        favoriteTiles = list.favoriteTiles.copy(color = text(favoriteTiles)),
+        favoriteRows = list.favoriteRows.copy(color = text(favoriteRows)),
+        appRows = list.appRows.copy(color = text(appRows)),
+        tiles = list.tiles.copy(color = text(tiles)),
+        letters = list.letters.copy(color = text(letters), markColor = text(mark)),
+        search = list.search.copy(color = text(search), iconColor = text(searchIcon))
+    )
+
+    private fun text(value: String): String = value.takeIf { it.length <= ThemeFiles.TEXT_MAX }.orEmpty()
+
+    companion object {
+        fun of(list: HomeList) = ListColors(
+            list.favoriteTiles.color, list.favoriteRows.color, list.appRows.color, list.tiles.color,
+            list.letters.color, list.letters.markColor, list.search.color, list.search.iconColor
+        )
+    }
+}
 
 object ThemeFiles {
 
@@ -174,7 +202,6 @@ object ThemeFiles {
     fun of(prefs: LauncherPrefs, name: String): ThemeFile {
         val stored = mutablePreferencesOf().also { LauncherPreferences.writeAll(it, prefs) }
         val bars = SearchBarConfig.decode(prefs.searchBarConfig)
-        val list = HomeScreens.list(prefs)
         return ThemeFile(
             nebulaTheme = FORMAT,
             name = clean(name),
@@ -182,10 +209,7 @@ object ThemeFiles {
             homeBar = BarGlass.of(bars.desktop.glassStored),
             homeBarAlpha = bars.desktop.alpha,
             drawerBar = BarGlass.of(bars.drawer.glassStored),
-            list = ListColors(
-                list.favoriteTiles.color, list.favoriteRows.color, list.appRows.color, list.tiles.color,
-                list.letters.color
-            ),
+            list = ListColors.of(HomeScreens.list(prefs)),
             prefs = specs.mapNotNull { spec -> primitive(spec.stored(stored))?.let { spec.field to it } }.toMap(),
             corners = Corners.of(prefs)
         )
@@ -209,16 +233,7 @@ object ThemeFiles {
             drawer = bars.drawer.withGlass(theme.drawerBar.stored())
         )
         val worn = corners?.on(glazed) ?: glazed
-        val colors = theme.list
-        val listed = HomeScreens.withList(prefs) {
-            copy(
-                favoriteTiles = favoriteTiles.copy(color = text(colors.favoriteTiles)),
-                favoriteRows = favoriteRows.copy(color = text(colors.favoriteRows)),
-                appRows = appRows.copy(color = text(colors.appRows)),
-                tiles = tiles.copy(color = text(colors.tiles)),
-                letters = letters.copy(color = text(colors.letters))
-            )
-        }
+        val listed = HomeScreens.withList(prefs) { theme.list.on(this) }
         return listOf(
             PrefWrite(Pref.styleConfig, theme.style.copy(spacing = spacing, shadows = shadows).encode()),
             PrefWrite(Pref.searchBarConfig, worn.encode()),
@@ -247,8 +262,6 @@ object ThemeFiles {
         .map { it.copy(name = clean(it.name)) }
         .take(RESTORE_MAX)
         .toList()
-
-    private fun text(value: String): String = value.takeIf { it.length <= TEXT_MAX }.orEmpty()
 
     private fun primitive(stored: Any?): JsonPrimitive? = when (stored) {
         is Boolean -> JsonPrimitive(stored)

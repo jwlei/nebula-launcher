@@ -168,4 +168,37 @@ class ThemeFilesTest {
         assertEquals("n".repeat(ThemeFiles.NAME_MAX), kept.first().name)
         assertTrue(kept.none { it.name == "Huge" || it.name == "Newer" })
     }
+
+    // The marked letter and the search button are the list's colours too: a
+    // theme that left them out could not be told from one that changed them.
+    @Test
+    fun aThemeCarriesEveryColourTheListHas() {
+        val colours = ListColors(
+            "#FF000001", "#FF000002", "#FF000003", "#FF000004", "#FF000005", "#FF000006", "#FF000007", "#FF000008"
+        )
+        val look = HomeScreens.withList(LauncherPrefs()) { colours.on(this) }
+        assertEquals(colours, ListColors.of(HomeScreens.list(look)))
+
+        val theme = ThemeFiles.decode(ThemeFiles.encode(ThemeFiles.of(look, "Marked")))!!
+        assertEquals(colours, theme.list)
+        assertEquals(colours, ListColors.of(HomeScreens.list(worn(LauncherPrefs(), theme))))
+    }
+
+    // What a colour reset clears is what a theme carries: one list of them.
+    @Test
+    fun aColourResetClearsEveryColourAThemeCarriesForTheList() {
+        val all = ListColors("#1", "#2", "#3", "#4", "#5", "#6", "#7", "#8")
+        val look = HomeScreens.withList(LauncherPrefs()) { all.on(this).copy(marginSide = 30) }
+        val reset = HomeScreens.list(LauncherPreferences.applied(look, ColorReset.writes(look)))
+
+        assertEquals(ListColors(), ListColors.of(reset))
+        assertEquals(30, reset.marginSide)
+    }
+
+    // A file saved before the list's three later colours reads as it did.
+    @Test
+    fun anOlderThemeWithoutTheLaterListColoursStillReads() {
+        val raw = """{"nebulaTheme":1,"name":"Old","list":{"letters":"#FF112233"}}"""
+        assertEquals(ListColors(letters = "#FF112233"), ThemeFiles.decode(raw)!!.list)
+    }
 }

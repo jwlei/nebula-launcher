@@ -4,6 +4,7 @@ import com.supernova.launcher.data.GlassPrefs
 import com.supernova.launcher.data.IconGlass
 import com.supernova.launcher.data.LauncherPreferences
 import com.supernova.launcher.data.LauncherPrefs
+import com.supernova.launcher.modes.HomeScreens
 import com.supernova.launcher.onboarding.OnboardingChoices
 import com.supernova.launcher.onboarding.SystemColour
 import com.supernova.launcher.ui.DockBgStyle
@@ -166,6 +167,19 @@ class ColorPresetsTest {
             assertFalse(ColorPresets.isUntouched(worn.copy(labelColor = "#FFFF0000")), "$preset")
             assertFalse(ColorPresets.isUntouched(worn.copy(badgeColor = "#FF00FF00")), "$preset")
         }
+    }
+
+    // So is the A-Z list's marked letter or its search button: the next
+    // preset clears them, so the automatic backup must be written first.
+    @Test
+    fun aListColourSetByHandIsNoLongerThePresetToTheLetter() {
+        val worn = LauncherPrefs().wearing(ColorPreset.entries.first())
+        val marked = HomeScreens.withList(worn) { copy(letters = letters.copy(markColor = "#FFFF0000")) }
+        val button = HomeScreens.withList(worn) { copy(search = search.copy(iconColor = "#FF00FF00")) }
+
+        assertTrue(ColorPresets.isUntouched(worn))
+        assertFalse(ColorPresets.isUntouched(marked))
+        assertFalse(ColorPresets.isUntouched(button))
     }
 
     // Nebula (decision of 18 December): the Material presets take their
