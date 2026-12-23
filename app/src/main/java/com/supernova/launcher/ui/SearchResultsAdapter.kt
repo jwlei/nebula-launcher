@@ -188,6 +188,26 @@ class SearchResultsAdapter(
     // field's side too. The empty field's list of every app reads from the
     // top, as a list does.
     private var ranked = false
+        set(value) {
+            // Nebula: from the top as the lines of every app give way to a
+            // query's rows, or come back: the list keeps its place by a
+            // row's number, so scrolled to the fourth line it would show the
+            // results from the fourth down.
+            if (field != value) list?.scrollToPosition(0)
+            field = value
+        }
+
+    // Nebula: the list these rows are in, which keeps a screenful of lines.
+    private var list: RecyclerView? = null
+
+    override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
+        list = recyclerView
+        recyclerView.recycledViewPool.setMaxRecycledViews(TYPE_GRID, SearchLines.SPARE)
+    }
+
+    override fun onDetachedFromRecyclerView(recyclerView: RecyclerView) {
+        list = null
+    }
 
     private fun rowsSubmitted() {
         if (growsUp) {
@@ -376,7 +396,11 @@ class SearchResultsAdapter(
         }
         if (allApps.isNotEmpty() || folders.isNotEmpty()) {
             if (part != ZeroPart.SCROLLED) rows.add(Row.Divider)
-            if (part != ZeroPart.PINNED) rows.add(Row.AppGrid(allApps.map { SearchResult.App(it) }, folders))
+            // Nebula: a row for each line of icons (SearchLines).
+            if (part != ZeroPart.PINNED) {
+                SearchLines.cut(folders, allApps.map { SearchResult.App(it) }, columns)
+                    .mapTo(rows) { Row.AppGrid(it.apps, it.folders) }
+            }
         }
         rowsSubmitted()
     }
@@ -605,6 +629,8 @@ class SearchResultsAdapter(
                     callbacks.onFolderLongPress(it, folder)
                     true
                 }
+                // Nebula: the tile may have been an app's, further down.
+                IconActions.attach(tile.root) { emptyList() }
             }
             apps.forEachIndexed { index, result ->
                 val app = result.app
