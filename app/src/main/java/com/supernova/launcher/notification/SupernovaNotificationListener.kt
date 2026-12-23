@@ -29,7 +29,10 @@ data class NotificationPreview(
     // marked it ongoing or not clearable, as the shade won't clear it.
     val clearKey: String? = null,
     // Nebula: the shortcut it names, a chat's: that icon's menu shows its own.
-    val shortcutId: String? = null
+    val shortcutId: String? = null,
+    // Nebula: for a tap to clear it, as one in the shade does; null when the
+    // app keeps it there after a tap.
+    val tapClearKey: String? = null
 )
 
 // What a Dynamic badge shows for an app: its newest badged notification's
@@ -230,7 +233,10 @@ class SupernovaNotificationListener : NotificationListenerService() {
             contentIntent = sbn.notification.contentIntent,
             postTime = sbn.postTime,
             clearKey = sbn.key.takeIf { sbn.isClearable },
-            shortcutId = sbn.notification.shortcutId
+            shortcutId = sbn.notification.shortcutId,
+            tapClearKey = sbn.key.takeIf {
+                sbn.isClearable && sbn.notification.flags and Notification.FLAG_AUTO_CANCEL != 0
+            }
         )
     }
 

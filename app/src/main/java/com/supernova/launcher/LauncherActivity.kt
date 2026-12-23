@@ -4586,7 +4586,10 @@ class LauncherActivity :
             val clear: (() -> Unit)? = preview.clearKey?.let { key -> { SupernovaNotificationListener.clear(key) } }
             return SupernovaPopupMenu.NotificationLine(preview.title, preview.text, clear) {
                 // The app's own tap intent; a stale one just no-ops.
-                runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
+                val sent = runLogged("open notification") { preview.contentIntent?.let(PendingStarts::send) }
+                // Nebula: the shade clears one itself as it is tapped; sent from
+                // here it stayed, and its badge with it.
+                if (sent.getOrNull() != null) preview.tapClearKey?.let(SupernovaNotificationListener::clear)
             }
         }
         SupernovaNotificationListener.previewsFor(packageName, user.hashCode(), shortcutId)
