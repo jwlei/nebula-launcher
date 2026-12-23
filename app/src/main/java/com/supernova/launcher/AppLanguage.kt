@@ -45,7 +45,19 @@ object AppLanguage {
     // bar TRANSLATING.md sets for a new one), whose pages mix in English;
     // the picker marks them partial. AppLanguageTest counts res and fails
     // when this goes stale.
-    val PARTIAL = setOf("de", "es", "fr", "it", "pl", "pt-BR", "tr", "el", "ru", "ja", "zh-CN")
+    val PARTIAL = emptySet<String>()
+
+    // Nebula: the languages whose texts were in part translated with AI:
+    // what Nebula adds to Supernova's own texts, and what Supernova's
+    // translation of the language had not reached (res/values-xx/nebula_*.xml,
+    // December 2026). The picker marks them, and Settings says so under
+    // Language while the app is in one, with the way to send a correction
+    // (TRANSLATING.md). AppLanguageTest holds this to res.
+    val AI_ASSISTED = setOf("de", "es", "fr", "it", "pl", "pt-BR", "tr", "el", "ru", "ja", "zh-CN")
+
+    // Whether the app is shown in one of them now, picked here or the phone's.
+    fun aiAssisted(context: Context): Boolean =
+        LANGUAGES.getOrNull(indexOf(locale(context).toLanguageTag()))?.tag in AI_ASSISTED
 
     // The language picked, as a BCP 47 tag, or null to follow the phone.
     // On Android 12 and older it is known once an activity has started.

@@ -1458,9 +1458,14 @@ class SettingsActivity : AppCompatActivity() {
     private fun pickLanguage() {
         val languages = AppLanguage.LANGUAGES
         val current = AppLanguage.current()
-        // Nebula: a language with much of the text still in English says so.
+        // Nebula: a language with much of the text still in English says so,
+        // and so does one translated in part with AI.
         val labels = listOf(getString(R.string.app_language_system)) + languages.map {
-            if (it.tag in AppLanguage.PARTIAL) getString(R.string.app_language_partial, it.name) else it.name
+            when (it.tag) {
+                in AppLanguage.PARTIAL -> getString(R.string.app_language_partial, it.name)
+                in AppLanguage.AI_ASSISTED -> getString(R.string.app_language_ai, it.name)
+                else -> it.name
+            }
         }
         // A language set from outside (adb) that Super Launcher doesn't ship
         // ticks nothing.

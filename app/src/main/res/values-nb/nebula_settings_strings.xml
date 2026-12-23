@@ -836,6 +836,9 @@
     <string name="theme_update_yes">Erstatt</string>
     <string name="theme_update_backup">Ta sikkerhetskopi</string>
     <string name="app_language_partial">%1$s (delvis)</string>
+    <string name="app_language_ai">%1$s (KI-assistert)</string>
+    <string name="translation_ai_title">Oversatt ved hjelp av KI</string>
+    <string name="translation_ai_summary">Deler av dette språket er oversatt med KI og kan bli endret. Trykk for å hjelpe til med å forbedre det.</string>
     <string name="changed_settings">Endrede innstillinger</string>
     <string name="changed_settings_summary">Alle innstillinger som avviker fra standarden</string>
     <string name="changed_settings_about">Disse innstillingene avviker fra standarden. Trykk på en for å gå til den.</string>
@@ -1269,4 +1272,12 @@
     <string name="redraw_icons_keywords">oppdater ikoner, ødelagte ikoner, feil ikoner</string>
     <string name="edit_widgets_shortcuts">Moduler og snarveier</string>
     <string name="edit_widgets_shortcuts_short">Moduler og snarveier</string>
+    <string name="drawer_tabs_swipe_pages_summary">Sveip forbi en fanes siste side til neste fane, eller tilbake fra den første siden</string>
+    <string name="needs_tab_swipe_off">Brukes ikke mens Sveip mellom faner er på</string>
+    <string name="drawer_grow">Plassering av appene</string>
+    <string name="drawer_grow_how">Når de ikke fyller skuffen</string>
+    <string name="drawer_grow_keywords">nederst, øverst, omvendt, snudd, opp ned, tommel, rekkevidde, én hånd, juster, voks fra bunnen</string>
+    <string name="blur_off_battery_saver">Vises ikke mens batterisparing er på</string>
+    <string name="blur_off_developer_option">Vises ikke mens uskarphet i vinduer er av i Utvikleralternativer</string>
+    <string name="blur_off_for_now">Vises ikke mens telefonen har slått av uskarphet</string>
 </resources>

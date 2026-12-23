@@ -127,7 +127,7 @@ object LauncherSettingsPage {
         .blockedWhen(phoneAnimationsOff)
 
     private fun app(context: Context, actions: SettingsCatalogue.Actions) =
-        listOf(
+        listOfNotNull(
             SettingItem.Row(
                 R.string.app_language,
                 subtitle = {
@@ -137,6 +137,16 @@ object LauncherSettingsPage {
                 onClick = actions.pickLanguage,
                 look = SettingItem.RowLook(icon = R.drawable.ic_settings_language)
             ).searchableBy(R.string.app_language_keywords).leadingCard(),
+            // Nebula: only while the app is in a language translated in part
+            // with AI (AppLanguage.AI_ASSISTED): it says so, and its tap opens
+            // how to send a correction. A change of language makes the page
+            // anew, so it is there or not from the start.
+            SettingItem.Row(
+                R.string.translation_ai_title,
+                subtitle = { context.getString(R.string.translation_ai_summary) },
+                onClick = { AboutLinks.open(context, AboutLinks.translatingUrl(context)) },
+                look = SettingItem.RowLook(icon = R.drawable.ic_settings_about)
+            ).describedBy(R.string.translation_ai_summary).takeIf { AppLanguage.aiAssisted(context) },
             SettingItem.Row(
                 R.string.default_launcher,
                 subtitle = { HomeRole.defaultHomeLabel(context) },

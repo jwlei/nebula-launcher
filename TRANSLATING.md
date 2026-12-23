@@ -48,6 +48,12 @@ Then open an issue and attach the file (zip it or rename it to `.txt` if GitHub 
 | Backup | Sicherung | copia de seguridad | sauvegarde | kopia zapasowa | backup | резервная копия | backup | 备份 | αντίγραφο ασφαλείας | yedek | バックアップ |
 | Speaks to the user as | du | tú | vous | ty | você | вы | tu | 你 | εσείς | siz | です・ます |
 
+## Texts translated with AI
+
+Nebula has many texts of its own (`nebula_*.xml` beside each `strings.xml`). For German, Greek, Spanish, French, Italian, Japanese, Polish, Portuguese (Brazil), Russian, Turkish and Simplified Chinese these were translated with AI in December 2026, and so were the texts of `strings.xml` that a language didn't have yet (they are in `nebula_filled_strings.xml`). Nobody fluent has read them through, so some will be wrong or sound odd, and they may change. The app says so in its settings while it is in one of these languages.
+
+Corrections are very welcome, a single line as much as a whole file. Send them as you would a translation: say which text (its `name`, or where you saw it) and what it should say.
+
 ## For maintainers
 
 **Changing English text**

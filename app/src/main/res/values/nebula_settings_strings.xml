@@ -1059,6 +1059,14 @@
     <!-- The language picker (Android 12 and older): a language with much of
          its text still in English. %1$s is the language's own name. -->
     <string name="app_language_partial">%1$s (partial)</string>
+    <!-- The language picker: a language whose texts were in part translated
+         with AI (AppLanguage.AI_ASSISTED). %1$s is the language's own name. -->
+    <string name="app_language_ai">%1$s (AI-assisted)</string>
+    <!-- A row under Language in Settings, shown only while the app is in a
+         language translated in part with AI. A tap opens the page that says
+         how to send a correction. -->
+    <string name="translation_ai_title">Translated with the help of AI</string>
+    <string name="translation_ai_summary">Parts of this language were translated with AI and may change. Tap to help improve it.</string>
 
     <!-- Changed settings: on the main list, and what a search with nothing
          typed lists. -->

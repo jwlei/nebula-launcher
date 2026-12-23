@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nebula: values/nebula_widget_previews.xml, translated with AI. Corrections are welcome
+     (TRANSLATING.md). -->
+<resources>
+    <string name="widget_preview_battery_level">76%</string>
+    <string name="widget_preview_media_title">星明かりのドライブ</string>
+    <string name="widget_preview_media_artist">ザ・ナイトシフト</string>
+    <string name="widget_preview_alarm">07:00</string>
+    <string name="widget_preview_screen_total">2時間14分</string>
+    <string name="widget_preview_screen_app1">ブラウザ</string>
+    <string name="widget_preview_screen_time1">48分</string>
+    <string name="widget_preview_screen_app2">メッセージ</string>
+    <string name="widget_preview_screen_time2">31分</string>
+    <string name="widget_preview_screen_app3">音楽</string>
+    <string name="widget_preview_screen_time3">22分</string>
+    <string name="widget_preview_event1">サムとランチ</string>
+    <string name="widget_preview_event1_when">12:00 \u2013 13:00</string>
+    <string name="widget_preview_event2">ランニングクラブ</string>
+    <string name="widget_preview_event2_when">明日 18:00</string>
+</resources>

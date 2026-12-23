@@ -39,6 +39,10 @@ object AboutLinks {
     fun latestReleaseUrl(context: Context): String =
         context.getString(R.string.about_source_url) + "/releases/latest"
 
+    // Nebula: how to send a translation or a correction to one.
+    fun translatingUrl(context: Context): String =
+        context.getString(R.string.about_source_url) + "/blob/main/TRANSLATING.md"
+
     // One line a report needs: Super Launcher's version, Android's version and
     // the phone's maker and model.
     fun deviceDetails(context: Context): String = context.getString(
