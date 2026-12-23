@@ -325,5 +325,5 @@ To translate, see [TRANSLATING.md](TRANSLATING.md).
 
 ## License
 
-AGPL-3.0, as Super Launcher: see [LICENSE](LICENSE). The code is Super
-Launcher's, copyright its authors, with Nebula's changes on top.
+AGPL-3.0, as Super Launcher: see [LICENSE](LICENSE). Nebula is a modified
+version of Super Launcher, changed since December 2026.
