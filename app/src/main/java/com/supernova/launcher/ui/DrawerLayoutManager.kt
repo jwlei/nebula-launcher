@@ -28,6 +28,27 @@ class DrawerLayoutManager(
     private var regroup = true
     private var rowsWidth = 0
 
+    // Nebula: where the rows stand while they leave room (DrawerGrow), how much
+    // of the list's foot is covered then, and how far down the last layout
+    // moved them. Moved in the layout itself and not by padding, which the
+    // rows' height is shared out of (DrawerController.gridRowsHeight). Undone
+    // first, so the grid lays out as it does at the top.
+    var grow = DrawerGrow.TOP
+    var covered: () -> Int = { 0 }
+    private var pushed = 0
+
+    override fun onLayoutChildren(recycler: RecyclerView.Recycler, state: RecyclerView.State) {
+        offsetChildrenVertical(-pushed)
+        super.onLayoutChildren(recycler, state)
+        val first = getChildAt(0)
+        val last = getChildAt(childCount - 1)
+        // Some not laid out are out of sight: there are more than fit.
+        pushed = if (first == null || last == null || childCount < state.itemCount) 0 else {
+            grow.push(height - paddingTop - paddingBottom, getDecoratedBottom(last) - getDecoratedTop(first), covered())
+        }
+        offsetChildrenVertical(pushed)
+    }
+
     override fun onLayoutCompleted(state: RecyclerView.State?) {
         super.onLayoutCompleted(state)
         regroup = true

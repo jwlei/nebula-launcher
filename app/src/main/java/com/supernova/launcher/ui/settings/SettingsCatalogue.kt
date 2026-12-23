@@ -972,6 +972,8 @@ object SettingsCatalogue {
                         )
                     }
                 ).hiddenWhen { dependsOn(R.string.drawer_style, it.drawerStyle == DrawerStyle.VERTICAL_LIST) },
+                // Nebula: at the top or the bottom while they leave room.
+                DrawerGrowRow.row(context, viewModel, rows),
                 SettingItem.Toggle(
                     R.string.drawer_frequent_row,
                     get = { it.drawerFrequentRow },

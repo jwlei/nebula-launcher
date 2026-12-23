@@ -680,6 +680,10 @@
     <string name="drawer_screen_corners">Corners follow the screen</string>
     <string name="drawer_screen_corners_summary">As round as your screen\'s corners while the drawer opens, and square once it is open</string>
     <string name="drawer_screen_corners_keywords">rounded corners, corner radius, square corners, display corners</string>
+    <!-- App drawer > Layout: where the apps are while they leave room, Top or Bottom (tab_bar_top, tab_bar_bottom); how follows Bottom. -->
+    <string name="drawer_grow">Position of the apps</string>
+    <string name="drawer_grow_how">While they don\'t fill the drawer</string>
+    <string name="drawer_grow_keywords">bottom, top, reverse, inverted, upside down, thumb, reach, one hand, align, grow from the bottom</string>
     <!-- The long-press menu's own Show arrow switch. -->
     <string name="popup_arrow">Show arrow</string>
     <string name="popup_arrow_summary">A small arrow from the menu to what you long-pressed</string>

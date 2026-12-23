@@ -772,6 +772,7 @@ class DrawerController(
                 }
             }
         }
+        (peek.layoutManager as? DrawerLayoutManager)?.stand(prefs)
         val content = tabContent(tab, prefs)
         adapter.emptyState = content.emptyState
         adapter.customOrder = customOrder(tab, prefs)
@@ -1277,6 +1278,27 @@ class DrawerController(
         padFoot(rowOnNavBar, footOverKeyboard)
         // After the dock's own inset, which its cover takes in.
         clipListAtDock(listInset)
+        coverFoot(keyboardHeight - keyboardInset - listInset)
+    }
+
+    // Nebula: how much of the list's foot an open keyboard is over, past the
+    // navigation bar's room: apps at the bottom (DrawerGrow) stand above it,
+    // or a drawer that opens with the keyboard would hide the few it has.
+    private var footCovered = 0
+
+    private fun coverFoot(px: Int) {
+        val now = px.coerceAtLeast(0)
+        if (now == footCovered) return
+        footCovered = now
+        binding.drawerRecycler.requestLayout()
+        val pages = binding.drawerPager.getChildAt(0) as? ViewGroup ?: return
+        for (index in 0 until pages.childCount) pages.getChildAt(index).requestLayout()
+    }
+
+    // Nebula: where a list's apps, or a page's, stand while they leave room.
+    private fun DrawerLayoutManager.stand(prefs: LauncherPrefs) {
+        grow = DrawerGrow.shown(prefs)
+        covered = { footCovered }
     }
 
     // Nebula: the scrollbar and the letters stop above a dock, as the list's
@@ -3895,6 +3917,7 @@ class DrawerController(
                 setListLayout(recycler, DrawerLayoutManager(context, 1))
             }
         }
+        (recycler.layoutManager as? DrawerLayoutManager)?.stand(prefs)
         val paged = currentStyle == DrawerStyle.PAGED_GRID
         applyListVisibility()
         placeListHeader()
@@ -4291,7 +4314,8 @@ class DrawerController(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.MATCH_PARENT
                 )
-                layoutManager = GridLayoutManager(parent.context, columns)
+                // Nebula: the list's own, for where a page's apps stand (stand).
+                layoutManager = DrawerLayoutManager(parent.context, columns)
                 itemAnimator = null
                 isNestedScrollingEnabled = false
                 overScrollMode = View.OVER_SCROLL_NEVER
@@ -4328,7 +4352,8 @@ class DrawerController(
         }
 
         fun bind(items: List<Any>, columns: Int) {
-            (recycler.layoutManager as GridLayoutManager).spanCount = columns
+            (recycler.layoutManager as DrawerLayoutManager).apply { stand(viewModel.state.value.prefs) }
+                .spanCount = columns
             val side = sidePaddingPx()
             if (recycler.paddingLeft != side || recycler.paddingRight != side) recycler.setPadding(side, 0, side, 0)
             pageAdapter.displayMode = AppDrawerAdapter.DisplayMode.TILE

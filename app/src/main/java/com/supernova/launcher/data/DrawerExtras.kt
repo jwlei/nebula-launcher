@@ -44,7 +44,10 @@ data class DrawerExtras(
     val folderPage: FolderLook = FolderLook(),
     // Nebula: the list by its letters: headings, how many go first in each,
     // where folders go and the letter column's icons (ui/DrawerLetters).
-    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters()
+    val letters: com.supernova.launcher.ui.DrawerLetters = com.supernova.launcher.ui.DrawerLetters(),
+    // Where the apps stand while they don't fill the drawer, in the grid and
+    // on each page (ui/DrawerGrow).
+    val grow: com.supernova.launcher.ui.DrawerGrow = com.supernova.launcher.ui.DrawerGrow.TOP
 ) {
     // tab: the tab's key (DrawerController.dockTab), null the main list.
     fun orderOf(tab: String?): List<String>? = orders[orderKey(tab)]

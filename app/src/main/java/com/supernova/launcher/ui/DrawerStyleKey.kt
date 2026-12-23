@@ -47,6 +47,7 @@ object DrawerStyleKey {
         prefs.disableAnimations,
         DrawerExtras.of(prefs).drawerScreenCorners,
         // Which Loop drawer pages gives way to (syncPages).
-        DrawerPageTabs.on(prefs)
+        DrawerPageTabs.on(prefs),
+        DrawerGrow.of(prefs)
     )
 }
