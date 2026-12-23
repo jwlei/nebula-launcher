@@ -46,8 +46,10 @@ class ColorPick(
 }
 
 // One color and its opacity for a setting stored as an ARGB string
-// ("" = Default), in the colour picker (ColorPickerPanel). Every change goes
-// to onPick at once; the caller decides when it is saved. Nebula: the same
+// ("" = Default), in the colour picker (ColorPickerPanel). A pick that is
+// done goes to onPick at once. Nebula: one still under the finger, or a hex
+// being typed, goes every so often (SAVE_DELAY_MS), which the page's preview
+// follows, and as it ends: each is a write to the settings. The same
 // full page as a surface's colours (StylePickerSheet), its page's preview at
 // the top; for a page without one, the colour on the wallpaper.
 class ColorSheet(
@@ -71,6 +73,7 @@ class ColorSheet(
     // unless the setting says otherwise) until the opacity moves.
     private var opacityMoved = false
     private var onPick: (String) -> Unit = {}
+    private val saving = PendingSave({ binding.root.postDelayed(it, SAVE_DELAY_MS) }) { onPick(picked) }
     // Nebula: the value last picked and the blur as saved, for Revert.
     private var picked = setting.current
     private var blurNow = setting.blur?.start
@@ -80,12 +83,9 @@ class ColorSheet(
     }
 
     fun show(onPick: (String) -> Unit) {
-        // Nebula (E3): every write goes through here, for showRevert.
         this.onPick = { value ->
             onPick(value)
             preview?.picked(value)
-            picked = value
-            showRevert()
         }
         openOn(setting.current)
         binding.styleRevert.setOnClickListener {
@@ -97,7 +97,7 @@ class ColorSheet(
             }
             openOn(setting.current)
             // The stored text itself: a percent can't carry every alpha back.
-            this.onPick(setting.current)
+            put(setting.current, false)
             renderStrip()
             panel.show(rgb ?: defaultColor, opacity)
         }
@@ -112,7 +112,7 @@ class ColorSheet(
             rgb = null
             opacity = defaultOpacity
             opacityMoved = false
-            this.onPick(value())
+            put(value(), false)
             renderStrip()
             panel.show(defaultColor, opacity)
         }
@@ -127,15 +127,26 @@ class ColorSheet(
         }
         copyFrom(binding, setting.copyFrom) { value ->
             openOn(value)
-            this.onPick(value)
+            put(value, false)
             renderStrip()
             panel.show(rgb ?: defaultColor, opacity)
         }
         dialog.setContentView(binding.root)
         StyleStage.paintSheet(context, dialog, prefs)
         preview?.open(binding.stripSurface, dialog, setting.current)
-        dialog.setOnDismissListener { panel.remember() }
+        dialog.setOnDismissListener {
+            saving.close()
+            panel.remember()
+        }
         dialog.show()
+    }
+
+    // Nebula (E3): every pick goes through here, for showRevert. live: more of
+    // it is still to come, so its save waits, though not for the drag to rest.
+    private fun put(value: String, live: Boolean) {
+        picked = value
+        showRevert()
+        if (!live) saving.now() else if (!saving.isPending) saving.later()
     }
 
     // Nebula (E3): Revert shows once the colour or the blur is no longer the
@@ -160,7 +171,7 @@ class ColorSheet(
             opacity = if (rgb == null) defaultOpacity else setting.pickOpacity
             panel.showOpacity(opacity)
         }
-        onPick(value())
+        put(value(), live)
         renderStrip()
     }
 
@@ -170,20 +181,20 @@ class ColorSheet(
         // Opacity alone still makes a colour of the default one.
         if (rgb == null) rgb = defaultColor or OPAQUE
         renderStrip()
-        onPick(value())
+        put(value(), live)
     }
 
     // Default at its own opacity is stored as "": a percent can't carry
     // every alpha back exactly.
-    private fun isDefault() = rgb == null && opacity == defaultOpacity
+    private val isDefault: Boolean get() = rgb == null && opacity == defaultOpacity
 
-    private fun color(): Int = if (isDefault()) {
+    private fun color(): Int = if (isDefault) {
         defaultColor
     } else {
         ((rgb ?: defaultColor) and OPAQUE.inv()) or (alpha(opacity) shl ALPHA_SHIFT)
     }
 
-    private fun value(): String = if (isDefault()) "" else HexColor.format(color())
+    private fun value(): String = if (isDefault) "" else HexColor.format(color())
 
     private fun specColor(spec: ColorSpec): Int? = when {
         spec.fixed != null -> HexColor.parse(spec.fixed)?.or(OPAQUE)
@@ -201,6 +212,7 @@ class ColorSheet(
         private const val MAX_ALPHA = 255
         private const val ALPHA_SHIFT = 24
         private const val STRIP_RADIUS_DP = 14
+        private const val SAVE_DELAY_MS = 150L
 
         // Nebula: rounded, as color() rounds back, so 0xFE reads 100 and a
         // percent comes back as itself instead of dropping on each pick.

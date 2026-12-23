@@ -107,7 +107,7 @@ internal class FolderAppearanceRows(
     )
 
     // The colour sheet on this folder's border; Default follows the page.
-    // One Undo for the whole sheet: it writes on every move.
+    // One Undo for the whole sheet: it writes as a drag goes.
     private fun editBorderColor() {
         val pageColor = drawnOutline(prefs(), FolderStyleLenses.borderColor.put(rows.look(), null)).color
         val pick = ColorPick(
