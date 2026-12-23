@@ -344,4 +344,40 @@ class DrawerDockTest {
         assertTrue(one.opensOnSwipe(folder))
         assertFalse(one.withRemoved("work", folder).opensOnSwipe(folder))
     }
+
+    // PackageRemoval's twin: the home screen loses an uninstalled app's
+    // icons, and so does the drawer dock, in every tab's dock at once.
+    @Test
+    fun `an uninstalled app leaves every dock, its cell empty and its extras gone`() {
+        val other = DrawerDock.appKey(0, "com.b", "com.b.Main")
+        val second = DrawerDock.appKey(0, "com.a", "com.a.Second")
+        val shortcut = DrawerDock.shortcutKey(0, "com.a", "chat/42")
+        val dock = DrawerDock(perTab = true)
+            .withAdded(null, app).withAdded(null, other).withShortcut(null, shortcut, "Chat")
+            .withAdded("work", second).withAdded("work", folder)
+            .let { dock ->
+                val swipe = { target: String -> mapOf("UP" to DockGesture(target)) }
+                dock.copy(gestures = mapOf(app to swipe("x"), other to swipe("y")))
+            }
+
+        val left = dock.withoutPackage(0, "com.a")
+
+        assertEquals(listOf(null, other), left.cells(null, 3).take(2))
+        assertEquals(listOf(DrawerDock.gapKey(0), other), left.entriesFor(null))
+        assertEquals(listOf(DrawerDock.gapKey(0), folder), left.entriesFor("work"))
+        assertTrue(left.names.isEmpty())
+        assertEquals(setOf(other), left.gestures.keys)
+        assertFalse(left.isFull(null, 2))
+    }
+
+    @Test
+    fun `only that app of that profile leaves, and a dock of nothing else is gone`() {
+        val work = DrawerDock.appKey(10, "com.a", "com.a.Main")
+        val longer = DrawerDock.appKey(0, "com.a.beta", "com.a.beta.Main")
+        val dock = DrawerDock().withAdded(null, app).withAdded(null, work).withAdded(null, longer)
+
+        assertEquals(listOf(DrawerDock.gapKey(0), work, longer), dock.withoutPackage(0, "com.a").entriesFor(null))
+        assertEquals(dock, dock.withoutPackage(0, "com.c"))
+        assertTrue(DrawerDock().withAdded(null, app).withoutPackage(0, "com.a").entries.isEmpty())
+    }
 }

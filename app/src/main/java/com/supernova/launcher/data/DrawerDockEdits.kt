@@ -55,3 +55,23 @@ private fun DrawerDock.handedBack(scopes: List<String>): Map<String, List<String
 
 fun DrawerDock.withWidget(tab: String?, key: String, span: Int): DrawerDock =
     withAdded(tab, key).copy(spans = spans + (key to span.coerceAtLeast(1)))
+
+// An uninstalled app's entries and shortcuts, out of every tab's dock and the
+// shared one. Each cell is left empty as withRemoved leaves it, so the rest
+// stay where they are, and what was kept by those keys goes with them. A
+// widget is not found here: its key holds an id, not its app.
+fun DrawerDock.withoutPackage(userSerial: Long, packageName: String): DrawerDock {
+    val owner = "$userSerial/$packageName/"
+    val gone = entries.values.flatten().filterTo(HashSet()) { key ->
+        DrawerDock.appOf(key)?.startsWith(owner) == true ||
+            DrawerDock.shortcutOf(key)?.let { (serial, name) -> serial == userSerial && name == packageName } == true
+    }
+    if (gone.isEmpty()) return this
+    val kept = entries
+        .mapValues { (_, keys) -> gapsNumbered(keys.map { if (it in gone) DrawerDock.gapKey(0) else it }) }
+        .filterValues { it.isNotEmpty() }
+    return copy(
+        entries = kept, names = names - gone, spans = spans - gone, gestures = gestures - gone,
+        swipeOpen = swipeOpen - gone, providers = providers - gone
+    )
+}

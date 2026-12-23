@@ -423,6 +423,8 @@ class LauncherViewModel(
                 is AppChange.Removed -> {
                     viewModelScope.launch(Dispatchers.Default) { catalog.invalidatePackages(listOf(change.packageName)) }
                     viewModelScope.launch { repository.removeItemsForPackage(change.packageName, change.userSerial) }
+                    // Nebula: and out of the drawer dock, whose cell would stay blank.
+                    dropFromDrawerDock(change.packageName, change.userSerial)
                 }
                 is AppChange.Added -> {
                     maybeAutoAddToHome(change.packageName, change.userSerial)
