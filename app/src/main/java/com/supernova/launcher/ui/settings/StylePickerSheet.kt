@@ -439,17 +439,29 @@ object StylePickerSheet {
         // Nebula: from the constant, not the layout: a bar's length written there
         // stayed at 12 when the step went from 5 tones to 1.
         binding.contrastSeek.max = Contrast.MAX_TONES / CONTRAST_STEP
+        // Nebula: a drag is shown as it goes and saved as it ends, if it moved;
+        // a change with no finger on the bar has no end, so once it rests.
         binding.contrastSeek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            private var tracking = false
+            private var grabbed: Int? = null
+
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
                 if (!fromUser) return
                 style = style.copy(minContrast = (progress * CONTRAST_STEP).takeIf { it > 0 })
-                persist()
                 renderContrast()
                 renderStrip()
+                if (!tracking) SliderCommit.later(seekBar) { persist() }
             }
 
-            override fun onStartTrackingTouch(seekBar: SeekBar) = Unit
-            override fun onStopTrackingTouch(seekBar: SeekBar) = Unit
+            override fun onStartTrackingTouch(seekBar: SeekBar) {
+                tracking = true
+                grabbed = style.minContrast
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar) {
+                tracking = false
+                if (style.minContrast != grabbed) persist()
+            }
         })
 
         // The bar's minus and plus: a tone at a time, held to run on, and
