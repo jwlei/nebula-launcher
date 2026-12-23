@@ -193,7 +193,12 @@ object StylePickerSheet {
         val stripDot = GradientDrawable().apply { shape = GradientDrawable.OVAL }
         binding.stripAccent.background = stripDot
 
+        // Nebula: an opacity kept in its pref still to be written: a hex
+        // typed with one is saved as it rests, its colour and opacity both.
+        var opacityUnsaved = false
         fun persist() {
+            if (opacityUnsaved) SurfaceOpacity.setPref(viewModel, surfaceId, opacity)
+            opacityUnsaved = false
             config = stored(config)
             val whole = openedWhole.pickedIn(night, style)
             if (own != null) own.save(whole) else viewModel.set(Pref.styleConfig, config.encode())
@@ -372,7 +377,7 @@ object StylePickerSheet {
                 // goes, or it would override that for good. From the first
                 // step of a drag: it would hold the preview still too.
                 style = style.copy(alpha = null)
-                if (!live) SurfaceOpacity.setPref(viewModel, surfaceId, percent)
+                opacityUnsaved = true
             } else {
                 style = style.copy(alpha = percent / FULL_OPACITY.toFloat())
             }
